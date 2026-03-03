@@ -201,6 +201,7 @@ export default function VendorManagement() {
   const [riskFilter, setRiskFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [dpaStatusFilter, setDpaStatusFilter] = useState<string>("all");
+  const [assessmentFilter, setAssessmentFilter] = useState<string>("all");
   const [sortField, setSortField] = useState<SortField>("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -412,8 +413,16 @@ export default function VendorManagement() {
         const dpa = getVendorDpa(vendor.id);
         matchesDpaStatus = dpa?.status === dpaStatusFilter;
       }
-      
-      return matchesSearch && matchesRisk && matchesCategory && matchesDpaStatus;
+
+      let matchesAssessment = true;
+      if (assessmentFilter === "overdue") {
+        matchesAssessment = !!(vendor as any).isAssessmentOverdue;
+      } else if (assessmentFilter === "due_soon") {
+        const days = (vendor as any).daysUntilNextAssessment;
+        matchesAssessment = days != null && days >= 0 && days <= 30;
+      }
+
+      return matchesSearch && matchesRisk && matchesCategory && matchesDpaStatus && matchesAssessment;
     });
 
     result.sort((a, b) => {
@@ -877,6 +886,16 @@ export default function VendorManagement() {
                 <SelectItem value="expired">Expired</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={assessmentFilter} onValueChange={setAssessmentFilter}>
+              <SelectTrigger className="w-full md:w-44">
+                <SelectValue placeholder="Assessment" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Assessments</SelectItem>
+                <SelectItem value="overdue">Overdue</SelectItem>
+                <SelectItem value="due_soon">Due Within 30 Days</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>
@@ -920,12 +939,12 @@ export default function VendorManagement() {
                       </div>
                     </TableHead>
                     <TableHead>DPA Status</TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer select-none"
                       onClick={() => handleSort("lastRiskAssessmentAt")}
                     >
                       <div className="flex items-center">
-                        Assessment Date
+                        Next Assessment
                         <SortIcon field="lastRiskAssessmentAt" />
                       </div>
                     </TableHead>
@@ -937,10 +956,10 @@ export default function VendorManagement() {
                   {filteredAndSortedVendors.map((vendor) => {
                     const dpa = getVendorDpa(vendor.id);
                     return (
-                      <TableRow 
-                        key={vendor.id} 
+                      <TableRow
+                        key={vendor.id}
                         data-testid={`row-vendor-${vendor.id}`}
-                        className="cursor-pointer"
+                        className={`cursor-pointer${(vendor as any).isAssessmentOverdue ? " bg-red-500/5" : ""}`}
                         onClick={() => setSelectedVendor(vendor)}
                       >
                         <TableCell className="font-medium">{vendor.name}</TableCell>
@@ -956,10 +975,28 @@ export default function VendorManagement() {
                           <DpaStatusBadge status={dpa?.status || "not_started"} />
                         </TableCell>
                         <TableCell>
-                          {vendor.lastRiskAssessmentAt 
-                            ? format(new Date(vendor.lastRiskAssessmentAt), "MMM d, yyyy")
-                            : <span className="text-muted-foreground">Never</span>
-                          }
+                          {(() => {
+                            const isOverdue = (vendor as any).isAssessmentOverdue;
+                            const days = (vendor as any).daysUntilNextAssessment;
+                            const nextDate = (vendor as any).nextAssessmentDate;
+                            if (isOverdue) {
+                              return (
+                                <span className="flex items-center gap-1 text-red-600 font-medium">
+                                  <AlertTriangle className="h-3.5 w-3.5" />
+                                  {nextDate ? `${format(new Date(nextDate), "MMM d, yyyy")} (overdue)` : "Overdue"}
+                                </span>
+                              );
+                            }
+                            if (nextDate) {
+                              return (
+                                <span className={days != null && days <= 30 ? "text-amber-600 font-medium" : undefined}>
+                                  {format(new Date(nextDate), "MMM d, yyyy")}
+                                  {days != null && days <= 30 && <span className="ml-1 text-xs">({days}d)</span>}
+                                </span>
+                              );
+                            }
+                            return <span className="text-muted-foreground">Not scheduled</span>;
+                          })()}
                         </TableCell>
                         <TableCell>
                           <PrivacyScoreIndicator score={vendor.riskScore} />

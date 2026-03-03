@@ -206,6 +206,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [expiryFilter, setExpiryFilter] = useState<string>("all");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false);
   const [isRequirementDialogOpen, setIsRequirementDialogOpen] = useState(false);
@@ -391,8 +392,20 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
                          item.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === "all" || item.documentType === typeFilter;
     const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-    return matchesSearch && matchesType && matchesStatus;
+    const itemExpiryStatus = (item as any).expiryStatus ?? computeExpiryStatus(item);
+    const matchesExpiry = expiryFilter === "all" || itemExpiryStatus === expiryFilter;
+    return matchesSearch && matchesType && matchesStatus && matchesExpiry;
   }) || [];
+
+  function computeExpiryStatus(item: any): string {
+    if (!item.expirationDate) return "no_expiry";
+    const exp = new Date(item.expirationDate);
+    const now = new Date();
+    if (exp < now) return "expired";
+    if (exp <= addDays(now, 7)) return "critical";
+    if (exp <= addDays(now, 30)) return "expiring_soon";
+    return "ok";
+  }
 
   const totalEvidence = evidenceItems?.length || 0;
   const linkedCount = evidenceItems?.filter(item => item.status === "active").length || 0;
@@ -621,6 +634,19 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
                 <SelectItem value="expired">Expired</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={expiryFilter} onValueChange={setExpiryFilter}>
+              <SelectTrigger className="w-[160px]" data-testid="select-expiry-filter">
+                <SelectValue placeholder="Expiry Risk" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Expiry</SelectItem>
+                <SelectItem value="expired">Expired</SelectItem>
+                <SelectItem value="critical">Critical (≤7d)</SelectItem>
+                <SelectItem value="expiring_soon">Expiring Soon (≤30d)</SelectItem>
+                <SelectItem value="ok">OK</SelectItem>
+                <SelectItem value="no_expiry">No Expiry</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <Card>
@@ -697,9 +723,25 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
                       </TableCell>
                       <TableCell>
                         {item.expirationDate ? (
-                          <span className={isBefore(new Date(item.expirationDate), addDays(new Date(), 30)) ? "text-yellow-600 dark:text-yellow-400" : ""}>
-                            {format(new Date(item.expirationDate), "MMM d, yyyy")}
-                          </span>
+                          <div className="flex flex-col gap-0.5">
+                            <span>{format(new Date(item.expirationDate), "MMM d, yyyy")}</span>
+                            {(() => {
+                              const es = (item as any).expiryStatus ?? computeExpiryStatus(item);
+                              const badgeMap: Record<string, { cls: string; label: string }> = {
+                                expired: { cls: "bg-red-500/10 text-red-600 border-red-200", label: "Expired" },
+                                critical: { cls: "bg-red-500/10 text-red-600 border-red-200", label: "Critical" },
+                                expiring_soon: { cls: "bg-amber-500/10 text-amber-600 border-amber-200", label: "Expiring Soon" },
+                                ok: { cls: "bg-green-500/10 text-green-700 border-green-200", label: "OK" },
+                              };
+                              const badge = badgeMap[es];
+                              if (!badge) return null;
+                              return (
+                                <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
+                                  {badge.label}
+                                </span>
+                              );
+                            })()}
+                          </div>
                         ) : (
                           <span className="text-muted-foreground">No expiration</span>
                         )}
