@@ -180,7 +180,7 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
       form.reset();
       toast({
         title: "Finding Created",
-        description: "The audit finding has been recorded.",
+        description: "Audit finding recorded. A remediation task has been queued for critical or high severity findings.",
       });
     },
     onError: () => {

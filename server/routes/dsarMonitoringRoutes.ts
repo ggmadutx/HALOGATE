@@ -3,6 +3,7 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
+import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
 import { cache } from "../lib/cache";
 import { getSecureOrgProfileId, getSecureOrgProfileIdFromDb, getOrgProfileIdWithAdminOverride } from "../lib/secureOrgProfile";
 import { z } from "zod";
@@ -318,13 +319,31 @@ app.patch("/api/blockchain/risk-events/:id/acknowledge", isAuthenticated, requir
   try {
     const { id } = req.params;
     const user = req.user as any;
-    const updated = await storage.updateBlockchainRiskEvent(id, { 
+    const updated = await storage.updateBlockchainRiskEvent(id, {
       acknowledged: true,
       acknowledgedBy: user?.claims?.sub,
     });
     if (!updated) {
       return res.status(404).json({ error: "Risk event not found" });
     }
+
+    // Auto-create compliance incident for critical/high severity events on acknowledgment
+    if (updated.orgProfileId && (updated.severity === "critical" || updated.severity === "high")) {
+      try {
+        await createIncidentFromBlockchainAlert(
+          updated.orgProfileId,
+          updated.eventType,
+          updated.severity,
+          updated.description || updated.title,
+          undefined,
+          { riskEventId: updated.id, ruleTriggered: updated.ruleTriggered }
+        );
+        logger.info(`[AutomationSuccess] Created incident for acknowledged ${updated.severity} blockchain risk event ${id}`);
+      } catch (automationError) {
+        logger.error("[AutomationError] Failed to create incident from blockchain risk event:", automationError);
+      }
+    }
+
     res.json(updated);
   } catch (error) {
     logger.error("Error acknowledging risk event:", error);

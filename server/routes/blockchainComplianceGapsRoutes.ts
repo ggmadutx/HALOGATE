@@ -3,6 +3,7 @@ import { db } from "../db";
 import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { automationLogs } from "@shared/schema";
+import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
 import crypto from "crypto";
 
 function getOrgProfileId(req: Request): string | null {
@@ -282,35 +283,22 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
         return apiError(res, 400, "Description is required");
       }
 
-      const incidentId = `INC-2026-${String(++incidentCounter).padStart(3, "0")}`;
+      const result = await createIncidentFromBlockchainAlert(
+        orgProfileId,
+        alertType,
+        severity,
+        description,
+        chainNetwork,
+        alertData
+      );
 
-      try {
-        await db.insert(automationLogs).values({
-          ruleId: "onchain-alert-incident-creation",
-          orgProfileId,
-          triggerEvent: `onchain_alert_${alertType}`,
-          triggerData: {
-            alertType,
-            chainNetwork: chainNetwork || "unknown",
-            severity,
-            description,
-            alertData: alertData || {},
-          },
-          actionTaken: "create_incident",
-          resultData: {
-            incidentId,
-            status: "open",
-            link: "/incident-hub?tab=response",
-          },
-          success: true,
-        });
-      } catch (logError) {
-        logger.warn("Failed to log on-chain alert incident to automation_logs", { logError });
+      if (!result) {
+        return apiError(res, 500, "Failed to create incident record");
       }
 
       apiSuccess(res, {
-        incidentId,
-        status: "open",
+        incidentId: result.incidentId,
+        status: "detected",
         link: "/incident-hub?tab=response",
       });
     } catch (error) {

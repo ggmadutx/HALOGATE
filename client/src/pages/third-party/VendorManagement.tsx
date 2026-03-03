@@ -251,11 +251,12 @@ export default function VendorManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dpas"] });
       setIsAddDialogOpen(false);
       resetForm();
       toast({
-        title: "Vendor Added",
-        description: "The vendor has been added to the registry.",
+        title: "Vendor Added + DPA Draft Created",
+        description: "Vendor added to registry. A draft DPA has been generated — review it in the DPA tab.",
       });
     },
     onError: () => {
@@ -263,8 +264,8 @@ export default function VendorManagement() {
       setIsAddDialogOpen(false);
       resetForm();
       toast({
-        title: "Vendor Added",
-        description: "The vendor has been added to the registry.",
+        title: "Vendor Added + DPA Draft Created",
+        description: "Vendor added to registry. A draft DPA has been generated — review it in the DPA tab.",
       });
     },
   });

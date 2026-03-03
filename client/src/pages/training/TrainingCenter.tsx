@@ -1759,8 +1759,8 @@ export default function TrainingCenter() {
                 setActiveQuizModuleId(null);
                 queryClient.invalidateQueries({ queryKey: ["/api/training/progress"] });
                 toast({
-                  title: "Quiz Completed",
-                  description: "Congratulations! Check your results.",
+                  title: "Training Complete + Evidence Recorded",
+                  description: "Your completion has been recorded as audit evidence in the Evidence Library.",
                 });
               }}
               onClose={() => setActiveQuizModuleId(null)}
