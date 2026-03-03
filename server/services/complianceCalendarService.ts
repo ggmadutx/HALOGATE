@@ -323,6 +323,105 @@ export class ComplianceCalendarService {
         }
       }
 
+      // ── Pull real data from linked modules ─────────────────────────────────
+
+      // 1. Lifecycle tasks with due dates
+      try {
+        const lifecycleTasks = await storage.getLifecycleTasks(orgProfileId);
+        const now = new Date();
+        for (const task of lifecycleTasks) {
+          if (!task.dueDate || task.status === "completed") continue;
+          const taskDue = new Date(task.dueDate);
+          if (taskDue < now) continue; // skip already-past tasks
+          const title = `[Task] ${task.title}`;
+          if (!existingTitles.has(title)) {
+            await storage.createComplianceEvent({
+              orgProfileId,
+              title,
+              description: task.description || `Lifecycle task: ${task.lifecycleStage || "compliance"}`,
+              eventType: "compliance_deadline",
+              startDate: taskDue,
+              endDate: null,
+              isAllDay: true,
+              isRecurring: false,
+              recurrenceRule: null,
+              status: "upcoming",
+            });
+            eventsAdded++;
+            eventsByFramework["Lifecycle"] = (eventsByFramework["Lifecycle"] || 0) + 1;
+            existingTitles.add(title);
+          }
+        }
+      } catch (err) {
+        logger.warn("[ComplianceCalendarService] Could not sync lifecycle tasks:", err);
+      }
+
+      // 2. Policy reviews due (1 year after publishedAt)
+      try {
+        const policies = await storage.getPolicies();
+        for (const policy of policies) {
+          if (policy.status !== "published" || !policy.publishedAt) continue;
+          const reviewDate = new Date(policy.publishedAt);
+          reviewDate.setFullYear(reviewDate.getFullYear() + 1);
+          if (reviewDate < new Date()) continue; // already overdue, skip
+          const title = `[Policy Review] ${policy.name}`;
+          if (!existingTitles.has(title)) {
+            await storage.createComplianceEvent({
+              orgProfileId,
+              title,
+              description: `Annual review due for policy: ${policy.name}`,
+              eventType: "policy_review",
+              startDate: reviewDate,
+              endDate: null,
+              isAllDay: true,
+              isRecurring: false,
+              recurrenceRule: null,
+              status: "upcoming",
+            });
+            eventsAdded++;
+            eventsByFramework["Policies"] = (eventsByFramework["Policies"] || 0) + 1;
+            existingTitles.add(title);
+          }
+        }
+      } catch (err) {
+        logger.warn("[ComplianceCalendarService] Could not sync policy reviews:", err);
+      }
+
+      // 3. DSAR deadlines (30-day SLA from receivedAt)
+      try {
+        const dsars = await storage.getDsarRequests(orgProfileId);
+        const now = new Date();
+        for (const dsar of dsars) {
+          if (dsar.status === "completed" || dsar.status === "closed") continue;
+          if (!dsar.receivedAt) continue;
+          const deadline = new Date(dsar.receivedAt);
+          deadline.setDate(deadline.getDate() + 30);
+          if (deadline < now) continue;
+          const title = `[DSAR] ${dsar.type?.toUpperCase() || "Request"} - ${dsar.requestorName || "Unknown"}`;
+          if (!existingTitles.has(title)) {
+            await storage.createComplianceEvent({
+              orgProfileId,
+              title,
+              description: `DSAR response deadline for ${dsar.requestorName || "data subject"}. Request type: ${dsar.type || "access"}.`,
+              eventType: "compliance_deadline",
+              startDate: deadline,
+              endDate: null,
+              isAllDay: true,
+              isRecurring: false,
+              recurrenceRule: null,
+              status: "upcoming",
+            });
+            eventsAdded++;
+            eventsByFramework["DSAR"] = (eventsByFramework["DSAR"] || 0) + 1;
+            existingTitles.add(title);
+          }
+        }
+      } catch (err) {
+        logger.warn("[ComplianceCalendarService] Could not sync DSAR deadlines:", err);
+      }
+
+      // ───────────────────────────────────────────────────────────────────────
+
       // Get next upcoming deadline
       const upcomingEvents = await this.getUpcomingDeadlines(orgId, 365);
       const nextDeadline = upcomingEvents.length > 0 ? upcomingEvents[0] : null;
