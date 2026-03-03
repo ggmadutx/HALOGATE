@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CertificationPageHeader, CertificationEmptyState } from "@/components/audit/CertificationPageHeader";
 import { getCertificationConfig } from "@/lib/certificationConfig";
@@ -49,6 +49,9 @@ import {
   XCircle,
   FileText,
   Plus,
+  Search,
+  X,
+  Filter,
 } from "lucide-react";
 
 interface SummaryData {
@@ -368,12 +371,24 @@ function NewIncidentDialog({ open, onOpenChange }: {
 
 function RegistryTab() {
   const [addOpen, setAddOpen] = useState(false);
+  const [incidentSearch, setIncidentSearch] = useState("");
+  const [severityFilter, setSeverityFilter] = useState("all");
+  const [incidentStatusFilter, setIncidentStatusFilter] = useState("all");
 
   const { data, isLoading } = useQuery<ApiResponse<Incident[]>>({
     queryKey: ["/api/incident-response/incidents"],
   });
 
   const incidents = data?.data || [];
+
+  const filteredIncidents = useMemo(() => {
+    return incidents.filter(inc => {
+      const matchesSearch = !incidentSearch || inc.title.toLowerCase().includes(incidentSearch.toLowerCase());
+      const matchesSeverity = severityFilter === "all" || inc.severity === severityFilter;
+      const matchesStatus = incidentStatusFilter === "all" || inc.status === incidentStatusFilter;
+      return matchesSearch && matchesSeverity && matchesStatus;
+    });
+  }, [incidents, incidentSearch, severityFilter, incidentStatusFilter]);
 
   if (isLoading) return <LoadingSkeleton />;
 
@@ -388,10 +403,60 @@ function RegistryTab() {
           </Button>
         </CardHeader>
         <CardContent>
+          {/* Search + Filter bar */}
+          {incidents.length > 0 && (
+            <div className="flex flex-col sm:flex-row gap-2 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search incidents..."
+                  value={incidentSearch}
+                  onChange={(e) => setIncidentSearch(e.target.value)}
+                  className="pl-9"
+                  data-testid="input-search-incidents"
+                />
+                {incidentSearch && (
+                  <button onClick={() => setIncidentSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+              <Select value={severityFilter} onValueChange={setSeverityFilter}>
+                <SelectTrigger className="w-full sm:w-36" data-testid="select-incident-severity-filter">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Severity" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Severities</SelectItem>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={incidentStatusFilter} onValueChange={setIncidentStatusFilter}>
+                <SelectTrigger className="w-full sm:w-36" data-testid="select-incident-status-filter">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="detected">Detected</SelectItem>
+                  <SelectItem value="contained">Contained</SelectItem>
+                  <SelectItem value="eradicated">Eradicated</SelectItem>
+                  <SelectItem value="recovered">Recovered</SelectItem>
+                  <SelectItem value="closed">Closed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {incidents.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-incidents">
               No incidents recorded. Click "New Incident" to log one.
             </p>
+          ) : filteredIncidents.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-muted-foreground">No incidents match your filters</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -407,7 +472,7 @@ function RegistryTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {incidents.map((incident) => (
+                  {filteredIncidents.map((incident) => (
                     <TableRow key={incident.id} data-testid={`row-incident-${incident.id}`}>
                       <TableCell className="font-medium" data-testid={`text-incident-title-${incident.id}`}>
                         {incident.title}

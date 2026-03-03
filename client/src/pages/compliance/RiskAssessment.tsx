@@ -505,6 +505,37 @@ function RiskRegisterTab() {
                 <><Download className="h-4 w-4 mr-2" />Import from Gap Analysis</>
               )}
             </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                const headers = ["Title", "Category", "Risk Level", "Inherent Score", "Residual Score", "Treatment", "Status", "Owner", "Due Date"];
+                const rows = filteredRisks.map(r => [
+                  `"${r.title}"`,
+                  `"${r.category}"`,
+                  `"${getRiskLevel(r.inherentScore)}"`,
+                  String(r.inherentScore),
+                  r.residualScore != null ? String(r.residualScore) : "",
+                  `"${r.treatmentOption || ""}"`,
+                  `"${r.status}"`,
+                  `"${r.treatmentOwner || ""}"`,
+                  r.treatmentDueDate ? new Date(r.treatmentDueDate).toLocaleDateString() : "",
+                ].join(","));
+                const csv = [headers.join(","), ...rows].join("\n");
+                const blob = new Blob([csv], { type: "text/csv" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `risk_register_${new Date().toISOString().split("T")[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }}
+              data-testid="button-export-risks"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
             <Button onClick={() => setAddOpen(true)} data-testid="button-add-risk">
               <Plus className="h-4 w-4 mr-2" />
               Add Risk

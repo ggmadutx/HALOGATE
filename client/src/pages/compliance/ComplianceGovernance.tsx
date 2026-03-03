@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -60,6 +60,9 @@ import {
   Server,
   Shield,
   Database,
+  Search,
+  X,
+  Filter,
 } from "lucide-react";
 
 interface Dependency {
@@ -591,12 +594,24 @@ function DependenciesTab() {
   const [addOpen, setAddOpen] = useState(false);
   const [editDep, setEditDep] = useState<Dependency | undefined>();
   const [editOpen, setEditOpen] = useState(false);
+  const [depSearch, setDepSearch] = useState("");
+  const [depRiskFilter, setDepRiskFilter] = useState("all");
+  const [depTypeFilter, setDepTypeFilter] = useState("all");
 
   const { data, isLoading } = useQuery<ApiResponse<Dependency[]>>({
     queryKey: ["/api/compliance-governance/dependencies"],
   });
 
   const dependencies = data?.data || [];
+
+  const filteredDeps = useMemo(() => {
+    return dependencies.filter(d => {
+      const matchesSearch = !depSearch || d.name.toLowerCase().includes(depSearch.toLowerCase()) || (d.vendor || "").toLowerCase().includes(depSearch.toLowerCase());
+      const matchesRisk = depRiskFilter === "all" || d.riskLevel === depRiskFilter;
+      const matchesType = depTypeFilter === "all" || d.type === depTypeFilter;
+      return matchesSearch && matchesRisk && matchesType;
+    });
+  }, [dependencies, depSearch, depRiskFilter, depTypeFilter]);
 
   if (isLoading) return <LoadingSkeleton />;
 
@@ -625,10 +640,60 @@ function DependenciesTab() {
           </Button>
         </CardHeader>
         <CardContent>
+          {/* Search + Filter bar */}
+          {dependencies.length > 0 && (
+            <div className="flex flex-col sm:flex-row gap-2 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search dependencies..."
+                  value={depSearch}
+                  onChange={(e) => setDepSearch(e.target.value)}
+                  className="pl-9"
+                  data-testid="input-search-dependencies"
+                />
+                {depSearch && (
+                  <button onClick={() => setDepSearch("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+              <Select value={depRiskFilter} onValueChange={setDepRiskFilter}>
+                <SelectTrigger className="w-full sm:w-36" data-testid="select-dep-risk-filter">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue placeholder="Risk Level" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Risks</SelectItem>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={depTypeFilter} onValueChange={setDepTypeFilter}>
+                <SelectTrigger className="w-full sm:w-36" data-testid="select-dep-type-filter">
+                  <SelectValue placeholder="Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="library">Library</SelectItem>
+                  <SelectItem value="service">Service</SelectItem>
+                  <SelectItem value="api">API</SelectItem>
+                  <SelectItem value="vendor">Vendor</SelectItem>
+                  <SelectItem value="saas">SaaS</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {dependencies.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-dependencies">
               No dependencies found. Add your first dependency to get started.
             </p>
+          ) : filteredDeps.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-muted-foreground">No dependencies match your filters</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -643,7 +708,7 @@ function DependenciesTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {dependencies.map((dep) => (
+                  {filteredDeps.map((dep) => (
                     <TableRow key={dep.id} data-testid={`row-dependency-${dep.id}`}>
                       <TableCell className="font-medium" data-testid={`text-dep-name-${dep.id}`}>{dep.name}</TableCell>
                       <TableCell>
@@ -690,7 +755,6 @@ function DependenciesTab() {
           )}
         </CardContent>
       </Card>
-
       <DependencyDialog open={addOpen} onOpenChange={setAddOpen} />
       <DependencyDialog dependency={editDep} open={editOpen} onOpenChange={(open) => {
         setEditOpen(open);

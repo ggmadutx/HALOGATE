@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   Users,
   Plus,
+  Download,
 } from "lucide-react";
 
 interface TrainingSummary {
@@ -732,6 +733,35 @@ function CompletionsTab() {
         <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-lg" data-testid="text-completions-title">Training Completions</CardTitle>
           <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                const headers = ["User Name", "Role", "Program", "Status", "Score", "Due Date", "Completed Date"];
+                const rows = sortedCompletions.map(c => [
+                  `"${c.userName}"`,
+                  `"${c.userRole}"`,
+                  `"${c.program?.title || c.programId}"`,
+                  `"${c.status}"`,
+                  c.score != null ? String(c.score) : "",
+                  c.dueDate ? new Date(c.dueDate).toLocaleDateString() : "",
+                  c.completedAt ? new Date(c.completedAt).toLocaleDateString() : "",
+                ].join(","));
+                const csv = [headers.join(","), ...rows].join("\n");
+                const blob = new Blob([csv], { type: "text/csv" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `training_completions_${new Date().toISOString().split("T")[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+              }}
+              data-testid="button-export-completions"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
             <Button variant="outline" onClick={() => setAssignOpen(true)} data-testid="button-assign-training">
               <Users className="h-4 w-4 mr-2" />
               Assign Training
