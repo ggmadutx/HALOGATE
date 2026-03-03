@@ -64,13 +64,21 @@ app.get("/api/evidence-library/items", isAuthenticated, async (req: Request, res
       return { ...item, expiryStatus };
     });
 
+    // Server-side expiryStatus filter — supports single or comma-separated values
+    const expiryStatusParam = req.query.expiryStatus as string | undefined;
+    const filtered = expiryStatusParam
+      ? items.filter(item =>
+          expiryStatusParam.split(",").map(s => s.trim()).includes((item as any).expiryStatus)
+        )
+      : items;
+
     if (req.query.page !== undefined) {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
       const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-      const { paginatedItems, totalCount } = paginateArray(items, page, limit);
+      const { paginatedItems, totalCount } = paginateArray(filtered, page, limit);
       return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
     }
-    res.json(items);
+    res.json(filtered);
   } catch (error) {
     logger.error("Error fetching evidence items:", error);
     res.status(500).json({ error: "Failed to fetch evidence items" });

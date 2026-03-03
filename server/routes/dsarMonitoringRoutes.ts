@@ -367,20 +367,34 @@ app.get("/api/vendors", isAuthenticated, async (req: Request, res: Response) => 
     const cacheKey = `vendors:list:${orgProfileId}`;
     const cached = await cache.get<any>(cacheKey);
 
+    function withVendorMetrics(vendors: any[]) {
+      const now = new Date();
+      return vendors.map(v => {
+        const next = v.nextAssessmentDate ? new Date(v.nextAssessmentDate) : null;
+        return {
+          ...v,
+          isAssessmentOverdue: next != null && next < now,
+          daysUntilNextAssessment: next != null
+            ? Math.ceil((next.getTime() - now.getTime()) / 86_400_000)
+            : null,
+        };
+      });
+    }
+
     if (cached) {
+      const vendors = withVendorMetrics(cached as any[]);
       if (req.query.page !== undefined) {
         const page = Math.max(1, parseInt(req.query.page as string) || 1);
         const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-        const items = cached as any[];
-        const { paginatedItems, totalCount } = paginateArray(items, page, limit);
+        const { paginatedItems, totalCount } = paginateArray(vendors, page, limit);
         return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
       }
-      return res.json(cached);
+      return res.json(vendors);
     }
 
-    const vendors = await storage.getModuleVendors(orgProfileId);
-
-    await cache.set(cacheKey, vendors, { ttl: 600 });
+    const rawVendors = await storage.getModuleVendors(orgProfileId);
+    await cache.set(cacheKey, rawVendors, { ttl: 600 });
+    const vendors = withVendorMetrics(rawVendors);
 
     if (req.query.page !== undefined) {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);

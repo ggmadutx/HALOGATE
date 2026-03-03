@@ -72,7 +72,16 @@ export function registerTrainingRoutes(app: Express): void {
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      const progress = await storage.getTrainingProgress(userId);
+      const rawProgress = await storage.getTrainingProgress(userId);
+      const now = new Date();
+      const progress = rawProgress.map((p: any) => {
+        const due = p.dueDate ? new Date(p.dueDate) : null;
+        return {
+          ...p,
+          isOverdue: due != null && due < now && p.status !== "completed",
+          daysUntilDue: due != null ? Math.ceil((due.getTime() - now.getTime()) / 86_400_000) : null,
+        };
+      });
       if (req.query.page !== undefined) {
         const page = Math.max(1, parseInt(req.query.page as string) || 1);
         const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
@@ -385,7 +394,16 @@ SOLUTIONS:
       ]);
 
       const totalCount = totalCountResult[0]?.count || 0;
-      res.json(createPaginatedResponse(progress, totalCount, page, limit));
+      const now = new Date();
+      const progressWithFields = progress.map((p: any) => {
+        const due = p.dueDate ? new Date(p.dueDate) : null;
+        return {
+          ...p,
+          isOverdue: due != null && due < now && p.status !== "completed",
+          daysUntilDue: due != null ? Math.ceil((due.getTime() - now.getTime()) / 86_400_000) : null,
+        };
+      });
+      res.json(createPaginatedResponse(progressWithFields, totalCount, page, limit));
     } catch (error) {
       logger.error("Error fetching all training progress:", error);
       res.status(500).json({ error: "Failed to fetch training progress" });

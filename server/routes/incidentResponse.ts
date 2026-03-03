@@ -1,7 +1,7 @@
 import { Request, Response, Express } from "express";
 import { db } from "../db";
 import { incidentRecords, insertIncidentRecordSchema, auditLogs } from "@shared/schema";
-import { eq, desc, and, sql, count } from "drizzle-orm";
+import { eq, desc, and, sql, count, inArray } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
@@ -242,38 +242,81 @@ export function registerIncidentResponseRoutes(app: Express): void {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
 
+      const severityParam = req.query.severity as string | undefined;
+      const statusParam = req.query.status as string | undefined;
+
+      // Build WHERE conditions
+      const conditions: any[] = [eq(incidentRecords.orgProfileId, orgProfileId)];
+      if (severityParam) {
+        const severities = severityParam.split(",").map(s => s.trim()).filter(Boolean);
+        if (severities.length === 1) conditions.push(eq(incidentRecords.severity, severities[0] as any));
+        else if (severities.length > 1) conditions.push(inArray(incidentRecords.severity, severities as any[]));
+      }
+      if (statusParam) {
+        const statuses = statusParam.split(",").map(s => s.trim()).filter(Boolean);
+        if (statuses.length === 1) conditions.push(eq(incidentRecords.status, statuses[0]));
+        else if (statuses.length > 1) conditions.push(inArray(incidentRecords.status, statuses));
+      }
+      const whereClause = and(...conditions);
+
+      // Attach computed metrics to each incident row
+      const now = new Date();
+      function withMetrics(incident: any) {
+        const detected = incident.detectedAt ? new Date(incident.detectedAt) : null;
+        const contained = incident.containedAt ? new Date(incident.containedAt) : null;
+        const recovered = incident.recoveredAt ? new Date(incident.recoveredAt) : null;
+        const closed = incident.closedAt ? new Date(incident.closedAt) : null;
+        const slaDue = incident.slaDueAt ? new Date(incident.slaDueAt) : null;
+
+        const daysOpen = detected
+          ? Math.ceil(((closed ?? now).getTime() - detected.getTime()) / 86_400_000)
+          : null;
+        const hoursToContain =
+          detected && contained
+            ? Math.round((contained.getTime() - detected.getTime()) / 3_600_000)
+            : null;
+        const hoursToResolve =
+          detected && recovered
+            ? Math.round((recovered.getTime() - detected.getTime()) / 3_600_000)
+            : null;
+        let slaStatus: string | null = null;
+        if (slaDue) {
+          if (incident.status === "closed") {
+            slaStatus = closed && closed <= slaDue ? "met" : "breached";
+          } else if (slaDue < now) {
+            slaStatus = "breached";
+          } else if (slaDue.getTime() - now.getTime() < 24 * 3_600_000) {
+            slaStatus = "at_risk";
+          } else {
+            slaStatus = "ok";
+          }
+        }
+        return { ...incident, daysOpen, hoursToContain, hoursToResolve, slaStatus };
+      }
+
       if (req.query.page) {
         const page = Math.max(1, parseInt(req.query.page as string) || 1);
         const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
         const offset = (page - 1) * limit;
 
-        const [totalResult] = await db
-          .select({ count: count() })
-          .from(incidentRecords)
-          .where(eq(incidentRecords.orgProfileId, orgProfileId));
+        const [totalResult] = await db.select({ count: count() }).from(incidentRecords).where(whereClause);
         const total = totalResult?.count || 0;
 
         const incidents = await db
-          .select()
-          .from(incidentRecords)
-          .where(eq(incidentRecords.orgProfileId, orgProfileId))
-          .orderBy(desc(incidentRecords.createdAt))
-          .limit(limit)
-          .offset(offset);
+          .select().from(incidentRecords).where(whereClause)
+          .orderBy(desc(incidentRecords.createdAt)).limit(limit).offset(offset);
 
         return sendSuccess(res, {
-          data: incidents,
+          data: incidents.map(withMetrics),
           pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
         });
       }
 
       const incidents = await db
-        .select()
-        .from(incidentRecords)
-        .where(eq(incidentRecords.orgProfileId, orgProfileId))
+        .select().from(incidentRecords).where(whereClause)
         .orderBy(desc(incidentRecords.createdAt));
 
-      return sendSuccess(res, incidents);
+      return sendSuccess(res, incidents.map(withMetrics));
     } catch (error: any) {
       logger.error("[IncidentResponse] Failed to list incidents:", error);
       return sendError(res, "Failed to retrieve incidents");
