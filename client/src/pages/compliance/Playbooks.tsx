@@ -417,7 +417,7 @@ const playbooks: Playbook[] = [
         ],
         platformLinks: [
           { name: "Evidence Automation", path: "/evidence-automation" },
-          { name: "Vendor Third-Party Risk", path: "/vendor-management?tab=third-party" },
+          { name: "Third-Party Risk", path: "/vendor-management?tab=third-party" },
         ],
       },
       {

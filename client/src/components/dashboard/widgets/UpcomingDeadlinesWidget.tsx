@@ -110,7 +110,7 @@ export function UpcomingDeadlinesWidget() {
       case "overdue":
         return <Badge variant="destructive" className="text-xs">Overdue</Badge>;
       case "urgent":
-        return <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 border text-xs">Urgent</Badge>;
+        return <Badge variant="warning" className="text-xs">Urgent</Badge>;
       case "upcoming":
         return <Badge variant="outline" className="text-xs">Soon</Badge>;
       default:

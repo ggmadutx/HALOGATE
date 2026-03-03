@@ -198,6 +198,7 @@ export default function SecurityQuestionnaire() {
   const [questionnaireId, setQuestionnaireId] = useState<number | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [results, setResults] = useState<QuestionnaireResult | null>(null);
+  const [preFlightResult, setPreFlightResult] = useState<{ criticalBlockers: { id: string; title: string }[] } | null>(null);
 
   const { data: questionsData, isLoading: loadingQuestions } = useQuery<QuestionsData>({
     queryKey: ["/api/security-questionnaires/questions", isBlockchainFocused],
@@ -411,8 +412,8 @@ export default function SecurityQuestionnaire() {
         });
       }
 
-      // Navigate to the program page
-      setTimeout(() => setLocation("/comprehensive-program"), 1500);
+      // Run pre-flight check to surface any audit blockers
+      runPreFlightMutation.mutate();
     },
     onError: () => {
       // Show success toast for demo purposes
@@ -420,9 +421,78 @@ export default function SecurityQuestionnaire() {
         title: "Program Generated",
         description: "Your comprehensive compliance program is ready!",
       });
-      setTimeout(() => setLocation("/comprehensive-program"), 1500);
+      runPreFlightMutation.mutate();
     },
   });
+
+  const runPreFlightMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/pre-flight-check/run");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setPreFlightResult(data);
+    },
+  });
+
+  // Helper function to derive prioritised action cards from assessment gaps
+  function getNextSteps(gaps: string[], result: QuestionnaireResult) {
+    const gapText = gaps.join(" ").toLowerCase();
+    const steps: Array<{
+      title: string;
+      description: string;
+      href: string;
+      iconClass: string;
+      priority: number;
+    }> = [];
+
+    if (gapText.includes("polic") || gapText.includes("documentation")) {
+      steps.push({
+        title: "Review Draft Policies",
+        description: "Auto-generated draft policies are ready for your review",
+        href: "/policy-workspace",
+        iconClass: "bg-blue-500/10 text-blue-500",
+        priority: 1,
+      });
+    }
+    if (gapText.includes("training") || gapText.includes("awareness") || gapText.includes("employee")) {
+      steps.push({
+        title: "Assign Training Modules",
+        description: "Privacy and security training for your team",
+        href: "/training",
+        iconClass: "bg-violet-500/10 text-violet-500",
+        priority: 2,
+      });
+    }
+    if (gapText.includes("evidence") || gapText.includes("audit") || gapText.includes("record")) {
+      steps.push({
+        title: "Upload Missing Evidence",
+        description: "Add documentation to your evidence library",
+        href: "/evidence-library",
+        iconClass: "bg-amber-500/10 text-amber-500",
+        priority: 3,
+      });
+    }
+    if (gapText.includes("vendor") || gapText.includes("third-party") || gapText.includes("supplier")) {
+      steps.push({
+        title: "Complete Vendor Assessments",
+        description: "Review and assess your third-party vendors",
+        href: "/vendor-management",
+        iconClass: "bg-emerald-500/10 text-emerald-500",
+        priority: 4,
+      });
+    }
+    if (result.overallScore < 60 || gapText.includes("program") || steps.length === 0) {
+      steps.push({
+        title: "Start Compliance Program",
+        description: "Build a structured compliance roadmap",
+        href: "/comprehensive-program",
+        iconClass: "bg-primary/10 text-primary",
+        priority: 0,
+      });
+    }
+    return steps.sort((a, b) => a.priority - b.priority).slice(0, 4);
+  }
 
   // Helper function to identify missing policies based on questionnaire responses
   function identifyPolicyGaps(responses: Record<string, any>) {
@@ -913,6 +983,39 @@ export default function SecurityQuestionnaire() {
           </Card>
         )}
 
+        {results.gaps.length > 0 && (
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-primary" />
+                What to Do Next
+              </CardTitle>
+              <CardDescription>
+                Prioritized action steps based on your assessment gaps
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {getNextSteps(results.gaps, results).map((step) => (
+                  <button
+                    key={step.href}
+                    onClick={() => setLocation(step.href)}
+                    className="flex items-start gap-3 p-3 rounded-lg border hover-elevate text-left w-full"
+                  >
+                    <div className={`p-2 rounded-lg ${step.iconClass} shrink-0`}>
+                      <ExternalLink className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{step.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-lg">Next Steps</CardTitle>
@@ -925,6 +1028,21 @@ export default function SecurityQuestionnaire() {
               </p>
             </div>
             
+            {preFlightResult && preFlightResult.criticalBlockers.length > 0 && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription className="flex items-center justify-between gap-2">
+                  <span>
+                    Pre-flight check found <strong>{preFlightResult.criticalBlockers.length} critical blocker{preFlightResult.criticalBlockers.length !== 1 ? "s" : ""}</strong> to address before your audit.
+                  </span>
+                  <Button variant="outline" size="sm" onClick={() => setLocation("/pre-flight-check")} className="shrink-0">
+                    View Blockers
+                    <ExternalLink className="h-3 w-3 ml-1" />
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+
             <div className="flex flex-wrap gap-3 justify-center pt-2">
               {responses.blockchain_focused && (
                 <Button

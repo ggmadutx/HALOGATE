@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,7 @@ import {
   AlertCircle,
   Tag,
   User,
+  RefreshCw,
 } from "lucide-react";
 import type { ComplianceEvent, InsertComplianceEvent, User as UserType } from "@shared/schema";
 import { insertComplianceEventSchema } from "@shared/schema";
@@ -338,6 +339,24 @@ export default function ComplianceCalendar() {
     },
   });
 
+  const syncMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/compliance-calendar/auto-populate"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/calendar/events"] });
+      toast({ title: "Deadlines Synced", description: "Calendar updated with latest deadlines from all compliance sources." });
+    },
+    onError: () => {
+      toast({ title: "Sync Failed", description: "Could not sync deadlines. Please try again.", variant: "destructive" });
+    },
+  });
+
+  // Auto-sync on first load if calendar is empty
+  useEffect(() => {
+    if (events && events.length === 0) {
+      syncMutation.mutate();
+    }
+  }, [events?.length === 0]);
+
   const filteredEvents = useMemo(() => {
     if (!events) return [];
     let filtered = events;
@@ -409,10 +428,16 @@ export default function ComplianceCalendar() {
             Track and manage compliance events, deadlines, and reviews
           </p>
         </div>
-        <Button onClick={handleAddEvent} data-testid="button-add-event">
-          <Plus className="h-4 w-4 mr-2" />
-          Add Event
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => syncMutation.mutate()} disabled={syncMutation.isPending} data-testid="button-sync-deadlines">
+            <RefreshCw className={`h-4 w-4 mr-2 ${syncMutation.isPending ? "animate-spin" : ""}`} />
+            {syncMutation.isPending ? "Syncing..." : "Sync Deadlines"}
+          </Button>
+          <Button onClick={handleAddEvent} data-testid="button-add-event">
+            <Plus className="h-4 w-4 mr-2" />
+            Add Event
+          </Button>
+        </div>
       </div>
 
       <Card>

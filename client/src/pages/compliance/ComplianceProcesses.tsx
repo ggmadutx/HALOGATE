@@ -395,7 +395,7 @@ const complianceProcesses: ComplianceProcess[] = [
     ],
     featureLinks: [
       { id: "f1", name: "Vendor Management", path: "/vendor-management", icon: Building2 },
-      { id: "f2", name: "Third Party Risk", path: "/vendor-management?tab=third-party", icon: AlertTriangle },
+      { id: "f2", name: "Third-Party Risk", path: "/vendor-management?tab=third-party", icon: AlertTriangle },
     ],
     automationEnabled: true,
     autoReminders: true,
