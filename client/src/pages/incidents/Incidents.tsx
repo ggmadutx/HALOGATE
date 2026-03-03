@@ -38,6 +38,8 @@ import {
   Phone,
   Globe,
   Zap,
+  Search,
+  X,
 } from "lucide-react";
 import { format } from "date-fns";
 import type { Incident, InsertIncident } from "@shared/schema";
@@ -52,6 +54,9 @@ import {
 export default function Incidents({ showHeader = true }: { showHeader?: boolean }) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isSimulationOpen, setIsSimulationOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [severityFilter, setSeverityFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const { toast } = useToast();
 
   const { data: incidents, isLoading } = useQuery<Incident[]>({
@@ -120,8 +125,20 @@ export default function Incidents({ showHeader = true }: { showHeader?: boolean 
     createMutation.mutate(data);
   };
 
-  const openIncidents = incidents?.filter((i) => i.status === "open") || [];
-  const closedIncidents = incidents?.filter((i) => i.status === "closed") || [];
+  const filteredIncidents = (incidents || []).filter((i) => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch = !q ||
+      (i.title?.toLowerCase().includes(q)) ||
+      (i.description?.toLowerCase().includes(q)) ||
+      (i.affectedSystems?.toLowerCase().includes(q));
+    const matchesSeverity = severityFilter === "all" || i.severity === severityFilter;
+    const matchesStatus = statusFilter === "all" || i.status === statusFilter;
+    return matchesSearch && matchesSeverity && matchesStatus;
+  });
+
+  const openIncidents = filteredIncidents.filter((i) => i.status !== "closed" && i.status !== "resolved");
+  const closedIncidents = filteredIncidents.filter((i) => i.status === "closed" || i.status === "resolved");
+  const hasActiveFilters = searchQuery || severityFilter !== "all" || statusFilter !== "all";
 
   return (
     <div className="space-y-6">
@@ -270,32 +287,87 @@ export default function Incidents({ showHeader = true }: { showHeader?: boolean 
           <CardContent>
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5 text-amber-500" />
-              <span className="text-2xl font-semibold">{openIncidents.length}</span>
+              <span className="text-2xl font-semibold">{(incidents || []).filter(i => i.status !== "closed" && i.status !== "resolved").length}</span>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Resolved This Month</CardDescription>
+            <CardDescription>Resolved</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-500" />
-              <span className="text-2xl font-semibold">{closedIncidents.length}</span>
+              <span className="text-2xl font-semibold">{(incidents || []).filter(i => i.status === "closed" || i.status === "resolved").length}</span>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Avg Resolution Time</CardDescription>
+            <CardDescription>Critical / High</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-muted-foreground" />
-              <span className="text-2xl font-semibold">24h</span>
+              <AlertCircle className="h-5 w-5 text-red-500" />
+              <span className="text-2xl font-semibold">{(incidents || []).filter(i => i.severity === "critical" || i.severity === "high").length}</span>
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Search & Filter */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search incidents…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+        <Select value={severityFilter} onValueChange={setSeverityFilter}>
+          <SelectTrigger className="w-full sm:w-[150px]">
+            <SelectValue placeholder="Severity" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Severities</SelectItem>
+            <SelectItem value="critical">Critical</SelectItem>
+            <SelectItem value="high">High</SelectItem>
+            <SelectItem value="medium">Medium</SelectItem>
+            <SelectItem value="low">Low</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-[140px]">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="open">Open</SelectItem>
+            <SelectItem value="resolved">Resolved</SelectItem>
+            <SelectItem value="closed">Closed</SelectItem>
+          </SelectContent>
+        </Select>
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { setSearchQuery(""); setSeverityFilter("all"); setStatusFilter("all"); }}
+            className="text-muted-foreground"
+          >
+            <X className="h-4 w-4 mr-1" />
+            Clear
+          </Button>
+        )}
       </div>
 
       {/* Escalation Protocol */}

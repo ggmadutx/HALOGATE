@@ -443,13 +443,15 @@ function NeedsAttentionCard({
   );
 }
 
-function QuickStatsRow({ stats, hasData }: { stats?: DashboardStats; hasData?: boolean }) {
+function QuickStatsRow({ stats, hasData, predictiveAlertCount }: { stats?: DashboardStats; hasData?: boolean; predictiveAlertCount?: number }) {
   // Show actual values when data exists, show "—" placeholder only when explicitly no data
   const getValue = (value: number | undefined, suffix?: string) => {
     if (value === undefined && !hasData) return "—";
     const numValue = value ?? 0;
     return suffix ? `${numValue}${suffix}` : numValue;
   };
+
+  const alertCount = predictiveAlertCount ?? 0;
 
   const items = [
     {
@@ -488,10 +490,19 @@ function QuickStatsRow({ stats, hasData }: { stats?: DashboardStats; hasData?: b
       bgColor: "bg-amber-500/10",
       subtitle: stats?.dataCategories === 0 ? "Not inventoried" : undefined,
     },
+    {
+      label: "Early Warnings",
+      value: alertCount,
+      href: "/lifecycle",
+      icon: Brain,
+      color: alertCount > 0 ? "text-orange-500" : "text-emerald-500",
+      bgColor: alertCount > 0 ? "bg-orange-500/10" : "bg-emerald-500/10",
+      subtitle: alertCount === 0 ? "All clear" : "predictive alerts",
+    },
   ];
 
   return (
-    <StatGrid columns={4}>
+    <StatGrid columns={5}>
       {items.map((item) => (
         <RoundedStatCard
           key={item.label}
@@ -667,6 +678,11 @@ export default function Dashboard() {
     queryKey: ["/api/dashboard/stats"],
   });
 
+  const { data: predictiveData } = useQuery<{ tasks: any[]; summary: Record<string, number> }>({
+    queryKey: ["/api/predictive/insights"],
+  });
+  const predictiveAlertCount = predictiveData?.tasks?.length ?? 0;
+
   const { data: roadmapTasks } = useQuery<RoadmapTask[]>({
     queryKey: ["/api/roadmap"],
   });
@@ -825,7 +841,7 @@ export default function Dashboard() {
       )}
 
       <div data-tour-step="dashboard-widgets">
-        <QuickStatsRow stats={stats} hasData={!!stats} />
+        <QuickStatsRow stats={stats} hasData={!!stats} predictiveAlertCount={predictiveAlertCount} />
       </div>
 
       <ComplianceNerveCenter />

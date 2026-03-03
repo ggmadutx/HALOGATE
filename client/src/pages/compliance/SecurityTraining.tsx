@@ -614,14 +614,22 @@ function CompletionsTab() {
                     <TableHead>Program</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Score</TableHead>
+                    <TableHead>Due Date</TableHead>
                     <TableHead>Completed Date</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {sortedCompletions.map((completion) => (
+                  {sortedCompletions.map((completion) => {
+                    const now = new Date();
+                    const due = completion.dueDate ? new Date(completion.dueDate) : null;
+                    const isOverdue = due != null && due < now && completion.status !== "completed";
+                    const daysUntilDue = due != null
+                      ? Math.ceil((due.getTime() - now.getTime()) / 86400000)
+                      : null;
+                    return (
                     <TableRow
                       key={completion.id}
-                      className={completion.status === "overdue" ? "bg-destructive/5" : ""}
+                      className={completion.status === "overdue" || isOverdue ? "bg-destructive/5" : ""}
                       data-testid={`row-completion-${completion.id}`}
                     >
                       <TableCell className="font-medium" data-testid={`text-completion-user-${completion.id}`}>
@@ -641,13 +649,25 @@ function CompletionsTab() {
                       <TableCell data-testid={`text-completion-score-${completion.id}`}>
                         {completion.score != null ? `${completion.score}%` : "-"}
                       </TableCell>
+                      <TableCell data-testid={`text-completion-due-${completion.id}`}>
+                        {due ? (
+                          <span className={isOverdue ? "text-red-500 font-medium" : daysUntilDue !== null && daysUntilDue <= 7 ? "text-amber-500 font-medium" : undefined}>
+                            {due.toLocaleDateString()}
+                            {isOverdue && <span className="ml-1 text-xs">({Math.abs(daysUntilDue!)}d overdue)</span>}
+                            {!isOverdue && daysUntilDue !== null && daysUntilDue <= 7 && (
+                              <span className="ml-1 text-xs">({daysUntilDue}d left)</span>
+                            )}
+                          </span>
+                        ) : "-"}
+                      </TableCell>
                       <TableCell data-testid={`text-completion-date-${completion.id}`}>
                         {completion.completedAt
                           ? new Date(completion.completedAt).toLocaleDateString()
                           : "-"}
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
