@@ -438,6 +438,70 @@ export function registerLifecycleRoutes(app: Express): void {
     }
   });
 
+  // CSV export — must be declared before /:id to avoid being swallowed
+  app.get("/api/lifecycle/tasks/export", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = req.query.orgProfileId as string | undefined;
+      const statusParam = req.query.status as string | undefined;
+      const priorityParam = req.query.priority as string | undefined;
+
+      const conditions: ReturnType<typeof eq>[] = [];
+      if (orgProfileId) conditions.push(eq(lifecycleTasks.orgProfileId, orgProfileId));
+      if (statusParam) {
+        const statuses = statusParam.split(",").map(s => s.trim()).filter(Boolean);
+        if (statuses.length === 1) conditions.push(eq(lifecycleTasks.status, statuses[0] as any));
+        else if (statuses.length > 1) conditions.push(inArray(lifecycleTasks.status, statuses as any[]) as any);
+      }
+      if (priorityParam) {
+        const priorities = priorityParam.split(",").map(p => p.trim()).filter(Boolean);
+        if (priorities.length === 1) conditions.push(eq(lifecycleTasks.priority, priorities[0]));
+        else if (priorities.length > 1) conditions.push(inArray(lifecycleTasks.priority, priorities) as any);
+      }
+
+      const rows = await db
+        .select()
+        .from(lifecycleTasks)
+        .where(conditions.length > 0 ? and(...(conditions as any[])) : undefined)
+        .orderBy(asc(lifecycleTasks.dueDate));
+
+      const now = new Date();
+      const escape = (v: unknown) => {
+        const s = v == null ? "" : String(v);
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+
+      const headers = ["ID", "Title", "Description", "Status", "Priority", "Stage", "Source Module", "Task Type", "Due Date", "Is Overdue", "Days Until Due", "Created At"];
+      const csvRows = rows.map(t => {
+        const isOverdue = t.dueDate != null && new Date(t.dueDate) < now && t.status !== "completed";
+        const daysUntilDue = t.dueDate != null ? Math.ceil((new Date(t.dueDate).getTime() - now.getTime()) / 86400000) : "";
+        return [
+          escape(t.id),
+          escape(t.title),
+          escape(t.description),
+          escape(t.status),
+          escape(t.priority),
+          escape(t.lifecycleStage),
+          escape(t.sourceModule),
+          escape(t.taskType),
+          escape(t.dueDate ? new Date(t.dueDate).toISOString().split("T")[0] : ""),
+          escape(isOverdue ? "Yes" : "No"),
+          escape(daysUntilDue),
+          escape(t.createdAt ? new Date(t.createdAt).toISOString().split("T")[0] : ""),
+        ].join(",");
+      });
+
+      const csv = [headers.join(","), ...csvRows].join("\n");
+      const filename = `lifecycle_tasks_${new Date().toISOString().split("T")[0]}.csv`;
+
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.send(csv);
+    } catch (error) {
+      logger.error("Error exporting lifecycle tasks:", error);
+      res.status(500).json({ error: "Failed to export lifecycle tasks" });
+    }
+  });
+
   app.get("/api/lifecycle/tasks/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const task = await storage.getLifecycleTask(req.params.id);

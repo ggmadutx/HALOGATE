@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { CertificationPageHeader, CertificationEmptyState } from "@/components/audit/CertificationPageHeader";
 import { getCertificationConfig } from "@/lib/certificationConfig";
@@ -30,6 +30,9 @@ import {
   Pencil,
   RefreshCw,
   Download,
+  Search,
+  X,
+  Filter,
 } from "lucide-react";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 
@@ -399,6 +402,13 @@ function RiskDialog({ risk, open, onOpenChange }: {
   );
 }
 
+function getRiskLevel(score: number): string {
+  if (score >= 20) return "critical";
+  if (score >= 12) return "high";
+  if (score >= 6) return "medium";
+  return "low";
+}
+
 function RiskRegisterTab() {
   const [addOpen, setAddOpen] = useState(false);
   const [editRisk, setEditRisk] = useState<Risk | undefined>();
@@ -406,6 +416,9 @@ function RiskRegisterTab() {
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [gapImportData, setGapImportData] = useState<any>(null);
   const [selectedGapsForImport, setSelectedGapsForImport] = useState<Set<string>>(new Set());
+  const [riskSearch, setRiskSearch] = useState("");
+  const [riskLevelFilter, setRiskLevelFilter] = useState("all");
+  const [riskStatusFilter, setRiskStatusFilter] = useState("all");
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery<ApiResponse<Risk[]>>({
@@ -413,6 +426,18 @@ function RiskRegisterTab() {
   });
 
   const risks = data?.data || [];
+
+  const filteredRisks = useMemo(() => {
+    return risks.filter((r) => {
+      const matchesSearch = !riskSearch ||
+        r.title.toLowerCase().includes(riskSearch.toLowerCase()) ||
+        r.category.toLowerCase().includes(riskSearch.toLowerCase());
+      const level = getRiskLevel(r.inherentScore);
+      const matchesLevel = riskLevelFilter === "all" || level === riskLevelFilter;
+      const matchesStatus = riskStatusFilter === "all" || r.status === riskStatusFilter;
+      return matchesSearch && matchesLevel && matchesStatus;
+    });
+  }, [risks, riskSearch, riskLevelFilter, riskStatusFilter]);
 
   const loadGapsForImport = useMutation({
     mutationFn: async () => {
@@ -487,9 +512,58 @@ function RiskRegisterTab() {
           </div>
         </CardHeader>
         <CardContent>
+          {/* Search + Filter bar */}
+          <div className="flex flex-col sm:flex-row gap-2 mb-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search risks..."
+                value={riskSearch}
+                onChange={(e) => setRiskSearch(e.target.value)}
+                className="pl-9"
+                data-testid="input-search-risks"
+              />
+              {riskSearch && (
+                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setRiskSearch("")}>
+                  <X className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+            <Select value={riskLevelFilter} onValueChange={setRiskLevelFilter}>
+              <SelectTrigger className="w-full sm:w-36" data-testid="select-risk-level-filter">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Risk Level" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Levels</SelectItem>
+                <SelectItem value="critical">Critical (20+)</SelectItem>
+                <SelectItem value="high">High (12–19)</SelectItem>
+                <SelectItem value="medium">Medium (6–11)</SelectItem>
+                <SelectItem value="low">Low (&lt;6)</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={riskStatusFilter} onValueChange={setRiskStatusFilter}>
+              <SelectTrigger className="w-full sm:w-36" data-testid="select-risk-status-filter">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="open">Open</SelectItem>
+                <SelectItem value="in_treatment">In Treatment</SelectItem>
+                <SelectItem value="mitigated">Mitigated</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+                <SelectItem value="closed">Closed</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           {risks.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-risks">
               No risks found. Add your first risk to get started.
+            </p>
+          ) : filteredRisks.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-risks-filtered">
+              No risks match the current filters.
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -498,8 +572,7 @@ function RiskRegisterTab() {
                   <TableRow>
                     <TableHead>Title</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Likelihood</TableHead>
-                    <TableHead>Impact</TableHead>
+                    <TableHead>Level</TableHead>
                     <TableHead>Inherent Score</TableHead>
                     <TableHead>Treatment</TableHead>
                     <TableHead>Status</TableHead>
@@ -507,20 +580,21 @@ function RiskRegisterTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {risks.map((risk) => (
+                  {filteredRisks.map((risk) => (
                     <TableRow key={risk.id} data-testid={`row-risk-${risk.id}`}>
-                      <TableCell className="font-medium" data-testid={`text-risk-title-${risk.id}`}>
+                      <TableCell className="font-medium max-w-[200px] truncate" data-testid={`text-risk-title-${risk.id}`}>
                         {risk.title}
                       </TableCell>
                       <TableCell data-testid={`text-risk-category-${risk.id}`}>
                         <Badge variant="outline">{risk.category}</Badge>
                       </TableCell>
-                      <TableCell data-testid={`text-risk-likelihood-${risk.id}`}>{risk.likelihood}</TableCell>
-                      <TableCell data-testid={`text-risk-impact-${risk.id}`}>{risk.impact}</TableCell>
-                      <TableCell data-testid={`badge-risk-score-${risk.id}`}>
-                        <Badge variant={scoreBadgeVariant(risk.inherentScore)}>
-                          {risk.inherentScore}
+                      <TableCell data-testid={`badge-risk-level-${risk.id}`}>
+                        <Badge variant={scoreBadgeVariant(risk.inherentScore)} className="capitalize">
+                          {getRiskLevel(risk.inherentScore)}
                         </Badge>
+                      </TableCell>
+                      <TableCell data-testid={`badge-risk-score-${risk.id}`}>
+                        <span className="text-sm text-muted-foreground">{risk.inherentScore}</span>
                       </TableCell>
                       <TableCell data-testid={`text-risk-treatment-${risk.id}`}>
                         {risk.treatmentOption ? (

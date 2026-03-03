@@ -480,6 +480,142 @@ function RecordCompletionDialog({ open, onOpenChange, programs }: { open: boolea
   );
 }
 
+const bulkAssignSchema = z.object({
+  programId: z.string().min(1, "Program is required"),
+  userNames: z.string().min(1, "At least one user name is required"),
+  userRole: z.string().min(1, "Role is required"),
+  dueDate: z.string().min(1, "Due date is required"),
+});
+
+type BulkAssignValues = z.infer<typeof bulkAssignSchema>;
+
+function BulkAssignDialog({ open, onOpenChange, programs }: { open: boolean; onOpenChange: (open: boolean) => void; programs: TrainingProgram[] }) {
+  const { toast } = useToast();
+
+  const form = useForm<BulkAssignValues>({
+    resolver: zodResolver(bulkAssignSchema),
+    defaultValues: {
+      programId: "",
+      userNames: "",
+      userRole: "",
+      dueDate: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0],
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (values: BulkAssignValues) => {
+      const names = values.userNames.split(",").map(n => n.trim()).filter(Boolean);
+      await Promise.all(
+        names.map(name =>
+          apiRequest("POST", "/api/security-training/completions", {
+            userName: name,
+            userRole: values.userRole,
+            programId: values.programId,
+            status: "assigned",
+            dueDate: values.dueDate,
+          })
+        )
+      );
+      return names.length;
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/security-training/completions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/security-training/summary"] });
+      toast({ title: "Training Assigned", description: `Training assigned to ${count} user${count !== 1 ? "s" : ""}.` });
+      onOpenChange(false);
+      form.reset();
+    },
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[480px]">
+        <DialogHeader>
+          <DialogTitle data-testid="dialog-title-bulk-assign">Assign Training</DialogTitle>
+          <DialogDescription>Assign a training program to one or more users at once.</DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="programId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Training Program</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-bulk-assign-program">
+                        <SelectValue placeholder="Select a program" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {programs.filter(p => p.isActive).map(p => (
+                        <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="userNames"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>User Names (comma-separated)</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      {...field}
+                      placeholder="Alice Smith, Bob Jones, Carol Williams"
+                      rows={2}
+                      data-testid="input-bulk-assign-users"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="userRole"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="All Staff" data-testid="input-bulk-assign-role" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="dueDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Due Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} data-testid="input-bulk-assign-due-date" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={mutation.isPending} data-testid="button-bulk-assign-submit">
+                {mutation.isPending ? "Assigning..." : "Assign Training"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function TrainingProgramsTab() {
   const [addOpen, setAddOpen] = useState(false);
 
@@ -569,6 +705,7 @@ function TrainingProgramsTab() {
 
 function CompletionsTab() {
   const [recordOpen, setRecordOpen] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
 
   const { data: completionsData, isLoading: completionsLoading } = useQuery<ApiResponse<TrainingCompletion[]>>({
     queryKey: ["/api/security-training/completions"],
@@ -594,10 +731,16 @@ function CompletionsTab() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-lg" data-testid="text-completions-title">Training Completions</CardTitle>
-          <Button onClick={() => setRecordOpen(true)} data-testid="button-record-completion">
-            <Plus className="h-4 w-4 mr-2" />
-            Record Completion
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setAssignOpen(true)} data-testid="button-assign-training">
+              <Users className="h-4 w-4 mr-2" />
+              Assign Training
+            </Button>
+            <Button onClick={() => setRecordOpen(true)} data-testid="button-record-completion">
+              <Plus className="h-4 w-4 mr-2" />
+              Record Completion
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {sortedCompletions.length === 0 ? (
@@ -675,6 +818,7 @@ function CompletionsTab() {
         </CardContent>
       </Card>
       <RecordCompletionDialog open={recordOpen} onOpenChange={setRecordOpen} programs={programs} />
+      <BulkAssignDialog open={assignOpen} onOpenChange={setAssignOpen} programs={programs} />
     </div>
   );
 }

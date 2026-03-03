@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, FileSearch, Download, Eye, CheckCircle2, XCircle, AlertTriangle, Scale, Shield, Users, Globe, FileCheck, Brain, Check, FileDown } from "lucide-react";
+import { Plus, FileSearch, Download, Eye, CheckCircle2, XCircle, AlertTriangle, Scale, Shield, Users, Globe, FileCheck, Brain, Check, FileDown, Search, X, Filter } from "lucide-react";
 import { format } from "date-fns";
 import { WorkflowStatus } from "@/components/ui/FlowDiagram";
 import { useAuth } from "@/hooks/use-auth";
@@ -185,6 +185,8 @@ export default function DPIA() {
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [selectedDpia, setSelectedDpia] = useState<DataProtectionImpactAssessment | null>(null);
   const [activeTab, setActiveTab] = useState("processing");
+  const [dpiaSearch, setDpiaSearch] = useState("");
+  const [dpiaStatusFilter, setDpiaStatusFilter] = useState("all");
   
   const [formData, setFormData] = useState({
     projectName: "",
@@ -273,6 +275,17 @@ export default function DPIA() {
   const { data: dpias, isLoading } = useQuery<DataProtectionImpactAssessment[]>({
     queryKey: ["/api/data-protection-impact-assessments"],
   });
+
+  const filteredDpias = useMemo(() => {
+    if (!dpias) return [];
+    return dpias.filter((d) => {
+      const matchesSearch = !dpiaSearch ||
+        d.projectName.toLowerCase().includes(dpiaSearch.toLowerCase()) ||
+        (d.assessmentNumber || "").toLowerCase().includes(dpiaSearch.toLowerCase());
+      const matchesStatus = dpiaStatusFilter === "all" || d.status === dpiaStatusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [dpias, dpiaSearch, dpiaStatusFilter]);
 
   const createMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
@@ -1600,6 +1613,41 @@ export default function DPIA() {
           <CardDescription>All Data Protection Impact Assessments</CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Search + Filter bar */}
+          <div className="flex flex-col sm:flex-row gap-2 mb-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search DPIAs..."
+                value={dpiaSearch}
+                onChange={(e) => setDpiaSearch(e.target.value)}
+                className="pl-9"
+                data-testid="input-search-dpias"
+              />
+              {dpiaSearch && (
+                <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setDpiaSearch("")}>
+                  <X className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+            <Select value={dpiaStatusFilter} onValueChange={setDpiaStatusFilter}>
+              <SelectTrigger className="w-full sm:w-44" data-testid="select-dpia-status-filter">
+                <Filter className="h-4 w-4 mr-2" />
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="in_review">In Review</SelectItem>
+                <SelectItem value="pending_dpo_approval">Pending DPO Approval</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="approved_with_conditions">Approved with Conditions</SelectItem>
+                <SelectItem value="requires_consultation">Requires Consultation</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map(i => (
@@ -1613,8 +1661,14 @@ export default function DPIA() {
               ))}
             </div>
           ) : dpias && dpias.length > 0 ? (
+            filteredDpias.length === 0 ? (
+              <div className="text-center py-8">
+                <FileSearch className="h-10 w-10 mx-auto text-muted-foreground opacity-40 mb-2" />
+                <p className="text-sm text-muted-foreground">No DPIAs match your filters</p>
+              </div>
+            ) : (
             <div className="space-y-3">
-              {dpias.map((dpia) => (
+              {filteredDpias.map((dpia) => (
                 <div
                   key={dpia.id}
                   className="flex items-center justify-between gap-4 p-4 border rounded-md"
@@ -1669,6 +1723,7 @@ export default function DPIA() {
                 </div>
               ))}
             </div>
+            )
           ) : (
             <div className="text-center py-12">
               <FileSearch className="h-12 w-12 mx-auto text-muted-foreground opacity-50" />

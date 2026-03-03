@@ -45,6 +45,7 @@ import {
   Search,
   X,
   Filter,
+  Download,
 } from "lucide-react";
 import { format, differenceInDays, isPast, isFuture } from "date-fns";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
@@ -396,6 +397,24 @@ function TaskListSection({
             <CardTitle className="text-lg">Lifecycle Tasks</CardTitle>
             <CardDescription>{filtered.length} task{filtered.length !== 1 ? "s" : ""}</CardDescription>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            data-testid="button-export-lifecycle-tasks"
+            onClick={() => {
+              const url = "/api/lifecycle/tasks/export";
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `lifecycle_tasks_${new Date().toISOString().split("T")[0]}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }}
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </Button>
         </div>
         <div className="flex gap-2 mt-2">
           <div className="relative flex-1">
