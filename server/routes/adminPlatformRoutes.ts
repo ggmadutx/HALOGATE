@@ -192,26 +192,29 @@ export function registerAdminPlatformRoutes(app: Express): void {
         }
       }
 
-      const createdAccounts: Array<{ id: string; orgId: string; orgName: string; tier: string }> = [];
-      for (const org of orgsToUse) {
-        const [account] = await db.insert(billingAccounts).values({
-          orgProfileId: org.id,
-          billingName: org.name,
-          billingEmail: `billing@${org.name.toLowerCase().replace(/\s+/g, '')}.com`,
-          billingAddress: `${Math.floor(Math.random() * 9000) + 1000} Enterprise Way`,
-          billingCity: ["San Francisco", "New York", "Austin", "Seattle", "Denver"][Math.floor(Math.random() * 5)],
-          billingState: ["CA", "NY", "TX", "WA", "CO"][Math.floor(Math.random() * 5)],
-          billingZip: String(Math.floor(Math.random() * 90000) + 10000),
-          billingCountry: "United States",
-          taxId: `${Math.floor(Math.random() * 90) + 10}-${Math.floor(Math.random() * 9000000) + 1000000}`,
-          paymentTerms: ["net_15", "net_30", "net_45"][Math.floor(Math.random() * 3)] as any,
-          currency: "USD",
-          status: "active",
-          creditLimit: String([10000, 25000, 50000, 100000][Math.floor(Math.random() * 4)]),
-          currentBalance: "0",
-        }).returning()
-        createdAccounts.push({ id: account.id, orgId: org.id, orgName: org.name, tier: org.tier });
-      }
+      const accountValues = orgsToUse.map(org => ({
+        orgProfileId: org.id,
+        billingName: org.name,
+        billingEmail: `billing@${org.name.toLowerCase().replace(/\s+/g, '')}.com`,
+        billingAddress: `${Math.floor(Math.random() * 9000) + 1000} Enterprise Way`,
+        billingCity: ["San Francisco", "New York", "Austin", "Seattle", "Denver"][Math.floor(Math.random() * 5)],
+        billingState: ["CA", "NY", "TX", "WA", "CO"][Math.floor(Math.random() * 5)],
+        billingZip: String(Math.floor(Math.random() * 90000) + 10000),
+        billingCountry: "United States",
+        taxId: `${Math.floor(Math.random() * 90) + 10}-${Math.floor(Math.random() * 9000000) + 1000000}`,
+        paymentTerms: ["net_15", "net_30", "net_45"][Math.floor(Math.random() * 3)] as any,
+        currency: "USD",
+        status: "active",
+        creditLimit: String([10000, 25000, 50000, 100000][Math.floor(Math.random() * 4)]),
+        currentBalance: "0",
+      }));
+      const insertedAccounts = await db.insert(billingAccounts).values(accountValues).returning();
+      const createdAccounts = insertedAccounts.map((account, i) => ({
+        id: account.id,
+        orgId: orgsToUse[i].id,
+        orgName: orgsToUse[i].name,
+        tier: orgsToUse[i].tier,
+      }));
 
       const tierPricing: Record<string, number> = {
         diy: 419,

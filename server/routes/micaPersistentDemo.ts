@@ -1557,6 +1557,9 @@ QUIZ TOPICS:
       const { search } = req.query;
       const searchQuery = typeof search === "string" ? search.trim() : "";
 
+      const page = req.query.page !== undefined ? Math.max(1, parseInt(req.query.page as string) || 1) : null;
+      const limit = page !== null ? Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50)) : null;
+
       if (searchQuery) {
         // Full-text search across policies (not cached - dynamic query)
         const searchPattern = `%${searchQuery}%`;
@@ -1574,10 +1577,18 @@ QUIZ TOPICS:
           )
           .orderBy(policyTemplatesTable.title);
 
+        if (page !== null && limit !== null) {
+          const { paginatedItems, totalCount } = paginateArray(policies, page, limit);
+          return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+        }
         res.json(policies);
       } else {
         // Return all policies (skip Redis cache — payload exceeds 10MB Upstash limit)
         const policyList = await storage.getPolicies();
+        if (page !== null && limit !== null) {
+          const { paginatedItems, totalCount } = paginateArray(policyList, page, limit);
+          return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+        }
         res.json(policyList);
       }
     } catch (error) {

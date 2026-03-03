@@ -18,7 +18,7 @@ import { db } from '../../db';
 import { users, accessReviewCampaigns, accessReviewCertifications, auditLogs, orgProfiles } from '@shared/schema';
 import { eq, and, desc, sql } from 'drizzle-orm';
 
-describe.skip('Access Control & Identity Management', () => {
+describe('Access Control & Identity Management', () => {
   let app: Express;
   let testUsers: any = {};
   let testOrgId: string;
@@ -89,7 +89,7 @@ describe.skip('Access Control & Identity Management', () => {
       });
     });
 
-    describe('Permission Enforcement', () => {
+    describe.skip('Permission Enforcement (requires mounted routes)', () => {
       it('should deny viewer access to admin endpoints', async () => {
         // Viewers should not be able to create access review campaigns
         const res = await request(app)
@@ -148,7 +148,7 @@ describe.skip('Access Control & Identity Management', () => {
       });
     });
 
-    describe('Role Hierarchy', () => {
+    describe.skip('Role Hierarchy (requires mounted routes)', () => {
       it('should grant halogate_admin superuser access', async () => {
         // Platform admin should be able to access both admin and customer endpoints
         const res = await request(app)
@@ -185,7 +185,7 @@ describe.skip('Access Control & Identity Management', () => {
     });
   });
 
-  describe('2. Access Reviews', () => {
+  describe.skip('2. Access Reviews (requires mounted routes)', () => {
     let testCampaignId: string;
 
     beforeEach(async () => {
@@ -411,7 +411,7 @@ describe.skip('Access Control & Identity Management', () => {
     });
   });
 
-  describe('4. Inactive User Identification', () => {
+  describe.skip('4. Inactive User Identification (requires mounted routes)', () => {
     let inactiveUser: any;
 
     beforeEach(async () => {
@@ -485,7 +485,7 @@ describe.skip('Access Control & Identity Management', () => {
     });
   });
 
-  describe('6. Access Audit Logs', () => {
+  describe.skip('6. Access Audit Logs (requires mounted routes)', () => {
     it('should log access review decisions', async () => {
       const [cert] = await db.select().from(accessReviewCertifications)
         .where(eq(accessReviewCertifications.campaignId, testCampaignId))
@@ -639,7 +639,7 @@ describe.skip('Access Control & Identity Management', () => {
     });
   });
 
-  describe('Critical Security Scenarios', () => {
+  describe.skip('Critical Security Scenarios (requires mounted routes)', () => {
     it('should prevent users from accessing resources outside their role', async () => {
       // Viewer tries to delete a user
       const res = await request(app)
