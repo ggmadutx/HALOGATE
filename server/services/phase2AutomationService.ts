@@ -455,6 +455,46 @@ export async function setPolicyReviewSchedule(
   }
 }
 
+// ─── Incident: Post-Recovery Review ───────────────────────────────────────────
+
+export async function createPostIncidentReviewTask(
+  incident: { id: string; title: string; severity: string; orgProfileId?: string | null }
+) {
+  try {
+    if (await openTaskExists("incident_response", incident.id, "post_incident_review")) {
+      logger.info(`[Phase2Automation] Skipping duplicate post-incident review task for incident ${incident.id}`);
+      return null;
+    }
+
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        orgProfileId: incident.orgProfileId,
+        title: `Post-Incident Review: ${incident.title}`,
+        description: `Incident "${incident.title}" has been recovered. A post-incident review (PIR) is required within 14 days to document lessons learned, root cause analysis, and preventive measures.`,
+        taskType: "audit",
+        lifecycleStage: "monitoring",
+        sourceModule: "incident_response",
+        sourceEntityId: incident.id,
+        sourceEntityType: "post_incident_review",
+        priority: incident.severity === "critical" || incident.severity === "high" ? "high" : "medium",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created post-incident review task ${task.id} for incident ${incident.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create post-incident review task:", error);
+    return null;
+  }
+}
+
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export const phase2AutomationService = {
@@ -468,4 +508,5 @@ export const phase2AutomationService = {
   createVendorRiskReviewTask,
   createTrainingFailureEscalationTask,
   setPolicyReviewSchedule,
+  createPostIncidentReviewTask,
 };

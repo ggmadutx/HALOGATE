@@ -443,7 +443,18 @@ export function registerLifecycleRoutes(app: Express): void {
       if (!task) {
         return res.status(404).json({ error: "Lifecycle task not found" });
       }
-      res.json(task);
+      const now = new Date();
+      res.json({
+        ...task,
+        isOverdue:
+          task.dueDate != null &&
+          new Date(task.dueDate) < now &&
+          task.status !== "completed",
+        daysUntilDue:
+          task.dueDate != null
+            ? Math.ceil((new Date(task.dueDate).getTime() - now.getTime()) / 86400000)
+            : null,
+      });
     } catch (error) {
       logger.error("Error fetching lifecycle task:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle task" });

@@ -64,13 +64,24 @@ app.get("/api/evidence-library/items", isAuthenticated, async (req: Request, res
       return { ...item, expiryStatus };
     });
 
-    // Server-side expiryStatus filter — supports single or comma-separated values
+    // Server-side filters — supports single or comma-separated values
     const expiryStatusParam = req.query.expiryStatus as string | undefined;
-    const filtered = expiryStatusParam
-      ? items.filter(item =>
-          expiryStatusParam.split(",").map(s => s.trim()).includes((item as any).expiryStatus)
-        )
-      : items;
+    const documentTypeParam = req.query.documentType as string | undefined;
+    const statusParam = req.query.status as string | undefined;
+
+    let filtered = items;
+    if (expiryStatusParam) {
+      const allowed = expiryStatusParam.split(",").map(s => s.trim());
+      filtered = filtered.filter(item => allowed.includes((item as any).expiryStatus));
+    }
+    if (documentTypeParam) {
+      const allowed = documentTypeParam.split(",").map(s => s.trim());
+      filtered = filtered.filter(item => allowed.includes((item as any).documentType));
+    }
+    if (statusParam) {
+      const allowed = statusParam.split(",").map(s => s.trim());
+      filtered = filtered.filter(item => allowed.includes((item as any).status));
+    }
 
     if (req.query.page !== undefined) {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
@@ -114,7 +125,20 @@ app.get("/api/evidence-library/items/:id", isAuthenticated, async (req: Request,
     if (item.orgProfileId && userOrgProfileId && item.orgProfileId !== userOrgProfileId) {
       return res.status(403).json({ error: "Access denied" });
     }
-    res.json(item);
+    const now = new Date();
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    let expiryStatus: string;
+    if (!(item as any).expirationDate) {
+      expiryStatus = "no_expiry";
+    } else {
+      const exp = new Date((item as any).expirationDate);
+      if (exp < now) expiryStatus = "expired";
+      else if (exp <= sevenDaysFromNow) expiryStatus = "critical";
+      else if (exp <= thirtyDaysFromNow) expiryStatus = "expiring_soon";
+      else expiryStatus = "ok";
+    }
+    res.json({ ...item, expiryStatus });
   } catch (error) {
     logger.error("Error fetching evidence item:", error);
     res.status(500).json({ error: "Failed to fetch evidence item" });

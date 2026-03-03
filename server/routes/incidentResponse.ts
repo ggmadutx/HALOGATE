@@ -26,6 +26,43 @@ function getUserName(req: Request): string | null {
   return `${first} ${last}`.trim() || user.claims?.email || null;
 }
 
+/** Attach computed metrics to an incident record */
+function withMetrics(incident: any) {
+  const now = new Date();
+  const detected = incident.detectedAt ? new Date(incident.detectedAt) : null;
+  const contained = incident.containedAt ? new Date(incident.containedAt) : null;
+  const recovered = incident.recoveredAt ? new Date(incident.recoveredAt) : null;
+  const closed = incident.closedAt ? new Date(incident.closedAt) : null;
+  const slaDue = incident.slaDueAt ? new Date(incident.slaDueAt) : null;
+
+  const daysOpen = detected
+    ? Math.ceil(((closed ?? now).getTime() - detected.getTime()) / 86_400_000)
+    : null;
+  const hoursToContain =
+    detected && contained
+      ? Math.round((contained.getTime() - detected.getTime()) / 3_600_000)
+      : null;
+  const hoursToResolve =
+    detected && recovered
+      ? Math.round((recovered.getTime() - detected.getTime()) / 3_600_000)
+      : null;
+
+  let slaStatus: string | null = null;
+  if (slaDue) {
+    if (incident.status === "closed") {
+      slaStatus = closed && closed <= slaDue ? "met" : "breached";
+    } else if (slaDue < now) {
+      slaStatus = "breached";
+    } else if (slaDue.getTime() - now.getTime() < 24 * 3_600_000) {
+      slaStatus = "at_risk";
+    } else {
+      slaStatus = "ok";
+    }
+  }
+
+  return { ...incident, daysOpen, hoursToContain, hoursToResolve, slaStatus };
+}
+
 async function logAuditEvent(
   req: Request,
   action: string,
@@ -259,41 +296,6 @@ export function registerIncidentResponseRoutes(app: Express): void {
       }
       const whereClause = and(...conditions);
 
-      // Attach computed metrics to each incident row
-      const now = new Date();
-      function withMetrics(incident: any) {
-        const detected = incident.detectedAt ? new Date(incident.detectedAt) : null;
-        const contained = incident.containedAt ? new Date(incident.containedAt) : null;
-        const recovered = incident.recoveredAt ? new Date(incident.recoveredAt) : null;
-        const closed = incident.closedAt ? new Date(incident.closedAt) : null;
-        const slaDue = incident.slaDueAt ? new Date(incident.slaDueAt) : null;
-
-        const daysOpen = detected
-          ? Math.ceil(((closed ?? now).getTime() - detected.getTime()) / 86_400_000)
-          : null;
-        const hoursToContain =
-          detected && contained
-            ? Math.round((contained.getTime() - detected.getTime()) / 3_600_000)
-            : null;
-        const hoursToResolve =
-          detected && recovered
-            ? Math.round((recovered.getTime() - detected.getTime()) / 3_600_000)
-            : null;
-        let slaStatus: string | null = null;
-        if (slaDue) {
-          if (incident.status === "closed") {
-            slaStatus = closed && closed <= slaDue ? "met" : "breached";
-          } else if (slaDue < now) {
-            slaStatus = "breached";
-          } else if (slaDue.getTime() - now.getTime() < 24 * 3_600_000) {
-            slaStatus = "at_risk";
-          } else {
-            slaStatus = "ok";
-          }
-        }
-        return { ...incident, daysOpen, hoursToContain, hoursToResolve, slaStatus };
-      }
-
       if (req.query.page) {
         const page = Math.max(1, parseInt(req.query.page as string) || 1);
         const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
@@ -336,7 +338,7 @@ export function registerIncidentResponseRoutes(app: Express): void {
 
       if (!incident) return sendNotFound(res, "Incident");
 
-      return sendSuccess(res, incident);
+      return sendSuccess(res, withMetrics(incident));
     } catch (error: any) {
       logger.error("[IncidentResponse] Failed to get incident:", error);
       return sendError(res, "Failed to retrieve incident");
@@ -413,6 +415,16 @@ export function registerIncidentResponseRoutes(app: Express): void {
         .set(updateData)
         .where(and(eq(incidentRecords.id, id), eq(incidentRecords.orgProfileId, orgProfileId)))
         .returning();
+
+      // Automation: create post-incident review task on first transition to "recovered"
+      if (parsed.data.status === "recovered" && existing.status !== "recovered") {
+        phase2AutomationService.createPostIncidentReviewTask({
+          id: updated.id,
+          title: updated.title,
+          severity: updated.severity ?? "medium",
+          orgProfileId: updated.orgProfileId,
+        }).catch(err => logger.warn("[AutomationWarn] Post-incident review task failed:", err));
+      }
 
       return sendSuccess(res, updated, "Incident updated successfully");
     } catch (error: any) {

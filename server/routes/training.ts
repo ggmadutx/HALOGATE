@@ -47,7 +47,23 @@ export function registerTrainingRoutes(app: Express): void {
 
   app.get("/api/training/modules", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const modules = await storage.getTrainingModules();
+      const allModules = await storage.getTrainingModules();
+
+      // Optional duration filters (in minutes)
+      const minDuration = req.query.minDuration ? parseInt(req.query.minDuration as string) : null;
+      const maxDuration = req.query.maxDuration ? parseInt(req.query.maxDuration as string) : null;
+      const requiredOnly = req.query.requiredOnly === "true";
+
+      let modules = allModules;
+      if (minDuration !== null && !isNaN(minDuration)) {
+        modules = modules.filter(m => (m as any).duration != null && (m as any).duration >= minDuration);
+      }
+      if (maxDuration !== null && !isNaN(maxDuration)) {
+        modules = modules.filter(m => (m as any).duration != null && (m as any).duration <= maxDuration);
+      }
+      if (requiredOnly) {
+        modules = modules.filter(m => (m as any).isRequired === true);
+      }
 
       if (req.query.page) {
         const page = Math.max(1, parseInt(req.query.page as string) || 1);
