@@ -215,12 +215,19 @@ function SummaryStrip({ tasks }: { tasks: PredictiveTask[] }) {
 
 const VISIBLE_LIMIT = 6;
 
+interface InsightsResponse {
+  tasks: PredictiveTask[];
+  summary: Record<string, number>;
+}
+
 export function PredictiveInsightsWidget() {
   const [expanded, setExpanded] = useState(false);
 
-  const { data: tasks = [], isLoading } = useQuery<PredictiveTask[]>({
+  const { data, isLoading } = useQuery<InsightsResponse>({
     queryKey: ["/api/predictive/insights"],
   });
+
+  const tasks = data?.tasks ?? [];
 
   const criticalCount = tasks.filter((t) => t.priority === "critical").length;
   const highCount = tasks.filter((t) => t.priority === "high").length;

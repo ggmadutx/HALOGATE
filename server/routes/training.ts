@@ -336,7 +336,15 @@ SOLUTIONS:
 
   app.get("/api/training/assignments", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
     try {
-      const assignments = await storage.getTrainingAssignments();
+      const rows = await storage.getTrainingAssignments();
+      const now = new Date();
+      const assignments = rows.map(a => ({
+        ...a,
+        isOverdue: a.dueDate != null && new Date(a.dueDate) < now && a.isActive,
+        daysUntilDue: a.dueDate != null
+          ? Math.ceil((new Date(a.dueDate).getTime() - now.getTime()) / 86400000)
+          : null,
+      }));
       res.json(assignments);
     } catch (error) {
       logger.error("Error fetching training assignments:", error);
@@ -351,11 +359,18 @@ SOLUTIONS:
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      
+
       const allAssignments = await storage.getTrainingAssignments();
-      const userAssignments = allAssignments.filter(a => 
-        a.isActive && (a.scope === "all_users" || a.targetUserId === userId)
-      );
+      const now = new Date();
+      const userAssignments = allAssignments
+        .filter(a => a.isActive && (a.scope === "all_users" || a.targetUserId === userId))
+        .map(a => ({
+          ...a,
+          isOverdue: a.dueDate != null && new Date(a.dueDate) < now,
+          daysUntilDue: a.dueDate != null
+            ? Math.ceil((new Date(a.dueDate).getTime() - now.getTime()) / 86400000)
+            : null,
+        }));
       res.json(userAssignments);
     } catch (error) {
       logger.error("Error fetching user assignments:", error);

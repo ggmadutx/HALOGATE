@@ -48,6 +48,9 @@ import {
   PlayCircle,
   Server,
   ArrowRight,
+  TrendingUp,
+  TrendingDown,
+  Minus,
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -98,6 +101,22 @@ interface BackupVerification {
   rpoMet: boolean | null;
 }
 
+interface BcdrDashboardData {
+  trend: {
+    passRate3m: number | null;
+    passRate3to6m: number | null;
+    passRate6to12m: number | null;
+    avgRtoAchieved: number | null;
+    avgRpoAchieved: number | null;
+  };
+  gaps: string[];
+  tests: {
+    total: number;
+    rtoCompliance: number | null;
+    rpoCompliance: number | null;
+  };
+}
+
 const testTypeLabels = {
   tabletop: "Tabletop Exercise",
   walkthrough: "Walk-through",
@@ -130,6 +149,12 @@ export default function BCDRTesting() {
   const { data: backupVerifications = [], isLoading: backupsLoading } = useQuery<BackupVerification[]>({
     queryKey: ["/api/backups/verifications"],
   });
+
+  // Fetch BCDR Dashboard (trend + gaps)
+  const { data: dashboardRaw } = useQuery<any>({
+    queryKey: ["/api/bcdr/dashboard"],
+  });
+  const bcdrDashboard: BcdrDashboardData | null = dashboardRaw?.data ?? dashboardRaw ?? null;
 
   // Create BCDR Test
   const createTestMutation = useMutation({
@@ -511,6 +536,87 @@ export default function BCDRTesting() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Trend & Gaps Card */}
+      {bcdrDashboard && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Pass Rate Trend */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <Activity className="h-4 w-4 text-muted-foreground" />
+                Pass Rate Trend
+              </CardTitle>
+              <CardDescription className="text-xs">Rolling 12-month windows</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {[
+                  { label: "Last 3 months", rate: bcdrDashboard.trend.passRate3m },
+                  { label: "3–6 months ago", rate: bcdrDashboard.trend.passRate3to6m },
+                  { label: "6–12 months ago", rate: bcdrDashboard.trend.passRate6to12m },
+                ].map(({ label, rate }) => {
+                  const Icon = rate === null ? Minus : rate >= 80 ? TrendingUp : TrendingDown;
+                  const color = rate === null ? "text-muted-foreground" : rate >= 80 ? "text-green-600" : "text-red-500";
+                  return (
+                    <div key={label} className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">{label}</span>
+                      <span className={`flex items-center gap-1 text-sm font-semibold ${color}`}>
+                        <Icon className="h-3.5 w-3.5" />
+                        {rate !== null ? `${rate}%` : "No data"}
+                      </span>
+                    </div>
+                  );
+                })}
+                {(bcdrDashboard.trend.avgRtoAchieved !== null || bcdrDashboard.trend.avgRpoAchieved !== null) && (
+                  <div className="pt-2 border-t space-y-1.5">
+                    {bcdrDashboard.trend.avgRtoAchieved !== null && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">Avg RTO achieved</span>
+                        <span className="text-xs font-medium">{bcdrDashboard.trend.avgRtoAchieved} min</span>
+                      </div>
+                    )}
+                    {bcdrDashboard.trend.avgRpoAchieved !== null && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">Avg RPO achieved</span>
+                        <span className="text-xs font-medium">{bcdrDashboard.trend.avgRpoAchieved} min</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Gaps */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-orange-500" />
+                Identified Gaps
+              </CardTitle>
+              <CardDescription className="text-xs">Issues requiring attention</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {bcdrDashboard.gaps.length === 0 ? (
+                <div className="flex items-center gap-2 text-sm text-green-600">
+                  <CheckCircle2 className="h-4 w-4" />
+                  No gaps identified — programme is on track
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {bcdrDashboard.gaps.map((gap, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm">
+                      <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-orange-500" />
+                      <span className="text-muted-foreground">{gap}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Tabs */}
       <Tabs defaultValue="tests" className="w-full">

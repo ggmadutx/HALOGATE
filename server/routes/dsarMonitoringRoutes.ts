@@ -418,7 +418,15 @@ app.get("/api/vendors/:id", isAuthenticated, async (req: Request, res: Response)
     if (!vendor) {
       return res.status(404).json({ error: "Vendor not found" });
     }
-    res.json(vendor);
+    const now = new Date();
+    const next = vendor.nextAssessmentDate ? new Date(vendor.nextAssessmentDate) : null;
+    res.json({
+      ...vendor,
+      isAssessmentOverdue: next != null && next < now,
+      daysUntilNextAssessment: next != null
+        ? Math.ceil((next.getTime() - now.getTime()) / 86400000)
+        : null,
+    });
   } catch (error) {
     logger.error("Error fetching vendor:", error);
     res.status(500).json({ error: "Failed to fetch vendor" });

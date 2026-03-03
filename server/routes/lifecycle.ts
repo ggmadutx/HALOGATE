@@ -417,7 +417,19 @@ export function registerLifecycleRoutes(app: Express): void {
 
   app.get("/api/lifecycle/tasks/stage/:stage", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const tasks = await storage.getLifecycleTasksByStage(req.params.stage);
+      const rows = await storage.getLifecycleTasksByStage(req.params.stage);
+      const now = new Date();
+      const tasks = rows.map(task => ({
+        ...task,
+        isOverdue:
+          task.dueDate != null &&
+          new Date(task.dueDate) < now &&
+          task.status !== "completed",
+        daysUntilDue:
+          task.dueDate != null
+            ? Math.ceil((new Date(task.dueDate).getTime() - now.getTime()) / 86400000)
+            : null,
+      }));
       res.json(tasks);
     } catch (error) {
       logger.error("Error fetching lifecycle tasks by stage:", error);

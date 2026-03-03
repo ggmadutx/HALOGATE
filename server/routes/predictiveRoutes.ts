@@ -35,8 +35,9 @@ export function registerPredictiveRoutes(app: Express): void {
 
   /**
    * GET /api/predictive/insights
-   * Returns all open predictive analytics tasks for the org,
-   * ordered by priority (critical → high → medium → low) then dueDate ASC.
+   * Returns open predictive analytics tasks for the org.
+   * Supports: ?category=bcdr_failure_trend,evidence_expiry_warning,...
+   * Response: { tasks, summary }
    */
   app.get(
     "/api/predictive/insights",
@@ -49,7 +50,12 @@ export function registerPredictiveRoutes(app: Express): void {
           return sendBadRequest(res, "Organization profile ID required");
         }
 
-        const tasks = await db
+        const categoryParam = req.query.category as string | undefined;
+        const categoryFilter = categoryParam
+          ? categoryParam.split(",").map(c => c.trim()).filter(Boolean)
+          : null;
+
+        const allTasks = await db
           .select()
           .from(lifecycleTasks)
           .where(
@@ -69,7 +75,18 @@ export function registerPredictiveRoutes(app: Express): void {
             lifecycleTasks.dueDate
           );
 
-        return sendSuccess(res, tasks);
+        const tasks = categoryFilter
+          ? allTasks.filter(t => categoryFilter.includes(t.sourceEntityType ?? ""))
+          : allTasks;
+
+        // Summary counts by sourceEntityType across all open tasks (unfiltered)
+        const summary: Record<string, number> = {};
+        for (const t of allTasks) {
+          const key = t.sourceEntityType ?? "unknown";
+          summary[key] = (summary[key] ?? 0) + 1;
+        }
+
+        return sendSuccess(res, { tasks, summary });
       } catch (error: any) {
         logger.error("[PredictiveRoutes] Failed to fetch insights:", error);
         return sendError(res, "Failed to retrieve predictive insights");
