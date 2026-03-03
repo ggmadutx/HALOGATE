@@ -1,14 +1,24 @@
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   Building2,
   CheckCircle,
+  CheckCircle2,
   Clock,
   AlertTriangle,
   FileText,
@@ -32,6 +42,9 @@ import {
   Key,
   Users,
   BookOpen,
+  Search,
+  X,
+  Filter,
 } from "lucide-react";
 import { format, differenceInDays, isPast, isFuture } from "date-fns";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
@@ -353,47 +366,132 @@ function QuickActions({ currentStage }: { currentStage: string }) {
   );
 }
 
-function RecentActivity({ tasks }: { tasks: LifecycleTask[] }) {
-  if (tasks.length === 0) {
-    return null;
-  }
+function TaskListSection({
+  allTasks,
+  onComplete,
+  isCompleting,
+}: {
+  allTasks: LifecycleTask[];
+  onComplete: (id: string) => void;
+  isCompleting: string | null;
+}) {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    return allTasks.filter((t) => {
+      const matchesSearch = !search ||
+        t.title.toLowerCase().includes(search.toLowerCase()) ||
+        (t.lifecycleStage || "").toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = statusFilter === "all" || t.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [allTasks, search, statusFilter]);
 
   return (
-    <Card data-testid="card-recent-activity">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between gap-4">
-        <div>
-          <CardTitle className="text-lg">Recent Activity</CardTitle>
-          <CardDescription>Latest compliance updates</CardDescription>
+    <Card data-testid="card-task-list">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-lg">Lifecycle Tasks</CardTitle>
+            <CardDescription>{filtered.length} task{filtered.length !== 1 ? "s" : ""}</CardDescription>
+          </div>
         </div>
-        <Button variant="ghost" size="sm" asChild data-testid="link-view-all-activity">
-          <Link href="/lifecycle">
-            View All
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Link>
-        </Button>
+        <div className="flex gap-2 mt-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search tasks..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 h-8 text-sm"
+              data-testid="input-search-tasks"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                data-testid="button-clear-task-search"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-36 h-8 text-sm" data-testid="select-task-status-filter">
+              <Filter className="h-3 w-3 mr-1" />
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="not_started">Not Started</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="blocked">Blocked</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
-          {tasks.slice(0, 5).map((task) => (
-            <div key={task.id} className="flex items-center justify-between gap-3 p-3 rounded-lg border" data-testid={`activity-${task.id}`}>
-              <div className="flex items-center gap-3 min-w-0">
-                <StageIcon stageId={task.lifecycleStage} />
-                <div className="min-w-0">
-                  <p className="font-medium truncate">{task.title}</p>
-                  <p className="text-sm text-muted-foreground capitalize">{task.lifecycleStage}</p>
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center py-8 gap-2 text-muted-foreground">
+            <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+            <p className="text-sm">No tasks match your filters</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filtered.slice(0, 10).map((task) => {
+              const isOverdue = task.dueDate && isPast(new Date(task.dueDate)) && task.status !== "completed";
+              return (
+                <div
+                  key={task.id}
+                  className={`flex items-center justify-between gap-3 p-3 rounded-lg border ${isOverdue ? "bg-destructive/5 border-destructive/20" : ""}`}
+                  data-testid={`task-row-${task.id}`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <StageIcon stageId={task.lifecycleStage} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium truncate text-sm">{task.title}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-xs text-muted-foreground capitalize">{task.lifecycleStage}</span>
+                        {task.dueDate && (
+                          <span className={`text-xs ${isOverdue ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                            · {isOverdue ? `${Math.abs(differenceInDays(new Date(task.dueDate), new Date()))}d overdue` : format(new Date(task.dueDate), "MMM d")}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <StatusBadge status={task.status || "not_started"} />
+                    {task.status !== "completed" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs px-2"
+                        disabled={isCompleting === task.id}
+                        onClick={() => onComplete(task.id)}
+                        data-testid={`button-complete-task-${task.id}`}
+                      >
+                        {isCompleting === task.id ? (
+                          <Clock className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <CheckCircle className="h-3 w-3 mr-1" />
+                        )}
+                        Done
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <StatusBadge status={task.status || "not_started"} />
-                {task.dueDate && (
-                  <span className="text-xs text-muted-foreground">
-                    {format(new Date(task.dueDate), "MMM d")}
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+              );
+            })}
+            {filtered.length > 10 && (
+              <p className="text-xs text-muted-foreground text-center pt-2">
+                +{filtered.length - 10} more tasks — use filters to narrow results
+              </p>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -443,6 +541,7 @@ interface QuestionnaireStatus {
 
 export default function LifecycleDashboard() {
   const { toast } = useToast();
+  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
   const { data: profiles = [], isLoading: profilesLoading } = useQuery<OrgProfile[]>({
     queryKey: ["/api/lifecycle/org-profiles"],
@@ -457,6 +556,27 @@ export default function LifecycleDashboard() {
 
   const { data: questionnaireStatus } = useQuery<QuestionnaireStatus | null>({
     queryKey: ["/api/security-questionnaires/current"],
+  });
+
+  const { data: allLifecycleTasks = [] } = useQuery<LifecycleTask[]>({
+    queryKey: ["/api/lifecycle/tasks"],
+    enabled: !!selectedProfileId,
+  });
+
+  const completeTaskMutation = useMutation({
+    mutationFn: async (taskId: string) => {
+      const res = await apiRequest("POST", `/api/lifecycle/tasks/${taskId}/complete`, {});
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/lifecycle/tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/lifecycle/dashboard", selectedProfileId] });
+      toast({ title: "Task Completed", description: "Lifecycle task marked as complete." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to complete task.", variant: "destructive" });
+    },
+    onSettled: () => setCompletingTaskId(null),
   });
 
   const stageMutation = useMutation({
@@ -487,6 +607,11 @@ export default function LifecycleDashboard() {
     if (selectedProfileId) {
       stageMutation.mutate({ profileId: selectedProfileId, stageId });
     }
+  };
+
+  const handleCompleteTask = (taskId: string) => {
+    setCompletingTaskId(taskId);
+    completeTaskMutation.mutate(taskId);
   };
 
   const isLoading = profilesLoading || (selectedProfileId && dashboardLoading);
@@ -640,7 +765,11 @@ export default function LifecycleDashboard() {
       {/* Two Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <QuickActions currentStage={currentStage} />
-        <RecentActivity tasks={recentTasks} />
+        <TaskListSection
+          allTasks={allLifecycleTasks}
+          onComplete={handleCompleteTask}
+          isCompleting={completingTaskId}
+        />
       </div>
     </div>
   );

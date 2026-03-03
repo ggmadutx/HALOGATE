@@ -400,7 +400,13 @@ export default function DSARManagement() {
       dsar.ticketNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
       dsar.requesterEmail.toLowerCase().includes(searchQuery.toLowerCase()) ||
       dsar.requesterName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || dsar.status === statusFilter;
+    let matchesStatus: boolean;
+    if (statusFilter === "at_risk" || statusFilter === "breached") {
+      const slaInfo = calculateSlaInfo(dsar);
+      matchesStatus = slaInfo.status === statusFilter;
+    } else {
+      matchesStatus = statusFilter === "all" || dsar.status === statusFilter;
+    }
     const matchesType = typeFilter === "all" || dsar.type === typeFilter;
     return matchesSearch && matchesStatus && matchesType;
   });
@@ -513,14 +519,43 @@ export default function DSARManagement() {
             <Plus className="h-4 w-4 mr-2" />
             Create Request
           </Button>
-          <Button 
-            variant="outline" 
-            data-testid="button-export-dsar" 
+          <Button
+            variant="outline"
+            data-testid="button-export-dsar"
             className="flex-1 sm:flex-none"
-            onClick={() => toast({ title: "Export Started", description: "Generating DSAR compliance report..." })}
+            disabled={!dsarRequests?.length}
+            onClick={() => {
+              if (!dsarRequests?.length) return;
+              const headers = ["Ticket", "Type", "Requester", "Email", "Status", "SLA Status", "Days Remaining", "Jurisdiction", "Created At"];
+              const rows = dsarRequests.map(d => {
+                const sla = calculateSlaInfo(d);
+                return [
+                  d.ticketNumber,
+                  d.type,
+                  d.requesterName,
+                  d.requesterEmail,
+                  d.status,
+                  sla.status,
+                  String(sla.daysRemaining),
+                  d.jurisdiction || "gdpr",
+                  d.createdAt ? new Date(d.createdAt).toISOString().split("T")[0] : "",
+                ].join(",");
+              });
+              const csv = [headers.join(","), ...rows].join("\n");
+              const blob = new Blob([csv], { type: "text/csv" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `dsar_export_${new Date().toISOString().split("T")[0]}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              toast({ title: "Export Complete", description: `${dsarRequests.length} DSAR requests exported as CSV.` });
+            }}
           >
             <Download className="h-4 w-4 mr-2" />
-            Export Report
+            Export CSV
           </Button>
         </div>
       </div>
@@ -693,6 +728,8 @@ export default function DSARManagement() {
                   <SelectItem value="in_progress">In Progress</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
+                  <SelectItem value="at_risk">At Risk (SLA)</SelectItem>
+                  <SelectItem value="breached">Breached (SLA)</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={typeFilter} onValueChange={setTypeFilter}>

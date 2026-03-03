@@ -21,6 +21,7 @@ import { logger } from "../logger";
 import { db } from "../db";
 import { lifecycleTasks } from "@shared/schema";
 import { eq, and, ne, gte, lte, inArray, asc, sql } from "drizzle-orm";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 
 export function registerLifecycleRoutes(app: Express): void {
   logger.info("[Routes] Registering lifecycle routes");
@@ -494,6 +495,13 @@ export function registerLifecycleRoutes(app: Express): void {
       if (!task) {
         return res.status(404).json({ error: "Lifecycle task not found" });
       }
+
+      // Fire-and-forget: create evidence record for high/critical completed tasks
+      if (task.priority === "critical" || task.priority === "high") {
+        phase2AutomationService.createLifecycleCompletionEvidence(task, userId)
+          .catch(err => logger.warn("[AutomationError] Lifecycle completion evidence failed:", err));
+      }
+
       res.json({ message: "Task completed successfully", task });
     } catch (error) {
       logger.error("Error completing lifecycle task:", error);

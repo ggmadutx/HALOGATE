@@ -8,6 +8,7 @@ import { z } from "zod";
 import { eq, and, or, desc, ne, count } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { insertAuditFindingSchema, insertDsarSlaConfigSchema, insertKpiMetricSchema, insertMaturityAssessmentSchema, insertMaturityQuestionSchema, insertMaturityResponseSchema, insertPiaTemplateSchema, insertPrivacyRiskRegisterSchema, insertRopaRecordSchema, insertTransferImpactAssessmentSchema } from "@shared/schema";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 
 export function registerDpaDatasetMonitoringRoutes(app: Express) {
 // --- DPA Expiry Monitoring (HIGH FIX #5: GDPR Article 28 Compliance) ---
@@ -937,6 +938,19 @@ app.patch("/api/audit-findings/:id", isAuthenticated, requireRole("admin", "comp
             });
           }
         }
+      }
+    }
+
+    // Severity escalation automation: if escalating to high/critical, create remediation task
+    if (updateData.severity === "high" || updateData.severity === "critical") {
+      const existingForEscalation = await storage.getAuditFinding(req.params.id);
+      if (existingForEscalation &&
+          existingForEscalation.severity !== "high" &&
+          existingForEscalation.severity !== "critical") {
+        phase2AutomationService.createRemediationTaskFromFinding({
+          ...existingForEscalation,
+          severity: updateData.severity,
+        }).catch(err => logger.warn("[AutomationError] Remediation task on severity escalation failed:", err));
       }
     }
 

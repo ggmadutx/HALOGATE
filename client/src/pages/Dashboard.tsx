@@ -747,7 +747,19 @@ export default function Dashboard() {
     nudgeCooldownPassed &&
     !orgProfile?.nudgesDismissedPermanently?.includes("milestone_celebration");
 
-  const upcomingDeadlines: UpcomingDeadline[] = [];
+  const upcomingDeadlines = useMemo((): UpcomingDeadline[] => {
+    if (!predictiveData?.tasks) return [];
+    return predictiveData.tasks
+      .filter((t: any) => t.dueDate)
+      .slice(0, 5)
+      .map((t: any) => ({
+        id: t.id ?? t.sourceEntityType,
+        title: t.title,
+        dueDate: t.dueDate as string,
+        type: t.sourceEntityType ?? "compliance_audit",
+        priority: (t.priority === "critical" ? "high" : t.priority) as "high" | "medium" | "low",
+      }));
+  }, [predictiveData]);
 
   const { user } = useAuth();
 

@@ -95,6 +95,7 @@ export default function Policies() {
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [reviewFilter, setReviewFilter] = useState<string>("all");
   const { toast } = useToast();
 
   const policyTour = useTour({
@@ -347,31 +348,54 @@ export default function Policies() {
     return policyType?.category || "policy";
   };
 
+  // Compute review due date: 1 year after publishedAt for published policies
+  const getReviewDueDate = (policy: Policy): Date | null => {
+    if (policy.status !== "published" || !policy.publishedAt) return null;
+    const d = new Date(policy.publishedAt);
+    d.setFullYear(d.getFullYear() + 1);
+    return d;
+  };
+
+  const getDaysUntilReview = (policy: Policy): number | null => {
+    const reviewDate = getReviewDueDate(policy);
+    if (!reviewDate) return null;
+    return Math.ceil((reviewDate.getTime() - Date.now()) / 86400000);
+  };
+
   const filteredPolicies = policies?.filter((p) => {
     if (activeTab !== "all" && p.status !== activeTab) return false;
-    
+
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      const matchesSearch = 
+      const matchesSearch =
         p.title.toLowerCase().includes(query) ||
         p.content?.toLowerCase().includes(query) ||
         getTypeLabel(p.type).toLowerCase().includes(query);
       if (!matchesSearch) return false;
     }
-    
+
     if (typeFilter !== "all" && p.type !== typeFilter) return false;
-    
+
     if (categoryFilter !== "all" && getTypeCategory(p.type) !== categoryFilter) return false;
-    
+
+    if (reviewFilter === "due_soon") {
+      const days = getDaysUntilReview(p);
+      if (days === null || days > 30) return false;
+    } else if (reviewFilter === "overdue") {
+      const days = getDaysUntilReview(p);
+      if (days === null || days >= 0) return false;
+    }
+
     return true;
   });
 
-  const hasActiveFilters = searchQuery || typeFilter !== "all" || categoryFilter !== "all";
-  
+  const hasActiveFilters = searchQuery || typeFilter !== "all" || categoryFilter !== "all" || reviewFilter !== "all";
+
   const clearFilters = () => {
     setSearchQuery("");
     setTypeFilter("all");
     setCategoryFilter("all");
+    setReviewFilter("all");
   };
 
   // Group policies by category
@@ -629,7 +653,18 @@ export default function Policies() {
               ))}
             </SelectContent>
           </Select>
-          
+
+          <Select value={reviewFilter} onValueChange={setReviewFilter}>
+            <SelectTrigger className="w-full md:w-[200px]" data-testid="select-review-filter">
+              <SelectValue placeholder="Review Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Review Status</SelectItem>
+              <SelectItem value="due_soon">Due for Review (30d)</SelectItem>
+              <SelectItem value="overdue">Review Overdue</SelectItem>
+            </SelectContent>
+          </Select>
+
           {hasActiveFilters && (
             <Button
               variant="outline"
@@ -804,7 +839,7 @@ export default function Policies() {
                               <p className="text-sm text-muted-foreground line-clamp-3">
                                 {policy.content?.substring(0, 150)}...
                               </p>
-                              <div className="flex items-center gap-4 mt-4 text-xs text-muted-foreground">
+                              <div className="flex items-center gap-4 mt-4 text-xs text-muted-foreground flex-wrap">
                                 {policy.publishedAt ? (
                                   <span className="flex items-center gap-1">
                                     <CheckCircle className="h-3 w-3" />
@@ -816,6 +851,19 @@ export default function Policies() {
                                     Created {policy.createdAt ? format(new Date(policy.createdAt), "MMM d, yyyy") : "-"}
                                   </span>
                                 )}
+                                {(() => {
+                                  const days = getDaysUntilReview(policy);
+                                  if (days === null) return null;
+                                  const isOverdueReview = days < 0;
+                                  const isSoonReview = days >= 0 && days <= 30;
+                                  if (!isOverdueReview && !isSoonReview) return null;
+                                  return (
+                                    <span className={`flex items-center gap-1 font-medium ${isOverdueReview ? "text-destructive" : "text-amber-600 dark:text-amber-400"}`}>
+                                      <CalendarDays className="h-3 w-3" />
+                                      {isOverdueReview ? `Review ${Math.abs(days)}d overdue` : `Review due in ${days}d`}
+                                    </span>
+                                  );
+                                })()}
                               </div>
                             </CardContent>
                             <div className="p-4 pt-0 flex gap-2 flex-wrap">

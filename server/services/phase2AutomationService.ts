@@ -495,6 +495,35 @@ export async function createPostIncidentReviewTask(
   }
 }
 
+// ─── Lifecycle: Task Completion Evidence ──────────────────────────────────────
+
+export async function createLifecycleCompletionEvidence(
+  task: { id: string; title: string; priority: string; lifecycleStage: string; taskType?: string | null; orgProfileId?: string | null },
+  userId: string
+) {
+  try {
+    const [evidence] = await db
+      .insert(evidenceItems)
+      .values({
+        orgProfileId: task.orgProfileId ?? undefined,
+        title: `Compliance Milestone: ${task.title}`,
+        description: `Lifecycle task "${task.title}" was completed. Stage: ${task.lifecycleStage}. Priority: ${task.priority}. Task type: ${task.taskType || "compliance"}.`,
+        documentType: "compliance_milestone",
+        uploadedBy: userId,
+        uploadedAt: new Date(),
+        tags: ["lifecycle", "compliance", "automated"],
+        status: "active",
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created completion evidence ${evidence.id} for task ${task.id}`);
+    return evidence;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create lifecycle completion evidence:", error);
+    return null;
+  }
+}
+
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export const phase2AutomationService = {
@@ -509,4 +538,5 @@ export const phase2AutomationService = {
   createTrainingFailureEscalationTask,
   setPolicyReviewSchedule,
   createPostIncidentReviewTask,
+  createLifecycleCompletionEvidence,
 };
