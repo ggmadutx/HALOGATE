@@ -56,6 +56,7 @@ import { ControlEffectivenessRollup } from "@/components/dashboard/ControlEffect
 import { RiskHeatmap } from "@/components/dashboard/RiskHeatmap";
 import { AuditReadinessIndicator } from "@/components/dashboard/AuditReadinessIndicator";
 import { ComplianceNerveCenter } from "@/components/dashboard/ComplianceNerveCenter";
+import { PredictiveInsightsWidget } from "@/components/dashboard/PredictiveInsightsWidget";
 
 // Human-readable priority labels
 const priorityLabels: Record<string, string> = {
@@ -828,6 +829,8 @@ export default function Dashboard() {
       </div>
 
       <ComplianceNerveCenter />
+
+      <PredictiveInsightsWidget />
 
       <RegulatoryUpdateNotifications />
 
