@@ -61,6 +61,7 @@ import { BackupScheduler } from "./services/backupScheduler";
 import { EvidenceCollectionScheduler } from "./services/evidenceCollectionScheduler";
 import { startEmailNurtureCron } from "./cron/emailNurtureCron";
 import { registerComplianceJobs } from "./cron/complianceJobs";
+import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 
 // Initialize Sentry first (before creating app)
 initSentry();
@@ -335,6 +336,9 @@ app.use((req, res, next) => {
 
       // Register compliance monitoring jobs (policy, training, vendor, cert, control review)
       registerComplianceJobs();
+
+      // Register predictive analytics job (daily at 1:00 AM — BCDR, evidence, vendor, training, incident, audit)
+      registerPredictiveAnalyticsJobs();
 
       // Start email nurture cron (runs daily at 9:00 AM)
       startEmailNurtureCron();

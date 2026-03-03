@@ -235,6 +235,7 @@ import { registerIso27701Routes } from "./routes/iso27701Routes";
 import { registerComplianceGovernanceRoutes } from "./routes/complianceGovernance";
 import { registerIncidentResponseRoutes } from "./routes/incidentResponse";
 import { registerBcdrRoutes } from "./routes/bcdrRoutes";
+import { registerPredictiveRoutes } from "./routes/predictiveRoutes";
 import { registerCustomerExperienceRoutes } from "./routes/customerExperienceRoutes";
 import { registerRiskAssessmentRoutes } from "./routes/riskAssessment";
 import { registerInternalAuditRoutes } from "./routes/internalAudit";
@@ -4219,6 +4220,7 @@ export async function registerRoutes(
   registerComplianceGovernanceRoutes(app);
   registerIncidentResponseRoutes(app);
   registerBcdrRoutes(app);
+  registerPredictiveRoutes(app);
   registerCustomerExperienceRoutes(app);
   registerRiskAssessmentRoutes(app);
   registerInternalAuditRoutes(app);
