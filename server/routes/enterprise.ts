@@ -15,7 +15,7 @@
 import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody, paginateArray, createPaginatedResponse } from "../inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { db } from "../db";
@@ -285,6 +285,12 @@ export function registerEnterpriseRoutes(app: Express): void {
       }
       
       const controls = await storage.getEnterpriseControls(orgProfileId);
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(controls, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
       res.json(controls);
     } catch (error) {
       logger.error("Error fetching enterprise controls:", error);
@@ -334,6 +340,12 @@ export function registerEnterpriseRoutes(app: Express): void {
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgProfileId = dbUser?.orgProfileId || "";
       const incidents = await storage.getBreachIncidents(orgProfileId);
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(incidents, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
       res.json(incidents);
     } catch (error) {
       logger.error("Error fetching breach incidents:", error);

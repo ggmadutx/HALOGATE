@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
+import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { db } from "../db";
 import { eq, and, desc, sql as drizzleSql } from "drizzle-orm";
 import {
@@ -51,6 +52,12 @@ export function registerMicaDoraIncidentRoutes(app: Express): void {
     if (priority) filters.priority = priority as string;
     
     const incidents = await storage.getMicaDoraIncidents(Object.keys(filters).length ? filters : undefined);
+    if (req.query.page !== undefined) {
+      const page = Math.max(1, parseInt(req.query.page as string) || 1);
+      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+      const { paginatedItems, totalCount } = paginateArray(incidents, page, limit);
+      return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+    }
     res.json(incidents);
   }));
 

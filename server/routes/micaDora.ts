@@ -15,7 +15,7 @@ import type { Express, Request, Response } from "express";
 import { eq, and, desc, sql as drizzleSql } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody, paginateArray, createPaginatedResponse } from "../inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { db } from "../db";
@@ -177,6 +177,12 @@ export function registerMicaDoraRoutes(app: Express): void {
       const controls = await storage.getIctControls(
         req.tenantContext?.isPlatformAdmin ? undefined : orgProfileId
       );
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(controls, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
       res.json(controls);
     } catch (error) {
       logger.error("Error fetching ICT controls:", error);
@@ -253,8 +259,14 @@ export function registerMicaDoraRoutes(app: Express): void {
     if (phase) filters.phase = phase as string;
     if (classification) filters.classification = classification as string;
     if (priority) filters.priority = priority as string;
-    
+
     const incidents = await storage.getMicaDoraIncidents(Object.keys(filters).length ? filters : undefined);
+    if (req.query.page !== undefined) {
+      const page = Math.max(1, parseInt(req.query.page as string) || 1);
+      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+      const { paginatedItems, totalCount } = paginateArray(incidents, page, limit);
+      return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+    }
     res.json(incidents);
   }));
 
