@@ -1,0 +1,562 @@
+import crypto from 'crypto';
+import { Router, Request, Response } from 'express';
+import { db } from '../db';
+import { merkleTrees, merkleProofs, anchoringCertificates, chainEvidence } from '@shared/schema';
+import { eq, sql, desc, and } from 'drizzle-orm';
+import { merkleTreeService } from '../services/merkleTreeService';
+import { logger } from '../logger';
+
+const router = Router();
+
+const SIGNING_KEY = process.env.FILE_ENCRYPTION_KEY
+  ? crypto.createHash('sha256')
+      .update('certificate-signing:' + process.env.FILE_ENCRYPTION_KEY)
+      .digest()
+  : null;
+
+const EXPLORER_URLS: Record<string, string> = {
+  'ethereum-sepolia': 'https://sepolia.etherscan.io/tx/',
+  'base-sepolia': 'https://sepolia.basescan.org/tx/',
+};
+
+router.get('/verify/:certificateId', async (req: Request, res: Response) => {
+  try {
+    const { certificateId } = req.params;
+    const [certificate] = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.certificateId, certificateId));
+
+    if (!certificate) {
+      return res.status(404).json({ error: 'Certificate not found' });
+    }
+
+    res.json({
+      certificateId: certificate.certificateId,
+      isValid: !!certificate.transactionHash,
+      issuedAt: certificate.anchoredAt,
+      expiresAt: certificate.expiresAt || null,
+      documentHash: certificate.documentHash,
+      blockchainTxHash: certificate.transactionHash,
+      chain: certificate.chain,
+      blockNumber: certificate.blockNumber,
+      merkleRoot: certificate.merkleRoot,
+      signatureAlgorithm: certificate.signatureAlgorithm || null,
+      verificationUrl: certificate.verificationUrl || null,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error looking up certificate:', error.message);
+    res.status(500).json({ error: 'Failed to look up certificate' });
+  }
+});
+
+router.get('/verify/signature/:certificateId', async (req: Request, res: Response) => {
+  try {
+    const { certificateId } = req.params;
+    const [certificate] = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.certificateId, certificateId));
+
+    if (!certificate) {
+      return res.status(404).json({ error: 'Certificate not found' });
+    }
+
+    if (!SIGNING_KEY) {
+      return res.json({
+        valid: false,
+        certificateId: certificate.certificateId,
+        signatureAlgorithm: certificate.signatureAlgorithm || null,
+        signingKeyId: certificate.signingKeyId || null,
+        reason: 'Signing key not available for verification',
+      });
+    }
+
+    const canonicalPayload = JSON.stringify({
+      certificateId: certificate.certificateId,
+      documentHash: certificate.documentHash,
+      merkleRoot: certificate.merkleRoot,
+      chain: certificate.chain,
+      transactionHash: certificate.transactionHash,
+      blockNumber: certificate.blockNumber,
+      anchoredAt: certificate.anchoredAt instanceof Date ? certificate.anchoredAt.toISOString() : certificate.anchoredAt,
+    });
+    const hmac = crypto.createHmac('sha256', SIGNING_KEY);
+    hmac.update(canonicalPayload);
+    const recomputedSignature = hmac.digest('hex');
+
+    const valid = certificate.signature === recomputedSignature;
+
+    res.json({
+      valid,
+      certificateId: certificate.certificateId,
+      signatureAlgorithm: certificate.signatureAlgorithm || null,
+      signingKeyId: certificate.signingKeyId || null,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error verifying signature:', error.message);
+    res.status(500).json({ error: 'Failed to verify signature' });
+  }
+});
+
+router.get('/verify/hash/:documentHash', async (req: Request, res: Response) => {
+  try {
+    const { documentHash } = req.params;
+    const normalizedHash = documentHash.startsWith('0x') ? documentHash.slice(2) : documentHash;
+
+    const certificates = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.documentHash, normalizedHash));
+
+    if (certificates.length === 0) {
+      const withPrefix = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.documentHash, '0x' + normalizedHash));
+
+      if (withPrefix.length === 0) {
+        return res.status(404).json({ error: 'No certificates found for this document hash', documentHash });
+      }
+      return res.json({ certificates: withPrefix, count: withPrefix.length });
+    }
+
+    res.json({ certificates, count: certificates.length });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error looking up by document hash:', error.message);
+    res.status(500).json({ error: 'Failed to look up by document hash' });
+  }
+});
+
+router.get('/verify/tx/:transactionHash', async (req: Request, res: Response) => {
+  try {
+    const { transactionHash } = req.params;
+
+    const certificates = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.transactionHash, transactionHash));
+
+    if (certificates.length === 0) {
+      const trees = await db
+        .select()
+        .from(merkleTrees)
+        .where(eq(merkleTrees.transactionHash, transactionHash));
+
+      if (trees.length === 0) {
+        return res.status(404).json({ error: 'No records found for this transaction hash', transactionHash });
+      }
+
+      return res.json({ trees, certificates: [], count: trees.length });
+    }
+
+    res.json({ certificates, count: certificates.length });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error looking up by tx hash:', error.message);
+    res.status(500).json({ error: 'Failed to look up by transaction hash' });
+  }
+});
+
+router.get('/search', async (req: Request, res: Response) => {
+  try {
+    const query = (req.query.q as string || '').trim();
+
+    if (!query) {
+      return res.status(400).json({ error: 'Missing search query parameter "q"' });
+    }
+
+    if (query.startsWith('HG-CERT-')) {
+      const [certificate] = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.certificateId, query));
+
+      if (certificate) {
+        return res.json({ type: 'certificate', result: certificate });
+      }
+    }
+
+    if (query.startsWith('0x') && query.length === 66) {
+      const certs = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.transactionHash, query));
+
+      if (certs.length > 0) {
+        return res.json({ type: 'transaction', results: certs });
+      }
+    }
+
+    const normalizedHash = query.startsWith('0x') ? query.slice(2) : query;
+    const hashCerts = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.documentHash, normalizedHash));
+
+    if (hashCerts.length > 0) {
+      return res.json({ type: 'document_hash', results: hashCerts });
+    }
+
+    const hashCerts2 = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.documentHash, '0x' + normalizedHash));
+
+    if (hashCerts2.length > 0) {
+      return res.json({ type: 'document_hash', results: hashCerts2 });
+    }
+
+    return res.status(404).json({ error: 'No matching records found', query });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Search error:', error.message);
+    res.status(500).json({ error: 'Search failed' });
+  }
+});
+
+router.post('/verify/proof', async (req: Request, res: Response) => {
+  try {
+    const { documentHash, proofPath, merkleRoot } = req.body;
+
+    if (!documentHash || !proofPath || !merkleRoot) {
+      return res.status(400).json({ error: 'Missing required fields: documentHash, proofPath, merkleRoot' });
+    }
+
+    const valid = merkleTreeService.verifyProof(documentHash, proofPath, merkleRoot);
+
+    res.json({ valid, documentHash, merkleRoot });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error verifying proof:', error.message);
+    res.status(500).json({ error: 'Failed to verify proof' });
+  }
+});
+
+router.get('/trees', async (req: Request, res: Response) => {
+  try {
+    const typeFilter = req.query.type as string | undefined;
+
+    let query = db
+      .select({
+        id: merkleTrees.id,
+        treeType: merkleTrees.treeType,
+        merkleRoot: merkleTrees.merkleRoot,
+        leafCount: merkleTrees.leafCount,
+        chain: merkleTrees.chain,
+        anchoredAt: merkleTrees.anchoredAt,
+      })
+      .from(merkleTrees);
+
+    let trees;
+    if (typeFilter) {
+      trees = await query.where(eq(merkleTrees.treeType, typeFilter));
+    } else {
+      trees = await query;
+    }
+
+    res.json(trees);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching trees:', error.message);
+    res.status(500).json({ error: 'Failed to fetch merkle trees' });
+  }
+});
+
+router.get('/trees/:treeId', async (req: Request, res: Response) => {
+  try {
+    const treeId = parseInt(req.params.treeId, 10);
+    if (isNaN(treeId)) {
+      return res.status(400).json({ error: 'Invalid tree ID' });
+    }
+
+    const [tree] = await db.select().from(merkleTrees).where(eq(merkleTrees.id, treeId));
+    if (!tree) {
+      return res.status(404).json({ error: 'Tree not found' });
+    }
+
+    const proofs = await db.select().from(merkleProofs).where(eq(merkleProofs.treeId, treeId));
+
+    res.json({ ...tree, proofs });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching tree details:', error.message);
+    res.status(500).json({ error: 'Failed to fetch tree details' });
+  }
+});
+
+router.get('/trees/:treeId/proofs/:leafIndex', async (req: Request, res: Response) => {
+  try {
+    const treeId = parseInt(req.params.treeId, 10);
+    const leafIndex = parseInt(req.params.leafIndex, 10);
+
+    if (isNaN(treeId) || isNaN(leafIndex)) {
+      return res.status(400).json({ error: 'Invalid tree ID or leaf index' });
+    }
+
+    const [proof] = await db
+      .select()
+      .from(merkleProofs)
+      .where(and(eq(merkleProofs.treeId, treeId), eq(merkleProofs.leafIndex, leafIndex)));
+
+    if (!proof) {
+      return res.status(404).json({ error: 'Proof not found' });
+    }
+
+    res.json(proof);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching proof:', error.message);
+    res.status(500).json({ error: 'Failed to fetch proof' });
+  }
+});
+
+router.get('/certificates', async (req: Request, res: Response) => {
+  try {
+    const treeIdFilter = req.query.treeId as string | undefined;
+
+    let certificates;
+    if (treeIdFilter) {
+      const treeId = parseInt(treeIdFilter, 10);
+      if (isNaN(treeId)) {
+        return res.status(400).json({ error: 'Invalid treeId filter' });
+      }
+      certificates = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.treeId, treeId));
+    } else {
+      certificates = await db.select().from(anchoringCertificates);
+    }
+
+    res.json(certificates);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching certificates:', error.message);
+    res.status(500).json({ error: 'Failed to fetch certificates' });
+  }
+});
+
+router.post('/certificates/generate', async (req: Request, res: Response) => {
+  try {
+    const { proofId } = req.body;
+
+    if (!proofId || typeof proofId !== 'number') {
+      return res.status(400).json({ error: 'Missing or invalid proofId' });
+    }
+
+    const certificateId = await merkleTreeService.generateCertificate(proofId);
+
+    if (!certificateId) {
+      return res.status(404).json({ error: 'Proof or tree not found for the given proofId' });
+    }
+
+    const [certificate] = await db
+      .select()
+      .from(anchoringCertificates)
+      .where(eq(anchoringCertificates.id, certificateId));
+
+    res.json(certificate);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error generating certificate:', error.message);
+    res.status(500).json({ error: 'Failed to generate certificate' });
+  }
+});
+
+router.get('/anchors', async (_req: Request, res: Response) => {
+  try {
+    const result = await db.execute(sql`SELECT * FROM audit_trail_anchors ORDER BY id`);
+    const rows = (result.rows || result) as any[];
+
+    const anchors = (rows || []).map((anchor: any) => {
+      const chain = anchor.chain || 'ethereum-sepolia';
+      const explorerBase = EXPLORER_URLS[chain] || EXPLORER_URLS['ethereum-sepolia'];
+      const explorerUrl = anchor.transaction_hash ? explorerBase + anchor.transaction_hash : null;
+      return { ...anchor, explorer_url: explorerUrl };
+    });
+
+    res.json(anchors);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching anchors:', error.message);
+    res.status(500).json({ error: 'Failed to fetch anchors' });
+  }
+});
+
+router.get('/stats', async (_req: Request, res: Response) => {
+  try {
+    const [treeCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleTrees);
+    const [proofCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleProofs);
+    const [certCount] = await db.select({ count: sql<number>`count(*)` }).from(anchoringCertificates);
+
+    let anchorCount = 0;
+    try {
+      const anchorResult = await db.execute(sql`SELECT count(*) as count FROM audit_trail_anchors`);
+      const anchorRows = (anchorResult.rows || anchorResult) as any[];
+      anchorCount = Number(anchorRows[0]?.count || 0);
+    } catch {
+      anchorCount = 0;
+    }
+
+    res.json({
+      totalTrees: Number(treeCount?.count || 0),
+      totalProofs: Number(proofCount?.count || 0),
+      totalCertificates: Number(certCount?.count || 0),
+      totalAnchors: anchorCount,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching stats:', error.message);
+    res.status(500).json({ error: 'Failed to fetch stats' });
+  }
+});
+
+router.post('/verify/recompute', async (req: Request, res: Response) => {
+  try {
+    const { certificateId, documentHash } = req.body;
+
+    if (!certificateId && !documentHash) {
+      return res.status(400).json({ error: 'Provide either certificateId or documentHash' });
+    }
+
+    let certificate: any = null;
+
+    if (certificateId) {
+      const [cert] = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.certificateId, certificateId));
+      certificate = cert;
+    } else if (documentHash) {
+      const normalizedHash = documentHash.startsWith('0x') ? documentHash.slice(2) : documentHash;
+      const [cert] = await db
+        .select()
+        .from(anchoringCertificates)
+        .where(eq(anchoringCertificates.documentHash, normalizedHash));
+      certificate = cert;
+    }
+
+    if (!certificate) {
+      return res.status(404).json({ error: 'Certificate not found', certificateId, documentHash });
+    }
+
+    const evidenceRecords = await db
+      .select()
+      .from(chainEvidence)
+      .where(eq(chainEvidence.dataHash, certificate.documentHash));
+
+    let recomputedHash: string | null = null;
+    let sourceDataFound = false;
+
+    if (evidenceRecords.length > 0) {
+      const evidenceRecord = evidenceRecords[0];
+      if (evidenceRecord.rawPayload) {
+        sourceDataFound = true;
+        const payloadString = JSON.stringify(evidenceRecord.rawPayload, Object.keys(evidenceRecord.rawPayload).sort());
+        recomputedHash = crypto.createHash('sha256').update(payloadString).digest('hex');
+      }
+    }
+
+    if (!sourceDataFound) {
+      const storedHash = certificate.documentHash;
+      const merkleRootRecomputed = crypto.createHash('sha256').update(storedHash).digest('hex');
+      const merkleRootMatches = merkleRootRecomputed === certificate.merkleRoot;
+
+      return res.json({
+        certificateId: certificate.certificateId,
+        storedDocumentHash: storedHash,
+        storedMerkleRoot: certificate.merkleRoot,
+        merkleRootRecomputed,
+        merkleRootIntegrity: merkleRootMatches ? 'verified' : 'mismatch',
+        sourceDataAvailable: false,
+        isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain',
+        message: merkleRootMatches
+          ? 'Merkle root integrity verified - hash correctly derives to stored merkle root'
+          : 'Merkle root mismatch - stored hash does not derive to expected merkle root',
+      });
+    }
+
+    const hashMatches = recomputedHash === certificate.documentHash;
+
+    const merkleRootRecomputed = crypto.createHash('sha256').update(certificate.documentHash).digest('hex');
+    const merkleRootMatches = merkleRootRecomputed === certificate.merkleRoot;
+
+    res.json({
+      certificateId: certificate.certificateId,
+      storedDocumentHash: certificate.documentHash,
+      recomputedHash,
+      hashIntegrity: hashMatches ? 'verified' : 'tampered',
+      storedMerkleRoot: certificate.merkleRoot,
+      merkleRootRecomputed,
+      merkleRootIntegrity: merkleRootMatches ? 'verified' : 'mismatch',
+      sourceDataAvailable: true,
+      isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain',
+      message: hashMatches
+        ? 'Integrity verified - recomputed hash matches stored hash'
+        : 'INTEGRITY FAILURE - recomputed hash does not match stored hash, evidence may be tampered',
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error recomputing hash:', error.message);
+    res.status(500).json({ error: 'Failed to verify hash integrity' });
+  }
+});
+
+router.get('/chain/integrity/:orgId', async (req: Request, res: Response) => {
+  try {
+    const { orgId } = req.params;
+
+    const records = await db
+      .select()
+      .from(chainEvidence)
+      .where(eq(chainEvidence.orgProfileId, orgId))
+      .orderBy(chainEvidence.createdAt);
+
+    if (records.length === 0) {
+      return res.status(404).json({ error: 'No chain evidence found for this organization' });
+    }
+
+    let chainValid = true;
+    const chainLinks: Array<{
+      id: string;
+      dataHash: string;
+      previousHash: string | null;
+      expectedPreviousHash: string | null;
+      linkValid: boolean;
+    }> = [];
+
+    for (let i = 0; i < records.length; i++) {
+      const record = records[i];
+      const expectedPreviousHash = i === 0 ? null : records[i - 1].dataHash;
+      const linkValid = record.previousHash === expectedPreviousHash;
+
+      if (!linkValid) chainValid = false;
+
+      chainLinks.push({
+        id: record.id,
+        dataHash: record.dataHash,
+        previousHash: record.previousHash,
+        expectedPreviousHash,
+        linkValid,
+      });
+    }
+
+    res.json({
+      orgId,
+      totalRecords: records.length,
+      chainIntegrity: chainValid ? 'valid' : 'broken',
+      chainLinks,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error checking chain integrity:', error.message);
+    res.status(500).json({ error: 'Failed to verify chain integrity' });
+  }
+});
+
+router.post('/seed', async (_req: Request, res: Response) => {
+  try {
+    await merkleTreeService.seedFromExistingAnchors();
+    const [treeCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleTrees);
+    const [proofCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleProofs);
+    res.json({
+      message: 'Seeding complete',
+      trees: Number(treeCount?.count || 0),
+      proofs: Number(proofCount?.count || 0),
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error seeding:', error.message);
+    res.status(500).json({ error: 'Failed to seed: ' + error.message });
+  }
+});
+
+export default router;

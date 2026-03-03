@@ -1,0 +1,352 @@
+import { Router, Request, Response } from "express";
+import { db } from "../db";
+import { governanceSignoffs } from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
+import crypto from "crypto";
+import { isAuthenticated } from "../replit_integrations/auth";
+import { logger } from "../logger";
+
+const router = Router();
+
+const REQUIRED_DOCUMENTS = [
+  // ISO 27001
+  { documentType: "iso27001-soa", documentCategory: "ISO 27001", documentTitle: "Statement of Applicability (SoA)", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-risk-treatment", documentCategory: "ISO 27001", documentTitle: "Risk Treatment Plan", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-isms-policy", documentCategory: "ISO 27001", documentTitle: "ISMS Policy Commitment", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-security-objectives", documentCategory: "ISO 27001", documentTitle: "Information Security Objectives", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-internal-audit-program", documentCategory: "ISO 27001", documentTitle: "Internal Audit Program Approval", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-management-review", documentCategory: "ISO 27001", documentTitle: "Management Review Minutes", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27001-bcdr-policy", documentCategory: "ISO 27001", documentTitle: "Business Continuity & DR Policy", requiredRole: "CEO", renewalMonths: 12 },
+  // ISO 27701
+  { documentType: "iso27701-pims-policy", documentCategory: "ISO 27701", documentTitle: "PIMS Policy Approval", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "iso27701-pii-processing-register", documentCategory: "ISO 27701", documentTitle: "PII Processing Purposes Register", requiredRole: "DPO", renewalMonths: 12 },
+  { documentType: "iso27701-dpia-program", documentCategory: "ISO 27701", documentTitle: "Data Protection Impact Assessment Program", requiredRole: "DPO", renewalMonths: 12 },
+  // SOC 2
+  { documentType: "soc2-system-description", documentCategory: "SOC 2", documentTitle: "System Description", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-management-assertion", documentCategory: "SOC 2", documentTitle: "Management Assertion", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-risk-assessment", documentCategory: "SOC 2", documentTitle: "Risk Assessment Report", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-control-environment", documentCategory: "SOC 2", documentTitle: "Control Environment Documentation", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-infosec-policy", documentCategory: "SOC 2", documentTitle: "Information Security Policy", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-incident-response", documentCategory: "SOC 2", documentTitle: "Incident Response Plan", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-change-management", documentCategory: "SOC 2", documentTitle: "Change Management Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-vendor-management", documentCategory: "SOC 2", documentTitle: "Vendor Management Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-data-classification", documentCategory: "SOC 2", documentTitle: "Data Classification Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-bcdr-plan", documentCategory: "SOC 2", documentTitle: "Business Continuity & DR Plan", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-logical-access", documentCategory: "SOC 2", documentTitle: "Logical Access Policy", requiredRole: "CISO", renewalMonths: 12 },
+  // Governance Charter
+  { documentType: "gov-044-internal-audit-charter", documentCategory: "ISO 27001", documentTitle: "GOV-044 Internal Audit Program Charter", requiredRole: "CEO", renewalMonths: 12 },
+  // Operational SOPs (Feb 2026)
+  { documentType: "sop-009-internal-audit", documentCategory: "ISO 27001", documentTitle: "SOP-009 Internal Audit Execution", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-010-change-management", documentCategory: "SOC 2", documentTitle: "SOP-010 Change Management Execution", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-011-access-review", documentCategory: "SOC 2", documentTitle: "SOP-011 Access Review Procedures", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-012-vendor-assessment", documentCategory: "SOC 2", documentTitle: "SOP-012 Vendor Assessment Execution", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-013-incident-response", documentCategory: "SOC 2", documentTitle: "SOP-013 Incident Response Execution", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-014-bcdr-testing", documentCategory: "SOC 2", documentTitle: "SOP-014 Business Continuity Testing", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "sop-015-backup-recovery", documentCategory: "SOC 2", documentTitle: "SOP-015 Data Backup & Recovery", requiredRole: "CEO", renewalMonths: 12 },
+];
+
+function computeHmacSignature(payload: Record<string, unknown>): string {
+  const key = process.env.FILE_ENCRYPTION_KEY || "default-signing-key";
+  const canonical = JSON.stringify(payload);
+  return crypto.createHmac("sha256", key).update(canonical).digest("hex");
+}
+
+function getSignoffStatus(signoff: any, renewalMonths: number): string {
+  if (!signoff) return "pending";
+  if (signoff.status === "superseded") return "pending";
+  const signedAt = new Date(signoff.signedAt);
+  const now = new Date();
+  const monthsDiff = (now.getTime() - signedAt.getTime()) / (1000 * 60 * 60 * 24 * 30);
+  if (monthsDiff > renewalMonths + 1) return "expired";
+  if (monthsDiff > renewalMonths) return "needs_renewal";
+  return "signed";
+}
+
+router.get("/required", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization context required" });
+    }
+
+    const results = await Promise.all(
+      REQUIRED_DOCUMENTS.map(async (doc) => {
+        const signoffs = await db
+          .select()
+          .from(governanceSignoffs)
+          .where(
+            and(
+              eq(governanceSignoffs.orgProfileId, orgProfileId),
+              eq(governanceSignoffs.documentType, doc.documentType),
+              eq(governanceSignoffs.status, "signed")
+            )
+          )
+          .orderBy(desc(governanceSignoffs.signedAt))
+          .limit(1);
+
+        const lastSignoff = signoffs[0] || null;
+        const status = getSignoffStatus(lastSignoff, doc.renewalMonths);
+
+        return {
+          ...doc,
+          status,
+          lastSignoff,
+        };
+      })
+    );
+
+    res.json({ documents: results });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to fetch required documents", { error });
+    res.status(500).json({ error: "Failed to fetch required documents" });
+  }
+});
+
+router.post("/sign", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization context required" });
+    }
+
+    const { documentType, documentCategory, documentTitle, documentVersion, signerRole, comments } = req.body;
+    if (!documentType || !documentCategory || !documentTitle || !signerRole) {
+      return res.status(400).json({ error: "documentType, documentCategory, documentTitle, and signerRole are required" });
+    }
+
+    const reqDoc = REQUIRED_DOCUMENTS.find((d) => d.documentType === documentType);
+    if (!reqDoc) {
+      return res.status(400).json({ error: "Unknown document type" });
+    }
+
+    const allowedRoles: Record<string, string[]> = {
+      "CEO": ["CEO"],
+      "CISO": ["CEO", "CISO"],
+      "DPO": ["CEO", "DPO"],
+      "Compliance Officer": ["CEO", "Compliance Officer"],
+    };
+    const permitted = allowedRoles[reqDoc.requiredRole] || [reqDoc.requiredRole];
+    if (!permitted.includes(signerRole)) {
+      return res.status(403).json({ error: `This document requires approval by ${reqDoc.requiredRole}. Role '${signerRole}' is not authorized.` });
+    }
+
+    const signerUserId = user?.claims?.sub || user?.id || "unknown";
+    const signerName = user?.claims?.first_name
+      ? `${user.claims.first_name} ${user.claims.last_name || ""}`.trim()
+      : user?.name || user?.email || "Unknown User";
+
+    const signedAtDate = new Date();
+    const signedAtIso = signedAtDate.toISOString();
+    const canonicalPayload = {
+      orgProfileId,
+      documentType,
+      documentTitle,
+      documentVersion: documentVersion || "1.0",
+      signerUserId,
+      signerName,
+      signerRole,
+      signedAt: signedAtIso,
+    };
+
+    const signatureHash = computeHmacSignature(canonicalPayload);
+
+    await db
+      .update(governanceSignoffs)
+      .set({ status: "superseded", updatedAt: new Date() })
+      .where(
+        and(
+          eq(governanceSignoffs.orgProfileId, orgProfileId),
+          eq(governanceSignoffs.documentType, documentType),
+          eq(governanceSignoffs.status, "signed")
+        )
+      );
+
+    const expiresAt = new Date(signedAtDate);
+    expiresAt.setMonth(expiresAt.getMonth() + (reqDoc?.renewalMonths || 12));
+
+    const [inserted] = await db
+      .insert(governanceSignoffs)
+      .values({
+        orgProfileId,
+        documentType,
+        documentCategory,
+        documentTitle,
+        documentVersion: documentVersion || "1.0",
+        signerUserId,
+        signerName,
+        signerRole,
+        signedAt: signedAtDate,
+        signatureHash,
+        canonicalPayload: JSON.stringify(canonicalPayload),
+        signatureAlgorithm: "HMAC-SHA256",
+        signingKeyId: "FILE_ENCRYPTION_KEY",
+        comments: comments || null,
+        status: "signed",
+        expiresAt,
+      })
+      .returning();
+
+    logger.info("[Governance Signoffs] Document signed", {
+      orgProfileId,
+      documentType,
+      signerUserId,
+      signerRole,
+      signoffId: inserted.id,
+    });
+
+    res.json({
+      success: true,
+      signoff: inserted,
+    });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to sign document", { error });
+    res.status(500).json({ error: "Failed to sign document" });
+  }
+});
+
+router.get("/verify/:id", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+    const signoffId = parseInt(req.params.id, 10);
+
+    if (isNaN(signoffId)) {
+      return res.status(400).json({ error: "Invalid signoff ID" });
+    }
+
+    const signoffs = await db
+      .select()
+      .from(governanceSignoffs)
+      .where(eq(governanceSignoffs.id, signoffId))
+      .limit(1);
+
+    const signoff = signoffs[0];
+    if (!signoff) {
+      return res.status(404).json({ error: "Signoff not found" });
+    }
+
+    if (orgProfileId && signoff.orgProfileId !== orgProfileId) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
+    let storedPayload: Record<string, unknown> | null = null;
+    if (signoff.canonicalPayload) {
+      try { storedPayload = JSON.parse(signoff.canonicalPayload); } catch {}
+    }
+
+    const recomputedHash = storedPayload
+      ? computeHmacSignature(storedPayload)
+      : null;
+    const isValid = recomputedHash === signoff.signatureHash;
+
+    res.json({
+      signoffId: signoff.id,
+      documentType: signoff.documentType,
+      documentTitle: signoff.documentTitle,
+      signerName: signoff.signerName,
+      signerRole: signoff.signerRole,
+      signedAt: signoff.signedAt,
+      signatureAlgorithm: signoff.signatureAlgorithm,
+      integrityValid: isValid,
+      status: signoff.status,
+    });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to verify signoff", { error });
+    res.status(500).json({ error: "Failed to verify signoff" });
+  }
+});
+
+router.get("/history", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization context required" });
+    }
+
+    const history = await db
+      .select()
+      .from(governanceSignoffs)
+      .where(eq(governanceSignoffs.orgProfileId, orgProfileId))
+      .orderBy(desc(governanceSignoffs.signedAt));
+
+    res.json({ signoffs: history });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to fetch history", { error });
+    res.status(500).json({ error: "Failed to fetch sign-off history" });
+  }
+});
+
+router.get("/summary", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization context required" });
+    }
+
+    const allSignoffs = await db
+      .select()
+      .from(governanceSignoffs)
+      .where(
+        and(
+          eq(governanceSignoffs.orgProfileId, orgProfileId),
+          eq(governanceSignoffs.status, "signed")
+        )
+      );
+
+    const latestByType: Record<string, any> = {};
+    for (const s of allSignoffs) {
+      if (!latestByType[s.documentType] || new Date(s.signedAt) > new Date(latestByType[s.documentType].signedAt)) {
+        latestByType[s.documentType] = s;
+      }
+    }
+
+    let signed = 0;
+    let pending = 0;
+    let needsRenewal = 0;
+    let expired = 0;
+    const byCategory: Record<string, { total: number; signed: number; pending: number; needsRenewal: number; expired: number }> = {};
+
+    for (const doc of REQUIRED_DOCUMENTS) {
+      const cat = doc.documentCategory;
+      if (!byCategory[cat]) {
+        byCategory[cat] = { total: 0, signed: 0, pending: 0, needsRenewal: 0, expired: 0 };
+      }
+      byCategory[cat].total++;
+
+      const latestSignoff = latestByType[doc.documentType];
+      const status = getSignoffStatus(latestSignoff, doc.renewalMonths);
+
+      if (status === "signed") {
+        signed++;
+        byCategory[cat].signed++;
+      } else if (status === "needs_renewal") {
+        needsRenewal++;
+        byCategory[cat].needsRenewal++;
+      } else if (status === "expired") {
+        expired++;
+        byCategory[cat].expired++;
+      } else {
+        pending++;
+        byCategory[cat].pending++;
+      }
+    }
+
+    res.json({
+      totalRequired: REQUIRED_DOCUMENTS.length,
+      signed,
+      pending,
+      needsRenewal,
+      expired,
+      byCategory,
+    });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to fetch summary", { error });
+    res.status(500).json({ error: "Failed to fetch summary" });
+  }
+});
+
+export default router;

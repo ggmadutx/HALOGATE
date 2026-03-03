@@ -1,0 +1,247 @@
+import { Suspense } from "react";
+import { Switch, Route, Redirect, useLocation } from "wouter";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PremiumGate } from "@/components/ui/PremiumGate";
+import { AuditDisclaimerGuard } from "@/components/audit/AuditDisclaimerGuard";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { MissionControlLayout } from "@/components/dashboard/MissionControlLayout";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { PartnerSidebar } from "@/components/partner/PartnerSidebar";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { NotificationBell } from "@/components/dashboard/NotificationBell";
+import { PageNavigation } from "@/components/navigation/PageNavigation";
+import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
+
+import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
+
+import {
+  publicRoutes,
+  authenticatedRoutes,
+  adminRoutes,
+  partnerRoutes,
+  protectedRedirectPaths,
+  NotFound,
+} from "./index";
+import type { RouteConfig } from "./index";
+import type { PremiumFeature } from "@shared/schema";
+
+function PageLoader() {
+  return (
+    <div className="flex flex-col items-center justify-center h-full gap-3 animate-in fade-in duration-500">
+      <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent"></div>
+      <p className="text-sm text-muted-foreground">Loading...</p>
+    </div>
+  );
+}
+
+function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <MissionControlLayout>
+      <ErrorBoundary>
+        {children}
+      </ErrorBoundary>
+    </MissionControlLayout>
+  );
+}
+
+function HalogateAdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminCommandCenter>
+      <ErrorBoundary>
+        {children}
+      </ErrorBoundary>
+    </AdminCommandCenter>
+  );
+}
+
+function PartnerLayout({ children }: { children: React.ReactNode }) {
+  const style = {
+    "--sidebar-width": "18rem",
+    "--sidebar-width-icon": "4rem",
+  };
+
+  return (
+    <div className="partner-theme">
+      <SidebarProvider style={style as React.CSSProperties}>
+        <div className="flex h-screen w-full">
+          <PartnerSidebar />
+          <div className="flex flex-col flex-1 overflow-hidden bg-background">
+            <header className="flex items-center justify-between gap-4 px-4 py-3 border-b bg-background sticky top-0 z-50">
+              <div className="flex items-center gap-3">
+                <SidebarTrigger data-testid="button-partner-sidebar-toggle" aria-label="Toggle sidebar navigation" />
+                <div className="hidden sm:block">
+                  <span className="text-sm font-medium text-foreground">Partner Portal</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <NotificationBell />
+                <ThemeToggle />
+              </div>
+            </header>
+            <main id="main-content" className="flex-1 overflow-auto p-4 sm:p-6 bg-background" role="main">
+              <PageNavigation className="mb-4" />
+              <ErrorBoundary>
+                {children}
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+      </SidebarProvider>
+    </div>
+  );
+}
+
+function OnboardingGuard({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+  const [location] = useLocation();
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="space-y-4 text-center">
+          <Skeleton className="h-12 w-12 rounded-full mx-auto" />
+          <Skeleton className="h-4 w-32 mx-auto" />
+        </div>
+      </div>
+    );
+  }
+  
+  if (user?.isDemo) {
+    return <>{children}</>;
+  }
+
+  if (!user?.orgProfileId && !location.startsWith("/lifecycle/onboarding")) {
+    return <Redirect to="/lifecycle/onboarding" />;
+  }
+  
+  return <>{children}</>;
+}
+
+function renderRoute(route: RouteConfig) {
+  if (route.redirectTo) {
+    return (
+      <Route key={route.path} path={route.path}>
+        {() => <Redirect to={route.redirectTo!} />}
+      </Route>
+    );
+  }
+
+  const Component = route.component;
+  
+  if (route.premiumFeature) {
+    return (
+      <Route key={route.path} path={route.path}>
+        {() => (
+          <PremiumGate feature={route.premiumFeature as PremiumFeature}>
+            <Component />
+          </PremiumGate>
+        )}
+      </Route>
+    );
+  }
+  
+  if (route.auditDisclaimer) {
+    return (
+      <Route key={route.path} path={route.path}>
+        {() => (
+          <AuditDisclaimerGuard context="feature_access">
+            <Component />
+          </AuditDisclaimerGuard>
+        )}
+      </Route>
+    );
+  }
+  
+  return <Route key={route.path} path={route.path} component={Component} />;
+}
+
+export function PublicRouter() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Switch>
+        {publicRoutes.map(renderRoute)}
+        {protectedRedirectPaths.map((path) => (
+          <Route key={path} path={path}>
+            {() => {
+              sessionStorage.setItem("halogate_return_to", path);
+              window.location.href = "/login";
+              return null;
+            }}
+          </Route>
+        ))}
+        <Route path="/guides">
+          {() => {
+            window.location.href = "/guidance";
+            return null;
+          }}
+        </Route>
+        <Route path="/guidance/:topic">
+          {() => {
+            sessionStorage.setItem("halogate_return_to", window.location.pathname);
+            window.location.href = "/login";
+            return null;
+          }}
+        </Route>
+        <Route path="/partners/portal">
+          {() => {
+            sessionStorage.setItem("halogate_return_to", "/partners/portal");
+            window.location.href = "/login";
+            return null;
+          }}
+        </Route>
+        <Route path="/partners/:rest*">
+          {() => {
+            sessionStorage.setItem("halogate_return_to", window.location.pathname);
+            window.location.href = "/login";
+            return null;
+          }}
+        </Route>
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
+}
+
+export function AuthenticatedRouter() {
+  return (
+    <OnboardingGuard>
+      <AuthenticatedLayout>
+        <Suspense fallback={<PageLoader />}>
+          <Switch>
+            {authenticatedRoutes.map(renderRoute)}
+            <Route path="/training-center">{() => <Redirect to="/training" />}</Route>
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
+
+      </AuthenticatedLayout>
+    </OnboardingGuard>
+  );
+}
+
+export function HalogateAdminRouter() {
+  return (
+    <HalogateAdminLayout>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          {adminRoutes.map(renderRoute)}
+          <Route><Redirect to="/halogate-admin" /></Route>
+        </Switch>
+      </Suspense>
+    </HalogateAdminLayout>
+  );
+}
+
+export function PartnerRouter() {
+  return (
+    <PartnerLayout>
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          {partnerRoutes.map(renderRoute)}
+          <Route path="/partners"><Redirect to="/partners/portal" /></Route>
+          <Route><Redirect to="/partners/portal" /></Route>
+        </Switch>
+      </Suspense>
+    </PartnerLayout>
+  );
+}

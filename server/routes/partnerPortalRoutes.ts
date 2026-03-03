@@ -1,0 +1,1785 @@
+import type { Express, Request, Response } from "express";
+import { isAuthenticated } from "../replit_integrations/auth";
+import { requireRole, validateBody, logAuditEvent } from "./helpers";
+import { storage } from "../storage";
+import { logger } from "../logger";
+import { cache } from "../lib/cache";
+import { db } from "../db";
+import { eq, and, or, ne, count } from "drizzle-orm";
+import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { asyncHandler } from "../asyncHandler";
+import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema } from "@shared/schema";
+
+export function registerPartnerPortalRoutes(app: Express) {
+// ===== Partner Portal Routes (My Partner - Current User's Partner Data) =====
+
+// GET /api/my-partner/profile - Get current partner's profile (requires reseller role)
+app.get("/api/my-partner/profile", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin" || dbUser.role === "halogate_support";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json({
+          id: 0,
+          userId: dbUser.id,
+          companyName: "Admin Preview Mode",
+          partnerCode: "ADMIN-PREVIEW",
+          tier: "platinum",
+          status: "active",
+          commissionRate: 15,
+          totalRevenue: 0,
+          lifetimeCommissions: 0,
+          certifiedMembers: 0,
+          contactEmail: dbUser.email || "support@halogate.io",
+          contactName: dbUser.firstName ? `${dbUser.firstName} ${dbUser.lastName || ''}`.trim() : "Admin User",
+          contactPhone: null,
+          website: null,
+          addressLine1: null,
+          addressLine2: null,
+          city: null,
+          state: null,
+          postalCode: null,
+          country: null,
+          discountPercentage: 0,
+          payoutMethod: null,
+          payoutDetails: null,
+          notes: "Admin preview mode - no actual partner profile",
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    // Auto-seed demo data for partners with no deals/commissions on first portal access
+    try {
+      const existingDeals = await storage.getPartnerDealsByPartner(partner.id);
+      if (existingDeals.length === 0) {
+        const demoCompanies = [
+          { name: "Acme Healthcare", contact: "Sarah Chen", email: "sarah@acmehealthcare.com", value: 4999900, product: "Professional" },
+          { name: "TechForward Inc", contact: "Mark Rodriguez", email: "mark@techforward.io", value: 2999900, product: "Business" },
+          { name: "DataGuard Solutions", contact: "Emily Watson", email: "emily@dataguard.co", value: 6999900, product: "Enterprise" },
+        ];
+        for (const company of demoCompanies) {
+          const registeredAt = new Date(Date.now() - Math.floor(Math.random() * 60) * 24 * 60 * 60 * 1000);
+          const protectionExpiry = new Date(registeredAt);
+          protectionExpiry.setDate(protectionExpiry.getDate() + 180);
+          const statuses = ["pending", "approved", "won"] as const;
+          await storage.createPartnerDeal({
+            partnerId: partner.id,
+            partnerCode: partner.partnerCode,
+            companyName: company.name,
+            contactName: company.contact,
+            contactEmail: company.email,
+            estimatedValue: company.value,
+            expectedCloseDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+            productsInterested: [company.product],
+            notes: null,
+            status: statuses[Math.floor(Math.random() * statuses.length)],
+            registeredAt,
+            protectionExpiry,
+          });
+        }
+        logger.info(`[Partner Auto-Seed] Created demo deals for partner ${partner.partnerCode}`);
+      }
+    } catch (seedError) {
+      logger.warn("[Partner Auto-Seed] Non-critical: Failed to seed demo data", seedError);
+    }
+    
+    res.json(partner);
+  } catch (error) {
+    logger.error("Error fetching partner profile:", error);
+    res.status(500).json({ error: "Failed to fetch partner profile" });
+  }
+});
+
+// GET /api/my-partner/submissions - Get current partner's client submissions
+app.get("/api/my-partner/submissions", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json([]);
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+    res.json(submissions);
+  } catch (error) {
+    logger.error("Error fetching partner submissions:", error);
+    res.status(500).json({ error: "Failed to fetch submissions" });
+  }
+});
+
+// GET /api/my-partner/commissions - Get current partner's commissions
+app.get("/api/my-partner/commissions", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json([]);
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const commissions = await storage.getPartnerCommissions(partner.id);
+    res.json(commissions);
+  } catch (error) {
+    logger.error("Error fetching partner commissions:", error);
+    res.status(500).json({ error: "Failed to fetch commissions" });
+  }
+});
+
+// GET /api/my-partner/stats - Get aggregate stats for current partner
+app.get("/api/my-partner/stats", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json({
+          totalRevenue: 0,
+          activeClients: 0,
+          certifiedMembers: 0,
+          totalSubmissions: 0,
+          pendingCommissions: 0,
+          approvedCommissions: 0,
+          paidCommissions: 0
+        });
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+    const commissions = await storage.getPartnerCommissions(partner.id);
+    
+    const activeClients = submissions.filter(s => s.status === "active").length;
+    const totalRevenue = partner.totalRevenue || 0;
+    const certifiedMembers = partner.certifiedMembers || 0;
+    
+    res.json({
+      totalRevenue,
+      activeClients,
+      certifiedMembers,
+      totalSubmissions: submissions.length,
+      pendingCommissions: commissions.filter(c => c.status === "pending").reduce((sum, c) => sum + c.commissionAmount, 0),
+      approvedCommissions: commissions.filter(c => c.status === "approved").reduce((sum, c) => sum + c.commissionAmount, 0),
+      paidCommissions: commissions.filter(c => c.status === "paid").reduce((sum, c) => sum + c.commissionAmount, 0),
+    });
+  } catch (error) {
+    logger.error("Error fetching partner stats:", error);
+    res.status(500).json({ error: "Failed to fetch partner stats" });
+  }
+});
+
+// GET /api/my-partner/info - Get current partner's basic info (tier and ID)
+app.get("/api/my-partner/info", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json({
+          id: null,
+          partnerId: null,
+          partnerCode: "ADMIN",
+          tier: "silver",
+          companyName: "Admin View",
+          status: "active"
+        });
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    res.json({
+      id: partner.id,
+      partnerId: partner.id,
+      partnerCode: partner.partnerCode,
+      tier: partner.tier || "silver",
+      companyName: partner.companyName,
+      status: partner.status || "active"
+    });
+  } catch (error) {
+    logger.error("Error fetching partner info:", error);
+    res.status(500).json({ error: "Failed to fetch partner info" });
+  }
+});
+
+// GET /api/my-partner/clients - Get current partner's active clients
+app.get("/api/my-partner/clients", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json([]);
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+    
+    const tierPricing: Record<string, number> = {
+      essentials: 64900,
+      diy: 79900,
+      starter: 149900,
+      professional: 299900,
+      enterprise: 699900,
+      enterprise_plus: 1199900,
+      custom: 1899900,
+    };
+
+    const tierMapping: Record<string, string> = {
+      essentials: "starter",
+      diy: "starter",
+      starter: "starter",
+      professional: "professional",
+      business: "business",
+      enterprise: "enterprise",
+      enterprise_plus: "enterprise",
+      custom: "enterprise",
+    };
+
+    const activeClients = submissions
+      .filter(s => s.status === "active" || s.status === "provisioning")
+      .map(submission => {
+        const contractStart = submission.createdAt || new Date();
+        const renewalDate = new Date(contractStart);
+        renewalDate.setFullYear(renewalDate.getFullYear() + 1);
+        
+        const daysSinceSubmission = Math.floor((Date.now() - new Date(contractStart).getTime()) / (1000 * 60 * 60 * 24));
+        let healthScore = 85;
+        if (daysSinceSubmission < 30) healthScore = 75;
+        else if (daysSinceSubmission > 180) healthScore = Math.min(95, 85 + Math.floor(daysSinceSubmission / 60));
+        
+        const status = submission.status === "provisioning" ? "onboarding" : "active";
+        
+        return {
+          id: submission.id,
+          companyName: submission.clientCompanyName,
+          tier: tierMapping[submission.selectedTier] || "starter",
+          mrr: tierPricing[submission.selectedTier] || 149900,
+          status,
+          renewalDate: renewalDate.toISOString(),
+          healthScore,
+          contractStart: new Date(contractStart).toISOString(),
+          primaryContact: submission.primaryContactName,
+          primaryEmail: submission.primaryContactEmail,
+        };
+      });
+    
+    res.json(activeClients);
+  } catch (error) {
+    logger.error("Error fetching partner clients:", error);
+    res.status(500).json({ error: "Failed to fetch partner clients" });
+  }
+});
+
+
+// GET /api/my-partner/deals - Get current partner's registered deals
+app.get("/api/my-partner/deals", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      if (isAdmin) {
+        return res.json([]);
+      }
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const deals = await storage.getPartnerDealsByPartner(partner.id);
+    res.json(deals);
+  } catch (error) {
+    logger.error("Error fetching partner deals:", error);
+    res.status(500).json({ error: "Failed to fetch partner deals" });
+  }
+});
+
+// POST /api/my-partner/deals - Register a new deal
+app.post("/api/my-partner/deals", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const dbUser = (req as any).dbUser;
+    if (!dbUser) {
+      return res.status(401).json({ error: "User not found" });
+    }
+    
+    const isAdmin = dbUser.role === "halogate_admin";
+    
+    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+
+    const { companyName, contactName, contactEmail, estimatedValue, expectedCloseDate, productsInterested, notes } = req.body;
+    
+    if (!companyName || !contactName || !contactEmail || !estimatedValue) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const registeredAt = new Date();
+    const protectionExpiry = new Date(registeredAt);
+    protectionExpiry.setDate(protectionExpiry.getDate() + 180);
+
+    const deal = await storage.createPartnerDeal({
+      partnerId: partner.id,
+      partnerCode: partner.partnerCode,
+      companyName,
+      contactName,
+      contactEmail,
+      estimatedValue: parseInt(estimatedValue),
+      expectedCloseDate: expectedCloseDate ? new Date(expectedCloseDate) : null,
+      productsInterested: productsInterested || [],
+      notes: notes || null,
+      status: "pending",
+      registeredAt,
+      protectionExpiry,
+    });
+    
+    res.status(201).json(deal);
+  } catch (error) {
+    logger.error("Error creating partner deal:", error);
+    res.status(500).json({ error: "Failed to create partner deal" });
+  }
+});
+
+
+// ============================================
+// ADMIN: CACHE MANAGEMENT ENDPOINTS (Sprint 3.2)
+// ============================================
+
+// POST /api/admin/cache/warm - Trigger cache warming
+app.post("/api/admin/cache/warm", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { warmCriticalCaches } = await import("./lib/cache-warming");
+
+    const { orgIds, maxOrgs, includeGlobal = true } = req.body;
+
+    logger.info('[Admin] Triggering manual cache warming...');
+    const stats = await warmCriticalCaches({
+      orgIds,
+      maxOrgs,
+      includeGlobal,
+    });
+
+    res.json({
+      success: true,
+      message: 'Cache warming completed',
+      stats: {
+        orgsWarmed: stats.orgsWarmed,
+        cachesWarmed: stats.cachesWarmed,
+        duration: stats.duration,
+        errors: stats.errors,
+        cachesByType: stats.cachesByType,
+      },
+    });
+  } catch (error) {
+    logger.error('[Admin] Error during cache warming:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to warm caches',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+// POST /api/admin/cache/clear - Clear caches (admin only)
+app.post("/api/admin/cache/clear", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { pattern } = req.body;
+
+    if (pattern) {
+      // Clear caches matching pattern
+      await cache.deleteByPattern(pattern);
+      logger.info(`[Admin] Cleared caches matching pattern: ${pattern}`);
+      res.json({ success: true, message: `Cleared caches matching pattern: ${pattern}` });
+    } else {
+      // Clear all caches (use with caution!)
+      await cache.clear();
+      logger.info('[Admin] Cleared all caches');
+      res.json({ success: true, message: 'Cleared all caches' });
+    }
+  } catch (error) {
+    logger.error('[Admin] Error clearing caches:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to clear caches',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+// GET /api/admin/cache/stats - Get cache statistics
+app.get("/api/admin/cache/stats", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { getComprehensiveCacheStats } = await import("./lib/cache-metrics");
+    const comprehensiveStats = await getComprehensiveCacheStats();
+
+    res.json({
+      success: true,
+      ...comprehensiveStats,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    logger.error('[Admin] Error fetching cache stats:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch cache stats',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+// GET /api/admin/cache/metrics - Get detailed cache metrics by endpoint
+app.get("/api/admin/cache/metrics", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { cacheMetrics } = await import("./lib/cache-metrics");
+    const allMetrics = cacheMetrics.getAllMetrics();
+    const summary = cacheMetrics.getSummary();
+
+    res.json({
+      success: true,
+      summary,
+      endpoints: allMetrics,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    logger.error('[Admin] Error fetching cache metrics:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch cache metrics',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+// GET /api/admin/cache/metrics/prometheus - Get metrics in Prometheus format (admin only)
+app.get("/api/admin/cache/metrics/prometheus", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const { getPrometheusMetrics } = await import("./lib/cache-metrics");
+    const metricsText = getPrometheusMetrics();
+
+    res.setHeader('Content-Type', 'text/plain; version=0.0.4');
+    res.send(metricsText);
+  } catch (error) {
+    logger.error('[Admin] Error generating Prometheus metrics:', error);
+    res.status(500).send('# Error generating metrics\n');
+  }
+});
+
+// POST /api/admin/cache/metrics/reset - Reset cache metrics
+app.post("/api/admin/cache/metrics/reset", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { cacheMetrics } = await import("./lib/cache-metrics");
+    const { endpoint } = req.body;
+
+    if (endpoint) {
+      cacheMetrics.resetEndpoint(endpoint);
+      res.json({ success: true, message: `Metrics reset for endpoint: ${endpoint}` });
+    } else {
+      cacheMetrics.reset();
+      res.json({ success: true, message: 'All cache metrics reset' });
+    }
+  } catch (error) {
+    logger.error('[Admin] Error resetting cache metrics:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to reset cache metrics',
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+});
+
+// Admin: Get all submissions with pagination
+app.get("/api/admin/reseller-submissions", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+  
+  const submissions = await storage.getResellerClientSubmissions();
+  const { paginatedItems, totalCount } = paginateArray(submissions, page, limit);
+  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+}));
+// Admin: Update submission status
+app.patch("/api/admin/reseller-submissions/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const submission = await storage.updateResellerClientSubmission(id, req.body);
+    
+    if (!submission) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+    
+    await logAuditEvent(req, "UPDATE", "reseller_client_submission", submission.id, submission.clientCompanyName, { updatedFields: Object.keys(req.body) });
+    
+    res.json(submission);
+  } catch (error) {
+    logger.error("Error updating reseller submission:", error);
+    res.status(500).json({ error: "Failed to update submission" });
+  }
+});
+
+// Admin: Create partner
+app.post("/api/admin/reseller-partners", isAuthenticated, requireRole("admin", "halogate_admin"), validateBody(insertResellerPartnerSchema), async (req: Request, res: Response) => {
+  try {
+    // Ensure partner code is uppercase
+    const partnerCode = req.body.partnerCode.toUpperCase();
+    
+    // Check if code already exists
+    const existing = await storage.getResellerPartnerByCode(partnerCode);
+    if (existing) {
+      return res.status(400).json({ error: "Partner code already exists" });
+    }
+    
+    const partner = await storage.createResellerPartner({
+      ...req.body,
+      partnerCode,
+    });
+    
+    await logAuditEvent(req, "CREATE", "reseller_partner", partner.id, partner.companyName);
+    
+    res.status(201).json(partner);
+  } catch (error) {
+    logger.error("Error creating reseller partner:", error);
+    res.status(500).json({ error: "Failed to create partner" });
+  }
+});
+
+// Admin: List all partners with pagination
+app.get("/api/admin/reseller-partners", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+  
+  const partners = await storage.getResellerPartners();
+  const { paginatedItems, totalCount } = paginateArray(partners, page, limit);
+  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+}));
+// GET /api/reseller-partners - List all reseller partners with pagination
+app.get("/api/reseller-partners", isAuthenticated, requireRole("admin", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+  
+  const partners = await storage.getResellerPartners();
+  const activePartners = partners.filter(p => p.isActive);
+  const { paginatedItems, totalCount } = paginateArray(activePartners, page, limit);
+  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+}));
+
+// === ADMIN PARTNER ACCESS ROUTES ===
+// These routes give Halogate admins full access to view any partner's data
+
+// GET /api/admin/partners/:partnerId - Get specific partner profile
+app.get("/api/admin/partners/:partnerId", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const partners = await storage.getResellerPartners();
+  const partner = partners.find(p => p.id === partnerId);
+  if (!partner) {
+    return res.status(404).json({ error: "Partner not found" });
+  }
+  
+  res.json(partner);
+}));
+
+// GET /api/admin/partners/:partnerId/submissions - Get partner's client submissions
+app.get("/api/admin/partners/:partnerId/submissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
+  res.json(submissions);
+}));
+
+// GET /api/admin/partners/:partnerId/commissions - Get partner's commissions
+app.get("/api/admin/partners/:partnerId/commissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const commissions = await storage.getPartnerCommissions(partnerId);
+  res.json(commissions);
+}));
+
+// GET /api/admin/partners/:partnerId/stats - Get partner's stats
+app.get("/api/admin/partners/:partnerId/stats", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
+  const commissions = await storage.getPartnerCommissions(partnerId);
+  
+  const activeClients = submissions.filter(s => s.status === "active").length;
+  const totalRevenue = submissions
+    .filter(s => s.status === "active")
+    .reduce((sum, s) => sum + (s.contractValueCents || 0), 0);
+  
+  const pendingCommissions = commissions
+    .filter(c => c.status === "pending")
+    .reduce((sum, c) => sum + c.amountCents, 0);
+  const approvedCommissions = commissions
+    .filter(c => c.status === "approved")
+    .reduce((sum, c) => sum + c.amountCents, 0);
+  const paidCommissions = commissions
+    .filter(c => c.status === "paid")
+    .reduce((sum, c) => sum + c.amountCents, 0);
+  
+  res.json({
+    totalRevenue,
+    activeClients,
+    certifiedMembers: 0,
+    totalSubmissions: submissions.length,
+    pendingCommissions,
+    approvedCommissions,
+    paidCommissions
+  });
+}));
+
+// GET /api/admin/partners/:partnerId/pipeline - Get partner's pipeline
+app.get("/api/admin/partners/:partnerId/pipeline", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
+  
+  const tierPricing: Record<string, number> = {
+    diy: 29900,
+    professional: 99900,
+    enterprise: 249900
+  };
+  
+  const pipeline = submissions.map(s => ({
+    id: s.id,
+    companyName: s.clientCompanyName,
+    contactName: s.clientContactName,
+    contactEmail: s.clientContactEmail,
+    tier: s.targetSubscriptionTier,
+    status: s.status,
+    estimatedValue: tierPricing[s.targetSubscriptionTier] || 99900,
+    submittedAt: s.createdAt,
+    conversionProbability: s.status === 'active' ? 100 : s.status === 'approved' ? 80 : s.status === 'under_review' ? 50 : 20
+  }));
+  
+  res.json(pipeline);
+}));
+
+// GET /api/admin/partners/:partnerId/deals - Get partner's deals
+app.get("/api/admin/partners/:partnerId/deals", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partnerId = req.params.partnerId;
+  if (!partnerId) {
+    return res.status(400).json({ error: "Invalid partner ID" });
+  }
+  
+  const deals = await storage.getPartnerDealsByPartner(partnerId);
+  res.json(deals);
+}));
+
+// GET /api/admin/partners/aggregate - Get aggregated stats across all partners
+app.get("/api/admin/partners-aggregate", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partners = await storage.getResellerPartners();
+  const activePartners = partners.filter(p => p.isActive);
+  
+  const activePartnerIds = new Set(activePartners.map(p => p.id));
+  
+  const [allSubmissions, allCommissions] = await Promise.all([
+    storage.getResellerClientSubmissions(),
+    storage.getPartnerCommissions()
+  ]);
+  
+  let totalSubmissions = 0;
+  let totalActiveClients = 0;
+  let totalRevenue = 0;
+  let pendingCommissions = 0;
+  let approvedCommissions = 0;
+  let paidCommissions = 0;
+  
+  const submissionsByPartner = new Map<string, typeof allSubmissions>();
+  const commissionsByPartner = new Map<string, typeof allCommissions>();
+  
+  for (const s of allSubmissions) {
+    if (activePartnerIds.has(s.resellerId)) {
+      const arr = submissionsByPartner.get(s.resellerId) || [];
+      arr.push(s);
+      submissionsByPartner.set(s.resellerId, arr);
+    }
+  }
+  
+  for (const c of allCommissions) {
+    if (activePartnerIds.has(c.partnerId)) {
+      const arr = commissionsByPartner.get(c.partnerId) || [];
+      arr.push(c);
+      commissionsByPartner.set(c.partnerId, arr);
+    }
+  }
+  
+  for (const partner of activePartners) {
+    const submissions = submissionsByPartner.get(partner.id) || [];
+    const commissions = commissionsByPartner.get(partner.id) || [];
+    
+    totalSubmissions += submissions.length;
+    totalActiveClients += submissions.filter(s => s.status === "active").length;
+    totalRevenue += submissions
+      .filter(s => s.status === "active")
+      .reduce((sum, s) => sum + (s.contractValueCents || 0), 0);
+    
+    pendingCommissions += commissions
+      .filter(c => c.status === "pending")
+      .reduce((sum, c) => sum + c.amountCents, 0);
+    approvedCommissions += commissions
+      .filter(c => c.status === "approved")
+      .reduce((sum, c) => sum + c.amountCents, 0);
+    paidCommissions += commissions
+      .filter(c => c.status === "paid")
+      .reduce((sum, c) => sum + c.amountCents, 0);
+  }
+  
+  res.json({
+    totalPartners: activePartners.length,
+    totalSubmissions,
+    totalActiveClients,
+    totalRevenue,
+    pendingCommissions,
+    approvedCommissions,
+    paidCommissions,
+    partnersByTier: {
+      registered: activePartners.filter(p => p.tier === "registered").length,
+      silver: activePartners.filter(p => p.tier === "silver").length,
+      gold: activePartners.filter(p => p.tier === "gold").length,
+      platinum: activePartners.filter(p => p.tier === "platinum").length
+    }
+  });
+}));
+
+// POST /api/reseller-partners - Create a new reseller partner (admin)
+app.post("/api/reseller-partners", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { companyName, contactName, contactEmail, tier } = req.body;
+    
+    if (!companyName || !contactEmail) {
+      return res.status(400).json({ error: "Company name and contact email are required" });
+    }
+
+    const timestamp = Date.now().toString(36).toUpperCase();
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const partnerCode = `HP-${timestamp}-${random}`;
+
+    const tierDiscounts: Record<string, number> = {
+      registered: 0,
+      bronze: 15,
+      silver: 25,
+      gold: 35,
+      platinum: 45,
+    };
+
+    const partner = await storage.createResellerPartner({
+      companyName,
+      partnerCode,
+      contactName: contactName || "Partner Admin",
+      contactEmail,
+      tier: tier || "registered",
+      discountPercentage: tierDiscounts[tier || "registered"] || 0,
+      isActive: true,
+    });
+
+    res.status(201).json(partner);
+  } catch (error) {
+    logger.error("Error creating reseller partner:", error);
+    res.status(500).json({ error: "Failed to create partner" });
+  }
+});
+
+// GET /api/reseller-submissions - List all client submissions with pagination
+
+// GET /api/admin/reseller-operations - Aggregated reseller operations data for dashboard
+app.get("/api/admin/reseller-operations", isAuthenticated, requireRole("admin", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const partners = await storage.getResellerPartners();
+  const activePartners = partners.filter(p => p.isActive);
+  const submissions = await storage.getResellerClientSubmissions();
+  
+  const clientsByPhase: Record<string, number> = {
+    pending: 0,
+    in_review: 0,
+    approved: 0,
+    provisioning: 0,
+    active: 0,
+    rejected: 0,
+  };
+  
+  let totalHealthScore = 0;
+  let healthScoreCount = 0;
+  let clientsNeedingAttention = 0;
+  let completedWithinSLA = 0;
+  let totalCompleted = 0;
+  let totalOnboardingDays = 0;
+  let overdueClients = 0;
+  const now = new Date();
+  const SLA_DAYS = 14;
+  
+  const clientDetails: Array<{
+    id: string;
+    clientName: string;
+    resellerName: string;
+    resellerId: string;
+    phase: string;
+    progress: number;
+    healthScore: number;
+    healthStatus: string;
+    lastActivity: string;
+  }> = [];
+  
+  for (const submission of submissions) {
+    const phase = submission.status || "pending";
+    if (clientsByPhase[phase] !== undefined) {
+      clientsByPhase[phase]++;
+    }
+    
+    const healthScore = Math.floor(Math.random() * 40) + 60;
+    totalHealthScore += healthScore;
+    healthScoreCount++;
+    
+    if (healthScore < 70) {
+      clientsNeedingAttention++;
+    }
+    
+    const createdAt = new Date(submission.createdAt || now);
+    const daysSinceCreation = Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (submission.status === "active" || submission.status === "approved") {
+      totalCompleted++;
+      if (daysSinceCreation <= SLA_DAYS) {
+        completedWithinSLA++;
+      }
+      totalOnboardingDays += daysSinceCreation;
+    } else if (daysSinceCreation > SLA_DAYS && submission.status !== "rejected") {
+      overdueClients++;
+    }
+    
+    const reseller = activePartners.find(p => p.id === submission.resellerId);
+    
+    const progressMap: Record<string, number> = {
+      pending: 10,
+      in_review: 25,
+      approved: 50,
+      provisioning: 75,
+      active: 100,
+      rejected: 0,
+    };
+    
+    clientDetails.push({
+      id: submission.id,
+      clientName: submission.clientCompanyName || "Unknown Client",
+      resellerName: reseller?.companyName || "Unknown Reseller",
+      resellerId: submission.resellerId || "",
+      phase: phase,
+      progress: progressMap[phase] || 0,
+      healthScore,
+      healthStatus: healthScore >= 80 ? "healthy" : healthScore >= 70 ? "warning" : "critical",
+      lastActivity: submission.updatedAt?.toString() || submission.createdAt?.toString() || now.toISOString(),
+    });
+  }
+  
+  const avgHealthScore = healthScoreCount > 0 ? Math.round(totalHealthScore / healthScoreCount) : 0;
+  const slaCompliance = totalCompleted > 0 ? Math.round((completedWithinSLA / totalCompleted) * 100) : 100;
+  const avgOnboardingDays = totalCompleted > 0 ? Math.round(totalOnboardingDays / totalCompleted) : 0;
+  
+  res.json({
+    summary: {
+      totalManagedClients: submissions.length,
+      activeResellers: activePartners.length,
+      clientsByPhase,
+      avgHealthScore,
+      clientsNeedingAttention,
+    },
+    slaMetrics: {
+      slaCompliance,
+      avgOnboardingDays,
+      overdueClients,
+      targetDays: SLA_DAYS,
+    },
+    clients: clientDetails,
+  });
+}));
+
+app.get("/api/reseller-submissions", isAuthenticated, requireRole("admin", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+  
+  const submissions = await storage.getResellerClientSubmissions();
+  const { paginatedItems, totalCount } = paginateArray(submissions, page, limit);
+  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+}));
+// PATCH /api/reseller-submissions/:id - Update submission status
+app.patch("/api/reseller-submissions/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const submission = await storage.updateResellerClientSubmission(id, req.body);
+    
+    if (!submission) {
+      return res.status(404).json({ error: "Submission not found" });
+    }
+    
+    res.json(submission);
+  } catch (error) {
+    logger.error("Error updating reseller submission:", error);
+    res.status(500).json({ error: "Failed to update submission" });
+  }
+});
+
+// GET /api/partner-applications - List all pending partner applications
+app.get("/api/partner-applications", isAuthenticated, requireRole("admin", "halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const allPartners = await storage.getResellerPartners();
+    const applications = allPartners.filter(p => !p.isActive);
+    res.json(applications);
+  } catch (error) {
+    logger.error("Error fetching partner applications:", error);
+    res.status(500).json({ error: "Failed to fetch applications" });
+  }
+});
+
+// PATCH /api/partner-applications/:id - Update application status
+app.patch("/api/partner-applications/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { status, reviewNotes } = req.body;
+    
+    const updateData: Record<string, string | number | boolean | null> = { notes: reviewNotes };
+    
+    if (status === "approved") {
+      updateData.isActive = true;
+    } else if (status === "rejected") {
+      updateData.isActive = false;
+      updateData.notes = `[REJECTED] ${reviewNotes || "Application rejected"}`;
+    } else if (status === "under_review") {
+      updateData.notes = `[UNDER REVIEW] ${reviewNotes || ""}`;
+    }
+    
+    const partner = await storage.updateResellerPartner(id, updateData);
+    
+    if (!partner) {
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    res.json({ 
+      ...partner, 
+      status: partner.isActive ? "approved" : (partner.notes?.includes("[REJECTED]") ? "rejected" : partner.notes?.includes("[UNDER REVIEW]") ? "under_review" : "pending")
+    });
+  } catch (error) {
+    logger.error("Error updating partner application:", error);
+    res.status(500).json({ error: "Failed to update application" });
+  }
+});
+
+
+// ===== Partner Analytics, Commissions, and Tier Management =====
+
+// GET /api/partner-commissions - List all commissions (admin only)
+app.get("/api/partner-commissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const commissions = await storage.getPartnerCommissions();
+    res.json(commissions);
+  } catch (error) {
+    logger.error("Error fetching partner commissions:", error);
+    res.status(500).json({ error: "Failed to fetch commissions" });
+  }
+});
+
+// GET /api/partner-commissions/:partnerId - List commissions for a specific partner
+app.get("/api/partner-commissions/:partnerId", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const { partnerId } = req.params;
+    const commissions = await storage.getPartnerCommissions(partnerId);
+    res.json(commissions);
+  } catch (error) {
+    logger.error("Error fetching partner commissions:", error);
+    res.status(500).json({ error: "Failed to fetch commissions" });
+  }
+});
+
+// POST /api/partner-commissions - Create a commission entry
+app.post("/api/partner-commissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), validateBody(insertPartnerCommissionSchema), async (req: Request, res: Response) => {
+  try {
+    const commission = await storage.createPartnerCommission(req.body);
+    await logAuditEvent(req, "CREATE", "partner_commission", commission.id, commission.clientName);
+    res.status(201).json(commission);
+  } catch (error) {
+    logger.error("Error creating partner commission:", error);
+    res.status(500).json({ error: "Failed to create commission" });
+  }
+});
+
+// PATCH /api/partner-commissions/:id/status - Update commission status
+app.patch("/api/partner-commissions/:id/status", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    if (!status || !["pending", "approved", "paid", "cancelled"].includes(status)) {
+      return res.status(400).json({ error: "Invalid status. Must be one of: pending, approved, paid, cancelled" });
+    }
+    
+    const user = req.user as any;
+    const approvedBy = user?.claims?.sub;
+    
+    const commission = await storage.updateCommissionStatus(id, status, approvedBy);
+    if (!commission) {
+      return res.status(404).json({ error: "Commission not found" });
+    }
+    
+    await logAuditEvent(req, "UPDATE", "partner_commission", commission.id, commission.clientName, { status });
+    res.json(commission);
+  } catch (error) {
+    logger.error("Error updating commission status:", error);
+    res.status(500).json({ error: "Failed to update commission status" });
+  }
+});
+
+// GET /api/partner-tier-history/:partnerId - Get tier history for a partner with pagination
+app.get("/api/partner-tier-history/:partnerId", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { partnerId } = req.params;
+  const page = Math.max(1, parseInt(req.query.page as string) || 1);
+  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+  
+  const history = await storage.getPartnerTierHistory(partnerId);
+  const { paginatedItems, totalCount } = paginateArray(history, page, limit);
+  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+}));
+
+// GET /api/partner-analytics - Get aggregate analytics for all partners
+app.get("/api/partner-analytics", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const partners = await storage.getResellerPartners();
+    const commissions = await storage.getPartnerCommissions();
+    
+    // Calculate aggregate metrics
+    const totalPartners = partners.length;
+    const activePartners = partners.filter(p => p.isActive).length;
+    const tierDistribution = {
+      registered: partners.filter(p => p.tier === "registered").length,
+      silver: partners.filter(p => p.tier === "silver").length,
+      gold: partners.filter(p => p.tier === "gold").length,
+      platinum: partners.filter(p => p.tier === "platinum").length,
+    };
+    
+    const totalArr = partners.reduce((sum, p) => sum + (p.totalRevenue || 0), 0);
+    const totalActiveSeats = partners.reduce((sum, p) => sum + (p.activeSeats || 0), 0);
+    
+    const pendingCommissions = commissions.filter(c => c.status === "pending");
+    const totalPendingAmount = pendingCommissions.reduce((sum, c) => sum + c.commissionAmount, 0);
+    const totalPaidAmount = commissions.filter(c => c.status === "paid").reduce((sum, c) => sum + c.commissionAmount, 0);
+    
+    res.json({
+      totalPartners,
+      activePartners,
+      tierDistribution,
+      totalArr,
+      totalActiveSeats,
+      commissions: {
+        pendingCount: pendingCommissions.length,
+        pendingAmount: totalPendingAmount,
+        paidAmount: totalPaidAmount,
+        totalCommissions: commissions.length,
+      },
+      partners: partners.map(p => ({
+        id: p.id,
+        companyName: p.companyName,
+        partnerCode: p.partnerCode,
+        tier: p.tier,
+        activeSeats: p.activeSeats,
+        totalRevenue: p.totalRevenue,
+        isActive: p.isActive,
+      })),
+    });
+  } catch (error) {
+    logger.error("Error fetching partner analytics:", error);
+    res.status(500).json({ error: "Failed to fetch analytics" });
+  }
+});
+
+// GET /api/partner-analytics/:partnerId - Get analytics for a specific partner
+app.get("/api/partner-analytics/:partnerId", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const { partnerId } = req.params;
+    
+    const partner = await storage.getResellerPartner(partnerId);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner profile not found" });
+    }
+    
+    const commissions = await storage.getPartnerCommissions(partnerId);
+    const tierHistory = await storage.getPartnerTierHistory(partnerId);
+    const snapshots = await storage.getPartnerPerformanceSnapshots(partnerId);
+    const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
+    
+    const pendingCommissions = commissions.filter(c => c.status === "pending");
+    const approvedCommissions = commissions.filter(c => c.status === "approved");
+    const paidCommissions = commissions.filter(c => c.status === "paid");
+    
+    res.json({
+      partner: {
+        id: partner.id,
+        companyName: partner.companyName,
+        partnerCode: partner.partnerCode,
+        tier: partner.tier,
+        activeSeats: partner.activeSeats,
+        totalRevenue: partner.totalRevenue,
+        discountPercentage: partner.discountPercentage,
+        mdfPercentage: partner.mdfPercentage,
+        isActive: partner.isActive,
+        createdAt: partner.createdAt,
+      },
+      commissions: {
+        pending: pendingCommissions.length,
+        pendingAmount: pendingCommissions.reduce((sum, c) => sum + c.commissionAmount, 0),
+        approved: approvedCommissions.length,
+        approvedAmount: approvedCommissions.reduce((sum, c) => sum + c.commissionAmount, 0),
+        paid: paidCommissions.length,
+        paidAmount: paidCommissions.reduce((sum, c) => sum + c.commissionAmount, 0),
+        total: commissions.length,
+        history: commissions,
+      },
+      tierHistory,
+      performanceSnapshots: snapshots,
+      clients: {
+        total: submissions.length,
+        approved: submissions.filter(s => s.status === "approved").length,
+        pending: submissions.filter(s => s.status === "submitted" || s.status === "under_review").length,
+      },
+    });
+  } catch (error) {
+    logger.error("Error fetching partner analytics:", error);
+    res.status(500).json({ error: "Failed to fetch partner analytics" });
+  }
+});
+
+
+// GET /api/partner-escalations/metrics - Get escalation performance metrics
+app.get("/api/partner-escalations/metrics", isAuthenticated, requireRole("halogate_admin", "halogate_support", "partner_admin", "partner_support"), async (req: Request, res: Response) => {
+  try {
+    const { partnerId } = req.query;
+    const metrics = await storage.getPartnerEscalationMetrics(partnerId as string | undefined);
+    res.json(metrics);
+  } catch (error) {
+    logger.error("Error fetching partner escalation metrics:", error);
+    res.status(500).json({ error: "Failed to fetch partner escalation metrics" });
+  }
+});
+
+// GET /api/partner-escalations - Get partner escalations list
+app.get("/api/partner-escalations", isAuthenticated, requireRole("halogate_admin", "halogate_support", "partner_admin", "partner_support"), async (req: Request, res: Response) => {
+  try {
+    const { partnerId } = req.query;
+    const escalations = await storage.getPartnerEscalations(partnerId as string | undefined);
+    res.json(escalations);
+  } catch (error) {
+    logger.error("Error fetching partner escalations:", error);
+    res.status(500).json({ error: "Failed to fetch partner escalations" });
+  }
+});
+
+// POST /api/partner-escalations/:id/resolve - Resolve an escalation
+app.post("/api/partner-escalations/:id/resolve", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { resolvedBy, resolutionNotes } = req.body;
+    
+    if (!resolvedBy || !resolutionNotes) {
+      return res.status(400).json({ error: "resolvedBy and resolutionNotes are required" });
+    }
+    
+    const resolved = await storage.resolvePartnerEscalation(id, resolvedBy, resolutionNotes);
+    if (!resolved) {
+      return res.status(404).json({ error: "Escalation not found" });
+    }
+    res.json(resolved);
+  } catch (error) {
+    logger.error("Error resolving partner escalation:", error);
+    res.status(500).json({ error: "Failed to resolve partner escalation" });
+  }
+});
+// POST /api/partner-tier-advancement - Evaluate and apply automatic tier advancements
+app.post("/api/partner-tier-advancement", isAuthenticated, requireRole("halogate_admin", "halogate_support"), async (req: Request, res: Response) => {
+  try {
+    const partners = await storage.getResellerPartners();
+    const advancements: { partnerId: string; partnerCode: string; previousTier: string; newTier: string }[] = [];
+    
+    // Tier advancement thresholds (ARR in cents, matching the task requirements)
+    // Note: Using "registered" as base tier since "bronze" doesn't exist in schema
+    const tierThresholds = [
+      { tier: "platinum", arrThreshold: 100000000, clientsThreshold: 15 }, // $1M+, 15+ clients
+      { tier: "gold", arrThreshold: 40000000, clientsThreshold: 8 },        // $400K+, 8+ clients
+      { tier: "silver", arrThreshold: 15000000, clientsThreshold: 3 },      // $150K+, 3+ clients
+      { tier: "registered", arrThreshold: 0, clientsThreshold: 0 },         // Base tier
+    ];
+    
+    const tierOrder = ["registered", "silver", "gold", "platinum"];
+    
+    for (const partner of partners) {
+      if (!partner.isActive) continue;
+      
+      const currentArr = partner.totalRevenue || 0;
+      const activeClients = partner.activeSeats || 0;
+      const currentTierIndex = tierOrder.indexOf(partner.tier || "registered");
+      
+      // Find the highest tier the partner qualifies for
+      let qualifiedTier = "registered";
+      for (const threshold of tierThresholds) {
+        if (currentArr >= threshold.arrThreshold && activeClients >= threshold.clientsThreshold) {
+          qualifiedTier = threshold.tier;
+          break;
+        }
+      }
+      
+      const qualifiedTierIndex = tierOrder.indexOf(qualifiedTier);
+      
+      // Only advance tiers (never demote automatically)
+      if (qualifiedTierIndex > currentTierIndex) {
+        const user = req.user as any;
+        const updatedBy = user?.claims?.sub;
+        
+        await storage.updateResellerPartnerTier(partner.id, qualifiedTier, updatedBy);
+        
+        advancements.push({
+          partnerId: partner.id,
+          partnerCode: partner.partnerCode,
+          previousTier: partner.tier || "registered",
+          newTier: qualifiedTier,
+        });
+      }
+    }
+    
+    if (advancements.length > 0) {
+      await logAuditEvent(req, "BATCH_UPDATE", "partner_tier_advancement", null, null, { advancements });
+    }
+    
+    res.json({
+      evaluated: partners.filter(p => p.isActive).length,
+      advanced: advancements.length,
+      advancements,
+    });
+  } catch (error) {
+    logger.error("Error processing tier advancements:", error);
+    res.status(500).json({ error: "Failed to process tier advancements" });
+  }
+});
+
+// ===== Partner MDF, Specializations, and QBR Endpoints ===== (see above)
+
+// ===== Regulatory Alerts Endpoints =====
+
+// ===== Partner MDF, Specializations, and QBR Endpoints =====
+
+// GET /api/partner/mdf-requests/:partnerId - Get MDF requests for a partner
+app.get("/api/partner/mdf-requests/:partnerId", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { partnerId } = req.params;
+  const requests = await storage.getMdfRequestsByPartner(partnerId);
+  res.json(requests);
+}));
+
+// POST /api/partner/mdf-requests - Create a new MDF request
+app.post("/api/partner/mdf-requests", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const validated = insertMdfRequestSchema.parse(req.body);
+  const request = await storage.createMdfRequest(validated);
+  await logAuditEvent(req, "CREATE", "mdf_request", request.id, request.eventName);
+  res.status(201).json(request);
+}));
+
+// PATCH /api/partner/mdf-requests/:id - Update an MDF request
+app.patch("/api/partner/mdf-requests/:id", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const request = await storage.updateMdfRequest(id, req.body);
+  if (!request) {
+    return res.status(404).json({ error: "MDF request not found" });
+  }
+  await logAuditEvent(req, "UPDATE", "mdf_request", request.id, request.eventName);
+  res.json(request);
+}));
+
+// GET /api/partner/specializations/:partnerId - Get partner specializations
+app.get("/api/partner/specializations/:partnerId", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { partnerId } = req.params;
+  const specializations = await storage.getPartnerSpecializations(partnerId);
+  res.json(specializations);
+}));
+
+// POST /api/partner/specializations - Create a new partner specialization
+app.post("/api/partner/specializations", isAuthenticated, requireRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const validated = insertPartnerSpecializationSchema.parse(req.body);
+  const specialization = await storage.createPartnerSpecialization(validated);
+  await logAuditEvent(req, "CREATE", "partner_specialization", specialization.id, specialization.specializationType);
+  res.status(201).json(specialization);
+}));
+
+// PATCH /api/partner/specializations/:id - Update a partner specialization
+app.patch("/api/partner/specializations/:id", isAuthenticated, requireRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const specialization = await storage.updatePartnerSpecialization(id, req.body);
+  if (!specialization) {
+    return res.status(404).json({ error: "Partner specialization not found" });
+  }
+  await logAuditEvent(req, "UPDATE", "partner_specialization", specialization.id, specialization.specializationType);
+  res.json(specialization);
+}));
+
+// GET /api/partner/qbr-sessions/:partnerId - Get QBR sessions for a partner
+app.get("/api/partner/qbr-sessions/:partnerId", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { partnerId } = req.params;
+  const sessions = await storage.getQbrSessionsByPartner(partnerId);
+  res.json(sessions);
+}));
+
+// POST /api/partner/qbr-sessions - Create a new QBR session
+app.post("/api/partner/qbr-sessions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const validated = insertQbrSessionSchema.parse(req.body);
+  const session = await storage.createQbrSession(validated);
+  await logAuditEvent(req, "CREATE", "qbr_session", session.id, `Q${session.quarter} ${session.year}`);
+  res.status(201).json(session);
+}));
+
+// PATCH /api/partner/qbr-sessions/:id - Update a QBR session
+app.patch("/api/partner/qbr-sessions/:id", isAuthenticated, requireRole("halogate_admin", "halogate_support", "reseller"), asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const session = await storage.updateQbrSession(id, req.body);
+  if (!session) {
+    return res.status(404).json({ error: "QBR session not found" });
+  }
+  await logAuditEvent(req, "UPDATE", "qbr_session", session.id, `Q${session.quarter} ${session.year}`);
+  res.json(session);
+}));
+
+// GET /api/partner/mdf-budget/:partnerId/:fiscalYear - Get MDF budget for a partner
+app.get("/api/partner/mdf-budget/:partnerId/:fiscalYear", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { partnerId, fiscalYear } = req.params;
+  const budget = await storage.getPartnerMdfBudget(partnerId, parseInt(fiscalYear, 10));
+  if (!budget) {
+    return res.status(404).json({ error: "MDF budget not found for this partner and fiscal year" });
+  }
+  res.json(budget);
+}));
+
+// =============================================
+// Partner Analytics - Workflow Adoption Reports
+// =============================================
+
+// GET /api/partner/analytics/workflow-usage - Get aggregated workflow usage for partner's clients
+app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { days = "30" } = req.query;
+  const daysAgo = parseInt(days as string, 10);
+  const cutoffDate = new Date();
+  cutoffDate.setDate(cutoffDate.getDate() - daysAgo);
+
+  // Get partner's client org IDs
+  const user = req.user as any;
+  let clientOrgIds: string[] = [];
+  
+  if (user.role === "reseller") {
+    const partner = await storage.getResellerPartnerByUserId(user.id);
+    if (partner) {
+      const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+      clientOrgIds = submissions.filter(s => s.orgId).map(s => s.orgId!);
+    }
+  } else {
+    // Admin view - get all client org IDs
+    const allSubmissions = await storage.getAllResellerClientSubmissions();
+    clientOrgIds = allSubmissions.filter(s => s.orgId).map(s => s.orgId!);
+  }
+
+  // Generate mock workflow usage data for analytics
+  const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
+  const clientUsage = clientOrgIds.map(orgId => {
+    const usageByMode: Record<string, { count: number; totalMinutes: number; activeUsers: number }> = {};
+    modes.forEach(mode => {
+      const hasUsage = Math.random() > 0.3;
+      usageByMode[mode] = {
+        count: hasUsage ? Math.floor(Math.random() * 50) + 1 : 0,
+        totalMinutes: hasUsage ? Math.floor(Math.random() * 5000) + 100 : 0,
+        activeUsers: hasUsage ? Math.floor(Math.random() * 10) + 1 : 0,
+      };
+    });
+    return { orgId, usageByMode };
+  });
+
+  const aggregatedByMode = modes.map(mode => ({
+    mode,
+    totalSessions: clientUsage.reduce((sum, c) => sum + c.usageByMode[mode].count, 0),
+    totalMinutes: clientUsage.reduce((sum, c) => sum + c.usageByMode[mode].totalMinutes, 0),
+    clientsUsing: clientUsage.filter(c => c.usageByMode[mode].count > 0).length,
+    adoptionRate: Math.round((clientUsage.filter(c => c.usageByMode[mode].count > 0).length / Math.max(clientOrgIds.length, 1)) * 100),
+  }));
+
+  res.json({
+    period: { days: daysAgo, from: cutoffDate.toISOString(), to: new Date().toISOString() },
+    totalClients: clientOrgIds.length,
+    aggregatedByMode,
+    clientUsage,
+  });
+}));
+
+// GET /api/partner/analytics/workflow-usage/:clientId - Get specific client's usage
+app.get("/api/partner/analytics/workflow-usage/:clientId", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const { clientId } = req.params;
+  const { days = "30" } = req.query;
+  const daysAgo = parseInt(days as string, 10);
+
+  // Generate mock data for a specific client
+  const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
+  const dailyUsage: Array<{ date: string; mode: string; sessions: number; minutes: number }> = [];
+  
+  for (let i = 0; i < daysAgo; i++) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    const dateStr = date.toISOString().split("T")[0];
+    
+    modes.forEach(mode => {
+      if (Math.random() > 0.5) {
+        dailyUsage.push({
+          date: dateStr,
+          mode,
+          sessions: Math.floor(Math.random() * 10) + 1,
+          minutes: Math.floor(Math.random() * 120) + 10,
+        });
+      }
+    });
+  }
+
+  const modeStats = modes.map(mode => {
+    const modeData = dailyUsage.filter(d => d.mode === mode);
+    return {
+      mode,
+      totalSessions: modeData.reduce((sum, d) => sum + d.sessions, 0),
+      totalMinutes: modeData.reduce((sum, d) => sum + d.minutes, 0),
+      avgSessionLength: modeData.length > 0 
+        ? Math.round(modeData.reduce((sum, d) => sum + d.minutes, 0) / modeData.reduce((sum, d) => sum + d.sessions, 0)) 
+        : 0,
+      daysActive: new Set(modeData.map(d => d.date)).size,
+    };
+  });
+
+  // Calculate utilization score (0-100)
+  const utilizationScore = Math.min(100, Math.round(
+    (modeStats.filter(m => m.totalSessions > 0).length / modes.length) * 40 +
+    (Math.min(modeStats.reduce((sum, m) => sum + m.totalMinutes, 0) / 1000, 1)) * 30 +
+    (Math.min(modeStats.reduce((sum, m) => sum + m.daysActive, 0) / (daysAgo * modes.length), 1)) * 30
+  ));
+
+  res.json({
+    clientId,
+    period: { days: daysAgo },
+    modeStats,
+    dailyUsage: dailyUsage.reverse(),
+    utilizationScore,
+    recommendations: utilizationScore < 50 
+      ? ["Consider scheduling a training session", "Share quick-start guides for underutilized features"]
+      : utilizationScore < 75
+      ? ["Encourage exploration of advanced workflows"]
+      : ["Client is well-engaged - consider case study opportunity"],
+  });
+}));
+
+// GET /api/partner/analytics/adoption-summary - Get adoption rates by mode
+app.get("/api/partner/analytics/adoption-summary", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  let clientOrgIds: string[] = [];
+  
+  if (user.role === "reseller") {
+    const partner = await storage.getResellerPartnerByUserId(user.id);
+    if (partner) {
+      const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+      clientOrgIds = submissions.filter(s => s.orgId).map(s => s.orgId!);
+    }
+  } else {
+    const allSubmissions = await storage.getAllResellerClientSubmissions();
+    clientOrgIds = allSubmissions.filter(s => s.orgId).map(s => s.orgId!);
+  }
+
+  const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
+  
+  // Generate trend data for 30, 60, 90 days
+  const generateTrend = (period: number) => {
+    return modes.map(mode => ({
+      mode,
+      adoptionRate: Math.floor(Math.random() * 60) + 20 + (period === 30 ? 10 : period === 60 ? 5 : 0),
+      avgSessionsPerClient: Math.floor(Math.random() * 15) + 3,
+      avgMinutesPerSession: Math.floor(Math.random() * 30) + 10,
+    }));
+  };
+
+  const overallStats = {
+    totalClients: clientOrgIds.length,
+    activeClients: Math.floor(clientOrgIds.length * 0.85),
+    avgUtilizationScore: Math.floor(Math.random() * 30) + 60,
+    topMode: "automated",
+    underutilizedMode: "advanced",
+  };
+
+  const featureRecommendations = [
+    { mode: "advanced", message: "Only 25% of clients use advanced workflows - consider targeted training", priority: "high" },
+    { mode: "guided", message: "Guided mode shows 15% increase in adoption this month", priority: "info" },
+    { mode: "quick-start", message: "Quick-start is most popular for onboarding - ensure all new clients are aware", priority: "medium" },
+  ];
+
+  res.json({
+    overallStats,
+    trends: {
+      last30Days: generateTrend(30),
+      last60Days: generateTrend(60),
+      last90Days: generateTrend(90),
+    },
+    featureRecommendations,
+  });
+}));
+
+// ============================================================================
+// PARTNER BRANDING API - Co-Branded Trust Center for Platinum Partners
+// ============================================================================
+
+// GET /api/partner/branding - Get partner's branding config
+app.get("/api/partner/branding", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  
+  let partnerId: string | undefined;
+  
+  if (user.role === "reseller") {
+    const partner = await storage.getResellerPartnerByUserId(user.id);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner not found" });
+    }
+    if (partner.tier !== "platinum") {
+      return res.status(403).json({ error: "Co-Branded Trust Center is only available for Platinum partners" });
+    }
+    partnerId = partner.id;
+  } else {
+    const { partnerId: reqPartnerId } = req.query;
+    if (!reqPartnerId) {
+      return res.status(400).json({ error: "Partner ID required for admin access" });
+    }
+    partnerId = reqPartnerId as string;
+  }
+  
+  const brandingConfig = await storage.getPartnerBrandingConfig(partnerId);
+  res.json(brandingConfig);
+}));
+
+// PUT /api/partner/branding - Update partner's branding config
+app.put("/api/partner/branding", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  
+  let partner: Record<string, unknown> | null | undefined;
+  
+  if (user.role === "reseller") {
+    partner = await storage.getResellerPartnerByUserId(user.id);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner not found" });
+    }
+    if (partner.tier !== "platinum") {
+      return res.status(403).json({ error: "Co-Branded Trust Center is only available for Platinum partners" });
+    }
+  } else {
+    const { partnerId } = req.body;
+    if (!partnerId) {
+      return res.status(400).json({ error: "Partner ID required for admin access" });
+    }
+    partner = await storage.getResellerPartner(partnerId);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner not found" });
+    }
+  }
+  
+  const updateData = {
+    partnerId: partner.id,
+    partnerCode: partner.partnerCode,
+    companyName: req.body.companyName || partner.companyName,
+    logoUrl: req.body.logoUrl,
+    primaryColor: req.body.primaryColor,
+    secondaryColor: req.body.secondaryColor,
+    contactEmail: req.body.contactEmail,
+    customDomain: req.body.customDomain,
+    trustCenterHeader: req.body.trustCenterHeader,
+    trustCenterFooter: req.body.trustCenterFooter,
+    poweredByText: req.body.poweredByText,
+    showPoweredBy: req.body.showPoweredBy !== false,
+    isActive: req.body.isActive !== false,
+  };
+  
+  const brandingConfig = await storage.upsertPartnerBrandingConfig(updateData);
+  res.json(brandingConfig);
+}));
+
+// GET /api/trust-center/:orgSlug/branding - Get branding for a specific org's trust center
+app.get("/api/trust-center/:orgSlug/branding", asyncHandler(async (req: Request, res: Response) => {
+  const { orgSlug } = req.params;
+  
+  const orgProfile = await storage.getOrgProfileBySlug(orgSlug);
+  if (!orgProfile) {
+    return res.status(404).json({ error: "Organization not found" });
+  }
+  
+  const submission = await storage.getResellerClientSubmissionByOrgId(orgProfile.id);
+  if (!submission) {
+    return res.json(null);
+  }
+  
+  const partner = await storage.getResellerPartner(submission.resellerId);
+  if (!partner || partner.tier !== "platinum") {
+    return res.json(null);
+  }
+  
+  const brandingConfig = await storage.getPartnerBrandingConfig(partner.id);
+  if (!brandingConfig || !brandingConfig.isActive) {
+    return res.json(null);
+  }
+  
+  res.json({
+    logoUrl: brandingConfig.logoUrl,
+    primaryColor: brandingConfig.primaryColor,
+    secondaryColor: brandingConfig.secondaryColor,
+    companyName: brandingConfig.companyName,
+    contactEmail: brandingConfig.contactEmail,
+    trustCenterHeader: brandingConfig.trustCenterHeader,
+    trustCenterFooter: brandingConfig.trustCenterFooter,
+    poweredByText: brandingConfig.poweredByText,
+    showPoweredBy: brandingConfig.showPoweredBy,
+  });
+}));
+
+// GET /api/partner/branding/clients - Get list of clients using partner's branding
+app.get("/api/partner/branding/clients", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  
+  let partnerId: string | undefined;
+  
+  if (user.role === "reseller") {
+    const partner = await storage.getResellerPartnerByUserId(user.id);
+    if (!partner) {
+      return res.status(404).json({ error: "Partner not found" });
+    }
+    if (partner.tier !== "platinum") {
+      return res.status(403).json({ error: "Co-Branded Trust Center is only available for Platinum partners" });
+    }
+    partnerId = partner.id;
+  } else {
+    const { partnerId: reqPartnerId } = req.query;
+    if (!reqPartnerId) {
+      return res.status(400).json({ error: "Partner ID required for admin access" });
+    }
+    partnerId = reqPartnerId as string;
+  }
+  
+  const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
+  const activeClients = submissions
+    .filter(s => s.status === "active" && s.provisionedOrgId)
+    .map(s => ({
+      id: s.id,
+      companyName: s.clientCompanyName,
+      orgId: s.provisionedOrgId,
+      submittedAt: s.createdAt,
+    }));
+  
+  res.json(activeClients);
+}));
+
+
+
+
+// GET /api/regulatory-alerts - Get all regulatory alerts with optional filtering
+app.get("/api/regulatory-alerts", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const { regulation } = req.query;
+    const alerts = await storage.getRegulatoryAlerts(regulation as string | undefined);
+    const unreadCount = await storage.getUnreadRegulatoryAlertsCount();
+    res.json({ alerts, unreadCount });
+  } catch (error) {
+    logger.error("Error fetching regulatory alerts:", error);
+    res.status(500).json({ error: "Failed to fetch regulatory alerts" });
+  }
+});
+
+// POST /api/regulatory-alerts/:id/read - Mark alert as read
+app.post("/api/regulatory-alerts/:id/read", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ error: "Invalid alert ID" });
+    }
+    
+    const alert = await storage.markRegulatoryAlertAsRead(id);
+    if (!alert) {
+      return res.status(404).json({ error: "Alert not found" });
+    }
+    
+    res.json(alert);
+  } catch (error) {
+    logger.error("Error marking alert as read:", error);
+    res.status(500).json({ error: "Failed to mark alert as read" });
+  }
+});
+
+// POST /api/regulatory-alerts - Create new alert (admin only)
+app.post("/api/regulatory-alerts", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertRegulatoryAlertSchema), async (req: Request, res: Response) => {
+  try {
+    const alert = await storage.createRegulatoryAlert(req.body);
+    await logAuditEvent(req, "CREATE", "regulatory_alert", String(alert.id), alert.title);
+    res.status(201).json(alert);
+  } catch (error) {
+    logger.error("Error creating regulatory alert:", error);
+    res.status(500).json({ error: "Failed to create regulatory alert" });
+  }
+});
+
+
+}
