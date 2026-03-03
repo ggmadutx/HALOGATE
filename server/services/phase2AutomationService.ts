@@ -146,8 +146,265 @@ export async function generateDpaForVendor(vendor: VendorRegistryEntry) {
   }
 }
 
+// ─── BCDR ─────────────────────────────────────────────────────────────────────
+
+export async function createCapaFromBcdrFailure(
+  test: { id: string; testName: string; planId: string; failureDetails?: string | null },
+  plan: { id: string; planName: string }
+) {
+  try {
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 30);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `BCDR Failure: Remediate "${test.testName}"`,
+        description: `BCDR test "${test.testName}" for plan "${plan.planName}" failed. Root-cause investigation and corrective action required within 30 days.${test.failureDetails ? ` Details: ${test.failureDetails}` : ""}`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "bcdr_test",
+        sourceEntityId: test.id,
+        sourceEntityType: "bcdr_failure",
+        priority: "high",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created BCDR failure task ${task.id} for test ${test.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create BCDR failure task:", error);
+    return null;
+  }
+}
+
+// ─── Incidents ────────────────────────────────────────────────────────────────
+
+export async function createCriticalIncidentEscalationTask(incident: {
+  id: string;
+  title: string;
+  orgProfileId: string;
+  severity: string;
+  category?: string | null;
+  assignedTo?: string | null;
+}) {
+  try {
+    const dueDate = new Date();
+    dueDate.setHours(dueDate.getHours() + 24);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `CRITICAL: Escalate Incident — ${incident.title}`,
+        description: `Critical severity incident detected: "${incident.title}". Immediate management escalation required within 24 hours.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "incident",
+        sourceEntityId: incident.id,
+        sourceEntityType: "critical_escalation",
+        priority: "critical",
+        dueDate,
+        assignedTo: incident.assignedTo,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created critical escalation task ${task.id} for incident ${incident.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create critical incident escalation task:", error);
+    return null;
+  }
+}
+
+export async function createIncidentClosureEvidence(incident: {
+  id: string;
+  title: string;
+  orgProfileId: string;
+  severity?: string | null;
+  category?: string | null;
+  closedAt?: Date | null;
+}) {
+  try {
+    const closedAt = incident.closedAt || new Date();
+
+    const [evidence] = await db
+      .insert(evidenceItems)
+      .values({
+        orgProfileId: incident.orgProfileId,
+        title: `Incident Closed: ${incident.title}`,
+        description: `Evidence of incident closure for "${incident.title}". Severity: ${incident.severity || "unknown"}. Category: ${incident.category || "general"}. Closed: ${closedAt.toISOString()}.`,
+        documentType: "incident_record",
+        uploadedAt: closedAt,
+        tags: ["incident", "closure", "automated"],
+        status: "active",
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created incident closure evidence ${evidence.id} for incident ${incident.id}`);
+    return evidence;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create incident closure evidence:", error);
+    return null;
+  }
+}
+
+// ─── CAPA ─────────────────────────────────────────────────────────────────────
+
+export async function createCapaClosureEvidence(capa: {
+  id: string;
+  capaNumber: string;
+  nonconformityDescription: string;
+  orgProfileId: string;
+  type: string;
+  verificationEvidence?: string | null;
+}) {
+  try {
+    const [evidence] = await db
+      .insert(evidenceItems)
+      .values({
+        orgProfileId: capa.orgProfileId,
+        title: `CAPA Closed: ${capa.capaNumber}`,
+        description: `Evidence of CAPA closure for ${capa.capaNumber} (type: ${capa.type}). Nonconformity: ${capa.nonconformityDescription}.${capa.verificationEvidence ? ` Verification: ${capa.verificationEvidence}` : ""}`,
+        documentType: "capa_record",
+        uploadedAt: new Date(),
+        tags: ["capa", "closure", "automated"],
+        status: "active",
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created CAPA closure evidence ${evidence.id} for CAPA ${capa.capaNumber}`);
+    return evidence;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create CAPA closure evidence:", error);
+    return null;
+  }
+}
+
+// ─── Vendor ───────────────────────────────────────────────────────────────────
+
+export async function createVendorRiskReviewTask(vendor: {
+  id: string;
+  name: string;
+  orgProfileId: string;
+  riskLevel: string;
+}) {
+  try {
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `Review ${vendor.riskLevel.charAt(0).toUpperCase() + vendor.riskLevel.slice(1)}-Risk Vendor: ${vendor.name}`,
+        description: `Vendor "${vendor.name}" has been classified as ${vendor.riskLevel} risk. A full vendor review, evidence update, and DPA re-assessment are required within 14 days.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "vendor_management",
+        sourceEntityId: vendor.id,
+        sourceEntityType: "risk_review",
+        priority: vendor.riskLevel === "critical" ? "critical" : "high",
+        dueDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created vendor risk review task ${task.id} for vendor ${vendor.name}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create vendor risk review task:", error);
+    return null;
+  }
+}
+
+// ─── Training ─────────────────────────────────────────────────────────────────
+
+export async function createTrainingFailureEscalationTask(
+  userId: string,
+  moduleId: string,
+  moduleName: string
+) {
+  try {
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 7);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `Training Failure: All Attempts Exhausted — ${moduleName}`,
+        description: `User has exhausted all allowed attempts for training module "${moduleName}". Manager review and re-enrolment or exemption decision required within 7 days.`,
+        taskType: "audit",
+        lifecycleStage: "implementation",
+        sourceModule: "training",
+        sourceEntityId: moduleId,
+        sourceEntityType: "failure_escalation",
+        priority: "medium",
+        dueDate,
+        assignedTo: userId,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created training failure escalation task ${task.id} for module ${moduleId}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create training failure escalation task:", error);
+    return null;
+  }
+}
+
+// ─── Policy ───────────────────────────────────────────────────────────────────
+
+export async function setPolicyReviewSchedule(
+  policy: { id: string; title: string },
+  orgProfileId: string
+) {
+  try {
+    const reviewDate = new Date();
+    reviewDate.setFullYear(reviewDate.getFullYear() + 1);
+
+    const [task] = await db
+      .insert(lifecycleTasks)
+      .values({
+        title: `Annual Review Due: ${policy.title}`,
+        description: `Policy "${policy.title}" was published and requires an annual review to ensure it remains current, accurate, and compliant with applicable regulations.`,
+        taskType: "audit",
+        lifecycleStage: "monitoring",
+        sourceModule: "policy_hub",
+        sourceEntityId: policy.id,
+        sourceEntityType: "annual_review",
+        priority: "medium",
+        dueDate: reviewDate,
+        status: "not_started",
+        automatedTask: true,
+      })
+      .returning();
+
+    logger.info(`[Phase2Automation] Created policy review task ${task.id} for policy ${policy.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create policy review schedule task:", error);
+    return null;
+  }
+}
+
+// ─── Exports ──────────────────────────────────────────────────────────────────
+
 export const phase2AutomationService = {
   createRemediationTaskFromFinding,
   createTrainingEvidenceRecord,
   generateDpaForVendor,
+  createCapaFromBcdrFailure,
+  createCriticalIncidentEscalationTask,
+  createIncidentClosureEvidence,
+  createCapaClosureEvidence,
+  createVendorRiskReviewTask,
+  createTrainingFailureEscalationTask,
+  setPolicyReviewSchedule,
 };

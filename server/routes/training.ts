@@ -577,6 +577,9 @@ SOLUTIONS:
         });
       }
 
+      // Detect final-attempt failure: this attempt will exhaust the allowed quota
+      const isFinalAttempt = previousAttempts.length === MAX_ATTEMPTS - 1;
+
       let correctCount = 0;
       const gradedAnswers = answers.map((answer: { questionId: string; selectedOptionId: string }) => {
         const question = questions.find(q => q.id === answer.questionId);
@@ -628,6 +631,17 @@ SOLUTIONS:
           logger.info(`[AutomationSuccess] Created evidence record for training completion: ${moduleName}`);
         } catch (automationError) {
           logger.error("[AutomationError] Failed to create training evidence:", automationError);
+        }
+      } else if (isFinalAttempt) {
+        // Automation: all attempts exhausted → manager escalation task (fire-and-forget)
+        try {
+          const module = await storage.getTrainingModule(moduleId);
+          const moduleName = module?.title || "Training Module";
+          phase2AutomationService
+            .createTrainingFailureEscalationTask(userId, moduleId, moduleName)
+            .catch(err => logger.warn("[AutomationWarn] Training failure escalation task creation failed:", err));
+        } catch (escalationError) {
+          logger.warn("[AutomationWarn] Failed to trigger training failure escalation:", escalationError);
         }
       }
 

@@ -4,6 +4,7 @@ import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 import { cache } from "../lib/cache";
 import { getSecureOrgProfileId, getSecureOrgProfileIdFromDb, getOrgProfileIdWithAdminOverride } from "../lib/secureOrgProfile";
 import { z } from "zod";
@@ -452,6 +453,18 @@ app.patch("/api/vendors/:id", isAuthenticated, requireRole("admin", "halogate_ad
     if (updated.orgProfileId) {
       const { invalidateVendorCaches } = await import("./lib/cache-invalidation");
       await invalidateVendorCaches(updated.orgProfileId);
+    }
+
+    // Automation: vendor set to high/critical risk → review task (fire-and-forget)
+    if (req.body.riskLevel && ["high", "critical"].includes(req.body.riskLevel) && updated.orgProfileId) {
+      phase2AutomationService
+        .createVendorRiskReviewTask({
+          id: updated.id,
+          name: updated.name || "Vendor",
+          orgProfileId: updated.orgProfileId,
+          riskLevel: req.body.riskLevel,
+        })
+        .catch(err => logger.warn("[AutomationWarn] Vendor risk review task creation failed:", err));
     }
 
     res.json(updated);

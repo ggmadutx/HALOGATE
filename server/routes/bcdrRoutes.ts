@@ -5,6 +5,7 @@ import { eq, desc, and, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -236,6 +237,20 @@ export function registerBcdrRoutes(app: Express): void {
           .update(bcdrPlans)
           .set({ lastTestDate: new Date(), updatedAt: new Date() })
           .where(eq(bcdrPlans.id, existing.planId));
+
+        // Automation: test failure → create CAPA remediation task
+        if (updated.status === "failed") {
+          const [plan] = await db
+            .select()
+            .from(bcdrPlans)
+            .where(eq(bcdrPlans.id, existing.planId))
+            .limit(1);
+          if (plan) {
+            phase2AutomationService
+              .createCapaFromBcdrFailure(updated, plan)
+              .catch(err => logger.warn("[AutomationWarn] BCDR failure task creation failed:", err));
+          }
+        }
       }
 
       await logAuditEvent(req, "update", "bcdr_test", id, updated.testName, {

@@ -4,6 +4,7 @@ import { eq, and, desc, sql, count } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import crypto from "crypto";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 import {
   statementOfApplicability, soaControlEntries, managementReviews, capaRegister,
   riskTreatmentPlans, assetRegister, isoClauseMapping, controlClauseLinks,
@@ -392,11 +393,29 @@ export function registerAuditCertificationRoutes(app: Express): void {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
+      const [existing] = await db.select()
+        .from(capaRegister)
+        .where(and(eq(capaRegister.id, req.params.id), eq(capaRegister.orgProfileId, orgProfileId)))
+        .limit(1);
+
       const [updated] = await db.update(capaRegister)
         .set({ ...req.body, updatedAt: new Date() })
         .where(and(eq(capaRegister.id, req.params.id), eq(capaRegister.orgProfileId, orgProfileId)))
         .returning();
       if (!updated) return res.status(404).json({ error: "CAPA record not found" });
+
+      // Automation: CAPA closed → create evidence record of closure (fire-and-forget)
+      const closedStatuses = ["closed", "verified_closed"];
+      if (
+        existing &&
+        closedStatuses.includes(updated.status || "") &&
+        !closedStatuses.includes(existing.status || "")
+      ) {
+        phase2AutomationService
+          .createCapaClosureEvidence(updated)
+          .catch(err => logger.warn("[AutomationWarn] CAPA closure evidence creation failed:", err));
+      }
+
       res.json(updated);
     } catch (error) {
       res.status(500).json({ error: "Failed to update CAPA record" });

@@ -6,6 +6,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { z } from "zod";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -310,6 +311,13 @@ export function registerIncidentResponseRoutes(app: Express): void {
       }
 
       const [created] = await db.insert(incidentRecords).values(parsed.data).returning();
+
+      // Automation: critical incident → immediate escalation task (fire-and-forget)
+      if (created.severity === "critical") {
+        phase2AutomationService
+          .createCriticalIncidentEscalationTask(created)
+          .catch(err => logger.warn("[AutomationWarn] Critical incident escalation task creation failed:", err));
+      }
 
       return sendCreated(res, created, "Incident created successfully");
     } catch (error: any) {
@@ -649,6 +657,11 @@ export function registerIncidentResponseRoutes(app: Express): void {
         closingNotes,
         closedBy: closedBy || getUserName(req) || getUserId(req),
       });
+
+      // Automation: incident closed → create audit evidence record (fire-and-forget)
+      phase2AutomationService
+        .createIncidentClosureEvidence(updated)
+        .catch(err => logger.warn("[AutomationWarn] Incident closure evidence creation failed:", err));
 
       logger.info(`[IncidentResponse] Incident ${id} closed`);
       return sendSuccess(res, updated, "Incident closed successfully");

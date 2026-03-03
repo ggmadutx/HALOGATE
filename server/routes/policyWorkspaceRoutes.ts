@@ -15,6 +15,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { strictRateLimiter, auditLog } from "../middleware/security";
 import { storage } from "../storage";
 import { db } from "../db";
+import { phase2AutomationService } from "../services/phase2AutomationService";
 import {
   policyDrafts, policyDraftApprovals, customerPolicyDeployments,
   policyTemplates as policyTemplatesTable, orgProfiles,
@@ -570,6 +571,11 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
 
       // CRITICAL FIX: Delete draft with tenant isolation
       await storage.deletePolicyDraft(id, orgProfileId);
+
+      // Automation: policy published → schedule 1-year review task (fire-and-forget)
+      phase2AutomationService
+        .setPolicyReviewSchedule(policy, orgProfileId)
+        .catch(err => logger.warn("[AutomationWarn] Policy review schedule creation failed:", err));
 
       res.status(201).json({ success: true, policy });
     } catch (error: any) {
