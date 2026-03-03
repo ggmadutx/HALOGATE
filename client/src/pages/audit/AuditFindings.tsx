@@ -279,6 +279,13 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
     });
   };
 
+  const handleSeverityUpdate = (finding: AuditFinding, newSeverity: string) => {
+    updateMutation.mutate({ id: finding.id, data: { severity: newSeverity as AuditFinding["severity"] } });
+    if (selectedFinding?.id === finding.id) {
+      setSelectedFinding({ ...selectedFinding, severity: newSeverity as AuditFinding["severity"] });
+    }
+  };
+
   const severityOrder: Record<string, number> = {
     critical: 5,
     high: 4,
@@ -792,6 +799,7 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
               finding={selectedFinding}
               users={users || []}
               onStatusUpdate={handleStatusUpdate}
+              onSeverityUpdate={handleSeverityUpdate}
               onCAPUpdate={handleCAPUpdate}
               onRiskAcceptance={handleRiskAcceptance}
               onAddComment={handleAddComment}
@@ -816,6 +824,7 @@ interface FindingDetailViewProps {
   finding: AuditFinding;
   users: User[];
   onStatusUpdate: (finding: AuditFinding, newStatus: string) => void;
+  onSeverityUpdate: (finding: AuditFinding, newSeverity: string) => void;
   onCAPUpdate: (finding: AuditFinding, field: string, value: string) => void;
   onRiskAcceptance: (finding: AuditFinding, reason: string) => void;
   onAddComment: (finding: AuditFinding, comments: Comment[]) => void;
@@ -826,6 +835,7 @@ function FindingDetailView({
   finding,
   users,
   onStatusUpdate,
+  onSeverityUpdate,
   onCAPUpdate,
   onRiskAcceptance,
   onAddComment,
@@ -915,10 +925,29 @@ function FindingDetailView({
         <TabsContent value="details" className="mt-4 space-y-4">
           <div>
             <h4 className="text-sm font-medium mb-2">Status & Progress</h4>
-            <div className="flex items-center gap-4 mb-3">
+            <div className="flex items-center gap-4 mb-3 flex-wrap">
               <Badge variant={getFindingBadgeVariant(currentStatus as FindingStatus)}>
                 {getFindingLabel(currentStatus as FindingStatus)}
               </Badge>
+              <div className="flex items-center gap-2 ml-auto">
+                <span className="text-xs text-muted-foreground">Severity:</span>
+                <Select
+                  value={finding.severity}
+                  onValueChange={(v) => onSeverityUpdate(finding, v)}
+                  disabled={isPending}
+                >
+                  <SelectTrigger className="h-7 w-32 text-xs" data-testid="select-escalate-severity">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="informational">Informational</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="critical">Critical</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="flex-1 flex items-center gap-2">
                 <Progress value={finding.progressPercent || 0} className="flex-1 h-2" data-testid="progress-remediation" />
                 <span className="text-sm text-muted-foreground">{finding.progressPercent || 0}%</span>
