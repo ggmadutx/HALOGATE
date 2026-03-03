@@ -2801,6 +2801,12 @@ QUIZ TOPICS:
   app.get("/api/incidents", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const incidentList = await storage.getIncidents();
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(incidentList, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
       res.json(incidentList);
     } catch (error) {
       logger.error("Error fetching incidents:", error);

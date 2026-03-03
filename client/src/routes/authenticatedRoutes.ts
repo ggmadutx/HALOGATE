@@ -100,6 +100,7 @@ const DuskCompliance = lazy(() => import("@/pages/blockchain/DuskCompliance"));
 const DuskPartnership = lazy(() => import("@/pages/blockchain/DuskPartnership"));
 const AIAssistant = lazy(() => import("@/pages/ai/AIAssistant"));
 const AIRecommendations = lazy(() => import("@/pages/ai/AIRecommendations"));
+const AIMonitoringDashboard = lazy(() => import("@/pages/ai/AIMonitoringDashboard"));
 const Notifications = lazy(() => import("@/pages/settings/Notifications"));
 const NotificationCenter = lazy(() => import("@/pages/settings/NotificationCenter"));
 const AutomationRulesManager = lazy(() => import("@/pages/operations/AutomationRulesManager"));
@@ -379,6 +380,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/regulatory-defense", component: RegulatoryDefense, category: "authenticated", requiresAuth: true },
   { path: "/ai-assistant", component: AIAssistant, category: "authenticated", requiresAuth: true },
   { path: "/ai-recommendations", component: AIRecommendations, category: "authenticated", requiresAuth: true },
+  { path: "/ai-monitoring", component: AIMonitoringDashboard, category: "authenticated", requiresAuth: true },
   { path: "/notifications", component: Notifications, category: "authenticated", requiresAuth: true },
   { path: "/compliance-benchmarking", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/assessment-hub?tab=benchmarking" },
   { path: "/evidence-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=evidence-library" },

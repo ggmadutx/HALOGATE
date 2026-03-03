@@ -7,6 +7,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { aiTemplateService } from "../services/aiTemplateService";
+import { aiQualityMonitor } from "../services/aiQualityMonitor";
 import type { User } from "@shared/schema";
 import { logger } from "../logger";
 
@@ -322,6 +323,30 @@ export function registerAiTemplateRoutes(app: Express) {
     } catch (error) {
       logger.error("Error fetching template variables:", error);
       res.status(500).json({ error: "Failed to fetch template variables" });
+    }
+  });
+
+  /**
+   * GET /api/ai/quality-dashboard
+   * Return quality metrics and alerts for all active templates
+   */
+  app.get("/api/ai/quality-dashboard", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      if (!["halogate_admin", "admin"].includes(user.role)) {
+        return res.status(403).json({ error: "Unauthorized: Admin access required" });
+      }
+
+      const daysBack = Math.min(30, Math.max(1, parseInt(req.query.days as string) || 7));
+      const [metrics, dailyReport] = await Promise.all([
+        aiQualityMonitor.getQualityDashboard(daysBack),
+        aiQualityMonitor.generateDailyQualityReport(),
+      ]);
+
+      res.json({ metrics, dailyReport, daysBack });
+    } catch (error) {
+      logger.error("Error fetching AI quality dashboard:", error);
+      res.status(500).json({ error: "Failed to fetch AI quality dashboard" });
     }
   });
 }

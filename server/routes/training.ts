@@ -18,7 +18,7 @@ import { isAuthenticated, requireRole, validateBody } from "./shared/middleware"
 import { cache } from "../lib/cache";
 import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
 import { phase2AutomationService } from "../services/phase2AutomationService";
-import { createPaginatedResponse } from "../inputValidation";
+import { createPaginatedResponse, paginateArray } from "../inputValidation";
 import PDFDocument from "pdfkit";
 import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter } from "../pdfBranding";
 import { logger } from "../logger";
@@ -73,6 +73,12 @@ export function registerTrainingRoutes(app: Express): void {
         return res.status(401).json({ error: "Unauthorized" });
       }
       const progress = await storage.getTrainingProgress(userId);
+      if (req.query.page !== undefined) {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
+        const { paginatedItems, totalCount } = paginateArray(progress, page, limit);
+        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
+      }
       res.json(progress);
     } catch (error) {
       logger.error("Error fetching training progress:", error);

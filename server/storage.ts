@@ -3690,7 +3690,7 @@ export class DatabaseStorage implements IStorage {
   async getComplianceGap(...args: Parameters<IStorage["getComplianceGap"]>) { return getComplianceGap(...args); }
   async createComplianceGap(...args: Parameters<IStorage["createComplianceGap"]>) { return createComplianceGap(...args); }
   async updateComplianceGap(...args: Parameters<IStorage["updateComplianceGap"]>) { return updateComplianceGap(...args); }
-  // TODO: updateSmartPathItemFeedback
+  async updateSmartPathItemFeedback(...args: Parameters<IStorage["updateSmartPathItemFeedback"]>) { return updateSmartPathItemFeedback(...args); }
   async getSmartPathEffectivenessStats(...args: Parameters<IStorage["getSmartPathEffectivenessStats"]>) { return getSmartPathEffectivenessStats(...args); }
   async getCarfReportableUsers(...args: Parameters<IStorage["getCarfReportableUsers"]>) { return getCarfReportableUsers(...args); }
   async getCarfReportableUser(...args: Parameters<IStorage["getCarfReportableUser"]>) { return getCarfReportableUser(...args); }
@@ -4015,7 +4015,7 @@ export class DatabaseStorage implements IStorage {
   async getAirdropCompliance(...args: Parameters<IStorage["getAirdropCompliance"]>) { return getAirdropCompliance(...args); }
   async getAirdropComplianceStats(...args: Parameters<IStorage["getAirdropComplianceStats"]>) { return getAirdropComplianceStats(...args); }
   async getAuditLogs(...args: Parameters<IStorage["getAuditLogs"]>) { return getAuditLogs(...args); }
-  // TODO: getAuditLogsWithFilters
+  async getAuditLogsWithFilters(...args: Parameters<IStorage["getAuditLogsWithFilters"]>) { return getAuditLogsWithFilters(...args); }
   async createAuditLog(...args: Parameters<IStorage["createAuditLog"]>) { return createAuditLog(...args); }
   async getMaturityAssessments(...args: Parameters<IStorage["getMaturityAssessments"]>) { return getMaturityAssessments(...args); }
   async getMaturityAssessment(...args: Parameters<IStorage["getMaturityAssessment"]>) { return getMaturityAssessment(...args); }

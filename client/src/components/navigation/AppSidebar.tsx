@@ -149,6 +149,10 @@ const navGroups: NavGroup[] = [
     icon: Blocks,
     items: [
       { title: "Blockchain Hub", url: "/blockchain-hub", icon: Blocks },
+      { title: "MiCA & DORA", url: "/mica-dora", icon: Globe },
+      { title: "VASP & Travel Rule", url: "/travel-rule", icon: Zap },
+      { title: "Blockchain Analytics", url: "/blockchain-analytics", icon: BarChart3 },
+      { title: "Smart Contract Audit", url: "/smart-contract-audit", icon: ShieldCheck },
     ],
   },
   {
@@ -177,6 +181,7 @@ const navGroups: NavGroup[] = [
       { title: "Settings", url: "/settings", icon: Cog },
       { title: "API Keys", url: "/api-keys", icon: Key },
       { title: "Audit Log", url: "/audit-log", icon: ScrollText },
+      { title: "AI Quality Monitor", url: "/ai-monitoring", icon: Brain },
     ],
   },
 ];
