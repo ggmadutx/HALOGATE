@@ -39,7 +39,31 @@ app.get("/api/evidence-library/items", isAuthenticated, async (req: Request, res
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
-    const items = await storage.getEvidenceItems(dbUser?.orgProfileId || undefined);
+    const raw = await storage.getEvidenceItems(dbUser?.orgProfileId || undefined);
+
+    // Attach computed expiryStatus to every item
+    const now = new Date();
+    const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const items = raw.map((item: any) => {
+      let expiryStatus: string;
+      if (!item.expirationDate) {
+        expiryStatus = "no_expiry";
+      } else {
+        const exp = new Date(item.expirationDate);
+        if (exp < now) {
+          expiryStatus = "expired";
+        } else if (exp <= sevenDaysFromNow) {
+          expiryStatus = "critical";
+        } else if (exp <= thirtyDaysFromNow) {
+          expiryStatus = "expiring_soon";
+        } else {
+          expiryStatus = "ok";
+        }
+      }
+      return { ...item, expiryStatus };
+    });
+
     if (req.query.page !== undefined) {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
       const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));

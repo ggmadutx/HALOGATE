@@ -8,8 +8,32 @@
  */
 
 import { db } from "../db";
-import { eq } from "drizzle-orm";
+import { eq, and, ne } from "drizzle-orm";
 import { logger } from "../logger";
+
+// ─── Shared Helpers ───────────────────────────────────────────────────────────
+
+/** Returns true when an open (non-completed) task already exists for this
+ *  source triple — prevents duplicate tasks when a trigger fires multiple times. */
+async function openTaskExists(
+  sourceModule: string,
+  sourceEntityId: string,
+  sourceEntityType: string
+): Promise<boolean> {
+  const [existing] = await db
+    .select({ id: lifecycleTasks.id })
+    .from(lifecycleTasks)
+    .where(
+      and(
+        eq(lifecycleTasks.sourceModule, sourceModule),
+        eq(lifecycleTasks.sourceEntityId, sourceEntityId),
+        eq(lifecycleTasks.sourceEntityType, sourceEntityType),
+        ne(lifecycleTasks.status, "completed")
+      )
+    )
+    .limit(1);
+  return !!existing;
+}
 import {
   lifecycleTasks,
   evidenceItems,
@@ -25,6 +49,11 @@ export async function createRemediationTaskFromFinding(finding: AuditFinding) {
   }
 
   try {
+    if (await openTaskExists("audit_finding", finding.id, "remediation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate remediation task for finding ${finding.id}`);
+      return null;
+    }
+
     const priorityMap: Record<string, string> = {
       critical: "critical",
       high: "high",
@@ -35,6 +64,7 @@ export async function createRemediationTaskFromFinding(finding: AuditFinding) {
     const [task] = await db
       .insert(lifecycleTasks)
       .values({
+        orgProfileId: finding.orgProfileId || undefined,
         title: `Remediate: ${finding.title}`,
         description: finding.correctiveAction || finding.description,
         taskType: "audit",
@@ -150,15 +180,21 @@ export async function generateDpaForVendor(vendor: VendorRegistryEntry) {
 
 export async function createCapaFromBcdrFailure(
   test: { id: string; testName: string; planId: string; failureDetails?: string | null },
-  plan: { id: string; planName: string }
+  plan: { id: string; planName: string; orgProfileId?: string | null }
 ) {
   try {
+    if (await openTaskExists("bcdr_test", test.id, "bcdr_failure")) {
+      logger.info(`[Phase2Automation] Skipping duplicate BCDR failure task for test ${test.id}`);
+      return null;
+    }
+
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 30);
 
     const [task] = await db
       .insert(lifecycleTasks)
       .values({
+        orgProfileId: plan.orgProfileId || undefined,
         title: `BCDR Failure: Remediate "${test.testName}"`,
         description: `BCDR test "${test.testName}" for plan "${plan.planName}" failed. Root-cause investigation and corrective action required within 30 days.${test.failureDetails ? ` Details: ${test.failureDetails}` : ""}`,
         taskType: "audit",
@@ -192,12 +228,18 @@ export async function createCriticalIncidentEscalationTask(incident: {
   assignedTo?: string | null;
 }) {
   try {
+    if (await openTaskExists("incident", incident.id, "critical_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate escalation task for incident ${incident.id}`);
+      return null;
+    }
+
     const dueDate = new Date();
     dueDate.setHours(dueDate.getHours() + 24);
 
     const [task] = await db
       .insert(lifecycleTasks)
       .values({
+        orgProfileId: incident.orgProfileId,
         title: `CRITICAL: Escalate Incident — ${incident.title}`,
         description: `Critical severity incident detected: "${incident.title}". Immediate management escalation required within 24 hours.`,
         taskType: "audit",
@@ -294,12 +336,18 @@ export async function createVendorRiskReviewTask(vendor: {
   riskLevel: string;
 }) {
   try {
+    if (await openTaskExists("vendor_management", vendor.id, "risk_review")) {
+      logger.info(`[Phase2Automation] Skipping duplicate risk review task for vendor ${vendor.id}`);
+      return null;
+    }
+
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 14);
 
     const [task] = await db
       .insert(lifecycleTasks)
       .values({
+        orgProfileId: vendor.orgProfileId,
         title: `Review ${vendor.riskLevel.charAt(0).toUpperCase() + vendor.riskLevel.slice(1)}-Risk Vendor: ${vendor.name}`,
         description: `Vendor "${vendor.name}" has been classified as ${vendor.riskLevel} risk. A full vendor review, evidence update, and DPA re-assessment are required within 14 days.`,
         taskType: "audit",
@@ -330,6 +378,13 @@ export async function createTrainingFailureEscalationTask(
   moduleName: string
 ) {
   try {
+    // Dedup key combines userId + moduleId to prevent duplicates per user per module
+    const dedupeId = `${userId}::${moduleId}`;
+    if (await openTaskExists("training", dedupeId, "failure_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate training failure task for user ${userId} module ${moduleId}`);
+      return null;
+    }
+
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + 7);
 
@@ -341,7 +396,7 @@ export async function createTrainingFailureEscalationTask(
         taskType: "audit",
         lifecycleStage: "implementation",
         sourceModule: "training",
-        sourceEntityId: moduleId,
+        sourceEntityId: dedupeId,
         sourceEntityType: "failure_escalation",
         priority: "medium",
         dueDate,
@@ -366,12 +421,18 @@ export async function setPolicyReviewSchedule(
   orgProfileId: string
 ) {
   try {
+    if (await openTaskExists("policy_hub", policy.id, "annual_review")) {
+      logger.info(`[Phase2Automation] Skipping duplicate annual review task for policy ${policy.id}`);
+      return null;
+    }
+
     const reviewDate = new Date();
     reviewDate.setFullYear(reviewDate.getFullYear() + 1);
 
     const [task] = await db
       .insert(lifecycleTasks)
       .values({
+        orgProfileId: orgProfileId,
         title: `Annual Review Due: ${policy.title}`,
         description: `Policy "${policy.title}" was published and requires an annual review to ensure it remains current, accurate, and compliant with applicable regulations.`,
         taskType: "audit",

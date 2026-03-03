@@ -350,6 +350,41 @@ export function registerBcdrRoutes(app: Express): void {
         gaps.push(`${totalWithRpoData - totalRpoMet} test(s) did not meet RPO objectives`);
       }
 
+      // ── Trend data: pass rate over 3 rolling windows ──────────────────────
+      const threeMonthsAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+      const sixMonthsAgo = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+      const twelveMonthsAgo = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+
+      function passRate(tests: typeof allTests, from: Date, to: Date): number | null {
+        const window = tests.filter(
+          t => t.testDate && new Date(t.testDate) >= from && new Date(t.testDate) < to
+        );
+        if (window.length === 0) return null;
+        return Math.round(
+          (window.filter(t => t.status === "passed").length / window.length) * 100
+        );
+      }
+
+      const trend = {
+        passRate3m: passRate(allTests, threeMonthsAgo, now),
+        passRate3to6m: passRate(allTests, sixMonthsAgo, threeMonthsAgo),
+        passRate6to12m: passRate(allTests, twelveMonthsAgo, sixMonthsAgo),
+        avgRtoAchieved:
+          allTests.filter(t => t.rtoAchieved != null).length > 0
+            ? Math.round(
+                allTests.reduce((s, t) => s + (t.rtoAchieved ?? 0), 0) /
+                  allTests.filter(t => t.rtoAchieved != null).length
+              )
+            : null,
+        avgRpoAchieved:
+          allTests.filter(t => t.rpoAchieved != null).length > 0
+            ? Math.round(
+                allTests.reduce((s, t) => s + (t.rpoAchieved ?? 0), 0) /
+                  allTests.filter(t => t.rpoAchieved != null).length
+              )
+            : null,
+      };
+
       return sendSuccess(res, {
         plans: {
           total: allPlans.length,
@@ -364,6 +399,7 @@ export function registerBcdrRoutes(app: Express): void {
           rtoCompliance: totalWithRtoData > 0 ? Math.round((totalRtoMet / totalWithRtoData) * 100) : null,
           rpoCompliance: totalWithRpoData > 0 ? Math.round((totalRpoMet / totalWithRpoData) * 100) : null,
         },
+        trend,
         gaps,
       });
     } catch (error: any) {

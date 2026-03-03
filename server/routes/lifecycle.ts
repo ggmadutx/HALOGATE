@@ -18,6 +18,9 @@ import { generatePrivacyProgram } from "../programGenerator";
 import { createBillingAccountForOrg } from "../services/billingAccountService";
 import { seedDataForOrg } from "../enterprise-seed-data";
 import { logger } from "../logger";
+import { db } from "../db";
+import { lifecycleTasks } from "@shared/schema";
+import { eq, and, ne, gte, lte, inArray, asc, sql } from "drizzle-orm";
 
 export function registerLifecycleRoutes(app: Express): void {
   logger.info("[Routes] Registering lifecycle routes");
@@ -342,7 +345,69 @@ export function registerLifecycleRoutes(app: Express): void {
   app.get("/api/lifecycle/tasks", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgProfileId = req.query.orgProfileId as string | undefined;
-      const tasks = await storage.getLifecycleTasks(orgProfileId);
+      const sourceModule = req.query.sourceModule as string | undefined;
+      const priorityParam = req.query.priority as string | undefined;
+      const statusParam = req.query.status as string | undefined;
+      const dueFrom = req.query.dueFrom as string | undefined;
+      const dueTo = req.query.dueTo as string | undefined;
+      const orderBy = (req.query.orderBy as string) || "dueDate";
+      const overdueOnly = req.query.overdueOnly === "true";
+
+      // Build filter conditions
+      const conditions: ReturnType<typeof eq>[] = [];
+      if (orgProfileId) conditions.push(eq(lifecycleTasks.orgProfileId, orgProfileId));
+      if (sourceModule) conditions.push(eq(lifecycleTasks.sourceModule, sourceModule));
+      if (priorityParam) {
+        const priorities = priorityParam.split(",").map(p => p.trim()).filter(Boolean);
+        if (priorities.length === 1) {
+          conditions.push(eq(lifecycleTasks.priority, priorities[0]));
+        } else if (priorities.length > 1) {
+          conditions.push(inArray(lifecycleTasks.priority, priorities) as any);
+        }
+      }
+      if (statusParam) {
+        const statuses = statusParam.split(",").map(s => s.trim()).filter(Boolean);
+        if (statuses.length === 1) {
+          conditions.push(eq(lifecycleTasks.status, statuses[0] as any));
+        } else if (statuses.length > 1) {
+          conditions.push(inArray(lifecycleTasks.status, statuses as any[]) as any);
+        }
+      }
+      if (dueFrom) conditions.push(gte(lifecycleTasks.dueDate, new Date(dueFrom)) as any);
+      if (dueTo) conditions.push(lte(lifecycleTasks.dueDate, new Date(dueTo)) as any);
+      if (overdueOnly) {
+        conditions.push(lte(lifecycleTasks.dueDate, new Date()) as any);
+        conditions.push(ne(lifecycleTasks.status, "completed") as any);
+      }
+
+      const orderExpr =
+        orderBy === "priority"
+          ? sql`CASE ${lifecycleTasks.priority} WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END`
+          : asc(lifecycleTasks.dueDate);
+
+      const rows = await db
+        .select()
+        .from(lifecycleTasks)
+        .where(conditions.length > 0 ? and(...(conditions as any[])) : undefined)
+        .orderBy(orderExpr as any);
+
+      // Attach computed fields
+      const now = new Date();
+      const tasks = rows.map(task => ({
+        ...task,
+        isOverdue:
+          task.dueDate != null &&
+          new Date(task.dueDate) < now &&
+          task.status !== "completed",
+        daysUntilDue:
+          task.dueDate != null
+            ? Math.ceil(
+                (new Date(task.dueDate).getTime() - now.getTime()) /
+                  (1000 * 60 * 60 * 24)
+              )
+            : null,
+      }));
+
       res.json(tasks);
     } catch (error) {
       logger.error("Error fetching lifecycle tasks:", error);
