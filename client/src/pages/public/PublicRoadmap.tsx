@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { useToast } from "@/hooks/use-toast";
-import roadmapHeroImage from "@assets/images/roadmap-hero.png";
+const roadmapHeroImage = "/images/halogate-logo.jpg";
 import {
   ArrowLeft,
   ArrowRight,

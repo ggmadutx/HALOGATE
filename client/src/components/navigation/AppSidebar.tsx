@@ -74,7 +74,7 @@ import { Label } from "@/components/ui/label";
 import { featureRegistry, type Feature, type FeatureCluster } from "@/lib/featureRegistry";
 import { getRolePersona } from "@/lib/roleConfig";
 import { navigationAnalytics } from "@/lib/navigationAnalytics";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface NavItem {
   title: string;

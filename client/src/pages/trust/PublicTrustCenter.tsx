@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import trustCenterHeroImage from "@assets/images/trust-center-hero.png";
+const trustCenterHeroImage = "/images/halogate-logo.jpg";
 import {
   Shield,
   CheckCircle2,

@@ -70,7 +70,7 @@ import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ShareAccessDialog } from "@/components/share/ShareAccessDialog";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface SystemStatus {
   name: string;

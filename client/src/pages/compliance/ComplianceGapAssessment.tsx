@@ -41,7 +41,7 @@ import {
   Wand2,
   Save,
 } from "lucide-react";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 
 function GradientBackground() {

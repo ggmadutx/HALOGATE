@@ -27,7 +27,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { SecurityAssessmentStep, SecurityAssessmentSummary } from "@/components/security/SecurityAssessmentStep";
 import { SmartPathEffectivenessDashboard } from "@/components/audit/SmartPathEffectivenessDashboard";
 import { SmartPathItemFeedback } from "@/components/audit/SmartPathItemFeedback";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 // Professional Enterprise Background
 function GradientBackground() {

@@ -38,7 +38,7 @@ import {
   Database,
   ArrowLeft,
 } from "lucide-react";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const lawfulBases = [
   { basis: "Consent", description: "Individual has given clear consent for processing their personal data for a specific purpose.", example: "Marketing emails, newsletter subscriptions" },

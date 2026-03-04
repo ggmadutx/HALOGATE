@@ -48,7 +48,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {
   return (

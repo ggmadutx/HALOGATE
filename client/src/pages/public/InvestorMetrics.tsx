@@ -20,7 +20,7 @@ import {
   Building2,
   Target,
 } from "lucide-react";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const controlsBreakdown = [
   { label: "Total Controls", value: 2143, color: "#64FFDA", percentage: 100 },

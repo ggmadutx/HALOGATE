@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Shield, Search, CheckCircle, Clock, AlertCircle, Loader2, ExternalLink, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import privacyPortalHeroImage from "@assets/images/privacy-portal-hero.png";
+const privacyPortalHeroImage = "/images/halogate-logo.jpg";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

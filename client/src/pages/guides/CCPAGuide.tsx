@@ -38,7 +38,7 @@ import {
   ArrowLeft,
   Info,
 } from "lucide-react";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const consumerRights = [
   { right: "Right to Know", section: "§1798.100", description: "Request disclosure of personal information collected, used, disclosed, or sold", timeline: "45 days" },

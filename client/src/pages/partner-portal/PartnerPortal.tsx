@@ -70,7 +70,7 @@ import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import type { ResellerPartner, ResellerClientSubmission, PartnerCommission, MdfRequest, QbrSession, PartnerSpecialization, PartnerMdfBudget, PartnerDeal } from "@shared/schema";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const tierColors: Record<string, string> = {
   registered: "bg-muted text-muted-foreground",

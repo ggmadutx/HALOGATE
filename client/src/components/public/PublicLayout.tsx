@@ -6,7 +6,7 @@ import { NetworkVisualization } from "@/components/ui/NetworkVisualization";
 import { ArrowRight, Menu, X, ChevronRight, Home, LayoutDashboard } from "lucide-react";
 import { SiDiscord } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
-import halogateLogoUrl from "@assets/7qQwQYGEnuKxqLTHcILN--1--l1erl_1768497256185.jpg";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function HalogateLogo({ className }: { className?: string }) {
   return (
