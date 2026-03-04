@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { and, desc, eq } from "drizzle-orm";
 import { logger } from "../logger";
+import { cache } from "../lib/cache";
 import {
   automationLogs,
   automationRules,
@@ -30,21 +31,38 @@ export async function getOrgProfiles(): Promise<OrgProfile[]> {
   return db.select().from(orgProfiles).orderBy(desc(orgProfiles.createdAt)).limit(500);
 }
 
+const ORG_PROFILE_TTL = 3600; // 1 hour — org profiles change infrequently
+
 export async function getOrgProfile(id: string): Promise<OrgProfile | undefined> {
+  const cacheKey = `org:profile:${id}`;
+  const cached = await cache.get<OrgProfile>(cacheKey);
+  if (cached) return cached;
+
   const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, id));
+  if (profile) await cache.set(cacheKey, profile, { ttl: ORG_PROFILE_TTL });
   return profile;
 }
 
 export async function getOrgProfileBySlug(slug: string): Promise<OrgProfile | undefined> {
+  const cacheKey = `org:profile:slug:${slug}`;
+  const cached = await cache.get<OrgProfile>(cacheKey);
+  if (cached) return cached;
+
   const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.orgSlug, slug));
+  if (profile) await cache.set(cacheKey, profile, { ttl: ORG_PROFILE_TTL });
   return profile;
 }
 
 export async function getOrgProfileByUser(userId: string): Promise<OrgProfile | undefined> {
+  const cacheKey = `org:profile:user:${userId}`;
+  const cached = await cache.get<OrgProfile>(cacheKey);
+  if (cached) return cached;
+
   const [profile] = await db.select().from(orgProfiles)
     .where(eq(orgProfiles.createdBy, userId))
     .orderBy(desc(orgProfiles.createdAt))
     .limit(1);
+  if (profile) await cache.set(cacheKey, profile, { ttl: ORG_PROFILE_TTL });
   return profile;
 }
 
@@ -70,6 +88,16 @@ export async function updateOrgProfile(id: string, data: Partial<OrgProfile>): P
     .set({ ...data, updatedAt: new Date() })
     .where(eq(orgProfiles.id, id))
     .returning();
+
+  if (updated) {
+    // Invalidate all cache variants for this org profile
+    await Promise.all([
+      cache.delete(`org:profile:${id}`),
+      cache.delete(`org:profile:slug:${updated.orgSlug}`),
+      cache.delete(`org:profile:user:${updated.createdBy}`),
+    ]);
+  }
+
   return updated;
 }
 

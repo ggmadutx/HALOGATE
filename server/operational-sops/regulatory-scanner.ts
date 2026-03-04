@@ -785,10 +785,44 @@ export async function checkSpecificRegulation(
 ): Promise<RegulatoryAlert[]> {
   logger.info(`🔍 Checking for updates to: ${regulationName}`);
 
-  // This would use specialized APIs or databases
-  // For now, it's a placeholder
+  // Build keyword list from the regulation name (e.g. "GDPR" → ["gdpr"],
+  // "MiCA regulation" → ["mica", "regulation"])
+  const keywords = regulationName
+    .toLowerCase()
+    .split(/[\s\-_/]+/)
+    .filter(k => k.length > 2);
 
-  return [];
+  const results: RegulatoryAlert[] = [];
+
+  for (const feed of RSS_FEEDS) {
+    try {
+      const parsedFeed = await parser.parseURL(feed.url);
+
+      for (const item of parsedFeed.items) {
+        const text = `${item.title || ''} ${item.content || ''}`.toLowerCase();
+        const matched = keywords.filter(k => text.includes(k));
+
+        if (matched.length > 0) {
+          results.push({
+            id: generateAlertId(feed.name, item.pubDate || ''),
+            source: feed.name,
+            jurisdiction: feed.jurisdiction,
+            title: item.title || 'Untitled',
+            link: item.link || '',
+            published: new Date(item.pubDate || Date.now()),
+            snippet: extractSnippet(item.content || ''),
+            priority: determineAlertPriority(item.title || '', item.content || '', feed.priority),
+            keywords: matched,
+          });
+        }
+      }
+    } catch (error) {
+      logger.warn(`Failed to scan feed ${feed.url} for "${regulationName}":`, error);
+    }
+  }
+
+  logger.info(`✅ Found ${results.length} alerts for: ${regulationName}`);
+  return results;
 }
 
 // Export for use in cron jobs
