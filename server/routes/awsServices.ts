@@ -18,7 +18,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Get KMS stats and health overview
   app.get("/api/platform/kms/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const stats = kmsManagementService.getStats();
+      const stats = await kmsManagementService.getStats();
       res.json(stats);
     } catch (error) {
       logger.error("Error fetching KMS stats:", error);
@@ -29,7 +29,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Get KMS health status
   app.get("/api/platform/kms/health", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const health = kmsManagementService.getHealthStatus();
+      const health = await kmsManagementService.getHealthStatus();
       res.json(health);
     } catch (error) {
       logger.error("Error fetching KMS health:", error);
@@ -191,7 +191,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   });
   app.get("/api/platform/kms/keys", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const keys = kmsManagementService.getAllTenantKeys();
+      const keys = await kmsManagementService.getAllTenantKeys();
       res.json(keys);
     } catch (error) {
       logger.error("Error fetching tenant keys:", error);
@@ -202,7 +202,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Get single tenant key
   app.get("/api/platform/kms/keys/:id", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.getTenantKey(req.params.id);
+      const key = await kmsManagementService.getTenantKey(req.params.id);
       if (!key) {
         return res.status(404).json({ error: "Key not found" });
       }
@@ -217,7 +217,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   app.post("/api/platform/kms/keys", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
       const { tenantId, tenantName, region, slaTier } = req.body;
-      const key = kmsManagementService.createTenantKey({
+      const key = await kmsManagementService.createTenantKey({
         tenantId,
         tenantName,
         region,
@@ -234,7 +234,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Enable key rotation
   app.post("/api/platform/kms/keys/:id/rotation/enable", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.enableRotation(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.enableRotation(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found" });
       }
@@ -248,7 +248,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Disable key rotation
   app.post("/api/platform/kms/keys/:id/rotation/disable", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.disableRotation(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.disableRotation(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found" });
       }
@@ -263,7 +263,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   app.post("/api/platform/kms/keys/:id/rotate", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
       const { reason } = req.body;
-      const key = kmsManagementService.rotateKeyNow(req.params.id, "Platform Admin", reason || "manual");
+      const key = await kmsManagementService.rotateKeyNow(req.params.id, "Platform Admin", reason || "manual");
       if (!key) {
         return res.status(404).json({ error: "Key not found or not enabled" });
       }
@@ -277,7 +277,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Disable key
   app.post("/api/platform/kms/keys/:id/disable", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.disableKey(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.disableKey(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found" });
       }
@@ -291,7 +291,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Enable key
   app.post("/api/platform/kms/keys/:id/enable", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.enableKey(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.enableKey(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found or cannot be enabled" });
       }
@@ -306,7 +306,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   app.post("/api/platform/kms/keys/:id/schedule-deletion", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
       const { gracePeriodDays } = req.body;
-      const key = kmsManagementService.scheduleKeyDeletion(req.params.id, "Platform Admin", gracePeriodDays || 30);
+      const key = await kmsManagementService.scheduleKeyDeletion(req.params.id, "Platform Admin", gracePeriodDays || 30);
       if (!key) {
         return res.status(404).json({ error: "Key not found or already deleted" });
       }
@@ -320,7 +320,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Cancel key deletion
   app.post("/api/platform/kms/keys/:id/cancel-deletion", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.cancelKeyDeletion(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.cancelKeyDeletion(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found or not pending deletion" });
       }
@@ -334,7 +334,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   // Delete key permanently (crypto-shredding)
   app.delete("/api/platform/kms/keys/:id", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const key = kmsManagementService.deleteKeyPermanently(req.params.id, "Platform Admin");
+      const key = await kmsManagementService.deleteKeyPermanently(req.params.id, "Platform Admin");
       if (!key) {
         return res.status(404).json({ error: "Key not found" });
       }
