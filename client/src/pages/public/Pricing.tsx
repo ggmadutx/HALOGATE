@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import { initializePaddle, Paddle } from '@paddle/paddle-js';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -1110,7 +1110,7 @@ export default function Pricing() {
                 </TableHeader>
                 <TableBody>
                   {comparisonFeatures.map((category) => (
-                    <React.Fragment key={category.category}>
+                    <Fragment key={category.category}>
                       <TableRow className="bg-muted/50">
                         <TableCell colSpan={7} className="font-semibold">
                           {category.category}
@@ -1151,7 +1151,7 @@ export default function Pricing() {
                           </TableCell>
                         </TableRow>
                       ))}
-                    </React.Fragment>
+                    </Fragment>
                   ))}
                 </TableBody>
               </Table>
