@@ -12,7 +12,7 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
 import { db } from "../db";
-import { trainingProgress, users } from "@shared/schema";
+import { trainingProgress, trainingModules, users } from "@shared/schema";
 import { eq, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { cache } from "../lib/cache";
@@ -675,7 +675,8 @@ SOLUTIONS:
             moduleName,
             userId,
             score,
-            orgId
+            orgId,
+            module?.linkedControlIds
           );
           logger.info(`[AutomationSuccess] Created evidence record for training completion: ${moduleName}`);
         } catch (automationError) {
@@ -854,6 +855,40 @@ SOLUTIONS:
     } catch (error) {
       logger.error("Error fetching quiz attempts:", error);
       res.status(500).json({ error: "Failed to fetch quiz attempts" });
+    }
+  });
+
+  // ─── Module ↔ Control Links ────────────────────────────────────────────────
+  // Allows admins to configure which controls a training module satisfies.
+  // These IDs are used at completion time to auto-create evidenceControlLinks.
+
+  // GET /api/training/modules/:id/controls — return linked control IDs
+  app.get("/api/training/modules/:id/controls", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const module = await storage.getTrainingModule(req.params.id);
+      if (!module) return res.status(404).json({ error: "Training module not found" });
+      res.json({ moduleId: module.id, linkedControlIds: module.linkedControlIds ?? [] });
+    } catch (error) {
+      logger.error("[Training] Failed to get module control links:", error);
+      res.status(500).json({ error: "Failed to fetch module control links" });
+    }
+  });
+
+  // PUT /api/training/modules/:id/controls — set the full list of linked control IDs
+  app.put("/api/training/modules/:id/controls", isAuthenticated, requireRole("admin", "compliance_officer"), async (req: Request, res: Response) => {
+    try {
+      const { controlIds } = req.body;
+      if (!Array.isArray(controlIds)) return res.status(400).json({ error: "controlIds must be an array" });
+      const [updated] = await db
+        .update(trainingModules)
+        .set({ linkedControlIds: controlIds, updatedAt: new Date() })
+        .where(eq(trainingModules.id, req.params.id))
+        .returning();
+      if (!updated) return res.status(404).json({ error: "Training module not found" });
+      res.json({ moduleId: updated.id, linkedControlIds: updated.linkedControlIds ?? [] });
+    } catch (error) {
+      logger.error("[Training] Failed to update module control links:", error);
+      res.status(500).json({ error: "Failed to update module control links" });
     }
   });
 

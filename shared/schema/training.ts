@@ -42,6 +42,9 @@ export const trainingModules = pgTable("training_modules", {
   duration: integer("duration"),
   order: integer("order").default(0),
   isRequired: boolean("is_required").default(true),
+  // IDs of compliance controls that completing this module satisfies.
+  // Auto-creates evidenceControlLinks entries on training completion.
+  linkedControlIds: text("linked_control_ids").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

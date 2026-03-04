@@ -240,6 +240,51 @@ export function registerAuditStage2Routes(app: Express): void {
         .where(and(eq(auditFindings.id, id), eq(auditFindings.orgProfileId, orgProfileId)))
         .returning();
 
+      // Wire: Audit Findings → Control Status — when a finding is closed,
+      // propagate the result back to every affected control's implementationStatus.
+      const closedStatuses = ["verified_closed", "risk_accepted"];
+      if (status && closedStatuses.includes(status) && !closedStatuses.includes(existing.status)) {
+        const affectedControls: string[] = updated.affectedControls ?? [];
+        if (affectedControls.length > 0) {
+          // Fire-and-forget: update each control's implementationStatus
+          (async () => {
+            for (const controlId of affectedControls) {
+              try {
+                // Count remaining open findings for this control
+                const allFindings = await db
+                  .select({ status: auditFindings.status, affectedControls: auditFindings.affectedControls })
+                  .from(auditFindings)
+                  .where(eq(auditFindings.orgProfileId, orgProfileId));
+
+                const controlFindings = allFindings.filter(
+                  f => (f.affectedControls ?? []).includes(controlId)
+                );
+                const openFindings = controlFindings.filter(
+                  f => !closedStatuses.includes(f.status ?? "")
+                );
+
+                const newStatus =
+                  openFindings.length === 0 && controlFindings.length > 0
+                    ? "fully_implemented"
+                    : openFindings.length < controlFindings.length
+                    ? "partially_implemented"
+                    : undefined;
+
+                if (newStatus) {
+                  await db
+                    .update(complianceControls)
+                    .set({ implementationStatus: newStatus, updatedAt: new Date() })
+                    .where(eq(complianceControls.id, controlId));
+                  logger.info(`[AuditStage2] Updated control ${controlId} implementationStatus → ${newStatus}`);
+                }
+              } catch (err) {
+                logger.warn(`[AuditStage2] Failed to update control ${controlId} status:`, err);
+              }
+            }
+          })();
+        }
+      }
+
       res.json(updated);
     } catch (error: any) {
       logger.error("[AuditStage2] Failed to update finding workflow:", error);

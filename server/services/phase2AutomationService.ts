@@ -37,6 +37,7 @@ async function openTaskExists(
 import {
   lifecycleTasks,
   evidenceItems,
+  evidenceControlLinks,
   dataProcessingAgreements,
   type AuditFinding,
   type VendorRegistryEntry,
@@ -94,7 +95,8 @@ export async function createTrainingEvidenceRecord(
   moduleName: string,
   userId: string,
   score: number,
-  orgId: number
+  orgId: number,
+  linkedControlIds?: string[] | null
 ) {
   if (!moduleId || !moduleName || !userId || !orgId) {
     logger.error("[Phase2Automation] Missing required parameters for createTrainingEvidenceRecord");
@@ -121,6 +123,19 @@ export async function createTrainingEvidenceRecord(
         status: "active",
       })
       .returning();
+
+    // Wire: Training → Controls — create evidenceControlLinks for each control
+    // the training module is configured to satisfy.
+    if (linkedControlIds && linkedControlIds.length > 0) {
+      const links = linkedControlIds.map(controlId => ({
+        evidenceId: evidenceRecord.id,
+        controlId,
+        linkType: "supporting" as const,
+        linkedBy: userId,
+      }));
+      await db.insert(evidenceControlLinks).values(links).onConflictDoNothing();
+      logger.info(`[Phase2Automation] Linked training evidence ${evidenceRecord.id} to ${links.length} control(s)`);
+    }
 
     logger.info(`[Phase2Automation] Created training evidence record ${evidenceRecord.id} for module ${moduleId}`);
     return evidenceRecord;

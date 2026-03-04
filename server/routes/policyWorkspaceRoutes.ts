@@ -22,6 +22,12 @@ import {
   policyTemplates as policyTemplatesTable, orgProfiles,
   insertPolicyDraftSchema, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema,
 } from "@shared/schema";
+import {
+  linkPolicyToControl,
+  unlinkPolicyFromControl,
+  getPolicyControls,
+  getControlPolicies,
+} from "../storage/complianceStorage";
 
 export function registerPolicyWorkspaceRoutes(app: Express): void {
   logger.info("[Routes] Registering policy workspace routes");
@@ -1407,6 +1413,63 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
     } catch (error: any) {
       logger.error("Error generating missing template:", error);
       res.status(500).json({ error: error.message || "Failed to generate missing template" });
+    }
+  });
+
+  // ─── Policy ↔ Control Mappings ─────────────────────────────────────────────
+
+  // GET /api/policies/:id/controls — list controls linked to a policy
+  app.get("/api/policies/:id/controls", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = (req.user as any)?.orgProfileId || (req.user as any)?.claims?.metadata?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Organization profile ID required" });
+      const mappings = await getPolicyControls(orgProfileId, req.params.id);
+      res.json(mappings);
+    } catch (error: any) {
+      logger.error("[PolicyControls] Failed to get policy controls:", error);
+      res.status(500).json({ error: "Failed to fetch policy controls" });
+    }
+  });
+
+  // POST /api/policies/:id/controls — link a control to a policy
+  app.post("/api/policies/:id/controls", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = (req.user as any)?.orgProfileId || (req.user as any)?.claims?.metadata?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Organization profile ID required" });
+      const { controlId, mappingType, notes } = req.body;
+      if (!controlId) return res.status(400).json({ error: "controlId is required" });
+      const createdBy = (req.user as any)?.claims?.sub;
+      const mapping = await linkPolicyToControl(orgProfileId, req.params.id, controlId, mappingType, notes, createdBy);
+      res.status(201).json(mapping);
+    } catch (error: any) {
+      logger.error("[PolicyControls] Failed to link policy to control:", error);
+      res.status(500).json({ error: "Failed to link policy to control" });
+    }
+  });
+
+  // DELETE /api/policies/:id/controls/:controlId — unlink a control from a policy
+  app.delete("/api/policies/:id/controls/:controlId", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = (req.user as any)?.orgProfileId || (req.user as any)?.claims?.metadata?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Organization profile ID required" });
+      await unlinkPolicyFromControl(orgProfileId, req.params.id, req.params.controlId);
+      res.json({ success: true });
+    } catch (error: any) {
+      logger.error("[PolicyControls] Failed to unlink policy from control:", error);
+      res.status(500).json({ error: "Failed to unlink policy from control" });
+    }
+  });
+
+  // GET /api/controls/:controlId/policies — list policies linked to a control
+  app.get("/api/controls/:controlId/policies", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = (req.user as any)?.orgProfileId || (req.user as any)?.claims?.metadata?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Organization profile ID required" });
+      const mappings = await getControlPolicies(orgProfileId, req.params.controlId);
+      res.json(mappings);
+    } catch (error: any) {
+      logger.error("[PolicyControls] Failed to get control policies:", error);
+      res.status(500).json({ error: "Failed to fetch control policies" });
     }
   });
 }
