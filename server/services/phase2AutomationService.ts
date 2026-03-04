@@ -41,6 +41,7 @@ import {
   type AuditFinding,
   type VendorRegistryEntry,
 } from "@shared/schema";
+import { riskRegister } from "@shared/schema-certification-gaps";
 
 export async function createRemediationTaskFromFinding(finding: AuditFinding) {
   if (!finding || !finding.id) {
@@ -750,6 +751,167 @@ export async function createStalledControlEscalationTask(control: {
   }
 }
 
+// ─── DSAR: Submission Processing Task ─────────────────────────────────────────
+
+/** Creates a lifecycle task when a new DSAR is submitted so the compliance
+ *  team has a tracked work item — separate from the SLA breach escalation. */
+export async function createDsarSubmissionTask(dsar: {
+  id: string;
+  ticketNumber: string;
+  orgProfileId: string | null | undefined;
+  type: string;
+  requesterEmail?: string | null;
+  deadlineDate?: Date | null;
+}) {
+  try {
+    if (await openTaskExists("dsar", dsar.id, "submission_processing")) {
+      logger.info(`[Phase2Automation] Skipping duplicate DSAR submission task for ${dsar.id}`);
+      return null;
+    }
+
+    const dueDate = dsar.deadlineDate ?? (() => { const d = new Date(); d.setDate(d.getDate() + 30); return d; })();
+
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: dsar.orgProfileId ?? undefined,
+      title: `Process DSAR — ${dsar.ticketNumber} (${dsar.type})`,
+      description: `A new Data Subject Access Request has been submitted${dsar.requesterEmail ? ` by ${dsar.requesterEmail}` : ""}. Process and respond by the 30-day GDPR deadline. Ticket: ${dsar.ticketNumber}.`,
+      taskType: "dsar",
+      lifecycleStage: "implementation",
+      sourceModule: "dsar",
+      sourceEntityId: dsar.id,
+      sourceEntityType: "submission_processing",
+      priority: "high",
+      dueDate,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+
+    logger.info(`[Phase2Automation] Created DSAR submission processing task ${task.id} for ${dsar.ticketNumber}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create DSAR submission task:", error);
+    return null;
+  }
+}
+
+// ─── Incidents → DSAR: Breach Notification Task ───────────────────────────────
+
+/** Creates a GDPR Art 33 breach notification task (72-hour deadline) when
+ *  an incident is flagged as a data breach. */
+export async function createBreachNotificationTask(incident: {
+  id: string;
+  title: string;
+  orgProfileId: string | null | undefined;
+  severity: string;
+  dataSubjectsAffected?: number | null;
+  assignedTo?: string | null;
+}) {
+  try {
+    if (await openTaskExists("incident", incident.id, "breach_notification")) {
+      logger.info(`[Phase2Automation] Skipping duplicate breach notification task for incident ${incident.id}`);
+      return null;
+    }
+
+    const dueDate = new Date();
+    dueDate.setHours(dueDate.getHours() + 72); // GDPR Art 33: 72-hour window
+
+    const subjectsNote = incident.dataSubjectsAffected
+      ? ` Approx. ${incident.dataSubjectsAffected.toLocaleString()} data subjects affected.`
+      : "";
+
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: incident.orgProfileId ?? undefined,
+      title: `BREACH: Notify Supervisory Authority — ${incident.title}`,
+      description: `Incident "${incident.title}" has been classified as a personal data breach. GDPR Article 33 requires notification to the supervisory authority within 72 hours of becoming aware.${subjectsNote} Document the breach details, assess risk to data subjects, and file notification immediately.`,
+      taskType: "incident",
+      lifecycleStage: "implementation",
+      sourceModule: "incident",
+      sourceEntityId: incident.id,
+      sourceEntityType: "breach_notification",
+      priority: "critical",
+      dueDate,
+      assignedTo: incident.assignedTo ?? undefined,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+
+    logger.info(`[Phase2Automation] Created breach notification task ${task.id} for incident ${incident.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create breach notification task:", error);
+    return null;
+  }
+}
+
+// ─── Vendors → Risk Register ──────────────────────────────────────────────────
+
+/** Auto-creates a risk register entry when a high/critical-risk vendor is
+ *  onboarded so the risk is centrally tracked and has a treatment plan. */
+export async function createVendorRiskRegisterEntry(vendor: {
+  id: string;
+  name: string;
+  orgProfileId: string | null | undefined;
+  riskLevel: string;
+  riskScore?: number | null;
+  category?: string | null;
+}) {
+  try {
+    // Idempotency: skip if an open entry already exists for this vendor
+    const existingEntry = await db
+      .select({ id: riskRegister.id })
+      .from(riskRegister)
+      .where(
+        and(
+          eq(riskRegister.orgProfileId, vendor.orgProfileId ?? ""),
+          eq(riskRegister.title, `Third-Party Vendor Risk: ${vendor.name}`)
+        )
+      )
+      .limit(1);
+
+    if (existingEntry.length > 0) {
+      logger.info(`[Phase2Automation] Risk register entry already exists for vendor ${vendor.name}`);
+      return existingEntry[0];
+    }
+
+    // Map risk level → likelihood / impact scores (1–5 scale)
+    const scoreMap: Record<string, { likelihood: number; impact: number }> = {
+      low: { likelihood: 1, impact: 2 },
+      medium: { likelihood: 2, impact: 3 },
+      high: { likelihood: 3, impact: 4 },
+      critical: { likelihood: 4, impact: 5 },
+    };
+    const { likelihood, impact } = scoreMap[vendor.riskLevel] ?? scoreMap.medium;
+
+    const treatmentDueDate = new Date();
+    treatmentDueDate.setDate(treatmentDueDate.getDate() + 30);
+
+    const [entry] = await db.insert(riskRegister).values({
+      orgProfileId: vendor.orgProfileId ?? undefined,
+      title: `Third-Party Vendor Risk: ${vendor.name}`,
+      description: `Supply chain / third-party processing risk introduced by vendor "${vendor.name}" (category: ${vendor.category ?? "unclassified"}, risk level: ${vendor.riskLevel}).`,
+      assetOrProcess: "Third-Party Vendor Management",
+      threatSource: `Third-party vendor: ${vendor.name}`,
+      vulnerability: "Data processing dependency; potential supply-chain compromise or subprocessor breach",
+      category: "vendor",
+      likelihood,
+      impact,
+      inherentRiskScore: likelihood * impact,
+      treatmentOption: "mitigate",
+      treatmentPlan: `1. Complete full vendor security assessment. 2. Obtain up-to-date certifications (ISO 27001, SOC 2 or equivalent). 3. Execute / update Data Processing Agreement. 4. Schedule quarterly risk reviews.`,
+      treatmentDueDate,
+      treatmentStatus: "planned",
+      reviewFrequency: vendor.riskLevel === "critical" ? "monthly" : "quarterly",
+      status: "open",
+    }).returning();
+
+    logger.info(`[Phase2Automation] Created risk register entry ${entry.id} for vendor ${vendor.name}`);
+    return entry;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create vendor risk register entry:", error);
+    return null;
+  }
+}
+
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export const phase2AutomationService = {
@@ -772,4 +934,8 @@ export const phase2AutomationService = {
   createTrainingOverdueManagerEscalationTask,
   createIncidentStalledEscalationTask,
   createStalledControlEscalationTask,
+  // Module interconnections
+  createDsarSubmissionTask,
+  createBreachNotificationTask,
+  createVendorRiskRegisterEntry,
 };

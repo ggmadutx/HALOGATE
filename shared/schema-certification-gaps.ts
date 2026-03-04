@@ -1,4 +1,4 @@
-import { pgTable, varchar, text, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, integer, boolean, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
@@ -211,3 +211,28 @@ export const physicalSecurityControls = pgTable("physical_security_controls", {
 export const insertPhysicalSecurityControlSchema = createInsertSchema(physicalSecurityControls).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertPhysicalSecurityControl = z.infer<typeof insertPhysicalSecurityControlSchema>;
 export type PhysicalSecurityControl = typeof physicalSecurityControls.$inferSelect;
+
+// ============================================================================
+// Policy ↔ Control Mappings (junction table — Policies → Controls connection)
+// ============================================================================
+
+export const policyControlMappings = pgTable("policy_control_mappings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  policyId: varchar("policy_id", { length: 255 }).notNull(),
+  controlId: varchar("control_id", { length: 255 }).notNull(),
+  // How the policy relates to the control
+  mappingType: varchar("mapping_type", { length: 50 }).default("implements"), // implements | references | addresses
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: varchar("created_by", { length: 255 }),
+}, (table) => [
+  index("pcm_org_idx").on(table.orgProfileId),
+  index("pcm_policy_idx").on(table.policyId),
+  index("pcm_control_idx").on(table.controlId),
+  uniqueIndex("pcm_unique_idx").on(table.orgProfileId, table.policyId, table.controlId),
+]);
+
+export const insertPolicyControlMappingSchema = createInsertSchema(policyControlMappings).omit({ id: true, createdAt: true });
+export type InsertPolicyControlMapping = z.infer<typeof insertPolicyControlMappingSchema>;
+export type PolicyControlMapping = typeof policyControlMappings.$inferSelect;

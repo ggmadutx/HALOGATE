@@ -153,6 +153,13 @@ import {
   type VendorRegistryEntry,
   type Webhook,
 } from "@shared/schema";
+import {
+  policyControlMappings,
+  riskRegister,
+  type PolicyControlMapping,
+  type InsertPolicyControlMapping,
+} from "@shared/schema-certification-gaps";
+import { createVendorRiskRegisterEntry } from "../services/phase2AutomationService";
 
 export async function getIncidents(orgProfileId?: string): Promise<Incident[]> {
   if (orgProfileId) {
@@ -2654,6 +2661,20 @@ export async function getVendor(id: string): Promise<VendorRegistryEntry | undef
 
 export async function createVendor(vendor: InsertVendorRegistryEntry): Promise<VendorRegistryEntry> {
   const [created] = await db.insert(vendorRegistry).values(vendor).returning();
+
+  // Wire: Vendors → Risk Register — auto-create a risk register entry for
+  // high/critical-risk vendors so supply-chain risk is centrally tracked.
+  if (created.riskLevel && (created.riskLevel === "high" || created.riskLevel === "critical")) {
+    createVendorRiskRegisterEntry({
+      id: created.id,
+      name: created.name,
+      orgProfileId: created.orgProfileId,
+      riskLevel: created.riskLevel,
+      riskScore: created.riskScore,
+      category: created.category,
+    }).catch(err => logger.warn("[AutomationWarn] Vendor risk register entry creation failed:", err));
+  }
+
   return created;
 }
 
@@ -3653,3 +3674,62 @@ export async function deleteChecklistItemsByContent(contentId: number): Promise<
   const result = await db.delete(complianceChecklistItems).where(eq(complianceChecklistItems.contentId, contentId)).returning();
   return result.length > 0;
 }
+
+// ─── Policy ↔ Control Mappings ───────────────────────────────────────────────
+
+export async function linkPolicyToControl(
+  orgProfileId: string,
+  policyId: string,
+  controlId: string,
+  mappingType: string = "implements",
+  notes?: string,
+  createdBy?: string
+): Promise<PolicyControlMapping> {
+  const [mapping] = await db
+    .insert(policyControlMappings)
+    .values({ orgProfileId, policyId, controlId, mappingType, notes, createdBy })
+    .onConflictDoNothing()
+    .returning();
+  return mapping;
+}
+
+export async function unlinkPolicyFromControl(
+  orgProfileId: string,
+  policyId: string,
+  controlId: string
+): Promise<void> {
+  await db
+    .delete(policyControlMappings)
+    .where(
+      and(
+        eq(policyControlMappings.orgProfileId, orgProfileId),
+        eq(policyControlMappings.policyId, policyId),
+        eq(policyControlMappings.controlId, controlId)
+      )
+    );
+}
+
+export async function getPolicyControls(orgProfileId: string, policyId: string): Promise<PolicyControlMapping[]> {
+  return db
+    .select()
+    .from(policyControlMappings)
+    .where(
+      and(
+        eq(policyControlMappings.orgProfileId, orgProfileId),
+        eq(policyControlMappings.policyId, policyId)
+      )
+    );
+}
+
+export async function getControlPolicies(orgProfileId: string, controlId: string): Promise<PolicyControlMapping[]> {
+  return db
+    .select()
+    .from(policyControlMappings)
+    .where(
+      and(
+        eq(policyControlMappings.orgProfileId, orgProfileId),
+        eq(policyControlMappings.controlId, controlId)
+      )
+    );
+}
+

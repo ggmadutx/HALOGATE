@@ -364,6 +364,21 @@ export function registerIncidentResponseRoutes(app: Express): void {
           .catch(err => logger.warn("[AutomationWarn] Critical incident escalation task creation failed:", err));
       }
 
+      // Wire: Incidents → DSAR — data breach incidents trigger GDPR Art 33
+      // 72-hour supervisory authority notification workflow.
+      if (created.isDataBreach) {
+        phase2AutomationService
+          .createBreachNotificationTask({
+            id: created.id,
+            title: created.title,
+            orgProfileId: created.orgProfileId,
+            severity: created.severity,
+            dataSubjectsAffected: created.dataSubjectsAffected,
+            assignedTo: created.assignedTo,
+          })
+          .catch(err => logger.warn("[AutomationWarn] Breach notification task creation failed:", err));
+      }
+
       return sendCreated(res, created, "Incident created successfully");
     } catch (error: any) {
       logger.error("[IncidentResponse] Failed to create incident:", error);
@@ -424,6 +439,21 @@ export function registerIncidentResponseRoutes(app: Express): void {
           severity: updated.severity ?? "medium",
           orgProfileId: updated.orgProfileId,
         }).catch(err => logger.warn("[AutomationWarn] Post-incident review task failed:", err));
+      }
+
+      // Wire: Incidents → DSAR — if isDataBreach is first set to true via
+      // a PATCH update, trigger the 72-hour GDPR breach notification workflow.
+      if (parsed.data.isDataBreach === true && !existing.isDataBreach) {
+        phase2AutomationService
+          .createBreachNotificationTask({
+            id: updated.id,
+            title: updated.title,
+            orgProfileId: updated.orgProfileId,
+            severity: updated.severity ?? "medium",
+            dataSubjectsAffected: updated.dataSubjectsAffected,
+            assignedTo: updated.assignedTo,
+          })
+          .catch(err => logger.warn("[AutomationWarn] Breach notification task creation failed:", err));
       }
 
       return sendSuccess(res, updated, "Incident updated successfully");

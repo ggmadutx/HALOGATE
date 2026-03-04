@@ -2,6 +2,7 @@ import { db } from "../db";
 import { eq, desc, and } from "drizzle-orm";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
 import { logger } from "../logger";
+import { createDsarSubmissionTask } from "../services/phase2AutomationService";
 import {
   dsarRequests,
   dsarResponseTemplates,
@@ -43,6 +44,18 @@ export async function getDsarRequest(id: string, orgProfileId?: string): Promise
 
 export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest> {
   const [created] = await db.insert(dsarRequests).values(dsar).returning();
+
+  // Wire: DSAR → Lifecycle Tasks — auto-create a processing task so the
+  // compliance team has a tracked work item from the moment of submission.
+  createDsarSubmissionTask({
+    id: created.id,
+    ticketNumber: created.ticketNumber,
+    orgProfileId: created.orgProfileId,
+    type: created.type,
+    requesterEmail: created.requesterEmail,
+    deadlineDate: created.deadlineDate,
+  }).catch(err => logger.warn("[AutomationWarn] DSAR submission task creation failed:", err));
+
   return created;
 }
 
