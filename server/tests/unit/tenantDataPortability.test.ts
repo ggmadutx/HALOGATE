@@ -131,7 +131,8 @@ describe('convertToCSV', () => {
 
   it('serialises object values as JSON strings', () => {
     const csv = convertToCSV([{ id: '1', metadata: { key: 'value' } }], 'policies');
-    expect(csv).toContain('{"key":"value"}');
+    // RFC 4180: object is JSON-serialised then wrapped in double-quotes with internal quotes doubled
+    expect(csv).toContain('"{""key"":""value""}"');
   });
 
   it('outputs empty string for null values', () => {

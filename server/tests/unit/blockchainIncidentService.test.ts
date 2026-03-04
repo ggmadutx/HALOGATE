@@ -11,9 +11,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
+// vi.hoisted ensures these are available when vi.mock factories are invoked
+// (which happens before top-level const declarations due to vi.mock hoisting)
 
-const mockInsertReturning = vi.fn();
-const mockInsert = vi.fn(() => ({ values: vi.fn(() => ({ returning: mockInsertReturning }) ) }));
+const { mockInsertReturning, mockInsert } = vi.hoisted(() => {
+  const mockInsertReturning = vi.fn();
+  const mockInsert = vi.fn(() => ({ values: vi.fn(() => ({ returning: mockInsertReturning })) }));
+  return { mockInsertReturning, mockInsert };
+});
 
 vi.mock('../../db', () => ({
   db: { insert: mockInsert },

@@ -9,26 +9,32 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ── AWS SDK mocks ──────────────────────────────────────────────────────────────
 
-const mockMeteringSend = vi.fn();
-const mockEntitlementSend = vi.fn();
+// vi.hoisted ensures mock variables are initialised before vi.mock factories run
+const { mockMeteringSend, mockEntitlementSend } = vi.hoisted(() => ({
+  mockMeteringSend: vi.fn(),
+  mockEntitlementSend: vi.fn(),
+}));
 
 vi.mock('@aws-sdk/client-marketplace-metering', () => ({
-  MarketplaceMeteringClient: vi.fn(() => ({ send: mockMeteringSend })),
-  BatchMeterUsageCommand: vi.fn((input: any) => ({ input })),
-  ResolveCustomerCommand: vi.fn((input: any) => ({ input })),
+  // Must use regular function (not arrow) so it can be called with `new`
+  MarketplaceMeteringClient: vi.fn(function() { return { send: mockMeteringSend }; }),
+  BatchMeterUsageCommand: vi.fn(function(input: any) { return { input }; }),
+  ResolveCustomerCommand: vi.fn(function(input: any) { return { input }; }),
   UsageRecord: {},
 }));
 
 vi.mock('@aws-sdk/client-marketplace-entitlement-service', () => ({
-  MarketplaceEntitlementServiceClient: vi.fn(() => ({ send: mockEntitlementSend })),
-  GetEntitlementsCommand: vi.fn((input: any) => ({ input })),
+  MarketplaceEntitlementServiceClient: vi.fn(function() { return { send: mockEntitlementSend }; }),
+  GetEntitlementsCommand: vi.fn(function(input: any) { return { input }; }),
 }));
 
 // ── DB mock ────────────────────────────────────────────────────────────────────
+// Path is relative to this test file: ../../db resolves to server/db (same as
+// what awsMarketplaceService.ts imports via "../db" relative to server/services/)
 
-const mockDbUpdate = vi.fn();
+const { mockDbUpdate } = vi.hoisted(() => ({ mockDbUpdate: vi.fn() }));
 
-vi.mock('../db', () => ({
+vi.mock('../../db', () => ({
   db: {
     update: vi.fn(() => ({
       set: vi.fn(() => ({
@@ -38,7 +44,7 @@ vi.mock('../db', () => ({
   },
 }));
 
-vi.mock('../lib/logger', () => ({
+vi.mock('../../lib/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
