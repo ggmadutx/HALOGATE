@@ -20,6 +20,7 @@ import { phase2AutomationService } from "../services/phase2AutomationService";
 import {
   policyDrafts, policyDraftApprovals, customerPolicyDeployments,
   policyTemplates as policyTemplatesTable, orgProfiles,
+  policies as policiesTable, policyAcknowledgments,
   insertPolicyDraftSchema, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema,
 } from "@shared/schema";
 import {
@@ -1470,6 +1471,83 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
     } catch (error: any) {
       logger.error("[PolicyControls] Failed to get control policies:", error);
       res.status(500).json({ error: "Failed to fetch control policies" });
+    }
+  });
+
+  // ============================================
+  // Policy Acknowledgment Routes
+  // ============================================
+
+  // POST /api/policies/:id/acknowledge — record that the current user acknowledged this policy version
+  app.post("/api/policies/:id/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = (req.user as any)?.id || (req.user as any)?.claims?.sub;
+      const orgProfileId = (req.user as any)?.orgProfileId || (req.user as any)?.claims?.metadata?.orgProfileId;
+      if (!userId) return res.status(401).json({ error: "Authentication required" });
+
+      const policyId = req.params.id;
+      // Verify policy exists
+      const [policy] = await db.select({ id: policiesTable.id, version: policiesTable.version })
+        .from(policiesTable)
+        .where(eq(policiesTable.id, policyId))
+        .limit(1);
+      if (!policy) return res.status(404).json({ error: "Policy not found" });
+
+      const policyVersion = policy.version ?? "1.0";
+
+      // Insert — ignore duplicate (same user + policy + version)
+      const [existing] = await db.select({ id: policyAcknowledgments.id })
+        .from(policyAcknowledgments)
+        .where(
+          and(
+            eq(policyAcknowledgments.policyId, policyId),
+            eq(policyAcknowledgments.userId, userId),
+            eq(policyAcknowledgments.policyVersion, policyVersion),
+          )
+        )
+        .limit(1);
+
+      if (existing) {
+        return res.json({ acknowledged: true, duplicate: true, id: existing.id });
+      }
+
+      const [ack] = await db.insert(policyAcknowledgments).values({
+        policyId,
+        userId,
+        orgProfileId: orgProfileId ?? null,
+        policyVersion,
+        ipAddress: req.ip ?? null,
+        userAgent: req.headers["user-agent"] ?? null,
+      }).returning();
+
+      auditLog(req, "policy_acknowledged", { policyId, policyVersion });
+      logger.info(`[PolicyAck] User ${userId} acknowledged policy ${policyId} v${policyVersion}`);
+      res.status(201).json({ acknowledged: true, id: ack.id, acknowledgedAt: ack.acknowledgedAt });
+    } catch (error: any) {
+      logger.error("[PolicyAck] Failed to record acknowledgment:", error);
+      res.status(500).json({ error: "Failed to record acknowledgment" });
+    }
+  });
+
+  // GET /api/policies/:id/acknowledgments — list all users who have acknowledged this policy
+  app.get("/api/policies/:id/acknowledgments", isAuthenticated, requireRole("admin", "compliance_officer"), async (req: Request, res: Response) => {
+    try {
+      const policyId = req.params.id;
+      const [policy] = await db.select({ id: policiesTable.id })
+        .from(policiesTable)
+        .where(eq(policiesTable.id, policyId))
+        .limit(1);
+      if (!policy) return res.status(404).json({ error: "Policy not found" });
+
+      const acks = await db.select()
+        .from(policyAcknowledgments)
+        .where(eq(policyAcknowledgments.policyId, policyId))
+        .orderBy(desc(policyAcknowledgments.acknowledgedAt));
+
+      res.json(acks);
+    } catch (error: any) {
+      logger.error("[PolicyAck] Failed to fetch acknowledgments:", error);
+      res.status(500).json({ error: "Failed to fetch acknowledgments" });
     }
   });
 }

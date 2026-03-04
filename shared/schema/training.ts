@@ -249,6 +249,30 @@ export const insertPolicySchema = createInsertSchema(policies).omit({
 export type InsertPolicy = z.infer<typeof insertPolicySchema>;
 export type Policy = typeof policies.$inferSelect;
 
+// Policy Acknowledgments - Records of users acknowledging a policy version
+export const policyAcknowledgments = pgTable("policy_acknowledgments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  policyId: varchar("policy_id").notNull().references(() => policies.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  policyVersion: varchar("policy_version").notNull().default("1.0"),
+  acknowledgedAt: timestamp("acknowledged_at").defaultNow().notNull(),
+  ipAddress: varchar("ip_address"),
+  userAgent: text("user_agent"),
+}, (table) => [
+  index("policy_ack_policy_id_idx").on(table.policyId),
+  index("policy_ack_user_id_idx").on(table.userId),
+  index("policy_ack_org_id_idx").on(table.orgProfileId),
+  unique("policy_ack_user_version_unique").on(table.policyId, table.userId, table.policyVersion),
+]);
+
+export const insertPolicyAcknowledgmentSchema = createInsertSchema(policyAcknowledgments).omit({
+  id: true,
+  acknowledgedAt: true,
+});
+export type InsertPolicyAcknowledgment = z.infer<typeof insertPolicyAcknowledgmentSchema>;
+export type PolicyAcknowledgment = typeof policyAcknowledgments.$inferSelect;
+
 // Policy Templates - Pre-built templates for common policies
 
 // Policy Templates - Pre-built templates for common policies
