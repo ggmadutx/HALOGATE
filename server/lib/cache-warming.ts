@@ -35,7 +35,7 @@ interface CacheWarmingConfig {
 
 const config: CacheWarmingConfig = {
   enabled: process.env.CACHE_WARMING_ENABLED !== 'false',
-  maxOrgs: parseInt(process.env.CACHE_WARMING_MAX_ORGS || '50'),
+  maxOrgs: parseInt(process.env.CACHE_WARMING_MAX_ORGS || '20'),
   warmOnStartup: process.env.CACHE_WARMING_ON_STARTUP !== 'false',
   verbose: process.env.CACHE_WARMING_VERBOSE === 'true',
 };
@@ -356,15 +356,21 @@ async function warmOrganizationCaches(orgProfileId: string): Promise<number> {
     warmExecutiveSummary,
     warmComplianceScores,
     warmVendorsList,
-    // Sprint 3.3 Day 4: Added Day 3 extended caching endpoints
     warmDataInventory,
     warmPrivacyRisks,
     warmPrivacyControls,
   ];
 
-  // Run warmers in parallel since they're independent
-  const results = await Promise.all(warmers.map(w => w(orgProfileId)));
-  return results.filter(Boolean).length;
+  let warmed = 0;
+  for (const w of warmers) {
+    try {
+      const result = await w(orgProfileId);
+      if (result) warmed++;
+    } catch (error) {
+      logger.error(`[Cache Warming] Error warming cache for org ${orgProfileId}:`, error);
+    }
+  }
+  return warmed;
 }
 
 /**
@@ -441,8 +447,7 @@ export async function warmCriticalCaches(options: {
 
     logger.info(`[Cache Warming] Warming caches for ${orgIds.length} organizations...`);
 
-    // Process organizations in parallel batches of 10 to avoid overwhelming the system
-    const BATCH_SIZE = 10;
+    const BATCH_SIZE = 3;
     for (let i = 0; i < orgIds.length; i += BATCH_SIZE) {
       const batch = orgIds.slice(i, i + BATCH_SIZE);
       const results = await Promise.all(
@@ -469,6 +474,10 @@ export async function warmCriticalCaches(options: {
           }
         })
       );
+
+      if (i + BATCH_SIZE < orgIds.length) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
     }
 
     stats.endTime = new Date();

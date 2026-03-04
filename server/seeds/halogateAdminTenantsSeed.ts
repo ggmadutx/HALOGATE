@@ -419,30 +419,30 @@ export async function seedOnboardingProgress(orgIds: string[]): Promise<void> {
 
   const checklistIds: string[] = [];
   for (const item of checklistItems) {
-    const checklistId = nanoid();
     try {
-      await db.insert(onboardingChecklists).values({
-        id: checklistId,
-        key: item.key,
-        title: item.title,
-        description: `Complete the ${item.title.toLowerCase()} step as part of your onboarding journey.`,
-        category: item.category,
-        order: checklistItems.indexOf(item),
-        isRequired: true,
-        actionUrl: `/${item.key.replace(/_/g, "-")}`,
-        actionLabel: `Start ${item.title}`,
-        helpText: `This step helps ensure your ${item.category.replace(/_/g, " ")} is properly configured.`,
-        createdAt: new Date()
-      }).onConflictDoNothing();
-      checklistIds.push(checklistId);
-    } catch (error: any) {
-      if (!error.message?.includes("unique") && !error.message?.includes("duplicate")) {
-        const existing = await db.select({ id: onboardingChecklists.id }).from(onboardingChecklists)
-          .where(sql`${onboardingChecklists.key} = ${item.key}`).limit(1);
-        if (existing.length > 0) {
-          checklistIds.push(existing[0].id);
-        }
+      const existing = await db.select({ id: onboardingChecklists.id }).from(onboardingChecklists)
+        .where(sql`${onboardingChecklists.key} = ${item.key}`).limit(1);
+      if (existing.length > 0) {
+        checklistIds.push(existing[0].id);
+      } else {
+        const checklistId = nanoid();
+        await db.insert(onboardingChecklists).values({
+          id: checklistId,
+          key: item.key,
+          title: item.title,
+          description: `Complete the ${item.title.toLowerCase()} step as part of your onboarding journey.`,
+          category: item.category,
+          order: checklistItems.indexOf(item),
+          isRequired: true,
+          actionUrl: `/${item.key.replace(/_/g, "-")}`,
+          actionLabel: `Start ${item.title}`,
+          helpText: `This step helps ensure your ${item.category.replace(/_/g, " ")} is properly configured.`,
+          createdAt: new Date()
+        });
+        checklistIds.push(checklistId);
       }
+    } catch (error: any) {
+      logger.error(`  ✗ Onboarding checklist seed failed for ${item.key}: ${error.message}`);
     }
   }
 

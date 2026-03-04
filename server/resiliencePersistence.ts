@@ -30,7 +30,7 @@ import {
   type DegradationState as InMemoryDegradationState
 } from "./gracefulDegradation";
 
-const PERSISTENCE_INTERVAL_MS = 30000;
+const PERSISTENCE_INTERVAL_MS = 120000;
 let persistenceInterval: NodeJS.Timeout | null = null;
 
 export async function saveCircuitBreakerState(
@@ -242,25 +242,41 @@ export async function updateDeadLetterQueueAttempt(id: number): Promise<void> {
 async function persistCurrentStates(): Promise<void> {
   try {
     const snapshot = getCircuitBreakerStateSnapshot();
+    const entries = Object.entries(snapshot);
     
-    for (const [id, state] of Object.entries(snapshot)) {
-      await saveCircuitBreakerState(id, {
-        state: state.state,
-        failureCount: state.failureCount,
-        successCount: state.successCount,
-        lastFailureTime: state.lastFailureTime ? new Date(state.lastFailureTime) : null,
-        lastSuccessTime: state.lastSuccessTime ? new Date(state.lastSuccessTime) : null,
-        halfOpenAttempts: state.halfOpenAttempts,
-        currentResetTimeout: state.currentResetTimeout,
-      });
+    const BATCH_SIZE = 5;
+    let persisted = 0;
+    for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+      const batch = entries.slice(i, i + BATCH_SIZE);
+      await Promise.all(batch.map(([id, state]) =>
+        saveCircuitBreakerState(id, {
+          state: state.state,
+          failureCount: state.failureCount,
+          successCount: state.successCount,
+          lastFailureTime: state.lastFailureTime ? new Date(state.lastFailureTime) : null,
+          lastSuccessTime: state.lastSuccessTime ? new Date(state.lastSuccessTime) : null,
+          halfOpenAttempts: state.halfOpenAttempts,
+          currentResetTimeout: state.currentResetTimeout,
+        }).catch(err => {
+          logger.error(`[ResiliencePersistence] Failed to save circuit breaker state for ${id}:`, err);
+        })
+      ));
+      persisted += batch.length;
+      if (i + BATCH_SIZE < entries.length) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
     }
 
     const inMemoryDegradationStates = getInMemoryDegradationStates();
     for (const state of inMemoryDegradationStates) {
-      await saveDegradationState(state.systemId, state.mode, state.reason || null);
+      try {
+        await saveDegradationState(state.systemId, state.mode, state.reason || null);
+      } catch (err) {
+        logger.error(`[ResiliencePersistence] Failed to save degradation state for ${state.systemId}:`, err);
+      }
     }
 
-    logger.info(`[ResiliencePersistence] Persisted ${Object.keys(snapshot).length} circuit breakers and ${inMemoryDegradationStates.length} degradation states`);
+    logger.info(`[ResiliencePersistence] Persisted ${persisted} circuit breakers and ${inMemoryDegradationStates.length} degradation states`);
   } catch (error) {
     logger.error('[ResiliencePersistence] Failed to persist current states:', error);
   }
