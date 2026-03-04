@@ -524,6 +524,232 @@ export async function createLifecycleCompletionEvidence(
   }
 }
 
+// ─── Gap Automations ──────────────────────────────────────────────────────────
+
+// Gap A: DSAR SLA Breach (>30 days open) → critical escalation task
+export async function createDsarSlaBreachEscalationTask(dsar: {
+  id: string;
+  ticketNumber: string;
+  orgProfileId: string | null | undefined;
+  requesterEmail?: string | null;
+  deadlineDate: Date;
+}) {
+  try {
+    if (await openTaskExists("dsar", dsar.id, "sla_breach_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate DSAR SLA breach task for ${dsar.id}`);
+      return null;
+    }
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 3);
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: dsar.orgProfileId ?? undefined,
+      title: `CRITICAL: DSAR SLA Breached — ${dsar.ticketNumber}`,
+      description: `DSAR request ${dsar.ticketNumber}${dsar.requesterEmail ? ` (${dsar.requesterEmail})` : ""} has exceeded the 30-day statutory response deadline. Immediate action required to avoid regulatory penalty under GDPR Article 12.`,
+      taskType: "audit",
+      lifecycleStage: "implementation",
+      sourceModule: "dsar",
+      sourceEntityId: dsar.id,
+      sourceEntityType: "sla_breach_escalation",
+      priority: "critical",
+      dueDate,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created DSAR SLA breach escalation task ${task.id} for ${dsar.ticketNumber}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create DSAR SLA breach task:", error);
+    return null;
+  }
+}
+
+// Gap B: Evidence expiry passes → archive item + renewal task
+export async function createEvidenceRenewalTask(evidence: {
+  id: string;
+  title: string;
+  orgProfileId: string | null | undefined;
+  expirationDate: Date;
+}) {
+  try {
+    if (await openTaskExists("evidence_library", evidence.id, "renewal_required")) {
+      logger.info(`[Phase2Automation] Skipping duplicate evidence renewal task for ${evidence.id}`);
+      return null;
+    }
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: evidence.orgProfileId ?? undefined,
+      title: `Evidence Expired — Renewal Required: ${evidence.title}`,
+      description: `Evidence item "${evidence.title}" expired on ${evidence.expirationDate.toISOString().split("T")[0]}. The item has been archived. A renewed or replacement document must be uploaded within 14 days to maintain audit readiness.`,
+      taskType: "audit",
+      lifecycleStage: "monitoring",
+      sourceModule: "evidence_library",
+      sourceEntityId: evidence.id,
+      sourceEntityType: "renewal_required",
+      priority: "high",
+      dueDate,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created evidence renewal task ${task.id} for evidence ${evidence.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create evidence renewal task:", error);
+    return null;
+  }
+}
+
+// Gap C: Vendor certification expiry → escalation task
+export async function createVendorCertExpiryTask(vendor: {
+  id: string;
+  name: string;
+  orgProfileId: string | null | undefined;
+  certificationExpiryDate: Date;
+}) {
+  try {
+    if (await openTaskExists("vendor_management", vendor.id, "cert_expiry_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate vendor cert expiry task for ${vendor.id}`);
+      return null;
+    }
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 14);
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: vendor.orgProfileId ?? undefined,
+      title: `Vendor Certification Expired: ${vendor.name}`,
+      description: `Vendor "${vendor.name}" had certification(s) expire on ${vendor.certificationExpiryDate.toISOString().split("T")[0]}. Obtain updated audit reports or certifications (ISO 27001, SOC 2, etc.) within 14 days to maintain supply chain compliance.`,
+      taskType: "audit",
+      lifecycleStage: "monitoring",
+      sourceModule: "vendor_management",
+      sourceEntityId: vendor.id,
+      sourceEntityType: "cert_expiry_escalation",
+      priority: "high",
+      dueDate,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created vendor cert expiry task ${task.id} for vendor ${vendor.name}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create vendor cert expiry task:", error);
+    return null;
+  }
+}
+
+// Gap D: Training overdue ≥7 days → proactive manager escalation
+export async function createTrainingOverdueManagerEscalationTask(
+  userId: string,
+  moduleId: string,
+  moduleName: string,
+  daysOverdue: number
+) {
+  try {
+    const dedupeId = `${userId}::${moduleId}`;
+    if (await openTaskExists("training", dedupeId, "overdue_manager_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate overdue escalation for user ${userId} module ${moduleId}`);
+      return null;
+    }
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 7);
+    const [task] = await db.insert(lifecycleTasks).values({
+      title: `Training Overdue ${daysOverdue}d: ${moduleName} — Manager Action Required`,
+      description: `User has not completed "${moduleName}" and is ${daysOverdue} days past the due date. Manager must review within 7 days: re-assign, extend deadline, or grant an exemption.`,
+      taskType: "audit",
+      lifecycleStage: "implementation",
+      sourceModule: "training",
+      sourceEntityId: dedupeId,
+      sourceEntityType: "overdue_manager_escalation",
+      priority: "medium",
+      dueDate,
+      assignedTo: userId,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created training overdue escalation task ${task.id} for ${dedupeId}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create training overdue escalation task:", error);
+    return null;
+  }
+}
+
+// Gap E: Incident unresolved >14 days → stalled escalation task
+export async function createIncidentStalledEscalationTask(incident: {
+  id: string;
+  title: string;
+  orgProfileId: string | null | undefined;
+  severity: string;
+  assignedTo?: string | null;
+  detectedAt: Date;
+}) {
+  try {
+    if (await openTaskExists("incident_response", incident.id, "stalled_escalation")) {
+      logger.info(`[Phase2Automation] Skipping duplicate stalled escalation for incident ${incident.id}`);
+      return null;
+    }
+    const daysOpen = Math.ceil((Date.now() - incident.detectedAt.getTime()) / 86_400_000);
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 5);
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: incident.orgProfileId ?? undefined,
+      title: `Incident Stalled ${daysOpen}d Without Resolution: ${incident.title}`,
+      description: `Incident "${incident.title}" (severity: ${incident.severity}) has been open for ${daysOpen} days without reaching "recovered" or "closed" status. Immediate escalation to management is required.`,
+      taskType: "audit",
+      lifecycleStage: "implementation",
+      sourceModule: "incident_response",
+      sourceEntityId: incident.id,
+      sourceEntityType: "stalled_escalation",
+      priority: incident.severity === "critical" || incident.severity === "high" ? "critical" : "high",
+      dueDate,
+      assignedTo: incident.assignedTo ?? undefined,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created stalled incident escalation task ${task.id} for incident ${incident.id}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create stalled incident escalation task:", error);
+    return null;
+  }
+}
+
+// Gap F: Compliance control stalled >60 days without status change → escalation task
+export async function createStalledControlEscalationTask(control: {
+  id: string;
+  controlId: string;
+  name: string;
+  framework: string;
+  orgProfileId?: string | null;
+  daysSinceUpdate: number;
+}) {
+  try {
+    if (await openTaskExists("compliance_controls", control.id, "stalled_control")) {
+      logger.info(`[Phase2Automation] Skipping duplicate stalled control task for ${control.id}`);
+      return null;
+    }
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 30);
+    const [task] = await db.insert(lifecycleTasks).values({
+      orgProfileId: control.orgProfileId ?? undefined,
+      title: `Control Stalled ${control.daysSinceUpdate}d: ${control.controlId} — ${control.name}`,
+      description: `Compliance control "${control.name}" (${control.framework} — ${control.controlId}) has not progressed in ${control.daysSinceUpdate} days. Assign an owner and update implementation status within 30 days.`,
+      taskType: "audit",
+      lifecycleStage: "implementation",
+      sourceModule: "compliance_controls",
+      sourceEntityId: control.id,
+      sourceEntityType: "stalled_control",
+      priority: "medium",
+      dueDate,
+      status: "not_started",
+      automatedTask: true,
+    }).returning();
+    logger.info(`[Phase2Automation] Created stalled control escalation task ${task.id} for control ${control.controlId}`);
+    return task;
+  } catch (error) {
+    logger.error("[Phase2Automation] Failed to create stalled control escalation task:", error);
+    return null;
+  }
+}
+
 // ─── Exports ──────────────────────────────────────────────────────────────────
 
 export const phase2AutomationService = {
@@ -539,4 +765,11 @@ export const phase2AutomationService = {
   setPolicyReviewSchedule,
   createPostIncidentReviewTask,
   createLifecycleCompletionEvidence,
+  // Gap automations
+  createDsarSlaBreachEscalationTask,
+  createEvidenceRenewalTask,
+  createVendorCertExpiryTask,
+  createTrainingOverdueManagerEscalationTask,
+  createIncidentStalledEscalationTask,
+  createStalledControlEscalationTask,
 };

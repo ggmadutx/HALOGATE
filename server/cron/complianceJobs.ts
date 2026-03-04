@@ -21,10 +21,22 @@ import {
   moduleVendors,
   thirdPartyVendors,
   complianceControls,
+  evidenceItems,
+  vendorRegistry,
+  dsarRequests,
 } from '@shared/schema';
-import { eq, and, lt, lte, isNotNull, sql, or, ne } from 'drizzle-orm';
+import { incidentRecords } from '@shared/schema-certification-gaps';
+import { eq, and, lt, lte, isNotNull, sql, or, ne, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
 import { registerScheduledJob } from '../services/unifiedJobScheduler';
+import {
+  createDsarSlaBreachEscalationTask,
+  createEvidenceRenewalTask,
+  createVendorCertExpiryTask,
+  createTrainingOverdueManagerEscalationTask,
+  createIncidentStalledEscalationTask,
+  createStalledControlEscalationTask,
+} from '../services/phase2AutomationService';
 
 async function checkPolicyExpiration(): Promise<void> {
   const startTime = Date.now();
@@ -143,6 +155,26 @@ async function checkTrainingOverdue(): Promise<void> {
         `[ComplianceJobs:TrainingOverdue] ${overdueProgress.length} training progress record(s) overdue`,
         { count: overdueProgress.length }
       );
+
+      // Gap D: Fire manager escalation for records ≥7 days overdue
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 86_400_000);
+      const sevenDayOverdue = overdueProgress.filter(
+        (p) => p.dueDate && p.dueDate <= sevenDaysAgo
+      );
+      for (const record of sevenDayOverdue) {
+        const daysOverdue = Math.ceil((now.getTime() - record.dueDate!.getTime()) / 86_400_000);
+        createTrainingOverdueManagerEscalationTask(
+          record.userId,
+          record.moduleId,
+          `Training Module (${record.moduleId})`,
+          daysOverdue
+        ).catch((err) =>
+          logger.warn('[ComplianceJobs:TrainingOverdue] Escalation task creation failed:', err)
+        );
+      }
+      if (sevenDayOverdue.length > 0) {
+        logger.info(`[ComplianceJobs:TrainingOverdue] Queued ${sevenDayOverdue.length} manager escalation task(s) for 7d+ overdue records`);
+      }
     }
 
     if (overdueAssignments.length === 0 && overdueProgress.length === 0) {
@@ -288,7 +320,8 @@ async function checkComplianceControlReview(): Promise<void> {
   logger.info('[ComplianceJobs:ControlReview] Starting compliance control review check');
 
   try {
-    const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+    const now = new Date();
+    const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
 
     const staleControls = await db
       .select({
@@ -301,49 +334,260 @@ async function checkComplianceControlReview(): Promise<void> {
       })
       .from(complianceControls)
       .where(
-        or(
-          lt(complianceControls.updatedAt, ninetyDaysAgo),
-          eq(complianceControls.implementationStatus, 'not_started'),
-          eq(complianceControls.implementationStatus, 'partially_implemented')
+        and(
+          or(
+            eq(complianceControls.implementationStatus, 'not_started'),
+            eq(complianceControls.implementationStatus, 'partially_implemented')
+          ),
+          lt(complianceControls.updatedAt, sixtyDaysAgo)
         )
       );
 
     const notStarted = staleControls.filter((c) => c.implementationStatus === 'not_started');
     const partial = staleControls.filter((c) => c.implementationStatus === 'partially_implemented');
-    const stale = staleControls.filter(
-      (c) =>
-        c.implementationStatus !== 'not_started' &&
-        c.implementationStatus !== 'partially_implemented' &&
-        c.updatedAt &&
-        c.updatedAt < ninetyDaysAgo
-    );
 
     if (notStarted.length > 0) {
       logger.warn(
-        `[ComplianceJobs:ControlReview] ${notStarted.length} control(s) not yet started`,
+        `[ComplianceJobs:ControlReview] ${notStarted.length} control(s) not yet started (>60d stalled)`,
         { frameworks: [...new Set(notStarted.map((c) => c.framework))] }
       );
     }
 
     if (partial.length > 0) {
       logger.warn(
-        `[ComplianceJobs:ControlReview] ${partial.length} control(s) partially implemented`,
+        `[ComplianceJobs:ControlReview] ${partial.length} control(s) partially implemented (>60d stalled)`,
         { frameworks: [...new Set(partial.map((c) => c.framework))] }
       );
     }
 
-    if (stale.length > 0) {
-      logger.warn(
-        `[ComplianceJobs:ControlReview] ${stale.length} control(s) not reviewed in 90+ days`
+    // Gap F: Create escalation tasks for stalled controls
+    for (const control of staleControls) {
+      const daysSinceUpdate = control.updatedAt
+        ? Math.ceil((now.getTime() - control.updatedAt.getTime()) / 86_400_000)
+        : 60;
+      createStalledControlEscalationTask({
+        id: control.id,
+        controlId: control.controlId || control.id,
+        name: control.name || 'Unnamed Control',
+        framework: control.framework || 'Unknown',
+        daysSinceUpdate,
+      }).catch((err) =>
+        logger.warn('[ComplianceJobs:ControlReview] Stalled control task creation failed:', err)
       );
+    }
+
+    if (staleControls.length > 0) {
+      logger.info(`[ComplianceJobs:ControlReview] Queued ${staleControls.length} stalled control escalation task(s)`);
     }
 
     logger.info(
       `[ComplianceJobs:ControlReview] Check complete in ${Date.now() - startTime}ms`,
-      { notStarted: notStarted.length, partial: partial.length, stale: stale.length, total: staleControls.length }
+      { notStarted: notStarted.length, partial: partial.length, total: staleControls.length }
     );
   } catch (error) {
     logger.error('[ComplianceJobs:ControlReview] Failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
+// Gap A: DSAR SLA breach — DSARs open >30 days past their deadline
+async function checkDsarSlaBreaches(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:DsarSla] Starting DSAR SLA breach check');
+
+  try {
+    const now = new Date();
+    const breachedDsars = await db
+      .select({
+        id: dsarRequests.id,
+        ticketNumber: dsarRequests.ticketNumber,
+        orgProfileId: dsarRequests.orgProfileId,
+        requesterEmail: dsarRequests.requesterEmail,
+        deadlineDate: dsarRequests.deadlineDate,
+        status: dsarRequests.status,
+      })
+      .from(dsarRequests)
+      .where(
+        and(
+          isNotNull(dsarRequests.deadlineDate),
+          lt(dsarRequests.deadlineDate, now),
+          inArray(dsarRequests.status, ['pending', 'in_progress'] as any[])
+        )
+      );
+
+    if (breachedDsars.length > 0) {
+      logger.error(`[ComplianceJobs:DsarSla] ${breachedDsars.length} DSAR(s) past SLA deadline — creating escalation tasks`);
+      for (const dsar of breachedDsars) {
+        createDsarSlaBreachEscalationTask({
+          id: dsar.id,
+          ticketNumber: dsar.ticketNumber,
+          orgProfileId: dsar.orgProfileId,
+          requesterEmail: dsar.requesterEmail,
+          deadlineDate: dsar.deadlineDate!,
+        }).catch((err) =>
+          logger.warn('[ComplianceJobs:DsarSla] Escalation task creation failed:', err)
+        );
+      }
+    } else {
+      logger.info('[ComplianceJobs:DsarSla] No DSAR SLA breaches found');
+    }
+
+    logger.info(`[ComplianceJobs:DsarSla] Check complete in ${Date.now() - startTime}ms`, { breached: breachedDsars.length });
+  } catch (error) {
+    logger.error('[ComplianceJobs:DsarSla] Failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
+// Gap B: Evidence expiry — archive expired active items and create renewal tasks
+async function checkExpiredEvidenceItems(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:EvidenceExpiry] Starting evidence expiry check');
+
+  try {
+    const now = new Date();
+    const expiredItems = await db
+      .select({
+        id: evidenceItems.id,
+        title: evidenceItems.title,
+        orgProfileId: evidenceItems.orgProfileId,
+        expirationDate: evidenceItems.expirationDate,
+        status: evidenceItems.status,
+      })
+      .from(evidenceItems)
+      .where(
+        and(
+          eq(evidenceItems.status, 'active'),
+          isNotNull(evidenceItems.expirationDate),
+          lt(evidenceItems.expirationDate, now)
+        )
+      );
+
+    if (expiredItems.length > 0) {
+      logger.warn(`[ComplianceJobs:EvidenceExpiry] ${expiredItems.length} evidence item(s) expired — archiving and creating renewal tasks`);
+      for (const item of expiredItems) {
+        // Archive the expired item
+        await db
+          .update(evidenceItems)
+          .set({ status: 'archived' })
+          .where(eq(evidenceItems.id, item.id))
+          .catch((err) =>
+            logger.warn(`[ComplianceJobs:EvidenceExpiry] Failed to archive evidence ${item.id}:`, err)
+          );
+        // Create renewal task
+        createEvidenceRenewalTask({
+          id: item.id,
+          title: item.title,
+          orgProfileId: item.orgProfileId,
+          expirationDate: item.expirationDate!,
+        }).catch((err) =>
+          logger.warn('[ComplianceJobs:EvidenceExpiry] Renewal task creation failed:', err)
+        );
+      }
+    } else {
+      logger.info('[ComplianceJobs:EvidenceExpiry] No expired active evidence items found');
+    }
+
+    logger.info(`[ComplianceJobs:EvidenceExpiry] Check complete in ${Date.now() - startTime}ms`, { expired: expiredItems.length });
+  } catch (error) {
+    logger.error('[ComplianceJobs:EvidenceExpiry] Failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
+// Gap C: Vendor cert expiry — escalate when certificationExpiryDate has passed
+async function checkExpiredVendorCertifications(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:VendorCertExpiry] Starting vendor certification expiry check');
+
+  try {
+    const now = new Date();
+    const expiredVendors = await db
+      .select({
+        id: vendorRegistry.id,
+        name: vendorRegistry.name,
+        orgProfileId: vendorRegistry.orgProfileId,
+        certificationExpiryDate: vendorRegistry.certificationExpiryDate,
+        status: vendorRegistry.status,
+      })
+      .from(vendorRegistry)
+      .where(
+        and(
+          isNotNull(vendorRegistry.certificationExpiryDate),
+          lt(vendorRegistry.certificationExpiryDate, now),
+          ne(vendorRegistry.status, 'terminated')
+        )
+      );
+
+    if (expiredVendors.length > 0) {
+      logger.warn(`[ComplianceJobs:VendorCertExpiry] ${expiredVendors.length} vendor(s) with expired certifications`);
+      for (const vendor of expiredVendors) {
+        createVendorCertExpiryTask({
+          id: vendor.id,
+          name: vendor.name,
+          orgProfileId: vendor.orgProfileId,
+          certificationExpiryDate: vendor.certificationExpiryDate!,
+        }).catch((err) =>
+          logger.warn('[ComplianceJobs:VendorCertExpiry] Escalation task creation failed:', err)
+        );
+      }
+    } else {
+      logger.info('[ComplianceJobs:VendorCertExpiry] No expired vendor certifications found');
+    }
+
+    logger.info(`[ComplianceJobs:VendorCertExpiry] Check complete in ${Date.now() - startTime}ms`, { expired: expiredVendors.length });
+  } catch (error) {
+    logger.error('[ComplianceJobs:VendorCertExpiry] Failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
+// Gap E: Incident stalled — unresolved incidents open >14 days
+async function checkStalledIncidents(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:StalledIncidents] Starting stalled incident check');
+
+  try {
+    const fourteenDaysAgo = new Date(Date.now() - 14 * 86_400_000);
+    const stalledIncidents = await db
+      .select({
+        id: incidentRecords.id,
+        title: incidentRecords.title,
+        orgProfileId: incidentRecords.orgProfileId,
+        severity: incidentRecords.severity,
+        assignedTo: incidentRecords.assignedTo,
+        detectedAt: incidentRecords.detectedAt,
+        status: incidentRecords.status,
+      })
+      .from(incidentRecords)
+      .where(
+        and(
+          lt(incidentRecords.detectedAt, fourteenDaysAgo),
+          sql`${incidentRecords.status} NOT IN ('recovered', 'closed')`
+        )
+      );
+
+    if (stalledIncidents.length > 0) {
+      logger.warn(`[ComplianceJobs:StalledIncidents] ${stalledIncidents.length} incident(s) unresolved >14 days`);
+      for (const incident of stalledIncidents) {
+        createIncidentStalledEscalationTask({
+          id: incident.id,
+          title: incident.title,
+          orgProfileId: incident.orgProfileId,
+          severity: incident.severity || 'medium',
+          assignedTo: incident.assignedTo,
+          detectedAt: incident.detectedAt ?? new Date(Date.now() - 15 * 86_400_000),
+        }).catch((err) =>
+          logger.warn('[ComplianceJobs:StalledIncidents] Escalation task creation failed:', err)
+        );
+      }
+    } else {
+      logger.info('[ComplianceJobs:StalledIncidents] No stalled incidents found');
+    }
+
+    logger.info(`[ComplianceJobs:StalledIncidents] Check complete in ${Date.now() - startTime}ms`, { stalled: stalledIncidents.length });
+  } catch (error) {
+    logger.error('[ComplianceJobs:StalledIncidents] Failed', { error, durationMs: Date.now() - startTime });
     throw error;
   }
 }
@@ -425,11 +669,74 @@ export function registerComplianceJobs(): void {
     }
   );
 
+  registerScheduledJob(
+    'dsar-sla-breach-check',
+    '0 4 * * *',
+    checkDsarSlaBreaches,
+    {
+      id: 'dsar-sla-breach-check',
+      description: 'Escalate DSARs that have breached their 30-day SLA deadline (daily 4:00 AM)',
+      priority: 'critical',
+      category: 'compliance',
+      timeoutMs: 120000,
+      retryOnFailure: true,
+      maxRetries: 2,
+    }
+  );
+
+  registerScheduledJob(
+    'evidence-expiry-check',
+    '30 4 * * *',
+    checkExpiredEvidenceItems,
+    {
+      id: 'evidence-expiry-check',
+      description: 'Archive expired evidence items and create renewal tasks (daily 4:30 AM)',
+      priority: 'high',
+      category: 'compliance',
+      timeoutMs: 120000,
+      retryOnFailure: true,
+      maxRetries: 2,
+    }
+  );
+
+  registerScheduledJob(
+    'vendor-cert-expiry-check',
+    '0 5 * * *',
+    checkExpiredVendorCertifications,
+    {
+      id: 'vendor-cert-expiry-check',
+      description: 'Escalate vendors with expired certifications (daily 5:00 AM)',
+      priority: 'high',
+      category: 'compliance',
+      timeoutMs: 120000,
+      retryOnFailure: true,
+      maxRetries: 2,
+    }
+  );
+
+  registerScheduledJob(
+    'stalled-incidents-check',
+    '45 4 * * *',
+    checkStalledIncidents,
+    {
+      id: 'stalled-incidents-check',
+      description: 'Escalate incidents unresolved for >14 days (daily 4:45 AM)',
+      priority: 'high',
+      category: 'compliance',
+      timeoutMs: 120000,
+      retryOnFailure: true,
+      maxRetries: 2,
+    }
+  );
+
   logger.info('[ComplianceJobs] Compliance monitoring jobs registered:');
   logger.info('  - Policy Expiration Check: daily at 2:00 AM');
-  logger.info('  - Training Overdue Check: daily at 2:15 AM');
+  logger.info('  - Training Overdue Check: daily at 2:15 AM (now with 7d+ escalation)');
   logger.info('  - Vendor Assessment Review: weekly Sunday 3:00 AM');
   logger.info('  - Certificate Expiration Check: daily at 2:30 AM');
-  logger.info('  - Compliance Control Review: weekly Sunday 3:30 AM');
-  logger.info('[ComplianceJobs] Note: DSAR SLA, Consent Expiry, and Backup jobs managed by dedicated schedulers');
+  logger.info('  - Compliance Control Review: weekly Sunday 3:30 AM (now with 60d stalled escalation)');
+  logger.info('  - DSAR SLA Breach Check: daily at 4:00 AM [NEW]');
+  logger.info('  - Evidence Expiry Check: daily at 4:30 AM [NEW]');
+  logger.info('  - Vendor Cert Expiry Check: daily at 5:00 AM [NEW]');
+  logger.info('  - Stalled Incidents Check: daily at 4:45 AM [NEW]');
 }
