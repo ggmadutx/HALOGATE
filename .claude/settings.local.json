@@ -153,7 +153,15 @@
       "Bash(git remote set-url origin https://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@github.com/ggmadutx/HALOGATE/ && git push)",
       "Bash(git config http.postBuffer 524288000 && git push 2>&1)",
       "Bash(git gc --aggressive --quiet 2>&1 && echo \"GC done\")",
-      "Bash(git config http.postBuffer 1048576000 && git config http.lowSpeedLimit 0 && git config http.lowSpeedTime 999999 && git push origin 2b2d937f:main 2>&1)"
+      "Bash(git config http.postBuffer 1048576000 && git config http.lowSpeedLimit 0 && git config http.lowSpeedTime 999999 && git push origin 2b2d937f:main 2>&1)",
+      "Bash(./node_modules/.bin/tsc --noEmit 2>&1 | head -80)",
+      "Bash(tar tzf supertest-7.2.2.tgz | head -5 2>&1)",
+      "Bash(mkdir -p /home/runner/workspace/node_modules/supertest && tar xzf /home/runner/workspace/supertest-7.2.2.tgz --strip-components=1 -C /home/runner/workspace/node_modules/supertest && node -e \"require\\('supertest'\\)\" 2>&1)",
+      "Bash(mkdir -p node_modules/supertest && tar -xzf supertest-7.2.2.tgz -C node_modules/supertest --strip-components=1 2>&1 && echo \"EXTRACTED OK\" && ls node_modules/supertest/)",
+      "Bash(npx ts-node --esm scripts/run-risk-workshop.ts 2>&1 | head -20)",
+      "Bash(node_modules/.bin/tsx scripts/run-risk-workshop.ts 2>&1)",
+      "Bash(node_modules/.bin/sucrase-node scripts/run-risk-workshop.ts 2>&1)",
+      "Bash(./node_modules/.bin/tsx scripts/run-risk-workshop.ts 2>&1)"
     ]
   }
 }
