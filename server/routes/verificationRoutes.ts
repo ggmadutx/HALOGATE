@@ -8,6 +8,40 @@ import { logger } from '../logger';
 
 const router = Router();
 
+// ─── Rate limiting (in-memory, resets on restart) ────────────────────────────
+// Keyed by IP. Each entry: { count, windowStart }
+const rateLimitStore = new Map<string, { count: number; windowStart: number }>();
+const RATE_LIMIT_MAX = 60;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+function verifyRateLimit(req: Request, res: Response, next: () => void): void {
+  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const entry = rateLimitStore.get(ip);
+
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    rateLimitStore.set(ip, { count: 1, windowStart: now });
+    next();
+    return;
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) {
+    res.status(429).json({ error: 'Too many requests. Please try again later.' });
+    return;
+  }
+
+  entry.count++;
+  next();
+}
+
+// Prune stale entries every hour to prevent unbounded memory growth
+setInterval(() => {
+  const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
+  for (const [ip, entry] of rateLimitStore) {
+    if (entry.windowStart < cutoff) rateLimitStore.delete(ip);
+  }
+}, 60 * 60 * 1000);
+
 const SIGNING_KEY = process.env.FILE_ENCRYPTION_KEY
   ? crypto.createHash('sha256')
       .update('certificate-signing:' + process.env.FILE_ENCRYPTION_KEY)
@@ -19,7 +53,7 @@ const EXPLORER_URLS: Record<string, string> = {
   'base-sepolia': 'https://sepolia.basescan.org/tx/',
 };
 
-router.get('/verify/:certificateId', async (req: Request, res: Response) => {
+router.get('/verify/:certificateId', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { certificateId } = req.params;
     const [certificate] = await db
@@ -31,9 +65,33 @@ router.get('/verify/:certificateId', async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Certificate not found' });
     }
 
+    const anchoredOnChain = !!certificate.transactionHash;
+
+    // Recompute HMAC to verify certificate integrity when signing key is available
+    let signatureValid: boolean | null = null;
+    if (SIGNING_KEY && certificate.signature) {
+      const canonicalPayload = JSON.stringify({
+        certificateId: certificate.certificateId,
+        documentHash: certificate.documentHash,
+        merkleRoot: certificate.merkleRoot,
+        chain: certificate.chain,
+        transactionHash: certificate.transactionHash,
+        blockNumber: certificate.blockNumber,
+        anchoredAt: certificate.anchoredAt instanceof Date ? certificate.anchoredAt.toISOString() : certificate.anchoredAt,
+      });
+      const hmac = crypto.createHmac('sha256', SIGNING_KEY);
+      hmac.update(canonicalPayload);
+      signatureValid = certificate.signature === hmac.digest('hex');
+    }
+
+    // isValid: anchored on-chain AND signature intact (if verifiable)
+    const isValid = anchoredOnChain && (signatureValid === null || signatureValid === true);
+
     res.json({
       certificateId: certificate.certificateId,
-      isValid: !!certificate.transactionHash,
+      isValid,
+      anchoredOnChain,
+      signatureValid,
       issuedAt: certificate.anchoredAt,
       expiresAt: certificate.expiresAt || null,
       documentHash: certificate.documentHash,
@@ -50,7 +108,7 @@ router.get('/verify/:certificateId', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/verify/signature/:certificateId', async (req: Request, res: Response) => {
+router.get('/verify/signature/:certificateId', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { certificateId } = req.params;
     const [certificate] = await db
@@ -99,7 +157,7 @@ router.get('/verify/signature/:certificateId', async (req: Request, res: Respons
   }
 });
 
-router.get('/verify/hash/:documentHash', async (req: Request, res: Response) => {
+router.get('/verify/hash/:documentHash', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { documentHash } = req.params;
     const normalizedHash = documentHash.startsWith('0x') ? documentHash.slice(2) : documentHash;
@@ -128,7 +186,7 @@ router.get('/verify/hash/:documentHash', async (req: Request, res: Response) => 
   }
 });
 
-router.get('/verify/tx/:transactionHash', async (req: Request, res: Response) => {
+router.get('/verify/tx/:transactionHash', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { transactionHash } = req.params;
 
@@ -157,7 +215,7 @@ router.get('/verify/tx/:transactionHash', async (req: Request, res: Response) =>
   }
 });
 
-router.get('/search', async (req: Request, res: Response) => {
+router.get('/search', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const query = (req.query.q as string || '').trim();
 
@@ -213,7 +271,7 @@ router.get('/search', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/verify/proof', async (req: Request, res: Response) => {
+router.post('/verify/proof', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { documentHash, proofPath, merkleRoot } = req.body;
 
@@ -402,7 +460,7 @@ router.get('/stats', async (_req: Request, res: Response) => {
   }
 });
 
-router.post('/verify/recompute', async (req: Request, res: Response) => {
+router.post('/verify/recompute', verifyRateLimit, async (req: Request, res: Response) => {
   try {
     const { certificateId, documentHash } = req.body;
 
