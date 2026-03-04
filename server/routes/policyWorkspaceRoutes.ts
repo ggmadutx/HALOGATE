@@ -8,7 +8,8 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { eq, and, desc, or, sql as drizzleSql } from "drizzle-orm";
+import { eq, and, desc, or, sql as drizzleSql, count as drizzleCount } from "drizzle-orm";
+import { getPaginationParams, getPaginationOptions, createPaginatedResponse } from "../utils/pagination";
 const sql = drizzleSql;
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
@@ -29,34 +30,47 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   // Policy Workspace API Routes
   // ============================================
 
-  // GET /api/policy-templates - List all templates with optional search
+  // GET /api/policy-templates - List all templates with optional search and pagination
   app.get("/api/policy-templates", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { search } = req.query;
       const searchQuery = typeof search === "string" ? search.trim() : "";
+      const pagination = getPaginationParams(req);
+      const { offset, limit } = getPaginationOptions(pagination);
 
-      if (searchQuery) {
-        // Full-text search across policy templates
-        const searchPattern = `%${searchQuery}%`;
-        const templates = await db
-          .select()
-          .from(policyTemplatesTable)
-          .where(
-            or(
-              drizzleSql`${policyTemplatesTable.name} ILIKE ${searchPattern}`,
-              drizzleSql`${policyTemplatesTable.description} ILIKE ${searchPattern}`,
-              drizzleSql`${policyTemplatesTable.category} ILIKE ${searchPattern}`,
-              drizzleSql`${policyTemplatesTable.framework} ILIKE ${searchPattern}`,
-              drizzleSql`${policyTemplatesTable.content} ILIKE ${searchPattern}`
-            )
+      const whereClause = searchQuery
+        ? or(
+            drizzleSql`${policyTemplatesTable.name} ILIKE ${"%" + searchQuery + "%"}`,
+            drizzleSql`${policyTemplatesTable.description} ILIKE ${"%" + searchQuery + "%"}`,
+            drizzleSql`${policyTemplatesTable.category} ILIKE ${"%" + searchQuery + "%"}`,
+            drizzleSql`${policyTemplatesTable.framework} ILIKE ${"%" + searchQuery + "%"}`,
+            drizzleSql`${policyTemplatesTable.content} ILIKE ${"%" + searchQuery + "%"}`
           )
-          .orderBy(policyTemplatesTable.name);
+        : undefined;
 
-        res.json(templates);
-      } else {
-        const templates = await storage.getPolicyTemplates();
-        res.json(templates);
+      if (!pagination.isPaginated) {
+        // Backward-compatible: return full list
+        const templates = whereClause
+          ? await db.select().from(policyTemplatesTable).where(whereClause).orderBy(policyTemplatesTable.name)
+          : await storage.getPolicyTemplates();
+        return res.json(templates);
       }
+
+      // Paginated path: COUNT + LIMIT/OFFSET
+      const [{ total }] = await db
+        .select({ total: drizzleCount() })
+        .from(policyTemplatesTable)
+        .where(whereClause);
+
+      const templates = await db
+        .select()
+        .from(policyTemplatesTable)
+        .where(whereClause)
+        .orderBy(policyTemplatesTable.name)
+        .limit(limit)
+        .offset(offset);
+
+      res.json(createPaginatedResponse(templates, Number(total), pagination));
     } catch (error: any) {
       logger.error("Error fetching policy templates:", error);
       res.status(500).json({ error: "Failed to fetch policy templates" });

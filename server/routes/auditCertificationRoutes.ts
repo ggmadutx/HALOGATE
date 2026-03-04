@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { eq, and, desc, sql, count } from "drizzle-orm";
+import { eq, and, desc, sql, count, isNull } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import crypto from "crypto";
@@ -91,26 +91,35 @@ export function registerAuditCertificationRoutes(app: Express): void {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
-      const results = await db.select().from(statementOfApplicability)
+      // Single query: LEFT JOIN soaControlEntries + GROUP BY to avoid N+1
+      const results = await db
+        .select({
+          id: statementOfApplicability.id,
+          orgProfileId: statementOfApplicability.orgProfileId,
+          title: statementOfApplicability.title,
+          framework: statementOfApplicability.framework,
+          version: statementOfApplicability.version,
+          status: statementOfApplicability.status,
+          scope: statementOfApplicability.scope,
+          approvedBy: statementOfApplicability.approvedBy,
+          approvalDate: statementOfApplicability.approvalDate,
+          nextReviewDate: statementOfApplicability.nextReviewDate,
+          createdAt: statementOfApplicability.createdAt,
+          updatedAt: statementOfApplicability.updatedAt,
+          totalControls: sql<number>`count(${soaControlEntries.id})::int`,
+          applicableCount: sql<number>`count(${soaControlEntries.id}) filter (where ${soaControlEntries.applicable} = true)::int`,
+        })
+        .from(statementOfApplicability)
+        .leftJoin(soaControlEntries, eq(soaControlEntries.soaId, statementOfApplicability.id))
         .where(eq(statementOfApplicability.orgProfileId, orgProfileId))
+        .groupBy(statementOfApplicability.id)
         .orderBy(desc(statementOfApplicability.createdAt));
 
-      const enriched = await Promise.all(results.map(async (soa) => {
-        const [counts] = await db.select({
-          totalControls: sql<number>`count(*)::int`,
-          applicableCount: sql<number>`count(*) filter (where ${soaControlEntries.applicable} = true)::int`,
-        }).from(soaControlEntries).where(eq(soaControlEntries.soaId, soa.id));
-
-        const statusMap: Record<string, string> = { approved: "Active", draft: "Draft", superseded: "Superseded" };
-        const mappedStatus = statusMap[soa.status || ""] || (soa.status ? soa.status.charAt(0).toUpperCase() + soa.status.slice(1) : "Draft");
-
-        return {
-          ...soa,
-          standard: soa.framework,
-          status: mappedStatus,
-          totalControls: counts?.totalControls || 0,
-          applicableCount: counts?.applicableCount || 0,
-        };
+      const statusMap: Record<string, string> = { approved: "Active", draft: "Draft", superseded: "Superseded" };
+      const enriched = results.map((soa) => ({
+        ...soa,
+        standard: soa.framework,
+        status: statusMap[soa.status || ""] || (soa.status ? soa.status.charAt(0).toUpperCase() + soa.status.slice(1) : "Draft"),
       }));
 
       res.json(enriched);

@@ -585,6 +585,8 @@ export default function ControlsLibrary() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [riskFilter, setRiskFilter] = useState<string>("all");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
+  const [controlsPage, setControlsPage] = useState(0);
+  const CONTROLS_PAGE_SIZE = 30;
   const [viewMode, setViewMode] = useState<"frameworks" | "controls">("frameworks");
   const [frameworksExpanded, setFrameworksExpanded] = useState(true);
   const [selectedControlIds, setSelectedControlIds] = useState<Set<string>>(new Set());
@@ -658,6 +660,13 @@ export default function ControlsLibrary() {
       return newSelection.size === prev.size ? prev : newSelection;
     });
   }, [filteredControls]);
+
+  // Reset page when filters change
+  useEffect(() => { setControlsPage(0); }, [searchQuery, frameworkFilter, statusFilter, riskFilter, priorityFilter]);
+
+  const controlsPageStart = controlsPage * CONTROLS_PAGE_SIZE;
+  const paginatedControls = filteredControls.slice(controlsPageStart, controlsPageStart + CONTROLS_PAGE_SIZE);
+  const controlsTotalPages = Math.ceil(filteredControls.length / CONTROLS_PAGE_SIZE);
 
   const toggleControlSelection = (controlId: string) => {
     setSelectedControlIds(prev => {
@@ -1077,20 +1086,46 @@ export default function ControlsLibrary() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredControls.map((control) => (
-                <ControlCard
-                  key={control.id}
-                  control={control}
-                  onMarkComplete={handleMarkComplete}
-                  onAddEvidence={handleAddEvidence}
-                  isSelected={selectedControlIds.has(control.id)}
-                  onToggleSelection={toggleControlSelection}
-                  gapCount={gapData ? getControlGapCount(control) : undefined}
-                  showGapBadge={!!gapData}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {paginatedControls.map((control) => (
+                  <ControlCard
+                    key={control.id}
+                    control={control}
+                    onMarkComplete={handleMarkComplete}
+                    onAddEvidence={handleAddEvidence}
+                    isSelected={selectedControlIds.has(control.id)}
+                    onToggleSelection={toggleControlSelection}
+                    gapCount={gapData ? getControlGapCount(control) : undefined}
+                    showGapBadge={!!gapData}
+                  />
+                ))}
+              </div>
+              {controlsTotalPages > 1 && (
+                <div className="flex items-center justify-between pt-4 text-sm text-muted-foreground">
+                  <span>
+                    Showing {controlsPageStart + 1}–{Math.min(controlsPageStart + CONTROLS_PAGE_SIZE, filteredControls.length)} of {filteredControls.length} controls
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                      onClick={() => setControlsPage(p => p - 1)}
+                      disabled={controlsPage === 0}
+                    >
+                      Previous
+                    </button>
+                    <span>Page {controlsPage + 1} of {controlsTotalPages}</span>
+                    <button
+                      className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                      onClick={() => setControlsPage(p => p + 1)}
+                      disabled={controlsPage >= controlsTotalPages - 1}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

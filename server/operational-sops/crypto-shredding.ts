@@ -9,8 +9,9 @@
 
 import { KMSClient, ScheduleKeyDeletionCommand, DescribeKeyCommand } from '@aws-sdk/client-kms';
 import { db } from '../db';
-import { piiVaultUsers, auditLog } from '../db/schema';
-import { eq } from 'drizzle-orm';
+import { users, cryptoShreddingSessions, cryptoShreddingAuditLog } from '../../shared/schema';
+import { eq, lt, and } from 'drizzle-orm';
+import crypto from 'crypto';
 import { logger } from "../logger";
 
 const kmsClient = new KMSClient({ region: process.env.AWS_REGION || 'us-east-1' });
@@ -97,27 +98,29 @@ export async function executeCryptoShred(request: CryptoShredRequest): Promise<S
  * Step 1: Move user to quarantine state
  */
 async function quarantineUser(request: CryptoShredRequest): Promise<void> {
-  // Note: This assumes you have a pii_vault_users table
-  // Adjust based on your actual database schema
   try {
-    await db.execute(db.$with('temp').as(
-      db.select().from(piiVaultUsers).where(eq(piiVaultUsers.uuid, request.userUuid))
-    ));
+    // Suspend user account to prevent further access during shredding
+    await db.update(users)
+      .set({ status: 'suspended', deactivatedAt: new Date(), deactivatedById: request.initiatedBy })
+      .where(eq(users.id, request.userUuid));
 
-    logger.info(`✓ User ${request.userUuid} moved to quarantine`);
+    logger.info(`✓ User ${request.userUuid} moved to quarantine (suspended)`);
 
-    // Log quarantine action
-    await db.insert(auditLog).values({
+    // Append to tamper-proof crypto-shredding audit log
+    const sessionId = `shred-${request.dsarId}-${Date.now()}`;
+    const evidenceHash = crypto.createHash('sha256')
+      .update(`QUARANTINE:${request.userUuid}:${new Date().toISOString()}`)
+      .digest('hex');
+    await db.insert(cryptoShreddingAuditLog).values({
+      sessionId,
       action: 'QUARANTINE_FOR_SHREDDING',
-      entityType: 'user',
-      entityId: request.userUuid,
-      userId: request.initiatedBy,
-      details: {
+      evidenceHash,
+      operationData: {
         dsarId: request.dsarId,
         dpoApproval: request.dpoApproval,
-        reason: 'DSAR_DELETION_REQUEST'
+        reason: 'DSAR_DELETION_REQUEST',
       },
-      createdAt: new Date()
+      performedBy: request.initiatedBy,
     });
   } catch (error) {
     logger.error('Quarantine failed:', error);
@@ -233,23 +236,26 @@ async function verifyShredding(userUuid: string): Promise<ShredResult> {
  */
 async function markUserAsShredded(request: CryptoShredRequest): Promise<void> {
   try {
-    // Update PII vault status
-    await db.execute(db.$with('update_vault').as(
-      db.select().from(piiVaultUsers).where(eq(piiVaultUsers.uuid, request.userUuid))
-    ));
+    // Permanently deactivate user account — data is now unrecoverable
+    await db.update(users)
+      .set({ status: 'deactivated', deactivatedAt: new Date(), deactivatedById: request.initiatedBy })
+      .where(eq(users.id, request.userUuid));
 
-    // Log shredding completion
-    await db.insert(auditLog).values({
+    // Append completion record to crypto-shredding audit log
+    const sessionId = `shred-${request.dsarId}-completed`;
+    const evidenceHash = crypto.createHash('sha256')
+      .update(`SHRED_COMPLETE:${request.userUuid}:${new Date().toISOString()}`)
+      .digest('hex');
+    await db.insert(cryptoShreddingAuditLog).values({
+      sessionId,
       action: 'CRYPTO_SHRED_COMPLETED',
-      entityType: 'user',
-      entityId: request.userUuid,
-      userId: request.initiatedBy,
-      details: {
+      evidenceHash,
+      operationData: {
         dsarId: request.dsarId,
         method: 'AUTOMATED_KMS_DELETION',
-        shreddedTimestamp: new Date()
+        shreddedTimestamp: new Date(),
       },
-      createdAt: new Date()
+      performedBy: request.initiatedBy,
     });
 
     logger.info(`✓ User ${request.userUuid} marked as SHREDDED in database`);
@@ -425,14 +431,15 @@ export async function scheduleMultiRegionKeyDeletion(
  */
 export async function checkStuckShredding(): Promise<void> {
   try {
-    // Query for users in quarantine for >24 hours
-    // This is a placeholder - adjust to your actual schema
-    const stuckUsers = await db.execute(db.$with('stuck').as(
-      db.select().from(piiVaultUsers)
-    ));
+    // Find users suspended (quarantined) for >24 hours — these may be stuck shredding ops
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const stuckUsers = await db
+      .select({ id: users.id, deactivatedAt: users.deactivatedAt })
+      .from(users)
+      .where(and(eq(users.status, 'suspended'), lt(users.deactivatedAt, twentyFourHoursAgo)));
 
-    if (stuckUsers.rows.length > 0) {
-      logger.warn(`⚠️ Found ${stuckUsers.rows.length} users stuck in quarantine`);
+    if (stuckUsers.length > 0) {
+      logger.warn(`⚠️ Found ${stuckUsers.length} users stuck in quarantine`);
 
       // Send alert (integrate with your alerting system)
       // await sendAlert({

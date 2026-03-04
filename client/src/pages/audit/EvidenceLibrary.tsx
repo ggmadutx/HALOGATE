@@ -207,6 +207,8 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [expiryFilter, setExpiryFilter] = useState<string>("all");
+  const [evidencePage, setEvidencePage] = useState(0);
+  const EVIDENCE_PAGE_SIZE = 50;
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false);
   const [isRequirementDialogOpen, setIsRequirementDialogOpen] = useState(false);
@@ -396,6 +398,14 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
     const matchesExpiry = expiryFilter === "all" || itemExpiryStatus === expiryFilter;
     return matchesSearch && matchesType && matchesStatus && matchesExpiry;
   }) || [];
+
+  // Reset to page 0 whenever filters change
+  useEffect(() => { setEvidencePage(0); }, [searchQuery, typeFilter, statusFilter, expiryFilter]);
+
+  // Page slice
+  const evidencePageStart = evidencePage * EVIDENCE_PAGE_SIZE;
+  const paginatedEvidenceItems = filteredItems.slice(evidencePageStart, evidencePageStart + EVIDENCE_PAGE_SIZE);
+  const evidenceTotalPages = Math.ceil(filteredItems.length / EVIDENCE_PAGE_SIZE);
 
   function computeExpiryStatus(item: any): string {
     if (!item.expirationDate) return "no_expiry";
@@ -670,7 +680,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredItems.map((item) => (
+                  paginatedEvidenceItems.map((item) => (
                     <TableRow key={item.id} data-testid={`row-evidence-${item.id}`}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -803,6 +813,30 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
                 )}
               </TableBody>
             </Table>
+            {evidenceTotalPages > 1 && (
+              <div className="flex items-center justify-between px-4 py-3 border-t text-sm text-muted-foreground">
+                <span>
+                  Showing {evidencePageStart + 1}–{Math.min(evidencePageStart + EVIDENCE_PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                    onClick={() => setEvidencePage(p => p - 1)}
+                    disabled={evidencePage === 0}
+                  >
+                    Previous
+                  </button>
+                  <span>Page {evidencePage + 1} of {evidenceTotalPages}</span>
+                  <button
+                    className="px-3 py-1 rounded border text-sm disabled:opacity-40"
+                    onClick={() => setEvidencePage(p => p + 1)}
+                    disabled={evidencePage >= evidenceTotalPages - 1}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </Card>
         </TabsContent>
 

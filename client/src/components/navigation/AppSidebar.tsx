@@ -61,6 +61,9 @@ import {
   RefreshCw,
   Star,
   TrendingUp,
+  FileText,
+  PenLine,
+  BookOpen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -77,6 +80,8 @@ interface NavItem {
   title: string;
   url: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** Roles that should NOT see this item. If user's role is in this list, item is hidden. */
+  hiddenRoles?: string[];
 }
 
 interface NavGroup {
@@ -105,7 +110,9 @@ const navGroups: NavGroup[] = [
     label: "Privacy",
     icon: Cookie,
     items: [
-      { title: "Consent Hub", url: "/consent-hub", icon: Cookie },
+      { title: "Consent Records", url: "/consent-hub?tab=records", icon: FileText },
+      { title: "Cookie & Platform", url: "/consent-hub?tab=platform", icon: Cookie },
+      { title: "Consent Orchestration", url: "/consent-hub?tab=orchestration", icon: Workflow },
       { title: "DSAR Requests", url: "/dsar", icon: UserCheck },
       { title: "Privacy Controls", url: "/privacy-controls", icon: Lock },
       { title: "Data Inventory", url: "/data-inventory", icon: Database },
@@ -130,6 +137,7 @@ const navGroups: NavGroup[] = [
       { title: "Access Control", url: "/access-control", icon: UserCog },
       { title: "Vulnerability Mgmt", url: "/vulnerability-management", icon: Bug },
       { title: "BCDR Testing", url: "/bcdr-testing", icon: ServerCrash },
+      { title: "Digital Signatures", url: "/digital-signatures", icon: PenLine },
     ],
   },
   {
@@ -137,7 +145,7 @@ const navGroups: NavGroup[] = [
     label: "Operations",
     icon: Workflow,
     items: [
-      { title: "Automation Hub", url: "/automation-hub", icon: Zap },
+      { title: "Automation Hub", url: "/automation-hub", icon: Zap, hiddenRoles: ["viewer"] },
       { title: "Incident Hub", url: "/incident-hub", icon: AlertTriangle },
       { title: "Vendor Management", url: "/vendor-management", icon: Building2 },
       { title: "Change Management", url: "/change-management", icon: RefreshCw },
@@ -149,7 +157,9 @@ const navGroups: NavGroup[] = [
     icon: Blocks,
     items: [
       { title: "Blockchain Hub", url: "/blockchain-hub", icon: Blocks },
-      { title: "MiCA & DORA", url: "/mica-dora", icon: Globe },
+      { title: "MiCA/DORA Incidents", url: "/mica-dora?tab=incidents", icon: AlertTriangle, hiddenRoles: ["viewer"] },
+      { title: "Regulatory Liaison", url: "/regulatory-liaison", icon: Users, hiddenRoles: ["viewer"] },
+      { title: "Readiness Paths", url: "/readiness-paths", icon: Target },
       { title: "VASP & Travel Rule", url: "/travel-rule", icon: Zap },
       { title: "Blockchain Analytics", url: "/blockchain-analytics", icon: BarChart3 },
       { title: "Smart Contract Audit", url: "/smart-contract-audit", icon: ShieldCheck },
@@ -161,8 +171,9 @@ const navGroups: NavGroup[] = [
     icon: Globe,
     items: [
       { title: "Regulatory Intelligence", url: "/regulatory-intelligence", icon: Activity },
-      { title: "Regional Compliance", url: "/regional-compliance", icon: Globe },
-      { title: "AI Governance", url: "/ai-governance", icon: Brain },
+      { title: "Regional Compliance", url: "/regional-compliance", icon: Globe, hiddenRoles: ["viewer"] },
+      { title: "AI Governance", url: "/ai-governance", icon: Brain, hiddenRoles: ["viewer"] },
+      { title: "Compliance Guides", url: "/compliance-guidance", icon: BookOpen },
     ],
   },
   {
@@ -179,7 +190,7 @@ const navGroups: NavGroup[] = [
     icon: Settings,
     items: [
       { title: "Settings", url: "/settings", icon: Cog },
-      { title: "API Keys", url: "/api-keys", icon: Key },
+      { title: "API Keys", url: "/api-keys", icon: Key, hiddenRoles: ["viewer", "auditor"] },
       { title: "Audit Log", url: "/audit-log", icon: ScrollText },
       { title: "AI Quality Monitor", url: "/ai-monitoring", icon: Brain },
     ],
@@ -233,10 +244,15 @@ function isItemActive(location: string, url: string): boolean {
   return location.startsWith(url + "/");
 }
 
-function NavGroupSection({ group, location }: { group: NavGroup; location: string }) {
-  const hasActiveItem = group.items.some((item) => isItemActive(location, item.url));
+function NavGroupSection({ group, location, userRole }: { group: NavGroup; location: string; userRole?: string }) {
+  const visibleItems = group.items.filter(item =>
+    !item.hiddenRoles || !userRole || !item.hiddenRoles.includes(userRole)
+  );
+  const hasActiveItem = visibleItems.some((item) => isItemActive(location, item.url));
   const [isOpen, setIsOpen] = useState(group.defaultOpen || false);
   const isExpanded = isOpen || hasActiveItem;
+
+  if (visibleItems.length === 0) return null;
 
   return (
     <Collapsible open={isExpanded} onOpenChange={setIsOpen}>
@@ -250,7 +266,7 @@ function NavGroupSection({ group, location }: { group: NavGroup; location: strin
             <div className="flex items-center gap-1.5">
               {!isExpanded && (
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-normal">
-                  {group.items.length}
+                  {visibleItems.length}
                 </Badge>
               )}
               <ChevronDown
@@ -262,7 +278,7 @@ function NavGroupSection({ group, location }: { group: NavGroup; location: strin
         <CollapsibleContent className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-top-1 data-[state=open]:slide-in-from-top-1 duration-200">
           <SidebarGroupContent>
             <SidebarMenu>
-              {group.items.map((item) => (
+              {visibleItems.map((item) => (
                 <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     asChild
@@ -562,7 +578,7 @@ export function AppSidebar() {
               if (!shouldShowSection(group.id as SidebarSection, user?.role, showAll, user?.isDemo)) {
                 return null;
               }
-              return <NavGroupSection key={group.id} group={group} location={location} />;
+              return <NavGroupSection key={group.id} group={group} location={location} userRole={user?.role} />;
             })}
 
             <SidebarSeparator className="mx-3" />
