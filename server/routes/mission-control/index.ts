@@ -19,7 +19,7 @@ import { featureAnalyticsService } from "../../services/featureAnalyticsService"
 import { activityLogger } from "../../activityLogger";
 import type { User } from "@shared/schema";
 import { db } from "../../db";
-import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls } from "@shared/schema";
+import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls } from "@shared/schema";
 import { eq, and, lte, or, ne, count, sql } from "drizzle-orm";
 import { storage } from "../../storage";
 import { execSync } from "child_process";
@@ -103,10 +103,24 @@ export function registerMissionControlRoutes(app: Express) {
         metrics.incidents_open = { count: 0, trend: 'stable' };
       }
 
-      // Note: complianceControls is a shared global controls library (2,336 controls across 21 frameworks).
-      // Control implementation status per-org requires a separate table (organizationControlStatus).
-      // For now, return 0 as we don't have per-org control tracking implemented.
-      metrics.controls_pending = { count: 0, trend: 'stable' };
+      try {
+        // Controls not yet started or in-progress (per org RCSA customization)
+        const controlsPending = await db
+          .select({ count: count() })
+          .from(organizationRcsaControls)
+          .where(
+            and(
+              eq(organizationRcsaControls.orgProfileId, String(orgId)),
+              or(
+                eq(organizationRcsaControls.implementationStatus, "not_started"),
+                eq(organizationRcsaControls.implementationStatus, "in_progress")
+              )
+            )
+          );
+        metrics.controls_pending = { count: controlsPending[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.controls_pending = { count: 0, trend: 'stable' };
+      }
 
       try {
         // Policies due for review (next_review_date within 7 days or past)
@@ -125,14 +139,39 @@ export function registerMissionControlRoutes(app: Express) {
         metrics.policies_review = { count: 0, trend: 'stable' };
       }
 
-      // Note: trainingAssignments lacks direct orgProfileId. Would need to join through users table.
-      // For now, return 0 to prevent cross-tenant data leakage.
-      metrics.training_incomplete = { count: 0, trend: 'stable' };
+      try {
+        // Active training assignments past due date
+        const trainingIncomplete = await db
+          .select({ count: count() })
+          .from(trainingAssignments)
+          .where(
+            and(
+              eq(trainingAssignments.orgProfileId, String(orgId)),
+              eq(trainingAssignments.isActive, true),
+              lte(trainingAssignments.dueDate, now)
+            )
+          );
+        metrics.training_incomplete = { count: trainingIncomplete[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.training_incomplete = { count: 0, trend: 'stable' };
+      }
 
-      // Note: auditFindings lacks direct orgProfileId column.
-      // Would need to filter through owner's org or add orgProfileId to schema.
-      // For now, return 0 to prevent cross-tenant data leakage.
-      metrics.audit_findings = { count: 0, trend: 'stable' };
+      try {
+        // Open audit findings (not closed or risk accepted)
+        const openFindings = await db
+          .select({ count: count() })
+          .from(auditFindings)
+          .where(
+            and(
+              eq(auditFindings.orgProfileId, String(orgId)),
+              ne(auditFindings.status, "verified_closed"),
+              ne(auditFindings.status, "risk_accepted")
+            )
+          );
+        metrics.audit_findings = { count: openFindings[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.audit_findings = { count: 0, trend: 'stable' };
+      }
 
       // Simulated metrics for features that don't have full table support yet
       metrics.evidence_missing = { count: 0, trend: 'stable' };
