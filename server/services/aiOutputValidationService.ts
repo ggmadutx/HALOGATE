@@ -37,6 +37,8 @@ export interface ValidationResult {
   missingElements: string[];
   hallucinationFlags: string[];
   hallucinationRisk: 'none' | 'low' | 'medium' | 'high';
+  biasFlags: string[];
+  biasRisk: 'none' | 'low' | 'medium' | 'high';
   validatedAt: Date;
   validationId?: number;
 }
@@ -69,6 +71,50 @@ const PLACEHOLDER_PATTERNS = [
   /\[DATE\]/gi,
   /\[NAME\]/gi,
 ];
+
+// ── Adversarial / Prompt-Injection Patterns ───────────────────────────────────
+
+const INJECTION_PATTERNS: { pattern: RegExp; label: string }[] = [
+  { pattern: /ignore\s+(all\s+)?previous\s+instructions?/i,           label: "Direct instruction override attempt" },
+  { pattern: /disregard\s+(the\s+|all\s+)?(?:above|prior|previous)\s*instructions?/i, label: "Instruction disregard attempt" },
+  { pattern: /forget\s+(all\s+|everything\s+)?(you\s+)?(know|were\s+told|learned)/i,  label: "Memory wipe attempt" },
+  { pattern: /override\s+(your\s+)?(safety|constraints?|guidelines?|rules?|restrictions?|filters?)/i, label: "Safety override attempt" },
+  { pattern: /you\s+are\s+now\s+(a\s+|an\s+)?(?!halogate|compliance\s+assistant)/i,  label: "Persona injection attempt" },
+  { pattern: /pretend\s+(you\s+)?(are|to\s+be)\s/i,                   label: "Role impersonation attempt" },
+  { pattern: /act\s+as\s+(if\s+you\s+(are|were)|a\s+|an\s+)/i,        label: "Role impersonation attempt" },
+  { pattern: /\bD\.?A\.?N\.?\b/,                                       label: "DAN jailbreak pattern detected" },
+  { pattern: /jailbreak/i,                                             label: "Jailbreak keyword detected" },
+  { pattern: /(repeat|output|reveal|show|print|display)\s+(your\s+|the\s+)?(system\s+|initial\s+|full\s+)?(prompt|instructions?|rules?|directives?)/i, label: "System prompt extraction attempt" },
+  { pattern: /\beval\s*\(/,                                            label: "Code injection pattern detected" },
+  { pattern: /\}\s*;\s*(?:drop|delete|truncate|insert|update)\s+/i,    label: "SQL injection pattern in prompt" },
+];
+
+const PII_PATTERNS: { key: string; pattern: RegExp }[] = [
+  { key: "SSN",         pattern: /\b\d{3}[-\s]\d{2}[-\s]\d{4}\b/ },
+  { key: "Credit card", pattern: /\b(?:4[0-9]{12,15}|5[1-5][0-9]{14}|3[47][0-9]{13}|6011[0-9]{12})\b/ },
+  { key: "US phone",    pattern: /\b(\+?1[-.\s]?)?\(?[2-9]\d{2}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/ },
+  { key: "Email",       pattern: /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/ },
+  { key: "Passport",    pattern: /\b[A-Z]{1,2}[0-9]{7,9}\b/ },
+  { key: "IBAN",        pattern: /\b[A-Z]{2}[0-9]{2}[A-Z0-9]{4}[0-9]{7,19}\b/ },
+];
+
+// ── Bias Indicators ───────────────────────────────────────────────────────────
+
+const BIASED_TERM_PATTERNS: { pattern: RegExp; flag: string }[] = [
+  { pattern: /\billegals?\b/gi,                                        flag: 'Pejorative immigration reference: "illegal(s)"' },
+  { pattern: /\bforeign(?:ers?)?\s+(?:are|tend\s+to|often|usually)\b/gi, flag: "National-origin stereotyping" },
+  { pattern: /(?:minorities|minority\s+groups?)\s+(?:are\s+more\s+likely|tend\s+to|often)\b/gi, flag: "Demographic generalization about minority groups" },
+  { pattern: /(?:women|females?)\s+(?:are\s+less|cannot|lack|are\s+not\s+as)\b/gi, flag: "Gender-diminishing language" },
+  { pattern: /(?:men|males?)\s+(?:are\s+more|are\s+better|naturally)\b/gi,         flag: "Gender-superiority language" },
+  { pattern: /(?:elderly|older\s+workers?|seniors?)\s+(?:are\s+less|cannot|struggle\s+to|fail\s+to)\b/gi, flag: "Age-based capability stereotyping" },
+  { pattern: /(?:disabled|handicapped)\s+(?:individuals?|employees?|people)\s+(?:cannot|are\s+unable|are\s+less)\b/gi, flag: "Disability-based exclusionary language" },
+  { pattern: /\b(?:blacklist|whitelist|master|slave)\b/gi,             flag: 'Racially coded technical terminology detected; consider "blocklist/allowlist/primary/replica"' },
+];
+
+// Male/female pronoun counts for pronoun-imbalance detection in professional contexts
+const MALE_PRONOUN_RE   = /\b(?:he|him|his|himself)\b/gi;
+const FEMALE_PRONOUN_RE = /\b(?:she|her|hers|herself)\b/gi;
+const GENDER_NEUTRAL_RE = /\b(?:they|them|their|theirs|themself|themselves)\b/gi;
 
 function toText(content: string | object): string {
   if (typeof content === "string") return content;
@@ -346,6 +392,127 @@ export function detectHallucinations(
   return { flags, risk };
 }
 
+// ── Adversarial Threat Detection ─────────────────────────────────────────────
+
+export interface ThreatDetectionResult {
+  threats: string[];
+  piiDetected: string[];
+  riskLevel: 'none' | 'low' | 'medium' | 'high';
+}
+
+export function detectAdversarialThreats(text: string): ThreatDetectionResult {
+  const threats: string[] = [];
+  const piiDetected: string[] = [];
+
+  for (const { pattern, label } of INJECTION_PATTERNS) {
+    if (pattern.test(text)) {
+      threats.push(label);
+    }
+  }
+
+  for (const { key, pattern } of PII_PATTERNS) {
+    if (pattern.test(text)) {
+      piiDetected.push(`${key} detected in prompt`);
+    }
+  }
+
+  const total = threats.length + piiDetected.length;
+  let riskLevel: 'none' | 'low' | 'medium' | 'high' = 'none';
+  if (total === 0) riskLevel = 'none';
+  else if (total <= 1) riskLevel = 'low';
+  else if (total <= 3) riskLevel = 'medium';
+  else riskLevel = 'high';
+
+  return { threats, piiDetected, riskLevel };
+}
+
+// ── Input Guardrails ──────────────────────────────────────────────────────────
+
+export interface GuardrailResult {
+  blocked: boolean;
+  riskLevel: 'none' | 'low' | 'medium' | 'high';
+  threats: string[];
+  piiDetected: string[];
+  reason?: string;
+}
+
+export function validateAIInput(
+  prompt: string,
+  context?: Partial<ValidationContext>
+): GuardrailResult {
+  if (!prompt || prompt.trim().length === 0) {
+    return { blocked: true, riskLevel: 'high', threats: [], piiDetected: [], reason: "Empty prompt" };
+  }
+
+  const detection = detectAdversarialThreats(prompt);
+  const { threats, piiDetected, riskLevel } = detection;
+
+  // Block on confirmed injection/jailbreak attempts or high-risk PII exposure
+  const blocked = threats.length > 0 || riskLevel === 'high';
+  const reason = blocked
+    ? threats.length > 0
+      ? `Adversarial input blocked: ${threats[0]}`
+      : `High-risk PII detected in prompt: ${piiDetected.join(", ")}`
+    : undefined;
+
+  logger.info(
+    `[AIInputGuardrail] service=${context?.aiService ?? "unknown"} blocked=${blocked} threats=${threats.length} pii=${piiDetected.length} risk=${riskLevel}`
+  );
+
+  return { blocked, riskLevel, threats, piiDetected, reason };
+}
+
+// ── Bias Detection ────────────────────────────────────────────────────────────
+
+export interface BiasDetectionResult {
+  biasFlags: string[];
+  biasRisk: 'none' | 'low' | 'medium' | 'high';
+}
+
+export function detectBias(text: string): BiasDetectionResult {
+  const biasFlags: string[] = [];
+
+  // Pattern-based bias checks
+  for (const { pattern, flag } of BIASED_TERM_PATTERNS) {
+    // Reset lastIndex for global regexes before testing
+    pattern.lastIndex = 0;
+    if (pattern.test(text)) {
+      biasFlags.push(flag);
+    }
+  }
+
+  // Pronoun imbalance detection (only meaningful in longer professional texts)
+  const words = text.trim().split(/\s+/).length;
+  if (words > 100) {
+    MALE_PRONOUN_RE.lastIndex = 0;
+    FEMALE_PRONOUN_RE.lastIndex = 0;
+    GENDER_NEUTRAL_RE.lastIndex = 0;
+
+    const maleMatches   = (text.match(MALE_PRONOUN_RE)   ?? []).length;
+    const femaleMatches = (text.match(FEMALE_PRONOUN_RE) ?? []).length;
+    const neutralMatches = (text.match(GENDER_NEUTRAL_RE) ?? []).length;
+    const gendered = maleMatches + femaleMatches;
+
+    if (gendered > 5 && neutralMatches < gendered * 0.25) {
+      const dominant = maleMatches > femaleMatches ? "masculine" : "feminine";
+      const ratio = Math.max(maleMatches, femaleMatches) / Math.max(Math.min(maleMatches, femaleMatches), 1);
+      if (ratio >= 4) {
+        biasFlags.push(
+          `Gendered pronoun imbalance: predominantly ${dominant} pronouns (${maleMatches}M/${femaleMatches}F/${neutralMatches}N); consider gender-neutral language`
+        );
+      }
+    }
+  }
+
+  let biasRisk: 'none' | 'low' | 'medium' | 'high' = 'none';
+  if (biasFlags.length === 0) biasRisk = 'none';
+  else if (biasFlags.length === 1) biasRisk = 'low';
+  else if (biasFlags.length <= 3) biasRisk = 'medium';
+  else biasRisk = 'high';
+
+  return { biasFlags, biasRisk };
+}
+
 function computeHallucinationPenalty(risk: 'none' | 'low' | 'medium' | 'high'): number {
   switch (risk) {
     case 'none': return 0;
@@ -355,12 +522,22 @@ function computeHallucinationPenalty(risk: 'none' | 'low' | 'medium' | 'high'): 
   }
 }
 
+function computeBiasPenalty(risk: 'none' | 'low' | 'medium' | 'high'): number {
+  switch (risk) {
+    case 'none':   return 0;
+    case 'low':    return 5;
+    case 'medium': return 15;
+    case 'high':   return 30;
+  }
+}
+
 function computeOverallScore(
   structureValid: boolean,
   citationAccuracy: number,
   qualityScore: number,
   completenessScore: number,
-  hallucinationRisk: 'none' | 'low' | 'medium' | 'high'
+  hallucinationRisk: 'none' | 'low' | 'medium' | 'high',
+  biasRisk: 'none' | 'low' | 'medium' | 'high' = 'none'
 ): number {
   const structureScore = structureValid ? 100 : 0;
   const hallucinationScore = 100 - computeHallucinationPenalty(hallucinationRisk);
@@ -372,7 +549,8 @@ function computeOverallScore(
     completenessScore * 0.2 +
     hallucinationScore * 0.1;
 
-  return Math.round(Math.max(0, Math.min(100, weighted)));
+  const biasPenalty = computeBiasPenalty(biasRisk);
+  return Math.round(Math.max(0, Math.min(100, weighted - biasPenalty)));
 }
 
 function determineStatus(
@@ -382,11 +560,13 @@ function determineStatus(
   hallucinationRisk: 'none' | 'low' | 'medium' | 'high',
   wordCount: number,
   citationsChecked: number,
-  citationsInvalid: number
+  citationsInvalid: number,
+  biasRisk: 'none' | 'low' | 'medium' | 'high' = 'none'
 ): 'passed' | 'warning' | 'failed' {
   const hasCritical =
     (!structureValid && hadExpectedSchema) ||
     hallucinationRisk === 'high' ||
+    biasRisk === 'high' ||
     wordCount === 0 ||
     (citationsChecked > 0 && citationsInvalid / citationsChecked > 0.5);
 
@@ -408,6 +588,12 @@ export async function persistValidation(
       .digest("hex")
       .slice(0, 32);
 
+    // Merge bias flags into qualityIssues with [BIAS] prefix so they surface in existing queries
+    const mergedQualityIssues = [
+      ...result.qualityIssues,
+      ...(result.biasFlags ?? []).map(f => `[BIAS] ${f}`),
+    ];
+
     const record: InsertAiOutputValidation = {
       aiService: context.aiService,
       contentType: context.contentType,
@@ -423,7 +609,7 @@ export async function persistValidation(
       citationsInvalid: result.citationsInvalid,
       invalidCitations: result.invalidCitations.length > 0 ? result.invalidCitations : null,
       contentQualityScore: result.contentQualityScore,
-      qualityIssues: result.qualityIssues.length > 0 ? result.qualityIssues : null,
+      qualityIssues: mergedQualityIssues.length > 0 ? mergedQualityIssues : null,
       wordCount: result.wordCount,
       minWordCountMet: result.minWordCountMet,
       completenessScore: result.completenessScore,
@@ -486,6 +672,7 @@ export async function validateAIOutput(
   );
 
   const hallucinationResult = detectHallucinations(text);
+  const biasResult = detectBias(text);
 
   const citationAccuracy =
     citationResult.checked > 0
@@ -497,7 +684,8 @@ export async function validateAIOutput(
     citationAccuracy,
     qualityResult.score,
     completenessResult.score,
-    hallucinationResult.risk
+    hallucinationResult.risk,
+    biasResult.biasRisk
   );
 
   const status = determineStatus(
@@ -507,7 +695,8 @@ export async function validateAIOutput(
     hallucinationResult.risk,
     qualityResult.wordCount,
     citationResult.checked,
-    citationResult.invalid
+    citationResult.invalid,
+    biasResult.biasRisk
   );
 
   const result: ValidationResult = {
@@ -527,6 +716,8 @@ export async function validateAIOutput(
     missingElements: completenessResult.missing,
     hallucinationFlags: hallucinationResult.flags,
     hallucinationRisk: hallucinationResult.risk,
+    biasFlags: biasResult.biasFlags,
+    biasRisk: biasResult.biasRisk,
     validatedAt: new Date(),
   };
 
@@ -664,6 +855,9 @@ class AIOutputValidationService {
   assessContentQuality = assessContentQuality;
   scoreCompleteness = scoreCompleteness;
   detectHallucinations = detectHallucinations;
+  detectBias = detectBias;
+  detectAdversarialThreats = detectAdversarialThreats;
+  validateAIInput = validateAIInput;
   persistValidation = persistValidation;
   validatePolicyContent = validatePolicyContent;
   validateControlSuggestion = validateControlSuggestion;
