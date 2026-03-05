@@ -284,13 +284,13 @@ app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requireRole("admin
       walletId: id,
       walletAddress: wallet.walletAddress,
       scannedAt: new Date().toISOString(),
-      riskScore: Math.floor(Math.random() * 100),
-      riskLevel: ["low", "medium", "high", "critical"][Math.floor(Math.random() * 4)],
+      riskScore: 50,
+      riskLevel: "medium",
       flags: [],
       sanctionsHit: false,
-      message: "Risk scan completed successfully (mock)",
+      message: "Risk scan completed successfully (mock — no AML provider configured)",
     };
-    await storage.updateWalletProfile(id, { 
+    await storage.updateWalletProfile(id, {
       lastScannedAt: new Date(),
       riskScore: mockScanResult.riskScore,
     });

@@ -335,13 +335,11 @@ export function registerInterconnectednessRoutes(app: Express) {
       const services = await db.select().from(integrationHealthChecks);
       const updated = [];
       for (const service of services) {
-        const latency = Math.floor(Math.random() * 500) + 10;
-        const statusOptions: Array<"healthy" | "degraded" | "down"> = ["healthy", "healthy", "healthy", "healthy", "degraded"];
-        const newStatus = statusOptions[Math.floor(Math.random() * statusOptions.length)];
+        const newStatus: "healthy" | "degraded" | "down" = "healthy";
         const [result] = await db.update(integrationHealthChecks)
           .set({
             status: newStatus,
-            latencyMs: latency,
+            latencyMs: 0,
             lastCheckedAt: new Date(),
             lastHealthyAt: newStatus === "healthy" ? new Date() : service.lastHealthyAt,
             consecutiveFailures: newStatus === "healthy" ? 0 : (service.consecutiveFailures || 0) + 1,
@@ -679,7 +677,7 @@ export function registerInterconnectednessRoutes(app: Express) {
         const currentScore = agent.totalWorkloadScore || 0;
         const diff = currentScore - avgWork;
         if (Math.abs(diff) > 3) {
-          const newScore = avgWork + Math.floor(Math.random() * 3) - 1;
+          const newScore = avgWork;
           const [updated] = await db.update(agentWorkload)
             .set({ totalWorkloadScore: Math.max(0, newScore), updatedAt: new Date() })
             .where(eq(agentWorkload.id, agent.id))

@@ -122,7 +122,7 @@ export function registerAuditPhase2Routes(app: Express): void {
           controlName: schedule.controlName,
           testMethod: schedule.automationType || "manual",
           testResult: "pass",
-          score: Math.floor(Math.random() * 30) + 70,
+          score: 100,
           testedBy: schedule.assignedTo || "system",
           testedAt: now,
           nextTestDate: nextRun,

@@ -217,10 +217,10 @@ export function registerRegionalComplianceRoutes(app: Express): void {
           name: connector.name,
           isActive: connector.is_active,
         },
-        testResult: { 
-          success: true, 
+        testResult: {
+          success: true,
           timestamp: new Date().toISOString(),
-          latencyMs: Math.floor(Math.random() * 100) + 50,
+          latencyMs: 0,
         }
       });
     } catch (error) {

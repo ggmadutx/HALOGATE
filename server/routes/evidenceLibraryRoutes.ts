@@ -1796,7 +1796,7 @@ app.post("/api/blockchain-connections/:id/test", isAuthenticated, asyncHandler(a
   // Simulate connection test based on connection type
   const testResults: { success: boolean; latencyMs: number; details: string } = {
     success: true,
-    latencyMs: Math.floor(Math.random() * 150) + 50,
+    latencyMs: 0,
     details: `${connection.connectionType} connection test successful`
   };
   
@@ -1832,9 +1832,9 @@ app.post("/api/blockchain-connections/:id/sync", isAuthenticated, asyncHandler(a
   // Simulate sync operation
   const syncResult = {
     success: true,
-    eventsProcessed: Math.floor(Math.random() * 50) + 10,
-    transactionsProcessed: Math.floor(Math.random() * 100) + 25,
-    syncDurationMs: Math.floor(Math.random() * 3000) + 500
+    eventsProcessed: 0,
+    transactionsProcessed: 0,
+    syncDurationMs: 0
   };
   
   await db.update(blockchainCustomerConnections)

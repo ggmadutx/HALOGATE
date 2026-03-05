@@ -483,7 +483,7 @@ app.post("/api/reports/scheduled/:id/run", isAuthenticated, requireRole("admin",
       try {
         await storage.updateReportRunHistory(runHistory.id, {
           status: "completed",
-          recordCount: Math.floor(Math.random() * 100) + 10,
+          recordCount: 0,
           completedAt: new Date(),
         });
         
@@ -1162,9 +1162,9 @@ app.post("/api/benchmarks/calculate", isAuthenticated, async (req: Request, res:
           b => b.framework === framework && b.category === category
         );
 
-        const baseScore = Math.floor(Math.random() * 40) + 50;
-        const industryAvg = benchmark?.averageScore || Math.floor(Math.random() * 20) + 55;
-        const industryTop = benchmark?.topQuartileScore || Math.floor(Math.random() * 15) + 80;
+        const baseScore = 50;
+        const industryAvg = benchmark?.averageScore || 65;
+        const industryTop = benchmark?.topQuartileScore || 85;
 
         scoreInputs.push({
           orgProfileId,
@@ -1212,9 +1212,9 @@ app.get("/api/benchmarks/industry/:industry", isAuthenticated, async (req: Reque
             industry,
             framework,
             category,
-            averageScore: Math.floor(Math.random() * 25) + 55, // 55-80 range
-            topQuartileScore: Math.floor(Math.random() * 15) + 80, // 80-95 range
-            sampleSize: Math.floor(Math.random() * 200) + 50,
+            averageScore: 67,
+            topQuartileScore: 87,
+            sampleSize: 100,
           });
         }
       }

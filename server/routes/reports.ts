@@ -231,7 +231,7 @@ export function registerReportsRoutes(app: Express): void {
         try {
           await storage.updateReportRunHistory(runHistory.id, {
             status: "completed",
-            recordCount: Math.floor(Math.random() * 100) + 10,
+            recordCount: 0,
             completedAt: new Date(),
           });
           
