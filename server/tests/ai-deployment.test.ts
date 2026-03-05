@@ -425,8 +425,9 @@ describe("AI Deployment Integration Tests", () => {
     beforeEach(async () => {
       // Clean up any existing test data to ensure test isolation
       // Must delete in correct order due to foreign key constraints
-      await db.delete(aiGenerationHistory);
-      await db.delete(aiContentFeedback);
+      // Scoped to test org/user to avoid wiping data from parallel test files
+      await db.delete(aiGenerationHistory).where(eq(aiGenerationHistory.orgProfileId, TEST_ORG_ID));
+      await db.delete(aiContentFeedback).where(eq(aiContentFeedback.orgProfileId, TEST_ORG_ID));
 
       // Seed test data for quality metrics
       const template = await db.query.aiPromptTemplates.findFirst({
