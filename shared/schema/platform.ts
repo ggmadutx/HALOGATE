@@ -1022,3 +1022,21 @@ export const insertAgentWorkloadSchema = createInsertSchema(agentWorkload).omit(
 export type AgentWorkload = typeof agentWorkload.$inferSelect;
 export type InsertAgentWorkload = z.infer<typeof insertAgentWorkloadSchema>;
 
+// Platform-wide admin settings — single persisted row keyed by id='global'
+export const platformSettings = pgTable("platform_settings", {
+  id: varchar("id", { length: 50 }).primaryKey().default("global"),
+  maintenanceMode: boolean("maintenance_mode").default(false).notNull(),
+  maintenanceMessage: text("maintenance_message").default("The platform is currently undergoing scheduled maintenance. Please check back soon.").notNull(),
+  apiRateLimit: integer("api_rate_limit").default(1000).notNull(),
+  sessionTimeout: integer("session_timeout").default(30).notNull(),
+  maxConcurrentUsers: integer("max_concurrent_users").default(500).notNull(),
+  debugMode: boolean("debug_mode").default(false).notNull(),
+  logLevel: varchar("log_level", { length: 20 }).default("info").notNull(),
+  backupFrequency: varchar("backup_frequency", { length: 20 }).default("daily").notNull(),
+  dataRetentionDays: integer("data_retention_days").default(90).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  updatedBy: varchar("updated_by", { length: 255 }),
+});
+
+export type PlatformSettings = typeof platformSettings.$inferSelect;
+

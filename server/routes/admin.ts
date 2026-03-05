@@ -19,7 +19,7 @@ import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { cache } from "../lib/cache";
 import { db } from "../db";
-import { invoiceReminders, auditLogs, insertResellerPartnerSchema, PLATFORM_STAFF_PERMISSIONS } from "@shared/schema";
+import { invoiceReminders, auditLogs, insertResellerPartnerSchema, PLATFORM_STAFF_PERMISSIONS, platformSettings } from "@shared/schema";
 import { 
   dataInventorySeedData,
   dsarResponseTemplatesSeedData,
@@ -29,6 +29,32 @@ import {
 import { healthCalculator } from "../healthCalculator";
 import { activityLogger } from "../activityLogger";
 import { FileEncryptionKeyRotationService } from "../services/fileEncryptionKeyRotationService";
+
+// Idempotent bootstrap — creates platform_settings table and default row if absent
+let platformSettingsBootstrapped = false;
+async function ensurePlatformSettings(): Promise<void> {
+  if (platformSettingsBootstrapped) return;
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS platform_settings (
+      id VARCHAR(50) PRIMARY KEY DEFAULT 'global',
+      maintenance_mode BOOLEAN NOT NULL DEFAULT false,
+      maintenance_message TEXT NOT NULL DEFAULT 'The platform is currently undergoing scheduled maintenance. Please check back soon.',
+      api_rate_limit INTEGER NOT NULL DEFAULT 1000,
+      session_timeout INTEGER NOT NULL DEFAULT 30,
+      max_concurrent_users INTEGER NOT NULL DEFAULT 500,
+      debug_mode BOOLEAN NOT NULL DEFAULT false,
+      log_level VARCHAR(20) NOT NULL DEFAULT 'info',
+      backup_frequency VARCHAR(20) NOT NULL DEFAULT 'daily',
+      data_retention_days INTEGER NOT NULL DEFAULT 90,
+      updated_at TIMESTAMP DEFAULT NOW(),
+      updated_by VARCHAR(255)
+    )
+  `);
+  await db.execute(`
+    INSERT INTO platform_settings (id) VALUES ('global') ON CONFLICT (id) DO NOTHING
+  `);
+  platformSettingsBootstrapped = true;
+}
 
 async function logAuditEvent(
   req: Request,
@@ -1494,19 +1520,9 @@ export function registerAdminRoutes(app: Express): void {
   // GET /api/admin/platform-settings - Get platform configuration settings
   app.get("/api/admin/platform-settings", isAuthenticated, isPlatformStaff, async (req: Request, res: Response) => {
     try {
-      // Platform settings (stored in memory/config for now, can be moved to DB later)
-      const settings = {
-        maintenanceMode: false,
-        maintenanceMessage: "The platform is currently undergoing scheduled maintenance. Please check back soon.",
-        apiRateLimit: 1000,
-        sessionTimeout: 30,
-        maxConcurrentUsers: 500,
-        debugMode: false,
-        logLevel: "info" as const,
-        backupFrequency: "daily" as const,
-        dataRetentionDays: 90,
-      };
-      res.json(settings);
+      await ensurePlatformSettings();
+      const [row] = await db.select().from(platformSettings).where(eq(platformSettings.id, "global")).limit(1);
+      res.json(row);
     } catch (error) {
       logger.error("Error fetching platform settings:", error);
       res.status(500).json({ error: "Failed to fetch platform settings" });
@@ -1516,9 +1532,22 @@ export function registerAdminRoutes(app: Express): void {
   // PUT /api/admin/platform-settings - Update platform configuration settings
   app.put("/api/admin/platform-settings", isAuthenticated, isPlatformStaff, async (req: Request, res: Response) => {
     try {
-      const settings = req.body;
-      // In production, persist to database. For now, return success.
-      res.json({ success: true, settings });
+      await ensurePlatformSettings();
+      const staff = (req as any).platformStaff;
+      const allowed = [
+        "maintenanceMode", "maintenanceMessage", "apiRateLimit", "sessionTimeout",
+        "maxConcurrentUsers", "debugMode", "logLevel", "backupFrequency", "dataRetentionDays",
+      ] as const;
+      const updates: Record<string, unknown> = { updatedAt: new Date(), updatedBy: staff?.email ?? null };
+      for (const key of allowed) {
+        if (key in req.body) updates[key] = req.body[key];
+      }
+      const [updated] = await db.update(platformSettings)
+        .set(updates)
+        .where(eq(platformSettings.id, "global"))
+        .returning();
+      await logAuditEvent(req, "platform_settings.updated", "platform_settings", "global", null, { changes: Object.keys(updates).filter(k => k !== "updatedAt" && k !== "updatedBy") });
+      res.json({ success: true, settings: updated });
     } catch (error) {
       logger.error("Error updating platform settings:", error);
       res.status(500).json({ error: "Failed to update platform settings" });
