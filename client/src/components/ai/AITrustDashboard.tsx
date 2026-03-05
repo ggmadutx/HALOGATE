@@ -1,3 +1,4 @@
+import { useState, Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,11 @@ import {
   ShieldCheck,
   ShieldAlert,
   Clock,
+  ChevronDown,
+  ChevronRight,
+  FileInput,
+  FileOutput,
+  Database,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -44,7 +50,11 @@ interface TrustDashboardData {
     agentName?: string;
     eventType: string;
     description: string;
+    inputData: Record<string, unknown> | null;
+    outputData: Record<string, unknown> | null;
+    dataAccessed: string[] | null;
     riskScore: number | null;
+    accountableUser: string | null;
     reviewStatus: string | null;
     timestamp: string | null;
   }>;
@@ -166,13 +176,77 @@ function ErrorState({ message }: { message: string }) {
   );
 }
 
+function AuditEventDetailPanel({ event }: { event: TrustDashboardData["recentAuditEvents"][number] }) {
+  const hasInput = event.inputData && Object.keys(event.inputData).length > 0;
+  const hasOutput = event.outputData && Object.keys(event.outputData).length > 0;
+  const hasDataAccessed = event.dataAccessed && event.dataAccessed.length > 0;
+
+  return (
+    <div className="px-4 py-3 bg-muted/30 space-y-3" data-testid={`detail-panel-${event.id}`}>
+      <p className="text-sm text-foreground">{event.description}</p>
+      {event.accountableUser && (
+        <p className="text-xs text-muted-foreground">Accountable: <span className="font-medium text-foreground">{event.accountableUser}</span></p>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {hasInput && (
+          <div className="rounded-md border bg-background p-3" data-testid={`input-data-${event.id}`}>
+            <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
+              <FileInput className="w-3.5 h-3.5" />Input Data
+            </div>
+            <dl className="space-y-1">
+              {Object.entries(event.inputData!).map(([key, val]) => (
+                <div key={key} className="flex items-start gap-2 text-xs">
+                  <dt className="text-muted-foreground shrink-0 min-w-[100px]">{key}:</dt>
+                  <dd className="font-mono text-foreground break-all">{typeof val === "object" ? JSON.stringify(val) : String(val)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+        {hasOutput && (
+          <div className="rounded-md border bg-background p-3" data-testid={`output-data-${event.id}`}>
+            <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
+              <FileOutput className="w-3.5 h-3.5" />Output Data
+            </div>
+            <dl className="space-y-1">
+              {Object.entries(event.outputData!).map(([key, val]) => (
+                <div key={key} className="flex items-start gap-2 text-xs">
+                  <dt className="text-muted-foreground shrink-0 min-w-[100px]">{key}:</dt>
+                  <dd className="font-mono text-foreground break-all">{typeof val === "object" ? JSON.stringify(val) : String(val)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+      {hasDataAccessed && (
+        <div className="flex items-start gap-2 text-xs" data-testid={`data-accessed-${event.id}`}>
+          <Database className="w-3.5 h-3.5 mt-0.5 text-muted-foreground shrink-0" />
+          <span className="text-muted-foreground">Data Sources:</span>
+          <span className="font-medium">{event.dataAccessed!.join(", ")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const endpointPath = getEndpointPath(mode);
   const modeLabel = getModeLabel(mode);
+  const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
 
   const { data, isLoading, isError } = useQuery<TrustDashboardData>({
     queryKey: [endpointPath, mode],
   });
+
+  const toggleEvent = (id: string) => {
+    setExpandedEvents(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   if (isLoading) return <LoadingSkeleton />;
   if (isError || !data) return <ErrorState message="Failed to load AI Trust Dashboard data. Please try again later." />;
@@ -280,6 +354,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
             <Table data-testid="table-audit-events">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-8"></TableHead>
                   <TableHead>Timestamp</TableHead>
                   <TableHead>Agent</TableHead>
                   <TableHead>Type</TableHead>
@@ -289,32 +364,56 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentEvents.map((event) => (
-                  <TableRow key={event.id} data-testid={`row-event-${event.id}`}>
-                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                      {event.timestamp ? format(new Date(event.timestamp), "MMM dd, HH:mm") : "N/A"}
-                    </TableCell>
-                    <TableCell className="text-sm font-medium">{event.agentName || "Unknown"}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs" data-testid={`badge-event-type-${event.id}`}>
-                        {event.eventType.replace(/_/g, " ")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm max-w-[300px] truncate">{event.description}</TableCell>
-                    <TableCell>
-                      {event.riskScore !== null && event.riskScore !== undefined ? (
-                        <span className={`text-xs font-medium ${event.riskScore >= 80 ? "text-red-600 dark:text-red-400" : event.riskScore >= 50 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400"}`} data-testid={`text-risk-score-${event.id}`}>{event.riskScore}</span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">--</span>
+                {recentEvents.map((event) => {
+                  const isExpanded = expandedEvents.has(event.id);
+                  const hasDetail = event.inputData || event.outputData || event.dataAccessed;
+                  return (
+                    <Fragment key={event.id}>
+                      <TableRow
+                        data-testid={`row-event-${event.id}`}
+                        className={hasDetail ? "cursor-pointer hover:bg-muted/50" : ""}
+                        onClick={() => hasDetail && toggleEvent(event.id)}
+                      >
+                        <TableCell className="w-8 px-2">
+                          {hasDetail && (
+                            <span className="p-0.5 rounded inline-flex" data-testid={`btn-expand-${event.id}`}>
+                              {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                          {event.timestamp ? format(new Date(event.timestamp), "MMM dd, HH:mm") : "N/A"}
+                        </TableCell>
+                        <TableCell className="text-sm font-medium">{event.agentName || "Unknown"}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs" data-testid={`badge-event-type-${event.id}`}>
+                            {event.eventType.replace(/_/g, " ")}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-sm max-w-[300px] truncate">{event.description}</TableCell>
+                        <TableCell>
+                          {event.riskScore !== null && event.riskScore !== undefined ? (
+                            <span className={`text-xs font-medium ${event.riskScore >= 80 ? "text-red-600 dark:text-red-400" : event.riskScore >= 50 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400"}`} data-testid={`text-risk-score-${event.id}`}>{event.riskScore}</span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">--</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs" data-testid={`badge-review-status-${event.id}`}>
+                            {(event.reviewStatus || "pending").replace(/_/g, " ")}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded && hasDetail && (
+                        <TableRow>
+                          <TableCell colSpan={7} className="p-0 border-b">
+                            <AuditEventDetailPanel event={event} />
+                          </TableCell>
+                        </TableRow>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs" data-testid={`badge-review-status-${event.id}`}>
-                        {(event.reviewStatus || "pending").replace(/_/g, " ")}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                    </Fragment>
+                  );
+                })}
               </TableBody>
             </Table>
           )}
