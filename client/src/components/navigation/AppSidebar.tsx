@@ -173,6 +173,7 @@ const navGroups: NavGroup[] = [
       { title: "Regulatory Intelligence", url: "/regulatory-intelligence", icon: Activity },
       { title: "Regional Compliance", url: "/regional-compliance", icon: Globe, hiddenRoles: ["viewer"] },
       { title: "AI Governance", url: "/ai-governance", icon: Brain, hiddenRoles: ["viewer"] },
+      { title: "AI Trust Dashboard", url: "/ai-trust-dashboard", icon: ShieldCheck, hiddenRoles: ["viewer"] },
       { title: "Compliance Guides", url: "/compliance-guidance", icon: BookOpen },
     ],
   },

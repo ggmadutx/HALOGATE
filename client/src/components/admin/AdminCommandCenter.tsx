@@ -64,6 +64,7 @@ import {
   Network,
   Link2,
   Share2,
+  Bot,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -151,6 +152,7 @@ const intentGroups: IntentGroup[] = [
       { title: "Tenant Health", url: "/halogate-admin/tenant-health", icon: HeartPulse },
       { title: "Helpdesk", url: "/halogate-admin/helpdesk", icon: LifeBuoy },
       { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: BookOpen },
+      { title: "AI Trust & Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
     ],
   },
   {

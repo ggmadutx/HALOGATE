@@ -78,6 +78,7 @@ const ExecutiveDashboard = lazy(() => import("@/pages/analytics/ExecutiveDashboa
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
 const AIAgentGovernance = lazy(() => import("@/pages/ai/AIAgentGovernance"));
+const AITrustDashboardPage = lazy(() => import("@/pages/ai/AITrustDashboard"));
 const SOXCompliance = lazy(() => import("@/pages/regulatory/SOXCompliance"));
 const ChangeManagement = lazy(() => import("@/pages/operations/ChangeManagement"));
 const VulnerabilityManagement = lazy(() => import("@/pages/security/VulnerabilityManagement"));
@@ -271,6 +272,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/audit-log", component: AuditLog, category: "authenticated", requiresAuth: true },
   { path: "/ai-governance", component: AIGovernance, category: "authenticated", requiresAuth: true, premiumFeature: "ai_governance" },
   { path: "/ai-agent-governance", component: AIAgentGovernance, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
+  { path: "/ai-trust-dashboard", component: AITrustDashboardPage, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
   { path: "/mica-dora", component: MicaDora, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-hub", component: MicaDoraHub, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-incidents", component: MicaDoraIncidents, category: "authenticated", requiresAuth: true },

@@ -64,6 +64,7 @@ const PreFlightAuditCheck = lazy(() => import("@/pages/audit/PreFlightAuditCheck
 const StatementOfApplicability = lazy(() => import("@/pages/audit/StatementOfApplicability"));
 const RiskTreatmentPlan = lazy(() => import("@/pages/audit/RiskTreatmentPlan"));
 const GovernanceSignOff = lazy(() => import("@/pages/audit/GovernanceSignOff"));
+const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/AITrustGovernance"));
 
 export const adminRoutes: AdminRouteConfig[] = [
   { path: "/halogate-admin/demo-requests", component: HalogateAdminDemoRequests, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.clients", access: "read" } },
@@ -124,5 +125,6 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/halogate-admin/sanctions", component: SanctionsScreening, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "security.iam", access: "read" } },
   { path: "/halogate-admin/audit-log", component: AuditLog, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "read" } },
   { path: "/halogate-admin/governance-signoff", component: GovernanceSignOff, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "full" } },
+  { path: "/halogate-admin/ai-trust-governance", component: AITrustGovernance, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "engineering.monitoring", access: "read" } },
   { path: "/halogate-admin", component: HalogateAdminDashboard, category: "admin", requiresAuth: true },
 ];

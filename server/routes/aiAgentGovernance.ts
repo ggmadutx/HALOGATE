@@ -1,8 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
+import { isAuthenticated, requireRole, requirePlatformRole, validateBody } from "./shared/middleware";
 import { aiAgents, aiAgentControlMappings, aiAgentAuditEvents, insertAiAgentSchema, insertAiAgentControlMappingSchema, insertAiAgentAuditEventSchema } from "@shared/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, count, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 
@@ -862,6 +862,266 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     } catch (error) {
       logger.error("Error seeding AI agent governance data:", error);
       res.status(500).json({ error: "Failed to seed AI agent governance data" });
+    }
+  });
+
+  // =====================================================
+  // Trust Dashboard Routes
+  // =====================================================
+
+  app.get("/api/ai-agent-governance/trust-dashboard", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      const agents = await db.select().from(aiAgents).where(eq(aiAgents.orgProfileId, orgProfileId));
+      const controlMappings = await db.select().from(aiAgentControlMappings).where(eq(aiAgentControlMappings.orgProfileId, orgProfileId));
+      const auditEvents = await db.select().from(aiAgentAuditEvents).where(eq(aiAgentAuditEvents.orgProfileId, orgProfileId)).orderBy(desc(aiAgentAuditEvents.timestamp)).limit(20);
+
+      const statusCounts: Record<string, number> = {};
+      const riskCounts: Record<string, number> = {};
+      let totalControlsImplemented = 0;
+      let totalControlsTotal = 0;
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      let agentsWithRecentAssessment = 0;
+      let lowRiskCount = 0;
+
+      for (const agent of agents) {
+        const s = agent.status || "active";
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+        const r = agent.riskLevel || "medium";
+        riskCounts[r] = (riskCounts[r] || 0) + 1;
+        totalControlsImplemented += agent.controlsImplemented || 0;
+        totalControlsTotal += agent.controlsTotal || 0;
+        if (agent.lastAssessmentDate && new Date(agent.lastAssessmentDate) >= thirtyDaysAgo) {
+          agentsWithRecentAssessment++;
+        }
+        if (r === "low") {
+          lowRiskCount++;
+        }
+      }
+
+      const frameworkCoverage: Record<string, { implemented: number; total: number }> = {};
+      for (const mapping of controlMappings) {
+        const fw = mapping.framework;
+        if (!frameworkCoverage[fw]) {
+          frameworkCoverage[fw] = { implemented: 0, total: 0 };
+        }
+        frameworkCoverage[fw].total++;
+        if (mapping.implementationStatus === "implemented") {
+          frameworkCoverage[fw].implemented++;
+        }
+      }
+
+      const agentMap = new Map(agents.map(a => [a.id, a]));
+
+      const guardrailStatus = agents.map(agent => {
+        const agentMappings = controlMappings.filter(m => m.agentId === agent.id);
+        const implemented = agentMappings.filter(m => m.implementationStatus === "implemented").length;
+        const hasGaps = agentMappings.some(m => m.implementationStatus !== "implemented" && m.implementationStatus !== "not_applicable");
+        return {
+          agentId: agent.id,
+          agentName: agent.name,
+          status: agent.status || "active",
+          riskLevel: agent.riskLevel || "medium",
+          controlsImplemented: implemented,
+          controlsTotal: agentMappings.length,
+          hasGaps,
+        };
+      });
+
+      const recentAuditEventsWithNames = auditEvents.map(e => ({
+        ...e,
+        agentName: e.agentId ? (agentMap.get(e.agentId)?.name || "Unknown") : "System",
+      }));
+
+      const totalAgents = agents.length;
+      const controlCoverageScore = totalControlsTotal > 0 ? (totalControlsImplemented / totalControlsTotal) : 0;
+      const recentAssessmentScore = totalAgents > 0 ? (agentsWithRecentAssessment / totalAgents) : 0;
+      const lowRiskRatio = totalAgents > 0 ? (lowRiskCount / totalAgents) : 0;
+      const trustScore = Math.round((controlCoverageScore * 0.5 + recentAssessmentScore * 0.3 + lowRiskRatio * 0.2) * 100);
+
+      res.json({
+        trustScore,
+        agentCount: totalAgents,
+        statusCounts,
+        riskCounts,
+        controlCoverage: {
+          implemented: totalControlsImplemented,
+          total: totalControlsTotal,
+          percentage: totalControlsTotal > 0 ? Math.round((totalControlsImplemented / totalControlsTotal) * 100) : 0,
+        },
+        frameworkCoverage,
+        recentAuditEvents: recentAuditEventsWithNames,
+        guardrailStatus,
+      });
+    } catch (error) {
+      logger.error("Error fetching trust dashboard:", error);
+      res.status(500).json({ error: "Failed to fetch trust dashboard data" });
+    }
+  });
+
+  app.get("/api/ai-agent-governance/trust-dashboard/global", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+    try {
+      const allAgents = await db.select().from(aiAgents);
+      const allMappings = await db.select().from(aiAgentControlMappings);
+      const allEvents = await db.select().from(aiAgentAuditEvents).orderBy(desc(aiAgentAuditEvents.timestamp)).limit(20);
+
+      const statusCounts: Record<string, number> = {};
+      const riskCounts: Record<string, number> = {};
+      let totalControlsImplemented = 0;
+      let totalControlsTotal = 0;
+      const orgSet = new Set<string>();
+      const agentMap = new Map(allAgents.map(a => [a.id, a]));
+
+      for (const agent of allAgents) {
+        orgSet.add(agent.orgProfileId);
+        const s = agent.status || "active";
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+        const r = agent.riskLevel || "medium";
+        riskCounts[r] = (riskCounts[r] || 0) + 1;
+        totalControlsImplemented += agent.controlsImplemented || 0;
+        totalControlsTotal += agent.controlsTotal || 0;
+      }
+
+      const frameworkCoverage: Record<string, { implemented: number; total: number }> = {};
+      for (const mapping of allMappings) {
+        const fw = mapping.framework;
+        if (!frameworkCoverage[fw]) {
+          frameworkCoverage[fw] = { implemented: 0, total: 0 };
+        }
+        frameworkCoverage[fw].total++;
+        if (mapping.implementationStatus === "implemented") {
+          frameworkCoverage[fw].implemented++;
+        }
+      }
+
+      const guardrailStatus = allAgents.map(agent => {
+        const agentMappings = allMappings.filter(m => m.agentId === agent.id);
+        const implemented = agentMappings.filter(m => m.implementationStatus === "implemented").length;
+        const hasGaps = agentMappings.some(m => m.implementationStatus !== "implemented" && m.implementationStatus !== "not_applicable");
+        return {
+          agentId: agent.id, agentName: agent.name, status: agent.status || "active",
+          riskLevel: agent.riskLevel || "medium", controlsImplemented: implemented,
+          controlsTotal: agentMappings.length, hasGaps,
+        };
+      });
+
+      const recentAuditEvents = allEvents.map(e => ({
+        ...e,
+        agentName: e.agentId ? (agentMap.get(e.agentId)?.name || "Unknown") : "System",
+      }));
+
+      const controlCoverageScore = totalControlsTotal > 0 ? (totalControlsImplemented / totalControlsTotal) : 0;
+      const platformTrustScore = Math.round(controlCoverageScore * 100);
+
+      res.json({
+        platformTrustScore,
+        trustScore: platformTrustScore,
+        totalAgents: allAgents.length,
+        agentCount: allAgents.length,
+        totalOrganizations: orgSet.size,
+        statusCounts,
+        riskCounts,
+        controlCoverage: {
+          implemented: totalControlsImplemented,
+          total: totalControlsTotal,
+          percentage: totalControlsTotal > 0 ? Math.round((totalControlsImplemented / totalControlsTotal) * 100) : 0,
+        },
+        frameworkCoverage,
+        recentAuditEvents,
+        guardrailStatus,
+      });
+    } catch (error) {
+      logger.error("Error fetching global trust dashboard:", error);
+      res.status(500).json({ error: "Failed to fetch global trust dashboard data" });
+    }
+  });
+
+  app.get("/api/ai-agent-governance/trust-dashboard/partner", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      const agents = await db.select().from(aiAgents).where(eq(aiAgents.orgProfileId, orgProfileId));
+      const controlMappings = await db.select().from(aiAgentControlMappings).where(eq(aiAgentControlMappings.orgProfileId, orgProfileId));
+      const auditEvents = await db.select().from(aiAgentAuditEvents).where(eq(aiAgentAuditEvents.orgProfileId, orgProfileId)).orderBy(desc(aiAgentAuditEvents.timestamp)).limit(20);
+
+      const agentMap = new Map(agents.map(a => [a.id, a]));
+
+      const statusCounts: Record<string, number> = {};
+      const riskCounts: Record<string, number> = {};
+      let totalControlsImplemented = 0;
+      let totalControlsTotal = 0;
+      let lowRiskCount = 0;
+
+      for (const agent of agents) {
+        const s = agent.status || "active";
+        statusCounts[s] = (statusCounts[s] || 0) + 1;
+        const r = agent.riskLevel || "medium";
+        riskCounts[r] = (riskCounts[r] || 0) + 1;
+        totalControlsImplemented += agent.controlsImplemented || 0;
+        totalControlsTotal += agent.controlsTotal || 0;
+        if (r === "low") lowRiskCount++;
+      }
+
+      const frameworkCoverage: Record<string, { implemented: number; total: number }> = {};
+      for (const mapping of controlMappings) {
+        const fw = mapping.framework;
+        if (!frameworkCoverage[fw]) {
+          frameworkCoverage[fw] = { implemented: 0, total: 0 };
+        }
+        frameworkCoverage[fw].total++;
+        if (mapping.implementationStatus === "implemented") {
+          frameworkCoverage[fw].implemented++;
+        }
+      }
+
+      const guardrailStatus = agents.map(agent => {
+        const agentMappings = controlMappings.filter(m => m.agentId === agent.id);
+        const implemented = agentMappings.filter(m => m.implementationStatus === "implemented").length;
+        const hasGaps = agentMappings.some(m => m.implementationStatus !== "implemented" && m.implementationStatus !== "not_applicable");
+        return {
+          agentId: agent.id, agentName: agent.name, status: agent.status || "active",
+          riskLevel: agent.riskLevel || "medium", controlsImplemented: implemented,
+          controlsTotal: agentMappings.length, hasGaps,
+        };
+      });
+
+      const recentAuditEvents = auditEvents.map(e => ({
+        ...e,
+        agentName: e.agentId ? (agentMap.get(e.agentId)?.name || "Unknown") : "System",
+      }));
+
+      const controlCoverageScore = totalControlsTotal > 0 ? (totalControlsImplemented / totalControlsTotal) : 0;
+      const lowRiskRatio = agents.length > 0 ? (lowRiskCount / agents.length) : 0;
+      const partnerTrustScore = Math.round((controlCoverageScore * 0.6 + lowRiskRatio * 0.4) * 100);
+
+      res.json({
+        partnerTrustScore,
+        trustScore: partnerTrustScore,
+        totalAgents: agents.length,
+        agentCount: agents.length,
+        clientOrganizations: 1,
+        statusCounts,
+        riskCounts,
+        controlCoverage: {
+          implemented: totalControlsImplemented,
+          total: totalControlsTotal,
+          percentage: totalControlsTotal > 0 ? Math.round((totalControlsImplemented / totalControlsTotal) * 100) : 0,
+        },
+        frameworkCoverage,
+        recentAuditEvents,
+        guardrailStatus,
+      });
+    } catch (error) {
+      logger.error("Error fetching partner trust dashboard:", error);
+      res.status(500).json({ error: "Failed to fetch partner trust dashboard data" });
     }
   });
 }

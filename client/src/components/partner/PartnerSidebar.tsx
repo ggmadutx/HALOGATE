@@ -35,6 +35,7 @@ import {
   Activity,
   UserCheck,
   Megaphone,
+  Bot,
   Calendar,
   Scale,
   Link2,
@@ -79,6 +80,7 @@ const partnerNavItems: NavGroup[] = [
       { title: "Governance Builder", href: "/partners/governance-builder", icon: Building2 },
       { title: "Client Health", href: "/partners/client-health", icon: Activity },
       { title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck },
+      { title: "AI Trust Overview", href: "/partners/ai-overview", icon: Bot },
     ],
   },
   {
