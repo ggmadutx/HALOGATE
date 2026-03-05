@@ -1040,6 +1040,23 @@ export const platformSettings = pgTable("platform_settings", {
 
 export type PlatformSettings = typeof platformSettings.$inferSelect;
 
+// Pre-flight audit check history
+export const preFlightCheckResults = pgTable("pre_flight_check_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgId: varchar("org_id").notNull(),
+  framework: varchar("framework"),
+  overallReadiness: integer("overall_readiness").notNull(),
+  status: varchar("status").notNull(), // ready, needs_work, critical_gaps
+  checksPassed: integer("checks_passed").notNull(),
+  checksTotal: integer("checks_total").notNull(),
+  summary: jsonb("summary").notNull().default(sql`'{}'::jsonb`),
+  runAt: timestamp("run_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("idx_pre_flight_check_results_org_id").on(table.orgId),
+  runAtIdx: index("idx_pre_flight_check_results_run_at").on(table.runAt),
+}));
+
 // Template deployment tracking
 export const templateDeployments = pgTable("template_deployments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

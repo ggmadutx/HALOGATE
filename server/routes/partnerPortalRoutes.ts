@@ -5,10 +5,10 @@ import { storage } from "../storage";
 import { logger } from "../logger";
 import { cache } from "../lib/cache";
 import { db } from "../db";
-import { eq, and, or, ne, count } from "drizzle-orm";
+import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { asyncHandler } from "../asyncHandler";
-import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema } from "@shared/schema";
+import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage } from "@shared/schema";
 
 export function registerPartnerPortalRoutes(app: Express) {
 // ===== Partner Portal Routes (My Partner - Current User's Partner Data) =====
@@ -1439,16 +1439,37 @@ app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("r
     clientOrgIds = allSubmissions.filter(s => s.orgId).map(s => s.orgId!);
   }
 
-  // Generate mock workflow usage data for analytics
   const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
+
+  let usageRows: { orgId: string; mode: string; sessions: number; totalMinutes: number; uniqueUsers: number }[] = [];
+  if (clientOrgIds.length > 0) {
+    const rows = await db
+      .select({
+        orgId: workflowModeUsage.orgId,
+        mode: workflowModeUsage.mode,
+        sessions: sql<number>`count(*)::int`,
+        totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+        uniqueUsers: sql<number>`count(distinct user_id)::int`,
+      })
+      .from(workflowModeUsage)
+      .where(
+        and(
+          sql`org_id = ANY(${clientOrgIds})`,
+          gte(workflowModeUsage.activatedAt, cutoffDate)
+        )
+      )
+      .groupBy(workflowModeUsage.orgId, workflowModeUsage.mode);
+    usageRows = rows as typeof usageRows;
+  }
+
   const clientUsage = clientOrgIds.map(orgId => {
     const usageByMode: Record<string, { count: number; totalMinutes: number; activeUsers: number }> = {};
     modes.forEach(mode => {
-      const hasUsage = Math.random() > 0.3;
+      const row = usageRows.find(r => r.orgId === orgId && r.mode === mode);
       usageByMode[mode] = {
-        count: hasUsage ? Math.floor(Math.random() * 50) + 1 : 0,
-        totalMinutes: hasUsage ? Math.floor(Math.random() * 5000) + 100 : 0,
-        activeUsers: hasUsage ? Math.floor(Math.random() * 10) + 1 : 0,
+        count: row?.sessions ?? 0,
+        totalMinutes: row?.totalMinutes ?? 0,
+        activeUsers: row?.uniqueUsers ?? 0,
       };
     });
     return { orgId, usageByMode };
@@ -1456,10 +1477,10 @@ app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("r
 
   const aggregatedByMode = modes.map(mode => ({
     mode,
-    totalSessions: clientUsage.reduce((sum, c) => sum + c.usageByMode[mode].count, 0),
-    totalMinutes: clientUsage.reduce((sum, c) => sum + c.usageByMode[mode].totalMinutes, 0),
-    clientsUsing: clientUsage.filter(c => c.usageByMode[mode].count > 0).length,
-    adoptionRate: Math.round((clientUsage.filter(c => c.usageByMode[mode].count > 0).length / Math.max(clientOrgIds.length, 1)) * 100),
+    totalSessions: usageRows.filter(r => r.mode === mode).reduce((sum, r) => sum + r.sessions, 0),
+    totalMinutes: usageRows.filter(r => r.mode === mode).reduce((sum, r) => sum + r.totalMinutes, 0),
+    clientsUsing: new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => r.orgId)).size,
+    adoptionRate: Math.round((new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => r.orgId)).size / Math.max(clientOrgIds.length, 1)) * 100),
   }));
 
   res.json({
@@ -1476,41 +1497,46 @@ app.get("/api/partner/analytics/workflow-usage/:clientId", isAuthenticated, requ
   const { days = "30" } = req.query;
   const daysAgo = parseInt(days as string, 10);
 
-  // Generate mock data for a specific client
   const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
-  const dailyUsage: Array<{ date: string; mode: string; sessions: number; minutes: number }> = [];
-  
-  for (let i = 0; i < daysAgo; i++) {
-    const date = new Date();
-    date.setDate(date.getDate() - i);
-    const dateStr = date.toISOString().split("T")[0];
-    
-    modes.forEach(mode => {
-      if (Math.random() > 0.5) {
-        dailyUsage.push({
-          date: dateStr,
-          mode,
-          sessions: Math.floor(Math.random() * 10) + 1,
-          minutes: Math.floor(Math.random() * 120) + 10,
-        });
-      }
-    });
-  }
+  const cutoffDate = new Date();
+  cutoffDate.setDate(cutoffDate.getDate() - daysAgo);
+
+  const usageRows = await db
+    .select({
+      mode: workflowModeUsage.mode,
+      date: sql<string>`date_trunc('day', activated_at)::date::text`,
+      sessions: sql<number>`count(*)::int`,
+      minutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+    })
+    .from(workflowModeUsage)
+    .where(
+      and(
+        eq(workflowModeUsage.orgId, clientId),
+        gte(workflowModeUsage.activatedAt, cutoffDate)
+      )
+    )
+    .groupBy(workflowModeUsage.mode, sql`date_trunc('day', activated_at)::date`);
+
+  const dailyUsage = usageRows.map(r => ({
+    date: r.date,
+    mode: r.mode,
+    sessions: r.sessions,
+    minutes: r.minutes,
+  }));
 
   const modeStats = modes.map(mode => {
     const modeData = dailyUsage.filter(d => d.mode === mode);
+    const totalSessions = modeData.reduce((sum, d) => sum + d.sessions, 0);
+    const totalMinutes = modeData.reduce((sum, d) => sum + d.minutes, 0);
     return {
       mode,
-      totalSessions: modeData.reduce((sum, d) => sum + d.sessions, 0),
-      totalMinutes: modeData.reduce((sum, d) => sum + d.minutes, 0),
-      avgSessionLength: modeData.length > 0 
-        ? Math.round(modeData.reduce((sum, d) => sum + d.minutes, 0) / modeData.reduce((sum, d) => sum + d.sessions, 0)) 
-        : 0,
+      totalSessions,
+      totalMinutes,
+      avgSessionLength: totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0,
       daysActive: new Set(modeData.map(d => d.date)).size,
     };
   });
 
-  // Calculate utilization score (0-100)
   const utilizationScore = Math.min(100, Math.round(
     (modeStats.filter(m => m.totalSessions > 0).length / modes.length) * 40 +
     (Math.min(modeStats.reduce((sum, m) => sum + m.totalMinutes, 0) / 1000, 1)) * 30 +
@@ -1521,9 +1547,9 @@ app.get("/api/partner/analytics/workflow-usage/:clientId", isAuthenticated, requ
     clientId,
     period: { days: daysAgo },
     modeStats,
-    dailyUsage: dailyUsage.reverse(),
+    dailyUsage,
     utilizationScore,
-    recommendations: utilizationScore < 50 
+    recommendations: utilizationScore < 50
       ? ["Consider scheduling a training session", "Share quick-start guides for underutilized features"]
       : utilizationScore < 75
       ? ["Encourage exploration of advanced workflows"]
@@ -1548,37 +1574,81 @@ app.get("/api/partner/analytics/adoption-summary", isAuthenticated, requireRole(
   }
 
   const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
-  
-  // Generate trend data for 30, 60, 90 days
-  const generateTrend = (period: number) => {
-    return modes.map(mode => ({
-      mode,
-      adoptionRate: Math.floor(Math.random() * 60) + 20 + (period === 30 ? 10 : period === 60 ? 5 : 0),
-      avgSessionsPerClient: Math.floor(Math.random() * 15) + 3,
-      avgMinutesPerSession: Math.floor(Math.random() * 30) + 10,
-    }));
+
+  const getTrendForPeriod = async (days: number) => {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+    if (clientOrgIds.length === 0) return modes.map(mode => ({ mode, adoptionRate: 0, avgSessionsPerClient: 0, avgMinutesPerSession: 0 }));
+
+    const rows = await db
+      .select({
+        mode: workflowModeUsage.mode,
+        sessions: sql<number>`count(*)::int`,
+        uniqueOrgs: sql<number>`count(distinct org_id)::int`,
+        totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+      })
+      .from(workflowModeUsage)
+      .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff)))
+      .groupBy(workflowModeUsage.mode);
+
+    return modes.map(mode => {
+      const row = rows.find(r => r.mode === mode);
+      const sessions = row?.sessions ?? 0;
+      const uniqueOrgs = row?.uniqueOrgs ?? 0;
+      const totalMinutes = row?.totalMinutes ?? 0;
+      return {
+        mode,
+        adoptionRate: Math.round((uniqueOrgs / Math.max(clientOrgIds.length, 1)) * 100),
+        avgSessionsPerClient: uniqueOrgs > 0 ? Math.round(sessions / uniqueOrgs) : 0,
+        avgMinutesPerSession: sessions > 0 ? Math.round(totalMinutes / sessions) : 0,
+      };
+    });
   };
+
+  const [trend30, trend60, trend90] = await Promise.all([
+    getTrendForPeriod(30),
+    getTrendForPeriod(60),
+    getTrendForPeriod(90),
+  ]);
+
+  // Determine active clients (those with any usage in last 30 days)
+  const cutoff30 = new Date(); cutoff30.setDate(cutoff30.getDate() - 30);
+  let activeClientCount = 0;
+  if (clientOrgIds.length > 0) {
+    const activeRows = await db
+      .select({ orgId: workflowModeUsage.orgId })
+      .from(workflowModeUsage)
+      .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff30)))
+      .groupBy(workflowModeUsage.orgId);
+    activeClientCount = activeRows.length;
+  }
+
+  const topMode = trend30.sort((a, b) => b.adoptionRate - a.adoptionRate)[0]?.mode || "automated";
+  const underutilizedMode = [...trend30].sort((a, b) => a.adoptionRate - b.adoptionRate)[0]?.mode || "advanced";
 
   const overallStats = {
     totalClients: clientOrgIds.length,
-    activeClients: Math.floor(clientOrgIds.length * 0.85),
-    avgUtilizationScore: Math.floor(Math.random() * 30) + 60,
-    topMode: "automated",
-    underutilizedMode: "advanced",
+    activeClients: activeClientCount,
+    avgUtilizationScore: clientOrgIds.length > 0 ? Math.round((activeClientCount / clientOrgIds.length) * 100) : 0,
+    topMode,
+    underutilizedMode,
   };
 
-  const featureRecommendations = [
-    { mode: "advanced", message: "Only 25% of clients use advanced workflows - consider targeted training", priority: "high" },
-    { mode: "guided", message: "Guided mode shows 15% increase in adoption this month", priority: "info" },
-    { mode: "quick-start", message: "Quick-start is most popular for onboarding - ensure all new clients are aware", priority: "medium" },
-  ];
+  const featureRecommendations = trend30
+    .filter(t => t.adoptionRate < 30)
+    .slice(0, 3)
+    .map(t => ({
+      mode: t.mode,
+      message: `${t.mode} mode has ${t.adoptionRate}% adoption - consider targeted outreach`,
+      priority: t.adoptionRate < 10 ? "high" : "medium",
+    }));
 
   res.json({
     overallStats,
     trends: {
-      last30Days: generateTrend(30),
-      last60Days: generateTrend(60),
-      last90Days: generateTrend(90),
+      last30Days: trend30,
+      last60Days: trend60,
+      last90Days: trend90,
     },
     featureRecommendations,
   });
