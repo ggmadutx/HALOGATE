@@ -246,7 +246,7 @@ export const publicAuthenticatedPaths = [
   "/guides", "/guidance", "/compare", "/regulatory-news", "/partner-program",
   "/qualification", "/consultation", "/demos", "/dsar-portal", "/privacy-policy",
   "/terms", "/licensing-faq", "/cookie-policy", "/legal", "/ai-transparency", "/activate", "/portal", "/trust-center", "/trust", "/reseller",
-  "/security-posture", "/security", "/roadmap", "/metrics", "/chain-status", 
+  "/security-posture", "/security", "/roadmap", "/metrics", "/chain-status", "/chain-networks",
   "/guided-tour", "/case-studies", "/benchmarks", "/compliance-calculator",
   "/trial-signup", "/trial-dashboard",
   "/occ-crypto-custody-audit-program",
