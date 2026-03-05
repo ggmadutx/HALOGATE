@@ -219,7 +219,7 @@ export default function LandingDatabox() {
   const navLinks = [
     { label: "Features", href: "#features", isAnchor: true },
     { label: "Verify", href: "/verify", isAnchor: false },
-    { label: "Networks", href: "/blockchain-hub?tab=integrations", isAnchor: false },
+    { label: "Networks", href: "/chain-networks", isAnchor: false },
     { label: "Trust Center", href: "/trust", isAnchor: false },
     { label: "Insights", href: "/insights", isAnchor: false },
     { label: "Security", href: "/security", isAnchor: false },
