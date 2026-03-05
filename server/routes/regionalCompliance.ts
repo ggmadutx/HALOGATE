@@ -12,7 +12,8 @@ import { logger } from "../logger";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
-import { auditLogs } from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
+import { auditLogs, cookieScanners, cookieScannerResults } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
 import { syncScannerToCategories } from "../featureSync";
@@ -829,41 +830,6 @@ export function registerRegionalComplianceRoutes(app: Express): void {
 
   // ==================== COOKIE SCANNER API ====================
 
-  // In-memory storage for cookie scanners
-  interface CookieScanner {
-    id: string;
-    orgProfileId: string;
-    propertyUrl: string;
-    propertyName: string;
-    scanFrequency: 'daily' | 'weekly' | 'monthly' | 'on_demand';
-    lastScanAt: Date | null;
-    createdAt: Date;
-    updatedAt: Date;
-  }
-
-  interface CookieScanResult {
-    id: string;
-    scannerId: string;
-    scannedAt: Date;
-    cookies: Array<{
-      name: string;
-      category: 'essential' | 'analytics' | 'marketing' | 'functional';
-      domain: string;
-      expiry: string;
-      description: string;
-    }>;
-    summary: {
-      essential: number;
-      analytics: number;
-      marketing: number;
-      functional: number;
-      total: number;
-    };
-  }
-
-  const cookieScanners = new Map<string, CookieScanner>();
-  const cookieScanResults = new Map<string, CookieScanResult[]>();
-
   const cookieScannerSchema = z.object({
     propertyUrl: z.string().url("Must be a valid URL"),
     propertyName: z.string().min(1, "Property name is required").max(100),
@@ -873,12 +839,13 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/cookie-scanners - List all cookie scanners for the org
   app.get("/api/cookie-scanners", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      const scanners = Array.from(cookieScanners.values()).filter(s => s.orgProfileId === orgProfileId);
+      const scanners = await db.select().from(cookieScanners)
+        .where(eq(cookieScanners.orgProfileId, orgProfileId))
+        .orderBy(desc(cookieScanners.createdAt));
       res.json(scanners);
     } catch (error) {
       logger.error("Error fetching cookie scanners:", error);
@@ -889,26 +856,20 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/cookie-scanners - Create new scanner
   app.post("/api/cookie-scanners", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScannerSchema), async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
       const { propertyUrl, propertyName, scanFrequency } = req.body;
+      // Map 'on_demand' to 'manual' for the DB enum
+      const dbFrequency: 'daily' | 'weekly' | 'monthly' | 'manual' = scanFrequency === 'on_demand' ? 'manual' : scanFrequency;
 
-      const scanner: CookieScanner = {
-        id: nanoid(),
+      const [scanner] = await db.insert(cookieScanners).values({
         orgProfileId,
         propertyUrl,
         propertyName,
-        scanFrequency,
-        lastScanAt: null,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      cookieScanners.set(scanner.id, scanner);
-      cookieScanResults.set(scanner.id, []);
+        scanFrequency: dbFrequency,
+      }).returning();
 
       await logAuditEvent(req, 'create', 'cookie_scanner', scanner.id, 'Cookie scanner created', { propertyName, propertyUrl });
 
@@ -923,19 +884,17 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.post("/api/cookie-scanners/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const scanner = cookieScanners.get(id);
-      
-      if (!scanner) {
-        return res.status(404).json({ error: "Scanner not found" });
-      }
-
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      if (scanner.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
+
+      const [scanner] = await db.select().from(cookieScanners)
+        .where(and(eq(cookieScanners.id, id), eq(cookieScanners.orgProfileId, orgProfileId)))
+        .limit(1);
+
+      if (!scanner) {
+        return res.status(404).json({ error: "Scanner not found" });
       }
 
       // Simulate finding cookies
@@ -951,31 +910,31 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         { name: 'language', category: 'functional' as const, domain: new URL(scanner.propertyUrl).hostname, expiry: '1 year', description: 'Language preference' },
       ];
 
-      const result: CookieScanResult = {
-        id: nanoid(),
-        scannerId: id,
-        scannedAt: new Date(),
-        cookies: simulatedCookies,
-        summary: {
-          essential: simulatedCookies.filter(c => c.category === 'essential').length,
-          analytics: simulatedCookies.filter(c => c.category === 'analytics').length,
-          marketing: simulatedCookies.filter(c => c.category === 'marketing').length,
-          functional: simulatedCookies.filter(c => c.category === 'functional').length,
-          total: simulatedCookies.length,
-        },
+      const summary = {
+        essential: simulatedCookies.filter(c => c.category === 'essential').length,
+        analytics: simulatedCookies.filter(c => c.category === 'analytics').length,
+        marketing: simulatedCookies.filter(c => c.category === 'marketing').length,
+        functional: simulatedCookies.filter(c => c.category === 'functional').length,
+        total: simulatedCookies.length,
       };
 
-      const results = cookieScanResults.get(id) || [];
-      results.unshift(result);
-      cookieScanResults.set(id, results.slice(0, 50)); // Keep last 50 scans
+      const [result] = await db.insert(cookieScannerResults).values({
+        scannerId: id,
+        cookies: simulatedCookies,
+        summary,
+      }).returning();
 
-      scanner.lastScanAt = new Date();
-      emitPlatformEvent(PLATFORM_EVENTS.COOKIE_SCANNER_SCAN_COMPLETED, scanner.orgProfileId, { scannerId: scanner.id, propertyUrl: scanner.propertyUrl, propertyName: scanner.propertyName, cookiesFound: result.summary.total, summary: result.summary });
-      syncScannerToCategories(scanner.orgProfileId, result);
-      scanner.updatedAt = new Date();
-      cookieScanners.set(id, scanner);
+      await db.update(cookieScanners).set({
+        lastScanAt: new Date(),
+        cookiesFound: summary.total,
+        status: 'completed',
+        updatedAt: new Date(),
+      }).where(eq(cookieScanners.id, id));
 
-      await logAuditEvent(req, 'scan', 'cookie_scanner', id, 'Cookie scan triggered', { cookiesFound: result.summary.total });
+      emitPlatformEvent(PLATFORM_EVENTS.COOKIE_SCANNER_SCAN_COMPLETED, scanner.orgProfileId!, { scannerId: scanner.id, propertyUrl: scanner.propertyUrl, propertyName: scanner.propertyName, cookiesFound: summary.total, summary });
+      syncScannerToCategories(scanner.orgProfileId!, result);
+
+      await logAuditEvent(req, 'scan', 'cookie_scanner', id, 'Cookie scan triggered', { cookiesFound: summary.total });
 
       res.json(result);
     } catch (error) {
@@ -988,22 +947,23 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.get("/api/cookie-scanners/:id/results", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const scanner = cookieScanners.get(id);
-      
-      if (!scanner) {
-        return res.status(404).json({ error: "Scanner not found" });
-      }
-
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      if (scanner.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
+
+      const [scanner] = await db.select({ id: cookieScanners.id }).from(cookieScanners)
+        .where(and(eq(cookieScanners.id, id), eq(cookieScanners.orgProfileId, orgProfileId)))
+        .limit(1);
+
+      if (!scanner) {
+        return res.status(404).json({ error: "Scanner not found" });
       }
 
-      const results = cookieScanResults.get(id) || [];
+      const results = await db.select().from(cookieScannerResults)
+        .where(eq(cookieScannerResults.scannerId, id))
+        .orderBy(desc(cookieScannerResults.scannedAt))
+        .limit(50);
       res.json(results);
     } catch (error) {
       logger.error("Error fetching scan results:", error);
@@ -1015,23 +975,20 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.delete("/api/cookie-scanners/:id", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const scanner = cookieScanners.get(id);
-      
-      if (!scanner) {
-        return res.status(404).json({ error: "Scanner not found" });
-      }
-
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      if (scanner.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
+
+      const [scanner] = await db.select().from(cookieScanners)
+        .where(and(eq(cookieScanners.id, id), eq(cookieScanners.orgProfileId, orgProfileId)))
+        .limit(1);
+
+      if (!scanner) {
+        return res.status(404).json({ error: "Scanner not found" });
       }
 
-      cookieScanners.delete(id);
-      cookieScanResults.delete(id);
+      await db.delete(cookieScanners).where(eq(cookieScanners.id, id));
 
       await logAuditEvent(req, 'delete', 'cookie_scanner', id, 'Cookie scanner deleted', { propertyName: scanner.propertyName });
 

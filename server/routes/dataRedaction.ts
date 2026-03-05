@@ -3,6 +3,9 @@ import { storage } from "../storage";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
+import { db } from "../db";
+import { eq } from "drizzle-orm";
+import { dataRedactionProfiles, dataRedactionLogs } from "@shared/schema";
 
 async function logAuditEvent(
   req: Request,
@@ -42,7 +45,10 @@ export function registerDataRedactionRoutes(app: Express): void {
 
   app.get("/api/data-redaction/profiles", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const profiles: any[] = [];
+      const orgProfileId = (req as any).orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
+      const profiles = await db.select().from(dataRedactionProfiles)
+        .where(eq(dataRedactionProfiles.orgProfileId, orgProfileId));
       res.json(profiles);
     } catch (error) {
       logger.error("Error fetching redaction profiles:", error);
@@ -52,8 +58,15 @@ export function registerDataRedactionRoutes(app: Express): void {
 
   app.post("/api/data-redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), async (req: Request, res: Response) => {
     try {
-      const profile = { id: nanoid(), ...req.body, createdAt: new Date().toISOString() };
-      await logAuditEvent(req, "CREATE", "redaction_profile", profile.id, `Created redaction profile: ${req.body.name}`);
+      const orgProfileId = (req as any).orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
+      const { name, rules } = req.body;
+      const [profile] = await db.insert(dataRedactionProfiles).values({
+        orgProfileId,
+        name,
+        rules: rules || [],
+      }).returning();
+      await logAuditEvent(req, "CREATE", "redaction_profile", profile.id, `Created redaction profile: ${name}`);
       res.status(201).json(profile);
     } catch (error) {
       logger.error("Error creating redaction profile:", error);
@@ -63,7 +76,10 @@ export function registerDataRedactionRoutes(app: Express): void {
 
   app.get("/api/data-redaction/logs", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const logs: any[] = [];
+      const orgProfileId = (req as any).orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
+      const logs = await db.select().from(dataRedactionLogs)
+        .where(eq(dataRedactionLogs.orgProfileId, orgProfileId));
       res.json(logs);
     } catch (error) {
       logger.error("Error fetching redaction logs:", error);

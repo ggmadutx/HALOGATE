@@ -1158,6 +1158,44 @@ export const cookieCategories = pgTable("cookie_categories", {
 
 // Vendor Risk Registry - Third-party/Sub-processor tracking
 
+// Cookie scanner scan results (scanner definitions live in enterprise-platform.ts)
+export const cookieScannerResults = pgTable("cookie_scanner_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  scannerId: varchar("scanner_id").notNull().references(() => cookieScanners.id, { onDelete: "cascade" }),
+  scannedAt: timestamp("scanned_at").defaultNow(),
+  cookies: jsonb("cookies").notNull().default(sql`'[]'::jsonb`),
+  summary: jsonb("summary").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  scannerIdx: index("cookie_scanner_results_scanner_idx").on(table.scannerId),
+}));
+
+// Data Redaction tables
+export const dataRedactionProfiles = pgTable("data_redaction_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").notNull(),
+  name: varchar("name").notNull(),
+  rules: jsonb("rules").notNull().default(sql`'[]'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("data_redaction_profiles_org_idx").on(table.orgProfileId),
+}));
+
+export const dataRedactionLogs = pgTable("data_redaction_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").notNull(),
+  profileId: varchar("profile_id"),
+  action: varchar("action").notNull(),
+  resourceType: varchar("resource_type"),
+  resourceId: varchar("resource_id"),
+  redactedCount: integer("redacted_count").default(0),
+  details: jsonb("details"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("data_redaction_logs_org_idx").on(table.orgProfileId),
+}));
+
 // Insert Schemas for new tables
 export const insertConsentRecordSchema = createInsertSchema(consentRecords).omit({
   id: true,

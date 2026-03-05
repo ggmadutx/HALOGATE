@@ -1040,3 +1040,17 @@ export const platformSettings = pgTable("platform_settings", {
 
 export type PlatformSettings = typeof platformSettings.$inferSelect;
 
+// Template deployment tracking
+export const templateDeployments = pgTable("template_deployments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").notNull(),
+  userId: varchar("user_id"),
+  templateId: varchar("template_id").notNull(),
+  templateName: varchar("template_name").notNull(),
+  templateType: varchar("template_type").notNull(), // policy, assessment
+  deployedAt: timestamp("deployed_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("template_deployments_org_idx").on(table.orgProfileId),
+  templateIdx: index("template_deployments_template_idx").on(table.templateId),
+}));
+

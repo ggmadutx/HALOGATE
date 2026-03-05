@@ -5,11 +5,12 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { and } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import { storage } from "../storage";
-import { policies } from "@shared/schema";
+import { policies, templateDeployments } from "@shared/schema";
+import { db } from "../db";
 import {
   assessmentTemplates,
   getTemplatesByCategory as getAssessmentsByCategory,
@@ -344,9 +345,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
   // UNIFIED TEMPLATE LIBRARY ENDPOINTS
   // ============================================================================
 
-  // In-memory deployment tracking for usage statistics
-  const templateDeploymentCounts: Map<string, number> = new Map();
-  const recentDeployments: Array<{ templateId: string; templateName: string; type: string; deployedAt: Date; userId?: string }> = [];
+  // Deployment tracking is persisted in the template_deployments table
 
   // GET /api/template-library/templates - List all templates with optional filtering
   app.get("/api/template-library/templates", isAuthenticated, (req: Request, res: Response) => {
@@ -510,16 +509,17 @@ export function registerTemplateLibraryRoutes(app: Express): void {
           createdBy: userId
         });
         
-        // Track deployment
-        templateDeploymentCounts.set(id, (templateDeploymentCounts.get(id) || 0) + 1);
-        recentDeployments.unshift({
-          templateId: id,
-          templateName: policyTemplate.name,
-          type: 'policy',
-          deployedAt: new Date(),
-          userId
-        });
-        if (recentDeployments.length > 100) recentDeployments.pop();
+        // Track deployment in DB
+        const orgProfileId = (req as any).orgProfileId;
+        if (orgProfileId) {
+          await db.insert(templateDeployments).values({
+            orgProfileId,
+            userId: userId || null,
+            templateId: id,
+            templateName: policyTemplate.name,
+            templateType: 'policy',
+          });
+        }
         
         return res.json({
           success: true,
@@ -541,16 +541,17 @@ export function registerTemplateLibraryRoutes(app: Express): void {
           createdBy: userId
         });
         
-        // Track deployment
-        templateDeploymentCounts.set(id, (templateDeploymentCounts.get(id) || 0) + 1);
-        recentDeployments.unshift({
-          templateId: id,
-          templateName: assessmentTemplate.name,
-          type: 'assessment',
-          deployedAt: new Date(),
-          userId
-        });
-        if (recentDeployments.length > 100) recentDeployments.pop();
+        // Track deployment in DB
+        const orgProfileId = (req as any).orgProfileId;
+        if (orgProfileId) {
+          await db.insert(templateDeployments).values({
+            orgProfileId,
+            userId: userId || null,
+            templateId: id,
+            templateName: assessmentTemplate.name,
+            templateType: 'assessment',
+          });
+        }
         
         return res.json({
           success: true,
@@ -567,25 +568,46 @@ export function registerTemplateLibraryRoutes(app: Express): void {
   });
 
   // GET /api/template-library/usage - Get template usage statistics
-  app.get("/api/template-library/usage", isAuthenticated, (req: Request, res: Response) => {
+  app.get("/api/template-library/usage", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      // Get top used templates from in-memory tracking
-      const topUsedFromTracking = Array.from(templateDeploymentCounts.entries())
-        .map(([templateId, deployCount]) => {
-          const policyTemplate = getPolicyById(templateId);
-          const assessmentTemplate = getAssessmentById(templateId);
-          const template = policyTemplate || assessmentTemplate;
+      const orgProfileId = (req as any).orgProfileId;
+
+      // Query deployment counts from DB, scoped to org if available
+      const deploymentRows = orgProfileId
+        ? await db.select({
+            templateId: templateDeployments.templateId,
+            templateName: templateDeployments.templateName,
+            templateType: templateDeployments.templateType,
+            count: sql<number>`count(*)::int`,
+          })
+            .from(templateDeployments)
+            .where(eq(templateDeployments.orgProfileId, orgProfileId))
+            .groupBy(templateDeployments.templateId, templateDeployments.templateName, templateDeployments.templateType)
+        : [];
+
+      const topDeployed = deploymentRows
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10)
+        .map(r => {
+          const template = getPolicyById(r.templateId) || getAssessmentById(r.templateId);
           return {
-            templateId,
-            name: template?.name || 'Unknown',
-            type: policyTemplate ? 'policy' : 'assessment',
-            deployments: deployCount,
-            category: template?.category || 'Unknown'
+            templateId: r.templateId,
+            name: r.templateName,
+            type: r.templateType,
+            deployments: r.count,
+            category: template?.category || 'Unknown',
           };
-        })
-        .sort((a, b) => b.deployments - a.deployments)
-        .slice(0, 10);
-      
+        });
+
+      const recentRows = orgProfileId
+        ? await db.select().from(templateDeployments)
+            .where(eq(templateDeployments.orgProfileId, orgProfileId))
+            .orderBy(desc(templateDeployments.deployedAt))
+            .limit(20)
+        : [];
+
+      const totalDeployments = deploymentRows.reduce((a, b) => a + b.count, 0);
+
       // Also include pre-existing download/use counts from template data
       const topPolicies = [...policyTemplates]
         .sort((a, b) => b.downloadCount - a.downloadCount)
@@ -598,7 +620,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
           rating: t.rating,
           category: t.category
         }));
-      
+
       const topAssessments = [...assessmentTemplates]
         .sort((a, b) => b.useCount - a.useCount)
         .slice(0, 5)
@@ -609,14 +631,14 @@ export function registerTemplateLibraryRoutes(app: Express): void {
           useCount: t.useCount,
           category: t.category
         }));
-      
+
       res.json({
-        recentDeployments: recentDeployments.slice(0, 20),
-        topDeployed: topUsedFromTracking,
+        recentDeployments: recentRows,
+        topDeployed,
         topPoliciesByDownloads: topPolicies,
         topAssessmentsByUse: topAssessments,
-        totalDeployments: Array.from(templateDeploymentCounts.values()).reduce((a, b) => a + b, 0),
-        uniqueTemplatesDeployed: templateDeploymentCounts.size
+        totalDeployments,
+        uniqueTemplatesDeployed: deploymentRows.length,
       });
     } catch (error) {
       logger.error("Error getting usage statistics:", error);
