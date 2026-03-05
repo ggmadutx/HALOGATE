@@ -313,7 +313,6 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/dusk-compliance", component: DuskCompliance, category: "authenticated", requiresAuth: true },
   { path: "/dusk-partnership", component: DuskPartnership, category: "authenticated", requiresAuth: true },
   { path: "/chain-status", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=overview" },
-  { path: "/chain-networks", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=networks" },
   { path: "/blockchain-connections", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=networks" },
   { path: "/analytics-aggregator", component: AnalyticsAggregator, category: "authenticated", requiresAuth: true },
   { path: "/defi-compliance", component: DeFiCompliance, category: "authenticated", requiresAuth: true },

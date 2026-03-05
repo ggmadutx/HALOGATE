@@ -79,7 +79,6 @@ export const protectedRedirectPaths = [
   "/competence-matrix",
   "/communication-register",
   "/chain-integrations",
-  "/chain-networks",
   "/change-management",
   "/client-record",
   "/command-center",
