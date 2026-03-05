@@ -1,7 +1,8 @@
 import { useState, Fragment } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -28,6 +29,12 @@ import {
   FileInput,
   FileOutput,
   Database,
+  Lock,
+  RotateCcw,
+  Flag,
+  ArrowUpCircle,
+  ClipboardCheck,
+  ClipboardList,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -67,6 +74,8 @@ interface TrustDashboardData {
     controlsTotal: number;
     hasGaps: boolean;
   }>;
+  pendingReviewCount?: number;
+  highRiskEventCount?: number;
   platformTrustScore?: number;
   totalAgents?: number;
   totalOrganizations?: number;
@@ -230,13 +239,44 @@ function AuditEventDetailPanel({ event }: { event: TrustDashboardData["recentAud
   );
 }
 
+async function patchAgent(id: string, body: Record<string, unknown>) {
+  const res = await fetch(`/api/ai-agent-governance/agents/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error("Failed to update agent");
+  return res.json();
+}
+
+async function patchAuditEvent(id: string, reviewStatus: string) {
+  const res = await fetch(`/api/ai-agent-governance/audit-events/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reviewStatus }),
+  });
+  if (!res.ok) throw new Error("Failed to update audit event");
+  return res.json();
+}
+
 export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const endpointPath = getEndpointPath(mode);
   const modeLabel = getModeLabel(mode);
+  const queryClient = useQueryClient();
   const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
 
   const { data, isLoading, isError } = useQuery<TrustDashboardData>({
     queryKey: [endpointPath],
+  });
+
+  const agentMutation = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) => patchAgent(id, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [endpointPath] }),
+  });
+
+  const eventMutation = useMutation({
+    mutationFn: ({ id, reviewStatus }: { id: string; reviewStatus: string }) => patchAuditEvent(id, reviewStatus),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [endpointPath] }),
   });
 
   const toggleEvent = (id: string) => {
@@ -263,6 +303,8 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const activeCount = (statusCounts.active || 0);
   const suspendedCount = (statusCounts.quarantined || 0) + (statusCounts.under_review || 0);
   const retiredCount = (statusCounts.deprecated || 0) + (statusCounts.inactive || 0);
+  const pendingReviewCount = data.pendingReviewCount ?? 0;
+  const highRiskEventCount = data.highRiskEventCount ?? 0;
 
   const frameworkEntries = Object.entries(frameworkCoverage).map(([framework, counts]) => ({
     framework,
@@ -314,6 +356,22 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                 <Badge className={RISK_BADGE_CLASSES.low}>{(riskCounts.low || 0) + (riskCounts.minimal || 0)} Low/Minimal</Badge>
               </div>
             </div>
+            {(pendingReviewCount > 0 || highRiskEventCount > 0) && (
+              <div className="mt-3 pt-3 border-t flex items-center gap-4 flex-wrap">
+                {pendingReviewCount > 0 && (
+                  <div className="flex items-center gap-1.5 text-xs text-yellow-600 dark:text-yellow-400" data-testid="stat-pending-reviews">
+                    <ClipboardList className="w-3.5 h-3.5" />
+                    <span className="font-semibold">{pendingReviewCount}</span> event{pendingReviewCount !== 1 ? "s" : ""} pending review
+                  </div>
+                )}
+                {highRiskEventCount > 0 && (
+                  <div className="flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400" data-testid="stat-high-risk-events">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span className="font-semibold">{highRiskEventCount}</span> high-risk event{highRiskEventCount !== 1 ? "s" : ""}
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -361,12 +419,16 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                   <TableHead>Description</TableHead>
                   <TableHead>Risk</TableHead>
                   <TableHead>Status</TableHead>
+                  {mode === "tenant" && <TableHead className="text-right">Actions</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {recentEvents.map((event) => {
                   const isExpanded = expandedEvents.has(event.id);
                   const hasDetail = event.inputData || event.outputData || event.dataAccessed;
+                  const reviewStatus = event.reviewStatus || "pending";
+                  const isPending = reviewStatus === "pending";
+                  const isMutating = eventMutation.isPending && eventMutation.variables?.id === event.id;
                   return (
                     <Fragment key={event.id}>
                       <TableRow
@@ -399,14 +461,60 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-xs" data-testid={`badge-review-status-${event.id}`}>
-                            {(event.reviewStatus || "pending").replace(/_/g, " ")}
+                          <Badge
+                            className={reviewStatus === "reviewed" ? "bg-green-500/15 text-green-700 dark:text-green-400 border-0 text-xs" : reviewStatus === "flagged" ? "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-0 text-xs" : reviewStatus === "escalated" ? "bg-red-500/15 text-red-700 dark:text-red-400 border-0 text-xs" : "bg-muted text-muted-foreground border-0 text-xs"}
+                            data-testid={`badge-review-status-${event.id}`}
+                          >
+                            {reviewStatus.replace(/_/g, " ")}
                           </Badge>
                         </TableCell>
+                        {mode === "tenant" && (
+                          <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center justify-end gap-1">
+                              {isPending && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-xs text-green-700 dark:text-green-400 hover:bg-green-500/10"
+                                    disabled={isMutating}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
+                                    data-testid={`btn-review-${event.id}`}
+                                    title="Mark as reviewed"
+                                  >
+                                    <ClipboardCheck className="w-3.5 h-3.5" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-xs text-orange-700 dark:text-orange-400 hover:bg-orange-500/10"
+                                    disabled={isMutating}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
+                                    data-testid={`btn-flag-${event.id}`}
+                                    title="Flag for follow-up"
+                                  >
+                                    <Flag className="w-3.5 h-3.5" />
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-7 px-2 text-xs text-red-700 dark:text-red-400 hover:bg-red-500/10"
+                                    disabled={isMutating}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
+                                    data-testid={`btn-escalate-${event.id}`}
+                                    title="Escalate"
+                                  >
+                                    <ArrowUpCircle className="w-3.5 h-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        )}
                       </TableRow>
                       {isExpanded && hasDetail && (
                         <TableRow>
-                          <TableCell colSpan={7} className="p-0 border-b">
+                          <TableCell colSpan={mode === "tenant" ? 8 : 7} className="p-0 border-b">
                             <AuditEventDetailPanel event={event} />
                           </TableCell>
                         </TableRow>
@@ -423,42 +531,91 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       <Card data-testid="card-guardrail-status">
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2"><ShieldCheck className="w-4 h-4" />Guardrail Status</CardTitle>
-          <CardDescription>Control mapping completeness per agent</CardDescription>
+          <CardDescription>Control mapping completeness and enforcement actions per agent</CardDescription>
         </CardHeader>
         <CardContent>
           {guardrailStatus.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center" data-testid="text-no-agents">No agents registered.</p>
           ) : (
             <div className="space-y-3">
-              {guardrailStatus.map((gs) => (
-                <div key={gs.agentId} className="flex items-center justify-between gap-4 flex-wrap p-3 rounded-md border" data-testid={`guardrail-row-${gs.agentId}`}>
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate" data-testid={`text-agent-name-${gs.agentId}`}>{gs.agentName}</p>
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <Badge className={STATUS_BADGE_CLASSES[gs.status || "active"]}>{(gs.status || "active").replace(/_/g, " ")}</Badge>
-                        <Badge className={RISK_BADGE_CLASSES[gs.riskLevel || "medium"]}>{gs.riskLevel || "medium"}</Badge>
+              {guardrailStatus.map((gs) => {
+                const isActive = gs.status === "active";
+                const isQuarantined = gs.status === "quarantined";
+                const isUnderReview = gs.status === "under_review";
+                const isMutating = agentMutation.isPending && (agentMutation.variables as { id: string } | undefined)?.id === gs.agentId;
+                return (
+                  <div key={gs.agentId} className="flex items-center justify-between gap-4 flex-wrap p-3 rounded-md border" data-testid={`guardrail-row-${gs.agentId}`}>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate" data-testid={`text-agent-name-${gs.agentId}`}>{gs.agentName}</p>
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                          <Badge className={STATUS_BADGE_CLASSES[gs.status || "active"]}>{(gs.status || "active").replace(/_/g, " ")}</Badge>
+                          <Badge className={RISK_BADGE_CLASSES[gs.riskLevel || "medium"]}>{gs.riskLevel || "medium"}</Badge>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">Controls</p>
-                      <p className="text-sm font-medium">{gs.controlsImplemented}/{gs.controlsTotal}</p>
-                    </div>
-                    {gs.controlsTotal > 0 ? (
-                      gs.hasGaps ? (
-                        <ShieldAlert className="w-5 h-5 text-yellow-500" data-testid={`icon-gaps-${gs.agentId}`} />
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground">Controls</p>
+                        <p className="text-sm font-medium">{gs.controlsImplemented}/{gs.controlsTotal}</p>
+                      </div>
+                      {gs.controlsTotal > 0 ? (
+                        gs.hasGaps ? (
+                          <ShieldAlert className="w-5 h-5 text-yellow-500" data-testid={`icon-gaps-${gs.agentId}`} />
+                        ) : (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500" data-testid={`icon-complete-${gs.agentId}`} />
+                        )
                       ) : (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500" data-testid={`icon-complete-${gs.agentId}`} />
-                      )
-                    ) : (
-                      <AlertTriangle className="w-5 h-5 text-muted-foreground" data-testid={`icon-no-mappings-${gs.agentId}`} />
-                    )}
+                        <AlertTriangle className="w-5 h-5 text-muted-foreground" data-testid={`icon-no-mappings-${gs.agentId}`} />
+                      )}
+                      {mode === "tenant" && (
+                        <div className="flex items-center gap-1 ml-1">
+                          {isActive && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs text-yellow-700 dark:text-yellow-400 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-500/10"
+                              disabled={isMutating}
+                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "under_review" } })}
+                              data-testid={`btn-review-agent-${gs.agentId}`}
+                              title="Put under review"
+                            >
+                              <Flag className="w-3 h-3 mr-1" />Review
+                            </Button>
+                          )}
+                          {(isActive || isUnderReview) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs text-red-700 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-500/10"
+                              disabled={isMutating}
+                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "quarantined" } })}
+                              data-testid={`btn-quarantine-agent-${gs.agentId}`}
+                              title="Quarantine agent"
+                            >
+                              <Lock className="w-3 h-3 mr-1" />Quarantine
+                            </Button>
+                          )}
+                          {(isQuarantined || isUnderReview) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 px-2 text-xs text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-500/10"
+                              disabled={isMutating}
+                              onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "active" } })}
+                              data-testid={`btn-reactivate-agent-${gs.agentId}`}
+                              title="Reactivate agent"
+                            >
+                              <RotateCcw className="w-3 h-3 mr-1" />Reactivate
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>

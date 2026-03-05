@@ -192,6 +192,33 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
+  app.patch("/api/ai-agent-governance/audit-events/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      const ALLOWED_REVIEW_STATUSES = ["pending", "reviewed", "flagged", "escalated"] as const;
+      const { reviewStatus } = req.body;
+      if (!reviewStatus || !ALLOWED_REVIEW_STATUSES.includes(reviewStatus)) {
+        return res.status(400).json({ error: "Invalid reviewStatus. Must be: pending, reviewed, flagged, or escalated" });
+      }
+      const [updated] = await db
+        .update(aiAgentAuditEvents)
+        .set({ reviewStatus })
+        .where(and(eq(aiAgentAuditEvents.id, id), eq(aiAgentAuditEvents.orgProfileId, orgProfileId)))
+        .returning();
+      if (!updated) {
+        return res.status(404).json({ error: "Audit event not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating audit event:", error);
+      res.status(500).json({ error: "Failed to update audit event" });
+    }
+  });
+
   // =====================================================
   // Seed Data Route
   // =====================================================
@@ -1126,6 +1153,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       const lowRiskRatio = totalAgents > 0 ? (lowRiskCount / totalAgents) : 0;
       const trustScore = Math.round((controlCoverageScore * 0.5 + recentAssessmentScore * 0.3 + lowRiskRatio * 0.2) * 100);
 
+      const pendingReviewCount = auditEvents.filter(e => e.reviewStatus === "pending").length;
+      const highRiskEventCount = auditEvents.filter(e => (e.riskScore ?? 0) >= 70).length;
+
       res.json({
         trustScore,
         agentCount: totalAgents,
@@ -1139,6 +1169,8 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
         frameworkCoverage,
         recentAuditEvents: recentAuditEventsWithNames,
         guardrailStatus,
+        pendingReviewCount,
+        highRiskEventCount,
       });
     } catch (error) {
       logger.error("Error fetching trust dashboard:", error);
