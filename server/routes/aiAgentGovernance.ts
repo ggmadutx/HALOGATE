@@ -47,7 +47,12 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
 
   app.post("/api/ai-agent-governance/agents", isAuthenticated, validateBody(insertAiAgentSchema), async (req: Request, res: Response) => {
     try {
-      const [agent] = await db.insert(aiAgents).values(req.body).returning();
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      const { orgProfileId: _discard, ...safeBody } = req.body;
+      const [agent] = await db.insert(aiAgents).values({ ...safeBody, orgProfileId }).returning();
       res.status(201).json(agent);
     } catch (error) {
       logger.error("Error creating AI agent:", error);
@@ -62,7 +67,8 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       if (!orgProfileId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const [updated] = await db.update(aiAgents).set({ ...req.body, updatedAt: new Date() }).where(and(eq(aiAgents.id, id), eq(aiAgents.orgProfileId, orgProfileId))).returning();
+      const { orgProfileId: _discard, id: _discardId, ...safeBody } = req.body;
+      const [updated] = await db.update(aiAgents).set({ ...safeBody, updatedAt: new Date() }).where(and(eq(aiAgents.id, id), eq(aiAgents.orgProfileId, orgProfileId))).returning();
       if (!updated) {
         return res.status(404).json({ error: "AI agent not found" });
       }
@@ -116,7 +122,12 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
 
   app.post("/api/ai-agent-governance/control-mappings", isAuthenticated, validateBody(insertAiAgentControlMappingSchema), async (req: Request, res: Response) => {
     try {
-      const [mapping] = await db.insert(aiAgentControlMappings).values(req.body).returning();
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      const { orgProfileId: _discard, ...safeBody } = req.body;
+      const [mapping] = await db.insert(aiAgentControlMappings).values({ ...safeBody, orgProfileId }).returning();
       res.status(201).json(mapping);
     } catch (error) {
       logger.error("Error creating control mapping:", error);
@@ -131,7 +142,8 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       if (!orgProfileId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      const [updated] = await db.update(aiAgentControlMappings).set(req.body).where(and(eq(aiAgentControlMappings.id, id), eq(aiAgentControlMappings.orgProfileId, orgProfileId))).returning();
+      const { orgProfileId: _discard, id: _discardId, ...safeBody } = req.body;
+      const [updated] = await db.update(aiAgentControlMappings).set(safeBody).where(and(eq(aiAgentControlMappings.id, id), eq(aiAgentControlMappings.orgProfileId, orgProfileId))).returning();
       if (!updated) {
         return res.status(404).json({ error: "Control mapping not found" });
       }
@@ -167,7 +179,12 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
 
   app.post("/api/ai-agent-governance/audit-events", isAuthenticated, validateBody(insertAiAgentAuditEventSchema), async (req: Request, res: Response) => {
     try {
-      const [event] = await db.insert(aiAgentAuditEvents).values(req.body).returning();
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      const { orgProfileId: _discard, ...safeBody } = req.body;
+      const [event] = await db.insert(aiAgentAuditEvents).values({ ...safeBody, orgProfileId }).returning();
       res.status(201).json(event);
     } catch (error) {
       logger.error("Error creating audit event:", error);
@@ -1041,7 +1058,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/ai-agent-governance/trust-dashboard/partner", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/trust-dashboard/partner", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {

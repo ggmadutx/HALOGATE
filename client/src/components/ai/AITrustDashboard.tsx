@@ -171,7 +171,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const modeLabel = getModeLabel(mode);
 
   const { data, isLoading, isError } = useQuery<TrustDashboardData>({
-    queryKey: [endpointPath],
+    queryKey: [endpointPath, mode],
   });
 
   if (isLoading) return <LoadingSkeleton />;
