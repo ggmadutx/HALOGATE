@@ -14,6 +14,7 @@ import { regulatoryIntelligenceService } from "../services/regulatoryIntelligenc
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { logger } from "../logger";
 import OpenAI from "openai";
+import { validateAIInput } from "../services/aiOutputValidationService";
 import multer from "multer";
 
 const pdfUpload = multer({
@@ -540,9 +541,19 @@ Respond in JSON format:
         } catch (fetchError) {
           logger.error("Error fetching URL:", fetchError);
           return res.status(400).json({ 
-            error: "Failed to fetch content from URL. Please check the URL or paste the text directly." 
+            error: "Failed to fetch content from URL. Please check the URL or paste the text directly."
           });
         }
+      }
+
+      const guardrail = validateAIInput(textToAnalyze, { aiService: "regulation-analysis" });
+      if (guardrail.blocked) {
+        return res.status(400).json({
+          error: "Input blocked by AI safety guardrail",
+          reason: guardrail.reason,
+          threats: guardrail.threats,
+          piiDetected: guardrail.piiDetected,
+        });
       }
 
       const openai = new OpenAI({
@@ -692,6 +703,16 @@ OUTPUT FORMAT (JSON):
         textToAnalyze = textToAnalyze.substring(0, 50000) + "\n\n[Content truncated due to length...]";
       }
 
+      const guardrail2 = validateAIInput(textToAnalyze, { aiService: "regulation-analysis-upload" });
+      if (guardrail2.blocked) {
+        return res.status(400).json({
+          error: "Input blocked by AI safety guardrail",
+          reason: guardrail2.reason,
+          threats: guardrail2.threats,
+          piiDetected: guardrail2.piiDetected,
+        });
+      }
+
       const openai = new OpenAI({
         apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY,
         baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined,
@@ -838,6 +859,17 @@ OUTPUT FORMAT (JSON):
       
       if (!controlA || !controlB) {
         return res.status(400).json({ error: "controlA and controlB are required" });
+      }
+
+      const conflictInput = `${JSON.stringify(controlA)} ${JSON.stringify(controlB)}`;
+      const guardrailConflict = validateAIInput(conflictInput, { aiService: "conflict-detection" });
+      if (guardrailConflict.blocked) {
+        return res.status(400).json({
+          error: "Input blocked by AI safety guardrail",
+          reason: guardrailConflict.reason,
+          threats: guardrailConflict.threats,
+          piiDetected: guardrailConflict.piiDetected,
+        });
       }
 
       const openai = new OpenAI();

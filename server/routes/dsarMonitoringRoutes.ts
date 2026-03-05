@@ -13,6 +13,7 @@ import { eq, and, or, desc, sql, ne, count } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { insertAiAssessmentSchema, insertAiGovernancePolicySchema, insertAiRiskAssessmentSchema, insertAiSystemSchema, insertBiasTestSchema, insertBlockchainIntegrationSchema, insertCmsBannerConfigurationSchema, insertCmsConsentPolicySchema, insertCmsConsentRecordSchema, insertCmsCookieCategorySchema, insertComplianceEventSchema, insertComplianceReminderSchema, insertDashboardExportSchema, insertModuleDataProcessingAgreementSchema, insertModuleVendorAssessmentSchema, insertModuleVendorSchema, insertTrainingDatasetSchema, insertWalletProfileSchema } from "@shared/schema";
 import OpenAI from "openai";
+import { validateAIInput } from "../services/aiOutputValidationService";
 import { executeAICallWithResilience } from "../aiServiceResilience";
 import { aiConversations, aiMessages } from "@shared/schema";
 import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
@@ -1803,6 +1804,16 @@ app.post("/api/ai-assistant/chat",
     const { conversationId, message } = req.body;
     if (!message || typeof message !== "string") {
       return res.status(400).json({ error: "Message is required" });
+    }
+
+    const guardrail = validateAIInput(message, { aiService: "ai-assistant-chat" });
+    if (guardrail.blocked) {
+      return res.status(400).json({
+        error: "Message blocked by AI safety guardrail",
+        reason: guardrail.reason,
+        threats: guardrail.threats,
+        piiDetected: guardrail.piiDetected,
+      });
     }
 
     let convId = conversationId;

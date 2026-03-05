@@ -22,6 +22,7 @@ import { cryptoShreddingService } from "../services/cryptoShreddingService";
 import { complianceScoringService } from "../services/complianceScoringService";
 import * as automationEnhancements from '../automationEnhancements';
 import multer from "multer";
+import { validateAIInput } from "../services/aiOutputValidationService";
 import {
   bridgeProtocols, bridgeIncidents, bridgeRiskAssessments,
   auditUploads, parsedFindings, smartPathPlans, smartPathItems,
@@ -1114,8 +1115,19 @@ export function registerComplianceAutomationRoutes(app: Express): void {
         }
       }
 
+      const guardrail = validateAIInput(textContent, { aiService: "audit-document-analysis" });
+      if (guardrail.blocked) {
+        await db.update(auditUploads).set({ status: 'failed' }).where(eq(auditUploads.id, uploadId));
+        return res.status(400).json({
+          error: "Document blocked by AI safety guardrail",
+          reason: guardrail.reason,
+          threats: guardrail.threats,
+          piiDetected: guardrail.piiDetected,
+        });
+      }
+
       const openai = new OpenAI();
-      
+
       const systemPrompt = `You are an expert compliance auditor that analyzes audit reports and extracts structured findings.
 
 Analyze the provided audit document and extract all findings. For each finding, determine:
