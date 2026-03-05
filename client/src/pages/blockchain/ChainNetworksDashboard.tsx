@@ -78,6 +78,7 @@ const NETWORK_DATA: NetworkInfo[] = [
   { network: "xrp-mainnet", family: "xrp", name: "XRP Ledger", symbol: "XRP", isTestnet: false, blockTime: 4, explorerUrl: "https://xrpscan.com", category: "non-evm", status: "active" },
   { network: "stellar-mainnet", family: "stellar", name: "Stellar", symbol: "XLM", isTestnet: false, blockTime: 5, explorerUrl: "https://stellar.expert", category: "non-evm", status: "active" },
   { network: "tron-mainnet", family: "tron", name: "TRON", symbol: "TRX", isTestnet: false, blockTime: 3, explorerUrl: "https://tronscan.org", category: "non-evm", status: "active" },
+  { network: "vtrs-testnet", family: "substrate", name: "VTRS Testnet (COMPLiQ)", symbol: "VTRS", isTestnet: true, blockTime: 6, explorerUrl: "https://stats.vtrs.io/?rpc=wss%3A%2F%2Frpc.testnet.compliq.io%3A9945#/explorer", category: "non-evm", status: "active" },
 ];
 
 const CATEGORY_LABELS = {
@@ -113,6 +114,8 @@ function getNetworkIcon(family: string) {
       return Wallet;
     case "tron":
       return Network;
+    case "substrate":
+      return SiPolkadot;
     default:
       return Box;
   }
@@ -150,6 +153,11 @@ function NetworkCard({ network }: { network: NetworkInfo }) {
                 <Badge variant="outline" className="shrink-0 text-[10px] px-1.5">
                   {network.symbol}
                 </Badge>
+                {network.isTestnet && (
+                  <Badge variant="secondary" className="shrink-0 text-[10px] px-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
+                    Testnet
+                  </Badge>
+                )}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                 <span className="font-mono">{network.family.toUpperCase()}</span>
@@ -226,9 +234,10 @@ export function ChainNetworksDashboardContent() {
 export default function ChainNetworksDashboard({ showHeader = true }: { showHeader?: boolean } = {}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<string>("all");
+  const [showTestnets, setShowTestnets] = useState(true);
 
   const filteredNetworks = useMemo(() => {
-    let filtered = NETWORK_DATA.filter((n) => !n.isTestnet);
+    let filtered = showTestnets ? NETWORK_DATA : NETWORK_DATA.filter((n) => !n.isTestnet);
     
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
@@ -242,7 +251,7 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
     }
     
     return filtered;
-  }, [searchQuery]);
+  }, [searchQuery, showTestnets]);
 
   const networksByCategory = useMemo(() => {
     return {
@@ -254,14 +263,16 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
   }, [filteredNetworks]);
 
   const stats = useMemo(() => {
-    const mainnets = NETWORK_DATA.filter((n) => !n.isTestnet);
+    const visible = showTestnets ? NETWORK_DATA : NETWORK_DATA.filter((n) => !n.isTestnet);
+    const testnets = NETWORK_DATA.filter((n) => n.isTestnet);
     return {
-      total: mainnets.length,
-      evm: mainnets.filter((n) => n.family === "evm").length,
-      nonEvm: mainnets.filter((n) => n.family !== "evm").length,
-      active: mainnets.filter((n) => n.status === "active").length,
+      total: visible.length,
+      evm: visible.filter((n) => n.family === "evm").length,
+      nonEvm: visible.filter((n) => n.family !== "evm").length,
+      active: visible.filter((n) => n.status === "active").length,
+      testnets: testnets.length,
     };
-  }, []);
+  }, [showTestnets]);
 
   return (
     <div className={showHeader ? "flex flex-col h-full p-6 space-y-6" : "space-y-6"} data-testid="page-chain-networks-dashboard">
@@ -348,6 +359,21 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
             data-testid="input-search-networks"
           />
         </div>
+        <Button
+          variant={showTestnets ? "default" : "outline"}
+          size="sm"
+          onClick={() => setShowTestnets(!showTestnets)}
+          data-testid="button-toggle-testnets"
+          className="shrink-0"
+        >
+          <Activity className="h-3.5 w-3.5 mr-1.5" />
+          Testnets {showTestnets ? "On" : "Off"}
+          {stats.testnets > 0 && (
+            <Badge variant="secondary" className="ml-1.5 text-[10px] px-1">
+              {stats.testnets}
+            </Badge>
+          )}
+        </Button>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
             <TabsTrigger value="all" data-testid="tab-all">All</TabsTrigger>

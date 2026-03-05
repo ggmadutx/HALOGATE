@@ -2758,6 +2758,7 @@ export const chainNetworkEnum = pgEnum("chain_network", [
   "arbitrum-mainnet",
   "base-mainnet",
   "avalanche-mainnet",
+  "vtrs-testnet",
 ]);
 
 export const chainEvidenceTypeEnum = pgEnum("chain_evidence_type", [
