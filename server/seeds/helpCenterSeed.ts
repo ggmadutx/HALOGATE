@@ -4193,6 +4193,283 @@ All tiers include core compliance features (data inventory, policy management, b
 
 Contact your account representative to discuss which tier best fits your organization's needs, or start with a lower tier and upgrade as your program grows.`,
     },
+    {
+      title: "AI Trust & Governance Dashboard",
+      slug: "ai-trust-governance-dashboard",
+      category: "AI Governance",
+      subcategory: "Trust Dashboard",
+      summary: "Complete guide to using Halogate's AI Trust & Governance Dashboard for monitoring AI agent risk, compliance control coverage, and organizational trust scores across ISO 42001, EU AI Act, SOC 2, and other frameworks.",
+      tags: ["ai governance", "trust score", "iso 42001", "eu ai act", "ai agents", "risk assessment", "control mapping", "guardrails"],
+      isFeatured: true,
+      isPublished: true,
+      content: `# AI Trust & Governance Dashboard
+
+The AI Trust & Governance Dashboard provides a centralized view of your organization's AI agent inventory, risk posture, compliance control coverage, and overall trust score. It is designed for organizations deploying AI systems that must demonstrate compliance with frameworks including ISO 42001, the EU AI Act, SOC 2, NIST CSF, and others.
+
+## Why AI Governance Matters
+
+Regulatory scrutiny of AI systems is accelerating. The EU AI Act introduces mandatory risk classification and conformity assessments for high-risk AI systems. ISO 42001 establishes a management system standard for responsible AI. Organizations that deploy AI agents — whether for customer interaction, data processing, or decision support — need systematic governance to avoid regulatory penalties, reputational damage, and operational failures.
+
+## Understanding the Trust Score
+
+The Trust Score is a composite metric (0–100) that reflects your organization's AI governance maturity:
+
+| Component | Weight | What It Measures |
+|-----------|--------|------------------|
+| Control Coverage | 40% | Percentage of applicable controls mapped and implemented across all registered AI agents |
+| Low-Risk Ratio | 30% | Proportion of AI agents classified as low or minimal risk |
+| Assessment Freshness | 30% | Recency of risk assessments — agents assessed within the last 90 days score highest |
+
+### Score Ranges
+
+- **80–100 (Excellent)**: Strong governance posture. Controls are comprehensive, risks are well-managed, and assessments are current.
+- **60–79 (Good)**: Solid foundation with some gaps. Review control mappings and schedule overdue assessments.
+- **40–59 (Needs Improvement)**: Significant gaps in control coverage or risk management. Prioritize high-risk agents.
+- **0–39 (Critical)**: Immediate action required. Major compliance gaps that could result in regulatory findings.
+
+## Dashboard Sections
+
+### 1. Trust Score Ring
+
+The circular gauge at the top of the dashboard displays your current trust score with color coding (green/amber/red) and the score breakdown by component.
+
+### 2. Agent Registry Summary
+
+Cards showing the count of AI agents by status (active, suspended, retired, pending review) and risk level (critical, high, medium, low, minimal). Click any card to filter the agent list.
+
+### 3. Framework Coverage
+
+Progress bars for each applicable compliance framework showing the percentage of controls that have been mapped and implemented. Frameworks tracked include:
+
+- **ISO 42001** — AI Management System controls
+- **EU AI Act** — Risk classification and conformity requirements
+- **SOC 2** — Trust Service Criteria for AI processing
+- **ISO 27001** — Information security controls applied to AI systems
+- **GDPR** — Data protection requirements for AI processing personal data
+- **NIST CSF** — Cybersecurity framework controls for AI infrastructure
+- **MiCA** — Markets in Crypto-Assets requirements for AI in financial services
+- **DORA** — Digital operational resilience for AI-dependent ICT services
+- **CCPA** — California privacy requirements for AI data processing
+- **HIPAA** — Health data protection for AI in healthcare applications
+
+### 4. Recent Audit Events
+
+A chronological table of the last 20 audit events related to AI governance activities, including:
+
+- Agent registrations and status changes
+- Risk assessment completions and updates
+- Control mapping additions and modifications
+- Guardrail configuration changes
+- Policy violations and remediation actions
+
+Each event shows severity (info, warning, critical), timestamp, the agent involved, and the user who performed the action.
+
+### 5. Guardrail Status
+
+Shows which AI agents have complete control mappings versus those with gaps. Agents with incomplete guardrails are flagged for attention, with direct links to configure missing controls.
+
+## Registering AI Agents
+
+Before the dashboard can provide meaningful metrics, you need to register your AI agents:
+
+1. Navigate to **AI Agent Governance** in the sidebar
+2. Click **Register Agent** and provide the agent name, description, and deployment context
+3. Classify the agent's risk level based on its use case and data access
+4. Map applicable compliance controls from your selected frameworks
+5. Complete the initial risk assessment
+
+## Risk Classification
+
+Halogate follows the EU AI Act risk classification taxonomy:
+
+- **Minimal Risk**: AI systems with negligible risk (e.g., spam filters, search optimization)
+- **Low Risk**: Limited risk systems with transparency obligations (e.g., chatbots that must disclose AI interaction)
+- **Medium Risk**: Systems requiring additional safeguards (e.g., content recommendation engines)
+- **High Risk**: Systems subject to strict requirements (e.g., credit scoring, biometric identification, employment screening)
+- **Critical Risk**: Prohibited or highly restricted systems requiring exceptional justification
+
+## Multi-Portal Access
+
+The AI Trust Dashboard is available across all three Halogate portals:
+
+- **Main App (Tenant)**: View your organization's AI governance metrics, manage agents, and track control compliance
+- **Partner Portal**: Aggregated view across all client organizations, identify clients with governance gaps, and benchmark AI trust scores
+- **Admin Portal**: Platform-wide AI governance metrics, cross-organization risk distribution, and framework adoption trends
+
+## Best Practices
+
+1. **Register all AI agents** — even low-risk ones — to maintain a complete inventory
+2. **Reassess risk quarterly** or whenever an agent's scope, data access, or deployment context changes
+3. **Map controls proactively** — don't wait for an audit to identify gaps
+4. **Monitor the trust score trend** — a declining score indicates governance drift
+5. **Use audit events** to maintain a defensible record of governance activities
+6. **Review guardrail gaps weekly** and prioritize high-risk agents with incomplete control mappings
+7. **Align risk classifications** with your organization's AI risk appetite statement
+
+## Troubleshooting
+
+### Dashboard shows no data
+Ensure you have registered at least one AI agent and completed its risk assessment. The dashboard requires agent data to calculate metrics.
+
+### Trust score seems low despite having controls
+Check assessment freshness — if risk assessments are older than 90 days, the freshness component will reduce your score. Schedule reassessments for stale agents.
+
+### Framework coverage shows 0% for a framework
+Verify that you have mapped controls from that framework to at least one agent. Framework coverage is calculated based on control mappings, not just framework selection in your regulatory scope.
+
+### Audit events not appearing
+Audit events are generated automatically when governance actions are performed. If no events appear, confirm that users have the appropriate permissions to perform governance activities.`,
+    },
+    {
+      title: "ISO 42001 AI Management System Implementation",
+      slug: "iso-42001-ai-management-system",
+      category: "AI Governance",
+      subcategory: "Standards",
+      summary: "Guide to implementing ISO 42001 AI Management System controls within Halogate, covering responsible AI development, risk management, and continuous improvement for organizations deploying AI systems.",
+      tags: ["iso 42001", "ai management system", "responsible ai", "ai risk", "certification", "controls"],
+      isFeatured: false,
+      isPublished: true,
+      content: `# ISO 42001 AI Management System Implementation
+
+ISO/IEC 42001:2023 is the international standard for establishing, implementing, maintaining, and continually improving an Artificial Intelligence Management System (AIMS). It provides a structured approach to managing AI-related risks and opportunities.
+
+## What ISO 42001 Covers
+
+ISO 42001 addresses the full lifecycle of AI systems:
+
+- **AI policy and objectives**: Establishing organizational commitment to responsible AI
+- **Risk assessment**: Identifying and evaluating AI-specific risks including bias, fairness, transparency, and safety
+- **Controls**: Implementing technical and organizational measures to manage identified risks
+- **Performance evaluation**: Monitoring, measuring, and auditing AI system behavior
+- **Continual improvement**: Adapting controls based on operational experience and evolving requirements
+
+## Key Control Areas in Halogate
+
+Halogate maps ISO 42001 controls to your registered AI agents. Key control areas include:
+
+### AI Risk Management (Annex A)
+- Risk identification and classification for each AI agent
+- Impact assessment considering affected stakeholders
+- Risk treatment plans with defined controls and owners
+
+### Data Quality and Governance
+- Training data provenance and quality assurance
+- Bias detection and mitigation measures
+- Data retention and disposal for AI training datasets
+
+### Transparency and Explainability
+- Documentation of AI decision-making processes
+- User notification requirements for AI-generated outputs
+- Explainability mechanisms appropriate to risk level
+
+### Human Oversight
+- Defined escalation procedures for AI decisions
+- Override capabilities for high-risk AI outputs
+- Monitoring dashboards for AI system behavior
+
+## Getting Started
+
+1. Register your AI agents in the AI Agent Governance module
+2. Map ISO 42001 controls to each agent based on its risk classification
+3. Document your AI policy and publish it through the Policies module
+4. Conduct initial risk assessments using the Risk Assessment module
+5. Collect evidence of control implementation for audit readiness
+6. Monitor ongoing compliance through the AI Trust Dashboard
+
+## Certification Path
+
+Organizations seeking ISO 42001 certification should:
+
+1. Complete control mapping for all AI agents (target 100% coverage)
+2. Maintain evidence collection for at least 3 months before the certification audit
+3. Conduct an internal audit using Halogate's audit readiness tools
+4. Address any non-conformities identified during internal audit
+5. Engage an accredited certification body for the external audit
+
+Halogate's evidence collection, blockchain anchoring, and audit trail features provide the documentation auditors need to verify control effectiveness.`,
+    },
+    {
+      title: "EU AI Act Compliance for Web3 Organizations",
+      slug: "eu-ai-act-compliance-web3",
+      category: "AI Governance",
+      subcategory: "Regulations",
+      summary: "Practical guide to EU AI Act compliance for Web3 and blockchain organizations, covering risk classification, conformity assessments, transparency obligations, and how Halogate automates compliance workflows.",
+      tags: ["eu ai act", "regulation", "risk classification", "conformity assessment", "transparency", "web3", "blockchain"],
+      isFeatured: false,
+      isPublished: true,
+      content: `# EU AI Act Compliance for Web3 Organizations
+
+The EU AI Act (Regulation 2024/1689) is the world's first comprehensive legal framework for artificial intelligence. It establishes a risk-based approach to regulating AI systems, with obligations ranging from transparency requirements for low-risk systems to strict conformity assessments for high-risk systems.
+
+## Why It Matters for Web3
+
+Web3 organizations increasingly deploy AI for:
+
+- **DeFi protocols**: Risk scoring, fraud detection, automated market making
+- **NFT platforms**: Content moderation, pricing algorithms, recommendation engines
+- **DAOs**: Governance analysis, proposal evaluation, treasury management
+- **Compliance**: Transaction monitoring, sanctions screening, KYC/AML automation
+
+Many of these applications fall under the EU AI Act's high-risk category, particularly those involving financial services, biometric processing, or critical infrastructure.
+
+## Risk Classification
+
+The EU AI Act defines four risk tiers:
+
+### Unacceptable Risk (Prohibited)
+- Social scoring by governments
+- Real-time biometric identification in public spaces (with limited exceptions)
+- Manipulation of vulnerable groups
+
+### High Risk
+- Credit scoring and financial risk assessment
+- Biometric identification and categorization
+- Critical infrastructure management
+- Employment-related AI (recruitment, performance evaluation)
+- Access to essential services
+
+### Limited Risk (Transparency Obligations)
+- Chatbots and conversational AI (must disclose AI interaction)
+- Emotion recognition systems
+- Deep fakes and synthetic content generation
+
+### Minimal Risk
+- Spam filters
+- AI-enabled video games
+- Search optimization
+
+## Halogate's EU AI Act Controls
+
+When you select the EU AI Act framework in your regulatory scope, Halogate maps the following control categories to your AI agents:
+
+1. **Risk Classification** — Systematic classification of each AI agent against the Act's risk taxonomy
+2. **Conformity Assessment** — Documentation and testing requirements for high-risk systems
+3. **Transparency** — User notification and disclosure requirements
+4. **Human Oversight** — Mechanisms for human intervention and override
+5. **Data Governance** — Training data quality, bias testing, and documentation
+6. **Technical Documentation** — System architecture, performance metrics, and testing results
+7. **Post-Market Monitoring** — Ongoing performance monitoring and incident reporting
+8. **Registration** — EU database registration for high-risk AI systems
+
+## Implementation Steps
+
+1. **Inventory**: Register all AI agents in Halogate's AI Agent Governance module
+2. **Classify**: Assign risk classifications based on the AI system's intended purpose and deployment context
+3. **Map Controls**: Map applicable EU AI Act controls to each agent
+4. **Assess**: Complete risk assessments documenting potential harms and mitigation measures
+5. **Implement**: Put technical and organizational controls in place
+6. **Evidence**: Collect evidence of control implementation through Halogate's evidence module
+7. **Monitor**: Use the AI Trust Dashboard to track ongoing compliance and assessment freshness
+
+## Timeline
+
+- **February 2025**: Prohibition of unacceptable risk AI systems takes effect
+- **August 2025**: Governance rules and obligations for general-purpose AI models apply
+- **August 2026**: Full application of high-risk AI system requirements
+- **August 2027**: Extended deadline for high-risk AI in regulated products (medical devices, vehicles, etc.)
+
+Organizations should begin compliance preparations now to ensure readiness by the applicable deadlines.`,
+    },
   ];
 }
 
@@ -4406,6 +4683,21 @@ function getHelpPanels() {
         { title: "Compliance Hub", url: "/compliance-hub" },
         { title: "Training", url: "/training" },
         { title: "Data Inventory", url: "/data-inventory" },
+      ],
+    },
+    {
+      pageKey: "ai_trust_dashboard",
+      title: "AI Trust & Governance Dashboard",
+      overview: "The AI Trust & Governance Dashboard provides a consolidated view of your organization's AI agent inventory, risk posture, compliance control coverage, and overall trust score. It tracks governance maturity across 10 frameworks including ISO 42001, EU AI Act, SOC 2, GDPR, and NIST CSF, giving you a single pane of glass for AI compliance.",
+      whyItMatters: "AI regulation is no longer theoretical. The EU AI Act imposes mandatory risk classification and conformity assessments, with penalties up to 35 million euros or 7% of global turnover. ISO 42001 certification is becoming a procurement requirement for enterprise AI vendors. Without systematic governance, organizations face regulatory penalties, audit failures, and loss of client trust. The AI Trust Dashboard provides the continuous monitoring and evidence trail that auditors and regulators expect, while the trust score gives executives a clear metric for board-level reporting on AI governance maturity.",
+      howToUse: "1. Review the Trust Score at the top of the dashboard — this weighted metric (0–100) combines control coverage (40%), low-risk agent ratio (30%), and assessment freshness (30%).\n2. Check the Agent Registry Summary cards to see agent counts by status (active, suspended, retired) and risk level (critical, high, medium, low, minimal).\n3. Examine Framework Coverage progress bars to identify which frameworks have gaps in control mapping — prioritize frameworks below 80% coverage.\n4. Review Recent Audit Events to track governance activities including agent registrations, risk assessments, and control mapping changes.\n5. Check Guardrail Status to identify agents with incomplete control mappings that need attention.\n6. Click on any metric to drill down into the underlying data for detailed analysis.",
+      bestPractices: "Register all AI agents — including low-risk ones — to maintain a complete inventory for auditors. Reassess agent risk quarterly or whenever deployment context changes. Target 100% control mapping coverage for high-risk and critical agents before certification audits. Monitor the trust score trend weekly and investigate any decline greater than 5 points. Use audit events as evidence for ISO 42001 and EU AI Act conformity assessments. Set up automated alerts for agents whose risk assessments are older than 60 days to maintain assessment freshness. Review guardrail gaps during weekly governance meetings and assign remediation owners.",
+      relatedLinks: [
+        { title: "AI Agent Governance", url: "/ai-agent-governance" },
+        { title: "Compliance Hub", url: "/compliance-hub" },
+        { title: "Risk Assessment", url: "/risk-assessment" },
+        { title: "Evidence Collection", url: "/evidence" },
+        { title: "Audit Readiness", url: "/audit-readiness" },
       ],
     },
   ];

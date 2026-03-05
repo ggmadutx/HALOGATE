@@ -251,6 +251,7 @@ const kbCategoryIcons: Record<string, any> = {
   "Training": GraduationCap,
   "Reporting": BarChart3,
   "Integrations": Plug,
+  "AI Governance": ShieldCheck,
 };
 
 const helpPanelIcons: Record<string, any> = {
@@ -269,6 +270,7 @@ const helpPanelIcons: Record<string, any> = {
   compliance_hub: Shield,
   audit_readiness: ClipboardCheck,
   settings: Settings,
+  ai_trust_dashboard: ShieldCheck,
 };
 
 function KnowledgeBaseTab() {
