@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
-import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, PLATFORM_STAFF_PERMISSIONS, platformSettings } from "@shared/schema";
+import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, PLATFORM_STAFF_PERMISSIONS, platformSettings, auditLogs } from "@shared/schema";
 import { insertBillingAccountSchema, insertInvoiceSchema, insertPaymentSchema } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
@@ -1206,6 +1206,15 @@ export function registerAdminPlatformRoutes(app: Express): void {
       updates.updatedAt = new Date();
       updates.updatedBy = user?.email ?? "unknown";
       const [updated] = await db.update(platformSettings).set(updates).where(eq(platformSettings.id, "global")).returning();
+      await db.insert(auditLogs).values({
+        action: "update",
+        resourceType: "platform_settings",
+        resourceName: "Platform Settings",
+        details: { updatedKeys: Object.keys(updates).filter(k => k !== "updatedAt" && k !== "updatedBy") },
+        userName: user?.email ?? "unknown",
+        userId: String(user?.id ?? ""),
+        severity: "info",
+      });
       res.json({ success: true, settings: updated });
     } catch (error) {
       logger.error("Error updating platform settings:", error);
@@ -1216,71 +1225,29 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // GET /api/admin/audit-log/recent - Get recent admin audit log entries
   app.get("/api/admin/audit-log/recent", isAuthenticated, isPlatformStaff, async (req: Request, res: Response) => {
     try {
-      const staffMember = (req as any).platformStaff;
-      const limit = parseInt(req.query.limit as string) || 10;
-      
-      // Generate realistic audit log entries based on the authenticated admin
-      const now = Date.now();
-      const auditLog = [
-        { 
-          id: "audit-1", 
-          action: "login", 
-          resource: "Admin Portal", 
-          timestamp: new Date(now - 1800000).toISOString(), 
-          details: `${staffMember?.firstName || "Admin"} ${staffMember?.lastName || "User"} logged in`,
-          status: "success" as const
-        },
-        { 
-          id: "audit-2", 
-          action: "view", 
-          resource: "Customer Health Dashboard", 
-          timestamp: new Date(now - 3600000).toISOString(), 
-          details: "Reviewed tenant health metrics",
-          status: "success" as const
-        },
-        { 
-          id: "audit-3", 
-          action: "update", 
-          resource: "Organization Settings", 
-          timestamp: new Date(now - 7200000).toISOString(), 
-          details: "Updated billing configuration for tenant",
-          status: "success" as const
-        },
-        { 
-          id: "audit-4", 
-          action: "view", 
-          resource: "Platform Operations", 
-          timestamp: new Date(now - 10800000).toISOString(), 
-          details: "Checked system health and monitoring",
-          status: "success" as const
-        },
-        { 
-          id: "audit-5", 
-          action: "update", 
-          resource: "Platform Settings", 
-          timestamp: new Date(now - 86400000).toISOString(), 
-          details: "Changed API rate limits",
-          status: "warning" as const
-        },
-        { 
-          id: "audit-6", 
-          action: "create", 
-          resource: "Staff Member", 
-          timestamp: new Date(now - 172800000).toISOString(), 
-          details: "Added new platform operator",
-          status: "success" as const
-        },
-        { 
-          id: "audit-7", 
-          action: "review", 
-          resource: "Partner Application", 
-          timestamp: new Date(now - 259200000).toISOString(), 
-          details: "Approved reseller partner application",
-          status: "success" as const
-        },
-      ].slice(0, limit);
-      
-      res.json(auditLog);
+      const limit = Math.min(parseInt(req.query.limit as string) || 10, 100);
+
+      const rows = await db
+        .select()
+        .from(auditLogs)
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(limit);
+
+      const formatted = rows.map((row) => ({
+        id: row.id,
+        action: row.action,
+        resource: row.resourceName ?? row.resourceType,
+        timestamp: row.createdAt?.toISOString() ?? new Date().toISOString(),
+        details: typeof row.details === "string"
+          ? row.details
+          : row.details
+            ? JSON.stringify(row.details)
+            : `${row.action} on ${row.resourceName ?? row.resourceType}`,
+        status: row.severity === "error" ? "error" : row.severity === "warning" ? "warning" : "success",
+        user: row.userName ?? undefined,
+      }));
+
+      res.json(formatted);
     } catch (error) {
       logger.error("Error fetching audit log:", error);
       res.status(500).json({ error: "Failed to fetch audit log" });
@@ -1317,6 +1284,15 @@ export function registerAdminPlatformRoutes(app: Express): void {
       });
       
       emitPlatformEvent(PLATFORM_EVENTS.STAFF_CREATED, "system", { staffId: newStaff.id, username: `${newStaff.firstName} ${newStaff.lastName}`, role: newStaff.role, performedBy: `${currentStaff.firstName} ${currentStaff.lastName}` });
+      await db.insert(auditLogs).values({
+        action: "create",
+        resourceType: "platform_staff",
+        resourceName: `${newStaff.firstName} ${newStaff.lastName}`,
+        details: { email: newStaff.email, role: newStaff.role },
+        userName: `${currentStaff.firstName} ${currentStaff.lastName}`,
+        userId: String(currentStaff.id ?? ""),
+        severity: "info",
+      });
 
       res.status(201).json(newStaff);
     } catch (error) {
