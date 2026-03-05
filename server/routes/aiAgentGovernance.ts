@@ -1,8 +1,8 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
 import { isAuthenticated, requireRole, requirePlatformRole, validateBody } from "./shared/middleware";
-import { aiAgents, aiAgentControlMappings, aiAgentAuditEvents, insertAiAgentSchema, insertAiAgentControlMappingSchema, insertAiAgentAuditEventSchema } from "@shared/schema";
-import { eq, and, desc, count, sql } from "drizzle-orm";
+import { aiAgents, aiAgentControlMappings, aiAgentAuditEvents, insertAiAgentSchema, insertAiAgentControlMappingSchema, insertAiAgentAuditEventSchema, incidents, aiOutputValidations } from "@shared/schema";
+import { eq, and, desc, count, sql, gte } from "drizzle-orm";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 
@@ -212,6 +212,25 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       if (!updated) {
         return res.status(404).json({ error: "Audit event not found" });
       }
+
+      // Auto-create an incident when an audit event is escalated
+      if (reviewStatus === "escalated") {
+        const agentName = updated.agentId
+          ? (await db.select({ name: aiAgents.name }).from(aiAgents).where(eq(aiAgents.id, updated.agentId)).limit(1))[0]?.name ?? "Unknown Agent"
+          : "Unknown Agent";
+        const riskScore = updated.riskScore ?? 0;
+        const severity = riskScore >= 80 ? "critical" : riskScore >= 60 ? "high" : riskScore >= 40 ? "medium" : "low";
+        await db.insert(incidents).values({
+          orgProfileId,
+          title: `AI Agent Escalation: ${agentName} — ${updated.eventType.replace(/_/g, " ")}`,
+          description: `Escalated from AI Trust Dashboard.\n\nEvent: ${updated.description}\nRisk Score: ${riskScore}\nAgent: ${agentName}\nEvent ID: ${updated.id}`,
+          severity,
+          status: "open",
+          affectedSystems: agentName,
+        });
+        logger.info(`[AIGovernance] Created incident for escalated audit event ${updated.id} (agent: ${agentName})`);
+      }
+
       res.json(updated);
     } catch (error) {
       logger.error("Error updating audit event:", error);
@@ -1156,6 +1175,46 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       const pendingReviewCount = auditEvents.filter(e => e.reviewStatus === "pending").length;
       const highRiskEventCount = auditEvents.filter(e => (e.riskScore ?? 0) >= 70).length;
 
+      // Validation summary — from existing aiOutputValidations table
+      const thirtyDaysAgoTs = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const validationRows = await db
+        .select({
+          total: count(),
+          passed: sql<number>`count(*) filter (where ${aiOutputValidations.validationStatus} = 'passed')`,
+          warnings: sql<number>`count(*) filter (where ${aiOutputValidations.validationStatus} = 'warning')`,
+          failed: sql<number>`count(*) filter (where ${aiOutputValidations.validationStatus} = 'failed')`,
+          avgScore: sql<number>`coalesce(avg(${aiOutputValidations.overallScore}), 0)`,
+          highHallucinationRisk: sql<number>`count(*) filter (where ${aiOutputValidations.hallucinationRisk} in ('high', 'medium'))`,
+        })
+        .from(aiOutputValidations)
+        .where(and(
+          eq(aiOutputValidations.orgProfileId, orgProfileId),
+          gte(aiOutputValidations.createdAt, thirtyDaysAgoTs)
+        ));
+      const vr = validationRows[0];
+      const validationSummary = {
+        total: Number(vr?.total ?? 0),
+        passed: Number(vr?.passed ?? 0),
+        warnings: Number(vr?.warnings ?? 0),
+        failed: Number(vr?.failed ?? 0),
+        avgScore: Math.round(Number(vr?.avgScore ?? 0)),
+        highHallucinationRisk: Number(vr?.highHallucinationRisk ?? 0),
+      };
+
+      // Provider breakdown — derived from aiAgents.vendor (no extra query)
+      const providerBreakdown: Array<{ vendor: string; agentCount: number; riskLevels: Record<string, number> }> = [];
+      const vendorMap = new Map<string, { agentCount: number; riskLevels: Record<string, number> }>();
+      for (const agent of agents) {
+        const vendor = agent.vendor || "Unknown";
+        if (!vendorMap.has(vendor)) vendorMap.set(vendor, { agentCount: 0, riskLevels: {} });
+        const entry = vendorMap.get(vendor)!;
+        entry.agentCount++;
+        const risk = agent.riskLevel || "medium";
+        entry.riskLevels[risk] = (entry.riskLevels[risk] || 0) + 1;
+      }
+      vendorMap.forEach((val, vendor) => providerBreakdown.push({ vendor, ...val }));
+      providerBreakdown.sort((a, b) => b.agentCount - a.agentCount);
+
       res.json({
         trustScore,
         agentCount: totalAgents,
@@ -1171,6 +1230,8 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
         guardrailStatus,
         pendingReviewCount,
         highRiskEventCount,
+        validationSummary,
+        providerBreakdown,
       });
     } catch (error) {
       logger.error("Error fetching trust dashboard:", error);

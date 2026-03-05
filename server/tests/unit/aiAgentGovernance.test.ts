@@ -181,3 +181,135 @@ describe('AI Agent Governance — Agent Status Transitions', () => {
     expect(allowedTransitions("inactive")).toHaveLength(0);
   });
 });
+
+// ─── Escalation → incident mapping logic ─────────────────────────────────────
+
+function riskScoreToSeverity(riskScore: number): "low" | "medium" | "high" | "critical" {
+  if (riskScore >= 80) return "critical";
+  if (riskScore >= 60) return "high";
+  if (riskScore >= 40) return "medium";
+  return "low";
+}
+
+describe('AI Agent Governance — Escalation → Incident Severity Mapping', () => {
+  it('maps riskScore >= 80 to critical', () => {
+    expect(riskScoreToSeverity(80)).toBe("critical");
+    expect(riskScoreToSeverity(100)).toBe("critical");
+  });
+
+  it('maps riskScore 60-79 to high', () => {
+    expect(riskScoreToSeverity(60)).toBe("high");
+    expect(riskScoreToSeverity(79)).toBe("high");
+  });
+
+  it('maps riskScore 40-59 to medium', () => {
+    expect(riskScoreToSeverity(40)).toBe("medium");
+    expect(riskScoreToSeverity(59)).toBe("medium");
+  });
+
+  it('maps riskScore < 40 to low', () => {
+    expect(riskScoreToSeverity(0)).toBe("low");
+    expect(riskScoreToSeverity(39)).toBe("low");
+  });
+});
+
+// ─── Validation summary derivation ──────────────────────────────────────────
+
+interface ValidationRow { validationStatus: string; overallScore: number; hallucinationRisk: string }
+
+function deriveValidationSummary(rows: ValidationRow[]) {
+  const total = rows.length;
+  const passed = rows.filter(r => r.validationStatus === "passed").length;
+  const warnings = rows.filter(r => r.validationStatus === "warning").length;
+  const failed = rows.filter(r => r.validationStatus === "failed").length;
+  const avgScore = total > 0 ? Math.round(rows.reduce((s, r) => s + r.overallScore, 0) / total) : 0;
+  const highHallucinationRisk = rows.filter(r => r.hallucinationRisk === "high" || r.hallucinationRisk === "medium").length;
+  return { total, passed, warnings, failed, avgScore, highHallucinationRisk };
+}
+
+describe('AI Agent Governance — Validation Summary Derivation', () => {
+  const rows: ValidationRow[] = [
+    { validationStatus: "passed", overallScore: 90, hallucinationRisk: "low" },
+    { validationStatus: "passed", overallScore: 80, hallucinationRisk: "none" },
+    { validationStatus: "warning", overallScore: 60, hallucinationRisk: "medium" },
+    { validationStatus: "failed", overallScore: 30, hallucinationRisk: "high" },
+  ];
+
+  it('counts statuses correctly', () => {
+    const s = deriveValidationSummary(rows);
+    expect(s.passed).toBe(2);
+    expect(s.warnings).toBe(1);
+    expect(s.failed).toBe(1);
+    expect(s.total).toBe(4);
+  });
+
+  it('computes average score', () => {
+    expect(deriveValidationSummary(rows).avgScore).toBe(65); // (90+80+60+30)/4 = 65
+  });
+
+  it('flags medium and high hallucination risk only', () => {
+    expect(deriveValidationSummary(rows).highHallucinationRisk).toBe(2);
+  });
+
+  it('returns zeros for empty input', () => {
+    const s = deriveValidationSummary([]);
+    expect(s.total).toBe(0);
+    expect(s.avgScore).toBe(0);
+    expect(s.highHallucinationRisk).toBe(0);
+  });
+});
+
+// ─── Provider breakdown derivation ──────────────────────────────────────────
+
+interface AgentStub { vendor: string | null; riskLevel: string | null }
+
+function deriveProviderBreakdown(agents: AgentStub[]) {
+  const vendorMap = new Map<string, { agentCount: number; riskLevels: Record<string, number> }>();
+  for (const agent of agents) {
+    const vendor = agent.vendor || "Unknown";
+    if (!vendorMap.has(vendor)) vendorMap.set(vendor, { agentCount: 0, riskLevels: {} });
+    const entry = vendorMap.get(vendor)!;
+    entry.agentCount++;
+    const risk = agent.riskLevel || "medium";
+    entry.riskLevels[risk] = (entry.riskLevels[risk] || 0) + 1;
+  }
+  const result: Array<{ vendor: string; agentCount: number; riskLevels: Record<string, number> }> = [];
+  vendorMap.forEach((val, vendor) => result.push({ vendor, ...val }));
+  return result.sort((a, b) => b.agentCount - a.agentCount);
+}
+
+describe('AI Agent Governance — Provider Breakdown Derivation', () => {
+  const agents: AgentStub[] = [
+    { vendor: "OpenAI", riskLevel: "low" },
+    { vendor: "OpenAI", riskLevel: "high" },
+    { vendor: "Anthropic", riskLevel: "medium" },
+    { vendor: null, riskLevel: "low" },
+  ];
+
+  it('groups agents by vendor', () => {
+    const breakdown = deriveProviderBreakdown(agents);
+    const openai = breakdown.find(p => p.vendor === "OpenAI");
+    expect(openai?.agentCount).toBe(2);
+  });
+
+  it('falls back to "Unknown" for null vendor', () => {
+    const breakdown = deriveProviderBreakdown(agents);
+    expect(breakdown.find(p => p.vendor === "Unknown")?.agentCount).toBe(1);
+  });
+
+  it('sorts by agentCount descending', () => {
+    const breakdown = deriveProviderBreakdown(agents);
+    expect(breakdown[0].vendor).toBe("OpenAI");
+  });
+
+  it('tracks risk levels per provider', () => {
+    const breakdown = deriveProviderBreakdown(agents);
+    const openai = breakdown.find(p => p.vendor === "OpenAI")!;
+    expect(openai.riskLevels["low"]).toBe(1);
+    expect(openai.riskLevels["high"]).toBe(1);
+  });
+
+  it('returns empty array for no agents', () => {
+    expect(deriveProviderBreakdown([])).toHaveLength(0);
+  });
+});

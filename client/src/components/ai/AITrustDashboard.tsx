@@ -35,6 +35,10 @@ import {
   ArrowUpCircle,
   ClipboardCheck,
   ClipboardList,
+  Cpu,
+  Zap,
+  TrendingUp,
+  AlertOctagon,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -76,6 +80,15 @@ interface TrustDashboardData {
   }>;
   pendingReviewCount?: number;
   highRiskEventCount?: number;
+  validationSummary?: {
+    total: number;
+    passed: number;
+    warnings: number;
+    failed: number;
+    avgScore: number;
+    highHallucinationRisk: number;
+  };
+  providerBreakdown?: Array<{ vendor: string; agentCount: number; riskLevels: Record<string, number> }>;
   platformTrustScore?: number;
   totalAgents?: number;
   totalOrganizations?: number;
@@ -620,6 +633,81 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
           )}
         </CardContent>
       </Card>
+
+      {data.validationSummary && data.validationSummary.total > 0 && (
+        <Card data-testid="card-validation-signals">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2"><Zap className="w-4 h-4" />Output Validation Signals</CardTitle>
+            <CardDescription>AI output quality and hallucination risk — last 30 days ({data.validationSummary.total} validations)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+              <div data-testid="stat-validations-passed">
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-500" />Passed</p>
+                <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{data.validationSummary.passed}</p>
+              </div>
+              <div data-testid="stat-validations-warnings">
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-yellow-500" />Warnings</p>
+                <p className="text-xl font-bold text-yellow-600 dark:text-yellow-400">{data.validationSummary.warnings}</p>
+              </div>
+              <div data-testid="stat-validations-failed">
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><XCircle className="w-3 h-3 text-red-500" />Failed</p>
+                <p className="text-xl font-bold text-red-600 dark:text-red-400">{data.validationSummary.failed}</p>
+              </div>
+              <div data-testid="stat-validations-avg-score">
+                <p className="text-xs text-muted-foreground mb-1 flex items-center gap-1"><TrendingUp className="w-3 h-3" />Avg Score</p>
+                <p className={`text-xl font-bold ${getScoreColor(data.validationSummary.avgScore)}`}>{data.validationSummary.avgScore}</p>
+              </div>
+            </div>
+            {data.validationSummary.highHallucinationRisk > 0 && (
+              <div className="flex items-center gap-2 p-3 rounded-md bg-orange-500/10 border border-orange-500/20" data-testid="alert-hallucination-risk">
+                <AlertOctagon className="w-4 h-4 text-orange-500 shrink-0" />
+                <p className="text-sm text-orange-700 dark:text-orange-400">
+                  <span className="font-semibold">{data.validationSummary.highHallucinationRisk}</span> output{data.validationSummary.highHallucinationRisk !== 1 ? "s" : ""} flagged with medium/high hallucination risk in the last 30 days
+                </p>
+              </div>
+            )}
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs text-muted-foreground">Pass rate</span>
+                <span className="text-xs font-medium">{data.validationSummary.total > 0 ? Math.round((data.validationSummary.passed / data.validationSummary.total) * 100) : 0}%</span>
+              </div>
+              <Progress value={data.validationSummary.total > 0 ? (data.validationSummary.passed / data.validationSummary.total) * 100 : 0} className="h-2" />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {data.providerBreakdown && data.providerBreakdown.length > 0 && (
+        <Card data-testid="card-provider-breakdown">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2"><Cpu className="w-4 h-4" />AI Providers in Use</CardTitle>
+            <CardDescription>Agent distribution across model providers</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {data.providerBreakdown.map((p) => (
+                <div key={p.vendor} className="flex items-center justify-between gap-4 p-3 rounded-md border" data-testid={`provider-row-${p.vendor}`}>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />
+                    <span className="text-sm font-medium truncate">{p.vendor}</span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-1 flex-wrap justify-end">
+                      {Object.entries(p.riskLevels).map(([risk, cnt]) => (
+                        <Badge key={risk} className={`${RISK_BADGE_CLASSES[risk] || "bg-muted text-muted-foreground border-0"} text-xs`}>
+                          {cnt} {risk}
+                        </Badge>
+                      ))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">{p.agentCount} agent{p.agentCount !== 1 ? "s" : ""}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {mode === "admin" && data.totalOrganizations !== undefined && (
         <Card data-testid="card-platform-overview">
