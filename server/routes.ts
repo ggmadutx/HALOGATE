@@ -140,7 +140,6 @@ import subprocessorRoutes from "./routes/subprocessor-routes";
 import documentVersionRoutes from "./routes/document-version-routes";
 import dsarRoutes from "./routes/dsar";
 import tenantDataExportRoutes from "./routes/tenantDataExports";
-import professionalServicesRoutes from "./routes/professionalServices";
 import billingRoutes from "./routes/billing";
 import macieRoutes from "./routes/macieRoutes";
 import nitroEnclavesRoutes from "./routes/nitroEnclavesRoutes";
@@ -3496,10 +3495,6 @@ export async function registerRoutes(
   app.use("/api/dsar", isAuthenticated, dsarRoutes);
   app.use("/api/tenant-exports", isAuthenticated, tenantDataExportRoutes);
 
-  // ============================================================================
-  // Professional Services Routes - DEA, Licensing, Veterinary (Traditional Track)
-  // ============================================================================
-  app.use("/api/professional-services", isAuthenticated, professionalServicesRoutes);
   app.use("/api/billing", isAuthenticated, billingRoutes);
 
   // ============================================================================

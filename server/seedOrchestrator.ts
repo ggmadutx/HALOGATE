@@ -25,7 +25,6 @@ import { seedIncidentBreachData } from "./seeds/incidentBreachSeed";
 import { seedIncidentsData } from "./seeds/incidentsSeed";
 import { seedVendorRiskData } from "./seeds/vendorRiskSeed";
 import { seedComplianceCalendar } from "./seeds/complianceCalendarSeed";
-import { seedProfessionalServices } from "./seeds/professionalServicesSeed";
 import { seedAutomationWorkflows } from "./seeds/automationWorkflowsSeed";
 import { seedMifidIICompliance } from "./seeds/mifidIISeed";
 import { seedDltPilotCompliance } from "./seeds/dltPilotRegimeSeed";
@@ -199,7 +198,6 @@ export async function runAllSeeds(): Promise<void> {
       { name: "IncidentBreach", fn: seedIncidentBreachData },
       { name: "Incidents", fn: seedIncidentsData },
       { name: "VendorRisk", fn: seedVendorRiskData },
-      { name: "ProfessionalServices", fn: seedProfessionalServices },
     ];
     
     const batch12: SeedTask[] = [

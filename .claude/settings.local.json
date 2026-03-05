@@ -161,7 +161,21 @@
       "Bash(npx ts-node --esm scripts/run-risk-workshop.ts 2>&1 | head -20)",
       "Bash(node_modules/.bin/tsx scripts/run-risk-workshop.ts 2>&1)",
       "Bash(node_modules/.bin/sucrase-node scripts/run-risk-workshop.ts 2>&1)",
-      "Bash(./node_modules/.bin/tsx scripts/run-risk-workshop.ts 2>&1)"
+      "Bash(./node_modules/.bin/tsx scripts/run-risk-workshop.ts 2>&1)",
+      "Bash(git log --oneline -15 --format=\"%H %s\" | head -15 | while read hash msg; do echo \"=== $hash: $msg ===\"; git diff-tree --no-commit-id -r --name-only $hash; done)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | grep -v \"node_modules\" | head -40)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | grep -v \"node_modules\" | head -20)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | grep -v \"node_modules\" | head -10)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | head -50)",
+      "Bash(for f in fedrampControlsSeed apacMenaControlsSeed apacTier3ControlsSeed asiaControlsSeed koreaAustraliaControlsSeed nzLatamControlsSeed usRegulatoryFrameworksSeed industryFrameworksSeed caspEsmaSeed soxControlsSeed isoCompletionSeed isoEvidenceSeed doraCompletionSeed doraModulesSeed micaCompletionSeed micaExtendedModulesSeed micaGovernanceSeed micaModulesSeed; do\n  echo \"=== $f ===\"\n  head -5 server/seeds/${f}.ts 2>/dev/null | grep \"export\"\ndone)",
+      "Bash(for f in fedrampControlsSeed apacMenaControlsSeed apacTier3ControlsSeed asiaControlsSeed koreaAustraliaControlsSeed nzLatamControlsSeed usRegulatoryFrameworksSeed industryFrameworksSeed soxControlsSeed micaModulesSeed; do\n  echo \"=== $f ===\"\n  grep \"^export async function\\\\|^export function\" server/seeds/${f}.ts | head -2\ndone)",
+      "Bash(for f in caspEsmaSeed isoCompletionSeed isoEvidenceSeed doraCompletionSeed doraModulesSeed micaCompletionSeed micaExtendedModulesSeed micaGovernanceSeed auditEvidencePackagingSeed auditPhase4Seed auditRemediationSeed auditStage2Phase3Seed; do\n  echo \"=== $f ===\"\n  grep \"^export async function\\\\|^export function\" server/seeds/${f}.ts | head -2\ndone)",
+      "Bash(grep \"^export async function\\\\|^export function\" server/seeds/auditRemediationSeed.ts | head -3\ngrep \"^export async function\\\\|^export function\" server/seeds/clientOnboardingSeed.ts | head -2\ngrep \"^export async function\\\\|^export function\" server/seeds/customerExperienceSeed.ts | head -2\ngrep \"^export async function\\\\|^export function\" server/seeds/helpCenterSeed.ts | head -2\ngrep \"^export async function\\\\|^export function\" server/seeds/integrationConnectorsSeed.ts | head -2\ngrep \"^export async function\\\\|^export function\" server/seeds/regulatoryUpdatesSeed.ts | head -2\ngrep \"^export async function\\\\|^export function\" server/seeds/globalFrameworksExpansion.ts 2>/dev/null | head -2 || echo \"FILE NOT FOUND\")",
+      "Bash(grep \"orgProfileId\\\\|= \\\\\"1\\\\\"\\\\|halogate\\\\|demo\" server/seeds/doraCompletionSeed.ts | head -5\ngrep \"orgId\\\\|orgProfileId\\\\|= \\\\\"1\\\\\"\\\\|halogate\" server/seeds/micaGovernanceSeed.ts | head -5)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | grep -E \"aiAgentsSeed|maturityQuestions|smartRecommendations|auditRemediation|ERROR\" | head -30)",
+      "Bash(node_modules/.bin/tsc --noEmit 2>&1 | head -30)",
+      "Bash(grep -n \"router\\\\.\\\\|export.*router\\\\|Route\\\\|apiRouter\" server/routes/professionalServices.ts 2>/dev/null | head -5\ngrep -n \"^export\\\\|router\\\\.\" server/routes/professionalServices.ts 2>/dev/null | head -10)",
+      "Bash(grep -rn \"professionalServices\\\\|professional-services\" server/routes.ts 2>/dev/null | head -5\ngrep -rn \"professional-services\\\\|professionalServices\" server/seeds/ --include=\"*.ts\" 2>/dev/null | head -5)"
     ]
   }
 }
