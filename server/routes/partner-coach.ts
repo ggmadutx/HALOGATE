@@ -7,8 +7,8 @@
 
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { partnerCoachSessions, resellerPartners, resellerClientSubmissions } from "@shared/schema";
-import { eq, and, isNull, desc, sql } from "drizzle-orm";
+import { partnerCoachSessions, resellerPartners, resellerClientSubmissions, policies, dsarRequests } from "@shared/schema";
+import { eq, and, isNull, desc, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { logger } from "../logger";
 
@@ -373,6 +373,94 @@ export function registerPartnerCoachRoutes(app: Express) {
         return res.status(403).json({ error: "You can only view your own clients" });
       }
 
+      const provisionedOrgId = client[0].provisionedOrgId;
+      let complianceMetrics: Record<string, number | boolean>;
+      let recentActivity: { id: string; action: string; item: string; timestamp: string }[];
+
+      if (provisionedOrgId) {
+        const startOfMonth = new Date();
+        startOfMonth.setDate(1);
+        startOfMonth.setHours(0, 0, 0, 0);
+
+        const [policyCounts] = await db
+          .select({
+            total: sql<number>`count(*)::int`,
+            published: sql<number>`count(*) filter (where status = 'published')::int`,
+          })
+          .from(policies)
+          .where(eq(policies.orgProfileId, provisionedOrgId));
+
+        const [dsarCounts] = await db
+          .select({
+            thisMonth: sql<number>`count(*)::int`,
+            pending: sql<number>`count(*) filter (where status in ('pending', 'in_progress'))::int`,
+            withDeadline: sql<number>`count(*) filter (where status = 'pending' and deadline_date > now())::int`,
+          })
+          .from(dsarRequests)
+          .where(
+            and(
+              eq(dsarRequests.orgProfileId, provisionedOrgId),
+              gte(dsarRequests.createdAt, startOfMonth)
+            )
+          );
+
+        const total = policyCounts?.total ?? 0;
+        const published = policyCounts?.published ?? 0;
+        const overallScore = total > 0 ? Math.round((published / total) * 100) : 0;
+
+        complianceMetrics = {
+          overallScore,
+          policiesCompleted: published,
+          totalPolicies: total,
+          dsarsThisMonth: dsarCounts?.thisMonth ?? 0,
+          pendingTasks: dsarCounts?.pending ?? 0,
+          upcomingDeadlines: dsarCounts?.withDeadline ?? 0,
+          provisioned: true,
+        };
+
+        const recentPolicies = await db
+          .select({ id: policies.id, title: policies.title, status: policies.status, updatedAt: policies.updatedAt })
+          .from(policies)
+          .where(eq(policies.orgProfileId, provisionedOrgId))
+          .orderBy(desc(policies.updatedAt))
+          .limit(3);
+
+        const recentDsars = await db
+          .select({ id: dsarRequests.id, ticketNumber: dsarRequests.ticketNumber, type: dsarRequests.type, status: dsarRequests.status, createdAt: dsarRequests.createdAt })
+          .from(dsarRequests)
+          .where(eq(dsarRequests.orgProfileId, provisionedOrgId))
+          .orderBy(desc(dsarRequests.createdAt))
+          .limit(3);
+
+        recentActivity = [
+          ...recentPolicies.map(p => ({
+            id: p.id,
+            action: p.status === "published" ? "Policy published" : "Policy updated",
+            item: p.title,
+            timestamp: p.updatedAt?.toISOString() ?? new Date().toISOString(),
+          })),
+          ...recentDsars.map(d => ({
+            id: d.id,
+            action: d.status === "completed" ? "DSAR completed" : "DSAR submitted",
+            item: `${d.type} request ${d.ticketNumber}`,
+            timestamp: d.createdAt?.toISOString() ?? new Date().toISOString(),
+          })),
+        ]
+          .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+          .slice(0, 5);
+      } else {
+        complianceMetrics = {
+          overallScore: 0,
+          policiesCompleted: 0,
+          totalPolicies: 0,
+          dsarsThisMonth: 0,
+          pendingTasks: 0,
+          upcomingDeadlines: 0,
+          provisioned: false,
+        };
+        recentActivity = [];
+      }
+
       const dashboardData = {
         client: {
           id: client[0].id,
@@ -386,20 +474,8 @@ export function registerPartnerCoachRoutes(app: Express) {
             title: client[0].primaryContactTitle,
           },
         },
-        complianceMetrics: {
-          overallScore: Math.floor(Math.random() * 30) + 70,
-          policiesCompleted: Math.floor(Math.random() * 10) + 5,
-          totalPolicies: 15,
-          dsarsThisMonth: Math.floor(Math.random() * 10),
-          pendingTasks: Math.floor(Math.random() * 8) + 2,
-          upcomingDeadlines: Math.floor(Math.random() * 5) + 1,
-        },
-        recentActivity: [
-          { id: "1", action: "Policy updated", item: "Data Retention Policy", timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() },
-          { id: "2", action: "DSAR completed", item: "Access Request #142", timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() },
-          { id: "3", action: "Training completed", item: "Privacy Fundamentals", timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
-          { id: "4", action: "Risk assessment", item: "Vendor Review - CloudCo", timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString() },
-        ],
+        complianceMetrics,
+        recentActivity,
         targetRegulations: client[0].targetRegulations || [],
         readOnly: true,
         sessionId: activeSession[0].id,
