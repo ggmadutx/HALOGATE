@@ -236,7 +236,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
 
   const { data, isLoading, isError } = useQuery<TrustDashboardData>({
-    queryKey: [endpointPath, mode],
+    queryKey: [endpointPath],
   });
 
   const toggleEvent = (id: string) => {
