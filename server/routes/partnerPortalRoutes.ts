@@ -8,7 +8,7 @@ import { db } from "../db";
 import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { asyncHandler } from "../asyncHandler";
-import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage } from "@shared/schema";
+import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores } from "@shared/schema";
 
 export function registerPartnerPortalRoutes(app: Express) {
 // ===== Partner Portal Routes (My Partner - Current User's Partner Data) =====
@@ -869,7 +869,16 @@ app.get("/api/admin/reseller-operations", isAuthenticated, requireRole("admin", 
   let overdueClients = 0;
   const now = new Date();
   const SLA_DAYS = 14;
-  
+
+  // Batch-load health scores for provisioned orgs
+  const provisionedOrgIds = submissions.map(s => s.provisionedOrgId).filter(Boolean) as string[];
+  const healthScoreRows = provisionedOrgIds.length > 0
+    ? await db.select({ orgProfileId: customerHealthScores.orgProfileId, overallScore: customerHealthScores.overallScore })
+        .from(customerHealthScores)
+        .where(sql`org_profile_id = ANY(${provisionedOrgIds})`)
+    : [];
+  const healthScoreMap = new Map(healthScoreRows.map(r => [r.orgProfileId, r.overallScore ?? 0]));
+
   const clientDetails: Array<{
     id: string;
     clientName: string;
@@ -881,16 +890,20 @@ app.get("/api/admin/reseller-operations", isAuthenticated, requireRole("admin", 
     healthStatus: string;
     lastActivity: string;
   }> = [];
-  
+
   for (const submission of submissions) {
     const phase = submission.status || "pending";
     if (clientsByPhase[phase] !== undefined) {
       clientsByPhase[phase]++;
     }
-    
-    const healthScore = Math.floor(Math.random() * 40) + 60;
-    totalHealthScore += healthScore;
-    healthScoreCount++;
+
+    const healthScore = submission.provisionedOrgId
+      ? (healthScoreMap.get(submission.provisionedOrgId) ?? 0)
+      : 0;
+    if (healthScore > 0) {
+      totalHealthScore += healthScore;
+      healthScoreCount++;
+    }
     
     if (healthScore < 70) {
       clientsNeedingAttention++;
