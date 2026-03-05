@@ -828,7 +828,7 @@ export default function LandingDatabox() {
                   </div>
                   <div>
                     <p className="font-semibold text-gray-900 dark:text-white">Testnet Demos, Mainnet Production</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Try live on testnets—production deployments anchor to Ethereum, Polygon, Base, Arbitrum mainnets</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Try live on testnets including VTRS (COMPLiQ)—production deployments anchor to Ethereum, Polygon, Base, Arbitrum mainnets</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -882,7 +882,8 @@ export default function LandingDatabox() {
                   <p><span className="text-gray-500">→</span> Polygon Amoy: <span className="text-green-400">confirmed</span></p>
                   <p><span className="text-gray-500">→</span> Base Sepolia: <span className="text-green-400">confirmed</span></p>
                   <p><span className="text-gray-500">→</span> Arbitrum: <span className="text-green-400">confirmed</span></p>
-                  <p className="mt-4 text-amber-300">Chain Evidence Mesh: 4/4 networks verified</p>
+                  <p><span className="text-gray-500">→</span> VTRS Testnet: <span className="text-green-400">confirmed</span> <span className="text-purple-400">(COMPLiQ)</span></p>
+                  <p className="mt-4 text-amber-300">Chain Evidence Mesh: 5/5 networks verified</p>
                 </div>
               </div>
             </div>
