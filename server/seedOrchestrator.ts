@@ -62,6 +62,37 @@ import { seedPolicyTemplates } from "./seeds/policyTemplatesSeed";
 import { seedOperationalData } from "./seeds/operationalDataSeed";
 import { seedAuditReadinessData } from "./seeds/auditReadinessSeed";
 import { seedAuditGapsData } from "./seeds/auditGapsSeed";
+// Batch 26 — Global framework controls (platform-wide)
+import { seedFedrampControls, seedFedrampControlsToComplianceControls } from "./seeds/fedrampControlsSeed";
+import { seedSoxControls, seedSoxControlsToComplianceControls } from "./seeds/soxControlsSeed";
+import { seedIndustryFrameworks, seedIndustryControlsToComplianceControls } from "./seeds/industryFrameworksSeed";
+import { seedGlobalFrameworksExpansion, seedGlobalExpansionControlsToComplianceControls } from "./seeds/globalFrameworksExpansion";
+// Batch 27 — Regional controls (platform-wide)
+import { seedApacMenaFrameworks, seedApacMenaControlsToComplianceControls } from "./seeds/apacMenaControlsSeed";
+import { seedApacTier3Frameworks, seedApacTier3ControlsToComplianceControls } from "./seeds/apacTier3ControlsSeed";
+import { seedAsiaFrameworks, seedAsiaControlsToComplianceControls } from "./seeds/asiaControlsSeed";
+import { seedKoreaAustraliaFrameworks, seedKoreaAustraliaControlsToComplianceControls } from "./seeds/koreaAustraliaControlsSeed";
+import { seedNzLatamFrameworks, seedNzLatamControlsToComplianceControls } from "./seeds/nzLatamControlsSeed";
+import { seedUSRegulatoryFrameworks, seedUSRegulatoryControlsToComplianceControls } from "./seeds/usRegulatoryFrameworksSeed";
+// Batch 28 — MiCA/DORA modules
+import { seedMicaModulesData } from "./seeds/micaModulesSeed";
+import { seedMicaCompletionData } from "./seeds/micaCompletionSeed";
+import { seedMicaGovernanceData } from "./seeds/micaGovernanceSeed";
+import { seedMicaExtendedModulesData } from "./seeds/micaExtendedModulesSeed";
+import { seedCaspEsmaData } from "./seeds/caspEsmaSeed";
+import { seedDoraCompletionData } from "./seeds/doraCompletionSeed";
+import { seedDoraModulesData } from "./seeds/doraModulesSeed";
+// Batch 29 — ISO / Audit completion
+import { seedIsoCompletionData } from "./seeds/isoCompletionSeed";
+import { seedIsoEvidenceData } from "./seeds/isoEvidenceSeed";
+import { seedAuditEvidencePackageData } from "./seeds/auditEvidencePackagingSeed";
+import { seedPhase4Data } from "./seeds/auditPhase4Seed";
+import { seedPhase3Data } from "./seeds/auditStage2Phase3Seed";
+// Batch 30 — Application data
+import { seedClientOnboardingDataOnStartup } from "./seeds/clientOnboardingSeed";
+import { seedCustomerExperienceData } from "./seeds/customerExperienceSeed";
+import { seedHelpCenterData } from "./seeds/helpCenterSeed";
+import { seedRegulatoryUpdatesOnStartup } from "./seeds/regulatoryUpdatesSeed";
 import { seedManager, type SeedTask } from "./lib/seedManager";
 import { logger } from "./logger";
 
@@ -238,32 +269,88 @@ export async function runAllSeeds(): Promise<void> {
     const batch25: SeedTask[] = [
       { name: "AuditGaps", fn: seedAuditGapsData },
     ];
-    
-    await runSeedBatchManaged(batch1, "Core (1/25)");
-    await runSeedBatchManaged(batch2, "Regulatory (2/25)");
-    await runSeedBatchManaged(batch3, "Frameworks (3/25)");
-    await runSeedBatchManaged(batch4, "GENIUS Act (4/25)");
-    await runSeedBatchManaged(batch5, "EU Regulations (5/25)");
-    await runSeedBatchManaged(batch6, "Customer Data (6/25)");
-    await runSeedBatchManaged(batch7, "Portals (7/25)");
-    await runSeedBatchManaged(batch8, "Admin Portal (8/25)");
-    await runSeedBatchManaged(batch9, "Readiness Paths (9/25)");
-    await runSeedBatchManaged(batch10, "Documents (10/25)");
-    await runSeedBatchManaged(batch11, "Risk & Incidents (11/25)");
-    await runSeedBatchManaged(batch12, "Workflows (12/25)");
-    await runSeedBatchManaged(batch13, "OCC Banking (13/25)");
-    await runSeedBatchManaged(batch14, "MiCA/DORA Extended & Privacy (14/25)");
-    await runSeedBatchManaged(batch15, "Documentation & Content (15/25)");
-    await runSeedBatchManaged(batch16, "Compliance Governance (16/25)");
-    await runSeedBatchManaged(batch17, "Certification Gaps - Core (17/25)");
-    await runSeedBatchManaged(batch18, "Certification Gaps - Training & Physical (18/25)");
-    await runSeedBatchManaged(batch19, "Audit Stage 2 Readiness (19/25)");
-    await runSeedBatchManaged(batch20, "DORA Resilience & Exit Strategy (20/25)");
-    await runSeedBatchManaged(batch21, "Verification Data (21/25)");
-    await runSeedBatchManaged(batch22, "Additional Frameworks (22/25)");
-    await runSeedBatchManaged(batch23, "Operational Data (23/25)");
-    await runSeedBatchManaged(batch24, "Audit Readiness (24/25)");
-    await runSeedBatchManaged(batch25, "Audit Gaps (25/25)");
+
+    const batch26: SeedTask[] = [
+      { name: "FedrampControls",            fn: seedFedrampControls },
+      { name: "FedrampControlsMapping",     fn: seedFedrampControlsToComplianceControls },
+      { name: "SoxControls",                fn: seedSoxControls },
+      { name: "SoxControlsMapping",         fn: seedSoxControlsToComplianceControls },
+      { name: "IndustryFrameworks",         fn: seedIndustryFrameworks },
+      { name: "IndustryFrameworksMapping",  fn: seedIndustryControlsToComplianceControls },
+      { name: "GlobalFrameworksExpansion",  fn: seedGlobalFrameworksExpansion },
+      { name: "GlobalExpansionMapping",     fn: seedGlobalExpansionControlsToComplianceControls },
+    ];
+
+    const batch27: SeedTask[] = [
+      { name: "ApacMenaFrameworks",         fn: seedApacMenaFrameworks },
+      { name: "ApacMenaMapping",            fn: seedApacMenaControlsToComplianceControls },
+      { name: "ApacTier3Frameworks",        fn: seedApacTier3Frameworks },
+      { name: "ApacTier3Mapping",           fn: seedApacTier3ControlsToComplianceControls },
+      { name: "AsiaFrameworks",             fn: seedAsiaFrameworks },
+      { name: "AsiaMapping",                fn: seedAsiaControlsToComplianceControls },
+      { name: "KoreaAustraliaFrameworks",   fn: seedKoreaAustraliaFrameworks },
+      { name: "KoreaAustraliaMapping",      fn: seedKoreaAustraliaControlsToComplianceControls },
+      { name: "NzLatamFrameworks",          fn: seedNzLatamFrameworks },
+      { name: "NzLatamMapping",             fn: seedNzLatamControlsToComplianceControls },
+      { name: "USRegulatoryFrameworks",     fn: seedUSRegulatoryFrameworks },
+      { name: "USRegulatoryMapping",        fn: seedUSRegulatoryControlsToComplianceControls },
+    ];
+
+    const batch28: SeedTask[] = [
+      { name: "MicaModules",                fn: seedMicaModulesData },
+      { name: "MicaCompletion",             fn: seedMicaCompletionData },
+      { name: "MicaGovernance",             fn: seedMicaGovernanceData },
+      { name: "MicaExtendedModules",        fn: () => seedMicaExtendedModulesData("1") },
+      { name: "CaspEsma",                   fn: seedCaspEsmaData },
+      { name: "DoraCompletion",             fn: seedDoraCompletionData },
+      { name: "DoraModules",                fn: () => seedDoraModulesData("1") },
+    ];
+
+    const batch29: SeedTask[] = [
+      { name: "IsoCompletion",              fn: () => seedIsoCompletionData("1") },
+      { name: "IsoEvidence",                fn: () => seedIsoEvidenceData("1") },
+      { name: "AuditEvidencePackaging",     fn: seedAuditEvidencePackageData },
+      { name: "AuditPhase4",                fn: seedPhase4Data },
+      { name: "AuditStage2Phase3",          fn: seedPhase3Data },
+    ];
+
+    const batch30: SeedTask[] = [
+      { name: "ClientOnboarding",           fn: seedClientOnboardingDataOnStartup },
+      { name: "CustomerExperience",         fn: seedCustomerExperienceData },
+      { name: "HelpCenter",                 fn: seedHelpCenterData },
+      { name: "RegulatoryUpdates",          fn: seedRegulatoryUpdatesOnStartup },
+    ];
+
+    await runSeedBatchManaged(batch1, "Core (1/30)");
+    await runSeedBatchManaged(batch2, "Regulatory (2/30)");
+    await runSeedBatchManaged(batch3, "Frameworks (3/30)");
+    await runSeedBatchManaged(batch4, "GENIUS Act (4/30)");
+    await runSeedBatchManaged(batch5, "EU Regulations (5/30)");
+    await runSeedBatchManaged(batch6, "Customer Data (6/30)");
+    await runSeedBatchManaged(batch7, "Portals (7/30)");
+    await runSeedBatchManaged(batch8, "Admin Portal (8/30)");
+    await runSeedBatchManaged(batch9, "Readiness Paths (9/30)");
+    await runSeedBatchManaged(batch10, "Documents (10/30)");
+    await runSeedBatchManaged(batch11, "Risk & Incidents (11/30)");
+    await runSeedBatchManaged(batch12, "Workflows (12/30)");
+    await runSeedBatchManaged(batch13, "OCC Banking (13/30)");
+    await runSeedBatchManaged(batch14, "MiCA/DORA Extended & Privacy (14/30)");
+    await runSeedBatchManaged(batch15, "Documentation & Content (15/30)");
+    await runSeedBatchManaged(batch16, "Compliance Governance (16/30)");
+    await runSeedBatchManaged(batch17, "Certification Gaps - Core (17/30)");
+    await runSeedBatchManaged(batch18, "Certification Gaps - Training & Physical (18/30)");
+    await runSeedBatchManaged(batch19, "Audit Stage 2 Readiness (19/30)");
+    await runSeedBatchManaged(batch20, "DORA Resilience & Exit Strategy (20/30)");
+    await runSeedBatchManaged(batch21, "Verification Data (21/30)");
+    await runSeedBatchManaged(batch22, "Additional Frameworks (22/30)");
+    await runSeedBatchManaged(batch23, "Operational Data (23/30)");
+    await runSeedBatchManaged(batch24, "Audit Readiness (24/30)");
+    await runSeedBatchManaged(batch25, "Audit Gaps (25/30)");
+    await runSeedBatchManaged(batch26, "Global Framework Controls (26/30)");
+    await runSeedBatchManaged(batch27, "Regional Controls (27/30)");
+    await runSeedBatchManaged(batch28, "MiCA/DORA Modules (28/30)");
+    await runSeedBatchManaged(batch29, "ISO & Audit Completion (29/30)");
+    await runSeedBatchManaged(batch30, "Application Data (30/30)");
     
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
