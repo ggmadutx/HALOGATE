@@ -17,16 +17,17 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
 import { db } from "../db";
-import { 
+import {
   partnerQbrTemplates,
   insertPartnerCommissionSchema,
   insertMdfRequestSchema,
   insertPartnerSpecializationSchema,
   insertQbrSessionSchema,
   insertPartnerQbrTemplateSchema,
-  auditLogs
+  auditLogs,
+  workflowModeUsage
 } from "@shared/schema";
-import { desc, eq, and } from "drizzle-orm";
+import { desc, eq, and, gte, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 import {
@@ -556,21 +557,59 @@ export function registerPartnerRoutes(app: Express): void {
       .map(s => s.provisionedOrgId as string);
     
     const modes = ["quick-start", "guided", "advanced", "automated"];
-    const usageByMode = modes.map(mode => ({
-      mode,
-      totalSessions: Math.floor(Math.random() * 500) + 50,
-      uniqueUsers: Math.floor(Math.random() * 100) + 10,
-      avgDurationMinutes: Math.floor(Math.random() * 30) + 5,
-      completionRate: Math.floor(Math.random() * 40) + 60,
+    const cutoff30 = new Date(); cutoff30.setDate(cutoff30.getDate() - 30);
+
+    let usageRows: { mode: string; totalSessions: number; uniqueUsers: number; totalMinutes: number }[] = [];
+    let recentOrgActivity: { orgId: string; lastActiveAt: string; sessionsLast7: number; topMode: string | null }[] = [];
+
+    if (clientOrgIds.length > 0) {
+      const rows = await db
+        .select({
+          mode: workflowModeUsage.mode,
+          totalSessions: sql<number>`count(*)::int`,
+          uniqueUsers: sql<number>`count(distinct user_id)::int`,
+          totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+        })
+        .from(workflowModeUsage)
+        .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff30)))
+        .groupBy(workflowModeUsage.mode);
+      usageRows = rows as typeof usageRows;
+
+      const cutoff7 = new Date(); cutoff7.setDate(cutoff7.getDate() - 7);
+      const activityRows = await db
+        .select({
+          orgId: workflowModeUsage.orgId,
+          lastActiveAt: sql<string>`max(activated_at)::text`,
+          sessionsLast7: sql<number>`count(*)::int`,
+          topMode: sql<string>`mode() within group (order by mode)`,
+        })
+        .from(workflowModeUsage)
+        .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff7)))
+        .groupBy(workflowModeUsage.orgId)
+        .limit(10);
+      recentOrgActivity = activityRows as typeof recentOrgActivity;
+    }
+
+    const usageByMode = modes.map(mode => {
+      const row = usageRows.find(r => r.mode === mode);
+      const totalSessions = row?.totalSessions ?? 0;
+      const totalMinutes = row?.totalMinutes ?? 0;
+      return {
+        mode,
+        totalSessions,
+        uniqueUsers: row?.uniqueUsers ?? 0,
+        avgDurationMinutes: totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0,
+        completionRate: 0, // not tracked yet
+      };
+    });
+
+    const recentActivity = recentOrgActivity.map(r => ({
+      clientOrgId: r.orgId,
+      lastActiveAt: r.lastActiveAt,
+      sessionsLast7Days: r.sessionsLast7,
+      mostUsedMode: r.topMode || "quick-start",
     }));
-    
-    const recentActivity = clientOrgIds.slice(0, 10).map((orgId, i) => ({
-      clientOrgId: orgId,
-      lastActiveAt: new Date(Date.now() - i * 86400000).toISOString(),
-      sessionsLast7Days: Math.floor(Math.random() * 20) + 1,
-      mostUsedMode: modes[Math.floor(Math.random() * modes.length)],
-    }));
-    
+
     res.json({
       partnerId,
       totalClients: clientOrgIds.length,
@@ -605,24 +644,46 @@ export function registerPartnerRoutes(app: Express): void {
     }
     
     const modes = ["quick-start", "guided", "advanced", "automated"];
-    const usageByMode = modes.map(mode => ({
-      mode,
-      totalSessions: Math.floor(Math.random() * 100) + 10,
-      uniqueUsers: Math.floor(Math.random() * 20) + 2,
-      avgDurationMinutes: Math.floor(Math.random() * 25) + 5,
-      completionRate: Math.floor(Math.random() * 30) + 70,
-    }));
-    
-    const last30Days = Array.from({ length: 30 }, (_, i) => ({
-      date: new Date(Date.now() - i * 86400000).toISOString().split('T')[0],
-      sessions: Math.floor(Math.random() * 15) + 1,
-      uniqueUsers: Math.floor(Math.random() * 5) + 1,
-    })).reverse();
-    
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+
+    const modeRows = await db
+      .select({
+        mode: workflowModeUsage.mode,
+        totalSessions: sql<number>`count(*)::int`,
+        uniqueUsers: sql<number>`count(distinct user_id)::int`,
+        totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+      })
+      .from(workflowModeUsage)
+      .where(and(eq(workflowModeUsage.orgId, clientId), gte(workflowModeUsage.activatedAt, cutoff)))
+      .groupBy(workflowModeUsage.mode);
+
+    const dailyRows = await db
+      .select({
+        date: sql<string>`date_trunc('day', activated_at)::date::text`,
+        sessions: sql<number>`count(*)::int`,
+        uniqueUsers: sql<number>`count(distinct user_id)::int`,
+      })
+      .from(workflowModeUsage)
+      .where(and(eq(workflowModeUsage.orgId, clientId), gte(workflowModeUsage.activatedAt, cutoff)))
+      .groupBy(sql`date_trunc('day', activated_at)::date`);
+
+    const usageByMode = modes.map(mode => {
+      const row = modeRows.find(r => r.mode === mode);
+      const totalSessions = row?.totalSessions ?? 0;
+      const totalMinutes = row?.totalMinutes ?? 0;
+      return {
+        mode,
+        totalSessions,
+        uniqueUsers: row?.uniqueUsers ?? 0,
+        avgDurationMinutes: totalSessions > 0 ? Math.round(totalMinutes / totalSessions) : 0,
+        completionRate: 0,
+      };
+    });
+
     res.json({
       clientOrgId: clientId,
       usageByMode,
-      dailyActivity: last30Days,
+      dailyActivity: dailyRows,
       generatedAt: new Date().toISOString(),
     });
   }));
@@ -651,36 +712,71 @@ export function registerPartnerRoutes(app: Express): void {
       .map(s => s.provisionedOrgId as string);
     
     const modes = ["quick-start", "guided", "advanced", "automated"];
-    
-    const generateTrend = (period: number) => {
-      return modes.map(mode => ({
-        mode,
-        adoptionRate: Math.floor(Math.random() * 60) + 20 + (period === 30 ? 10 : period === 60 ? 5 : 0),
-        avgSessionsPerClient: Math.floor(Math.random() * 15) + 3,
-        avgMinutesPerSession: Math.floor(Math.random() * 30) + 10,
-      }));
+
+    const getTrend = async (days: number) => {
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
+      if (clientOrgIds.length === 0) return modes.map(m => ({ mode: m, adoptionRate: 0, avgSessionsPerClient: 0, avgMinutesPerSession: 0 }));
+      const rows = await db
+        .select({
+          mode: workflowModeUsage.mode,
+          sessions: sql<number>`count(*)::int`,
+          uniqueOrgs: sql<number>`count(distinct org_id)::int`,
+          totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
+        })
+        .from(workflowModeUsage)
+        .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff)))
+        .groupBy(workflowModeUsage.mode);
+      return modes.map(mode => {
+        const row = rows.find(r => r.mode === mode);
+        const sessions = row?.sessions ?? 0;
+        const uniqueOrgs = row?.uniqueOrgs ?? 0;
+        const totalMinutes = row?.totalMinutes ?? 0;
+        return {
+          mode,
+          adoptionRate: Math.round((uniqueOrgs / Math.max(clientOrgIds.length, 1)) * 100),
+          avgSessionsPerClient: uniqueOrgs > 0 ? Math.round(sessions / uniqueOrgs) : 0,
+          avgMinutesPerSession: sessions > 0 ? Math.round(totalMinutes / sessions) : 0,
+        };
+      });
     };
+
+    const [trend30, trend60, trend90] = await Promise.all([getTrend(30), getTrend(60), getTrend(90)]);
+
+    const cutoff30 = new Date(); cutoff30.setDate(cutoff30.getDate() - 30);
+    let activeClientCount = 0;
+    if (clientOrgIds.length > 0) {
+      const activeRows = await db.select({ orgId: workflowModeUsage.orgId }).from(workflowModeUsage)
+        .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff30)))
+        .groupBy(workflowModeUsage.orgId);
+      activeClientCount = activeRows.length;
+    }
+
+    const topMode = [...trend30].sort((a, b) => b.adoptionRate - a.adoptionRate)[0]?.mode || "automated";
+    const underutilizedMode = [...trend30].sort((a, b) => a.adoptionRate - b.adoptionRate)[0]?.mode || "advanced";
 
     const overallStats = {
       totalClients: clientOrgIds.length,
-      activeClients: Math.floor(clientOrgIds.length * 0.85),
-      avgUtilizationScore: Math.floor(Math.random() * 30) + 60,
-      topMode: "automated",
-      underutilizedMode: "advanced",
+      activeClients: activeClientCount,
+      avgUtilizationScore: clientOrgIds.length > 0 ? Math.round((activeClientCount / clientOrgIds.length) * 100) : 0,
+      topMode,
+      underutilizedMode,
     };
 
-    const featureRecommendations = [
-      { mode: "advanced", message: "Only 25% of clients use advanced workflows - consider targeted training", priority: "high" },
-      { mode: "guided", message: "Guided mode shows 15% increase in adoption this month", priority: "info" },
-      { mode: "quick-start", message: "Quick-start is most popular for onboarding - ensure all new clients are aware", priority: "medium" },
-    ];
+    const featureRecommendations = trend30
+      .filter(t => t.adoptionRate < 30)
+      .slice(0, 3)
+      .map(t => ({
+        mode: t.mode,
+        message: `${t.mode} mode has ${t.adoptionRate}% adoption - consider targeted outreach`,
+        priority: t.adoptionRate < 10 ? "high" : "medium",
+      }));
 
     res.json({
       overallStats,
       trends: {
-        last30Days: generateTrend(30),
-        last60Days: generateTrend(60),
-        last90Days: generateTrend(90),
+        last30Days: trend30,
+        last60Days: trend60,
+        last90Days: trend90,
       },
       featureRecommendations,
     });
