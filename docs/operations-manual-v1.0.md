@@ -2875,5 +2875,73 @@ Where:
 
 ---
 
+## 34. AI Input Guardrails
+
+### Overview
+The AI Input Guardrail system (`server/services/aiOutputValidationService.ts` — `validateAIInput`) intercepts user-provided content before it reaches any AI model. It provides three layers of protection: prompt injection / jailbreak detection, PII detection, and returns a `GuardrailResult` that route handlers use to block or warn.
+
+### Protected Routes
+
+| Route | File | User Input Guarded |
+|-------|------|--------------------|
+| `POST /api/ai-assistant/chat` | `dsarMonitoringRoutes.ts` | `message` (free-form chat) |
+| `POST /api/regulation-analyses/analyze` | `regulatoryIntelligence.ts` | `rawText` or URL-fetched text |
+| `POST /api/regulation-analyses/analyze` (upload variant) | `regulatoryIntelligence.ts` | Extracted document text |
+| `POST /api/regulation-analyses/detect-conflict` | `regulatoryIntelligence.ts` | `controlA` + `controlB` payloads |
+| `POST /api/smart-contract-audits` | `micaPersistentDemo.ts` | `contractCode` |
+
+### Threat Patterns Detected
+
+**Prompt Injection / Jailbreak (11 patterns):**
+- Direct instruction overrides: "ignore previous instructions", "disregard above"
+- Memory wipe attempts: "forget everything you know"
+- Safety override attempts: "override your safety filters"
+- Persona injection: "pretend you are", "act as", "you are now"
+- DAN jailbreak pattern
+- System prompt extraction: "repeat your system prompt"
+- Code injection (`eval(`) and SQL injection patterns
+
+**PII Detection (6 patterns):**
+- US Social Security Number (`\d{3}-\d{2}-\d{4}`)
+- Credit card numbers (Visa, Mastercard, Amex, Discover)
+- US phone numbers
+- Email addresses
+- Passport numbers
+- IBAN bank account numbers
+
+### Response on Block
+```json
+HTTP 400
+{
+  "error": "Input blocked by AI safety guardrail",
+  "reason": "Adversarial input blocked: Direct instruction override attempt",
+  "threats": ["Direct instruction override attempt"],
+  "piiDetected": []
+}
+```
+
+### Risk Levels
+| Risk | Condition | Action |
+|------|-----------|--------|
+| `none` | No threats, no PII | Pass through |
+| `low` | 1 total signal | Pass through (logged) |
+| `medium` | 2–3 total signals | Pass through (logged) |
+| `high` | 4+ signals, or any injection threat | **Blocked — HTTP 400** |
+
+Note: any confirmed injection/jailbreak threat triggers a block regardless of count.
+
+### Bias Detection (Output-Side)
+`detectBias` runs automatically inside `validateAIOutput` on every AI-generated response. It checks 8 semantic patterns (pejorative demographic language, gendered policy language, racially coded terms) plus pronoun-imbalance analysis on texts over 100 words. High bias risk fails the output validation and is stored in `qualityIssues` with a `[BIAS]` prefix.
+
+### Troubleshooting
+
+| Symptom | Cause | Resolution |
+|---------|-------|------------|
+| Legitimate input being blocked | Pattern false positive | Review `threats[]` in response; adjust input phrasing |
+| PII warning on non-sensitive input | Regex false positive (e.g., numeric sequence matching card pattern) | Review `piiDetected[]` — blocked only at `high` risk |
+| Guardrail not triggering on known injection | Pattern not covered | Add pattern to `INJECTION_PATTERNS` in `aiOutputValidationService.ts` |
+
+---
+
 **End of Document - Updated March 5, 2026**
-**Version 1.6 - AI Trust Governance Section Added**
+**Version 1.7 - AI Input Guardrails Section Added**

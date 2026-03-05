@@ -12,6 +12,7 @@ import { triggerAutomation, AUTOMATION_EVENTS } from "../automation";
 import { getPrefilledPolicyContent } from "../programGenerator";
 import { policyTemplates as policyTemplatesTable, trainingProgress as trainingProgressTable, users as usersTable, customerPolicyDeployments } from "@shared/schema";
 import { logger } from "../logger";
+import { validateAIInput } from "../services/aiOutputValidationService";
 
 async function logAuditEvent(
   req: Request,
@@ -3127,6 +3128,17 @@ QUIZ TOPICS:
 
       // Perform AI-powered privacy audit
       try {
+        const guardrail = validateAIInput(contractCode, { aiService: "smart-contract-audit" });
+        if (guardrail.blocked) {
+          await storage.updateSmartContractAudit(audit.id, { status: "failed" });
+          return res.status(400).json({
+            error: "Contract code blocked by AI safety guardrail",
+            reason: guardrail.reason,
+            threats: guardrail.threats,
+            piiDetected: guardrail.piiDetected,
+          });
+        }
+
         const openai = new OpenAI();
         const response = await openai.chat.completions.create({
           model: "gpt-4o",
