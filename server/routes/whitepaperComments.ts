@@ -14,6 +14,23 @@ import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { nanoid } from "nanoid";
 
+let whitepaperCommentsBootstrapped = false;
+async function ensureWhitepaperCommentsTable(): Promise<void> {
+  if (whitepaperCommentsBootstrapped) return;
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS whitepaper_comments (
+      id VARCHAR(50) PRIMARY KEY,
+      whitepaper_slug VARCHAR(255) NOT NULL,
+      author VARCHAR(100) NOT NULL DEFAULT 'Anonymous',
+      content TEXT NOT NULL,
+      email VARCHAR(255),
+      status VARCHAR(50) NOT NULL DEFAULT 'pending_moderation',
+      created_at TIMESTAMP DEFAULT NOW()
+    )
+  `);
+  whitepaperCommentsBootstrapped = true;
+}
+
 const router = Router();
 
 // Schema for comment submission
@@ -34,26 +51,14 @@ router.post("/comments", async (req: Request, res: Response) => {
   try {
     const data = commentSchema.parse(req.body);
 
-    // Create comment ID
     const commentId = nanoid();
+    const author = data.name || "Anonymous";
 
-    // Store comment in database
-    // Note: In production, this would insert into a whitepaper_comments table
-    // For now, we'll just acknowledge receipt
-    const comment = {
-      id: commentId,
-      author: data.name || "Anonymous",
-      content: data.content,
-      timestamp: new Date().toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }),
-      whitepaperSlug: data.whitepaperSlug,
-      email: data.email, // Stored securely, never exposed in API responses
-      createdAt: new Date(),
-      status: "pending_moderation", // Comments are moderated before being visible
-    };
+    await ensureWhitepaperCommentsTable();
+    await db.execute(sql`
+      INSERT INTO whitepaper_comments (id, whitepaper_slug, author, content, email, status)
+      VALUES (${commentId}, ${data.whitepaperSlug}, ${author}, ${data.content}, ${data.email ?? null}, 'pending_moderation')
+    `);
 
     logger.info("[WhitepaperComments] Comment submitted", {
       commentId,
@@ -61,12 +66,11 @@ router.post("/comments", async (req: Request, res: Response) => {
       hasEmail: !!data.email,
     });
 
-    // Return sanitized comment (without email)
     res.status(201).json({
-      id: comment.id,
-      author: comment.author,
-      content: comment.content,
-      timestamp: comment.timestamp,
+      id: commentId,
+      author,
+      content: data.content,
+      timestamp: new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }),
       status: "pending_moderation",
       message: "Your comment has been submitted and is pending moderation. Thank you for your feedback!",
     });
@@ -96,15 +100,26 @@ router.get("/comments/:slug", async (req: Request, res: Response) => {
   try {
     const slug = req.params.slug;
 
-    // In production, this would query whitepaper_comments table
-    // For now, return empty array (comments pending database schema)
-    const comments: any[] = [];
+    await ensureWhitepaperCommentsTable();
+    const rows = await db.execute(sql`
+      SELECT id, author, content, created_at
+      FROM whitepaper_comments
+      WHERE whitepaper_slug = ${slug} AND status = 'approved'
+      ORDER BY created_at DESC
+    `);
+    const comments = (rows as any).rows ?? rows ?? [];
+    const formatted = comments.map((r: any) => ({
+      id: r.id,
+      author: r.author,
+      content: r.content,
+      timestamp: new Date(r.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }),
+    }));
 
-    logger.info("[WhitepaperComments] Fetched comments", { slug, count: comments.length });
+    logger.info("[WhitepaperComments] Fetched comments", { slug, count: formatted.length });
 
     res.json({
-      comments,
-      total: comments.length,
+      comments: formatted,
+      total: formatted.length,
     });
   } catch (error) {
     logger.error("[WhitepaperComments] Failed to fetch comments", { error });

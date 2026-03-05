@@ -4,7 +4,9 @@
  */
 
 import { Router } from "express";
+import { sql } from "drizzle-orm";
 import { logger } from "../logger";
+import { db } from "../db";
 import {
   subProcessors,
   getActiveSubProcessors,
@@ -16,6 +18,31 @@ import {
 } from "../subprocessor-registry";
 
 const router = Router();
+
+let subprocessorTablesBootstrapped = false;
+async function ensureSubprocessorTables(): Promise<void> {
+  if (subprocessorTablesBootstrapped) return;
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS subprocessor_subscriptions (
+      id BIGSERIAL PRIMARY KEY,
+      email VARCHAR(255) NOT NULL,
+      organization_id VARCHAR(255),
+      created_at TIMESTAMP DEFAULT NOW()
+    )
+  `);
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS subprocessor_objections (
+      id BIGSERIAL PRIMARY KEY,
+      organization_id VARCHAR(255) NOT NULL,
+      sub_processor_id VARCHAR(255) NOT NULL,
+      objection_reason TEXT NOT NULL,
+      contact_email VARCHAR(255) NOT NULL,
+      objection_ref VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT NOW()
+    )
+  `);
+  subprocessorTablesBootstrapped = true;
+}
 
 /**
  * GET /api/legal/subprocessors
@@ -99,7 +126,8 @@ router.post("/subprocessors/subscribe", async (req, res) => {
       return res.status(400).json({ error: "Valid email address required" });
     }
 
-    // In production, this would save to database
+    await ensureSubprocessorTables();
+    await db.execute(sql`INSERT INTO subprocessor_subscriptions (email, organization_id) VALUES (${email}, ${organizationId ?? null})`);
     logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${organizationId})`);
 
     res.json({
@@ -131,13 +159,15 @@ router.post("/subprocessors/object", async (req, res) => {
       });
     }
 
-    // In production, this would create a support ticket and notify legal team
+    await ensureSubprocessorTables();
+    const objectionRef = `OBJ-${Date.now()}`;
+    await db.execute(sql`INSERT INTO subprocessor_objections (organization_id, sub_processor_id, objection_reason, contact_email, objection_ref) VALUES (${organizationId}, ${subProcessorId}, ${objectionReason}, ${contactEmail}, ${objectionRef})`);
     logger.info(`[Sub-Processor Registry] Objection received from org ${organizationId} for ${subProcessorId}`);
 
     res.json({
       success: true,
       message: "Your objection has been received and will be reviewed by our legal team within 2 business days",
-      objectionId: `OBJ-${Date.now()}`,
+      objectionId: objectionRef,
       nextSteps: [
         "Our legal team will contact you within 2 business days",
         "If we cannot resolve your concerns, you may terminate affected services without penalty",
