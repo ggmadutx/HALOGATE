@@ -2773,5 +2773,107 @@ Dashboard widgets can be configured per-user:
 
 ---
 
-**End of Document - Updated January 11, 2026**
-**Version 1.5 - Role-Based View Enhancements Added**
+## 33. AI Trust Governance
+
+### 33.1 Overview
+
+The AI Trust Governance system provides platform-wide oversight of all AI agents operating within Halogate. It is accessible via the Halogate Admin Portal at `/halogate-admin/ai-trust-governance` and renders a shared `AITrustDashboard` component in admin mode, showing aggregate platform statistics across all organizations.
+
+**Purpose:** Monitor, assess, and act on AI agent compliance, trust scores, output quality, and risk levels across the platform.
+
+### 33.2 Admin Portal Access
+
+**Navigation:** Halogate Admin Portal > AI Trust Governance
+
+**Required Role:** `halogate_admin` (platform role)
+
+**Endpoint:** `GET /api/ai-agent-governance/trust-dashboard/global`
+
+### 33.3 Dashboard Sections
+
+| Section | Description |
+|---------|-------------|
+| Platform Trust Score | Weighted score: 60% controls coverage, 40% low-risk agent ratio |
+| Agent Registry Summary | Total agents across platform, status distribution, risk distribution |
+| Pending Reviews Alert | Count of audit events with `reviewStatus = pending` requiring action |
+| High-Risk Events Alert | Count of audit events with `riskScore >= 70` |
+| Framework Coverage | Control implementation progress per compliance framework (ISO 42001, EU AI Act, NIST AI RMF, FedRAMP) |
+| Recent Audit Events | Last 20 events across all agents with expandable input/output/data detail |
+| Guardrail Status | Per-agent control completeness; agents with gaps flagged with ShieldAlert icon |
+| Output Validation Signals | 30-day AI output quality metrics from `aiOutputValidations` table: pass/warning/failed counts, average score, hallucination risk alert |
+| AI Providers in Use | Agent distribution across model providers (OpenAI, Anthropic, AWS Comprehend, Internal) with per-provider risk breakdown |
+| Platform Overview | Total organizations and platform-wide trust score |
+
+### 33.4 Active Governance Actions
+
+The admin dashboard is observability-only (read mode). Active enforcement actions are available in **tenant mode** (`/ai-trust-dashboard`) operated by org admins. Platform admins use the global view to monitor aggregate health and identify organizations requiring intervention.
+
+### 33.5 Audit Event Review Statuses
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | Event logged, awaiting human review |
+| `reviewed` | Acknowledged and cleared by an org admin |
+| `flagged` | Marked for follow-up investigation |
+| `escalated` | Escalated; auto-creates an incident in the Incident Hub with severity derived from `riskScore` |
+
+**Incident severity mapping on escalation:**
+- `riskScore >= 80` → critical
+- `riskScore >= 60` → high
+- `riskScore >= 40` → medium
+- `riskScore < 40` → low
+
+### 33.6 Agent Status Values
+
+| Status | Description | Available Transitions |
+|--------|-------------|----------------------|
+| `active` | Agent operating normally | → under_review, quarantined |
+| `under_review` | Flagged for compliance review | → active, quarantined |
+| `quarantined` | Agent suspended pending investigation | → active |
+| `inactive` | Decommissioned, no transitions | — |
+| `deprecated` | End-of-life, no transitions | — |
+
+### 33.7 Trust Score Formula
+
+**Tenant/org mode:** `score = (controlCoverage × 0.5) + (recentAssessmentRate × 0.3) + (lowRiskRatio × 0.2)`
+
+**Platform/admin mode:** `score = (controlCoverage × 0.6) + (lowRiskRatio × 0.4)`
+
+Where:
+- `controlCoverage` = implemented controls / total controls mapped to agents
+- `recentAssessmentRate` = agents assessed within 30 days / total agents
+- `lowRiskRatio` = agents with `riskLevel = low` / total agents
+
+### 33.8 Backend Endpoints
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/api/ai-agent-governance/agents` | isAuthenticated | List org agents |
+| POST | `/api/ai-agent-governance/agents` | isAuthenticated | Register new agent |
+| PATCH | `/api/ai-agent-governance/agents/:id` | isAuthenticated | Update agent (status, risk level, etc.) |
+| DELETE | `/api/ai-agent-governance/agents/:id` | isAuthenticated | Remove agent |
+| GET | `/api/ai-agent-governance/control-mappings` | isAuthenticated | List control mappings |
+| POST | `/api/ai-agent-governance/control-mappings` | isAuthenticated | Create control mapping |
+| PATCH | `/api/ai-agent-governance/control-mappings/:id` | isAuthenticated | Update mapping status |
+| GET | `/api/ai-agent-governance/audit-events` | isAuthenticated | List audit events |
+| POST | `/api/ai-agent-governance/audit-events` | isAuthenticated | Log audit event |
+| PATCH | `/api/ai-agent-governance/audit-events/:id` | isAuthenticated | Update review status (+ auto-creates incident on escalation) |
+| GET | `/api/ai-agent-governance/trust-dashboard` | isAuthenticated | Tenant trust dashboard |
+| GET | `/api/ai-agent-governance/trust-dashboard/partner` | reseller / halogate_admin | Partner portfolio view |
+| GET | `/api/ai-agent-governance/trust-dashboard/global` | halogate_admin | Platform-wide admin view |
+| GET | `/api/ai-agent-governance/seed` | isAuthenticated | Seed 5 demo agents with ISO 42001 / EU AI Act control mappings |
+
+### 33.9 Troubleshooting
+
+| Issue | Likely Cause | Solution |
+|-------|--------------|----------|
+| Trust Score shows 0 | No agents seeded | Hit `/api/ai-agent-governance/seed` endpoint |
+| Guardrail Status shows no agents | Org context missing | Verify session has valid `orgProfileId` |
+| Escalated event did not create incident | DB insert error | Check server logs for `[AIGovernance]` prefix |
+| Validation Signals card not showing | No `aiOutputValidations` rows in last 30 days | Run AI features to generate validation data |
+| Provider breakdown empty | Agents have no `vendor` set | Update agents via PATCH to set vendor field |
+
+---
+
+**End of Document - Updated March 5, 2026**
+**Version 1.6 - AI Trust Governance Section Added**

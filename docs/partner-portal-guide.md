@@ -1624,6 +1624,53 @@ Use this structure for consistent, valuable QBRs:
 
 ---
 
+## 21. AI Overview (Partner AI Trust Dashboard)
+
+### 21.1 Overview
+
+The AI Overview page (`/partners/ai-overview`) gives partners a consolidated view of AI agent compliance health across their client portfolio. It surfaces the same trust scoring and governance signals available to individual organizations, aggregated at the partner level.
+
+**Navigation:** Partner Portal > AI Overview
+
+**Required Role:** `reseller` or `halogate_admin`
+
+### 21.2 What You Can See
+
+| Section | Description |
+|---------|-------------|
+| Partner Trust Score | Weighted: 60% controls coverage, 40% low-risk agent ratio across your portfolio |
+| Agent Registry Summary | Total agents, status counts (active / under review / retired), risk distribution |
+| Pending Reviews | Count of audit events awaiting human review across your client orgs |
+| High-Risk Events | Count of events with risk score ≥ 70 |
+| Framework Coverage | ISO 42001, EU AI Act, NIST AI RMF control implementation progress |
+| Recent Audit Events | Last 20 AI agent events with expandable input/output detail |
+| Guardrail Status | Per-agent control gap indicators |
+| Output Validation Signals | 30-day AI output quality: pass rate, hallucination risk flags |
+| AI Providers in Use | Provider breakdown (OpenAI, Anthropic, AWS Comprehend, Internal) |
+
+### 21.3 How to Use This in Client Conversations
+
+The AI Overview is a powerful QBR talking point. Use it to:
+
+- **Demonstrate governance maturity:** Show clients their AI Trust Score and how it's calculated — controls coverage, assessment recency, and risk profile.
+- **Surface remediation opportunities:** Agents with gaps in guardrail status represent upsell opportunities for compliance advisory services.
+- **Highlight validation health:** The Output Validation Signals card shows whether client AI outputs are meeting quality and accuracy standards — a direct response to regulator concerns about AI transparency.
+- **Identify escalation patterns:** Audit events marked as `escalated` automatically create incidents in the client's Incident Hub. A high escalation rate signals a client who may need managed services support.
+
+### 21.4 Difference from Tenant View
+
+Partners see an aggregated, read-only view. Individual org admins (in tenant mode at `/ai-trust-dashboard`) have the additional ability to take enforcement actions — quarantine agents, put agents under review, reactivate agents, and mark/flag/escalate individual audit events.
+
+### 21.5 Supported Compliance Frameworks
+
+The AI Trust Dashboard maps controls to:
+- **ISO 42001** — AI Management Systems
+- **EU AI Act** — Article-level control mappings
+- **NIST AI RMF 1.0** — Govern, Map, Measure, Manage functions
+- **FedRAMP / NIST 800-53** — Available in the broader controls library
+
+---
+
 ## Contact Information
 
 **Partner Success Team:** partners@halogate.io
@@ -1636,4 +1683,4 @@ Use this structure for consistent, valuable QBRs:
 
 *This guide is updated regularly. Check the Partner Portal for the latest version.*
 
-**Last Updated:** January 11, 2026
+**Last Updated:** March 5, 2026

@@ -907,7 +907,7 @@ export default function LandingDatabox() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* AI-Powered Agents */}
             <div className="p-6 rounded-xl bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/10 hover:border-blue-500/30 transition-all">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mb-4">
@@ -985,6 +985,33 @@ export default function LandingDatabox() {
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-teal-500 flex-shrink-0 mt-0.5" />
                   <span>Evidence auto-collection</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* AI Trust Governance */}
+            <div className="p-6 rounded-xl bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/10 hover:border-orange-500/30 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center mb-4">
+                <ShieldCheck className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2">AI Trust Governance</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Govern, monitor, and enforce AI agent compliance</p>
+              <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                  <span>ISO 42001 & EU AI Act controls</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                  <span>Hallucination risk detection</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                  <span>Quarantine & escalate agents</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                  <span>Audit trail for every AI decision</span>
                 </li>
               </ul>
             </div>
