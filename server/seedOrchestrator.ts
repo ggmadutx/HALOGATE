@@ -93,6 +93,11 @@ import { seedClientOnboardingDataOnStartup } from "./seeds/clientOnboardingSeed"
 import { seedCustomerExperienceData } from "./seeds/customerExperienceSeed";
 import { seedHelpCenterData } from "./seeds/helpCenterSeed";
 import { seedRegulatoryUpdatesOnStartup } from "./seeds/regulatoryUpdatesSeed";
+// Batch 31 — Platform feature data
+import { seedAuditRemediation } from "./seeds/auditRemediationSeed";
+import { seedMaturityQuestions } from "./seeds/maturityQuestionsSeed";
+import { seedSmartRecommendations } from "./seeds/smartRecommendationsSeed";
+import { seedAiAgents } from "./seeds/aiAgentsSeed";
 import { seedManager, type SeedTask } from "./lib/seedManager";
 import { logger } from "./logger";
 
@@ -321,36 +326,44 @@ export async function runAllSeeds(): Promise<void> {
       { name: "RegulatoryUpdates",          fn: seedRegulatoryUpdatesOnStartup },
     ];
 
-    await runSeedBatchManaged(batch1, "Core (1/30)");
-    await runSeedBatchManaged(batch2, "Regulatory (2/30)");
-    await runSeedBatchManaged(batch3, "Frameworks (3/30)");
-    await runSeedBatchManaged(batch4, "GENIUS Act (4/30)");
-    await runSeedBatchManaged(batch5, "EU Regulations (5/30)");
-    await runSeedBatchManaged(batch6, "Customer Data (6/30)");
-    await runSeedBatchManaged(batch7, "Portals (7/30)");
-    await runSeedBatchManaged(batch8, "Admin Portal (8/30)");
-    await runSeedBatchManaged(batch9, "Readiness Paths (9/30)");
-    await runSeedBatchManaged(batch10, "Documents (10/30)");
-    await runSeedBatchManaged(batch11, "Risk & Incidents (11/30)");
-    await runSeedBatchManaged(batch12, "Workflows (12/30)");
-    await runSeedBatchManaged(batch13, "OCC Banking (13/30)");
-    await runSeedBatchManaged(batch14, "MiCA/DORA Extended & Privacy (14/30)");
-    await runSeedBatchManaged(batch15, "Documentation & Content (15/30)");
-    await runSeedBatchManaged(batch16, "Compliance Governance (16/30)");
-    await runSeedBatchManaged(batch17, "Certification Gaps - Core (17/30)");
-    await runSeedBatchManaged(batch18, "Certification Gaps - Training & Physical (18/30)");
-    await runSeedBatchManaged(batch19, "Audit Stage 2 Readiness (19/30)");
-    await runSeedBatchManaged(batch20, "DORA Resilience & Exit Strategy (20/30)");
-    await runSeedBatchManaged(batch21, "Verification Data (21/30)");
-    await runSeedBatchManaged(batch22, "Additional Frameworks (22/30)");
-    await runSeedBatchManaged(batch23, "Operational Data (23/30)");
-    await runSeedBatchManaged(batch24, "Audit Readiness (24/30)");
-    await runSeedBatchManaged(batch25, "Audit Gaps (25/30)");
-    await runSeedBatchManaged(batch26, "Global Framework Controls (26/30)");
-    await runSeedBatchManaged(batch27, "Regional Controls (27/30)");
-    await runSeedBatchManaged(batch28, "MiCA/DORA Modules (28/30)");
-    await runSeedBatchManaged(batch29, "ISO & Audit Completion (29/30)");
-    await runSeedBatchManaged(batch30, "Application Data (30/30)");
+    const batch31: SeedTask[] = [
+      { name: "AuditRemediation",           fn: seedAuditRemediation },
+      { name: "MaturityQuestions",          fn: seedMaturityQuestions },
+      { name: "SmartRecommendations",       fn: seedSmartRecommendations },
+      { name: "AiAgents",                   fn: seedAiAgents },
+    ];
+
+    await runSeedBatchManaged(batch1, "Core (1/31)");
+    await runSeedBatchManaged(batch2, "Regulatory (2/31)");
+    await runSeedBatchManaged(batch3, "Frameworks (3/31)");
+    await runSeedBatchManaged(batch4, "GENIUS Act (4/31)");
+    await runSeedBatchManaged(batch5, "EU Regulations (5/31)");
+    await runSeedBatchManaged(batch6, "Customer Data (6/31)");
+    await runSeedBatchManaged(batch7, "Portals (7/31)");
+    await runSeedBatchManaged(batch8, "Admin Portal (8/31)");
+    await runSeedBatchManaged(batch9, "Readiness Paths (9/31)");
+    await runSeedBatchManaged(batch10, "Documents (10/31)");
+    await runSeedBatchManaged(batch11, "Risk & Incidents (11/31)");
+    await runSeedBatchManaged(batch12, "Workflows (12/31)");
+    await runSeedBatchManaged(batch13, "OCC Banking (13/31)");
+    await runSeedBatchManaged(batch14, "MiCA/DORA Extended & Privacy (14/31)");
+    await runSeedBatchManaged(batch15, "Documentation & Content (15/31)");
+    await runSeedBatchManaged(batch16, "Compliance Governance (16/31)");
+    await runSeedBatchManaged(batch17, "Certification Gaps - Core (17/31)");
+    await runSeedBatchManaged(batch18, "Certification Gaps - Training & Physical (18/31)");
+    await runSeedBatchManaged(batch19, "Audit Stage 2 Readiness (19/31)");
+    await runSeedBatchManaged(batch20, "DORA Resilience & Exit Strategy (20/31)");
+    await runSeedBatchManaged(batch21, "Verification Data (21/31)");
+    await runSeedBatchManaged(batch22, "Additional Frameworks (22/31)");
+    await runSeedBatchManaged(batch23, "Operational Data (23/31)");
+    await runSeedBatchManaged(batch24, "Audit Readiness (24/31)");
+    await runSeedBatchManaged(batch25, "Audit Gaps (25/31)");
+    await runSeedBatchManaged(batch26, "Global Framework Controls (26/31)");
+    await runSeedBatchManaged(batch27, "Regional Controls (27/31)");
+    await runSeedBatchManaged(batch28, "MiCA/DORA Modules (28/31)");
+    await runSeedBatchManaged(batch29, "ISO & Audit Completion (29/31)");
+    await runSeedBatchManaged(batch30, "Application Data (30/31)");
+    await runSeedBatchManaged(batch31, "Platform Feature Data (31/31)");
     
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);

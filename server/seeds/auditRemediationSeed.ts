@@ -194,10 +194,14 @@ async function seedAuditRemediation() {
   }
 
   logger.info('\n=== Audit Remediation Seed Complete ===');
-  process.exit(0);
 }
 
-seedAuditRemediation().catch((err) => {
-  logger.error('Fatal error:', err);
-  process.exit(1);
-});
+export { seedAuditRemediation };
+
+// Allow running directly
+if (require.main === module) {
+  seedAuditRemediation().catch((err) => {
+    logger.error('Fatal error:', err);
+    process.exit(1);
+  });
+}
