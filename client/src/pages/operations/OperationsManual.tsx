@@ -390,6 +390,20 @@ const quickReferences: QuickReference[] = [
       "Returns role-specific counts: DSARs, incidents, controls, policies",
     ],
   },
+  {
+    id: "ai-trust-governance",
+    title: "AI Trust & Governance",
+    category: "architecture",
+    icon: Activity,
+    content: "AI agent compliance monitoring across 10 frameworks",
+    commands: [
+      "GET /api/ai-agent-governance/trust-dashboard - Tenant trust metrics",
+      "GET /api/ai-agent-governance/trust-dashboard/global - Admin platform-wide view",
+      "GET /api/ai-agent-governance/trust-dashboard/partner - Partner cross-client view",
+      "Frameworks: GDPR, CCPA, HIPAA, SOC 2, ISO 27001, NIST CSF, MiCA, DORA, ISO 42001, EU AI Act",
+      "Trust Score = control coverage (40%) + low-risk ratio (30%) + assessment freshness (30%)",
+    ],
+  },
 ];
 
 const runbooks: Runbook[] = [
@@ -587,6 +601,21 @@ const runbooks: Runbook[] = [
       { step: 6, action: "GET /api/mission-control/health - Returns compliance health score with component breakdown (compliance, dataInventory, training, dsar)" },
       { step: 7, action: "All endpoints require isAuthenticated middleware and return 400 if orgProfileId is missing" },
       { step: 8, action: "Error handling: 500 status with { error: string } on failures" },
+    ],
+  },
+  {
+    id: "ai-trust-governance",
+    title: "AI Trust & Governance Operations",
+    category: "operations",
+    description: "Managing AI agent compliance, trust scores, and governance across all portals",
+    lastUpdated: "2026-03-05",
+    steps: [
+      { step: 1, action: "Verify AI agents are seeded for each organization", notes: "POST /api/ai-agent-governance/seed — creates 5 default agents with control mappings" },
+      { step: 2, action: "Check trust dashboard loads correctly for all 3 portal views", notes: "Tenant: /ai-trust-dashboard, Admin: /halogate-admin/ai-trust-governance, Partner: /partner/ai-overview" },
+      { step: 3, action: "Verify framework coverage shows 10 frameworks", notes: "GDPR, CCPA, HIPAA, SOC 2, ISO 27001, NIST CSF, MiCA, DORA, ISO 42001, EU AI Act" },
+      { step: 4, action: "Confirm audit event expandable panels show input/output/data accessed/accountable user", notes: "Click any audit event row to expand detail panel" },
+      { step: 5, action: "Check trust score formula returns valid 0-100 score", notes: "Formula: control coverage (40%) + low-risk ratio (30%) + assessment freshness (30%)" },
+      { step: 6, action: "Re-seed existing orgs if new frameworks added (ISO 42001, EU AI Act)", notes: "Seed endpoint checks for existing agents and adds missing control mappings" },
     ],
   },
 ];

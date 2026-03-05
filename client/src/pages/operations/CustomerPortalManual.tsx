@@ -79,8 +79,9 @@ const tableOfContents = [
   { id: "role-based-customization", title: "15. Role-Based Dashboard Customization", icon: Layers },
   { id: "feature-documentation", title: "16. Feature Documentation", icon: Compass },
   { id: "troubleshooting", title: "17. Troubleshooting Playbooks", icon: HelpCircle },
-  { id: "blockchain-readiness", title: "18. Blockchain Compliance Readiness", icon: Target },
-  { id: "blockchain-web3", title: "19. Blockchain & Web3 Domain (33 Features)", icon: Key },
+  { id: "ai-trust-governance", title: "18. AI Trust & Governance", icon: Brain },
+  { id: "blockchain-readiness", title: "19. Blockchain Compliance Readiness", icon: Target },
+  { id: "blockchain-web3", title: "20. Blockchain & Web3 Domain (33 Features)", icon: Key },
   { id: "appendix-a", title: "Appendix A: Glossary", icon: BookOpen },
   { id: "appendix-b", title: "Appendix B: API Reference", icon: Workflow },
   { id: "appendix-c", title: "Appendix C: Automation Events", icon: Zap },
@@ -352,7 +353,8 @@ const featureDocumentation = [
           {
             name: "Emerging Regulation Controls",
             details: [
-              "EU AI Act risk classification and requirements",
+              "EU AI Act risk classification and requirements (Articles 9, 12, 13, 14, 15)",
+              "ISO 42001 AI Management System controls (A.4.2, A.6.2.4, A.6.2.6, A.7.3, A.8.4)",
               "DORA (Digital Operational Resilience Act)",
               "MiCA (Markets in Crypto-Assets Regulation)",
               "NIS2 Directive cybersecurity measures",
@@ -897,7 +899,9 @@ const featureDocumentation = [
           {
             name: "Certification Status Dashboard",
             details: [
-              "SOC 2 Type I and Type II tracking",
+              "SOC 2 Type I and Type II tracking with evidence records and exception register",
+              "SOC 2 Type I evidence collection: control testing results, policy attestations, system descriptions",
+              "SOC 2 exception register: document control deviations with severity, remediation plans, and status tracking",
               "ISO 27001/27701 certification management",
               "HIPAA compliance attestation",
               "PCI-DSS compliance status",
@@ -979,6 +983,103 @@ const featureDocumentation = [
               "Multiple format exports (PDF, Excel, CSV)",
               "Report templates and customization",
               "Delivery confirmation tracking",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    phase: "AI Trust & Governance",
+    phaseId: "ai-trust-governance",
+    icon: Brain,
+    description: "Monitor AI agent compliance, trust scores, framework coverage, and audit trails across 10 regulatory frameworks",
+    pages: [
+      {
+        title: "AI Trust Dashboard",
+        path: "/ai-trust-dashboard",
+        description: "Centralized view of AI agent trust posture, risk distribution, and compliance coverage",
+        features: [
+          {
+            name: "Trust Score Ring",
+            details: [
+              "Composite trust score (0-100) based on control coverage, risk posture, and assessment freshness",
+              "Color-coded thresholds: green (80+), amber (50-79), red (below 50)",
+              "Weighted formula: control implementation (40%), low-risk agent ratio (30%), recent assessment coverage (30%)",
+              "Real-time recalculation as agents and controls change",
+            ],
+          },
+          {
+            name: "Agent Registry Summary",
+            details: [
+              "Active, inactive, under review, deprecated, and quarantined agent counts",
+              "Risk level distribution across all registered AI agents (critical, high, medium, low)",
+              "Quick-view cards with color-coded status badges",
+              "Click-through to full agent registry for detailed management",
+            ],
+          },
+          {
+            name: "Framework Coverage",
+            details: [
+              "Progress bars showing control implementation percentage per framework",
+              "10 supported frameworks: GDPR, CCPA, HIPAA, SOC 2, ISO 27001, NIST CSF, MiCA, DORA, ISO 42001, EU AI Act",
+              "ISO 42001 coverage: AI management system controls (A.4.2, A.6.2.4, A.6.2.6, A.7.3, A.8.4)",
+              "EU AI Act coverage: Articles 9, 12, 13, 14, 15 mapped to agent-specific controls",
+              "Visual indicators for fully compliant vs partially compliant vs not started frameworks",
+            ],
+          },
+          {
+            name: "Recent Audit Events",
+            details: [
+              "Table of the 20 most recent AI agent audit events with severity badges",
+              "Event types: inference, training, data_access, model_update, policy_change, access_review, alert",
+              "Expandable detail panels showing input data, output data, data accessed, and accountable user",
+              "Click any row to reveal full event context for audit trail purposes",
+              "Severity indicators: info, warning, error, critical",
+            ],
+          },
+          {
+            name: "Guardrail Status",
+            details: [
+              "Shows which agents have complete control mappings vs compliance gaps",
+              "Percentage of controls implemented per agent",
+              "Visual gap indicators for agents needing attention",
+              "Direct links to control mapping configuration for each agent",
+            ],
+          },
+        ],
+      },
+      {
+        title: "AI Agent Registry",
+        path: "/ai-governance",
+        description: "Register, classify, and manage AI agents with risk assessments and control mappings",
+        features: [
+          {
+            name: "Agent Registration",
+            details: [
+              "Register AI agents with name, type, purpose, model provider, and deployment environment",
+              "Risk level classification: critical, high, medium, low",
+              "Status lifecycle: active, inactive, under_review, deprecated, quarantined",
+              "Data sensitivity tagging and processing purpose documentation",
+            ],
+          },
+          {
+            name: "Control Mapping Engine",
+            details: [
+              "Link each agent to specific framework requirements with implementation evidence",
+              "15+ pre-seeded control mappings per agent across ISO 42001 and EU AI Act",
+              "Control statuses: implemented, partially_implemented, planned, not_applicable",
+              "Evidence attachment with blockchain anchoring support",
+              "Gap analysis showing unmapped requirements",
+            ],
+          },
+          {
+            name: "Agent Audit Trail",
+            details: [
+              "Complete history of agent interactions, decisions, and data access",
+              "Structured event logging with input/output capture",
+              "Accountable user tracking for human oversight compliance (EU AI Act Art. 14)",
+              "Filterable by event type, severity, and date range",
             ],
           },
         ],
@@ -1647,6 +1748,7 @@ const navigationSections = [
       { title: "Privacy Portal", path: "/privacy-portal-admin", description: "Public-facing privacy portal administration" },
       { title: "Regulatory Intel", path: "/regulatory-intelligence", description: "Real-time regulatory updates and alerts" },
       { title: "AI Governance", path: "/ai-governance", description: "EU AI Act compliance and AI risk management" },
+      { title: "AI Trust Dashboard", path: "/ai-trust-dashboard", description: "AI agent trust scores, framework coverage, audit events, and guardrail status" },
       { title: "Blockchain Analytics", path: "/blockchain-analytics", description: "On-chain data monitoring and wallet analysis" },
       { title: "Compliance Calendar", path: "/compliance-calendar", description: "Regulatory deadlines and review schedules" },
       { title: "All Assessments", path: "/maturity-assessment", description: "Privacy program maturity scoring and all assessment types" },
@@ -1905,6 +2007,20 @@ const troubleshootingIssues = [
     logs: "Navigate to Workflow Builder > Execution History for step-by-step logs",
     escalation: "If workflow engine infrastructure issue affecting all workflows",
   },
+  {
+    id: "ai-trust-dashboard",
+    title: "18. AI Trust Dashboard Not Loading",
+    symptoms: ["Trust dashboard showing error message", "Trust score not calculating", "Framework coverage bars empty", "Audit events not appearing"],
+    resolution: [
+      "Ensure your organization has AI agents registered via AI Governance > Agent Registry",
+      "Run the seed process to populate default control mappings for new frameworks (ISO 42001, EU AI Act)",
+      "Verify your subscription tier includes the AI Agent Governance feature",
+      "Check that agents have control mappings assigned (empty mappings will show 0% coverage)",
+      "Clear browser cache and reload the page",
+    ],
+    logs: "Check browser console for API errors; navigate to Settings > Audit Log, filter by 'ai_agent' event type",
+    escalation: "If trust dashboard API is returning server errors (500) or data is inconsistent across portals",
+  },
 ];
 
 const glossaryTerms = [
@@ -1932,6 +2048,15 @@ const glossaryTerms = [
   { term: "Staff Lifecycle", definition: "The complete journey of platform staff from creation through role changes to deactivation, with full audit trail" },
   { term: "Controls Library", definition: "Comprehensive collection of 1,390 privacy and security controls mapped across multiple compliance frameworks" },
   { term: "Activity Feed", definition: "Real-time stream of platform events and user actions displayed on dashboards" },
+  { term: "AI Trust Score", definition: "Composite metric (0-100) calculated from control implementation coverage (40%), low-risk agent ratio (30%), and recent assessment coverage (30%)" },
+  { term: "AI Agent Registry", definition: "Centralized inventory of all AI agents with risk classification, status lifecycle, and regulatory control mappings" },
+  { term: "Control Mapping", definition: "Linkage between an AI agent and specific regulatory framework requirements, with implementation status and evidence" },
+  { term: "Guardrail Status", definition: "Indicator of whether an AI agent has complete control mappings across applicable frameworks or has compliance gaps" },
+  { term: "ISO 42001", definition: "International standard for AI Management Systems, providing requirements for establishing, implementing, and improving AI governance" },
+  { term: "EU AI Act", definition: "European Union regulation on artificial intelligence, classifying AI systems by risk level and imposing requirements for transparency, human oversight, and accountability" },
+  { term: "SOC 2 Type I", definition: "Point-in-time audit report evaluating the design and implementation of an organization's controls, with evidence records and exception register" },
+  { term: "Audit Event", definition: "Logged record of an AI agent interaction including event type, severity, input/output data, data accessed, and accountable user" },
+  { term: "BYOK", definition: "Bring Your Own Key — allows organizations to use their own AWS KMS encryption keys for data protection" },
 ];
 
 const apiEndpoints = [
@@ -1957,6 +2082,13 @@ const apiEndpoints = [
   { method: "POST", endpoint: "/api/workflows", description: "Create new workflow" },
   { method: "GET", endpoint: "/api/certifications", description: "List certification tracking items" },
   { method: "POST", endpoint: "/api/certifications", description: "Add new certification" },
+  { method: "GET", endpoint: "/api/ai-agent-governance/trust-dashboard", description: "AI Trust Dashboard metrics for current organization" },
+  { method: "GET", endpoint: "/api/ai-agent-governance/agents", description: "List all registered AI agents with risk and status" },
+  { method: "POST", endpoint: "/api/ai-agent-governance/agents", description: "Register a new AI agent" },
+  { method: "GET", endpoint: "/api/ai-agent-governance/agents/:id/control-mappings", description: "List control mappings for an agent" },
+  { method: "POST", endpoint: "/api/ai-agent-governance/agents/:id/control-mappings", description: "Add control mapping to an agent" },
+  { method: "GET", endpoint: "/api/ai-agent-governance/agents/:id/audit-events", description: "List audit events for an agent" },
+  { method: "POST", endpoint: "/api/ai-agent-governance/agents/:id/audit-events", description: "Log an audit event for an agent" },
 ];
 
 const automationEvents = [
@@ -1986,6 +2118,13 @@ const automationEvents = [
   { event: "staff.deactivated", description: "Staff member account deactivated", actions: ["Revoke access", "Archive sessions", "Log deactivation"], category: "Staff" },
   { event: "staff.reactivated", description: "Staff member account reactivated", actions: ["Restore access", "Send notification", "Log reactivation"], category: "Staff" },
   { event: "workflow.triggered", description: "Workflow automation started", actions: ["Log execution", "Track progress", "Monitor SLAs"], category: "Workflow" },
+  { event: "soc2.evidence_uploaded", description: "SOC 2 Type I evidence record submitted", actions: ["Link to control", "Notify auditor", "Update readiness score"], category: "Certification" },
+  { event: "soc2.exception_logged", description: "SOC 2 exception registered", actions: ["Create remediation task", "Notify control owner", "Log exception"], category: "Certification" },
+  { event: "ai_agent.registered", description: "New AI agent registered in governance registry", actions: ["Notify compliance team", "Seed default control mappings", "Log registration"], category: "AI Governance" },
+  { event: "ai_agent.status_changed", description: "AI agent status updated (active, quarantined, etc.)", actions: ["Update trust score", "Notify stakeholders", "Log status change"], category: "AI Governance" },
+  { event: "ai_agent.control_mapped", description: "Control mapping added or updated for AI agent", actions: ["Recalculate framework coverage", "Update trust score", "Log mapping change"], category: "AI Governance" },
+  { event: "ai_agent.audit_event", description: "AI agent interaction logged with full context", actions: ["Append to audit trail", "Check threshold alerts", "Update dashboard metrics"], category: "AI Governance" },
+  { event: "ai_agent.risk_escalated", description: "AI agent risk level increased", actions: ["Alert compliance team", "Trigger review workflow", "Update trust score"], category: "AI Governance" },
 ];
 
 const supportContacts = [
@@ -3357,12 +3496,120 @@ export default function CustomerPortalManual() {
               </Card>
             </section>
 
+            <section id="ai-trust-governance" className="scroll-mt-6 print-break">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Brain className="h-5 w-5" />
+                    18. AI Trust & Governance
+                  </CardTitle>
+                  <CardDescription>
+                    Monitor AI agent compliance posture, trust scores, framework coverage, and complete audit trails across 10 regulatory frameworks
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <Alert>
+                    <Info className="h-4 w-4" />
+                    <AlertTitle>Available Across All Portals</AlertTitle>
+                    <AlertDescription>
+                      The AI Trust Dashboard is available in the main application (tenant view), the partner portal (cross-client view), and the admin portal (platform-wide view). Each portal shows metrics scoped to the appropriate level.
+                    </AlertDescription>
+                  </Alert>
+
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold" data-testid="text-ai-trust-overview">AI Trust Dashboard Overview</h3>
+                    <p className="text-sm text-muted-foreground">
+                      The AI Trust Dashboard provides a centralized view of your organization's AI governance posture. Navigate to <strong>Tools &gt; AI Trust Dashboard</strong> to access it.
+                    </p>
+
+                    <div className="space-y-3">
+                      <div className="border rounded-lg p-4">
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <Target className="h-4 w-4 text-primary" />
+                          Trust Score
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          A composite score from 0-100 calculated from three weighted components: control implementation coverage (40%), low-risk agent ratio (30%), and recent assessment freshness (30%). Scores above 80 indicate strong governance posture.
+                        </p>
+                      </div>
+
+                      <div className="border rounded-lg p-4">
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <Activity className="h-4 w-4 text-primary" />
+                          Agent Registry
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          View all registered AI agents organized by status (active, inactive, under review, deprecated, quarantined) and risk level (critical, high, medium, low). Click through to manage individual agents.
+                        </p>
+                      </div>
+
+                      <div className="border rounded-lg p-4">
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <Shield className="h-4 w-4 text-primary" />
+                          Framework Coverage
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          Progress bars show how many controls are implemented per framework. Supported frameworks include GDPR, CCPA, HIPAA, SOC 2, ISO 27001, NIST CSF, MiCA, DORA, ISO 42001, and EU AI Act.
+                        </p>
+                      </div>
+
+                      <div className="border rounded-lg p-4">
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <ClipboardList className="h-4 w-4 text-primary" />
+                          Audit Events
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          The 20 most recent audit events are displayed with severity badges. Click any row to expand and see full details including input data, output data, data accessed, and the accountable user — essential for EU AI Act Art. 14 human oversight compliance.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold" data-testid="text-ai-frameworks">Supported AI Frameworks</h3>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-40">Framework</TableHead>
+                          <TableHead>Key Controls Mapped</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="font-medium">ISO 42001</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">A.4.2 AI Policy, A.6.2.4 AI Impact Assessment, A.6.2.6 Documentation, A.7.3 Awareness, A.8.4 Data Management</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">EU AI Act</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Art. 9 Risk Management, Art. 12 Record-keeping, Art. 13 Transparency, Art. 14 Human Oversight, Art. 15 Accuracy</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">GDPR</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Art. 22 Automated Decision-Making, Art. 35 DPIA, Art. 25 Data Protection by Design</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">SOC 2</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">CC6.1 Logical Access, CC7.2 System Monitoring, CC8.1 Change Management</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">NIST CSF</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">ID.AM Asset Management, PR.DS Data Security, DE.CM Continuous Monitoring</TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </section>
+
             <section id="troubleshooting" className="scroll-mt-6 print-break">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <HelpCircle className="h-5 w-5" />
-                    16. Troubleshooting Playbooks
+                    17. Troubleshooting Playbooks
                   </CardTitle>
                   <CardDescription>
                     Detailed resolution guides for 17 common issues including staff, sync, and integration topics
