@@ -2110,6 +2110,23 @@ export const insertStablecoinReserveAssetSchema = createInsertSchema(stablecoinR
 export type InsertStablecoinReserveAsset = z.infer<typeof insertStablecoinReserveAssetSchema>;
 export type StablecoinReserveAsset = typeof stablecoinReserveAssets.$inferSelect;
 
+export const stablecoinAlerts = pgTable("stablecoin_alerts", {
+  id: serial("id").primaryKey(),
+  orgProfileId: integer("org_profile_id"),
+  tokenSymbol: varchar("token_symbol", { length: 20 }).notNull(),
+  type: varchar("type", { length: 100 }).notNull(),
+  severity: varchar("severity", { length: 20 }).notNull().default("medium"),
+  message: text("message").notNull(),
+  value: varchar("value", { length: 100 }),
+  threshold: varchar("threshold", { length: 100 }),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertStablecoinAlertSchema = createInsertSchema(stablecoinAlerts).omit({ id: true, createdAt: true });
+export type InsertStablecoinAlert = z.infer<typeof insertStablecoinAlertSchema>;
+export type StablecoinAlert = typeof stablecoinAlerts.$inferSelect;
+
 // TIER 2: Multi-Chain Network
 
 // TIER 2: Multi-Chain Network

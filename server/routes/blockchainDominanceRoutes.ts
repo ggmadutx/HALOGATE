@@ -10,7 +10,7 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { eq, and, or, inArray } from "drizzle-orm";
+import { eq, and, or, inArray, desc, isNull } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
@@ -20,7 +20,7 @@ import {
   caspLicenses, caspFitProper, marketAbuseAlerts, insiderLists, sarFilings,
   analyticsProviders, aggregatedWalletScores,
   nftCollectionsMonitored, nftHighValueTransactions,
-  stablecoinReserves, stablecoinReserveAssets, multiChainNetworks,
+  stablecoinReserves, stablecoinReserveAssets, stablecoinAlerts, multiChainNetworks,
   sandboxApplications, sandboxEngagements,
   daoGovernanceTracked, daoProposals, cryptoTaxReports, userTaxRecords,
   copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends,
@@ -797,40 +797,14 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   // GET /api/stablecoin/alerts - Get stablecoin alerts
   app.get("/api/stablecoin/alerts", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      // Mock stablecoin alerts data
-      const alerts = [
-        {
-          id: "alert-1",
-          tokenSymbol: "EURX",
-          type: "reserve_ratio",
-          severity: "high",
-          message: "Reserve ratio dropped below 100%",
-          value: "98.5%",
-          threshold: "100%",
-          createdAt: new Date(Date.now() - 3600000).toISOString()
-        },
-        {
-          id: "alert-2",
-          tokenSymbol: "USDH",
-          type: "attestation",
-          severity: "medium",
-          message: "Attestation due in 3 days",
-          value: "3 days",
-          threshold: "7 days",
-          createdAt: new Date(Date.now() - 86400000).toISOString()
-        },
-        {
-          id: "alert-3",
-          tokenSymbol: "GBPT",
-          type: "significant_holder",
-          severity: "low",
-          message: "New significant token holder detected",
-          value: "2.5%",
-          threshold: "2%",
-          createdAt: new Date(Date.now() - 172800000).toISOString()
-        }
-      ];
-      
+      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.claims?.metadata?.orgProfileId;
+      const whereClause = orgProfileId
+        ? and(eq(stablecoinAlerts.orgProfileId, orgProfileId), isNull(stablecoinAlerts.resolvedAt))
+        : isNull(stablecoinAlerts.resolvedAt);
+      const alerts = await db.select().from(stablecoinAlerts)
+        .where(whereClause)
+        .orderBy(desc(stablecoinAlerts.createdAt))
+        .limit(50);
       res.json({ alerts, total: alerts.length });
     } catch (error) {
       logger.error("Error fetching stablecoin alerts:", error);

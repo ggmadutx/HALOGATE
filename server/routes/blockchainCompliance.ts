@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
@@ -11,6 +11,15 @@ import {
   restakingValidators,
   stakingComplianceEvents,
   insertDefiProtocolMonitoredSchema,
+  readinessPaths,
+  orgPathProgress,
+  orgStepCompletion,
+  playbooks,
+  orgPlaybookRuns,
+  complianceProcesses,
+  orgProcessInstances,
+  auditReadinessScores,
+  complianceGapRecords,
 } from "@shared/schema";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
 
@@ -239,191 +248,383 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
 
   // Readiness Paths - Track progress through compliance frameworks
   app.get("/api/blockchain-readiness/paths", isAuthenticated, async (req: Request, res: Response) => {
-    const paths = [
-      { id: "path-mica", name: "MiCA Compliance Path", framework: "MiCA", description: "EU Markets in Crypto-Assets Regulation readiness", totalMilestones: 8, completedMilestones: 3, progress: 37, businessTypes: ["exchange", "custodian", "stablecoin_issuer"] },
-      { id: "path-soc2", name: "SOC 2 Type II Path", framework: "SOC2", description: "Service Organization Control security compliance", totalMilestones: 12, completedMilestones: 5, progress: 42, businessTypes: ["exchange", "custodian", "defi_protocol", "wallet_provider"] },
-      { id: "path-travel-rule", name: "Travel Rule Path", framework: "FATF", description: "FATF Travel Rule implementation for VASPs", totalMilestones: 6, completedMilestones: 4, progress: 67, businessTypes: ["exchange", "payment_processor", "custodian"] },
-      { id: "path-hipaa", name: "HIPAA Compliance Path", framework: "HIPAA", description: "Healthcare data privacy for crypto health apps", totalMilestones: 10, completedMilestones: 2, progress: 20, businessTypes: ["defi_protocol", "wallet_provider"] },
-      { id: "path-howey", name: "Howey Test Analysis Path", framework: "SEC", description: "Securities law analysis for token offerings", totalMilestones: 5, completedMilestones: 5, progress: 100, businessTypes: ["defi_protocol", "nft_marketplace", "dao"] }
-    ];
-    res.json({ paths, totalPaths: paths.length, avgProgress: Math.round(paths.reduce((acc, p) => acc + p.progress, 0) / paths.length) });
+    try {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+
+      const paths = await db.select().from(readinessPaths).where(eq(readinessPaths.isActive, true));
+
+      let progressMap = new Map<number, number>();
+      if (orgId) {
+        const progressRows = await db.select().from(orgPathProgress)
+          .where(eq(orgPathProgress.orgId, orgId));
+        progressRows.forEach(p => progressMap.set(p.pathId, p.overallProgress || 0));
+      }
+
+      const result = paths.map(p => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        difficulty: p.difficulty,
+        totalEstimatedDays: p.totalEstimatedDays,
+        progress: progressMap.get(p.id) || 0,
+      }));
+
+      const avgProgress = result.length > 0
+        ? Math.round(result.reduce((acc, p) => acc + p.progress, 0) / result.length)
+        : 0;
+      res.json({ paths: result, totalPaths: result.length, avgProgress });
+    } catch (error) {
+      logger.error("Error fetching readiness paths:", error);
+      res.status(500).json({ error: "Failed to fetch readiness paths" });
+    }
   });
 
   app.post("/api/blockchain-readiness/paths/:pathId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
-    const { pathId } = req.params;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_STARTED, orgId, {
-      pathId,
-      pathName: "Readiness Path " + pathId,
-      framework: pathId.replace("path-", "").toUpperCase(),
-      progressPercent: 0
-    });
-    
-    res.json({ success: true, message: "Started readiness path " + pathId, pathId });
+    try {
+      const { pathId } = req.params;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      const existing = await db.select().from(orgPathProgress)
+        .where(and(eq(orgPathProgress.orgId, orgId), eq(orgPathProgress.pathId, Number(pathId))))
+        .limit(1);
+
+      if (existing.length === 0) {
+        await db.insert(orgPathProgress).values({
+          orgId,
+          pathId: Number(pathId),
+          overallProgress: 0,
+          startedAt: new Date(),
+          status: "in_progress",
+        });
+      }
+
+      emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_STARTED, String(orgId), {
+        pathId,
+        pathName: "Readiness Path " + pathId,
+        framework: String(pathId),
+        progressPercent: 0,
+      });
+
+      res.json({ success: true, message: "Started readiness path " + pathId, pathId });
+    } catch (error) {
+      logger.error("Error starting readiness path:", error);
+      res.status(500).json({ error: "Failed to start readiness path" });
+    }
   });
 
   app.post("/api/blockchain-readiness/paths/:pathId/milestones/:milestoneId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
-    const { pathId, milestoneId } = req.params;
-    const { milestoneName, progressPercent } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED, orgId, {
-      pathId,
-      pathName: "Readiness Path " + pathId,
-      framework: pathId.replace("path-", "").toUpperCase(),
-      milestoneId,
-      milestoneName: milestoneName || "Milestone " + milestoneId,
-      progressPercent: progressPercent || 0
-    });
-    
-    if (progressPercent >= 100) {
-      emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_COMPLETED, orgId, {
-        pathId,
-        pathName: "Readiness Path " + pathId,
-        framework: pathId.replace("path-", "").toUpperCase(),
-        progressPercent: 100
+    try {
+      const { pathId, milestoneId } = req.params;
+      const { milestoneName, progressPercent } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      await db.update(orgPathProgress)
+        .set({ overallProgress: progressPercent || 0, updatedAt: new Date(), status: progressPercent >= 100 ? "completed" : "in_progress", completedAt: progressPercent >= 100 ? new Date() : null })
+        .where(and(eq(orgPathProgress.orgId, orgId), eq(orgPathProgress.pathId, Number(pathId))));
+
+      emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED, String(orgId), {
+        pathId, pathName: "Readiness Path " + pathId, framework: String(pathId),
+        milestoneId, milestoneName: milestoneName || "Milestone " + milestoneId, progressPercent: progressPercent || 0,
       });
+
+      if (progressPercent >= 100) {
+        emitPlatformEvent(PLATFORM_EVENTS.READINESS_PATH_COMPLETED, String(orgId), {
+          pathId, pathName: "Readiness Path " + pathId, framework: String(pathId), progressPercent: 100,
+        });
+      }
+
+      res.json({ success: true, milestoneId, pathId, progress: progressPercent });
+    } catch (error) {
+      logger.error("Error completing milestone:", error);
+      res.status(500).json({ error: "Failed to complete milestone" });
     }
-    
-    res.json({ success: true, milestoneId, pathId, progress: progressPercent });
   });
 
   // Compliance Playbooks - Tactical guides with step tracking
   app.get("/api/blockchain-readiness/playbooks", isAuthenticated, async (req: Request, res: Response) => {
-    const playbooks = [
-      { id: "pb-dsar", name: "DSAR Handling for Blockchain", difficulty: "intermediate", totalSteps: 12, completedSteps: 8, category: "Data Rights" },
-      { id: "pb-breach", name: "Breach Response Protocol", difficulty: "advanced", totalSteps: 15, completedSteps: 5, category: "Incident Response" },
-      { id: "pb-kyc", name: "KYC Implementation Guide", difficulty: "intermediate", totalSteps: 10, completedSteps: 10, category: "Onboarding" },
-      { id: "pb-smart-audit", name: "Smart Contract Audit Prep", difficulty: "advanced", totalSteps: 18, completedSteps: 12, category: "Security" },
-      { id: "pb-token-launch", name: "Token Launch Compliance", difficulty: "expert", totalSteps: 20, completedSteps: 3, category: "Regulatory" },
-      { id: "pb-dao-gov", name: "DAO Governance Setup", difficulty: "intermediate", totalSteps: 8, completedSteps: 6, category: "Governance" }
-    ];
-    res.json({ playbooks, totalPlaybooks: playbooks.length });
+    try {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+
+      const allPlaybooks = await db.select().from(playbooks);
+
+      let runMap = new Map<number, string>();
+      if (orgId) {
+        const runs = await db.select().from(orgPlaybookRuns)
+          .where(eq(orgPlaybookRuns.orgId, orgId));
+        runs.forEach(r => runMap.set(r.playbookId, r.status || "not_started"));
+      }
+
+      const result = allPlaybooks.map(p => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        difficulty: p.difficulty,
+        status: runMap.get(p.id) || "not_started",
+      }));
+
+      res.json({ playbooks: result, totalPlaybooks: result.length });
+    } catch (error) {
+      logger.error("Error fetching playbooks:", error);
+      res.status(500).json({ error: "Failed to fetch playbooks" });
+    }
   });
 
   app.post("/api/blockchain-readiness/playbooks/:playbookId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
-    const { playbookId } = req.params;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_STARTED, orgId, {
-      playbookId,
-      playbookName: "Playbook " + playbookId,
-      totalSteps: 10,
-      completedSteps: 0
-    });
-    
-    res.json({ success: true, message: "Started playbook " + playbookId, playbookId });
+    try {
+      const { playbookId } = req.params;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      const existing = await db.select().from(orgPlaybookRuns)
+        .where(and(eq(orgPlaybookRuns.orgId, orgId), eq(orgPlaybookRuns.playbookId, Number(playbookId))))
+        .limit(1);
+
+      if (existing.length === 0) {
+        await db.insert(orgPlaybookRuns).values({
+          orgId,
+          playbookId: Number(playbookId),
+          status: "in_progress",
+          startedAt: new Date(),
+        });
+      } else {
+        await db.update(orgPlaybookRuns)
+          .set({ status: "in_progress", startedAt: new Date() })
+          .where(and(eq(orgPlaybookRuns.orgId, orgId), eq(orgPlaybookRuns.playbookId, Number(playbookId))));
+      }
+
+      emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_STARTED, String(orgId), {
+        playbookId, playbookName: "Playbook " + playbookId, totalSteps: 10, completedSteps: 0,
+      });
+
+      res.json({ success: true, message: "Started playbook " + playbookId, playbookId });
+    } catch (error) {
+      logger.error("Error starting playbook:", error);
+      res.status(500).json({ error: "Failed to start playbook" });
+    }
   });
 
   app.post("/api/blockchain-readiness/playbooks/:playbookId/steps/:stepId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
-    const { playbookId, stepId } = req.params;
-    const { stepName, completedSteps, totalSteps } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED, orgId, {
-      playbookId,
-      playbookName: "Playbook " + playbookId,
-      stepId,
-      stepName: stepName || "Step " + stepId,
-      totalSteps: totalSteps || 10,
-      completedSteps: completedSteps || 1
-    });
-    
-    if (completedSteps >= totalSteps) {
-      emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_COMPLETED, orgId, {
-        playbookId,
-        playbookName: "Playbook " + playbookId,
-        totalSteps,
-        completedSteps: totalSteps
+    try {
+      const { playbookId, stepId } = req.params;
+      const { stepName, completedSteps, totalSteps } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      await db.insert(orgStepCompletion).values({
+        orgId,
+        stepId: Number(stepId),
+        status: "completed",
+        completedAt: new Date(),
+      }).onConflictDoNothing();
+
+      if (completedSteps >= totalSteps) {
+        await db.update(orgPlaybookRuns)
+          .set({ status: "completed", completedAt: new Date() })
+          .where(and(eq(orgPlaybookRuns.orgId, orgId), eq(orgPlaybookRuns.playbookId, Number(playbookId))));
+
+        emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_COMPLETED, String(orgId), {
+          playbookId, playbookName: "Playbook " + playbookId, totalSteps, completedSteps: totalSteps,
+        });
+      }
+
+      emitPlatformEvent(PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED, String(orgId), {
+        playbookId, playbookName: "Playbook " + playbookId,
+        stepId, stepName: stepName || "Step " + stepId, totalSteps: totalSteps || 10, completedSteps: completedSteps || 1,
       });
+
+      res.json({ success: true, stepId, playbookId, completedSteps, totalSteps });
+    } catch (error) {
+      logger.error("Error completing playbook step:", error);
+      res.status(500).json({ error: "Failed to complete playbook step" });
     }
-    
-    res.json({ success: true, stepId, playbookId, completedSteps, totalSteps });
   });
 
   // Compliance Processes - Recurring workflows with frequency tracking
   app.get("/api/blockchain-readiness/processes", isAuthenticated, async (req: Request, res: Response) => {
-    const processes = [
-      { id: "proc-daily-aml", name: "Daily AML Screening", frequency: "daily", owner: "Compliance Officer", lastCompleted: new Date(Date.now() - 86400000).toISOString(), nextDue: new Date(Date.now() + 3600000).toISOString(), status: "on_track" },
-      { id: "proc-weekly-wallet", name: "Weekly Wallet Risk Review", frequency: "weekly", owner: "CISO", lastCompleted: new Date(Date.now() - 604800000).toISOString(), nextDue: new Date(Date.now() + 172800000).toISOString(), status: "on_track" },
-      { id: "proc-monthly-policy", name: "Monthly Policy Review", frequency: "monthly", owner: "DPO", lastCompleted: new Date(Date.now() - 2592000000).toISOString(), nextDue: new Date(Date.now() - 86400000).toISOString(), status: "overdue" },
-      { id: "proc-quarterly-audit", name: "Quarterly Internal Audit", frequency: "quarterly", owner: "Compliance Officer", lastCompleted: new Date(Date.now() - 7776000000).toISOString(), nextDue: new Date(Date.now() + 604800000).toISOString(), status: "on_track" },
-      { id: "proc-annual-training", name: "Annual Compliance Training", frequency: "annually", owner: "HR Manager", lastCompleted: new Date(Date.now() - 31536000000).toISOString(), nextDue: new Date(Date.now() + 2592000000).toISOString(), status: "on_track" }
-    ];
-    res.json({ processes, totalProcesses: processes.length, overdueCount: processes.filter(p => p.status === "overdue").length });
+    try {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+
+      const processes = await db.select().from(complianceProcesses)
+        .where(eq(complianceProcesses.isActive, true));
+
+      let lastCompletedMap = new Map<number, Date | null>();
+      if (orgId) {
+        const instances = await db.select().from(orgProcessInstances)
+          .where(and(eq(orgProcessInstances.orgId, orgId), sql`status = 'completed'`))
+          .orderBy(desc(orgProcessInstances.completedAt));
+        instances.forEach(i => {
+          if (!lastCompletedMap.has(i.processId)) lastCompletedMap.set(i.processId, i.completedAt);
+        });
+      }
+
+      const result = processes.map(p => ({
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        cadence: p.cadence,
+        category: p.category,
+        lastCompleted: lastCompletedMap.get(p.id)?.toISOString() || null,
+      }));
+
+      res.json({ processes: result, totalProcesses: result.length });
+    } catch (error) {
+      logger.error("Error fetching compliance processes:", error);
+      res.status(500).json({ error: "Failed to fetch compliance processes" });
+    }
   });
 
   app.post("/api/blockchain-readiness/processes/:processId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
-    const { processId } = req.params;
-    const { processName, frequency, owner } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED, orgId, {
-      processId,
-      processName: processName || "Process " + processId,
-      frequency: frequency || "monthly",
-      owner: owner || "Compliance Officer",
-      completedAt: new Date().toISOString()
-    });
-    
-    res.json({ success: true, processId, completedAt: new Date().toISOString() });
+    try {
+      const { processId } = req.params;
+      const { processName, frequency, owner } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      const now = new Date();
+      await db.insert(orgProcessInstances).values({
+        orgId,
+        processId: Number(processId),
+        periodStart: now,
+        periodEnd: now,
+        status: "completed",
+        completedAt: now,
+      });
+
+      emitPlatformEvent(PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED, String(orgId), {
+        processId, processName: processName || "Process " + processId,
+        frequency: frequency || "monthly", owner: owner || "Compliance Officer", completedAt: now.toISOString(),
+      });
+
+      res.json({ success: true, processId, completedAt: now.toISOString() });
+    } catch (error) {
+      logger.error("Error completing process:", error);
+      res.status(500).json({ error: "Failed to complete process" });
+    }
   });
 
   // Audit Readiness Dashboard - Real-time scoring across frameworks
   app.get("/api/blockchain-readiness/audit-scores", isAuthenticated, async (req: Request, res: Response) => {
-    const scores = [
-      { framework: "MiCA", score: 72, previousScore: 68, trend: "up", gapsCount: 8, criticalGaps: 2 },
-      { framework: "SOC2", score: 85, previousScore: 85, trend: "stable", gapsCount: 5, criticalGaps: 0 },
-      { framework: "FATF Travel Rule", score: 91, previousScore: 88, trend: "up", gapsCount: 2, criticalGaps: 0 },
-      { framework: "GDPR", score: 78, previousScore: 80, trend: "down", gapsCount: 6, criticalGaps: 1 },
-      { framework: "ISO 27001", score: 82, previousScore: 79, trend: "up", gapsCount: 4, criticalGaps: 0 }
-    ];
-    const overallReadiness = Math.round(scores.reduce((acc, s) => acc + s.score, 0) / scores.length);
-    res.json({ scores, overallReadiness, totalGaps: scores.reduce((acc, s) => acc + s.gapsCount, 0) });
+    try {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.json({ scores: [], overallReadiness: 0, totalGaps: 0 });
+
+      const scores = await db.select().from(auditReadinessScores)
+        .where(eq(auditReadinessScores.orgId, orgId));
+
+      const overallReadiness = scores.length > 0
+        ? Math.round(scores.reduce((acc, s) => acc + (s.overallScore || 0), 0) / scores.length)
+        : 0;
+
+      res.json({ scores, overallReadiness, totalGaps: 0 });
+    } catch (error) {
+      logger.error("Error fetching audit scores:", error);
+      res.status(500).json({ error: "Failed to fetch audit scores" });
+    }
   });
 
   app.post("/api/blockchain-readiness/audit-scores/:framework/update", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
-    const { framework } = req.params;
-    const { newScore, previousScore } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_SCORE_CHANGED, orgId, {
-      framework,
-      newScore,
-      previousScore
-    });
-    
-    res.json({ success: true, framework, newScore, previousScore });
+    try {
+      const { framework } = req.params;
+      const { newScore, previousScore, frameworkId } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      const existing = await db.select().from(auditReadinessScores)
+        .where(and(eq(auditReadinessScores.orgId, orgId), eq(auditReadinessScores.frameworkId, frameworkId || 0)))
+        .limit(1);
+
+      if (existing.length > 0) {
+        await db.update(auditReadinessScores)
+          .set({ overallScore: newScore, lastAssessmentDate: new Date(), updatedAt: new Date() })
+          .where(eq(auditReadinessScores.id, existing[0].id));
+      } else {
+        await db.insert(auditReadinessScores).values({
+          orgId,
+          frameworkId: frameworkId || 0,
+          overallScore: newScore,
+          lastAssessmentDate: new Date(),
+        });
+      }
+
+      emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_SCORE_CHANGED, String(orgId), { framework, newScore, previousScore });
+      res.json({ success: true, framework, newScore, previousScore });
+    } catch (error) {
+      logger.error("Error updating audit score:", error);
+      res.status(500).json({ error: "Failed to update audit score" });
+    }
   });
 
   app.post("/api/blockchain-readiness/gaps", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
-    const { framework, gapTitle, gapSeverity } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    const gapId = "gap-" + Date.now();
-    
-    emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_GAP_IDENTIFIED, orgId, {
-      framework,
-      gapId,
-      gapTitle,
-      gapSeverity: gapSeverity || "medium"
-    });
-    
-    res.json({ success: true, gapId, framework, gapTitle });
+    try {
+      const { framework, gapTitle, gapSeverity, frameworkId } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      const [gap] = await db.insert(complianceGapRecords).values({
+        orgId,
+        frameworkId: frameworkId || 0,
+        gapDescription: gapTitle || "Compliance gap",
+        severity: gapSeverity || "medium",
+        status: "not_started",
+      }).returning();
+
+      emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_GAP_IDENTIFIED, String(orgId), {
+        framework, gapId: String(gap.id), gapTitle, gapSeverity: gapSeverity || "medium",
+      });
+
+      res.json({ success: true, gapId: gap.id, framework, gapTitle });
+    } catch (error) {
+      logger.error("Error creating gap:", error);
+      res.status(500).json({ error: "Failed to create gap" });
+    }
   });
 
   app.post("/api/blockchain-readiness/gaps/:gapId/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
-    const { gapId } = req.params;
-    const { framework, gapTitle } = req.body;
-    const orgId = (req as any).user?.claims?.sub || "demo-org";
-    
-    emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED, orgId, {
-      framework: framework || "Unknown",
-      gapId,
-      gapTitle: gapTitle || "Compliance Gap"
-    });
-    
-    res.json({ success: true, gapId, resolved: true });
+    try {
+      const { gapId } = req.params;
+      const { framework, gapTitle } = req.body;
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgId = dbUser?.orgProfileId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+
+      await db.update(complianceGapRecords)
+        .set({ status: "completed", resolvedAt: new Date() })
+        .where(and(eq(complianceGapRecords.id, Number(gapId)), eq(complianceGapRecords.orgId, orgId)));
+
+      emitPlatformEvent(PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED, String(orgId), {
+        framework: framework || "Unknown", gapId, gapTitle: gapTitle || "Compliance Gap",
+      });
+
+      res.json({ success: true, gapId, resolved: true });
+    } catch (error) {
+      logger.error("Error resolving gap:", error);
+      res.status(500).json({ error: "Failed to resolve gap" });
+    }
   });
 
   // ==========================================
