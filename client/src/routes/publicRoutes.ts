@@ -106,6 +106,7 @@ const PartnerShowcase = lazy(() => import("@/pages/public/PartnerShowcase"));
 const SystemsIntegrationDemo = lazy(() => import("@/pages/public/SystemsIntegrationDemo"));
 const OccCryptoCustodyAuditProgram = lazy(() => import("@/pages/blockchain/OccCryptoCustodyAuditProgram"));
 const SalesBattlecard = lazy(() => import("@/pages/public/SalesBattlecard"));
+const ChainNetworksDashboard = lazy(() => import("@/pages/blockchain/ChainNetworksDashboard"));
 
 export const publicRoutes: RouteConfig[] = [
   { path: "/", component: LandingDatabox, category: "public" },
@@ -214,6 +215,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/dusk-compliance", component: DuskCompliance, category: "public" },
   { path: "/dusk-partnership", component: DuskPartnership, category: "public" },
   { path: "/chain-partnerships", component: ChainPartnerships, category: "public" },
+  { path: "/chain-networks", component: ChainNetworksDashboard, category: "public" },
   { path: "/partner-program", component: PartnerProgram, category: "public" },
   { path: "/partners/apply", component: PartnerApply, category: "public" },
   { path: "/partners/showcase", component: PartnerShowcase, category: "public" },
