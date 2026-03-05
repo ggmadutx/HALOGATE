@@ -1,6 +1,9 @@
 import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
+import { db } from "../db";
+import { complianceControls, evidenceItems, evidenceControlLinks } from "@shared/schema";
+import { eq, and, sql, inArray } from "drizzle-orm";
 
 interface ISOControl {
   id: string;
@@ -99,6 +102,83 @@ const ISO_27701_CONTROLS: ISOControl[] = [
   { id: "6.7.2", name: "Privacy audit program", description: "The organization shall plan and conduct privacy audits at planned intervals to ensure the PIMS conforms to privacy requirements.", category: "6.7", categoryName: "Extended Privacy Controls - Compliance", status: "not_implemented", evidenceCount: 0, priority: "high", recommendedActions: "Establish annual privacy audit program with internal and external audits" },
 ];
 
+function getOrgProfileId(req: Request): string | null {
+  const user = req.user as any;
+  return user?.orgProfileId || user?.claims?.metadata?.orgProfileId || null;
+}
+
+function mapDbStatus(dbStatus: string | null): ISOControl["status"] {
+  switch (dbStatus) {
+    case "implemented":
+      return "implemented";
+    case "partially_implemented":
+      return "partial";
+    case "not_applicable":
+      return "not_applicable";
+    case "not_started":
+    default:
+      return "not_implemented";
+  }
+}
+
+async function fetchDynamicControls(orgProfileId: string | null): Promise<ISOControl[]> {
+  const dbControls = await db
+    .select({
+      controlId: complianceControls.controlId,
+      implementationStatus: complianceControls.implementationStatus,
+    })
+    .from(complianceControls)
+    .where(eq(complianceControls.framework, "ISO 27701:2019"));
+
+  const statusMap = new Map<string, string>();
+  for (const row of dbControls) {
+    const shortId = row.controlId.replace("ISO27701-", "");
+    statusMap.set(shortId, row.implementationStatus || "not_started");
+  }
+
+  const controlIds = ISO_27701_CONTROLS.map(c => c.id);
+
+  let evidenceCountMap = new Map<string, number>();
+  try {
+    const evidenceQuery = orgProfileId
+      ? db
+          .select({
+            controlId: evidenceControlLinks.controlId,
+            count: sql<number>`count(*)::int`,
+          })
+          .from(evidenceControlLinks)
+          .innerJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+          .where(
+            and(
+              inArray(evidenceControlLinks.controlId, controlIds),
+              eq(evidenceItems.orgProfileId, orgProfileId)
+            )
+          )
+          .groupBy(evidenceControlLinks.controlId)
+      : db
+          .select({
+            controlId: evidenceControlLinks.controlId,
+            count: sql<number>`count(*)::int`,
+          })
+          .from(evidenceControlLinks)
+          .where(inArray(evidenceControlLinks.controlId, controlIds))
+          .groupBy(evidenceControlLinks.controlId);
+
+    const evidenceCounts = await evidenceQuery;
+    for (const row of evidenceCounts) {
+      evidenceCountMap.set(row.controlId, row.count);
+    }
+  } catch (err) {
+    logger.warn("[ISO27701] Could not fetch evidence counts, defaulting to 0:", err);
+  }
+
+  return ISO_27701_CONTROLS.map((ref) => ({
+    ...ref,
+    status: mapDbStatus(statusMap.get(ref.id) || null),
+    evidenceCount: evidenceCountMap.get(ref.id) || ref.evidenceCount,
+  }));
+}
+
 function computeSummary(controls: ISOControl[]) {
   const total = controls.length;
   const implemented = controls.filter(c => c.status === "implemented").length;
@@ -164,18 +244,22 @@ function groupByCategory(controls: ISOControl[]) {
 export function registerIso27701Routes(app: Express): void {
   logger.info("[Routes] Registering ISO 27701 privacy gap analysis routes");
 
-  app.get("/api/iso-27701/controls", isAuthenticated, async (_req: Request, res: Response) => {
+  app.get("/api/iso-27701/controls", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      res.json(ISO_27701_CONTROLS);
+      const orgProfileId = getOrgProfileId(req);
+      const controls = await fetchDynamicControls(orgProfileId);
+      res.json(controls);
     } catch (error) {
       logger.error("[ISO27701] Failed to get controls:", error);
       res.status(500).json({ error: "Failed to retrieve ISO 27701 controls" });
     }
   });
 
-  app.get("/api/iso-27701/summary", isAuthenticated, async (_req: Request, res: Response) => {
+  app.get("/api/iso-27701/summary", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const summary = computeSummary(ISO_27701_CONTROLS);
+      const orgProfileId = getOrgProfileId(req);
+      const controls = await fetchDynamicControls(orgProfileId);
+      const summary = computeSummary(controls);
       res.json(summary);
     } catch (error) {
       logger.error("[ISO27701] Failed to get summary:", error);
@@ -183,9 +267,11 @@ export function registerIso27701Routes(app: Express): void {
     }
   });
 
-  app.get("/api/iso-27701/categories", isAuthenticated, async (_req: Request, res: Response) => {
+  app.get("/api/iso-27701/categories", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const categories = groupByCategory(ISO_27701_CONTROLS);
+      const orgProfileId = getOrgProfileId(req);
+      const controls = await fetchDynamicControls(orgProfileId);
+      const categories = groupByCategory(controls);
       res.json({ categories });
     } catch (error) {
       logger.error("[ISO27701] Failed to get categories:", error);
@@ -203,13 +289,38 @@ export function registerIso27701Routes(app: Express): void {
         return res.status(400).json({ error: "Invalid status" });
       }
 
-      const control = ISO_27701_CONTROLS.find(c => c.id === id);
-      if (!control) {
+      const ref = ISO_27701_CONTROLS.find(c => c.id === id);
+      if (!ref) {
         return res.status(404).json({ error: "Control not found" });
       }
 
-      control.status = status;
-      res.json({ success: true, control });
+      const dbControlId = `ISO27701-${id}`;
+      const dbStatusMap: Record<string, string> = {
+        implemented: "implemented",
+        partial: "partially_implemented",
+        not_implemented: "not_started",
+        not_applicable: "not_applicable",
+      };
+      const dbStatus = dbStatusMap[status] || "not_started";
+
+      await db
+        .update(complianceControls)
+        .set({
+          implementationStatus: dbStatus,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(complianceControls.controlId, dbControlId),
+            eq(complianceControls.framework, "ISO 27701:2019")
+          )
+        );
+
+      const orgProfileId = getOrgProfileId(req);
+      const controls = await fetchDynamicControls(orgProfileId);
+      const updatedControl = controls.find(c => c.id === id);
+
+      res.json({ success: true, control: updatedControl || { ...ref, status, evidenceCount: 0 } });
     } catch (error) {
       logger.error("[ISO27701] Failed to update control status:", error);
       res.status(500).json({ error: "Failed to update control status" });
