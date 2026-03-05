@@ -535,6 +535,20 @@ export type TenantDataExport = typeof tenantDataExports.$inferSelect;
 // ============================================================================
 // Lightweight Analytics - Privacy-respecting page view tracking
 // ============================================================================
+export const navigationEvents = pgTable("navigation_events", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id"),
+  orgProfileId: varchar("org_profile_id"),
+  eventType: varchar("event_type"),
+  path: varchar("path").notNull(),
+  durationMs: integer("duration_ms"),
+  metadata: jsonb("metadata"),
+  occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+}, (table) => ({
+  orgIdx: index("idx_navigation_events_org").on(table.orgProfileId),
+  occurredIdx: index("idx_navigation_events_occurred").on(table.occurredAt),
+}));
+
 export const pageViews = pgTable("page_views", {
   id: serial("id").primaryKey(),
   path: text("path").notNull(),

@@ -26,7 +26,7 @@ import {
   copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends,
   evidenceCollectors, automatedEvidence, consortiumMembership, consortiumThreatIntel,
   certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements,
-  trainingProgress, users,
+  trainingProgress, users, navigationEvents,
   insertMicaWhitePaperSchema, insertMicaMarketingReviewSchema,
   insertTravelRuleTransferSchema, insertTravelRuleVaspConnectionSchema,
   insertCaspLicenseSchema, insertCaspFitProperSchema,
@@ -643,22 +643,19 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
         return res.status(400).json({ error: "Events array is required" });
       }
 
-      // Store navigation events for analytics
-      // For now, log them - in production, store in analytics database or service
-      logger.info(`[Navigation Analytics] User ${userId} (Org ${orgProfileId}) - ${events.length} events`);
-
-      // Could store in database for future analysis:
-      // for (const event of events) {
-      //   await storage.createNavigationEvent({
-      //     userId,
-      //     orgProfileId,
-      //     eventType: event.type,
-      //     path: event.path,
-      //     duration: event.duration,
-      //     metadata: event.metadata,
-      //     timestamp: new Date(event.timestamp)
-      //   });
-      // }
+      // Persist navigation events to DB
+      if (events.length > 0) {
+        const rows = events.map((event: any) => ({
+          userId: userId || null,
+          orgProfileId: orgProfileId || null,
+          eventType: event.type || null,
+          path: event.path || '/',
+          durationMs: event.duration || null,
+          metadata: event.metadata || null,
+          occurredAt: event.timestamp ? new Date(event.timestamp) : new Date(),
+        }));
+        await db.insert(navigationEvents).values(rows);
+      }
 
       res.json({
         success: true,
