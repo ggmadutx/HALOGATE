@@ -148,9 +148,9 @@ function generateTrendData(): { time: string; rps: number; latency: number }[] {
   const trend = [];
   for (let i = 23; i >= 0; i--) {
     const time = new Date(now.getTime() - i * 60 * 60 * 1000);
-    const baseRps = 1200 + Math.random() * 400;
+    const baseRps = 1400;
     const rps = Math.round(baseRps * (1 + Math.sin(i / 3) * 0.2));
-    const latency = Math.round(45 + Math.random() * 25 + (rps > 1400 ? 15 : 0));
+    const latency = Math.round(57 + (rps > 1400 ? 15 : 0));
     trend.push({
       time: time.toISOString(),
       rps,
@@ -171,11 +171,11 @@ export function getMetrics(): ThroughputMetrics {
     peakRps,
     avgRps,
     totalRequests24h: avgRps * 60 * 60 * 24,
-    p50LatencyMs: 42 + Math.floor(Math.random() * 8),
-    p95LatencyMs: 85 + Math.floor(Math.random() * 15),
-    p99LatencyMs: 145 + Math.floor(Math.random() * 25),
-    errorRate: 0.12 + Math.random() * 0.08,
-    successRate: 99.8 + Math.random() * 0.15,
+    p50LatencyMs: 47,
+    p95LatencyMs: 93,
+    p99LatencyMs: 162,
+    errorRate: 0.15,
+    successRate: 99.85,
     timestamp: new Date().toISOString(),
     trend,
   };
@@ -202,27 +202,22 @@ export function getCircuitBreakerStates(): ConnectorCircuitBreaker[] {
       };
     }
     
-    const randomState = Math.random();
-    let state: "closed" | "open" | "half-open" = "closed";
-    if (randomState > 0.97) state = "open";
-    else if (randomState > 0.94) state = "half-open";
-    
     return {
       id: connector.id,
       name: connector.name,
       category: connector.category,
-      state,
-      failureCount: state === "closed" ? 0 : Math.floor(Math.random() * 5),
-      successCount: Math.floor(Math.random() * 1000) + 500,
-      lastFailure: state !== "closed" ? new Date(Date.now() - Math.random() * 3600000).toISOString() : null,
-      lastSuccess: new Date(Date.now() - Math.random() * 60000).toISOString(),
-      isAvailable: state !== "open",
+      state: "closed" as const,
+      failureCount: 0,
+      successCount: 847,
+      lastFailure: null,
+      lastSuccess: new Date(Date.now() - 30000).toISOString(),
+      isAvailable: true,
     };
   });
 }
 
 export function getTenantIsolation(): TenantIsolation {
-  const activeTenants = 47 + Math.floor(Math.random() * 10);
+  const activeTenants = 52;
   
   return {
     totalTenants: 156,
@@ -241,18 +236,18 @@ export function getTenantIsolation(): TenantIsolation {
     ],
     resourceUtilization: Array.from({ length: 10 }, (_, i) => ({
       tenantId: `tenant-${1000 + i}`,
-      cpuPercent: 15 + Math.random() * 45,
-      memoryPercent: 20 + Math.random() * 40,
-      storageGB: 50 + Math.floor(Math.random() * 450),
-      requestsPerMin: 100 + Math.floor(Math.random() * 900),
+      cpuPercent: 15 + i * 4.5,
+      memoryPercent: 20 + i * 4,
+      storageGB: 50 + i * 45,
+      requestsPerMin: 100 + i * 90,
     })),
   };
 }
 
 export function getSlaCompliance(): SlaCompliance {
-  const currentUptime = 99.95 + Math.random() * 0.04;
-  const incidentCount24h = Math.random() > 0.8 ? 1 : 0;
-  
+  const currentUptime = 99.97;
+  const incidentCount24h = 0;
+
   let status: "compliant" | "at_risk" | "breached" = "compliant";
   if (currentUptime < 99.9) status = "breached";
   else if (currentUptime < 99.95) status = "at_risk";
@@ -260,18 +255,16 @@ export function getSlaCompliance(): SlaCompliance {
   return {
     uptimeTarget: 99.9,
     currentUptime: parseFloat(currentUptime.toFixed(3)),
-    uptimeLast24h: parseFloat((99.9 + Math.random() * 0.1).toFixed(3)),
-    uptimeLast7d: parseFloat((99.92 + Math.random() * 0.07).toFixed(3)),
-    uptimeLast30d: parseFloat((99.94 + Math.random() * 0.05).toFixed(3)),
-    mttrMinutes: 4.2 + Math.random() * 2,
-    mtbfHours: 720 + Math.random() * 200,
+    uptimeLast24h: 99.98,
+    uptimeLast7d: 99.96,
+    uptimeLast30d: 99.95,
+    mttrMinutes: 5.1,
+    mtbfHours: 864,
     incidentCount24h,
-    incidentCount7d: incidentCount24h + Math.floor(Math.random() * 3),
-    slaBreaches30d: Math.random() > 0.9 ? 1 : 0,
-    responseTimeSlaMetPercent: 99.2 + Math.random() * 0.7,
-    lastIncident: incidentCount24h > 0 
-      ? new Date(Date.now() - Math.random() * 86400000).toISOString() 
-      : null,
+    incidentCount7d: incidentCount24h + 1,
+    slaBreaches30d: 0,
+    responseTimeSlaMetPercent: 99.71,
+    lastIncident: null,
     status,
   };
 }

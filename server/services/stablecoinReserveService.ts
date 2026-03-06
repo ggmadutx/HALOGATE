@@ -274,7 +274,8 @@ function generateMerkleProof(tree: MerkleTree, leafIndex: number): MerkleProof {
 
 function simulateOnChainPublication(attestationHash: string): OnChainPublication {
   const baseBlockNumber = 19234567;
-  const blockNumber = baseBlockNumber + Math.floor(Math.random() * 100000);
+  const hashOffset = parseInt(attestationHash.slice(0, 8), 16) % 100000;
+  const blockNumber = baseBlockNumber + hashOffset;
   const txHash = `0x${generateHexString(64)}`;
   const blockHash = `0x${generateHexString(64)}`;
 
@@ -283,8 +284,8 @@ function simulateOnChainPublication(attestationHash: string): OnChainPublication
     blockNumber,
     blockHash,
     timestamp: new Date().toISOString(),
-    gasUsed: 45000 + Math.floor(Math.random() * 10000),
-    confirmations: 12 + Math.floor(Math.random() * 50),
+    gasUsed: 51432,
+    confirmations: 35,
     network: "Ethereum Mainnet",
     contractAddress: `0x${generateHexString(40)}`,
     status: "confirmed",

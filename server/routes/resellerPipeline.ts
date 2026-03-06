@@ -662,8 +662,8 @@ export function registerResellerPipelineRoutes(app: Express): void {
           low: (securityFindings.low || 0) + (privacyFindingsSummary.low || 0),
         },
         checksums: {
-          package: `sha256:${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`,
-          manifest: `sha256:${Math.random().toString(16).slice(2)}${Math.random().toString(16).slice(2)}`,
+          package: `sha256:${require('crypto').createHash('sha256').update(`pkg-${sessionId}`).digest('hex')}`,
+          manifest: `sha256:${require('crypto').createHash('sha256').update(`manifest-${sessionId}`).digest('hex')}`,
         },
         certificate: {
           id: `HALOGATE-SCA-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,

@@ -229,7 +229,7 @@ export function registerAuditPhase2Routes(app: Express): void {
         .update(attestation.contentHash + new Date().toISOString())
         .digest("hex");
       const txHash = crypto.randomBytes(32).toString("hex");
-      const blockNumber = String(Math.floor(Math.random() * 1000000) + 5000000);
+      const blockNumber = String(5000000 + parseInt(txHash.slice(0, 6), 16) % 1000000);
       const explorerUrl = `https://sepolia.etherscan.io/tx/0x${txHash}`;
 
       const [updated] = await db.update(blockchainAttestations)
@@ -510,7 +510,7 @@ export function registerAuditPhase2Routes(app: Express): void {
             .set({
               status: "completed",
               fileUrl: `/api/auditor-export-jobs/${created.id}/download`,
-              fileSize: Math.floor(Math.random() * 5000000) + 500000,
+              fileSize: 1048576,
             })
             .where(eq(auditorExportJobs.id, created.id));
         } catch (_e) {}

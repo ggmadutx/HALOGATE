@@ -16,7 +16,8 @@ export async function seedCarfDataOnStartup(): Promise<void> {
   const euJurisdictions = ["DE", "FR", "NL", "IT", "ES", "AT", "BE", "LU", "IE", "PT"];
   const assets = ["BTC", "ETH", "USDC", "USDT", "SOL", "MATIC", "LINK", "UNI"];
   
-  const generateHash = () => `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("")}`;
+  const crypto = require('crypto');
+  const generateHash = (seed: string) => `0x${crypto.createHash('sha256').update(seed).digest('hex')}`;
   
   const deadlines2026: Record<string, string> = {
     DE: "2026-03-31",
@@ -59,35 +60,35 @@ export async function seedCarfDataOnStartup(): Promise<void> {
     const reportableUsers: InsertCarfReportableUser[] = [];
     const baseDate = new Date("2025-01-15");
     
-    const userCount = 8 + Math.floor(Math.random() * 7);
-    
+    const userCount = 10;
+
     for (let userIdx = 0; userIdx < userCount; userIdx++) {
       const userId = `USR-${jurisdiction}-${String(userIdx + 1).padStart(4, '0')}`;
-      const hasTin = Math.random() > 0.2;
-      const hasResidencyVerified = Math.random() > 0.15;
-      
+      const hasTin = userIdx % 5 !== 0; // 80% have TIN
+      const hasResidencyVerified = userIdx % 6 !== 0; // ~83% verified
+
       let taxStatus: "complete" | "pending_tin" | "pending_residency" | "ready";
       if (!hasTin) {
         taxStatus = "pending_tin";
       } else if (!hasResidencyVerified) {
         taxStatus = "pending_residency";
       } else {
-        taxStatus = Math.random() > 0.3 ? "ready" : "complete";
+        taxStatus = userIdx % 3 === 0 ? "complete" : "ready";
       }
 
-      const userTxCount = 5 + Math.floor(Math.random() * 20);
+      const userTxCount = 5 + (userIdx % 5) * 3;
       let userTotalValue = 0;
       let userTotalGains = 0;
       let userTotalLosses = 0;
 
       for (let i = 0; i < userTxCount; i++) {
         const txDate = new Date(baseDate);
-        txDate.setDate(txDate.getDate() + Math.floor(Math.random() * 340));
-        
-        const txTypes: Array<"buy" | "sell" | "swap" | "transfer" | "staking_reward" | "mining"> = 
+        txDate.setDate(txDate.getDate() + ((userIdx * 7 + i * 19) % 340));
+
+        const txTypes: Array<"buy" | "sell" | "swap" | "transfer" | "staking_reward" | "mining"> =
           ["buy", "sell", "swap", "transfer", "staking_reward", "mining"];
-        const txType = txTypes[Math.floor(Math.random() * txTypes.length)];
-        const asset = assets[Math.floor(Math.random() * assets.length)];
+        const txType = txTypes[(userIdx + i) % txTypes.length];
+        const asset = assets[(userIdx * 3 + i) % assets.length];
         
         let amount: number;
         let fiatValue: number;
@@ -95,40 +96,41 @@ export async function seedCarfDataOnStartup(): Promise<void> {
         let gainLoss: number | undefined;
         let holdingPeriod: string | undefined;
         
+        const sizeIdx = (userIdx + i) % 5; // 0-4 for quantity variation
         switch (asset) {
           case "BTC":
-            amount = Math.random() * 2 + 0.01;
-            fiatValue = amount * (42000 + Math.random() * 8000);
+            amount = 0.01 + sizeIdx * 0.4;
+            fiatValue = amount * 46000;
             break;
           case "ETH":
-            amount = Math.random() * 20 + 0.1;
-            fiatValue = amount * (2500 + Math.random() * 500);
+            amount = 0.1 + sizeIdx * 4;
+            fiatValue = amount * 2750;
             break;
           case "SOL":
-            amount = Math.random() * 100 + 1;
-            fiatValue = amount * (90 + Math.random() * 30);
+            amount = 1 + sizeIdx * 20;
+            fiatValue = amount * 105;
             break;
           case "MATIC":
-            amount = Math.random() * 5000 + 100;
-            fiatValue = amount * (0.8 + Math.random() * 0.3);
+            amount = 100 + sizeIdx * 1000;
+            fiatValue = amount * 0.95;
             break;
           case "LINK":
-            amount = Math.random() * 200 + 10;
-            fiatValue = amount * (14 + Math.random() * 4);
+            amount = 10 + sizeIdx * 40;
+            fiatValue = amount * 16;
             break;
           case "UNI":
-            amount = Math.random() * 300 + 20;
-            fiatValue = amount * (7 + Math.random() * 2);
+            amount = 20 + sizeIdx * 60;
+            fiatValue = amount * 8;
             break;
           default:
-            amount = Math.random() * 50000 + 1000;
+            amount = 1000 + sizeIdx * 10000;
             fiatValue = amount;
         }
-        
+
         if (txType === "sell" || txType === "swap") {
-          costBasis = fiatValue * (0.6 + Math.random() * 0.6);
+          costBasis = fiatValue * 0.75;
           gainLoss = fiatValue - costBasis;
-          holdingPeriod = Math.random() > 0.4 ? "long-term" : "short-term";
+          holdingPeriod = i % 2 === 0 ? "long-term" : "short-term";
           
           if (gainLoss >= 0) {
             userTotalGains += gainLoss;
@@ -143,16 +145,16 @@ export async function seedCarfDataOnStartup(): Promise<void> {
         
         transactions.push({
           reportId: report.id,
-          transactionHash: generateHash(),
+          transactionHash: generateHash(`tx-${jurisdiction}-${userIdx}-${i}`),
           transactionType: txType,
           assetType: asset,
           amount: amount.toFixed(8),
           fiatValue: fiatValue.toFixed(2),
           fiatCurrency: "EUR",
-          counterpartyVasp: Math.random() > 0.3 ? ["Coinbase Pro", "Kraken", "Bitstamp", "Binance", "BitGo"][Math.floor(Math.random() * 5)] : undefined,
-          counterpartyWallet: generateHash(),
+          counterpartyVasp: i % 4 !== 0 ? ["Coinbase Pro", "Kraken", "Bitstamp", "Binance", "BitGo"][i % 5] : undefined,
+          counterpartyWallet: generateHash(`wallet-${jurisdiction}-${userIdx}-${i}`),
           timestamp: txDate,
-          blockNumber: Math.floor(Math.random() * 1000000) + 18000000,
+          blockNumber: 18000000 + (userIdx * 1000 + i * 100),
           chainId: asset === "SOL" ? "solana-mainnet" : asset === "MATIC" ? "polygon-mainnet" : "ethereum-mainnet",
           reportable: txType !== "transfer",
           costBasis: costBasis?.toFixed(2),
@@ -164,7 +166,7 @@ export async function seedCarfDataOnStartup(): Promise<void> {
       reportableUsers.push({
         reportId: report.id,
         userId,
-        tinNumber: hasTin ? `${tinPrefixes[jurisdiction]}${String(Math.floor(Math.random() * 900000000) + 100000000)}` : undefined,
+        tinNumber: hasTin ? `${tinPrefixes[jurisdiction]}${String(100000001 + userIdx * 12345678).slice(0, 9)}` : undefined,
         residenceCountry: jurisdiction,
         transactionCount: userTxCount,
         totalValue: userTotalValue.toFixed(2),

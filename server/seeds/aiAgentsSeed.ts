@@ -190,7 +190,7 @@ export async function seedAiAgents(orgProfileId: string = ORG_ID) {
 }
 
 // Allow running directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   seedAiAgents().catch((err) => {
     console.error('Fatal error:', err);
     process.exit(1);

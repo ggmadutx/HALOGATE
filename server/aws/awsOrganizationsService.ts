@@ -599,7 +599,7 @@ class AWSOrganizationsService {
       if (this.simulationMode) {
         const status: AccountCreationStatus = {
           id: `car-${nanoid(10).toLowerCase()}`,
-          accountId: `${Math.floor(Math.random() * 900000000000) + 100000000000}`,
+          accountId: `${Date.now().toString().slice(-12).padStart(12, "1")}`,
           accountName,
           accountEmail: email,
           state: "SUCCEEDED",

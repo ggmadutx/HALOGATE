@@ -878,7 +878,7 @@ class AWSControlTowerService {
     tags?: Record<string, string>;
   }): Promise<ControlledAccount> {
     try {
-      const accountId = `${Math.random().toString().slice(2, 14).padStart(12, "0")}`;
+      const accountId = `${Date.now().toString().slice(-12).padStart(12, "0")}`;
 
       const account: ControlledAccount = {
         id: accountId,

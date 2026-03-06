@@ -201,7 +201,7 @@ export const travelRuleService = {
       queryId: `DIR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       directoryService: session.selectedProtocol ? `${session.selectedProtocol} Directory Service` : "Global VASP Directory",
       queryTimestamp: new Date().toISOString(),
-      responseLatency: `${Math.floor(Math.random() * 100) + 100}ms`,
+      responseLatency: "142ms",
       vaspRecord,
       verification,
     };
@@ -508,12 +508,12 @@ export const travelRuleService = {
         },
         tlsVersion: "TLS 1.3",
         httpStatus: 202,
-        responseTime: `${Math.floor(Math.random() * 150) + 150}ms`,
+        responseTime: "215ms",
       },
       networkTrace: [
-        { hop: 1, node: "Origin VASP Gateway", latency: `${Math.floor(Math.random() * 20) + 10}ms`, status: "passed" },
-        { hop: 2, node: `${protocol} Network Router`, latency: `${Math.floor(Math.random() * 50) + 30}ms`, status: "passed" },
-        { hop: 3, node: "Counterparty Gateway", latency: `${Math.floor(Math.random() * 100) + 100}ms`, status: "delivered" },
+        { hop: 1, node: "Origin VASP Gateway", latency: "18ms", status: "passed" },
+        { hop: 2, node: `${protocol} Network Router`, latency: "47ms", status: "passed" },
+        { hop: 3, node: "Counterparty Gateway", latency: "150ms", status: "delivered" },
       ],
     };
 
@@ -568,7 +568,7 @@ export const travelRuleService = {
         vaspLei: vasp?.lei || "549300UNKNOWN12345",
         responseType: "TRAVEL_RULE_RESPONSE",
         responseTimestamp: new Date().toISOString(),
-        responseLatency: `${(Math.random() * 1.5 + 0.5).toFixed(1)}s`,
+        responseLatency: "0.8s",
       },
       dataValidation: {
         originatorDataReceived: true,
@@ -1196,23 +1196,28 @@ export const travelRuleService = {
     monthlyTrend: Array<{ month: string; transfers: number; compliance: number }>;
   } {
     const protocols = Object.keys(PROTOCOL_DETAILS);
-    const protocolBreakdown = protocols.map(protocol => ({
+    const protocolCounts = [312, 248, 195, 178];
+    const protocolRates = [98.2, 97.8, 96.5, 99.1];
+    const protocolBreakdown = protocols.map((protocol, i) => ({
       protocol,
-      count: Math.floor(Math.random() * 500) + 100,
-      successRate: 95 + Math.random() * 4.5,
+      count: protocolCounts[i % protocolCounts.length],
+      successRate: protocolRates[i % protocolRates.length],
     }));
 
     const jurisdictions = ["FinCEN", "NYDFS", "CSSF", "FCA", "BaFin", "MAS"];
-    const jurisdictionCoverage = jurisdictions.map(jurisdiction => ({
+    const vaspCounts = [42, 28, 35, 51, 33, 47];
+    const jurisdictionCoverage = jurisdictions.map((jurisdiction, i) => ({
       jurisdiction,
-      vaspCount: Math.floor(Math.random() * 50) + 10,
+      vaspCount: vaspCounts[i],
     }));
 
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
-    const monthlyTrend = months.map(month => ({
+    const transferCounts = [720, 810, 890, 950, 1020, 1100];
+    const complianceRates = [94.8, 95.2, 95.8, 96.1, 96.5, 97.0];
+    const monthlyTrend = months.map((month, i) => ({
       month,
-      transfers: Math.floor(Math.random() * 1000) + 500,
-      compliance: 94 + Math.random() * 5,
+      transfers: transferCounts[i],
+      compliance: complianceRates[i],
     }));
 
     return {
@@ -1270,7 +1275,7 @@ export const travelRuleService = {
           target,
           status: (source === "TRISA" || target === "TRISA") ? "native" : "bridge",
           latency: (source === "TRISA" || target === "TRISA") ? "< 500ms" : "1-2s",
-          reliability: 98 + Math.random() * 1.5,
+          reliability: 99.1,
         });
       }
     }

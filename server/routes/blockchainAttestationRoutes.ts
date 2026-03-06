@@ -225,7 +225,7 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
         hashAlgorithm: "sha256",
         chain: "ethereum-sepolia",
         transactionHash: `0x${sampleTxHash}`,
-        blockNumber: String(Math.floor(Math.random() * 1000000) + 6000000),
+        blockNumber: String(6000000 + parseInt(sampleTxHash.slice(0, 6), 16) % 1000000),
         explorerUrl: `https://sepolia.etherscan.io/tx/0x${sampleTxHash}`,
         anchoredAt: new Date(),
       });

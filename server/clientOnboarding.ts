@@ -276,6 +276,7 @@ function seedDemoOnboardings() {
       completedTasks: ["task-1-1", "task-1-2", "task-1-3", "task-2-1"],
       source: "direct" as const,
       partnerName: undefined,
+      daysAgo: 25,
     },
     {
       id: "onb-002",
@@ -290,6 +291,7 @@ function seedDemoOnboardings() {
       completedTasks: ["task-1-1", "task-1-2", "task-1-3", "task-2-1", "task-2-2", "task-2-3", "task-3-1", "task-3-2", "task-3-3", "task-4-1"],
       source: "partner" as const,
       partnerName: "CompliancePro Partners",
+      daysAgo: 15,
     },
     {
       id: "onb-003",
@@ -304,6 +306,7 @@ function seedDemoOnboardings() {
       completedTasks: onboardingPhases.flatMap(p => p.tasks.map(t => t.id)),
       source: "partner" as const,
       partnerName: "SecureGRC Solutions",
+      daysAgo: 45,
     },
     {
       id: "onb-004",
@@ -318,14 +321,15 @@ function seedDemoOnboardings() {
       completedTasks: ["task-1-1"],
       source: "direct" as const,
       partnerName: undefined,
+      daysAgo: 5,
     },
   ];
 
   const now = new Date();
-  
+
   for (const client of demoClients) {
-    const startedAt = new Date(now.getTime() - Math.random() * 30 * 24 * 60 * 60 * 1000);
-    const completedAt = client.status === "completed" 
+    const startedAt = new Date(now.getTime() - client.daysAgo * 24 * 60 * 60 * 1000);
+    const completedAt = client.status === "completed"
       ? new Date(startedAt.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString()
       : null;
 
@@ -333,8 +337,8 @@ function seedDemoOnboardings() {
       const phaseTasks = phase.tasks.map(task => ({
         taskId: task.id,
         completed: client.completedTasks.includes(task.id),
-        completedAt: client.completedTasks.includes(task.id) 
-          ? new Date(startedAt.getTime() + Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString()
+        completedAt: client.completedTasks.includes(task.id)
+          ? new Date(startedAt.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString()
           : null,
         completedBy: client.completedTasks.includes(task.id) ? "Platform Admin" : null,
         notes: null,
@@ -547,8 +551,8 @@ export const clientOnboardingService = {
       return { success: false, output: "This task cannot be automated", onboarding: null };
     }
 
-    // Simulate automation execution
-    const success = Math.random() > 0.1; // 90% success rate for demo
+    // Simulate automation execution (always succeeds in demo mode)
+    const success = true;
     const now = new Date().toISOString();
     
     const outputs = {

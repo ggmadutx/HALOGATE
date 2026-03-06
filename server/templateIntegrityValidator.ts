@@ -401,7 +401,7 @@ export async function generateSingleMissingTemplate(
   }
 }
 
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   runIntegrityCheckAndFix()
     .then(report => {
       logger.info('=== Template Integrity Report ===', { report });

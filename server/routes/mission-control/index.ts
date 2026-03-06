@@ -19,7 +19,7 @@ import { featureAnalyticsService } from "../../services/featureAnalyticsService"
 import { activityLogger } from "../../activityLogger";
 import type { User } from "@shared/schema";
 import { db } from "../../db";
-import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls } from "@shared/schema";
+import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls, accessReviewCampaigns, privacyImpactAssessments, vendorAssessments, thirdPartyVendors } from "@shared/schema";
 import { eq, and, lte, or, ne, count, sql } from "drizzle-orm";
 import { storage } from "../../storage";
 import { execSync } from "child_process";
@@ -173,12 +173,56 @@ export function registerMissionControlRoutes(app: Express) {
         metrics.audit_findings = { count: 0, trend: 'stable' };
       }
 
-      // Simulated metrics for features that don't have full table support yet
-      metrics.evidence_missing = { count: 0, trend: 'stable' };
-      metrics.access_reviews = { count: 0, trend: 'stable' };
-      metrics.vendor_assessments = { count: 0, trend: 'stable' };
+      try {
+        // Evidence items that have expired
+        const evidenceMissing = await db
+          .select({ count: count() })
+          .from(evidenceItems)
+          .where(and(eq(evidenceItems.orgProfileId, String(orgId)), eq(evidenceItems.status, "expired")));
+        metrics.evidence_missing = { count: evidenceMissing[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.evidence_missing = { count: 0, trend: 'stable' };
+      }
+
+      try {
+        // Access review campaigns currently in progress
+        const activeReviews = await db
+          .select({ count: count() })
+          .from(accessReviewCampaigns)
+          .where(and(eq(accessReviewCampaigns.orgProfileId, String(orgId)), eq(accessReviewCampaigns.status, "in_progress")));
+        metrics.access_reviews = { count: activeReviews[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.access_reviews = { count: 0, trend: 'stable' };
+      }
+
+      try {
+        // Vendor assessments in draft (pending completion), joined via vendor org
+        const pendingVendorAssessments = await db
+          .select({ count: count() })
+          .from(vendorAssessments)
+          .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+          .where(and(eq(thirdPartyVendors.orgProfileId, String(orgId)), eq(vendorAssessments.status, "draft")));
+        metrics.vendor_assessments = { count: pendingVendorAssessments[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.vendor_assessments = { count: 0, trend: 'stable' };
+      }
+
       metrics.consent_rates = { count: 12, trend: 'stable' }; // Percentage decline rate
-      metrics.dpias_pending = { count: 0, trend: 'stable' };
+
+      try {
+        // PIAs pending approval (draft or in_review)
+        const dpiasPending = await db
+          .select({ count: count() })
+          .from(privacyImpactAssessments)
+          .where(and(
+            eq(privacyImpactAssessments.orgProfileId, String(orgId)),
+            or(eq(privacyImpactAssessments.status, "draft"), eq(privacyImpactAssessments.status, "in_review"))
+          ));
+        metrics.dpias_pending = { count: dpiasPending[0]?.count ?? 0, trend: 'stable' };
+      } catch {
+        metrics.dpias_pending = { count: 0, trend: 'stable' };
+      }
+
       metrics.calendar_deadlines = { count: 2, trend: 'stable' };
 
       res.json({ metrics });

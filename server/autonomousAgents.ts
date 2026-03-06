@@ -225,7 +225,7 @@ async function evaluateBreachSentinel(config: Record<string, any>, agentId: stri
     ind => ind.confidence >= sensitivityThreshold && enabledIndicators.includes(ind.type)
   );
   
-  const selectedIndicators = relevantIndicators.slice(0, Math.floor(Math.random() * 3) + 1);
+  const selectedIndicators = relevantIndicators.slice(0, 3);
   
   for (const indicator of selectedIndicators) {
     const alertId = generateId();
@@ -382,7 +382,7 @@ async function evaluateRiskAssessment(config: Record<string, any>, agentId: stri
     gap => frameworks.includes(gap.framework) && riskLevelOrder.indexOf(gap.riskLevel) >= minRiskIndex
   );
   
-  const selectedGaps = relevantGaps.slice(0, Math.floor(Math.random() * 3) + 2);
+  const selectedGaps = relevantGaps.slice(0, 4);
   
   for (const gap of selectedGaps) {
     const maturityGap = gap.targetMaturity - gap.currentMaturity;
@@ -525,7 +525,7 @@ async function evaluateControlDrift(config: Record<string, any>, agentId: string
              !drift.affectedResources.some(r => ignoreResources.includes(r))
   );
   
-  const selectedDrifts = relevantDrifts.slice(0, Math.floor(Math.random() * 3) + 1);
+  const selectedDrifts = relevantDrifts.slice(0, 3);
   
   for (const drift of selectedDrifts) {
     const alertId = generateId();

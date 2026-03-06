@@ -175,7 +175,17 @@
       "Bash(node_modules/.bin/tsc --noEmit 2>&1 | grep -E \"aiAgentsSeed|maturityQuestions|smartRecommendations|auditRemediation|ERROR\" | head -30)",
       "Bash(node_modules/.bin/tsc --noEmit 2>&1 | head -30)",
       "Bash(grep -n \"router\\\\.\\\\|export.*router\\\\|Route\\\\|apiRouter\" server/routes/professionalServices.ts 2>/dev/null | head -5\ngrep -n \"^export\\\\|router\\\\.\" server/routes/professionalServices.ts 2>/dev/null | head -10)",
-      "Bash(grep -rn \"professionalServices\\\\|professional-services\" server/routes.ts 2>/dev/null | head -5\ngrep -rn \"professional-services\\\\|professionalServices\" server/seeds/ --include=\"*.ts\" 2>/dev/null | head -5)"
+      "Bash(grep -rn \"professionalServices\\\\|professional-services\" server/routes.ts 2>/dev/null | head -5\ngrep -rn \"professional-services\\\\|professionalServices\" server/seeds/ --include=\"*.ts\" 2>/dev/null | head -5)",
+      "Bash(node_modules/.bin/drizzle-kit push 2>&1 | tail -20)",
+      "Bash(tar xzf supertest-7.2.2.tgz -C /tmp/ && ls /tmp/package/ | head -5 && cp -r /tmp/package node_modules/supertest && ls node_modules/supertest/ | head -5)",
+      "Bash(node_modules/.bin/vitest run --reporter=verbose 2>&1 | tail -10)",
+      "Bash(grep -n \"In production\\\\|in memory\\\\|stored in memory\\\\|TODO.*persist\\\\|would.*database\\\\|pending.*database\\\\|For now.*return\\\\|mock data\\\\|hardcoded\\\\|mock\\\\b\" /home/runner/workspace/server/routes/partnerPortalRoutes.ts | head -20\ngrep -n \"In production\\\\|in memory\\\\|stored in memory\\\\|TODO.*persist\\\\|would.*database\\\\|pending.*database\\\\|For now.*return\\\\|mock data\\\\|hardcoded\\\\|mock\\\\b\" /home/runner/workspace/server/routes/platform.ts | head -20\ngrep -n \"In production\\\\|in memory\\\\|stored in memory\\\\|TODO.*persist\\\\|would.*database\\\\|pending.*database\\\\|For now.*return\\\\|mock data\\\\|hardcoded\\\\|mock\\\\b\" /home/runner/workspace/server/routes/privacyPortalRoutes.ts | head -20)",
+      "Bash(grep -n \"fetch\\\\|useQuery\\\\|api\\\\.\" /home/runner/workspace/client/src/pages/audit/InternalAuditManagement.tsx | grep -i \"internal-audit\\\\|api/audit\" | head -10\ngrep -n \"fetch\\\\|useQuery\\\\|api\\\\.\" /home/runner/workspace/client/src/pages/privacy/PrivacyNoticeManagement.tsx | grep -i \"privacy-notice\\\\|api/\" | head -10)",
+      "Bash(grep -rn \"signNow\\\\|sign-now\\\\|docusign\" /home/runner/workspace/server/routes/signNowRoutes.ts | head -5\ngrep -n \"In production\\\\|mock\\\\|in memory\\\\|hardcoded\" /home/runner/workspace/server/routes/signNowRoutes.ts | head -10)",
+      "Bash(grep -rn \"audit-log/recent\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -3\ngrep -n \"Generate realistic audit log\\\\|hardcoded\\\\|fake\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -10)",
+      "Bash(grep -n \"auditLogs\\\\|audit_logs\\\\|adminAuditLog\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -10\ngrep -n \"auditLogs\\\\|admin_audit\\\\|logAudit\" /home/runner/workspace/server/routes/admin.ts | head -10)",
+      "Bash(node_modules/.bin/drizzle-kit push 2>&1 | tail -30)",
+      "Bash(printenv | grep -i \"database\\\\|postgres\\\\|pg_\\\\|PGURL\\\\|NEON\" | head -5)"
     ]
   }
 }

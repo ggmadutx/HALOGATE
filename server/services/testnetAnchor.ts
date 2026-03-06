@@ -215,7 +215,8 @@ class TestnetAnchorService {
       'polygon-mainnet': 65000000,
       'base-mainnet': 25000000,
     };
-    return (baselines[network] || 7000000) + Math.floor(Math.random() * 50000);
+    const networkOffset = network.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 50000;
+    return (baselines[network] || 7000000) + networkOffset;
   }
 
   private async persistToMerkleTree(evidence: AnchoredEvidence, title?: string, blockTimestamp?: Date | null, timestampSource?: string): Promise<string | null> {

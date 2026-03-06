@@ -633,8 +633,9 @@ class AWSNitroEnclavesService {
 
     metrics.uptime = Date.now() - enclave.createdAt.getTime();
     // Simulate CPU usage
-    metrics.cpuUtilization = Math.random() * 30 + 5;
-    metrics.memoryUsedMiB = Math.floor(metrics.memoryTotalMiB * (0.1 + Math.random() * 0.3));
+    const uptimeSeconds = metrics.uptime / 1000;
+    metrics.cpuUtilization = 12.5 + 5 * Math.sin(uptimeSeconds / 60);
+    metrics.memoryUsedMiB = Math.floor(metrics.memoryTotalMiB * 0.2);
 
     return metrics;
   }

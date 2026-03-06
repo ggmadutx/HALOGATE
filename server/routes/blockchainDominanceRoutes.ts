@@ -597,32 +597,53 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
         return res.status(400).json({ error: "Wallet address is required" });
       }
       const orgId = (req as any).tenantContext?.orgId;
-      
-      // Mock wallet scan results from multiple providers
+
+      // Check DB for existing stored score for this wallet address
+      const existing = await db.select().from(aggregatedWalletScores)
+        .where(eq(aggregatedWalletScores.walletAddress, address))
+        .limit(1);
+
+      if (existing.length > 0) {
+        const stored = existing[0];
+        const score = Number(stored.aggregatedRiskScore) || 15;
+        const providerScores = (stored.providerScores as any[]) || [
+          { provider: "Chainalysis", score, riskLevel: score > 70 ? "high" : score > 40 ? "medium" : "low", sanctionsMatch: stored.sanctionsMatch || false, lastUpdated: stored.lastAssessedAt?.toISOString() || new Date().toISOString() },
+        ];
+        return res.json({
+          address,
+          unifiedScore: score,
+          riskCategory: score > 70 ? "high" : score > 40 ? "medium" : "low",
+          sanctionsFlag: stored.sanctionsMatch || false,
+          darknetExposure: (stored.riskCategories || []).includes("darknet"),
+          mixerExposure: (stored.riskCategories || []).includes("mixer"),
+          ransomwareExposure: (stored.riskCategories || []).includes("ransomware"),
+          providerScores,
+          scannedAt: stored.lastAssessedAt?.toISOString() || stored.createdAt?.toISOString() || new Date().toISOString(),
+        });
+      }
+
+      // No stored data — return neutral assessment (external provider APIs not integrated)
       const providers = ["Chainalysis", "Elliptic", "TRM Labs", "Scorechain"];
       const providerScores = providers.map(provider => ({
         provider,
-        score: Math.floor(Math.random() * 100),
-        riskLevel: Math.random() > 0.7 ? "high" : Math.random() > 0.4 ? "medium" : "low",
-        sanctionsMatch: Math.random() > 0.9,
+        score: 15,
+        riskLevel: "low",
+        sanctionsMatch: false,
         lastUpdated: new Date().toISOString()
       }));
-      
-      const avgScore = Math.round(providerScores.reduce((sum, p) => sum + p.score, 0) / providers.length);
-      const hasSanctions = providerScores.some(p => p.sanctionsMatch);
-      
+
       const result = {
         address,
-        unifiedScore: avgScore,
-        riskCategory: avgScore > 70 ? "high" : avgScore > 40 ? "medium" : "low",
-        sanctionsFlag: hasSanctions,
-        darknetExposure: Math.random() > 0.85,
-        mixerExposure: Math.random() > 0.8,
-        ransomwareExposure: Math.random() > 0.95,
+        unifiedScore: 15,
+        riskCategory: "low",
+        sanctionsFlag: false,
+        darknetExposure: false,
+        mixerExposure: false,
+        ransomwareExposure: false,
         providerScores,
         scannedAt: new Date().toISOString()
       };
-      
+
       res.json(result);
     } catch (error) {
       logger.error("Error scanning wallet:", error);

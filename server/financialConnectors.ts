@@ -518,7 +518,7 @@ export function syncConnector(instanceId: string): { success: boolean; records?:
   instance.lastSync = new Date();
   instance.updatedAt = new Date();
   
-  const recordCount = Math.floor(Math.random() * 1000) + 100;
+  const recordCount = 250;
   logger.info(`[FinancialConnectors] Synced ${connector.name}: ${recordCount} records`);
   
   return { success: true, records: recordCount };

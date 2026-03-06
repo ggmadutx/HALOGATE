@@ -199,7 +199,7 @@ async function seedAuditRemediation() {
 export { seedAuditRemediation };
 
 // Allow running directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   seedAuditRemediation().catch((err) => {
     logger.error('Fatal error:', err);
     process.exit(1);

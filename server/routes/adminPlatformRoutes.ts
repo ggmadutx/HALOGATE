@@ -215,22 +215,32 @@ export function registerAdminPlatformRoutes(app: Express): void {
         }
       }
 
-      const accountValues = orgsToUse.map(org => ({
-        orgProfileId: org.id,
-        billingName: org.name,
-        billingEmail: `billing@${org.name.toLowerCase().replace(/\s+/g, '')}.com`,
-        billingAddress: `${Math.floor(Math.random() * 9000) + 1000} Enterprise Way`,
-        billingCity: ["San Francisco", "New York", "Austin", "Seattle", "Denver"][Math.floor(Math.random() * 5)],
-        billingState: ["CA", "NY", "TX", "WA", "CO"][Math.floor(Math.random() * 5)],
-        billingZip: String(Math.floor(Math.random() * 90000) + 10000),
-        billingCountry: "United States",
-        taxId: `${Math.floor(Math.random() * 90) + 10}-${Math.floor(Math.random() * 9000000) + 1000000}`,
-        paymentTerms: ["net_15", "net_30", "net_45"][Math.floor(Math.random() * 3)] as any,
-        currency: "USD",
-        status: "active",
-        creditLimit: String([10000, 25000, 50000, 100000][Math.floor(Math.random() * 4)]),
-        currentBalance: "0",
-      }));
+      const billingDefaults = [
+        { address: "1200 Enterprise Way", city: "San Francisco", state: "CA", zip: "94105", taxId: "45-1234567", terms: "net_30", credit: "50000" },
+        { address: "800 Broadway Ave",    city: "New York",      state: "NY", zip: "10012", taxId: "22-7654321", terms: "net_45", credit: "100000" },
+        { address: "500 Tech Blvd",       city: "Austin",        state: "TX", zip: "78701", taxId: "74-2345678", terms: "net_15", credit: "10000" },
+        { address: "2400 Innovation Dr",  city: "Seattle",       state: "WA", zip: "98101", taxId: "91-3456789", terms: "net_30", credit: "25000" },
+        { address: "900 Startup Ln",      city: "Denver",        state: "CO", zip: "80202", taxId: "84-4567890", terms: "net_30", credit: "25000" },
+      ];
+      const accountValues = orgsToUse.map((org, idx) => {
+        const bd = billingDefaults[idx % billingDefaults.length];
+        return {
+          orgProfileId: org.id,
+          billingName: org.name,
+          billingEmail: `billing@${org.name.toLowerCase().replace(/\s+/g, '')}.com`,
+          billingAddress: bd.address,
+          billingCity: bd.city,
+          billingState: bd.state,
+          billingZip: bd.zip,
+          billingCountry: "United States",
+          taxId: bd.taxId,
+          paymentTerms: bd.terms as any,
+          currency: "USD",
+          status: "active",
+          creditLimit: bd.credit,
+          currentBalance: "0",
+        };
+      });
       const insertedAccounts = await db.insert(billingAccounts).values(accountValues).returning();
       const createdAccounts = insertedAccounts.map((account, i) => ({
         id: account.id,
@@ -247,21 +257,6 @@ export function registerAdminPlatformRoutes(app: Express): void {
         custom: 12999,
       };
 
-      const lineItemDescriptions = [
-        { desc: "Monthly Platform Subscription", type: "subscription" },
-        { desc: "Implementation Fee", type: "one_time" },
-        { desc: "Training Session (2 hours)", type: "one_time" },
-        { desc: "Custom Integration Development", type: "one_time" },
-        { desc: "Premium Support Package", type: "subscription" },
-        { desc: "Additional User Seats (5)", type: "subscription" },
-        { desc: "DSAR Processing Overage", type: "overage" },
-        { desc: "AI Query Overage", type: "overage" },
-        { desc: "Data Discovery Scan Add-on", type: "one_time" },
-        { desc: "Compliance Audit Preparation", type: "one_time" },
-        { desc: "Annual Discount", type: "discount" },
-        { desc: "Early Payment Credit", type: "adjustment" },
-      ];
-
       const invoiceStatuses: Array<"draft" | "pending" | "paid" | "overdue" | "partially_paid"> = [
         "paid", "paid", "paid", "paid", "paid",
         "pending", "pending", "pending",
@@ -270,65 +265,69 @@ export function registerAdminPlatformRoutes(app: Express): void {
         "draft"
       ];
 
-      const paymentMethods: Array<"ach" | "wire" | "check"> = ["ach", "ach", "ach", "ach", "wire", "wire", "check", "check"];
       const now = new Date();
       let invoiceCounter = 1;
       const createdInvoices: Array<{ id: string; accountId: string; total: number; status: string; amountPaid: number }> = [];
 
-      for (const account of createdAccounts) {
-        const invoiceCount = Math.floor(Math.random() * 2) + 2;
-        
+      // Fixed invoice templates per account index: [monthsAgo, dayOfMonth, statusIdx]
+      const invoiceTemplates = [
+        [{ monthsAgo: 5, day: 1, statusIdx: 0 }, { monthsAgo: 4, day: 1, statusIdx: 0 }, { monthsAgo: 3, day: 1, statusIdx: 5 }],
+        [{ monthsAgo: 5, day: 1, statusIdx: 0 }, { monthsAgo: 4, day: 1, statusIdx: 0 }, { monthsAgo: 3, day: 1, statusIdx: 8 }],
+        [{ monthsAgo: 5, day: 1, statusIdx: 0 }, { monthsAgo: 4, day: 1, statusIdx: 0 }, { monthsAgo: 3, day: 1, statusIdx: 0 }],
+        [{ monthsAgo: 5, day: 1, statusIdx: 0 }, { monthsAgo: 4, day: 1, statusIdx: 0 }, { monthsAgo: 3, day: 1, statusIdx: 10 }],
+        [{ monthsAgo: 5, day: 1, statusIdx: 0 }, { monthsAgo: 4, day: 1, statusIdx: 0 }, { monthsAgo: 3, day: 1, statusIdx: 5 }],
+      ];
+      // Fixed extra line items per invoice index (beyond base subscription)
+      const extraItems: Array<Array<{ desc: string; type: string; price: number; qty: number }>> = [
+        [{ desc: "Implementation Fee", type: "one_time", price: 1500, qty: 1 }, { desc: "Annual Discount", type: "discount", price: -150, qty: 1 }],
+        [{ desc: "Training Session (2 hours)", type: "one_time", price: 800, qty: 1 }, { desc: "DSAR Processing Overage", type: "overage", price: 150, qty: 10 }],
+        [{ desc: "Premium Support Package", type: "subscription", price: 300, qty: 1 }, { desc: "Early Payment Credit", type: "adjustment", price: -75, qty: 1 }],
+      ];
+
+      for (let accountIdx = 0; accountIdx < createdAccounts.length; accountIdx++) {
+        const account = createdAccounts[accountIdx];
+        const templates = invoiceTemplates[accountIdx % invoiceTemplates.length];
+        const invoiceCount = templates.length;
+
         for (let i = 0; i < invoiceCount; i++) {
-          const monthsAgo = Math.floor(Math.random() * 6);
+          const tmpl = templates[i];
           const issueDate = new Date(now);
-          issueDate.setMonth(issueDate.getMonth() - monthsAgo);
-          issueDate.setDate(Math.floor(Math.random() * 20) + 1);
-          
+          issueDate.setMonth(issueDate.getMonth() - tmpl.monthsAgo);
+          issueDate.setDate(tmpl.day);
+
           const periodStart = new Date(issueDate);
           periodStart.setDate(1);
           const periodEnd = new Date(periodStart);
           periodEnd.setMonth(periodEnd.getMonth() + 1);
           periodEnd.setDate(0);
-          
+
           const dueDate = new Date(issueDate);
           dueDate.setDate(dueDate.getDate() + 30);
-          
-          const status = invoiceStatuses[Math.floor(Math.random() * invoiceStatuses.length)];
+
+          const status = invoiceStatuses[tmpl.statusIdx] || "paid";
           const basePrice = tierPricing[account.tier] || tierPricing.professional;
-          
-          const lineItemCount = Math.floor(Math.random() * 4) + 5;
+
           const selectedItems: Array<{ desc: string; type: string; price: number; qty: number }> = [];
-          
           selectedItems.push({ desc: "Monthly Platform Subscription", type: "subscription", price: basePrice, qty: 1 });
-          
-          const shuffled = [...lineItemDescriptions].sort(() => Math.random() - 0.5);
-          for (let j = 1; j < lineItemCount && j < shuffled.length; j++) {
-            const item = shuffled[j];
-            let price = 0;
-            if (item.type === "subscription") price = Math.floor(Math.random() * 500) + 100;
-            else if (item.type === "one_time") price = Math.floor(Math.random() * 2000) + 500;
-            else if (item.type === "overage") price = Math.floor(Math.random() * 300) + 50;
-            else if (item.type === "discount") price = -(Math.floor(Math.random() * 200) + 50);
-            else if (item.type === "adjustment") price = -(Math.floor(Math.random() * 100) + 20);
-            selectedItems.push({ desc: item.desc, type: item.type, price, qty: item.type === "overage" ? Math.floor(Math.random() * 20) + 5 : 1 });
-          }
-          
+          const extras = extraItems[i % extraItems.length];
+          selectedItems.push(...extras);
+
           const subtotal = selectedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
           const taxRate = 0.0875;
           const taxAmount = Math.max(0, Math.round(subtotal * taxRate * 100) / 100);
           const totalAmount = Math.round((subtotal + taxAmount) * 100) / 100;
-          
+
           let amountPaid = 0;
           let amountDue = totalAmount;
           let paidDate = null;
-          
+
           if (status === "paid") {
             amountPaid = totalAmount;
             amountDue = 0;
             paidDate = new Date(dueDate);
-            paidDate.setDate(paidDate.getDate() - Math.floor(Math.random() * 10));
+            paidDate.setDate(paidDate.getDate() - 5);
           } else if (status === "partially_paid") {
-            amountPaid = Math.round(totalAmount * (0.3 + Math.random() * 0.4) * 100) / 100;
+            amountPaid = Math.round(totalAmount * 0.5 * 100) / 100;
             amountDue = Math.round((totalAmount - amountPaid) * 100) / 100;
           }
           
@@ -382,12 +381,13 @@ export function registerAdminPlatformRoutes(app: Express): void {
       const paidInvoices = createdInvoices.filter(inv => inv.status === "paid" || inv.status === "partially_paid");
       const paymentCount = Math.min(paidInvoices.length, 10);
       
+      const fixedPaymentMethods: Array<"ach" | "wire" | "check"> = ["ach", "wire", "ach", "ach", "wire", "ach", "check", "ach", "ach", "wire"];
       for (let i = 0; i < paymentCount; i++) {
         const invoice = paidInvoices[i];
-        const paymentMethod = paymentMethods[Math.floor(Math.random() * paymentMethods.length)];
+        const paymentMethod = fixedPaymentMethods[i % fixedPaymentMethods.length];
         const processedDate = new Date(now);
-        processedDate.setDate(processedDate.getDate() - Math.floor(Math.random() * 60));
-        
+        processedDate.setDate(processedDate.getDate() - (i * 7 + 5));
+
         await db.insert(payments).values({
           invoiceId: invoice.id,
           billingAccountId: invoice.accountId,
@@ -395,7 +395,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
           paymentMethod,
           status: "completed",
           transactionId: `TXN-${nanoid(12).toUpperCase()}`,
-          achTraceNumber: paymentMethod === "ach" ? `ACH${Math.floor(Math.random() * 900000000) + 100000000}` : null,
+          achTraceNumber: paymentMethod === "ach" ? `ACH${String(100000000 + i * 13579).padStart(9, '0')}` : null,
           initiatedAt: processedDate,
           processedAt: processedDate,
           settledAt: new Date(processedDate.getTime() + (paymentMethod === "wire" ? 86400000 : 172800000)),

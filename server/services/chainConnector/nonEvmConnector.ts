@@ -78,8 +78,9 @@ abstract class BaseNonEVMConnector implements NonEVMConnector {
   abstract healthCheck(): Promise<NonEVMHealthCheck>;
   
   async getBalance(address: string): Promise<WalletBalance> {
-    const mockBalance = (Math.random() * 1000).toFixed(6);
-    
+    const addrSeed = address.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+    const mockBalance = (100 + (addrSeed % 900)).toFixed(6);
+
     const balance: WalletBalance = {
       address,
       network: this.network,
@@ -87,7 +88,7 @@ abstract class BaseNonEVMConnector implements NonEVMConnector {
       balanceFormatted: mockBalance,
       symbol: this.config.symbol,
       lastUpdated: new Date(),
-      blockNumber: Math.floor(Math.random() * 1000000) + 1000000,
+      blockNumber: 1500000 + (addrSeed % 500000),
       evidenceHash: '',
     };
 
@@ -96,17 +97,18 @@ abstract class BaseNonEVMConnector implements NonEVMConnector {
   }
 
   async getTransaction(txHash: string): Promise<TransactionReceipt> {
-    const mockBlockNumber = Math.floor(Math.random() * 1000000) + 1000000;
-    
+    const txSeed = parseInt(txHash.slice(0, 8), 16) || 12345;
+    const mockBlockNumber = 1000000 + (txSeed % 1000000);
+
     const receipt: TransactionReceipt = {
       hash: txHash,
       network: this.network,
       blockNumber: mockBlockNumber,
-      blockHash: `0x${crypto.randomBytes(32).toString('hex')}`,
-      timestamp: new Date(Date.now() - Math.random() * 86400000),
+      blockHash: `0x${crypto.createHash('sha256').update(`block-${txHash}`).digest('hex')}`,
+      timestamp: new Date(Date.now() - 3600000),
       from: generateMockAddress(this.family),
       to: generateMockAddress(this.family),
-      value: (Math.random() * 100 * 1e18).toString(),
+      value: ((txSeed % 100) * 1e18).toString(),
       gasUsed: '21000',
       gasPrice: '0',
       status: 'success',
@@ -153,9 +155,9 @@ export class CosmosConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 1000000) + 20000000,
-      epoch: Math.floor(Math.random() * 1000) + 500,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 20500000,
+      epoch: 750,
       network: this.network,
       family: this.family,
       message: 'Cosmos SDK stub connector - mock data only',
@@ -174,9 +176,9 @@ export class PolkadotConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 1000000) + 20000000,
-      epoch: Math.floor(Math.random() * 10000) + 1000,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 20700000,
+      epoch: 5500,
       network: this.network,
       family: this.family,
       message: 'Polkadot stub connector - mock data only',
@@ -195,9 +197,9 @@ export class NearConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 100000000) + 100000000,
-      epoch: Math.floor(Math.random() * 10000) + 500,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 115000000,
+      epoch: 3500,
       network: this.network,
       family: this.family,
       message: 'NEAR Protocol stub connector - mock data only',
@@ -216,9 +218,9 @@ export class SuiConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      sequenceNumber: Math.floor(Math.random() * 100000000) + 10000000,
-      epoch: Math.floor(Math.random() * 1000) + 100,
+      latency: Date.now() - startTime + 50,
+      sequenceNumber: 55000000,
+      epoch: 420,
       network: this.network,
       family: this.family,
       message: 'Sui stub connector - mock data only',
@@ -237,9 +239,9 @@ export class AptosConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      ledgerVersion: Math.floor(Math.random() * 1000000000) + 500000000,
-      epoch: Math.floor(Math.random() * 10000) + 1000,
+      latency: Date.now() - startTime + 50,
+      ledgerVersion: 750000000,
+      epoch: 5200,
       network: this.network,
       family: this.family,
       message: 'Aptos stub connector - mock data only',
@@ -258,8 +260,8 @@ export class TonConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 50000000) + 30000000,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 42000000,
       network: this.network,
       family: this.family,
       message: 'TON stub connector - mock data only',
@@ -278,9 +280,9 @@ export class CardanoConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 10000000) + 9000000,
-      epoch: Math.floor(Math.random() * 500) + 400,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 9800000,
+      epoch: 470,
       network: this.network,
       family: this.family,
       message: 'Cardano stub connector - mock data only',
@@ -299,8 +301,8 @@ export class XrpConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      ledgerVersion: Math.floor(Math.random() * 100000000) + 80000000,
+      latency: Date.now() - startTime + 50,
+      ledgerVersion: 85000000,
       network: this.network,
       family: this.family,
       message: 'XRP Ledger stub connector - mock data only',
@@ -319,8 +321,8 @@ export class StellarConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      ledgerVersion: Math.floor(Math.random() * 50000000) + 40000000,
+      latency: Date.now() - startTime + 50,
+      ledgerVersion: 46000000,
       network: this.network,
       family: this.family,
       message: 'Stellar stub connector - mock data only',
@@ -339,8 +341,8 @@ export class TronConnector extends BaseNonEVMConnector {
 
     return {
       healthy: providers.length > 0,
-      latency: Date.now() - startTime + Math.random() * 100,
-      blockHeight: Math.floor(Math.random() * 60000000) + 50000000,
+      latency: Date.now() - startTime + 50,
+      blockHeight: 57000000,
       network: this.network,
       family: this.family,
       message: 'TRON stub connector - mock data only',

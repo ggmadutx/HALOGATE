@@ -342,7 +342,7 @@ class ResellerOperationsService {
     return submissions.map((s) => ({
       id: s.id.toString(),
       companyName: s.companyName,
-      estimatedValue: 5000 + Math.random() * 15000, // Simplified
+      estimatedValue: 10000, // Default estimate
       status: s.status as any,
       submittedAt: s.createdAt ? new Date(s.createdAt) : new Date(),
       expectedCloseDate: s.createdAt

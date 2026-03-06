@@ -512,7 +512,7 @@ Each evidence item includes a SHA-256 hash, Merkle proof, and on-chain anchor re
 
       section.status = "completed";
       section.fileCount = 1;
-      section.totalSize = Math.floor(Math.random() * 500000) + 10000;
+      section.totalSize = 102400;
       job.progress = Math.floor(((i + 1) / totalSections) * 90) + 10;
     }
 

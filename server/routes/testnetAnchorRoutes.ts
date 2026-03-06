@@ -437,25 +437,25 @@ export function registerTestnetAnchorRoutes(app: Express) {
       switch (evidenceType) {
         case 'travel_rule':
           evidence = await testnetAnchorService.anchorTravelRuleEvidence(
-            '0xDemo' + Math.random().toString(16).slice(2, 10),
-            '0xRecip' + Math.random().toString(16).slice(2, 10),
-            (Math.random() * 1000).toFixed(2),
+            '0xDemoSender1234abcd',
+            '0xRecipient5678efgh',
+            '500.00',
             'ETH',
             targetNetwork
           );
           break;
         case 'reserve_proof':
           evidence = await testnetAnchorService.anchorReserveProofEvidence(
-            '0xStable' + Math.random().toString(16).slice(2, 10),
+            '0xStablecoin1234abcd',
             ['0xReserve1', '0xReserve2'],
-            (Math.random() * 1000000).toFixed(2),
+            '1000000.00',
             targetNetwork
           );
           break;
         case 'dsar':
           evidence = await testnetAnchorService.anchorDSAREvidence(
             'DSAR-DEMO-' + Date.now(),
-            ['access', 'erasure'][Math.floor(Math.random() * 2)] as any,
+            'access',
             new Date(),
             targetNetwork
           );
@@ -463,8 +463,8 @@ export function registerTestnetAnchorRoutes(app: Express) {
         case 'consent':
           evidence = await testnetAnchorService.anchorConsentEvidence(
             'CONSENT-DEMO-' + Date.now(),
-            '0x' + Math.random().toString(16).slice(2, 18),
-            ['marketing', 'analytics', 'personalization'].slice(0, Math.floor(Math.random() * 3) + 1),
+            '0xConsentWallet1234abcd5678',
+            ['marketing', 'analytics', 'personalization'],
             targetNetwork
           );
           break;
@@ -472,7 +472,7 @@ export function registerTestnetAnchorRoutes(app: Express) {
           // Default: compliance attestation
           evidence = await testnetAnchorService.anchorCryptoShredEvidence(
             'KEY-DEMO-' + Date.now(),
-            '0x' + Math.random().toString(16).slice(2, 66),
+            '0xDemoKeyHash1234abcd5678efgh9012ijkl3456mnop7890qrst',
             targetNetwork
           );
       }

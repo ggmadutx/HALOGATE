@@ -10,6 +10,9 @@
  */
 
 import { Request, Response, NextFunction } from "express";
+import { db } from "./db";
+import { tenantTelemetry, orgProfiles } from "@shared/schema";
+import { eq, gte, lte, and, sql } from "drizzle-orm";
 
 // Current API version - increment on breaking changes
 export const API_VERSION = "2.0.0";
@@ -266,22 +269,47 @@ export class SLABreachService {
   }
   
   /**
-   * Calculate affected tenants for a time window
-   * In production, this would query actual telemetry data
+   * Calculate affected tenants for a time window from real telemetry data
    */
-  static calculateImpactedTenants(
+  static async calculateImpactedTenants(
     startTime: Date,
     endTime: Date,
     errorRateThreshold: number = 0.99
-  ): { tenantId: string; tenantName: string; errorRate: number; affectedRequests: number }[] {
-    // Mock data - in production would query tenant_telemetry
-    const mockImpacted = [
-      { tenantId: "tenant-1", tenantName: "Acme Corp", errorRate: 0.995, affectedRequests: 1250 },
-      { tenantId: "tenant-2", tenantName: "TechStart Inc", errorRate: 0.987, affectedRequests: 890 },
-      { tenantId: "tenant-3", tenantName: "DataFlow Ltd", errorRate: 0.992, affectedRequests: 2100 },
-    ];
-    
-    return mockImpacted.filter(t => t.errorRate >= errorRateThreshold);
+  ): Promise<{ tenantId: string; tenantName: string; errorRate: number; affectedRequests: number }[]> {
+    try {
+      const rows = await db
+        .select({
+          orgProfileId: tenantTelemetry.orgProfileId,
+          orgName: orgProfiles.name,
+          totalRequests: sql<number>`sum(${tenantTelemetry.totalRequests})`,
+          failedRequests: sql<number>`sum(${tenantTelemetry.failedRequests})`,
+        })
+        .from(tenantTelemetry)
+        .leftJoin(orgProfiles, eq(tenantTelemetry.orgProfileId, orgProfiles.id))
+        .where(
+          and(
+            gte(tenantTelemetry.periodStart, startTime),
+            lte(tenantTelemetry.periodEnd, endTime)
+          )
+        )
+        .groupBy(tenantTelemetry.orgProfileId, orgProfiles.name);
+
+      return rows
+        .map(r => {
+          const total = Number(r.totalRequests) || 0;
+          const failed = Number(r.failedRequests) || 0;
+          const errorRate = total > 0 ? failed / total : 0;
+          return {
+            tenantId: r.orgProfileId,
+            tenantName: r.orgName || r.orgProfileId,
+            errorRate,
+            affectedRequests: failed,
+          };
+        })
+        .filter(t => t.errorRate >= errorRateThreshold);
+    } catch {
+      return [];
+    }
   }
   
   /**
@@ -309,42 +337,60 @@ export class SLABreachService {
   }
   
   /**
-   * Get tenant SLA status summary
+   * Get tenant SLA status summary from real telemetry data
    */
-  static getTenantSLAStatus(): TenantSLAStatus[] {
-    // Mock data - in production would aggregate from actual uptime monitoring
-    return [
-      {
-        tenantId: "tenant-1",
-        tenantName: "Acme Corp",
-        subscriptionTier: "enterprise",
-        monthlyUptimeSLA: 99.99,
-        currentUptime: 99.97,
-        incidentsThisMonth: 2,
-        creditsIssued: 150,
-        isBreached: true,
-      },
-      {
-        tenantId: "tenant-2",
-        tenantName: "TechStart Inc",
-        subscriptionTier: "growth",
-        monthlyUptimeSLA: 99.9,
-        currentUptime: 99.95,
-        incidentsThisMonth: 1,
-        creditsIssued: 0,
-        isBreached: false,
-      },
-      {
-        tenantId: "tenant-3",
-        tenantName: "DataFlow Ltd",
-        subscriptionTier: "business",
-        monthlyUptimeSLA: 99.95,
-        currentUptime: 99.92,
-        incidentsThisMonth: 3,
-        creditsIssued: 75,
-        isBreached: true,
-      },
-    ];
+  static async getTenantSLAStatus(): Promise<TenantSLAStatus[]> {
+    const slaBySla: Record<string, number> = {
+      custom: 99.99, enterprise_plus: 99.99, enterprise: 99.99,
+      professional: 99.9, starter: 99.9, diy: 99.5, essentials: 99.5,
+    };
+
+    try {
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const rows = await db
+        .select({
+          orgProfileId: tenantTelemetry.orgProfileId,
+          orgName: orgProfiles.name,
+          subscriptionTier: orgProfiles.subscriptionTier,
+          totalRequests: sql<number>`sum(${tenantTelemetry.totalRequests})`,
+          failedRequests: sql<number>`sum(${tenantTelemetry.failedRequests})`,
+        })
+        .from(tenantTelemetry)
+        .leftJoin(orgProfiles, eq(tenantTelemetry.orgProfileId, orgProfiles.id))
+        .where(gte(tenantTelemetry.periodStart, monthStart))
+        .groupBy(tenantTelemetry.orgProfileId, orgProfiles.name, orgProfiles.subscriptionTier);
+
+      if (rows.length === 0) return [];
+
+      return rows.map(r => {
+        const total = Number(r.totalRequests) || 0;
+        const failed = Number(r.failedRequests) || 0;
+        const errorRate = total > 0 ? failed / total : 0;
+        const currentUptime = parseFloat(((1 - errorRate) * 100).toFixed(4));
+        const tier = r.subscriptionTier || "starter";
+        const monthlyUptimeSLA = slaBySla[tier] || 99.9;
+        const isBreached = currentUptime < monthlyUptimeSLA;
+        const incidentsThisMonth = this.incidents.filter(
+          i => i.affectedTenants.includes(r.orgProfileId) &&
+               new Date(i.startTime) >= monthStart
+        ).length;
+
+        return {
+          tenantId: r.orgProfileId,
+          tenantName: r.orgName || r.orgProfileId,
+          subscriptionTier: tier,
+          monthlyUptimeSLA,
+          currentUptime,
+          incidentsThisMonth,
+          creditsIssued: 0,
+          isBreached,
+        };
+      });
+    } catch {
+      return [];
+    }
   }
 }
 

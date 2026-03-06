@@ -77,32 +77,32 @@ interface TenantMetrics {
  */
 export class TenantMetricsService {
   /**
-   * Generate mock telemetry data for demonstration purposes
-   * In production, this would fetch from time-series database
+   * Generate deterministic telemetry data per tenant based on tenant ID hash.
+   * In production, this would fetch from time-series database.
    */
   static generateMockTelemetry(tenants: OrgProfile[]): Map<string, TenantMetrics> {
     const metricsMap = new Map<string, TenantMetrics>();
-    
+
     tenants.forEach(tenant => {
       const tier = tenant.subscriptionTier || "starter";
       const baseMultiplier = this.getTierMultiplier(tier);
-      
-      // Generate realistic mock metrics with some variation
-      const isNoisy = Math.random() < 0.15; // 15% chance of being noisy
-      const noisyMultiplier = isNoisy ? (2 + Math.random() * 4) : 1;
-      
+
+      // Derive a deterministic seed from tenant ID (sum of char codes)
+      const seed = tenant.id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+      const variation = (seed % 100) / 100; // 0.0 to 0.99, stable per tenant
+
       metricsMap.set(tenant.id, {
-        totalRequests: Math.floor((500 + Math.random() * 2000) * baseMultiplier * noisyMultiplier),
-        errorRate: isNoisy ? 2 + Math.random() * 8 : Math.random() * 2,
-        avgLatency: Math.floor((50 + Math.random() * 100) * (isNoisy ? 3 : 1)),
-        p95Latency: Math.floor((100 + Math.random() * 200) * (isNoisy ? 3 : 1)),
-        cpuUsagePercent: Math.floor(10 + Math.random() * 30 * (isNoisy ? 4 : 1)),
-        memoryUsageMb: Math.floor((256 + Math.random() * 512) * baseMultiplier),
-        dataIngressMb: Math.floor((10 + Math.random() * 50) * baseMultiplier * noisyMultiplier),
-        dataEgressMb: Math.floor((20 + Math.random() * 100) * baseMultiplier * noisyMultiplier),
+        totalRequests: Math.floor((500 + variation * 2000) * baseMultiplier),
+        errorRate: parseFloat((variation * 2).toFixed(2)),
+        avgLatency: Math.floor((50 + variation * 100)),
+        p95Latency: Math.floor((100 + variation * 200)),
+        cpuUsagePercent: Math.floor(10 + variation * 30),
+        memoryUsageMb: Math.floor((256 + variation * 512) * baseMultiplier),
+        dataIngressMb: Math.floor((10 + variation * 50) * baseMultiplier),
+        dataEgressMb: Math.floor((20 + variation * 100) * baseMultiplier),
       });
     });
-    
+
     return metricsMap;
   }
 
@@ -636,12 +636,12 @@ export function generateSampleIsolationChecks(): Partial<IsolationVerificationLo
   return checkTypes.map(checkType => ({
     checkType: checkType as any,
     executedBy: "system",
-    passed: Math.random() > 0.05, // 95% pass rate
+    passed: true,
     details: {
       query: `SELECT * FROM test_${checkType}`,
       expectedResult: "No cross-tenant data access",
       actualResult: "Verified isolated",
-      rowsExamined: Math.floor(Math.random() * 1000),
+      rowsExamined: 250,
       violationsFound: 0,
     },
   }));

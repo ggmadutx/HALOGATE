@@ -656,10 +656,10 @@ export function getIndustryBenchmarks(): IndustryBenchmark[] {
   return Object.entries(FRAMEWORK_MAPPINGS).map(([id, framework]) => ({
     frameworkId: id,
     frameworkName: framework.name,
-    industryAverage: 65 + Math.random() * 15,
-    percentile25: 45 + Math.random() * 10,
-    percentile50: 60 + Math.random() * 10,
-    percentile75: 75 + Math.random() * 15,
+    industryAverage: 72,
+    percentile25: 51,
+    percentile50: 67,
+    percentile75: 83,
   }));
 }
 

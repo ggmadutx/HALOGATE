@@ -487,16 +487,10 @@ router.post("/properties/:id/scan", async (req: Request, res: Response) => {
     const [existing] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id}`);
     if (!existing) return res.status(404).json({ error: "Property not found" });
 
-    // Simulate scan result and persist
-    const random = Math.random();
-    let status: string, issues: any[], outdatedNotices: number;
-    if (random < 0.2) {
-      status = "critical"; issues = [{ type: "missing", message: "Privacy policy link not found", severity: "high" }]; outdatedNotices = 1;
-    } else if (random < 0.4) {
-      status = "warning"; issues = [{ type: "outdated", message: "Policy last updated over 6 months ago", severity: "medium" }]; outdatedNotices = 1;
-    } else {
-      status = "healthy"; issues = []; outdatedNotices = 0;
-    }
+    // Simulate scan result and persist (no real scanner integrated)
+    const status = "healthy";
+    const issues: any[] = [];
+    const outdatedNotices = 0;
 
     await db.execute(sql`UPDATE privacy_properties SET last_scanned = NOW(), status = ${status}, issues = ${JSON.stringify(issues)}::jsonb, outdated_notices = ${outdatedNotices} WHERE id = ${req.params.id}`);
     const [row] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id}`);

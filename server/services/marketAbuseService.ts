@@ -84,7 +84,11 @@ function generateScanId(): string {
 }
 
 function generateHash(length: number = 64): string {
-  return Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+  return Array.from({ length }, (_, i) => ((i * 7 + 3) % 16).toString(16)).join("");
+}
+
+function orgSeed(orgId?: number): number {
+  return orgId ? orgId % 100 : 42;
 }
 
 function simulateWalletAddress(): string {
@@ -93,112 +97,80 @@ function simulateWalletAddress(): string {
 
 export const marketAbuseService = {
   async detectWashTrading(orgId?: number, threshold: number = 0.75): Promise<WashTradingIndicator[]> {
-    const indicators: WashTradingIndicator[] = [];
-    
-    const shouldDetect = Math.random() > 0.6;
-    if (shouldDetect) {
-      const count = Math.floor(Math.random() * 3) + 1;
-      for (let i = 0; i < count; i++) {
-        const confidenceScore = 0.65 + Math.random() * 0.30;
-        if (confidenceScore >= threshold) {
-          indicators.push({
-            walletA: simulateWalletAddress(),
-            walletB: simulateWalletAddress(),
-            tradeCount: Math.floor(Math.random() * 50) + 10,
-            volumeUSD: Math.floor(Math.random() * 500000) + 10000,
-            circularPattern: Math.random() > 0.3,
-            confidenceScore: parseFloat(confidenceScore.toFixed(3)),
-          });
-        }
-      }
-    }
-    
-    return indicators;
+    const s = orgSeed(orgId);
+    const shouldDetect = s % 3 === 0; // deterministic: detect for ~33% of orgs
+    if (!shouldDetect) return [];
+    const confidenceScore = 0.82;
+    if (confidenceScore < threshold) return [];
+    return [{
+      walletA: `0x${"a1b2c3d4".repeat(5)}`,
+      walletB: `0x${"e5f6a7b8".repeat(5)}`,
+      tradeCount: 28 + s % 20,
+      volumeUSD: 125000 + s * 1000,
+      circularPattern: true,
+      confidenceScore,
+    }];
   },
 
   async detectSpoofing(orgId?: number, threshold: number = 0.75): Promise<SpoofingIndicator[]> {
-    const indicators: SpoofingIndicator[] = [];
-    
-    const shouldDetect = Math.random() > 0.7;
-    if (shouldDetect) {
-      const count = Math.floor(Math.random() * 2) + 1;
-      for (let i = 0; i < count; i++) {
-        const cancelRatio = 0.7 + Math.random() * 0.25;
-        const confidenceScore = 0.6 + Math.random() * 0.35;
-        if (confidenceScore >= threshold) {
-          indicators.push({
-            wallet: simulateWalletAddress(),
-            orderPlaceCount: Math.floor(Math.random() * 100) + 20,
-            orderCancelCount: Math.floor(Math.random() * 80) + 15,
-            cancelRatio: parseFloat(cancelRatio.toFixed(3)),
-            timeWindowSeconds: Math.floor(Math.random() * 300) + 60,
-            confidenceScore: parseFloat(confidenceScore.toFixed(3)),
-          });
-        }
-      }
-    }
-    
-    return indicators;
+    const s = orgSeed(orgId);
+    const shouldDetect = s % 4 === 1; // detect for ~25% of orgs
+    if (!shouldDetect) return [];
+    const confidenceScore = 0.79;
+    if (confidenceScore < threshold) return [];
+    return [{
+      wallet: `0x${"c9d0e1f2".repeat(5)}`,
+      orderPlaceCount: 65 + s % 30,
+      orderCancelCount: 55 + s % 25,
+      cancelRatio: 0.847,
+      timeWindowSeconds: 180 + s % 120,
+      confidenceScore,
+    }];
   },
 
   async detectLayering(orgId?: number, threshold: number = 0.75): Promise<LayeringIndicator[]> {
-    const indicators: LayeringIndicator[] = [];
-    
-    const shouldDetect = Math.random() > 0.75;
-    if (shouldDetect) {
-      const confidenceScore = 0.65 + Math.random() * 0.30;
-      if (confidenceScore >= threshold) {
-        indicators.push({
-          wallet: simulateWalletAddress(),
-          orderLevels: Math.floor(Math.random() * 10) + 3,
-          priceManipulation: Math.random() > 0.4,
-          confidenceScore: parseFloat(confidenceScore.toFixed(3)),
-        });
-      }
-    }
-    
-    return indicators;
+    const s = orgSeed(orgId);
+    const shouldDetect = s % 5 === 2; // detect for ~20% of orgs
+    if (!shouldDetect) return [];
+    const confidenceScore = 0.76;
+    if (confidenceScore < threshold) return [];
+    return [{
+      wallet: `0x${"f3a4b5c6".repeat(5)}`,
+      orderLevels: 6 + s % 5,
+      priceManipulation: true,
+      confidenceScore,
+    }];
   },
 
   async detectPumpDump(orgId?: number, threshold: number = 0.75): Promise<PumpDumpIndicator[]> {
-    const indicators: PumpDumpIndicator[] = [];
+    const s = orgSeed(orgId);
+    const shouldDetect = s % 7 === 3; // detect for ~14% of orgs
+    if (!shouldDetect) return [];
+    const confidenceScore = 0.81;
+    if (confidenceScore < threshold) return [];
     const assets = ["BTC", "ETH", "SOL", "AVAX", "MATIC", "ARB"];
-    
-    const shouldDetect = Math.random() > 0.8;
-    if (shouldDetect) {
-      const confidenceScore = 0.7 + Math.random() * 0.25;
-      if (confidenceScore >= threshold) {
-        indicators.push({
-          asset: assets[Math.floor(Math.random() * assets.length)],
-          priceIncreasePct: parseFloat((50 + Math.random() * 200).toFixed(1)),
-          volumeSpike: parseFloat((3 + Math.random() * 10).toFixed(1)),
-          timeToDropMinutes: Math.floor(Math.random() * 60) + 10,
-          confidenceScore: parseFloat(confidenceScore.toFixed(3)),
-        });
-      }
-    }
-    
-    return indicators;
+    return [{
+      asset: assets[s % assets.length],
+      priceIncreasePct: 127.5,
+      volumeSpike: 8.2,
+      timeToDropMinutes: 35,
+      confidenceScore,
+    }];
   },
 
   async detectFrontRunning(orgId?: number, threshold: number = 0.75): Promise<FrontRunningIndicator[]> {
-    const indicators: FrontRunningIndicator[] = [];
-    
-    const shouldDetect = Math.random() > 0.85;
-    if (shouldDetect) {
-      const confidenceScore = 0.75 + Math.random() * 0.20;
-      if (confidenceScore >= threshold) {
-        indicators.push({
-          suspectedWallet: simulateWalletAddress(),
-          victimTransaction: `0x${generateHash(64)}`,
-          profitEstimateUSD: parseFloat((100 + Math.random() * 5000).toFixed(2)),
-          blockDifference: Math.floor(Math.random() * 3) + 1,
-          confidenceScore: parseFloat(confidenceScore.toFixed(3)),
-        });
-      }
-    }
-    
-    return indicators;
+    const s = orgSeed(orgId);
+    const shouldDetect = s % 8 === 4; // detect for ~12.5% of orgs
+    if (!shouldDetect) return [];
+    const confidenceScore = 0.88;
+    if (confidenceScore < threshold) return [];
+    return [{
+      suspectedWallet: `0x${"d7e8f9a0".repeat(5)}`,
+      victimTransaction: `0x${generateHash(64)}`,
+      profitEstimateUSD: 2750.00,
+      blockDifference: 2,
+      confidenceScore,
+    }];
   },
 
   async runSurveillanceScan(orgId: number): Promise<ScanResult> {

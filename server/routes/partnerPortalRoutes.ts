@@ -64,15 +64,14 @@ app.get("/api/my-partner/profile", isAuthenticated, requireRole("reseller", "hal
       const existingDeals = await storage.getPartnerDealsByPartner(partner.id);
       if (existingDeals.length === 0) {
         const demoCompanies = [
-          { name: "Acme Healthcare", contact: "Sarah Chen", email: "sarah@acmehealthcare.com", value: 4999900, product: "Professional" },
-          { name: "TechForward Inc", contact: "Mark Rodriguez", email: "mark@techforward.io", value: 2999900, product: "Business" },
-          { name: "DataGuard Solutions", contact: "Emily Watson", email: "emily@dataguard.co", value: 6999900, product: "Enterprise" },
+          { name: "Acme Healthcare", contact: "Sarah Chen", email: "sarah@acmehealthcare.com", value: 4999900, product: "Professional", daysAgo: 30, status: "won" as const },
+          { name: "TechForward Inc", contact: "Mark Rodriguez", email: "mark@techforward.io", value: 2999900, product: "Business", daysAgo: 45, status: "approved" as const },
+          { name: "DataGuard Solutions", contact: "Emily Watson", email: "emily@dataguard.co", value: 6999900, product: "Enterprise", daysAgo: 15, status: "pending" as const },
         ];
         for (const company of demoCompanies) {
-          const registeredAt = new Date(Date.now() - Math.floor(Math.random() * 60) * 24 * 60 * 60 * 1000);
+          const registeredAt = new Date(Date.now() - company.daysAgo * 24 * 60 * 60 * 1000);
           const protectionExpiry = new Date(registeredAt);
           protectionExpiry.setDate(protectionExpiry.getDate() + 180);
-          const statuses = ["pending", "approved", "won"] as const;
           await storage.createPartnerDeal({
             partnerId: partner.id,
             partnerCode: partner.partnerCode,
@@ -83,7 +82,7 @@ app.get("/api/my-partner/profile", isAuthenticated, requireRole("reseller", "hal
             expectedCloseDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
             productsInterested: [company.product],
             notes: null,
-            status: statuses[Math.floor(Math.random() * statuses.length)],
+            status: company.status,
             registeredAt,
             protectionExpiry,
           });

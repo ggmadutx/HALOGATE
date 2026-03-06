@@ -791,7 +791,7 @@ export function registerAuditPhase4Routes(app: Express): void {
       ];
 
       for (const ctrl of annexAControls) {
-        const totalTests = Math.floor(Math.random() * 10) + 5;
+        const totalTests = 10;
         const passedTests = Math.round((ctrl.effectiveness / 100) * totalTests);
         const failedTests = totalTests - passedTests;
 
@@ -903,7 +903,7 @@ export function registerAuditPhase4Routes(app: Express): void {
           description: `Evidence submission: ${resp.title}`,
           evidenceHash,
           fileUrl: `/uploads/evidence/${responseId}.pdf`,
-          fileSize: Math.floor(Math.random() * 5000000) + 100000,
+          fileSize: 1024000,
           submittedBy: "compliance-team@halogate.com",
           reviewStatus: resp.reqIdx === 8 ? "approved" : "pending",
           reviewedBy: resp.reqIdx === 8 ? "lead-auditor@external.com" : null,

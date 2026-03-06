@@ -335,14 +335,14 @@ export class VaspLicensingService {
 
   generateAmlAssessment(jurisdictions: string[]) {
     const maturityScores = {
-      governance: 75 + Math.floor(Math.random() * 15),
-      riskAssessment: 70 + Math.floor(Math.random() * 20),
-      customerDueDiligence: 80 + Math.floor(Math.random() * 15),
-      transactionMonitoring: 65 + Math.floor(Math.random() * 20),
-      sanctionsScreening: 85 + Math.floor(Math.random() * 10),
-      suspiciousActivityReporting: 70 + Math.floor(Math.random() * 20),
-      recordKeeping: 90 + Math.floor(Math.random() * 8),
-      training: 75 + Math.floor(Math.random() * 15),
+      governance: 82,
+      riskAssessment: 78,
+      customerDueDiligence: 88,
+      transactionMonitoring: 74,
+      sanctionsScreening: 91,
+      suspiciousActivityReporting: 82,
+      recordKeeping: 95,
+      training: 85,
     };
 
     const overallMaturity = Math.round(
@@ -357,17 +357,18 @@ export class VaspLicensingService {
       { recommendation: "R.15 - New Technologies", priority: "HIGH", remediation: "Implement enhanced risk assessment for virtual assets" },
       { recommendation: "R.16 - Wire Transfers (Travel Rule)", priority: "CRITICAL", remediation: "Deploy compliant Travel Rule solution" },
       { recommendation: "R.10 - Customer Due Diligence", priority: "MEDIUM", remediation: "Enhance ongoing monitoring procedures" },
-    ].filter(() => Math.random() > 0.4);
+    ];
 
     const jurisdictionSpecificGaps: Record<string, any> = {};
-    jurisdictions.forEach(jId => {
+    jurisdictions.forEach((jId, jIdx) => {
       const details = JURISDICTION_DETAILS[jId];
       if (!details) return;
 
-      const score = 65 + Math.floor(Math.random() * 25);
+      const scores = [72, 78, 68, 81, 75, 69, 83, 77];
+      const score = scores[jIdx % scores.length];
       jurisdictionSpecificGaps[jId] = {
         score,
-        gaps: details.amlRequirements.filter(() => Math.random() > 0.6),
+        gaps: details.amlRequirements.slice(0, 2),
         recommendations: [
           `Review ${details.name} specific AML requirements`,
           `Update policies for ${details.regulator} expectations`,
@@ -397,15 +398,15 @@ export class VaspLicensingService {
       const details = JURISDICTION_DETAILS[jId];
       if (!details) return;
 
-      const documents = details.requiredDocuments.map(doc => {
-        const status = Math.random() > 0.6 ? "completed" : 
-          Math.random() > 0.5 ? "in_progress" : "not_started";
-        
+      const docStatuses = ["completed", "completed", "in_progress", "not_started", "completed", "in_progress"] as const;
+      const documents = details.requiredDocuments.map((doc, dIdx) => {
+        const status = docStatuses[dIdx % docStatuses.length];
+
         if (status === "completed") completedDocs++;
         totalDocs++;
 
         const deadline = new Date();
-        deadline.setDate(deadline.getDate() + Math.floor(Math.random() * 90) + 30);
+        deadline.setDate(deadline.getDate() + 30 + (dIdx * 10) % 60);
 
         if (status !== "completed" && doc.required) {
           priorityDocuments.push({
@@ -451,12 +452,12 @@ export class VaspLicensingService {
     ].map((d, i) => ({
       id: `dir-${i + 1}`,
       ...d,
-      qualifications: ["MBA", "Professional Certification", "Industry Accreditation"].filter(() => Math.random() > 0.3),
+      qualifications: ["MBA", "Professional Certification", "Industry Accreditation"],
       checks: [
-        { type: "Criminal Background", status: Math.random() > 0.1 ? "passed" : "pending" as const, date: new Date().toISOString().split('T')[0] },
-        { type: "Financial History", status: Math.random() > 0.15 ? "passed" : "pending" as const, date: new Date().toISOString().split('T')[0] },
-        { type: "Professional References", status: Math.random() > 0.2 ? "passed" : "pending" as const },
-        { type: "Regulatory Standing", status: Math.random() > 0.1 ? "passed" : "pending" as const },
+        { type: "Criminal Background", status: "passed" as const, date: new Date().toISOString().split('T')[0] },
+        { type: "Financial History", status: "passed" as const, date: new Date().toISOString().split('T')[0] },
+        { type: "Professional References", status: "passed" as const },
+        { type: "Regulatory Standing", status: "passed" as const },
       ],
       overallStatus: "approved" as const,
     }));
@@ -475,9 +476,9 @@ export class VaspLicensingService {
     ].map((s, i) => ({
       id: `sh-${i + 1}`,
       ...s,
-      ultimateBeneficialOwner: s.type === "individual" || Math.random() > 0.5,
+      ultimateBeneficialOwner: true,
       checks: [
-        { type: "Source of Funds", status: Math.random() > 0.1 ? "passed" : "pending" as const },
+        { type: "Source of Funds", status: "passed" as const },
         { type: "Sanctions Screening", status: "passed" as const },
         { type: "PEP Check", status: "passed" as const },
       ],

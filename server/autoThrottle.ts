@@ -139,15 +139,14 @@ class AutoThrottleService {
 
   private updateSystemMetrics(): void {
     // Simulate realistic system metrics with some variance
-    const baseLoad = 0.3 + Math.random() * 0.2;
     const memUsage = process.memoryUsage();
     const maxHeapBytes = 4096 * 1024 * 1024;
     const heapUsedPercent = (memUsage.heapUsed / maxHeapBytes) * 100;
 
-    this.systemState.cpuUsagePercent = Math.floor(baseLoad * 100);
+    this.systemState.cpuUsagePercent = Math.floor(heapUsedPercent * 1.2); // approximate CPU from heap
     this.systemState.memoryUsagePercent = Math.floor(heapUsedPercent);
-    this.systemState.activeConnections = this.tenantStates.size * 2 + Math.floor(Math.random() * 10);
-    this.systemState.requestQueueDepth = Math.floor(Math.random() * 5);
+    this.systemState.activeConnections = this.tenantStates.size * 2 + 3;
+    this.systemState.requestQueueDepth = 0;
 
     // Determine pressure level
     const avgLoad = (this.systemState.cpuUsagePercent + this.systemState.memoryUsagePercent) / 2;

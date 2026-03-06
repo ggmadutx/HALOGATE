@@ -2094,7 +2094,7 @@ app.get("/api/evidence-chain-viz/:controlId", isAuthenticated, async (req: Reque
       description: "Cryptographic hash anchored to blockchain",
       network: "ethereum-sepolia",
       timestamp: new Date().toISOString(),
-      txHash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+      txHash: `0x${require('crypto').createHash('sha256').update(`control-${controlId}`).digest('hex')}`,
     });
     edges.push({ from: `control-${controlId}`, to: `anchor-${controlId}`, label: "anchored on" });
     

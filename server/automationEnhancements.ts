@@ -1653,8 +1653,8 @@ export function generateNewDigest(orgId: string, digestType: 'weekly' | 'monthly
         { framework: 'Travel Rule', score: 52, change: -13 },
         { framework: 'ISO 27001', score: 75, change: 2 }
       ],
-      completedTasks: Math.floor(Math.random() * 30) + 10,
-      openGaps: Math.floor(Math.random() * 15) + 5,
+      completedTasks: 20,
+      openGaps: 8,
       upcomingDeadlines: [],
       keyAchievements: ['Digest generated successfully'],
       areasOfConcern: [],

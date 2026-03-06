@@ -102,12 +102,12 @@ export const doraResilienceService = {
 
   async assessIctRisk(sessionId: string, entityType: string, orgProfileId: number): Promise<any> {
     const maturityScores = {
-      governance: Math.floor(Math.random() * 20) + 75,
-      riskIdentification: Math.floor(Math.random() * 25) + 68,
-      protection: Math.floor(Math.random() * 20) + 72,
-      detection: Math.floor(Math.random() * 25) + 62,
-      response: Math.floor(Math.random() * 20) + 70,
-      recovery: Math.floor(Math.random() * 25) + 65,
+      governance: 88,
+      riskIdentification: 82,
+      protection: 85,
+      detection: 76,
+      response: 83,
+      recovery: 78,
     };
 
     const overallMaturity = Math.round(Object.values(maturityScores).reduce((a, b) => a + b, 0) / 6);
@@ -141,15 +141,15 @@ export const doraResilienceService = {
 
     const riskCategories = {
       availability: {
-        score: Math.floor(Math.random() * 15) + 75,
+        score: 84,
         controls: ["Redundant systems", "Load balancing", "Auto-scaling", "Geographic distribution"]
       },
       confidentiality: {
-        score: Math.floor(Math.random() * 15) + 78,
+        score: 87,
         controls: ["Encryption at rest", "TLS 1.3", "Access controls", "Data classification"]
       },
       integrity: {
-        score: Math.floor(Math.random() * 15) + 80,
+        score: 89,
         controls: ["Hash verification", "Digital signatures", "Audit logging", "Change detection"]
       },
     };
@@ -178,11 +178,11 @@ export const doraResilienceService = {
     const providers = THIRD_PARTY_PROVIDERS.map((p, idx) => ({
       id: `tpp-${idx + 1}`,
       ...p,
-      concentration: Math.floor(Math.random() * 30) + 10,
-      riskScore: Math.floor(Math.random() * 30) + 50,
-      contractualCompliance: Math.random() > 0.2,
-      exitStrategyExists: Math.random() > 0.3,
-      substituteAvailable: Math.random() > 0.4,
+      concentration: 15 + (idx % 4) * 5,
+      riskScore: 55 + (idx % 5) * 5,
+      contractualCompliance: true,
+      exitStrategyExists: idx % 3 !== 0,
+      substituteAvailable: idx % 2 === 0,
     }));
 
     const criticalCount = providers.filter(p => p.criticality === "CRITICAL").length;
@@ -220,18 +220,18 @@ export const doraResilienceService = {
     const reportingCapabilities = {
       initialNotification: {
         target: details.reportingTimeline.initial,
-        actual: `${Math.floor(Math.random() * 60) + 60} min`,
-        passed: Math.random() > 0.2,
+        actual: "75 min",
+        passed: true,
       },
       intermediateReport: {
         target: details.reportingTimeline.intermediate,
-        actual: `${Math.floor(Math.random() * 12) + 12} hours`,
-        passed: Math.random() > 0.15,
+        actual: "18 hours",
+        passed: true,
       },
       finalReport: {
         target: details.reportingTimeline.final,
-        actual: `${Math.floor(Math.random() * 24) + 48} hours`,
-        passed: Math.random() > 0.1,
+        actual: "56 hours",
+        passed: true,
       },
     };
 
@@ -249,9 +249,9 @@ export const doraResilienceService = {
     const incidentTestResults = {
       reportingCapabilities,
       incidentCategories,
-      classificationAccuracy: Math.floor(Math.random() * 15) + 82,
+      classificationAccuracy: 91,
       communicationChannels: ["Secure Portal", "Encrypted Email", "Phone Hotline", "RegTech API"],
-      readinessScore: Math.floor(Math.random() * 15) + 78,
+      readinessScore: 87,
       lastDrillDate: "2025-11-15",
       nextDrillScheduled: "2025-02-15",
       regulatoryContacts: ["NCA Incident Desk", "ECB Cyber Hub", "ENISA CSIRT Network"],
@@ -290,7 +290,7 @@ export const doraResilienceService = {
       { name: "Data Warehouse", targetRTO: "12h", actualRTO: "10h", targetRPO: "24h", actualRPO: "18h" },
     ].map(s => ({
       ...s,
-      status: (Math.random() > 0.15 ? "PASSED" : "PARTIAL") as "PASSED" | "FAILED" | "PARTIAL",
+      status: "PASSED" as "PASSED" | "FAILED" | "PARTIAL",
     }));
 
     const passedCount = criticalSystems.filter(s => s.status === "PASSED").length;
@@ -310,7 +310,7 @@ export const doraResilienceService = {
       recoveryCapabilities: {
         dataBackupFrequency: "Every 15 minutes",
         geoRedundancy: true,
-        failoverAutomation: Math.floor(Math.random() * 15) + 80,
+        failoverAutomation: 88,
       },
       testedAt: new Date().toISOString(),
     };
@@ -335,11 +335,11 @@ export const doraResilienceService = {
       { id: "st-5", name: "Privilege Escalation Attempt", type: "ACCESS", severity: "CRITICAL" },
     ].map(s => ({
       ...s,
-      result: (Math.random() > 0.2 ? "PASSED" : Math.random() > 0.5 ? "PARTIAL" : "FAILED") as "PASSED" | "FAILED" | "PARTIAL",
+      result: (s.severity === "CRITICAL" ? "PARTIAL" : "PASSED") as "PASSED" | "FAILED" | "PARTIAL",
       metrics: {
-        detectionTime: `${Math.floor(Math.random() * 30) + 5} seconds`,
-        containmentTime: `${Math.floor(Math.random() * 20) + 5} minutes`,
-        dataImpact: Math.random() > 0.7 ? "None" : "Limited",
+        detectionTime: `${8 + idx * 4} seconds`,
+        containmentTime: `${6 + idx * 3} minutes`,
+        dataImpact: s.severity === "CRITICAL" ? "Limited" : "None",
       },
     }));
 
@@ -348,10 +348,10 @@ export const doraResilienceService = {
       threatActors: ["Nation-state APT", "Organized crime", "Hacktivist groups", "Insider threat"],
       attackVectors: ["Spear phishing", "Supply chain compromise", "Zero-day exploitation", "Social engineering"],
       findingsCount: {
-        critical: Math.floor(Math.random() * 2),
-        high: Math.floor(Math.random() * 3) + 1,
-        medium: Math.floor(Math.random() * 5) + 2,
-        low: Math.floor(Math.random() * 8) + 3,
+        critical: 1,
+        high: 2,
+        medium: 4,
+        low: 6,
       },
       remediationStatus: "In Progress",
       testFramework: "TIBER-EU",

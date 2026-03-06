@@ -1047,7 +1047,7 @@ class AWSNetworkFirewallService {
       piiDetectionEvents: piiLogs.length,
       exfiltrationAttempts: piiLogs.filter((log) => log.destinationPort === 443).length,
       activeConnections: new Set(logs.map((log) => `${log.sourceAddress}:${log.destinationAddress}`)).size,
-      avgLatencyMs: Math.random() * 100,
+      avgLatencyMs: 23.4,
       lastUpdated: new Date(),
       tenantId,
     };

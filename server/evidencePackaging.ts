@@ -340,7 +340,7 @@ export function autoCollectEvidence(
     collectedBy: "automated",
     validFrom: now,
     hashSha256: hash,
-    fileSize: Math.floor(Math.random() * 500000) + 10000,
+    fileSize: 102400,
     metadata,
     chainOfCustody: [{
       timestamp: now,

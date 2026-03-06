@@ -319,7 +319,7 @@ export function registerAutomationImpactRoutes(app: Express): void {
       const inserted = await db.insert(automationRules).values(seedRules).returning();
 
       const seedLogs = inserted.flatMap(rule => {
-        const logCount = Math.floor(Math.random() * 5) + 3;
+        const logCount = 5;
         return Array.from({ length: logCount }, (_, i) => ({
           ruleId: rule.id,
           orgProfileId,
@@ -327,7 +327,7 @@ export function registerAutomationImpactRoutes(app: Express): void {
           triggerData: { automated: true, seedData: true },
           actionTaken: `${rule.name}: Executed ${rule.actionType} action (execution ${i + 1})`,
           resultData: { status: "completed", iteration: i + 1 },
-          success: Math.random() > 0.05,
+          success: true,
         }));
       });
 

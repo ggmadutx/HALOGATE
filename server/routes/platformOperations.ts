@@ -127,7 +127,7 @@ export function registerPlatformOperationsRoutes(app: Express): void {
 
   app.get("/api/platform/sla/status", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const tenantStatus = SLABreachService.getTenantSLAStatus();
+      const tenantStatus = await SLABreachService.getTenantSLAStatus();
       const incidents = SLABreachService.getAllIncidents();
       
       const breachedCount = tenantStatus.filter(t => t.isBreached).length;
@@ -154,7 +154,7 @@ export function registerPlatformOperationsRoutes(app: Express): void {
     try {
       const { startTime, endTime, errorRateThreshold } = req.body;
       
-      const impacted = SLABreachService.calculateImpactedTenants(
+      const impacted = await SLABreachService.calculateImpactedTenants(
         new Date(startTime),
         new Date(endTime),
         errorRateThreshold || 0.99

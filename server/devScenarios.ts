@@ -330,15 +330,15 @@ export function registerDevScenarios(app: Express) {
               companyName
             },
             success: true,
-            durationMs: 50 + Math.floor(Math.random() * 100),
+            durationMs: 75,
           });
-          
-          results.push({ 
-            step: 3 + i, 
-            action: `Executed: ${step.name}`, 
-            stepId: step.id, 
+
+          results.push({
+            step: 3 + i,
+            action: `Executed: ${step.name}`,
+            stepId: step.id,
             automationLevel: step.automationLevel,
-            status: "success" 
+            status: "success"
           });
         }
         
@@ -482,7 +482,7 @@ export function registerDevScenarios(app: Express) {
               affectedRecords
             },
             success: true,
-            durationMs: 100 + Math.floor(Math.random() * 200),
+            durationMs: 150,
           });
           
           results.push({ 
@@ -632,7 +632,7 @@ export function registerDevScenarios(app: Express) {
             contactEmail: `partner${r + 1}@${resellerInfo.name.toLowerCase().replace(/\s+/g, "")}.com`,
             tier: resellerInfo.tier,
             companyType: resellerInfo.type,
-            certifiedMembers: Math.floor(Math.random() * 10) + 2,
+            certifiedMembers: resellerInfo.tier === "platinum" ? 10 : resellerInfo.tier === "gold" ? 6 : 3,
             activeSeats: 0,
             totalRevenue: 0,
             discountPercentage: resellerInfo.tier === "platinum" ? 40 : resellerInfo.tier === "gold" ? 35 : 30,
@@ -663,7 +663,7 @@ export function registerDevScenarios(app: Express) {
           const monthlyFee = monthlyFees[c % monthlyFees.length];
           
           const contractStart = new Date();
-          contractStart.setMonth(contractStart.getMonth() - Math.floor(Math.random() * 12));
+          contractStart.setMonth(contractStart.getMonth() - (c % 12));
           const contractEnd = new Date(contractStart);
           contractEnd.setFullYear(contractEnd.getFullYear() + 1);
           
@@ -676,7 +676,7 @@ export function registerDevScenarios(app: Express) {
             primaryContactEmail: `admin@${clientName.toLowerCase().replace(/\s+/g, "")}.io`,
             status,
             selectedFrameworks: clientTypeInfo.frameworks,
-            seatCount: Math.floor(Math.random() * 20) + 5,
+            seatCount: 5 + (c % 4) * 5,
             userCapTotal: 100,
             monthlyFee,
             contractStartDate: contractStart,

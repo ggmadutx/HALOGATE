@@ -13,13 +13,14 @@ import { z } from "zod";
 import type { Express, Request, Response, NextFunction } from "express";
 import { storage } from "../storage";
 import { db } from "../db";
-import { 
-  orgProfiles, 
+import {
+  orgProfiles,
   auditLogs,
   partnerApplications,
   demoRequests,
   policies,
-  controls 
+  controls,
+  isolationVerificationLogs,
 } from "@shared/schema";
 import { desc, sql, eq, and, inArray, count } from "drizzle-orm";
 import { isAuthenticated, requirePlatformRole, requireRole } from "./shared/middleware";
@@ -1150,8 +1151,8 @@ export function registerPlatformRoutes(app: Express): void {
         const periodStart = new Date(now.getTime() - (23 - i) * 60 * 60 * 1000);
         const periodEnd = new Date(periodStart.getTime() + 60 * 60 * 1000);
         
-        // Add some variation to the mock metrics
-        const variation = 0.8 + Math.random() * 0.4;
+        // Add deterministic variation based on hour of day (sine wave pattern)
+        const variation = 0.9 + 0.1 * Math.sin((periodStart.getHours() / 24) * 2 * Math.PI);
         
         return {
           periodStart: periodStart.toISOString(),
@@ -1358,34 +1359,26 @@ export function registerPlatformRoutes(app: Express): void {
   // Get isolation verification logs
   app.get("/api/platform/tenants/isolation-checks", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
-      const tenants = await storage.getOrgProfiles();
-      
-      // Generate isolation check summary in frontend expected format: IsolationCheck[]
-      const checkTypes = [
-        { type: "row_level_security", name: "Row-Level Security" },
-        { type: "cross_tenant_query", name: "Cross-Tenant Query" },
-        { type: "asset_sampling", name: "Asset Ownership Sampling" },
-        { type: "session_isolation", name: "Session Data Isolation" },
-        { type: "cache_isolation", name: "Cache Key Collision" },
-      ];
-      
-      const isolationChecks = checkTypes.map((check, index) => {
-        // Simulate check results - in production this would come from actual verification runs
-        const passed = Math.random() > 0.1; // 90% pass rate for demo
-        const tenantsChecked = tenants.length;
-        const violationsFound = passed ? 0 : Math.floor(Math.random() * 3) + 1;
-        
-        return {
-          id: `check-${check.type}-${Date.now()}-${index}`,
-          checkType: check.name,
-          status: passed ? "passed" as const : "failed" as const,
-          tenantsChecked,
-          violationsFound,
-          lastRunAt: new Date().toISOString(),
-        };
-      });
-      
-      // Return flat array as frontend expects IsolationCheck[]
+      const logs = await db.select().from(isolationVerificationLogs)
+        .orderBy(desc(isolationVerificationLogs.executedAt))
+        .limit(100);
+
+      // Group by check_type and return the latest result per type
+      const byType = new Map<string, typeof logs[0]>();
+      for (const log of logs) {
+        if (!byType.has(log.checkType)) byType.set(log.checkType, log);
+      }
+
+      const isolationChecks = Array.from(byType.values()).map(log => ({
+        id: log.id,
+        checkType: log.checkType,
+        status: log.passed ? "passed" as const : "failed" as const,
+        tenantsChecked: 1,
+        violationsFound: log.passed ? 0 : 1,
+        lastRunAt: log.executedAt?.toISOString() || new Date().toISOString(),
+        details: log.details,
+      }));
+
       res.json(isolationChecks);
     } catch (error) {
       logger.error("Error fetching isolation checks:", error);
