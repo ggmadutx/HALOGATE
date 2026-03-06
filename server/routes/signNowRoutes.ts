@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Router, Request, Response } from "express";
 import { db } from "../db";
 import {
@@ -104,7 +105,7 @@ router.post("/api/esign/signnow/send", isAuthenticated, async (req: Request, res
         role: sig.role || "signer",
         signingOrder: sig.order || 1,
         status: "pending",
-        accessToken: `sn_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+        accessToken: `sn_${Date.now()}_${crypto.randomBytes(8).toString("hex")}`,
         accessTokenExpiresAt: expiresAt,
       }).returning();
       signatoryRecords.push(record);

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response, RequestHandler } from "express";
 import { storage } from "../storage";
 import { db } from "../db";
@@ -2969,7 +2970,7 @@ QUIZ TOPICS:
       }
 
       // Generate unique incident number
-      const incidentNumber = `BREACH-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      const incidentNumber = `BREACH-${Date.now()}-${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
 
       // Map API fields to database schema fields
       const breach = await storage.createBreachIncident({

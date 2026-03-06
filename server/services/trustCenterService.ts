@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { storage } from "../storage";
 import type { TrustCenterConfig, InsertTrustCenterConfig, TrustCenterPublication } from "@shared/schema";
 
@@ -92,7 +93,7 @@ async function ensureUniqueSlugWithRetry(slug: string, excludeOrgId: string, max
       return currentSlug;
     }
     // Add random suffix to make unique
-    const randomSuffix = Math.random().toString(36).substring(2, 6);
+    const randomSuffix = crypto.randomBytes(3).toString("hex").slice(0, 4);
     currentSlug = `${slug.slice(0, 44)}-${randomSuffix}`;
   }
   // Final fallback: timestamp-based slug

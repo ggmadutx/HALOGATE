@@ -7,6 +7,7 @@
  * endpoints.
  */
 
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { eq, and, desc, or, sql as drizzleSql, count as drizzleCount } from "drizzle-orm";
 import { getPaginationParams, getPaginationOptions, createPaginatedResponse } from "../utils/pagination";
@@ -1276,7 +1277,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       for (const suggestion of controlSuggestions) {
         try {
           const { control, confidence, relevanceReason, framework } = suggestion;
-          const controlId = `CTRL-AI-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+          const controlId = `CTRL-AI-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
 
           const enterpriseControl = await storage.createEnterpriseControl({
             orgProfileId,

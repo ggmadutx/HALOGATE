@@ -5,6 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 import {
   Table,
   TableBody,
@@ -39,8 +44,16 @@ import {
   Zap,
   TrendingUp,
   AlertOctagon,
+  Plus,
+  LinkIcon,
+  ExternalLink,
+  Loader2,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 import { format } from "date-fns";
+import { Link } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 
 type DashboardMode = "tenant" | "partner" | "admin";
 
@@ -253,30 +266,256 @@ function AuditEventDetailPanel({ event }: { event: TrustDashboardData["recentAud
 }
 
 async function patchAgent(id: string, body: Record<string, unknown>) {
-  const res = await fetch(`/api/ai-agent-governance/agents/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error("Failed to update agent");
-  return res.json();
+  return apiRequest("PATCH", `/api/ai-agent-governance/agents/${id}`, body);
 }
 
 async function patchAuditEvent(id: string, reviewStatus: string) {
-  const res = await fetch(`/api/ai-agent-governance/audit-events/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reviewStatus }),
+  return apiRequest("PATCH", `/api/ai-agent-governance/audit-events/${id}`, { reviewStatus });
+}
+
+function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
+  const [form, setForm] = useState({
+    name: "",
+    agentType: "copilot" as string,
+    riskLevel: "medium" as string,
+    accessScope: "function_specific" as string,
+    vendor: "",
+    version: "",
+    description: "",
   });
-  if (!res.ok) throw new Error("Failed to update audit event");
-  return res.json();
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) {
+      toast({ title: "Name required", description: "Please enter an agent name.", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/ai-agent-governance/agents", {
+        name: form.name.trim(),
+        agentType: form.agentType,
+        riskLevel: form.riskLevel,
+        accessScope: form.accessScope,
+        vendor: form.vendor.trim() || null,
+        version: form.version.trim() || null,
+        description: form.description.trim() || null,
+        capabilities: [],
+        frameworksMapped: [],
+        controlsImplemented: 0,
+        controlsTotal: 0,
+      });
+      toast({ title: "Agent registered", description: `${form.name} has been added to the registry.` });
+      setForm({ name: "", agentType: "copilot", riskLevel: "medium", accessScope: "function_specific", vendor: "", version: "", description: "" });
+      setOpen(false);
+      onSuccess();
+    } catch {
+      toast({ title: "Registration failed", description: "Could not register the agent. Please try again.", variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" data-testid="btn-register-agent">
+          <Plus className="w-4 h-4 mr-1" />Register Agent
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[500px]" data-testid="dialog-register-agent">
+        <DialogHeader>
+          <DialogTitle>Register AI Agent</DialogTitle>
+          <DialogDescription>Add a new AI agent to your governance registry for tracking and compliance.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-2">
+          <div className="grid gap-2">
+            <Label htmlFor="agent-name">Name *</Label>
+            <Input id="agent-name" placeholder="e.g., Compliance Copilot" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label>Agent Type</Label>
+              <Select value={form.agentType} onValueChange={v => setForm(f => ({ ...f, agentType: v }))}>
+                <SelectTrigger data-testid="select-agent-type"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="autonomous">Autonomous</SelectItem>
+                  <SelectItem value="semi_autonomous">Semi-Autonomous</SelectItem>
+                  <SelectItem value="copilot">Copilot</SelectItem>
+                  <SelectItem value="rule_based">Rule-Based</SelectItem>
+                  <SelectItem value="multi_agent">Multi-Agent</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label>Risk Level</Label>
+              <Select value={form.riskLevel} onValueChange={v => setForm(f => ({ ...f, riskLevel: v }))}>
+                <SelectTrigger data-testid="select-risk-level"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="minimal">Minimal</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label>Access Scope</Label>
+              <Select value={form.accessScope} onValueChange={v => setForm(f => ({ ...f, accessScope: v }))}>
+                <SelectTrigger data-testid="select-access-scope"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="full_system">Full System</SelectItem>
+                  <SelectItem value="department">Department</SelectItem>
+                  <SelectItem value="function_specific">Function Specific</SelectItem>
+                  <SelectItem value="read_only">Read Only</SelectItem>
+                  <SelectItem value="sandbox">Sandbox</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="agent-vendor">Vendor / Provider</Label>
+              <Input id="agent-vendor" placeholder="e.g., OpenAI, Anthropic" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} data-testid="input-agent-vendor" />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="agent-version">Version</Label>
+            <Input id="agent-version" placeholder="e.g., 1.0.0" value={form.version} onChange={e => setForm(f => ({ ...f, version: e.target.value }))} data-testid="input-agent-version" />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="agent-description">Description</Label>
+            <Input id="agent-description" placeholder="What does this agent do?" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} data-testid="input-agent-description" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} data-testid="btn-cancel-register">Cancel</Button>
+          <Button onClick={handleSubmit} disabled={submitting} data-testid="btn-submit-register">
+            {submitting && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+            Register Agent
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; agentName: string; onSuccess: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
+  const [form, setForm] = useState({
+    framework: "ISO 42001",
+    controlId: "",
+    controlTitle: "",
+    agentImplementation: "",
+    implementationStatus: "in_progress" as string,
+  });
+
+  const handleSubmit = async () => {
+    if (!form.controlId.trim() || !form.controlTitle.trim()) {
+      toast({ title: "Missing fields", description: "Control ID and title are required.", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await apiRequest("POST", "/api/ai-agent-governance/control-mappings", {
+        agentId,
+        framework: form.framework,
+        controlId: form.controlId.trim(),
+        controlTitle: form.controlTitle.trim(),
+        agentImplementation: form.agentImplementation.trim() || null,
+        implementationStatus: form.implementationStatus,
+      });
+      toast({ title: "Control mapped", description: `${form.controlId} mapped to ${agentName}.` });
+      setForm({ framework: "ISO 42001", controlId: "", controlTitle: "", agentImplementation: "", implementationStatus: "in_progress" });
+      setOpen(false);
+      onSuccess();
+    } catch {
+      toast({ title: "Mapping failed", description: "Could not create control mapping. Please try again.", variant: "destructive" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" data-testid={`btn-map-control-${agentId}`} title="Map a compliance control">
+          <LinkIcon className="w-3 h-3 mr-1" />Map Control
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[480px]" data-testid="dialog-map-control">
+        <DialogHeader>
+          <DialogTitle>Map Control to {agentName}</DialogTitle>
+          <DialogDescription>Link a compliance framework control to this agent's governance scope.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-2">
+          <div className="grid gap-2">
+            <Label>Framework</Label>
+            <Select value={form.framework} onValueChange={v => setForm(f => ({ ...f, framework: v }))}>
+              <SelectTrigger data-testid="select-control-framework"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ISO 42001">ISO 42001</SelectItem>
+                <SelectItem value="EU AI Act">EU AI Act</SelectItem>
+                <SelectItem value="SOC 2">SOC 2</SelectItem>
+                <SelectItem value="ISO 27001">ISO 27001</SelectItem>
+                <SelectItem value="GDPR">GDPR</SelectItem>
+                <SelectItem value="NIST AI RMF">NIST AI RMF</SelectItem>
+                <SelectItem value="MiCA">MiCA</SelectItem>
+                <SelectItem value="DORA">DORA</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="control-id">Control ID *</Label>
+              <Input id="control-id" placeholder="e.g., A.6.2.1" value={form.controlId} onChange={e => setForm(f => ({ ...f, controlId: e.target.value }))} data-testid="input-control-id" />
+            </div>
+            <div className="grid gap-2">
+              <Label>Status</Label>
+              <Select value={form.implementationStatus} onValueChange={v => setForm(f => ({ ...f, implementationStatus: v }))}>
+                <SelectTrigger data-testid="select-impl-status"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="implemented">Implemented</SelectItem>
+                  <SelectItem value="in_progress">In Progress</SelectItem>
+                  <SelectItem value="not_started">Not Started</SelectItem>
+                  <SelectItem value="not_applicable">N/A</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="control-title">Control Title *</Label>
+            <Input id="control-title" placeholder="e.g., AI System Risk Assessment" value={form.controlTitle} onChange={e => setForm(f => ({ ...f, controlTitle: e.target.value }))} data-testid="input-control-title" />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="agent-impl">How the Agent Implements This</Label>
+            <Input id="agent-impl" placeholder="Describe the agent's implementation approach" value={form.agentImplementation} onChange={e => setForm(f => ({ ...f, agentImplementation: e.target.value }))} data-testid="input-agent-implementation" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} data-testid="btn-cancel-mapping">Cancel</Button>
+          <Button onClick={handleSubmit} disabled={submitting} data-testid="btn-submit-mapping">
+            {submitting && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+            Map Control
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const endpointPath = getEndpointPath(mode);
   const modeLabel = getModeLabel(mode);
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [expandedEvents, setExpandedEvents] = useState<Set<string>>(new Set());
+  const [selectedEvents, setSelectedEvents] = useState<Set<string>>(new Set());
 
   const { data, isLoading, isError } = useQuery<TrustDashboardData>({
     queryKey: [endpointPath],
@@ -292,6 +531,18 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [endpointPath] }),
   });
 
+  const bulkReviewMutation = useMutation({
+    mutationFn: async ({ ids, reviewStatus }: { ids: string[]; reviewStatus: string }) => {
+      await Promise.all(ids.map(id => patchAuditEvent(id, reviewStatus)));
+      return ids.length;
+    },
+    onSuccess: (count) => {
+      queryClient.invalidateQueries({ queryKey: [endpointPath] });
+      setSelectedEvents(new Set());
+      toast({ title: "Bulk update complete", description: `${count} events updated.` });
+    },
+  });
+
   const toggleEvent = (id: string) => {
     setExpandedEvents(prev => {
       const next = new Set(prev);
@@ -299,6 +550,19 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
       else next.add(id);
       return next;
     });
+  };
+
+  const toggleSelectEvent = (id: string) => {
+    setSelectedEvents(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleRefreshData = () => {
+    queryClient.invalidateQueries({ queryKey: [endpointPath] });
   };
 
   if (isLoading) return <LoadingSkeleton />;
@@ -326,8 +590,118 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
     pct: counts.total > 0 ? Math.round((counts.implemented / counts.total) * 100) : 0,
   }));
 
+  const agentsWithGaps = guardrailStatus.filter(gs => gs.hasGaps);
+  const quarantinedAgents = guardrailStatus.filter(gs => gs.status === "quarantined");
+  const pendingEvents = recentEvents.filter(e => (e.reviewStatus || "pending") === "pending");
+  const highRiskEvents = recentEvents.filter(e => e.riskScore !== null && e.riskScore >= 80);
+  const hasAttentionItems = agentsWithGaps.length > 0 || quarantinedAgents.length > 0 || pendingEvents.length > 0 || highRiskEvents.length > 0;
+
+  const selectablePendingEvents = recentEvents.filter(e => (e.reviewStatus || "pending") === "pending");
+  const allPendingSelected = selectablePendingEvents.length > 0 && selectablePendingEvents.every(e => selectedEvents.has(e.id));
+
   return (
     <div className="space-y-6" data-testid="ai-trust-dashboard">
+      {mode === "tenant" && (
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h2 className="text-lg font-semibold" data-testid="text-dashboard-title">AI Trust & Governance</h2>
+            <p className="text-sm text-muted-foreground">Monitor, govern, and take action on your AI agents</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <RegisterAgentDialog onSuccess={handleRefreshData} />
+            <Link href="/ai-agent-governance">
+              <Button size="sm" variant="outline" data-testid="btn-full-governance">
+                <ExternalLink className="w-4 h-4 mr-1" />Full Registry
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {hasAttentionItems && mode === "tenant" && (
+        <Card className="border-yellow-500/30 bg-yellow-500/5" data-testid="card-needs-attention">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-yellow-500" />
+              Needs Attention
+            </CardTitle>
+            <CardDescription>Items requiring your action to maintain governance compliance</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {highRiskEvents.length > 0 && (
+                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-red-500/10 border border-red-500/20" data-testid="attention-high-risk-events">
+                  <div className="flex items-center gap-2">
+                    <AlertOctagon className="w-4 h-4 text-red-500 shrink-0" />
+                    <span className="text-sm"><span className="font-semibold">{highRiskEvents.length}</span> high-risk event{highRiskEvents.length !== 1 ? "s" : ""} need review</span>
+                  </div>
+                  <Button size="sm" variant="destructive"
+                    onClick={() => {
+                      const eventEl = document.querySelector('[data-testid="card-recent-audit-events"]');
+                      eventEl?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    data-testid="btn-goto-high-risk-events"
+                  >
+                    Review Events
+                  </Button>
+                </div>
+              )}
+              {pendingEvents.length > 0 && highRiskEvents.length === 0 && (
+                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20" data-testid="attention-pending-reviews">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4 text-yellow-500 shrink-0" />
+                    <span className="text-sm"><span className="font-semibold">{pendingEvents.length}</span> event{pendingEvents.length !== 1 ? "s" : ""} pending review</span>
+                  </div>
+                  <Button size="sm" variant="outline"
+                    onClick={() => {
+                      const eventEl = document.querySelector('[data-testid="card-recent-audit-events"]');
+                      eventEl?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    data-testid="btn-goto-pending-events"
+                  >
+                    Review Now
+                  </Button>
+                </div>
+              )}
+              {agentsWithGaps.length > 0 && (
+                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/20" data-testid="attention-control-gaps">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-yellow-500 shrink-0" />
+                    <span className="text-sm"><span className="font-semibold">{agentsWithGaps.length}</span> agent{agentsWithGaps.length !== 1 ? "s" : ""} with control mapping gaps</span>
+                  </div>
+                  <Button size="sm" variant="outline"
+                    onClick={() => {
+                      const el = document.querySelector('[data-testid="card-guardrail-status"]');
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    data-testid="btn-goto-gaps"
+                  >
+                    Map Controls
+                  </Button>
+                </div>
+              )}
+              {quarantinedAgents.length > 0 && (
+                <div className="flex items-center justify-between gap-4 p-3 rounded-md bg-orange-500/10 border border-orange-500/20" data-testid="attention-quarantined">
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-orange-500 shrink-0" />
+                    <span className="text-sm"><span className="font-semibold">{quarantinedAgents.length}</span> agent{quarantinedAgents.length !== 1 ? "s" : ""} quarantined — awaiting decision</span>
+                  </div>
+                  <Button size="sm" variant="outline"
+                    onClick={() => {
+                      const el = document.querySelector('[data-testid="card-guardrail-status"]');
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    data-testid="btn-goto-quarantined"
+                  >
+                    Decide
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card data-testid="card-trust-score">
           <CardHeader className="pb-2">
@@ -342,8 +716,15 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
 
         <Card className="md:col-span-2" data-testid="card-agent-registry-summary">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Agent Registry Summary</CardTitle>
-            <CardDescription>{agentCount} total agents across {modeLabel.toLowerCase()}</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Agent Registry Summary</CardTitle>
+                <CardDescription>{agentCount} total agents across {modeLabel.toLowerCase()}</CardDescription>
+              </div>
+              {mode === "tenant" && agentCount === 0 && (
+                <RegisterAgentDialog onSuccess={handleRefreshData} />
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -396,7 +777,12 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
         </CardHeader>
         <CardContent>
           {frameworkEntries.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center" data-testid="text-no-frameworks">No framework control mappings found.</p>
+            <div className="text-center py-6" data-testid="text-no-frameworks">
+              <p className="text-sm text-muted-foreground mb-3">No framework control mappings found.</p>
+              {mode === "tenant" && (
+                <p className="text-xs text-muted-foreground">Register an agent and map controls to start tracking coverage.</p>
+              )}
+            </div>
           ) : (
             <div className="space-y-4">
               {frameworkEntries.map((fc) => (
@@ -415,8 +801,31 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
 
       <Card data-testid="card-recent-audit-events">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2"><Clock className="w-4 h-4" />Recent Audit Events</CardTitle>
-          <CardDescription>Last {recentEvents.length} events across all agents</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base flex items-center gap-2"><Clock className="w-4 h-4" />Recent Audit Events</CardTitle>
+              <CardDescription>Last {recentEvents.length} events across all agents</CardDescription>
+            </div>
+            {mode === "tenant" && selectedEvents.size > 0 && (
+              <div className="flex items-center gap-2" data-testid="bulk-actions-bar">
+                <span className="text-xs text-muted-foreground">{selectedEvents.size} selected</span>
+                <Button size="sm" variant="outline"
+                  disabled={bulkReviewMutation.isPending}
+                  onClick={() => bulkReviewMutation.mutate({ ids: Array.from(selectedEvents), reviewStatus: "reviewed" })}
+                  data-testid="btn-bulk-review"
+                >
+                  <ClipboardCheck className="w-3 h-3 mr-1" />Mark Reviewed
+                </Button>
+                <Button size="sm" variant="outline"
+                  disabled={bulkReviewMutation.isPending}
+                  onClick={() => bulkReviewMutation.mutate({ ids: Array.from(selectedEvents), reviewStatus: "flagged" })}
+                  data-testid="btn-bulk-flag"
+                >
+                  <Flag className="w-3 h-3 mr-1" />Flag All
+                </Button>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {recentEvents.length === 0 ? (
@@ -425,6 +834,22 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
             <Table data-testid="table-audit-events">
               <TableHeader>
                 <TableRow>
+                  {mode === "tenant" && (
+                    <TableHead className="w-8 px-2">
+                      <Button
+                        variant="ghost" size="icon"
+                        className="w-6 h-6"
+                        onClick={() => {
+                          if (allPendingSelected) setSelectedEvents(new Set());
+                          else setSelectedEvents(new Set(selectablePendingEvents.map(e => e.id)));
+                        }}
+                        data-testid="btn-select-all-events"
+                        title="Select all pending events"
+                      >
+                        {allPendingSelected && selectablePendingEvents.length > 0 ? <CheckSquare className="w-3.5 h-3.5 text-primary" /> : <Square className="w-3.5 h-3.5 text-muted-foreground" />}
+                      </Button>
+                    </TableHead>
+                  )}
                   <TableHead className="w-8"></TableHead>
                   <TableHead>Timestamp</TableHead>
                   <TableHead>Agent</TableHead>
@@ -442,13 +867,24 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                   const reviewStatus = event.reviewStatus || "pending";
                   const isPending = reviewStatus === "pending";
                   const isMutating = eventMutation.isPending && eventMutation.variables?.id === event.id;
+                  const isSelected = selectedEvents.has(event.id);
+                  const colSpan = mode === "tenant" ? 9 : 7;
                   return (
                     <Fragment key={event.id}>
                       <TableRow
                         data-testid={`row-event-${event.id}`}
-                        className={hasDetail ? "cursor-pointer hover:bg-muted/50" : ""}
+                        className={`${hasDetail ? "cursor-pointer hover:bg-muted/50" : ""} ${isSelected ? "bg-primary/5" : ""}`}
                         onClick={() => hasDetail && toggleEvent(event.id)}
                       >
+                        {mode === "tenant" && (
+                          <TableCell className="w-8 px-2" onClick={(e) => e.stopPropagation()}>
+                            {isPending && (
+                              <Button variant="ghost" size="icon" className="w-6 h-6" onClick={() => toggleSelectEvent(event.id)} data-testid={`btn-select-event-${event.id}`}>
+                                {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-primary" /> : <Square className="w-3.5 h-3.5 text-muted-foreground" />}
+                              </Button>
+                            )}
+                          </TableCell>
+                        )}
                         <TableCell className="w-8 px-2">
                           {hasDetail && (
                             <span className="p-0.5 rounded inline-flex" data-testid={`btn-expand-${event.id}`}>
@@ -487,9 +923,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                               {isPending && (
                                 <>
                                   <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-7 px-2 text-xs text-green-700 dark:text-green-400 hover:bg-green-500/10"
+                                    size="icon" variant="ghost"
                                     disabled={isMutating}
                                     onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
                                     data-testid={`btn-review-${event.id}`}
@@ -498,9 +932,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                     <ClipboardCheck className="w-3.5 h-3.5" />
                                   </Button>
                                   <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-7 px-2 text-xs text-orange-700 dark:text-orange-400 hover:bg-orange-500/10"
+                                    size="icon" variant="ghost"
                                     disabled={isMutating}
                                     onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
                                     data-testid={`btn-flag-${event.id}`}
@@ -509,9 +941,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                     <Flag className="w-3.5 h-3.5" />
                                   </Button>
                                   <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-7 px-2 text-xs text-red-700 dark:text-red-400 hover:bg-red-500/10"
+                                    size="icon" variant="ghost"
                                     disabled={isMutating}
                                     onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
                                     data-testid={`btn-escalate-${event.id}`}
@@ -527,7 +957,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                       </TableRow>
                       {isExpanded && hasDetail && (
                         <TableRow>
-                          <TableCell colSpan={mode === "tenant" ? 8 : 7} className="p-0 border-b">
+                          <TableCell colSpan={colSpan} className="p-0 border-b">
                             <AuditEventDetailPanel event={event} />
                           </TableCell>
                         </TableRow>
@@ -548,7 +978,12 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
         </CardHeader>
         <CardContent>
           {guardrailStatus.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center" data-testid="text-no-agents">No agents registered.</p>
+            <div className="text-center py-6" data-testid="text-no-agents">
+              <p className="text-sm text-muted-foreground mb-3">No agents registered.</p>
+              {mode === "tenant" && (
+                <RegisterAgentDialog onSuccess={handleRefreshData} />
+              )}
+            </div>
           ) : (
             <div className="space-y-3">
               {guardrailStatus.map((gs) => {
@@ -584,11 +1019,10 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                       )}
                       {mode === "tenant" && (
                         <div className="flex items-center gap-1 ml-1">
+                          <MapControlDialog agentId={gs.agentId} agentName={gs.agentName} onSuccess={handleRefreshData} />
                           {isActive && (
                             <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 px-2 text-xs text-yellow-700 dark:text-yellow-400 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-500/10"
+                              size="sm" variant="outline"
                               disabled={isMutating}
                               onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "under_review" } })}
                               data-testid={`btn-review-agent-${gs.agentId}`}
@@ -599,9 +1033,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                           )}
                           {(isActive || isUnderReview) && (
                             <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 px-2 text-xs text-red-700 dark:text-red-400 border-red-300 dark:border-red-700 hover:bg-red-500/10"
+                              size="sm" variant="destructive"
                               disabled={isMutating}
                               onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "quarantined" } })}
                               data-testid={`btn-quarantine-agent-${gs.agentId}`}
@@ -612,9 +1044,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                           )}
                           {(isQuarantined || isUnderReview) && (
                             <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 px-2 text-xs text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-500/10"
+                              size="sm" variant="outline"
                               disabled={isMutating}
                               onClick={() => agentMutation.mutate({ id: gs.agentId, body: { status: "active" } })}
                               data-testid={`btn-reactivate-agent-${gs.agentId}`}

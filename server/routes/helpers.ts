@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
@@ -131,7 +132,7 @@ export function validateBody<T>(schema: z.ZodSchema<T>): RequestHandler {
 export function generateTicketNumber(): string {
   const prefix = "DSAR";
   const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const random = crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
   return `${prefix}-${timestamp}-${random}`;
 }
 

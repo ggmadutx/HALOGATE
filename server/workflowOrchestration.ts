@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { db } from "./db";
 import { eq, and, lte, desc, sql } from "drizzle-orm";
 import {
@@ -71,7 +72,7 @@ class WorkflowOrchestrationService {
     context: WorkflowContext
   ): Promise<WorkflowInstance | null> {
     const startTime = Date.now();
-    const correlationId = context.correlationId || `wf-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const correlationId = context.correlationId || `wf-${Date.now()}-${crypto.randomBytes(5).toString("hex")}`;
     
     try {
       let definition: WorkflowDefinition | undefined;

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { db } from "../db";
 import { travelRuleSessions, type InsertTravelRuleSession, type TravelRuleSession } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
@@ -69,7 +70,7 @@ const PROTOCOL_DETAILS: Record<string, {
 };
 
 function generateHash(length: number = 64): string {
-  return Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+  return crypto.randomBytes(Math.ceil(length / 2)).toString("hex").slice(0, length);
 }
 
 function generateSignature(): string {
@@ -77,7 +78,7 @@ function generateSignature(): string {
 }
 
 function generateSessionId(): string {
-  return `tr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `tr-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
 }
 
 function addAuditEntry(
@@ -198,7 +199,7 @@ export const travelRuleService = {
     };
 
     const discoveryResult = {
-      queryId: `DIR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+      queryId: `DIR-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
       directoryService: session.selectedProtocol ? `${session.selectedProtocol} Directory Service` : "Global VASP Directory",
       queryTimestamp: new Date().toISOString(),
       responseLatency: "142ms",
@@ -312,7 +313,7 @@ export const travelRuleService = {
     const [benePrimaryName, ...beneRestNames] = beneficiary.name.split(" ");
     const beneSecondaryName = beneRestNames.join(" ") || benePrimaryName;
 
-    const messageId = `IVMS-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const messageId = `IVMS-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
     const ivms101Message = {
       version: "1.0",
@@ -349,7 +350,7 @@ export const travelRuleService = {
               dateOfBirth: originator.dateOfBirth || "1985-03-15",
               placeOfBirth: originator.placeOfBirth || `${originator.address?.townName || "New York"}, ${originator.country}`,
             },
-            customerIdentification: `CID-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+            customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
           },
         }],
         accountNumber: [originator.wallet],
@@ -373,7 +374,7 @@ export const travelRuleService = {
               postCode: beneficiary.address?.postCode || "10001",
               country: beneficiary.country,
             }],
-            customerIdentification: `CID-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+            customerIdentification: `CID-${crypto.randomBytes(5).toString("hex").toUpperCase()}`,
           },
         }],
         accountNumber: [beneficiary.wallet],
@@ -469,7 +470,7 @@ export const travelRuleService = {
 
     const protocol = session.selectedProtocol || "TRISA";
     const protocolInfo = PROTOCOL_DETAILS[protocol] || PROTOCOL_DETAILS.TRISA;
-    const transmissionId = `TX-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const transmissionId = `TX-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
     const transmissionResult = {
       transmissionId,
@@ -557,7 +558,7 @@ export const travelRuleService = {
     if (!session) throw new Error("Session not found or access denied");
 
     const vasp = session.counterpartyVaspId ? SAMPLE_VASPS[session.counterpartyVaspId] : null;
-    const confirmationId = `ACK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const confirmationId = `ACK-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
     const confirmation = {
       confirmationId,
@@ -641,7 +642,7 @@ export const travelRuleService = {
     );
     if (!session) throw new Error("Session not found or access denied");
 
-    const proofId = `PROOF-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const proofId = `PROOF-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
     const protocol = session.selectedProtocol || "TRISA";
     const protocolInfo = PROTOCOL_DETAILS[protocol] || PROTOCOL_DETAILS.TRISA;
 
@@ -883,7 +884,7 @@ export const travelRuleService = {
     const protocolInfo = PROTOCOL_DETAILS[protocol] || PROTOCOL_DETAILS.TRISA;
     const vasp = session.counterpartyVaspId ? SAMPLE_VASPS[session.counterpartyVaspId] : null;
 
-    const handshakeId = `HS-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const handshakeId = `HS-${Date.now()}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
     const now = Date.now();
 
     const protocolSpecificData: Record<string, Record<string, any>> = {

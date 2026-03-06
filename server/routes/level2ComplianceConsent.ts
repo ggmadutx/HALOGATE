@@ -70,7 +70,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
 
   app.post("/api/law-enforcement", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(lawEnforcementInputSchema), async (req: Request, res: Response) => {
     try {
-      const caseNumber = `LE-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+      const caseNumber = `LE-${Date.now()}-${(await import("crypto")).randomBytes(3).toString("hex").toUpperCase()}`;
       const request = await storage.createLawEnforcementRequest({
         ...req.body,
         caseNumber,

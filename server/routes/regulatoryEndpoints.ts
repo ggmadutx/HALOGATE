@@ -363,9 +363,9 @@ export function registerRegulatoryEndpoints(app: Express) {
   app.get("/api/security-assessment/check/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
-      const result = securityAssessmentService.needsAssessment(req.params.orgProfileId);
-      const latest = securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
-      res.json({ 
+      const result = await securityAssessmentService.needsAssessment(req.params.orgProfileId);
+      const latest = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
+      res.json({
         ...result,
         latestAssessment: latest ? {
           id: latest.id,
@@ -385,7 +385,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   app.get("/api/security-assessment/latest/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
-      const assessment = securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
+      const assessment = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
       if (!assessment) {
         return res.status(404).json({ error: "No assessment found for this organization" });
       }
@@ -400,7 +400,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   app.get("/api/security-assessment/history/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
-      const assessments = securityAssessmentService.getOrgAssessments(req.params.orgProfileId);
+      const assessments = await securityAssessmentService.getOrgAssessments(req.params.orgProfileId);
       res.json(assessments);
     } catch (error) {
       logger.error("Error fetching security assessment history:", error);
@@ -412,7 +412,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   app.get("/api/security-assessment/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
-      const assessment = securityAssessmentService.getAssessment(req.params.id);
+      const assessment = await securityAssessmentService.getAssessment(req.params.id);
       if (!assessment) {
         return res.status(404).json({ error: "Assessment not found" });
       }
@@ -429,12 +429,12 @@ export function registerRegulatoryEndpoints(app: Express) {
       const { securityAssessmentService } = await import("../securityAssessment");
       const { orgProfileId, responses, isOnboarding } = req.body;
 
-      const result = securityAssessmentService.submitAssessment(
-        orgProfileId, 
-        responses, 
+      const result = await securityAssessmentService.submitAssessment(
+        orgProfileId,
+        responses,
         isOnboarding || false
       );
-      
+
       res.status(201).json({
         message: "Security assessment completed successfully",
         assessment: result
@@ -453,12 +453,12 @@ export function registerRegulatoryEndpoints(app: Express) {
 
       const defaultResponses = securityAssessmentService.generateDefaultResponses();
       
-      const result = securityAssessmentService.submitAssessment(
-        orgProfileId, 
-        defaultResponses, 
+      const result = await securityAssessmentService.submitAssessment(
+        orgProfileId,
+        defaultResponses,
         isOnboarding || false
       );
-      
+
       res.status(201).json({
         message: "Security assessment completed with default values",
         assessment: result

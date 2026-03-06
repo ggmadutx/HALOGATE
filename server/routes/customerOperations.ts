@@ -6,7 +6,8 @@ import { logger } from "../logger";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
-import { invoices, invoiceReminders, auditLogs, orgProfiles, billingAccounts } from "@shared/schema";
+import { invoices, invoiceReminders, auditLogs, orgProfiles, billingAccounts, activityFeedEvents, customerHealthScores } from "@shared/schema";
+import { sql as drizzleSql } from "drizzle-orm";
 import { healthCalculator } from "../healthCalculator";
 import { activityLogger } from "../activityLogger";
 
@@ -65,8 +66,6 @@ export function registerCustomerOperationsRoutes(app: Express): void {
     };
   }
 
-  const customerHealthHistory = new Map<string, CustomerHealthScore[]>();
-
   async function calculateHealthScore(orgProfileId: string): Promise<CustomerHealthScore> {
     // Fetch data for calculations
     // SECURITY FIX: All queries now scoped to the specified organization
@@ -106,32 +105,60 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       dsarScore * 0.20
     );
 
+    const now = new Date();
+    const breakdown = {
+      policiesPublished,
+      policiesTotal,
+      controlsImplemented,
+      controlsTotal,
+      dataInventoryItems,
+      trainingCompleted,
+      trainingTotal,
+      dsarsRespondedOnTime,
+      dsarsTotal,
+    };
+
+    // Upsert into DB - read existing to append to scoreHistory
+    const [existing] = await db.select({ id: customerHealthScores.id, scoreHistory: customerHealthScores.scoreHistory })
+      .from(customerHealthScores)
+      .where(eq(customerHealthScores.orgProfileId, orgProfileId))
+      .limit(1);
+
+    const historyEntry = { overallScore, calculatedAt: now.toISOString(), breakdown };
+    const existingHistory: any[] = (existing?.scoreHistory as any[]) || [];
+    const updatedHistory = [historyEntry, ...existingHistory].slice(0, 100);
+
+    let savedId: string;
+    if (existing) {
+      await db.update(customerHealthScores)
+        .set({ overallScore, complianceScore, dataInventoryScore, trainingScore, dsarScore, lastCalculatedAt: now, scoreHistory: updatedHistory as any, updatedAt: now })
+        .where(eq(customerHealthScores.orgProfileId, orgProfileId));
+      savedId = existing.id;
+    } else {
+      const [inserted] = await db.insert(customerHealthScores).values({
+        orgProfileId,
+        overallScore,
+        complianceScore,
+        dataInventoryScore,
+        trainingScore,
+        dsarScore,
+        lastCalculatedAt: now,
+        scoreHistory: updatedHistory as any,
+      }).returning({ id: customerHealthScores.id });
+      savedId = inserted.id;
+    }
+
     const healthScore: CustomerHealthScore = {
-      id: nanoid(),
+      id: savedId,
       orgProfileId,
-      calculatedAt: new Date(),
+      calculatedAt: now,
       overallScore,
       complianceScore,
       dataInventoryScore,
       trainingScore,
       dsarScore,
-      breakdown: {
-        policiesPublished,
-        policiesTotal,
-        controlsImplemented,
-        controlsTotal,
-        dataInventoryItems,
-        trainingCompleted,
-        trainingTotal,
-        dsarsRespondedOnTime,
-        dsarsTotal,
-      },
+      breakdown,
     };
-
-    // Store in history
-    const history = customerHealthHistory.get(orgProfileId) || [];
-    history.unshift(healthScore);
-    customerHealthHistory.set(orgProfileId, history.slice(0, 100)); // Keep last 100
 
     return healthScore;
   }
@@ -145,9 +172,12 @@ export function registerCustomerOperationsRoutes(app: Express): void {
         return res.status(403).json({ error: "Tenant context required" });
       }
 
-      const history = customerHealthHistory.get(orgProfileId);
-      if (history && history.length > 0) {
-        res.json(history[0]);
+      const [row] = await db.select().from(customerHealthScores)
+        .where(eq(customerHealthScores.orgProfileId, orgProfileId))
+        .limit(1);
+      if (row) {
+        const history = (row.scoreHistory as any[]) || [];
+        res.json(history[0] ? { ...history[0], id: row.id, orgProfileId: row.orgProfileId } : row);
       } else {
         const score = await calculateHealthScore(orgProfileId);
         res.json(score);
@@ -188,7 +218,11 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       }
       const limit = Math.min(parseInt(req.query.limit as string) || 30, 100);
 
-      const history = customerHealthHistory.get(orgProfileId) || [];
+      const [row] = await db.select({ scoreHistory: customerHealthScores.scoreHistory })
+        .from(customerHealthScores)
+        .where(eq(customerHealthScores.orgProfileId, orgProfileId))
+        .limit(1);
+      const history = (row?.scoreHistory as any[]) || [];
       res.json(history.slice(0, limit));
     } catch (error) {
       logger.error("Error fetching health history:", error);
@@ -213,8 +247,6 @@ export function registerCustomerOperationsRoutes(app: Express): void {
     createdAt: Date;
   }
 
-  const activityFeed = new Map<string, ActivityFeedItem>();
-
   const activityFeedSchema = z.object({
     type: z.string().min(1, "Type is required").max(50),
     title: z.string().min(1, "Title is required").max(200),
@@ -238,23 +270,35 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       const type = req.query.type as string | undefined;
       const unreadOnly = req.query.unread === 'true';
 
-      let activities = Array.from(activityFeed.values())
-        .filter(a => a.orgProfileId === orgProfileId);
+      const conditions: any[] = [eq(activityFeedEvents.orgProfileId, orgProfileId)];
+      if (type) conditions.push(eq(activityFeedEvents.eventType, type));
+      if (unreadOnly) conditions.push(eq(activityFeedEvents.isRead, false));
 
-      if (type) {
-        activities = activities.filter(a => a.type === type);
-      }
+      const [{ total }] = await db.select({ total: drizzleSql<number>`count(*)::int` })
+        .from(activityFeedEvents)
+        .where(and(...conditions));
 
-      if (unreadOnly) {
-        activities = activities.filter(a => !a.isRead);
-      }
-
-      // Sort by createdAt descending
-      activities.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-      const total = activities.length;
       const startIndex = (page - 1) * limit;
-      const paginatedActivities = activities.slice(startIndex, startIndex + limit);
+      const rows = await db.select().from(activityFeedEvents)
+        .where(and(...conditions))
+        .orderBy(desc(activityFeedEvents.createdAt))
+        .limit(limit)
+        .offset(startIndex);
+
+      const paginatedActivities = rows.map(r => ({
+        id: r.id,
+        orgProfileId: r.orgProfileId,
+        type: r.eventType,
+        title: r.title,
+        description: r.description,
+        userId: r.userId,
+        userName: (r.metadata as any)?.userName || null,
+        resourceType: (r.metadata as any)?.resourceType || null,
+        resourceId: (r.metadata as any)?.resourceId || null,
+        metadata: r.metadata,
+        isRead: r.isRead,
+        createdAt: r.createdAt,
+      }));
 
       res.json({
         activities: paginatedActivities,
@@ -281,22 +325,32 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       }
       const { type, title, description, resourceType, resourceId, metadata } = req.body;
 
-      const activity: ActivityFeedItem = {
-        id: nanoid(),
+      const userName = user?.firstName && user?.lastName
+        ? `${user.firstName} ${user.lastName}`
+        : (user?.email || null);
+      const [inserted] = await db.insert(activityFeedEvents).values({
         orgProfileId,
-        type,
+        userId: user?.id ? String(user.id) : null,
+        eventType: type,
         title,
         description: description || '',
-        userId: user?.id || null,
-        userName: user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.email || null,
+        metadata: { ...metadata, userName, resourceType: resourceType || null, resourceId: resourceId || null },
+      }).returning();
+
+      const activity: ActivityFeedItem = {
+        id: inserted.id,
+        orgProfileId: inserted.orgProfileId!,
+        type: inserted.eventType,
+        title: inserted.title!,
+        description: inserted.description || '',
+        userId: inserted.userId,
+        userName,
         resourceType: resourceType || null,
         resourceId: resourceId || null,
-        metadata: metadata || {},
-        isRead: false,
-        createdAt: new Date(),
+        metadata: (inserted.metadata as Record<string, unknown>) || {},
+        isRead: inserted.isRead ?? false,
+        createdAt: inserted.createdAt!,
       };
-
-      activityFeed.set(activity.id, activity);
 
       res.status(201).json(activity);
     } catch (error) {
@@ -309,25 +363,22 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   app.patch("/api/activity-feed/:id/read", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const activity = activityFeed.get(id);
-      
-      if (!activity) {
-        return res.status(404).json({ error: "Activity not found" });
-      }
-
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      if (activity.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
+
+      const [row] = await db.select().from(activityFeedEvents)
+        .where(and(eq(activityFeedEvents.id, parseInt(id)), eq(activityFeedEvents.orgProfileId, orgProfileId)))
+        .limit(1);
+
+      if (!row) {
+        return res.status(404).json({ error: "Activity not found" });
       }
 
-      activity.isRead = true;
-      activityFeed.set(id, activity);
+      await db.update(activityFeedEvents).set({ isRead: true }).where(eq(activityFeedEvents.id, parseInt(id)));
 
-      res.json(activity);
+      res.json({ ...row, isRead: true });
     } catch (error) {
       logger.error("Error marking activity as read:", error);
       res.status(500).json({ error: "Failed to mark activity as read" });
@@ -337,15 +388,14 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   // GET /api/activity-feed/unread-count - Get count of unread activities
   app.get("/api/activity-feed/unread-count", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
 
-      const unreadCount = Array.from(activityFeed.values())
-        .filter(a => a.orgProfileId === orgProfileId && !a.isRead)
-        .length;
+      const [{ unreadCount }] = await db.select({ unreadCount: drizzleSql<number>`count(*)::int` })
+        .from(activityFeedEvents)
+        .where(and(eq(activityFeedEvents.orgProfileId, orgProfileId), eq(activityFeedEvents.isRead, false)));
 
       res.json({ unreadCount });
     } catch (error) {

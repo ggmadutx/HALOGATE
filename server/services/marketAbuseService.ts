@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { db } from "../db";
 import { 
   marketAbuseAlerts, 
@@ -80,7 +81,7 @@ export interface SurveillanceMetrics {
 }
 
 function generateScanId(): string {
-  return `scan-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `scan-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
 }
 
 function generateHash(length: number = 64): string {
@@ -363,7 +364,7 @@ export const marketAbuseService = {
       };
     }
     
-    const filingReference = `SAR-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 100000)).padStart(6, "0")}`;
+    const filingReference = `SAR-${new Date().getFullYear()}-${String(crypto.randomBytes(3).readUIntBE(0, 3) % 100000).padStart(6, "0")}`;
     
     const narrativeSummary = `Suspicious activity detected: ${alert.alertType?.replace("_", " ").toUpperCase()}. ` +
       `Pattern: ${alert.detectedPattern || "N/A"}. ` +

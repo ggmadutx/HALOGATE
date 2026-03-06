@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import PDFDocument from 'pdfkit';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -646,7 +647,7 @@ export function generateInvoiceNumber(orgPrefix: string = 'HG'): string {
   const date = new Date();
   const year = date.getFullYear().toString().slice(-2);
   const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+  const random = (crypto.randomBytes(2).readUInt16BE(0) % 10000).toString().padStart(4, '0');
   return `${orgPrefix}-${year}${month}-${random}`;
 }
 

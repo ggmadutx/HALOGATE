@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
@@ -814,7 +815,7 @@ app.post("/api/reseller-partners", isAuthenticated, requireRole("admin", "haloga
     }
 
     const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const random = crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
     const partnerCode = `HP-${timestamp}-${random}`;
 
     const tierDiscounts: Record<string, number> = {

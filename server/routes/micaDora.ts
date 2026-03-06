@@ -11,6 +11,7 @@
  * - SLA dashboard
  */
 
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { eq, and, desc, sql as drizzleSql } from "drizzle-orm";
 import { logger } from "../logger";
@@ -767,7 +768,7 @@ export function registerMicaDoraRoutes(app: Express): void {
       return;
     }
     
-    const submissionReference = `NCA-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+    const submissionReference = `NCA-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
     
     const notificationData = {
       incidentId: id,

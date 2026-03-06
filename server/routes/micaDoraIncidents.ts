@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "./shared/middleware";
@@ -23,7 +24,7 @@ const MAJOR_CLASSIFICATIONS = ['major', 'critical'];
 function generateIncidentNumber(): string {
   const prefix = "INC";
   const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const random = crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
   return `${prefix}-${timestamp}-${random}`;
 }
 
@@ -512,7 +513,7 @@ export function registerMicaDoraIncidentRoutes(app: Express): void {
       return;
     }
     
-    const submissionReference = `NCA-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+    const submissionReference = `NCA-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
     
     const notificationData = {
       incidentId: id,

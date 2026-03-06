@@ -1,4 +1,7 @@
 import type { SecurityAssessment, SecurityAssessmentDomain, SecurityAssessmentQuestion, SecurityAssessmentResponse } from "@shared/schema";
+import { securityAssessments } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 // Security Assessment Domains with Questions
 export interface AssessmentDomainWithQuestions {
@@ -607,9 +610,6 @@ const ASSESSMENT_DOMAINS: AssessmentDomainWithQuestions[] = [
   },
 ];
 
-// In-memory storage for assessments (demo purposes - production would use DB)
-const assessments = new Map<string, AssessmentResult>();
-
 export class SecurityAssessmentService {
   // Get all assessment domains with questions
   getDomains(): AssessmentDomainWithQuestions[] {
@@ -752,73 +752,81 @@ export class SecurityAssessmentService {
     return recommendations[domainId] || "Review and improve security controls in this area";
   }
 
+  private rowToResult(row: typeof securityAssessments.$inferSelect): AssessmentResult {
+    return {
+      id: row.id,
+      orgProfileId: row.orgProfileId,
+      overallScore: row.overallScore ?? 0,
+      posture: (row.posture as "nascent" | "developing" | "ready") ?? "nascent",
+      domainScores: (row.domainScores as DomainScore[]) ?? [],
+      recommendations: (row.recommendations as Recommendation[]) ?? [],
+      completedAt: row.completedAt ?? new Date(),
+      expiresAt: row.expiresAt ?? new Date(),
+      isOnboarding: row.isOnboarding ?? false,
+    };
+  }
+
   // Submit assessment and calculate results
-  submitAssessment(
+  async submitAssessment(
     orgProfileId: string,
     responses: AssessmentResponse[],
     isOnboarding: boolean = false
-  ): AssessmentResult {
-    // Calculate domain scores
-    const domainScores = ASSESSMENT_DOMAINS.map(domain => 
+  ): Promise<AssessmentResult> {
+    const domainScores = ASSESSMENT_DOMAINS.map(domain =>
       this.calculateDomainScore(domain, responses)
     );
-
-    // Calculate overall score
     const overallScore = this.calculateOverallScore(domainScores);
-
-    // Determine posture
     const posture = this.determinePosture(overallScore);
-
-    // Generate recommendations
     const recommendations = this.generateRecommendations(domainScores);
 
-    // Create result
     const now = new Date();
     const expiresAt = new Date(now);
-    expiresAt.setMonth(expiresAt.getMonth() + 6); // 6-month validity
+    expiresAt.setMonth(expiresAt.getMonth() + 6);
 
-    const result: AssessmentResult = {
-      id: `sa-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    const [inserted] = await db.insert(securityAssessments).values({
       orgProfileId,
       overallScore,
       posture,
-      domainScores,
-      recommendations,
+      status: "completed",
+      domainScores: domainScores as any,
+      recommendations: recommendations as any,
       completedAt: now,
       expiresAt,
       isOnboarding,
-    };
+    }).returning();
 
-    // Store the result
-    assessments.set(result.id, result);
-
-    return result;
+    return this.rowToResult(inserted);
   }
 
   // Get assessment by ID
-  getAssessment(id: string): AssessmentResult | undefined {
-    return assessments.get(id);
+  async getAssessment(id: string): Promise<AssessmentResult | undefined> {
+    const [row] = await db.select().from(securityAssessments)
+      .where(eq(securityAssessments.id, id))
+      .limit(1);
+    return row ? this.rowToResult(row) : undefined;
   }
 
   // Get latest assessment for an organization
-  getLatestAssessment(orgProfileId: string): AssessmentResult | undefined {
-    const orgAssessments = Array.from(assessments.values())
-      .filter(a => a.orgProfileId === orgProfileId)
-      .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
-    return orgAssessments[0];
+  async getLatestAssessment(orgProfileId: string): Promise<AssessmentResult | undefined> {
+    const [row] = await db.select().from(securityAssessments)
+      .where(eq(securityAssessments.orgProfileId, orgProfileId))
+      .orderBy(desc(securityAssessments.completedAt))
+      .limit(1);
+    return row ? this.rowToResult(row) : undefined;
   }
 
   // Get all assessments for an organization
-  getOrgAssessments(orgProfileId: string): AssessmentResult[] {
-    return Array.from(assessments.values())
-      .filter(a => a.orgProfileId === orgProfileId)
-      .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+  async getOrgAssessments(orgProfileId: string): Promise<AssessmentResult[]> {
+    const rows = await db.select().from(securityAssessments)
+      .where(eq(securityAssessments.orgProfileId, orgProfileId))
+      .orderBy(desc(securityAssessments.completedAt));
+    return rows.map(row => this.rowToResult(row));
   }
 
   // Check if assessment is needed (expired or none exists)
-  needsAssessment(orgProfileId: string): { needed: boolean; reason?: string } {
-    const latest = this.getLatestAssessment(orgProfileId);
-    
+  async needsAssessment(orgProfileId: string): Promise<{ needed: boolean; reason?: string }> {
+    const latest = await this.getLatestAssessment(orgProfileId);
+
     if (!latest) {
       return { needed: true, reason: "No security assessment on file" };
     }

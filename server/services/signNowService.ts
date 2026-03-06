@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { logger } from "../logger";
@@ -143,7 +144,7 @@ class SignNowService {
 
   async uploadDocument(filePath: string, fileName: string): Promise<{ id: string; mock: boolean }> {
     if (this.isMockMode) {
-      const mockId = `mock_doc_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      const mockId = `mock_doc_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
       logger.info(`[SignNow][MOCK] Upload document: ${fileName} -> ${mockId}`);
       return { id: mockId, mock: true };
     }
@@ -174,7 +175,7 @@ class SignNowService {
 
   async uploadDocumentFromBuffer(buffer: Buffer, fileName: string): Promise<{ id: string; mock: boolean }> {
     if (this.isMockMode) {
-      const mockId = `mock_doc_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      const mockId = `mock_doc_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
       logger.info(`[SignNow][MOCK] Upload document from buffer: ${fileName} -> ${mockId}`);
       return { id: mockId, mock: true };
     }
@@ -207,7 +208,7 @@ class SignNowService {
     signatories: SignatoryInput[]
   ): Promise<{ id: string; status: string; mock: boolean }> {
     if (this.isMockMode) {
-      const mockInviteId = `mock_invite_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      const mockInviteId = `mock_invite_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
       logger.info(`[SignNow][MOCK] Create signing invite for doc ${documentId} with ${signatories.length} signatories -> ${mockInviteId}`);
       return { id: mockInviteId, status: "pending", mock: true };
     }
@@ -332,7 +333,7 @@ class SignNowService {
     if (!this.isMockMode) {
       throw new Error("Demo signing is only available in mock mode");
     }
-    const signatureId = `mock_sig_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+    const signatureId = `mock_sig_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
     logger.info(`[SignNow][MOCK] Demo sign document ${documentId} by ${signerEmail} -> ${signatureId}`);
     return { success: true, signatureId };
   }

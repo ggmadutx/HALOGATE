@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { sql, SQL } from "drizzle-orm";
 import { db } from "../db";
@@ -101,7 +102,7 @@ async function qrows<T = any>(q: any): Promise<T[]> {
 }
 
 function genId(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 8)}`;
+  return `${prefix}-${Date.now().toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
 }
 
 function getOrgProfileId(req: Request): string | null {

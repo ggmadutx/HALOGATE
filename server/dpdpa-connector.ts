@@ -1,10 +1,12 @@
 /**
  * DPDPA (Digital Personal Data Protection Act 2023) Regional Connector
- * 
+ *
  * India's Digital Personal Data Protection Act compliance service
  * Provides DPBI reporting, DSAR handling, consent management,
  * and comprehensive Hindi/English template library.
  */
+
+import crypto from "crypto";
 
 // ============================================================================
 // TYPES AND INTERFACES
@@ -789,7 +791,7 @@ export class DPDPAConnector {
     const slaDays = rightInfo?.slaDays || 30;
     
     return {
-      ticketNumber: `DPDPA-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+      ticketNumber: `DPDPA-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4)}`,
       type: request.type,
       requesterName: request.requesterName,
       requesterEmail: request.requesterEmail,

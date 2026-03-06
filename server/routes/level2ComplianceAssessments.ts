@@ -20,7 +20,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
   function generatePiaNumber(): string {
     const prefix = "PIA";
     const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const random = crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
     return `${prefix}-${timestamp}-${random}`;
   }
 
@@ -533,7 +533,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
   function generateDpiaNumber(): string {
     const prefix = "DPIA";
     const timestamp = Date.now().toString(36).toUpperCase();
-    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const random = crypto.randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
     return `${prefix}-${timestamp}-${random}`;
   }
 

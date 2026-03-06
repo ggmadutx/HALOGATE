@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { storage } from "../storage";
 import type { CarfReport, CarfTransaction, CarfTaxObligation, InsertCarfTaxObligation } from "@shared/schema";
 import { logger } from "../logger";
@@ -36,7 +37,7 @@ const JURISDICTION_DETAILS: Record<string, { name: string; authority: string; re
 
 function generateSubmissionRef(): string {
   const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const random = crypto.randomBytes(4).toString("hex").toUpperCase();
   return `CARF-${timestamp}-${random}`;
 }
 
