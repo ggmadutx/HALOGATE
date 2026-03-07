@@ -68,3 +68,51 @@ export const anchoringCertificates = pgTable("anchoring_certificates", {
 export const insertAnchoringCertificateSchema = createInsertSchema(anchoringCertificates).omit({ id: true, issuedAt: true });
 export type InsertAnchoringCertificate = z.infer<typeof insertAnchoringCertificateSchema>;
 export type AnchoringCertificate = typeof anchoringCertificates.$inferSelect;
+
+export const bitcoinAnchors = pgTable("bitcoin_anchors", {
+  id: serial("id").primaryKey(),
+  orgId: varchar("org_id", { length: 255 }),
+  anchorType: varchar("anchor_type", { length: 32 }).notNull().default("meta_root"),
+  merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
+  metaMerkleRoot: varchar("meta_merkle_root", { length: 128 }),
+  metaProofPath: jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
+  bitcoinTxId: varchar("bitcoin_tx_id", { length: 128 }),
+  bitcoinBlockHeight: integer("bitcoin_block_height"),
+  bitcoinBlockHash: varchar("bitcoin_block_hash", { length: 128 }),
+  bitcoinBlockTimestamp: timestamp("bitcoin_block_timestamp"),
+  opReturnData: varchar("op_return_data", { length: 160 }),
+  anchorCadence: varchar("anchor_cadence", { length: 32 }).notNull().default("daily"),
+  leafCount: integer("leaf_count").notNull().default(0),
+  status: varchar("status", { length: 32 }).notNull().default("pending"),
+  confirmations: integer("confirmations").notNull().default(0),
+  feeSpentSats: integer("fee_spent_sats"),
+  createdAt: timestamp("created_at").defaultNow(),
+  confirmedAt: timestamp("confirmed_at"),
+});
+
+export const insertBitcoinAnchorSchema = createInsertSchema(bitcoinAnchors).omit({ id: true, createdAt: true });
+export type InsertBitcoinAnchor = z.infer<typeof insertBitcoinAnchorSchema>;
+export type BitcoinAnchor = typeof bitcoinAnchors.$inferSelect;
+
+export const evidenceVerificationPackages = pgTable("evidence_verification_packages", {
+  id: serial("id").primaryKey(),
+  orgId: varchar("org_id", { length: 255 }).notNull(),
+  certificateId: varchar("certificate_id", { length: 128 }).notNull().unique(),
+  documentHash: varchar("document_hash", { length: 128 }).notNull(),
+  documentTitle: varchar("document_title", { length: 512 }),
+  documentType: varchar("document_type", { length: 128 }),
+  tenantMerkleRoot: varchar("tenant_merkle_root", { length: 128 }).notNull(),
+  tenantProofPath: jsonb("tenant_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>().notNull(),
+  metaMerkleRoot: varchar("meta_merkle_root", { length: 128 }),
+  metaProofPath: jsonb("meta_proof_path").$type<Array<{ hash: string; position: "left" | "right" }>>(),
+  bitcoinAnchorId: integer("bitcoin_anchor_id"),
+  bitcoinTxId: varchar("bitcoin_tx_id", { length: 128 }),
+  bitcoinBlockHeight: integer("bitcoin_block_height"),
+  verificationStatus: varchar("verification_status", { length: 32 }).notNull().default("unanchored"),
+  packageJson: jsonb("package_json").$type<Record<string, unknown>>(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertEvidenceVerificationPackageSchema = createInsertSchema(evidenceVerificationPackages).omit({ id: true, createdAt: true });
+export type InsertEvidenceVerificationPackage = z.infer<typeof insertEvidenceVerificationPackageSchema>;
+export type EvidenceVerificationPackage = typeof evidenceVerificationPackages.$inferSelect;

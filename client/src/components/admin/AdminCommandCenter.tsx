@@ -137,6 +137,7 @@ const intentGroups: IntentGroup[] = [
     label: "Evidence",
     items: [
       { title: "Chain Evidence", url: "/halogate-admin/chain-evidence", icon: Link2 },
+      { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Activity },
       { title: "Audit Log", url: "/halogate-admin/audit-log", icon: Database },
       { title: "KMS", url: "/halogate-admin/kms", icon: Key },
       { title: "Custody Oversight", url: "/halogate-admin/custody-oversight", icon: Scale },

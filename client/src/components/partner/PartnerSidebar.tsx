@@ -42,6 +42,7 @@ import {
   FlaskConical,
   ShieldCheck,
   Home,
+  Anchor,
 } from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -81,6 +82,7 @@ const partnerNavItems: NavGroup[] = [
       { title: "Client Health", href: "/partners/client-health", icon: Activity },
       { title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck },
       { title: "AI Trust Overview", href: "/partners/ai-overview", icon: Bot },
+      { title: "Evidence Anchoring", href: "/partners/evidence-anchoring", icon: Anchor },
     ],
   },
   {

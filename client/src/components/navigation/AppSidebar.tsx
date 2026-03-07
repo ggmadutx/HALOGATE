@@ -126,6 +126,7 @@ const navGroups: NavGroup[] = [
     items: [
       { title: "Audit Hub", url: "/audit-workspace-hub", icon: ClipboardCheck },
       { title: "Evidence Hub", url: "/evidence-hub", icon: FolderOpen },
+      { title: "Evidence Anchoring", url: "/evidence-anchoring", icon: Blocks },
       { title: "Certification", url: "/certification-hub", icon: CheckCircle2 },
     ],
   },

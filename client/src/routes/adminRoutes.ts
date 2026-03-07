@@ -65,6 +65,7 @@ const StatementOfApplicability = lazy(() => import("@/pages/audit/StatementOfApp
 const RiskTreatmentPlan = lazy(() => import("@/pages/audit/RiskTreatmentPlan"));
 const GovernanceSignOff = lazy(() => import("@/pages/audit/GovernanceSignOff"));
 const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/AITrustGovernance"));
+const BitcoinAnchoringOversight = lazy(() => import("@/pages/halogate-admin/BitcoinAnchoringOversight"));
 
 export const adminRoutes: AdminRouteConfig[] = [
   { path: "/halogate-admin/demo-requests", component: HalogateAdminDemoRequests, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.clients", access: "read" } },
@@ -126,5 +127,6 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/halogate-admin/audit-log", component: AuditLog, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "read" } },
   { path: "/halogate-admin/governance-signoff", component: GovernanceSignOff, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "full" } },
   { path: "/halogate-admin/ai-trust-governance", component: AITrustGovernance, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "engineering.monitoring", access: "read" } },
+  { path: "/halogate-admin/bitcoin-anchoring", component: BitcoinAnchoringOversight, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "blockchain.monitoring", access: "read" } },
   { path: "/halogate-admin", component: HalogateAdminDashboard, category: "admin", requiresAuth: true },
 ];

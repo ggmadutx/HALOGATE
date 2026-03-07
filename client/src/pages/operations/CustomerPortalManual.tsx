@@ -59,6 +59,7 @@ import {
   Layers,
   GitBranch,
   Bell,
+  Anchor,
 } from "lucide-react";
 
 const tableOfContents = [
@@ -82,6 +83,7 @@ const tableOfContents = [
   { id: "ai-trust-governance", title: "18. AI Trust & Governance", icon: Brain },
   { id: "blockchain-readiness", title: "19. Blockchain Compliance Readiness", icon: Target },
   { id: "blockchain-web3", title: "20. Blockchain & Web3 Domain (33 Features)", icon: Key },
+  { id: "bitcoin-anchoring", title: "21. Bitcoin Evidence Anchoring", icon: Anchor },
   { id: "appendix-a", title: "Appendix A: Glossary", icon: BookOpen },
   { id: "appendix-b", title: "Appendix B: API Reference", icon: Workflow },
   { id: "appendix-c", title: "Appendix C: Automation Events", icon: Zap },
@@ -3665,6 +3667,134 @@ export default function CustomerPortalManual() {
                         </AccordionContent>
                       </AccordionItem>
                     ))}
+                  </Accordion>
+                </CardContent>
+              </Card>
+            </section>
+
+            <Separator className="my-8" />
+
+            <section id="bitcoin-anchoring" className="scroll-mt-6 print-break">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Anchor className="h-5 w-5" />
+                    21. Bitcoin Evidence Anchoring
+                  </CardTitle>
+                  <CardDescription>
+                    Cryptographic evidence integrity through Bitcoin's immutable ledger
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">What is Bitcoin Anchoring?</h4>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Halogate uses Bitcoin's blockchain as an immutable credibility anchor for your compliance evidence.
+                      Every piece of evidence you generate — audit reports, risk assessments, policy documents, breach notifications —
+                      is cryptographically hashed and included in a Merkle tree. These trees are batched daily and anchored to the
+                      Bitcoin blockchain via an OP_RETURN transaction, creating a permanent, independently verifiable record that
+                      your evidence existed at a specific point in time and has not been altered.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      This means your auditors, regulators, and third parties can independently verify the authenticity of your
+                      compliance evidence without relying on Halogate's systems — all they need is the verification package and
+                      access to any Bitcoin block explorer like mempool.space.
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">Viewing Your Anchoring Status</h4>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Navigate to <strong>Evidence Anchoring</strong> in the sidebar under the Audit section. The dashboard shows:
+                    </p>
+                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 ml-2">
+                      <li><strong>Last Anchor:</strong> When your evidence was last anchored to Bitcoin</li>
+                      <li><strong>Next Scheduled:</strong> When the next daily anchoring batch will run</li>
+                      <li><strong>Pending Items:</strong> Evidence items waiting to be included in the next batch</li>
+                      <li><strong>Total Anchored:</strong> Total evidence items anchored to Bitcoin to date</li>
+                      <li><strong>Anchor History:</strong> Table of all Bitcoin transactions containing your evidence</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">Generating Verification Packages</h4>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      A verification package is a self-contained JSON file that contains everything needed to independently verify
+                      a piece of evidence. To generate one:
+                    </p>
+                    <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 ml-2">
+                      <li>Go to <strong>Evidence Anchoring</strong> → <strong>Generate Package</strong></li>
+                      <li>Enter the SHA-256 hash of the document you want to verify</li>
+                      <li>Click <strong>Generate</strong> — the package JSON will download automatically</li>
+                      <li>Share the package with your auditor along with the original document</li>
+                    </ol>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">Sharing with Auditors</h4>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      When sharing verification packages with auditors, include:
+                    </p>
+                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 ml-2">
+                      <li>The original evidence document</li>
+                      <li>The verification package JSON file</li>
+                      <li>A link to the Auditor Verification Guide at <code>/auditor-guide</code></li>
+                      <li>A link to the Verify page at <code>/verify</code> for browser-based verification</li>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">Independent Verification</h4>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Anyone can verify evidence independently using these steps:
+                    </p>
+                    <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 ml-2">
+                      <li>Hash the original document with SHA-256</li>
+                      <li>Walk the tenant proof path in the verification package to reconstruct the tenant Merkle root</li>
+                      <li>If a meta-proof exists, walk it to reconstruct the meta-root</li>
+                      <li>Verify the meta-root matches the OP_RETURN data in the Bitcoin transaction at mempool.space</li>
+                    </ol>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold text-lg mb-3">Anchoring Cadence</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Halogate batches evidence anchoring on a daily cycle. Each day, all tenant Merkle roots are aggregated
+                      into a meta-Merkle tree, and the meta-root is written to a single Bitcoin OP_RETURN transaction.
+                      This approach keeps costs minimal (typically $0.50–$2 per day) while providing the same level of
+                      cryptographic guarantee as anchoring each document individually. If Bitcoin network fees spike above
+                      the configured ceiling, anchoring is queued until fees return to normal levels.
+                    </p>
+                  </div>
+
+                  <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="why-bitcoin">
+                      <AccordionTrigger className="text-sm font-medium">Why Bitcoin?</AccordionTrigger>
+                      <AccordionContent className="text-sm text-muted-foreground">
+                        Bitcoin is the most secure, decentralized, and immutable blockchain in existence. It has operated
+                        continuously since 2009 with near-perfect uptime. Unlike other chains, Bitcoin has no governance
+                        mechanism that could alter historical data. For compliance evidence that may need to be verified
+                        years or decades in the future, Bitcoin's permanence is unmatched.
+                      </AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="fees-spike">
+                      <AccordionTrigger className="text-sm font-medium">What if Bitcoin fees spike?</AccordionTrigger>
+                      <AccordionContent className="text-sm text-muted-foreground">
+                        Halogate implements a fee ceiling mechanism. If network fees exceed the configured threshold,
+                        anchoring is queued until fees return to acceptable levels. Your evidence remains cryptographically
+                        secured in the pending queue and will be anchored as soon as fees normalize. This typically resolves
+                        within hours.
+                      </AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="auditor-no-halogate">
+                      <AccordionTrigger className="text-sm font-medium">Can my auditor verify without Halogate?</AccordionTrigger>
+                      <AccordionContent className="text-sm text-muted-foreground">
+                        Yes. The verification package is fully self-contained. An auditor can verify evidence using only
+                        the original document, the JSON package, a SHA-256 hashing tool, and any Bitcoin block explorer.
+                        No Halogate account or access is required. The verification process is pure mathematics —
+                        SHA-256 hashing and Merkle proof walking.
+                      </AccordionContent>
+                    </AccordionItem>
                   </Accordion>
                 </CardContent>
               </Card>

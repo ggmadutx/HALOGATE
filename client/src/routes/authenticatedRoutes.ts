@@ -192,6 +192,7 @@ const WorkflowBuilder = lazy(() => import("@/pages/operations/WorkflowBuilder"))
 const ISO27701GapAnalysis = lazy(() => import("@/pages/compliance/ISO27701GapAnalysis"));
 const AuditReportBuilder = lazy(() => import("@/pages/audit/AuditReportBuilder"));
 const InternalAuditManagement = lazy(() => import("@/pages/audit/InternalAuditManagement"));
+const EvidenceAnchoring = lazy(() => import("@/pages/compliance/EvidenceAnchoring"));
 
 export const authenticatedRoutes: RouteConfig[] = [
   { path: "/lifecycle/onboarding", component: LifecycleOnboarding, category: "authenticated", requiresAuth: true },
@@ -211,6 +212,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/dpia", component: DPIA, category: "authenticated", requiresAuth: true },
   { path: "/assessment-hub", component: AssessmentHub, category: "authenticated", requiresAuth: true },
   { path: "/evidence-hub", component: EvidenceHub, category: "authenticated", requiresAuth: true },
+  { path: "/evidence-anchoring", component: EvidenceAnchoring, category: "authenticated", requiresAuth: true, premiumFeature: "evidence_integrity" },
   { path: "/compliance-gap-assessment", component: ComplianceGapAssessment, category: "authenticated", requiresAuth: true, redirectTo: "/assessment-hub?tab=gap" },
   { path: "/maturity-assessment", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/assessment-hub?tab=maturity" },
   { path: "/security-questionnaire", component: SecurityQuestionnaire, category: "authenticated", requiresAuth: true },

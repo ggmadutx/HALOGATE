@@ -1,9 +1,10 @@
 import crypto from 'crypto';
 import { Router, Request, Response } from 'express';
 import { db } from '../db';
-import { merkleTrees, merkleProofs, anchoringCertificates, chainEvidence } from '@shared/schema';
+import { merkleTrees, merkleProofs, anchoringCertificates, chainEvidence, bitcoinAnchors, evidenceVerificationPackages } from '@shared/schema';
 import { eq, sql, desc, and } from 'drizzle-orm';
 import { merkleTreeService } from '../services/merkleTreeService';
+import { bitcoinAnchoringService } from '../services/bitcoinAnchoringService';
 import { logger } from '../logger';
 
 const router = Router();
@@ -49,6 +50,7 @@ const SIGNING_KEY = process.env.FILE_ENCRYPTION_KEY
   : null;
 
 const EXPLORER_URLS: Record<string, string> = {
+  'bitcoin': 'https://mempool.space/tx/',
   'ethereum-sepolia': 'https://sepolia.etherscan.io/tx/',
   'base-sepolia': 'https://sepolia.basescan.org/tx/',
 };
@@ -614,6 +616,93 @@ router.post('/seed', async (_req: Request, res: Response) => {
   } catch (error: any) {
     logger.error('[VerificationAPI] Error seeding:', error.message);
     res.status(500).json({ error: 'Failed to seed: ' + error.message });
+  }
+});
+
+// ─── Bitcoin Anchoring Public Endpoints (T003) ─────────────────────────────
+
+router.get('/bitcoin/anchors', verifyRateLimit, async (_req: Request, res: Response) => {
+  try {
+    const anchors = await bitcoinAnchoringService.getAnchorHistory(undefined, 25);
+    res.json({ anchors });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching Bitcoin anchors:', error.message);
+    res.status(500).json({ error: 'Failed to fetch Bitcoin anchors' });
+  }
+});
+
+router.get('/bitcoin/anchors/:txId', verifyRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { txId } = req.params;
+    const [anchor] = await db.select().from(bitcoinAnchors)
+      .where(eq(bitcoinAnchors.bitcoinTxId, txId))
+      .limit(1);
+
+    if (!anchor) {
+      return res.status(404).json({ error: 'Anchor not found' });
+    }
+
+    res.json({
+      ...anchor,
+      explorerUrl: `https://mempool.space/tx/${anchor.bitcoinTxId}`,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching Bitcoin anchor by txId:', error.message);
+    res.status(500).json({ error: 'Failed to fetch Bitcoin anchor' });
+  }
+});
+
+router.post('/bitcoin/verify-package', verifyRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { package: pkg } = req.body;
+    if (!pkg || !pkg.documentHash || !pkg.tenantProof) {
+      return res.status(400).json({ error: 'Invalid verification package format' });
+    }
+
+    const result = bitcoinAnchoringService.verifyPackageIndependently(pkg);
+    res.json({
+      valid: result.valid,
+      steps: result.steps,
+      verifiedAt: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error verifying package:', error.message);
+    res.status(500).json({ error: 'Failed to verify package' });
+  }
+});
+
+router.get('/bitcoin/stats', verifyRateLimit, async (_req: Request, res: Response) => {
+  try {
+    const status = await bitcoinAnchoringService.getDailyAnchorStatus();
+    const [totalEvidence] = await db.select({ count: sql<number>`count(*)` }).from(evidenceVerificationPackages);
+    const [totalAnchors] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
+
+    res.json({
+      totalAnchors: Number(totalAnchors?.count || 0),
+      totalEvidenceItems: Number(totalEvidence?.count || 0),
+      lastAnchor: status.lastAnchor,
+      nextScheduled: status.nextScheduled,
+      pendingCount: status.pendingCount,
+    });
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching Bitcoin stats:', error.message);
+    res.status(500).json({ error: 'Failed to fetch Bitcoin stats' });
+  }
+});
+
+router.get('/bitcoin/certificate/:certificateId', verifyRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { certificateId } = req.params;
+    const pkg = await bitcoinAnchoringService.getPackageByCertificateId(certificateId);
+
+    if (!pkg) {
+      return res.status(404).json({ error: 'Certificate not found' });
+    }
+
+    res.json(pkg);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching certificate:', error.message);
+    res.status(500).json({ error: 'Failed to fetch certificate' });
   }
 });
 

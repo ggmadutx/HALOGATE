@@ -253,7 +253,7 @@ export const publicAuthenticatedPaths = [
   "/verify",
   "/insights", "/blog", "/about", "/free-scanner", "/verify-hash", "/product-tour",
   "/compliance-scorecard", "/subprocessor-registry", "/subprocessors", "/sla",
-  "/auditor-verification", "/waitlist"
+  "/auditor-verification", "/waitlist", "/auditor-guide"
 ];
 
 export { NotFound };

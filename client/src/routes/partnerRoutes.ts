@@ -27,6 +27,7 @@ const PartnerDemoSandbox = lazy(() => import("@/pages/partner-portal/PartnerDemo
 const ManagedServicesPackages = lazy(() => import("@/pages/partner/ManagedServicesPackages"));
 const SalesBattlecard = lazy(() => import("@/pages/public/SalesBattlecard"));
 const PartnerAIOverview = lazy(() => import("@/pages/partner-portal/PartnerAIOverview"));
+const PartnerEvidenceAnchoring = lazy(() => import("@/pages/partner-portal/PartnerEvidenceAnchoring"));
 
 export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/portal", component: PartnerPortal, category: "partner", requiresAuth: true },
@@ -55,4 +56,5 @@ export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/demo-sandbox", component: PartnerDemoSandbox, category: "partner", requiresAuth: true },
   { path: "/partners/managed-services", component: ManagedServicesPackages, category: "partner", requiresAuth: true },
   { path: "/partners/ai-overview", component: PartnerAIOverview, category: "partner", requiresAuth: true },
+  { path: "/partners/evidence-anchoring", component: PartnerEvidenceAnchoring, category: "partner", requiresAuth: true },
 ];
