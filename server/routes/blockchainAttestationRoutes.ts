@@ -12,8 +12,10 @@ import { ethers } from "ethers";
 // ── EVM Anchoring config ──────────────────────────────────────────────────────
 // Set these env vars to enable real on-chain anchoring:
 //   ETH_ANCHOR_PRIVATE_KEY  - hex private key (no 0x prefix)
-//   ETH_ANCHOR_RPC_URL      - JSON-RPC endpoint (e.g. Alchemy/Infura Sepolia URL)
-//   ETH_ANCHOR_NETWORK      - 'mainnet' | 'sepolia' | 'polygon' (default: sepolia)
+//   ETH_ANCHOR_RPC_URL      - JSON-RPC endpoint (e.g. Alchemy/Infura Sepolia or Amoy URL)
+//   ETH_ANCHOR_NETWORK      - 'mainnet' | 'sepolia' | 'polygon' | 'amoy' (default: sepolia)
+//
+// Note: for Polygon testnet use 'amoy' — Mumbai was deprecated in 2024.
 function isEvmConfigured(): boolean {
   return !!(process.env.ETH_ANCHOR_PRIVATE_KEY && process.env.ETH_ANCHOR_RPC_URL);
 }
@@ -24,6 +26,7 @@ function getEvmExplorerBase(): string {
     mainnet: 'https://etherscan.io/tx/',
     sepolia: 'https://sepolia.etherscan.io/tx/',
     polygon: 'https://polygonscan.com/tx/',
+    amoy: 'https://amoy.polygonscan.com/tx/',
   };
   return bases[net] || bases['sepolia'];
 }
