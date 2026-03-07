@@ -19,6 +19,16 @@ interface InsightItem {
 
 const insights: InsightItem[] = [
   {
+    id: "12",
+    title: "Merkle Trees in Audit Preparation & Defense",
+    description: "How cryptographic evidence structures transform compliance across EU and US regulatory frameworks. Covers Merkle proof mechanics, GDPR accountability, MiCA CASP obligations, DORA incident reporting, SOC 2 continuous assurance, SOX internal control attestation, and SEC digital asset enforcement.",
+    type: "whitepaper" as const,
+    slug: "merkle-tree-audit-defense",
+    readTime: "30 min read",
+    publishedDate: "March 2026",
+    featured: true,
+  },
+  {
     id: "11",
     title: "Layer 5: When the Stack Travels but the Business Model Cannot",
     description: "A US-centric analysis of EU↔US regulatory and supervisory fragmentation. Decomposes compliance architecture into five layers to show why governance patterns and evidence systems port across borders — but licensing pathways, enforcement asymmetries, and local expectations do not. Co-developed with Antonio A. Batalla.",

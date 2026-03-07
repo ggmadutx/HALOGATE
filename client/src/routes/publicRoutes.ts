@@ -23,6 +23,7 @@ const DoraMicaWhitepaper = lazy(() => import("@/pages/public/DoraMicaWhitepaper"
 const InsightGoverningAutonomousEnterprise = lazy(() => import("@/pages/public/InsightGoverningAutonomousEnterprise"));
 const InsightEsmaSec = lazy(() => import("@/pages/public/InsightEsmaSec"));
 const InsightLayer5Fragmentation = lazy(() => import("@/pages/public/InsightLayer5Fragmentation"));
+const InsightMerkleTreeAudit = lazy(() => import("@/pages/public/InsightMerkleTreeAudit"));
 const ROICalculator = lazy(() => import("@/pages/public/ROICalculator"));
 const RequestDemo = lazy(() => import("@/pages/public/RequestDemo"));
 const DemoAccess = lazy(() => import("@/pages/public/DemoAccess"));
@@ -130,6 +131,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/insights/governing-autonomous-enterprise", component: InsightGoverningAutonomousEnterprise, category: "public" },
   { path: "/insights/esma-sec-convergence", component: InsightEsmaSec, category: "public" },
   { path: "/insights/layer-5-fragmentation", component: InsightLayer5Fragmentation, category: "public" },
+  { path: "/insights/merkle-tree-audit-defense", component: InsightMerkleTreeAudit, category: "public" },
   { path: "/insights/why-screenshots-are-not-evidence", component: InsightWhitepaper, category: "public" },
   { path: "/roi-calculator", component: ROICalculator, category: "public" },
   { path: "/request-demo", component: RequestDemo, category: "public" },
