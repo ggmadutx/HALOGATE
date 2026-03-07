@@ -143,6 +143,7 @@ class BitcoinAnchoringService {
     let blockHash: string;
     let feeSpent: number;
     let status: string;
+    let signingMode: 'kms' | 'local' | 'simulation';
 
     if (!isSimulated) {
       // ── Real path ──────────────────────────────────────────────────────────
@@ -151,10 +152,11 @@ class BitcoinAnchoringService {
         const result = await builder.broadcastOpReturn(metaRoot);
         txId = result.txId;
         feeSpent = result.feeSpentSats;
+        signingMode = result.signingMode;
         blockHeight = 0;      // not yet confirmed — poller will fill this in
         blockHash = '';
         status = 'pending';   // transitions to 'confirmed' once MIN_CONFIRMATIONS reached
-        logger.info(`[BitcoinAnchoring] Broadcast real tx: ${txId}`);
+        logger.info(`[BitcoinAnchoring] Broadcast real tx: ${txId} (signingMode=${signingMode})`);
       } catch (err: any) {
         logger.error(`[BitcoinAnchoring] Broadcast failed: ${err.message}`);
         throw err;
@@ -166,6 +168,7 @@ class BitcoinAnchoringService {
       blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
       feeSpent = 1500 + Math.floor(Math.random() * 3000);
       status = 'confirmed'; // simulated anchors are "instantly confirmed"
+      signingMode = 'simulation';
       logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_KMS_KEY_ID or BTC_WALLET_WIF to enable)`);
     }
 
@@ -184,12 +187,13 @@ class BitcoinAnchoringService {
       confirmations: isSimulated ? 6 : 0,
       feeSpentSats: feeSpent,
       isSimulated,
+      signingMode,
       confirmedAt: isSimulated ? new Date() : null,
     }).returning({ id: bitcoinAnchors.id });
 
     logger.info(
       `[BitcoinAnchoring] meta-root anchored: ${metaRoot.slice(0, 16)}... ` +
-      `txId=${txId.slice(0, 16)}... isSimulated=${isSimulated}`
+      `txId=${txId.slice(0, 16)}... isSimulated=${isSimulated} signingMode=${signingMode}`
     );
     return inserted.id;
   }
@@ -608,6 +612,7 @@ class BitcoinAnchoringService {
     pendingAnchors: number;
     failedAnchors: number;
     simulatedAnchors: number;
+    kmsAnchors: number;
     totalFeesSats: number;
     avgConfirmations: number;
     lastAnchorTime: string | null;
@@ -619,6 +624,7 @@ class BitcoinAnchoringService {
     const [pendingResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'pending'));
     const [failedResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'failed'));
     const [simulatedResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.isSimulated, true));
+    const [kmsResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.signingMode, 'kms'));
     const [feeResult] = await db.select({ total: sql<number>`COALESCE(SUM(fee_spent_sats), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
     const [avgConfResult] = await db.select({ avg: sql<number>`COALESCE(AVG(confirmations), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
 
@@ -635,6 +641,7 @@ class BitcoinAnchoringService {
       pendingAnchors: Number(pendingResult?.count || 0),
       failedAnchors: Number(failedResult?.count || 0),
       simulatedAnchors: Number(simulatedResult?.count || 0),
+      kmsAnchors: Number(kmsResult?.count || 0),
       totalFeesSats: Number(feeResult?.total || 0),
       avgConfirmations: Math.round(Number(avgConfResult?.avg || 0)),
       lastAnchorTime: latestAnchor?.createdAt?.toISOString() || null,

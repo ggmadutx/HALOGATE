@@ -87,6 +87,7 @@ export const bitcoinAnchors = pgTable("bitcoin_anchors", {
   confirmations: integer("confirmations").notNull().default(0),
   feeSpentSats: integer("fee_spent_sats"),
   isSimulated: boolean("is_simulated").notNull().default(false),
+  signingMode: varchar("signing_mode", { length: 16 }).notNull().default("simulation"),
   createdAt: timestamp("created_at").defaultNow(),
   confirmedAt: timestamp("confirmed_at"),
 });
