@@ -252,6 +252,13 @@ const eventNotificationMap: Record<string, (event: any) => { type: 'info' | 'war
     title: 'Gap Resolved',
     message: `Resolved compliance gap "${e.data?.gapTitle || 'gap'}" for ${e.data?.framework || 'framework'}.`,
     link: '/audit-readiness'
+  }),
+
+  [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (e) => ({
+    type: 'success',
+    title: 'Evidence Anchored to Bitcoin',
+    message: `Your compliance evidence has been permanently recorded on the Bitcoin blockchain with ${e.data?.confirmations || 6} confirmations.`,
+    link: '/verification'
   })
 };
 
