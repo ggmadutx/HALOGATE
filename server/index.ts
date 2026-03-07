@@ -62,6 +62,7 @@ import { EvidenceCollectionScheduler } from "./services/evidenceCollectionSchedu
 import { startEmailNurtureCron } from "./cron/emailNurtureCron";
 import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
+import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 
 // Initialize Sentry first (before creating app)
 initSentry();
@@ -339,6 +340,9 @@ app.use((req, res, next) => {
 
       // Register predictive analytics job (daily at 1:00 AM — BCDR, evidence, vendor, training, incident, audit)
       registerPredictiveAnalyticsJobs();
+
+      // Register Bitcoin anchoring jobs (monthly anchor + 15-min confirmation poller)
+      registerBitcoinAnchoringJobs();
 
       // Start email nurture cron (runs daily at 9:00 AM)
       startEmailNurtureCron();

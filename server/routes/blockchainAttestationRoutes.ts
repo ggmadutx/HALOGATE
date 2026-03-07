@@ -7,6 +7,78 @@ import { merkleTrees, merkleProofs, anchoringCertificates } from "@shared/schema
 import { evidenceChainEntries } from "@shared/schema-audit-phase4";
 import { merkleTreeService } from "../services/merkleTreeService";
 import crypto from "crypto";
+import { ethers } from "ethers";
+
+// ── EVM Anchoring config ──────────────────────────────────────────────────────
+// Set these env vars to enable real on-chain anchoring:
+//   ETH_ANCHOR_PRIVATE_KEY  - hex private key (no 0x prefix)
+//   ETH_ANCHOR_RPC_URL      - JSON-RPC endpoint (e.g. Alchemy/Infura Sepolia URL)
+//   ETH_ANCHOR_NETWORK      - 'mainnet' | 'sepolia' | 'polygon' (default: sepolia)
+function isEvmConfigured(): boolean {
+  return !!(process.env.ETH_ANCHOR_PRIVATE_KEY && process.env.ETH_ANCHOR_RPC_URL);
+}
+
+function getEvmExplorerBase(): string {
+  const net = process.env.ETH_ANCHOR_NETWORK || 'sepolia';
+  const bases: Record<string, string> = {
+    mainnet: 'https://etherscan.io/tx/',
+    sepolia: 'https://sepolia.etherscan.io/tx/',
+    polygon: 'https://polygonscan.com/tx/',
+  };
+  return bases[net] || bases['sepolia'];
+}
+
+/**
+ * Anchor a Merkle root on EVM by sending a transaction whose calldata encodes
+ * the root. Returns tx hash, block number, and explorer URL.
+ *
+ * Falls back to a deterministic simulation when ETH_ANCHOR_PRIVATE_KEY /
+ * ETH_ANCHOR_RPC_URL are not configured — the returned object has isSimulated=true.
+ */
+async function anchorRootOnEvm(merkleRoot: string): Promise<{
+  transactionHash: string;
+  blockNumber: string;
+  explorerUrl: string;
+  isSimulated: boolean;
+}> {
+  if (!isEvmConfigured()) {
+    // Simulation mode
+    const simTxHash = `0x${crypto.createHash('sha256').update(`evm-sim:${merkleRoot}:${Date.now()}`).digest('hex')}`;
+    const simBlock = 6000000 + parseInt(simTxHash.slice(2, 8), 16) % 1000000;
+    return {
+      transactionHash: simTxHash,
+      blockNumber: String(simBlock),
+      explorerUrl: `${getEvmExplorerBase()}${simTxHash}`,
+      isSimulated: true,
+    };
+  }
+
+  const provider = new ethers.JsonRpcProvider(process.env.ETH_ANCHOR_RPC_URL);
+  const signer = new ethers.Wallet(`0x${process.env.ETH_ANCHOR_PRIVATE_KEY!.replace(/^0x/, '')}`, provider);
+
+  // Encode root as calldata prefixed with "HG:" so it's human-readable on-chain
+  const calldata = ethers.hexlify(ethers.toUtf8Bytes(`HG:${merkleRoot}`));
+
+  // Send to a deterministic burn address so there is no unintended contract interaction
+  const tx = await signer.sendTransaction({
+    to: '0x000000000000000000000000000000000000dEaD',
+    data: calldata,
+    value: 0n,
+  });
+
+  const receipt = await tx.wait(1);
+  if (!receipt) throw new Error('EVM transaction receipt was null');
+
+  const explorerBase = getEvmExplorerBase();
+  logger.info(`[EVMAnchor] Anchored merkle root on-chain: ${receipt.hash} block=${receipt.blockNumber}`);
+
+  return {
+    transactionHash: receipt.hash,
+    blockNumber: String(receipt.blockNumber),
+    explorerUrl: `${explorerBase}${receipt.hash}`,
+    isSimulated: false,
+  };
+}
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -214,7 +286,8 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       const leafHashes = leaves.map(l => l.hash);
       const treeResult = merkleTreeService.buildTree(leaves);
 
-      const sampleTxHash = crypto.createHash("sha256").update(`tree-${Date.now()}`).digest("hex").slice(0, 64);
+      const chainName = process.env.ETH_ANCHOR_NETWORK || 'sepolia';
+      const evmResult = await anchorRootOnEvm(treeResult.root);
 
       const treeId = await merkleTreeService.persistTree({
         orgId: orgProfileId,
@@ -223,10 +296,10 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
         leafCount: leaves.length,
         treeDepth: treeResult.depth,
         hashAlgorithm: "sha256",
-        chain: "ethereum-sepolia",
-        transactionHash: `0x${sampleTxHash}`,
-        blockNumber: String(6000000 + parseInt(sampleTxHash.slice(0, 6), 16) % 1000000),
-        explorerUrl: `https://sepolia.etherscan.io/tx/0x${sampleTxHash}`,
+        chain: `ethereum-${chainName}`,
+        transactionHash: evmResult.transactionHash,
+        blockNumber: evmResult.blockNumber,
+        explorerUrl: evmResult.explorerUrl,
         anchoredAt: new Date(),
       });
 
@@ -241,8 +314,10 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
         treeDepth: treeResult.depth,
         proofsGenerated: proofIds.length,
         certificateId: firstCertId,
-        chain: "ethereum-sepolia",
-        transactionHash: `0x${sampleTxHash}`,
+        chain: `ethereum-${chainName}`,
+        transactionHash: evmResult.transactionHash,
+        explorerUrl: evmResult.explorerUrl,
+        isSimulated: evmResult.isSimulated,
       }, 201);
     } catch (error) {
       logger.error("Failed to create Merkle tree from evidence", { error });

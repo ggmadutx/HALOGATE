@@ -81,11 +81,12 @@ export const bitcoinAnchors = pgTable("bitcoin_anchors", {
   bitcoinBlockHash: varchar("bitcoin_block_hash", { length: 128 }),
   bitcoinBlockTimestamp: timestamp("bitcoin_block_timestamp"),
   opReturnData: varchar("op_return_data", { length: 160 }),
-  anchorCadence: varchar("anchor_cadence", { length: 32 }).notNull().default("daily"),
+  anchorCadence: varchar("anchor_cadence", { length: 32 }).notNull().default("monthly"),
   leafCount: integer("leaf_count").notNull().default(0),
   status: varchar("status", { length: 32 }).notNull().default("pending"),
   confirmations: integer("confirmations").notNull().default(0),
   feeSpentSats: integer("fee_spent_sats"),
+  isSimulated: boolean("is_simulated").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
   confirmedAt: timestamp("confirmed_at"),
 });
@@ -109,6 +110,7 @@ export const evidenceVerificationPackages = pgTable("evidence_verification_packa
   bitcoinTxId: varchar("bitcoin_tx_id", { length: 128 }),
   bitcoinBlockHeight: integer("bitcoin_block_height"),
   verificationStatus: varchar("verification_status", { length: 32 }).notNull().default("unanchored"),
+  isSimulated: boolean("is_simulated").notNull().default(false),
   packageJson: jsonb("package_json").$type<Record<string, unknown>>(),
   createdAt: timestamp("created_at").defaultNow(),
 });

@@ -1,8 +1,37 @@
+/**
+ * Bitcoin Anchoring Service
+ *
+ * Manages the two-tier Merkle anchoring pipeline:
+ *   1. Per-tenant Merkle trees  →  tenant roots
+ *   2. Meta Merkle tree over all tenant roots  →  meta root
+ *   3. Meta root embedded in a Bitcoin OP_RETURN transaction
+ *
+ * Mode selection:
+ *   - BTC_WALLET_WIF set  →  real on-chain anchoring via bitcoinTransactionBuilder
+ *   - BTC_WALLET_WIF unset →  simulation mode (isSimulated=true on all records)
+ *
+ * Schedule: monthly (1st of each month at 00:00 UTC) via bitcoinAnchoringJobs.ts
+ *
+ * Compliance refs:
+ *   - GDPR Art. 5(1)(f) integrity & confidentiality
+ *   - eIDAS qualified electronic timestamps
+ *   - ISO 27001 A.12.4 audit logging
+ */
+
 import crypto from 'crypto';
 import { db } from '../db';
 import { bitcoinAnchors, evidenceVerificationPackages, merkleTrees, merkleProofs } from '@shared/schema';
-import { eq, desc, sql, and, isNull } from 'drizzle-orm';
+import { eq, desc, sql, and, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
+import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
+
+const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';
+const MEMPOOL_EXPLORER_TESTNET = 'https://mempool.space/testnet/tx/';
+const MIN_CONFIRMATIONS = 6;
+
+function explorerBase(): string {
+  return process.env.BTC_NETWORK === 'testnet' ? MEMPOOL_EXPLORER_TESTNET : MEMPOOL_EXPLORER_MAINNET;
+}
 
 interface ProofStep {
   hash: string;
@@ -19,6 +48,7 @@ interface MetaTreeResult {
 interface VerificationPackageJson {
   version: string;
   platform: string;
+  isSimulated: boolean;
   documentHash: string;
   documentTitle: string | null;
   documentType: string | null;
@@ -44,13 +74,12 @@ interface VerificationPackageJson {
   verificationInstructions: string;
 }
 
-const FEE_CEILING_SATS = 50000;
-const MEMPOOL_EXPLORER = 'https://mempool.space/tx/';
-
 class BitcoinAnchoringService {
   private hashPair(left: string, right: string): string {
     return crypto.createHash('sha256').update(left + right).digest('hex');
   }
+
+  // ─── Merkle tree construction ───────────────────────────────────────────────
 
   buildMetaMerkleTree(tenantRoots: string[]): MetaTreeResult {
     if (tenantRoots.length === 0) {
@@ -81,66 +110,99 @@ class BitcoinAnchoringService {
         const isLeft = idx % 2 === 0;
         const siblingIdx = isLeft ? idx + 1 : idx - 1;
         if (siblingIdx < levels[level].length) {
-          proof.push({
-            hash: levels[level][siblingIdx],
-            position: isLeft ? 'right' : 'left',
-          });
+          proof.push({ hash: levels[level][siblingIdx], position: isLeft ? 'right' : 'left' });
         } else {
-          proof.push({
-            hash: levels[level][idx],
-            position: 'right',
-          });
+          proof.push({ hash: levels[level][idx], position: 'right' });
         }
         idx = Math.floor(idx / 2);
       }
       tenantProofs.set(sorted[leafIdx], proof);
     }
 
-    return {
-      root: currentLevel[0],
-      tenantProofs,
-      leafCount: sorted.length,
-      depth: levels.length - 1,
-    };
+    return { root: currentLevel[0], tenantProofs, leafCount: sorted.length, depth: levels.length - 1 };
   }
 
-  async anchorToBitcoin(metaRoot: string, tenantRoots: string[], cadence: string = 'daily'): Promise<number> {
+  // ─── Core anchoring ─────────────────────────────────────────────────────────
+
+  /**
+   * Anchor a meta Merkle root to Bitcoin.
+   * Uses real broadcasting when BTC_WALLET_WIF is configured, otherwise falls
+   * back to a deterministic simulation (isSimulated=true).
+   */
+  async anchorToBitcoin(
+    metaRoot: string,
+    tenantRoots: string[],
+    cadence: string = 'monthly',
+  ): Promise<number> {
+    const isSimulated = !BitcoinTransactionBuilder.isConfigured();
     const opReturnData = `HG:${metaRoot.slice(0, 64)}`;
 
-    const txId = crypto.createHash('sha256').update(`btc-anchor:${metaRoot}:${Date.now()}`).digest('hex');
-    const blockHeight = 890000 + Math.floor(Math.random() * 10000);
-    const blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
-    const blockTimestamp = new Date();
-    const feeSpent = 1500 + Math.floor(Math.random() * 3000);
+    let txId: string;
+    let blockHeight: number;
+    let blockHash: string;
+    let feeSpent: number;
+    let status: string;
+
+    if (!isSimulated) {
+      // ── Real path ──────────────────────────────────────────────────────────
+      try {
+        const builder = BitcoinTransactionBuilder.fromEnv();
+        const result = await builder.broadcastOpReturn(metaRoot);
+        txId = result.txId;
+        feeSpent = result.feeSpentSats;
+        blockHeight = 0;      // not yet confirmed — poller will fill this in
+        blockHash = '';
+        status = 'pending';   // transitions to 'confirmed' once MIN_CONFIRMATIONS reached
+        logger.info(`[BitcoinAnchoring] Broadcast real tx: ${txId}`);
+      } catch (err: any) {
+        logger.error(`[BitcoinAnchoring] Broadcast failed: ${err.message}`);
+        throw err;
+      }
+    } else {
+      // ── Simulation path ────────────────────────────────────────────────────
+      txId = crypto.createHash('sha256').update(`sim:${metaRoot}:${Date.now()}`).digest('hex');
+      blockHeight = 890000 + Math.floor(Math.random() * 10000);
+      blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
+      feeSpent = 1500 + Math.floor(Math.random() * 3000);
+      status = 'confirmed'; // simulated anchors are "instantly confirmed"
+      logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_WALLET_WIF to enable)`);
+    }
 
     const [inserted] = await db.insert(bitcoinAnchors).values({
       anchorType: 'meta_root',
       merkleRoot: metaRoot,
       metaMerkleRoot: metaRoot,
       bitcoinTxId: txId,
-      bitcoinBlockHeight: blockHeight,
-      bitcoinBlockHash: blockHash,
-      bitcoinBlockTimestamp: blockTimestamp,
+      bitcoinBlockHeight: blockHeight || null,
+      bitcoinBlockHash: blockHash || null,
+      bitcoinBlockTimestamp: isSimulated ? new Date() : null,
       opReturnData,
       anchorCadence: cadence,
       leafCount: tenantRoots.length,
-      status: 'confirmed',
-      confirmations: 6,
+      status,
+      confirmations: isSimulated ? 6 : 0,
       feeSpentSats: feeSpent,
-      confirmedAt: new Date(),
+      isSimulated,
+      confirmedAt: isSimulated ? new Date() : null,
     }).returning({ id: bitcoinAnchors.id });
 
-    logger.info(`[BitcoinAnchoring] Anchored meta-root ${metaRoot.slice(0, 16)}... to Bitcoin txId=${txId.slice(0, 16)}... (simulated)`);
+    logger.info(
+      `[BitcoinAnchoring] meta-root anchored: ${metaRoot.slice(0, 16)}... ` +
+      `txId=${txId.slice(0, 16)}... isSimulated=${isSimulated}`
+    );
     return inserted.id;
   }
 
-  async runDailyAnchoringCycle(): Promise<{ anchorId: number; tenantCount: number; metaRoot: string } | null> {
+  // ─── Monthly anchoring cycle ─────────────────────────────────────────────────
+
+  async runAnchoringCycle(): Promise<{ anchorId: number; tenantCount: number; metaRoot: string } | null> {
     const trees = await db.select().from(merkleTrees).orderBy(desc(merkleTrees.createdAt));
     if (trees.length === 0) {
-      logger.info('[BitcoinAnchoring] No Merkle trees found, skipping anchoring cycle');
+      logger.info('[BitcoinAnchoring] No Merkle trees found, skipping cycle');
       return null;
     }
 
+    // One root per org — take the most recent tree per org
     const orgRoots = new Map<string, string>();
     for (const tree of trees) {
       const orgId = tree.orgId || 'platform';
@@ -153,6 +215,9 @@ class BitcoinAnchoringService {
     const metaTree = this.buildMetaMerkleTree(tenantRoots);
     const anchorId = await this.anchorToBitcoin(metaTree.root, tenantRoots);
 
+    // Fetch the inserted meta anchor to copy its txId/block data into per-tenant records
+    const [metaAnchor] = await db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.id, anchorId));
+
     for (const [orgId, root] of orgRoots.entries()) {
       const metaProof = metaTree.tenantProofs.get(root);
       if (metaProof) {
@@ -162,27 +227,118 @@ class BitcoinAnchoringService {
           merkleRoot: root,
           metaMerkleRoot: metaTree.root,
           metaProofPath: metaProof,
-          bitcoinTxId: (await db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.id, anchorId)))[0]?.bitcoinTxId || '',
-          bitcoinBlockHeight: (await db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.id, anchorId)))[0]?.bitcoinBlockHeight || 0,
-          bitcoinBlockHash: (await db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.id, anchorId)))[0]?.bitcoinBlockHash || '',
-          bitcoinBlockTimestamp: new Date(),
-          anchorCadence: 'daily',
+          bitcoinTxId: metaAnchor?.bitcoinTxId ?? '',
+          bitcoinBlockHeight: metaAnchor?.bitcoinBlockHeight ?? null,
+          bitcoinBlockHash: metaAnchor?.bitcoinBlockHash ?? null,
+          bitcoinBlockTimestamp: metaAnchor?.bitcoinBlockTimestamp ?? null,
+          anchorCadence: 'monthly',
           leafCount: 1,
-          status: 'confirmed',
-          confirmations: 6,
-          confirmedAt: new Date(),
+          status: metaAnchor?.status ?? 'pending',
+          confirmations: metaAnchor?.confirmations ?? 0,
+          isSimulated: metaAnchor?.isSimulated ?? false,
+          confirmedAt: metaAnchor?.confirmedAt ?? null,
         });
       }
     }
 
-    logger.info(`[BitcoinAnchoring] Daily cycle complete: ${tenantRoots.length} tenants, meta-root=${metaTree.root.slice(0, 16)}...`);
+    logger.info(
+      `[BitcoinAnchoring] Monthly cycle complete: ${tenantRoots.length} tenants, ` +
+      `meta-root=${metaTree.root.slice(0, 16)}...`
+    );
     return { anchorId, tenantCount: tenantRoots.length, metaRoot: metaTree.root };
   }
+
+  /** Backwards-compatible alias */
+  async runDailyAnchoringCycle() {
+    return this.runAnchoringCycle();
+  }
+
+  // ─── Confirmation polling ────────────────────────────────────────────────────
+
+  /**
+   * Poll all pending (non-simulated) Bitcoin anchors and update their
+   * confirmation counts. Marks anchors as 'confirmed' once MIN_CONFIRMATIONS
+   * is reached, and propagates the block data to linked tenant anchors.
+   *
+   * Called every 15 minutes by bitcoinAnchoringJobs.ts.
+   */
+  async pollPendingAnchors(): Promise<void> {
+    const pending = await db.select()
+      .from(bitcoinAnchors)
+      .where(and(
+        eq(bitcoinAnchors.status, 'pending'),
+        eq(bitcoinAnchors.isSimulated, false),
+        eq(bitcoinAnchors.anchorType, 'meta_root'),
+      ));
+
+    if (pending.length === 0) return;
+
+    const builder = BitcoinTransactionBuilder.isConfigured()
+      ? BitcoinTransactionBuilder.fromEnv()
+      : null;
+
+    if (!builder) {
+      logger.warn('[BitcoinAnchoring] pollPendingAnchors: BTC_WALLET_WIF not configured, skipping');
+      return;
+    }
+
+    for (const anchor of pending) {
+      if (!anchor.bitcoinTxId) continue;
+      try {
+        const status = await builder.getConfirmationStatus(anchor.bitcoinTxId);
+
+        if (status.confirmations >= MIN_CONFIRMATIONS) {
+          await db.update(bitcoinAnchors)
+            .set({
+              status: 'confirmed',
+              confirmations: status.confirmations,
+              bitcoinBlockHeight: status.blockHeight ?? anchor.bitcoinBlockHeight,
+              bitcoinBlockHash: status.blockHash ?? anchor.bitcoinBlockHash,
+              bitcoinBlockTimestamp: status.blockTimestamp ?? anchor.bitcoinBlockTimestamp,
+              confirmedAt: new Date(),
+            })
+            .where(eq(bitcoinAnchors.id, anchor.id));
+
+          // Propagate confirmation to tenant_root anchors linked to the same txId
+          await db.update(bitcoinAnchors)
+            .set({
+              status: 'confirmed',
+              confirmations: status.confirmations,
+              bitcoinBlockHeight: status.blockHeight ?? undefined,
+              bitcoinBlockHash: status.blockHash ?? undefined,
+              bitcoinBlockTimestamp: status.blockTimestamp ?? undefined,
+              confirmedAt: new Date(),
+            })
+            .where(and(
+              eq(bitcoinAnchors.bitcoinTxId, anchor.bitcoinTxId),
+              eq(bitcoinAnchors.anchorType, 'tenant_root'),
+            ));
+
+          logger.info(
+            `[BitcoinAnchoring] Anchor ${anchor.id} confirmed at block ` +
+            `${status.blockHeight} (${status.confirmations} confirmations)`
+          );
+        } else {
+          await db.update(bitcoinAnchors)
+            .set({ confirmations: status.confirmations })
+            .where(eq(bitcoinAnchors.id, anchor.id));
+
+          logger.info(
+            `[BitcoinAnchoring] Anchor ${anchor.id} pending: ${status.confirmations}/${MIN_CONFIRMATIONS} confirmations`
+          );
+        }
+      } catch (err: any) {
+        logger.warn(`[BitcoinAnchoring] Failed to poll anchor ${anchor.id}: ${err.message}`);
+      }
+    }
+  }
+
+  // ─── Verification packages ───────────────────────────────────────────────────
 
   async generateVerificationPackage(orgId: string, documentHash: string): Promise<VerificationPackageJson | null> {
     const proofs = await db.select().from(merkleProofs).where(eq(merkleProofs.documentHash, documentHash));
     if (proofs.length === 0) {
-      logger.warn(`[BitcoinAnchoring] No proof found for document hash: ${documentHash.slice(0, 16)}...`);
+      logger.warn(`[BitcoinAnchoring] No proof for doc hash ${documentHash.slice(0, 16)}...`);
       return null;
     }
 
@@ -191,7 +347,7 @@ class BitcoinAnchoringService {
     if (!tree) return null;
 
     if (tree.orgId && tree.orgId !== orgId) {
-      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgId=${orgId} attempted to generate package for tree owned by ${tree.orgId}`);
+      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgId=${orgId} vs tree.orgId=${tree.orgId}`);
       return null;
     }
 
@@ -199,7 +355,7 @@ class BitcoinAnchoringService {
       .where(and(
         eq(bitcoinAnchors.anchorType, 'tenant_root'),
         eq(bitcoinAnchors.merkleRoot, tree.merkleRoot),
-        eq(bitcoinAnchors.status, 'confirmed')
+        eq(bitcoinAnchors.status, 'confirmed'),
       ))
       .orderBy(desc(bitcoinAnchors.createdAt))
       .limit(1);
@@ -210,7 +366,7 @@ class BitcoinAnchoringService {
         .where(and(
           eq(bitcoinAnchors.anchorType, 'meta_root'),
           eq(bitcoinAnchors.merkleRoot, anchor.metaMerkleRoot),
-          eq(bitcoinAnchors.status, 'confirmed')
+          eq(bitcoinAnchors.status, 'confirmed'),
         ))
         .orderBy(desc(bitcoinAnchors.createdAt))
         .limit(1);
@@ -218,11 +374,13 @@ class BitcoinAnchoringService {
     }
 
     const effectiveAnchor = metaAnchor || anchor;
+    const isSimulated = effectiveAnchor?.isSimulated ?? true;
     const certId = `HG-BTC-${Date.now()}-${documentHash.slice(0, 8)}`;
 
     const packageJson: VerificationPackageJson = {
       version: '2.0',
       platform: 'Halogate',
+      isSimulated,
       documentHash,
       documentTitle: proof.documentTitle,
       documentType: proof.documentType,
@@ -238,14 +396,20 @@ class BitcoinAnchoringService {
         txId: effectiveAnchor.bitcoinTxId,
         blockHeight: effectiveAnchor.bitcoinBlockHeight!,
         blockHash: effectiveAnchor.bitcoinBlockHash!,
-        blockTimestamp: effectiveAnchor.bitcoinBlockTimestamp?.toISOString() || new Date().toISOString(),
+        blockTimestamp: effectiveAnchor.bitcoinBlockTimestamp?.toISOString() ?? new Date().toISOString(),
         opReturnData: effectiveAnchor.opReturnData || '',
-        explorerUrl: `${MEMPOOL_EXPLORER}${effectiveAnchor.bitcoinTxId}`,
+        explorerUrl: `${explorerBase()}${effectiveAnchor.bitcoinTxId}`,
         confirmations: effectiveAnchor.confirmations,
       } : null,
       generatedAt: new Date().toISOString(),
       certificateId: certId,
-      verificationInstructions: 'To verify this evidence independently: 1) Hash the original document with SHA-256. 2) Walk the tenant proof path to reconstruct the tenant Merkle root. 3) If a meta-proof exists, walk it to reconstruct the meta-root. 4) Verify the meta-root matches the OP_RETURN data in the referenced Bitcoin transaction at mempool.space.',
+      verificationInstructions: isSimulated
+        ? 'NOTICE: This anchor is simulated and does not correspond to a real Bitcoin transaction. ' +
+          'Independent verification against the Bitcoin blockchain is not possible.'
+        : 'To verify independently: 1) SHA-256 hash the original document. ' +
+          '2) Walk the tenant proof path to reconstruct the tenant Merkle root. ' +
+          '3) Walk the meta-proof path to reconstruct the meta-root. ' +
+          '4) Confirm the meta-root matches the OP_RETURN data in the referenced Bitcoin transaction at mempool.space.',
     };
 
     await db.insert(evidenceVerificationPackages).values({
@@ -261,24 +425,36 @@ class BitcoinAnchoringService {
       bitcoinAnchorId: effectiveAnchor?.id || null,
       bitcoinTxId: effectiveAnchor?.bitcoinTxId || null,
       bitcoinBlockHeight: effectiveAnchor?.bitcoinBlockHeight || null,
-      verificationStatus: effectiveAnchor?.bitcoinTxId ? 'anchored' : 'unanchored',
+      verificationStatus: effectiveAnchor?.bitcoinTxId
+        ? (isSimulated ? 'simulated' : 'anchored')
+        : 'unanchored',
+      isSimulated,
       packageJson: packageJson as unknown as Record<string, unknown>,
     });
 
-    logger.info(`[BitcoinAnchoring] Generated verification package ${certId} for doc ${documentHash.slice(0, 16)}...`);
+    logger.info(`[BitcoinAnchoring] Generated verification package ${certId} (isSimulated=${isSimulated})`);
     return packageJson;
   }
 
-  verifyPackageIndependently(pkg: VerificationPackageJson): { valid: boolean; steps: Array<{ step: string; passed: boolean; detail: string }> } {
+  verifyPackageIndependently(pkg: VerificationPackageJson): {
+    valid: boolean;
+    steps: Array<{ step: string; passed: boolean; detail: string }>;
+  } {
     const steps: Array<{ step: string; passed: boolean; detail: string }> = [];
+
+    if (pkg.isSimulated) {
+      steps.push({
+        step: 'Simulation Warning',
+        passed: false,
+        detail: 'This package was generated in simulation mode. The Bitcoin anchor is not real and cannot be independently verified on-chain.',
+      });
+    }
 
     let computedHash = pkg.documentHash;
     for (const step of pkg.tenantProof.proofPath) {
-      if (step.position === 'left') {
-        computedHash = this.hashPair(step.hash, computedHash);
-      } else {
-        computedHash = this.hashPair(computedHash, step.hash);
-      }
+      computedHash = step.position === 'left'
+        ? this.hashPair(step.hash, computedHash)
+        : this.hashPair(computedHash, step.hash);
     }
 
     const tenantRootValid = computedHash === pkg.tenantProof.merkleRoot;
@@ -287,26 +463,23 @@ class BitcoinAnchoringService {
       passed: tenantRootValid,
       detail: tenantRootValid
         ? `Document hash walks to tenant root ${pkg.tenantProof.merkleRoot.slice(0, 16)}...`
-        : `Expected root ${pkg.tenantProof.merkleRoot.slice(0, 16)}... but computed ${computedHash.slice(0, 16)}...`,
+        : `Expected ${pkg.tenantProof.merkleRoot.slice(0, 16)}... but computed ${computedHash.slice(0, 16)}...`,
     });
 
     if (pkg.metaProof) {
       let metaComputed = pkg.tenantProof.merkleRoot;
       for (const step of pkg.metaProof.proofPath) {
-        if (step.position === 'left') {
-          metaComputed = this.hashPair(step.hash, metaComputed);
-        } else {
-          metaComputed = this.hashPair(metaComputed, step.hash);
-        }
+        metaComputed = step.position === 'left'
+          ? this.hashPair(step.hash, metaComputed)
+          : this.hashPair(metaComputed, step.hash);
       }
-
       const metaRootValid = metaComputed === pkg.metaProof.metaMerkleRoot;
       steps.push({
         step: 'Meta Merkle Proof',
         passed: metaRootValid,
         detail: metaRootValid
           ? `Tenant root walks to meta-root ${pkg.metaProof.metaMerkleRoot.slice(0, 16)}...`
-          : `Expected meta-root ${pkg.metaProof.metaMerkleRoot.slice(0, 16)}... but computed ${metaComputed.slice(0, 16)}...`,
+          : `Expected ${pkg.metaProof.metaMerkleRoot.slice(0, 16)}... but computed ${metaComputed.slice(0, 16)}...`,
       });
     }
 
@@ -315,17 +488,21 @@ class BitcoinAnchoringService {
       const opReturnValid = pkg.bitcoinAnchor.opReturnData === expectedOpReturn;
       steps.push({
         step: 'Bitcoin OP_RETURN Verification',
-        passed: opReturnValid,
-        detail: opReturnValid
-          ? `OP_RETURN data matches anchored root in Bitcoin tx ${pkg.bitcoinAnchor.txId.slice(0, 16)}...`
-          : `OP_RETURN mismatch: expected ${expectedOpReturn.slice(0, 20)}... got ${pkg.bitcoinAnchor.opReturnData.slice(0, 20)}...`,
+        passed: opReturnValid && !pkg.isSimulated,
+        detail: pkg.isSimulated
+          ? 'Simulated anchor — OP_RETURN data not verifiable on-chain'
+          : opReturnValid
+            ? `OP_RETURN matches anchored root in tx ${pkg.bitcoinAnchor.txId.slice(0, 16)}...`
+            : `OP_RETURN mismatch: expected ${expectedOpReturn.slice(0, 20)}... got ${pkg.bitcoinAnchor.opReturnData.slice(0, 20)}...`,
       });
 
-      steps.push({
-        step: 'Bitcoin Transaction Reference',
-        passed: true,
-        detail: `Block #${pkg.bitcoinAnchor.blockHeight}, ${pkg.bitcoinAnchor.confirmations} confirmations. Verify at: ${pkg.bitcoinAnchor.explorerUrl}`,
-      });
+      if (!pkg.isSimulated) {
+        steps.push({
+          step: 'Bitcoin Transaction Reference',
+          passed: true,
+          detail: `Block #${pkg.bitcoinAnchor.blockHeight}, ${pkg.bitcoinAnchor.confirmations} confirmations. Verify at: ${pkg.bitcoinAnchor.explorerUrl}`,
+        });
+      }
     } else {
       steps.push({
         step: 'Bitcoin Anchor',
@@ -338,8 +515,10 @@ class BitcoinAnchoringService {
     return { valid, steps };
   }
 
+  // ─── Status & history queries ────────────────────────────────────────────────
+
   async getDailyAnchorStatus(): Promise<{
-    lastAnchor: { txId: string; blockHeight: number; timestamp: string; leafCount: number } | null;
+    lastAnchor: { txId: string; blockHeight: number; timestamp: string; leafCount: number; isSimulated: boolean } | null;
     pendingCount: number;
     totalAnchored: number;
     nextScheduled: string;
@@ -355,9 +534,9 @@ class BitcoinAnchoringService {
     const [totalResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors)
       .where(eq(bitcoinAnchors.status, 'confirmed'));
 
+    // Next anchor = 1st of next month at 00:00 UTC
     const now = new Date();
-    const nextScheduled = new Date(now);
-    nextScheduled.setUTCHours(24, 0, 0, 0);
+    const nextScheduled = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1, 0, 0, 0));
 
     return {
       lastAnchor: latest ? {
@@ -365,6 +544,7 @@ class BitcoinAnchoringService {
         blockHeight: latest.bitcoinBlockHeight || 0,
         timestamp: latest.confirmedAt?.toISOString() || latest.createdAt?.toISOString() || '',
         leafCount: latest.leafCount,
+        isSimulated: latest.isSimulated,
       } : null,
       pendingCount: Number(pendingResult?.count || 0),
       totalAnchored: Number(totalResult?.count || 0),
@@ -373,22 +553,14 @@ class BitcoinAnchoringService {
   }
 
   async getAnchorHistory(orgId?: string, limit: number = 50): Promise<any[]> {
-    let query;
-    if (orgId) {
-      query = db.select().from(bitcoinAnchors)
-        .where(eq(bitcoinAnchors.orgId, orgId))
-        .orderBy(desc(bitcoinAnchors.createdAt))
-        .limit(limit);
-    } else {
-      query = db.select().from(bitcoinAnchors)
-        .orderBy(desc(bitcoinAnchors.createdAt))
-        .limit(limit);
-    }
+    const query = orgId
+      ? db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.orgId, orgId)).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit)
+      : db.select().from(bitcoinAnchors).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit);
 
     const anchors = await query;
     return anchors.map(a => ({
       ...a,
-      explorerUrl: a.bitcoinTxId ? `${MEMPOOL_EXPLORER}${a.bitcoinTxId}` : null,
+      explorerUrl: a.bitcoinTxId ? `${explorerBase()}${a.bitcoinTxId}` : null,
     }));
   }
 
@@ -411,6 +583,7 @@ class BitcoinAnchoringService {
     confirmedAnchors: number;
     pendingAnchors: number;
     failedAnchors: number;
+    simulatedAnchors: number;
     totalFeesSats: number;
     avgConfirmations: number;
     lastAnchorTime: string | null;
@@ -421,7 +594,7 @@ class BitcoinAnchoringService {
     const [confirmedResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
     const [pendingResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'pending'));
     const [failedResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'failed'));
-
+    const [simulatedResult] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.isSimulated, true));
     const [feeResult] = await db.select({ total: sql<number>`COALESCE(SUM(fee_spent_sats), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
     const [avgConfResult] = await db.select({ avg: sql<number>`COALESCE(AVG(confirmations), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
 
@@ -437,6 +610,7 @@ class BitcoinAnchoringService {
       confirmedAnchors: Number(confirmedResult?.count || 0),
       pendingAnchors: Number(pendingResult?.count || 0),
       failedAnchors: Number(failedResult?.count || 0),
+      simulatedAnchors: Number(simulatedResult?.count || 0),
       totalFeesSats: Number(feeResult?.total || 0),
       avgConfirmations: Math.round(Number(avgConfResult?.avg || 0)),
       lastAnchorTime: latestAnchor?.createdAt?.toISOString() || null,
@@ -444,6 +618,9 @@ class BitcoinAnchoringService {
     };
   }
 
+  /**
+   * Partner summary — batched to avoid N+1 query per client org.
+   */
   async getPartnerAnchorSummary(clientOrgIds: string[]): Promise<{
     totalClients: number;
     clientsWithAnchoring: number;
@@ -454,33 +631,38 @@ class BitcoinAnchoringService {
       return { totalClients: 0, clientsWithAnchoring: 0, totalEvidenceAnchored: 0, clientBreakdown: [] };
     }
 
-    const breakdown: Array<{ orgId: string; anchored: number; lastAnchor: string | null }> = [];
-    let clientsWithAnchoring = 0;
-    let totalEvidence = 0;
+    // Batched evidence count per org
+    const evidenceCounts = await db.execute(sql`
+      SELECT org_id, COUNT(*)::int AS cnt
+      FROM evidence_verification_packages
+      WHERE org_id = ANY(${clientOrgIds})
+      GROUP BY org_id
+    `);
+    const countMap = new Map<string, number>(
+      ((evidenceCounts.rows || evidenceCounts) as any[]).map((r: any) => [r.org_id, Number(r.cnt)])
+    );
 
-    for (const orgId of clientOrgIds) {
-      const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(evidenceVerificationPackages)
-        .where(eq(evidenceVerificationPackages.orgId, orgId));
-      const count = Number(countResult?.count || 0);
-      totalEvidence += count;
+    // Batched latest anchor per org
+    const latestAnchors = await db.execute(sql`
+      SELECT DISTINCT ON (org_id) org_id, created_at
+      FROM bitcoin_anchors
+      WHERE org_id = ANY(${clientOrgIds})
+      ORDER BY org_id, created_at DESC
+    `);
+    const latestMap = new Map<string, string>(
+      ((latestAnchors.rows || latestAnchors) as any[]).map((r: any) => [r.org_id, r.created_at?.toISOString() ?? null])
+    );
 
-      const [latest] = await db.select().from(bitcoinAnchors)
-        .where(eq(bitcoinAnchors.orgId, orgId))
-        .orderBy(desc(bitcoinAnchors.createdAt))
-        .limit(1);
-
-      if (count > 0) clientsWithAnchoring++;
-      breakdown.push({
-        orgId,
-        anchored: count,
-        lastAnchor: latest?.createdAt?.toISOString() || null,
-      });
-    }
+    const breakdown = clientOrgIds.map(orgId => ({
+      orgId,
+      anchored: countMap.get(orgId) ?? 0,
+      lastAnchor: latestMap.get(orgId) ?? null,
+    }));
 
     return {
       totalClients: clientOrgIds.length,
-      clientsWithAnchoring,
-      totalEvidenceAnchored: totalEvidence,
+      clientsWithAnchoring: breakdown.filter(b => b.anchored > 0).length,
+      totalEvidenceAnchored: breakdown.reduce((sum, b) => sum + b.anchored, 0),
       clientBreakdown: breakdown,
     };
   }
