@@ -24,8 +24,12 @@ const FEE_CEILING_SATS = 50_000;
 const MIN_RELAY_FEE_RATE = 1; // sat/vB floor
 // Target ~6-block confirmation window (~1 hour)
 const FEE_TARGET_BLOCKS = 6;
-// P2WPKH input + OP_RETURN output + P2WPKH change output (estimated vsize)
-const TX_VSIZE_ESTIMATE = 142;
+// Our tx structure: 1 OP_RETURN(67B payload) + 1 P2WPKH change output.
+//   Base overhead  = 10 (version/locktime/counts) + 78 (OP_RETURN output) + 31 (P2WPKH change) + 0.5 (segwit flag) = 119.5 → 120 vbytes
+//   Per P2WPKH input = 41 (non-witness) + 27 (witness 108wu/4) = 68 vbytes
+// vsize(n) = TX_VSIZE_BASE + TX_VSIZE_PER_INPUT × n
+const TX_VSIZE_BASE = 120;
+const TX_VSIZE_PER_INPUT = 68;
 
 interface BlockstreamUtxo {
   txid: string;
@@ -112,6 +116,11 @@ export class BitcoinTransactionBuilder {
     const wif = process.env.BTC_WALLET_WIF;
     if (!wif) throw new Error('Neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF is set');
     logger.info('[BitcoinTxBuilder] Using local WIF signing (BTC_WALLET_WIF)');
+    return new BitcoinTransactionBuilder(wif, null);
+  }
+
+  /** Explicit WIF factory — used for KMS fallback path. */
+  static fromWif(wif: string): BitcoinTransactionBuilder {
     return new BitcoinTransactionBuilder(wif, null);
   }
 
@@ -204,34 +213,49 @@ export class BitcoinTransactionBuilder {
     }
 
     const feeRate = await this.getFeeRateSatPerVb();
-    const estimatedFee = feeRate * TX_VSIZE_ESTIMATE;
 
-    if (estimatedFee > FEE_CEILING_SATS) {
+    // Pre-flight: if even a 1-input tx exceeds the ceiling, abort early
+    const minFee = feeRate * (TX_VSIZE_BASE + TX_VSIZE_PER_INPUT);
+    if (minFee > FEE_CEILING_SATS) {
       throw new Error(
-        `[BitcoinTxBuilder] Fee ceiling breached: estimated ${estimatedFee} sats ` +
+        `[BitcoinTxBuilder] Fee ceiling breached: minimum tx fee ${minFee} sats ` +
         `at ${feeRate} sat/vB exceeds ceiling of ${FEE_CEILING_SATS} sats. ` +
         `Anchoring deferred until fees normalise.`,
       );
     }
 
-    // Coin selection: pick smallest set of UTXOs (largest-first) that covers fee + dust
+    // Coin selection: iterative, recomputing actual fee after each input added.
+    // Each P2WPKH input is ${TX_VSIZE_PER_INPUT} vbytes (non-witness + witness/4).
     const DUST_LIMIT = 546;
     let inputTotal = 0;
     const selectedUtxos: BlockstreamUtxo[] = [];
     for (const utxo of utxos) {
       selectedUtxos.push(utxo);
       inputTotal += utxo.value;
-      if (inputTotal >= estimatedFee + DUST_LIMIT) break;
+      const vsize = TX_VSIZE_BASE + TX_VSIZE_PER_INPUT * selectedUtxos.length;
+      if (inputTotal >= feeRate * vsize + DUST_LIMIT) break;
     }
 
-    if (inputTotal < estimatedFee + DUST_LIMIT) {
+    const finalVsize = TX_VSIZE_BASE + TX_VSIZE_PER_INPUT * selectedUtxos.length;
+    const finalFee = feeRate * finalVsize;
+
+    // Re-check ceiling with actual input count (multi-input tx costs more)
+    if (finalFee > FEE_CEILING_SATS) {
       throw new Error(
-        `[BitcoinTxBuilder] Insufficient funds: ${inputTotal} sats available, ` +
-        `need ${estimatedFee + DUST_LIMIT} sats (fee=${estimatedFee}, dust=${DUST_LIMIT})`,
+        `[BitcoinTxBuilder] Fee ceiling breached: actual fee ${finalFee} sats ` +
+        `(${selectedUtxos.length} inputs, ${finalVsize} vbytes at ${feeRate} sat/vB) ` +
+        `exceeds ceiling of ${FEE_CEILING_SATS} sats.`,
       );
     }
 
-    const changeAmount = inputTotal - estimatedFee;
+    if (inputTotal < finalFee + DUST_LIMIT) {
+      throw new Error(
+        `[BitcoinTxBuilder] Insufficient funds: ${inputTotal} sats available, ` +
+        `need ${finalFee + DUST_LIMIT} sats (fee=${finalFee}, dust=${DUST_LIMIT})`,
+      );
+    }
+
+    const changeAmount = inputTotal - finalFee;
 
     const tx = new btc.Transaction({ allowUnknownOutputs: true });
 
@@ -290,13 +314,13 @@ export class BitcoinTransactionBuilder {
 
     logger.info(
       `[BitcoinTxBuilder] Broadcast OP_RETURN tx: ${cleanTxId} ` +
-      `(fee=${estimatedFee} sats, rate=${feeRate} sat/vB, ` +
-      `network=${this.networkName}, signing=${signingMode})`,
+      `(fee=${finalFee} sats, ${finalVsize} vbytes, rate=${feeRate} sat/vB, ` +
+      `inputs=${selectedUtxos.length}, network=${this.networkName}, signing=${signingMode})`,
     );
 
     return {
       txId: cleanTxId,
-      feeSpentSats: estimatedFee,
+      feeSpentSats: finalFee,
       opReturnData: opReturnPayload,
       explorerUrl: `${this.explorerBase}${cleanTxId}`,
       signingMode,

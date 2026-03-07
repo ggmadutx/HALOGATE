@@ -673,7 +673,7 @@ router.post('/bitcoin/verify-package', verifyRateLimit, async (req: Request, res
 
 router.get('/bitcoin/stats', verifyRateLimit, async (_req: Request, res: Response) => {
   try {
-    const status = await bitcoinAnchoringService.getDailyAnchorStatus();
+    const status = await bitcoinAnchoringService.getAnchorStatus();
     const [totalEvidence] = await db.select({ count: sql<number>`count(*)` }).from(evidenceVerificationPackages);
     const [totalAnchors] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
 

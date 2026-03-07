@@ -64,6 +64,8 @@ export const PLATFORM_EVENTS = {
   AUDIT_READINESS_SCORE_CHANGED: "audit_readiness.score_changed",
   AUDIT_READINESS_GAP_IDENTIFIED: "audit_readiness.gap_identified",
   AUDIT_READINESS_GAP_RESOLVED: "audit_readiness.gap_resolved",
+
+  BITCOIN_ANCHOR_CONFIRMED: "bitcoin_anchor.confirmed",
 } as const;
 
 export type PlatformEventType = typeof PLATFORM_EVENTS[keyof typeof PLATFORM_EVENTS];

@@ -25,6 +25,8 @@ import { bitcoinAnchors, evidenceVerificationPackages, merkleTrees, merkleProofs
 import { eq, desc, sql, and, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
 import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
+import { KmsAnchorSigner } from './kmsAnchorSigner';
+import { emitPlatformEvent, PLATFORM_EVENTS } from '../events';
 
 const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';
 const MEMPOOL_EXPLORER_TESTNET = 'https://mempool.space/testnet/tx/';
@@ -50,6 +52,7 @@ interface VerificationPackageJson {
   version: string;
   platform: string;
   isSimulated: boolean;
+  signingMode: 'kms' | 'local' | 'simulation';
   documentHash: string;
   documentTitle: string | null;
   documentType: string | null;
@@ -157,9 +160,31 @@ class BitcoinAnchoringService {
         blockHash = '';
         status = 'pending';   // transitions to 'confirmed' once MIN_CONFIRMATIONS reached
         logger.info(`[BitcoinAnchoring] Broadcast real tx: ${txId} (signingMode=${signingMode})`);
-      } catch (err: any) {
-        logger.error(`[BitcoinAnchoring] Broadcast failed: ${err.message}`);
-        throw err;
+      } catch (primaryErr: any) {
+        // If KMS failed and WIF is also available, attempt WIF fallback
+        if (KmsAnchorSigner.isConfigured() && process.env.BTC_WALLET_WIF) {
+          logger.warn(
+            `[BitcoinAnchoring] KMS signing failed (${primaryErr.message}), ` +
+            `attempting WIF fallback`,
+          );
+          try {
+            const fallback = BitcoinTransactionBuilder.fromWif(process.env.BTC_WALLET_WIF);
+            const result = await fallback.broadcastOpReturn(metaRoot);
+            txId = result.txId;
+            feeSpent = result.feeSpentSats;
+            signingMode = result.signingMode;
+            blockHeight = 0;
+            blockHash = '';
+            status = 'pending';
+            logger.info(`[BitcoinAnchoring] WIF fallback succeeded: ${txId}`);
+          } catch (fallbackErr: any) {
+            logger.error(`[BitcoinAnchoring] WIF fallback also failed: ${fallbackErr.message}`);
+            throw primaryErr; // throw original KMS error
+          }
+        } else {
+          logger.error(`[BitcoinAnchoring] Broadcast failed: ${primaryErr.message}`);
+          throw primaryErr;
+        }
       }
     } else {
       // ── Simulation path ────────────────────────────────────────────────────
@@ -323,6 +348,19 @@ class BitcoinAnchoringService {
             `[BitcoinAnchoring] Anchor ${anchor.id} confirmed at block ` +
             `${status.blockHeight} (${status.confirmations} confirmations)`
           );
+
+          // Notify the platform so tenants and downstream services can react
+          if (anchor.orgId) {
+            emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, anchor.orgId, {
+              anchorId: anchor.id,
+              bitcoinTxId: anchor.bitcoinTxId,
+              blockHeight: status.blockHeight,
+              confirmations: status.confirmations,
+              metaMerkleRoot: anchor.metaMerkleRoot,
+              explorerUrl: `${explorerBase()}${anchor.bitcoinTxId}`,
+              signingMode: anchor.signingMode,
+            });
+          }
         } else {
           await db.update(bitcoinAnchors)
             .set({ confirmations: status.confirmations })
@@ -382,10 +420,13 @@ class BitcoinAnchoringService {
     const isSimulated = effectiveAnchor?.isSimulated ?? true;
     const certId = `HG-BTC-${Date.now()}-${documentHash.slice(0, 8)}`;
 
+    const anchorSigningMode = (effectiveAnchor?.signingMode ?? 'simulation') as 'kms' | 'local' | 'simulation';
+
     const packageJson: VerificationPackageJson = {
       version: '2.0',
       platform: 'Halogate',
       isSimulated,
+      signingMode: anchorSigningMode,
       documentHash,
       documentTitle: proof.documentTitle,
       documentType: proof.documentType,
@@ -522,8 +563,8 @@ class BitcoinAnchoringService {
 
   // ─── Status & history queries ────────────────────────────────────────────────
 
-  async getDailyAnchorStatus(): Promise<{
-    lastAnchor: { txId: string; blockHeight: number; timestamp: string; leafCount: number; isSimulated: boolean } | null;
+  async getAnchorStatus(): Promise<{
+    lastAnchor: { txId: string; blockHeight: number; timestamp: string; leafCount: number; isSimulated: boolean; signingMode: string } | null;
     pendingCount: number;
     totalAnchored: number;
     nextScheduled: string;
@@ -550,12 +591,16 @@ class BitcoinAnchoringService {
         timestamp: latest.confirmedAt?.toISOString() || latest.createdAt?.toISOString() || '',
         leafCount: latest.leafCount,
         isSimulated: latest.isSimulated,
+        signingMode: latest.signingMode,
       } : null,
       pendingCount: Number(pendingResult?.count || 0),
       totalAnchored: Number(totalResult?.count || 0),
       nextScheduled: nextScheduled.toISOString(),
     };
   }
+
+  /** @deprecated Use getAnchorStatus() */
+  getDailyAnchorStatus = this.getAnchorStatus.bind(this);
 
   async getAnchorHistory(orgId?: string, limit: number = 50): Promise<any[]> {
     const query = orgId

@@ -10,6 +10,7 @@ import { testnetAnchorService } from './testnetAnchor';
 import { platformEvents, PLATFORM_EVENTS, PlatformEventData } from '../events';
 import { db } from '../db';
 import { chainEvidence as chainEvidenceTable } from '@shared/schema';
+import { evidenceChainEntries } from '@shared/schema-audit-phase4';
 import { desc, eq, and, isNotNull } from 'drizzle-orm';
 import type { ChainNetwork } from './chainConnector/types';
 import { logger } from "../logger";
@@ -592,8 +593,76 @@ class AutoAnchoringService {
       } else {
         logger.info(`[AutoAnchoring] Genesis record for org ${record.orgId} (no previous hash)`);
       }
+
+      // ── Bridge to Bitcoin anchoring pipeline ────────────────────────────
+      // Write an evidenceChainEntry so this compliance event is included in
+      // the next monthly Bitcoin meta-Merkle tree cycle.
+      if (record.orgId) {
+        await this.bridgeToEvidenceChain(record);
+      }
     } catch (error: any) {
       logger.warn(`[AutoAnchoring] Failed to persist to database: ${error.message}`);
+    }
+  }
+
+  private async bridgeToEvidenceChain(record: AnchoredRecord): Promise<void> {
+    try {
+      const CHAIN_ID = 'compliance-events';
+
+      // Get next sequence number and previous chain hash for this org
+      const [latest] = await db
+        .select({ seq: evidenceChainEntries.sequenceNumber, chainHash: evidenceChainEntries.chainHash })
+        .from(evidenceChainEntries)
+        .where(
+          and(
+            eq(evidenceChainEntries.orgProfileId, record.orgId),
+            eq(evidenceChainEntries.chainId, CHAIN_ID),
+          )
+        )
+        .orderBy(desc(evidenceChainEntries.sequenceNumber))
+        .limit(1);
+
+      const sequenceNumber = (latest?.seq ?? 0) + 1;
+      const previousChainHash = latest?.chainHash ?? null;
+
+      // Content hash: SHA-256 of the canonical event representation
+      const canonical = JSON.stringify({
+        eventType: record.eventType,
+        orgId: record.orgId,
+        evidenceId: record.evidenceId,
+        txHash: record.txHash,
+        network: record.network,
+        timestamp: record.timestamp.toISOString(),
+      });
+      const contentHash = crypto.createHash('sha256').update(canonical).digest('hex');
+
+      // Chain hash: links this entry to the previous one
+      const chainHash = previousChainHash
+        ? crypto.createHash('sha256').update(previousChainHash + contentHash).digest('hex')
+        : contentHash;
+
+      await db.insert(evidenceChainEntries).values({
+        orgProfileId: record.orgId,
+        chainId: CHAIN_ID,
+        sequenceNumber,
+        evidenceType: record.eventType,
+        sourceId: record.evidenceId,
+        sourceTitle: `${record.eventType} — auto-anchored`,
+        contentHash,
+        previousHash: previousChainHash,
+        chainHash,
+        anchoredToBlockchain: record.status === 'confirmed',
+        blockchainTxHash: record.txHash || null,
+        anchoredAt: record.timestamp,
+      });
+
+      logger.info(
+        `[AutoAnchoring] Bridge: evidenceChainEntry written for org ${record.orgId} ` +
+        `seq=${sequenceNumber} chainId=${CHAIN_ID} (will be included in next Bitcoin cycle)`,
+      );
+    } catch (err: any) {
+      // Non-fatal: bridge failure should not block the primary testnet anchor record
+      logger.warn(`[AutoAnchoring] Bridge to evidenceChainEntries failed: ${err.message}`);
     }
   }
 

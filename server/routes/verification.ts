@@ -315,7 +315,7 @@ router.get('/my-packages/:certificateId', async (req: Request, res: Response) =>
 router.get('/anchor-status', async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
-    const status = await bitcoinAnchoringService.getDailyAnchorStatus();
+    const status = await bitcoinAnchoringService.getAnchorStatus();
     const orgPackages = await bitcoinAnchoringService.getPackagesForOrg(orgProfileId);
     const orgAnchors = await bitcoinAnchoringService.getAnchorHistory(orgProfileId, 5);
 
