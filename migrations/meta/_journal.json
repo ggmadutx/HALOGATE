@@ -22,6 +22,13 @@
       "when": 1769272790706,
       "tag": "0002_cheerful_diamondback",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1772917946917,
+      "tag": "0003_gorgeous_paper_doll",
+      "breakpoints": true
     }
   ]
 }

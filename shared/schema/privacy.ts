@@ -18,6 +18,7 @@ import {
   real,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
+import { cookieScanners } from "./enterprise-platform";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
