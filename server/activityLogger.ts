@@ -64,6 +64,30 @@ const eventSeverityMap: Record<PlatformEventType, "info" | "warning" | "error" |
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: "info",
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: "info",
 
+  [PLATFORM_EVENTS.AUDIT_READINESS_SCORE_CHANGED]: "info",
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_IDENTIFIED]: "warning",
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED]: "info",
+
+  [PLATFORM_EVENTS.READINESS_PATH_STARTED]: "info",
+  [PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED]: "info",
+  [PLATFORM_EVENTS.READINESS_PATH_COMPLETED]: "info",
+
+  [PLATFORM_EVENTS.PLAYBOOK_STARTED]: "info",
+  [PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED]: "info",
+  [PLATFORM_EVENTS.PLAYBOOK_COMPLETED]: "info",
+
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED]: "info",
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_OVERDUE]: "warning",
+
+  [PLATFORM_EVENTS.CONTROL_VERIFIED]: "info",
+  [PLATFORM_EVENTS.CONTROL_IMPLEMENTED]: "info",
+
+  [PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED]: "info",
+  [PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED]: "warning",
+
+  [PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED]: "info",
+  [PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED]: "info",
+
   [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: "info",
 };
 
@@ -107,6 +131,30 @@ const eventTitleMap: Record<PlatformEventType, (data: Record<string, unknown>) =
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: (data) => `RCSA Control Updated: ${data.controlTitle || data.controlId || "Control"}`,
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: (data) => `RCSA Control Exported: ${data.exportCount || 1} control(s) as ${data.exportType || "document"}`,
 
+  [PLATFORM_EVENTS.AUDIT_READINESS_SCORE_CHANGED]: (data) => `Audit Readiness Score: ${data.framework || "Framework"} — ${data.newScore || 0}%`,
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_IDENTIFIED]: (data) => `Audit Gap Identified: ${data.gapTitle || "Gap"} (${data.gapSeverity || "medium"} priority)`,
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED]: (data) => `Audit Gap Resolved: ${data.gapTitle || "Gap"}`,
+
+  [PLATFORM_EVENTS.READINESS_PATH_STARTED]: (data) => `Readiness Path Started: ${data.framework || "Framework"}`,
+  [PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED]: (data) => `Milestone Completed: ${data.milestoneName || "Milestone"} in ${data.framework || "readiness path"}`,
+  [PLATFORM_EVENTS.READINESS_PATH_COMPLETED]: (data) => `Readiness Path Complete: ${data.framework || "Framework"}`,
+
+  [PLATFORM_EVENTS.PLAYBOOK_STARTED]: (data) => `Playbook Started: ${data.playbookName || "Playbook"}`,
+  [PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED]: (data) => `Playbook Step Completed: ${data.stepName || "Step"}`,
+  [PLATFORM_EVENTS.PLAYBOOK_COMPLETED]: (data) => `Playbook Completed: ${data.playbookName || "Playbook"}`,
+
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED]: (data) => `Compliance Process Completed: ${data.processName || "Process"}`,
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_OVERDUE]: (data) => `Compliance Process Overdue: ${data.processName || "Process"}`,
+
+  [PLATFORM_EVENTS.CONTROL_VERIFIED]: (data) => `Control Verified: ${data.controlName || data.controlId || "Control"}`,
+  [PLATFORM_EVENTS.CONTROL_IMPLEMENTED]: (data) => `Control Implemented: ${data.controlName || data.controlId || "Control"}`,
+
+  [PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED]: (data) => `Crypto-Shred Completed: key ${data.keyId || "—"} destroyed`,
+  [PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED]: (data) => `Encryption Key Destroyed: ${data.keyId || "—"}`,
+
+  [PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED]: (data) => `Travel Rule Verified: transfer ${data.transferId || "—"}`,
+  [PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED]: (data) => `Reserve Proof Attested: ${data.attestationId || "—"}`,
+
   [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (data) => `Bitcoin Anchor Confirmed: ${data.confirmations || 6} confirmations on block #${data.blockHeight || '—'}`,
 };
 
@@ -149,6 +197,30 @@ const eventDescriptionMap: Record<PlatformEventType, (data: Record<string, unkno
   [PLATFORM_EVENTS.RCSA_CONTROL_CUSTOMIZED]: (data) => `RCSA control "${data.controlTitle || data.controlId || ""}" from ${data.framework || "framework"} was customized for your organization`,
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: (data) => `RCSA control "${data.controlTitle || data.controlId || ""}" was updated with new settings`,
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: (data) => `${data.exportCount || 1} RCSA control(s) exported as ${data.exportType || "document"} format`,
+
+  [PLATFORM_EVENTS.AUDIT_READINESS_SCORE_CHANGED]: (data) => `${data.framework || "Framework"} audit readiness changed from ${data.previousScore || 0}% to ${data.newScore || 0}%`,
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_IDENTIFIED]: (data) => `${data.gapSeverity || "medium"} priority gap "${data.gapTitle || "gap"}" identified in ${data.framework || "framework"}`,
+  [PLATFORM_EVENTS.AUDIT_READINESS_GAP_RESOLVED]: (data) => `Compliance gap "${data.gapTitle || "gap"}" resolved for ${data.framework || "framework"}`,
+
+  [PLATFORM_EVENTS.READINESS_PATH_STARTED]: (data) => `Started compliance readiness path for ${data.framework || "framework"}`,
+  [PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED]: (data) => `Milestone "${data.milestoneName || "milestone"}" completed in ${data.framework || "readiness path"}`,
+  [PLATFORM_EVENTS.READINESS_PATH_COMPLETED]: (data) => `All milestones completed for ${data.framework || "framework"} readiness`,
+
+  [PLATFORM_EVENTS.PLAYBOOK_STARTED]: (data) => `Playbook "${data.playbookName || "playbook"}" started`,
+  [PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED]: (data) => `Step "${data.stepName || "step"}" completed in playbook "${data.playbookName || "playbook"}"`,
+  [PLATFORM_EVENTS.PLAYBOOK_COMPLETED]: (data) => `Playbook "${data.playbookName || "playbook"}" fully completed`,
+
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED]: (data) => `${data.frequency || "Recurring"} compliance process "${data.processName || "process"}" completed`,
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_OVERDUE]: (data) => `Compliance process "${data.processName || "process"}" is overdue — immediate action required`,
+
+  [PLATFORM_EVENTS.CONTROL_VERIFIED]: (data) => `Control "${data.controlName || data.controlId || "control"}" verified for ${data.framework || "framework"}`,
+  [PLATFORM_EVENTS.CONTROL_IMPLEMENTED]: (data) => `Control "${data.controlName || data.controlId || "control"}" marked as implemented`,
+
+  [PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED]: (data) => `Crypto-shred complete: encryption key ${data.keyId || "—"} destroyed, data rendered inaccessible`,
+  [PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED]: (data) => `Encryption key ${data.keyId || "—"} permanently destroyed`,
+
+  [PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED]: (data) => `Travel Rule compliance verified for transfer ${data.transferId || "—"}`,
+  [PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED]: (data) => `Proof of reserves attested for ${data.stablecoinAddress || "asset"} — ${data.totalReserves || "—"}`,
 
   [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (data) => `Compliance evidence anchored to Bitcoin (txId: ${String(data.bitcoinTxId || '').slice(0, 16)}..., block #${data.blockHeight || '—'}, ${data.confirmations || 6} confirmations, signing: ${data.signingMode || 'simulation'})`,
 };

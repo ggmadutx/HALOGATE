@@ -254,6 +254,96 @@ const eventNotificationMap: Record<string, (event: any) => { type: 'info' | 'war
     link: '/audit-readiness'
   }),
 
+  [PLATFORM_EVENTS.READINESS_PATH_STARTED]: (e) => ({
+    type: 'info',
+    title: 'Readiness Path Started',
+    message: `Started compliance readiness path for ${e.data?.framework || 'framework'}.`,
+    link: '/readiness-paths'
+  }),
+  [PLATFORM_EVENTS.READINESS_PATH_MILESTONE_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Milestone Completed',
+    message: `Completed milestone "${e.data?.milestoneName || 'milestone'}" in ${e.data?.framework || 'readiness path'}.`,
+    link: '/readiness-paths'
+  }),
+  [PLATFORM_EVENTS.READINESS_PATH_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Readiness Path Complete',
+    message: `Completed all milestones for ${e.data?.framework || 'framework'} compliance readiness.`,
+    link: '/readiness-paths'
+  }),
+
+  [PLATFORM_EVENTS.PLAYBOOK_STARTED]: (e) => ({
+    type: 'info',
+    title: 'Playbook Started',
+    message: `Started playbook "${e.data?.playbookName || 'compliance playbook'}".`,
+    link: '/playbooks'
+  }),
+  [PLATFORM_EVENTS.PLAYBOOK_STEP_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Playbook Step Complete',
+    message: `Completed step "${e.data?.stepName || 'step'}" in playbook.`,
+    link: '/playbooks'
+  }),
+  [PLATFORM_EVENTS.PLAYBOOK_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Playbook Complete',
+    message: `Successfully completed playbook "${e.data?.playbookName || 'compliance playbook'}".`,
+    link: '/playbooks'
+  }),
+
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Process Completed',
+    message: `Completed ${e.data?.frequency || 'recurring'} compliance process "${e.data?.processName || 'process'}".`,
+    link: '/compliance-processes'
+  }),
+  [PLATFORM_EVENTS.COMPLIANCE_PROCESS_OVERDUE]: (e) => ({
+    type: 'error',
+    title: 'Process Overdue',
+    message: `Compliance process "${e.data?.processName || 'process'}" is past due. Action required.`,
+    link: '/compliance-processes'
+  }),
+
+  [PLATFORM_EVENTS.CONTROL_VERIFIED]: (e) => ({
+    type: 'success',
+    title: 'Control Verified',
+    message: `Control "${e.data?.controlName || e.data?.controlId || 'control'}" verified for ${e.data?.framework || 'framework'}.`,
+    link: '/audit-readiness'
+  }),
+  [PLATFORM_EVENTS.CONTROL_IMPLEMENTED]: (e) => ({
+    type: 'success',
+    title: 'Control Implemented',
+    message: `Control "${e.data?.controlName || e.data?.controlId || 'control'}" marked as implemented.`,
+    link: '/audit-readiness'
+  }),
+
+  [PLATFORM_EVENTS.CRYPTO_SHRED_COMPLETED]: (e) => ({
+    type: 'success',
+    title: 'Crypto-Shred Complete',
+    message: `Encryption key destroyed and data rendered permanently inaccessible.`,
+    link: '/data-inventory'
+  }),
+  [PLATFORM_EVENTS.CRYPTO_SHRED_KEY_DESTROYED]: (e) => ({
+    type: 'warning',
+    title: 'Encryption Key Destroyed',
+    message: `Key ${e.data?.keyId || '—'} permanently deleted. Associated data is no longer recoverable.`,
+    link: '/data-inventory'
+  }),
+
+  [PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED]: (e) => ({
+    type: 'success',
+    title: 'Travel Rule Verified',
+    message: `Transfer ${e.data?.transferId || '—'} passed Travel Rule compliance checks.`,
+    link: '/compliance-processes'
+  }),
+  [PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED]: (e) => ({
+    type: 'success',
+    title: 'Reserve Proof Attested',
+    message: `Proof of reserves successfully attested and anchored.`,
+    link: '/verification'
+  }),
+
   [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (e) => ({
     type: 'success',
     title: 'Evidence Anchored to Bitcoin',
