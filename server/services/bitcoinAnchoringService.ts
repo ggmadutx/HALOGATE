@@ -22,11 +22,13 @@
 import crypto from 'crypto';
 import { db } from '../db';
 import { bitcoinAnchors, evidenceVerificationPackages, merkleTrees, merkleProofs } from '@shared/schema';
+import { evidenceChainEntries } from '@shared/schema-audit-phase4';
 import { eq, desc, sql, and, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
 import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
 import { KmsAnchorSigner } from './kmsAnchorSigner';
 import { emitPlatformEvent, PLATFORM_EVENTS } from '../events';
+import { merkleTreeService } from './merkleTreeService';
 
 const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';
 const MEMPOOL_EXPLORER_TESTNET = 'https://mempool.space/testnet/tx/';
@@ -223,25 +225,105 @@ class BitcoinAnchoringService {
     return inserted.id;
   }
 
+  // ─── Compliance event tree compilation ───────────────────────────────────────
+
+  /**
+   * Before each anchoring cycle: compile any unanchored `evidenceChainEntries`
+   * (written by autoAnchoringService) into `merkleTrees` + `merkleProofs` rows so
+   * that compliance events flow into the Bitcoin Merkle pipeline.
+   *
+   * Entries are grouped per org. Each org's unanchored entries become leaves in a
+   * new `compliance_events` tree. Once persisted the entries are marked
+   * `anchoredToBlockchain=true` to avoid re-inclusion next month.
+   */
+  private async compileEvidenceChainTrees(): Promise<void> {
+    const unanchored = await db.select()
+      .from(evidenceChainEntries)
+      .where(eq(evidenceChainEntries.anchoredToBlockchain, false))
+      .orderBy(evidenceChainEntries.orgProfileId, evidenceChainEntries.sequenceNumber);
+
+    if (unanchored.length === 0) return;
+
+    const byOrg = new Map<string, typeof unanchored>();
+    for (const entry of unanchored) {
+      if (!entry.orgProfileId) continue;
+      if (!byOrg.has(entry.orgProfileId)) byOrg.set(entry.orgProfileId, []);
+      byOrg.get(entry.orgProfileId)!.push(entry);
+    }
+
+    for (const [orgId, entries] of byOrg.entries()) {
+      if (entries.length === 0) continue;
+
+      const leaves = entries.map(e => ({
+        hash: e.contentHash,
+        title: e.sourceTitle || e.evidenceType,
+        type: e.evidenceType,
+      }));
+      const treeResult = merkleTreeService.buildTree(leaves);
+
+      const treeId = await merkleTreeService.persistTree({
+        orgId,
+        treeType: 'compliance_events',
+        merkleRoot: treeResult.root,
+        leafCount: leaves.length,
+        treeDepth: treeResult.depth,
+      });
+
+      await merkleTreeService.persistProofs(treeId, leaves, leaves.map(l => l.hash));
+
+      // Mark entries as committed into this Merkle tree
+      await db.update(evidenceChainEntries)
+        .set({ anchoredToBlockchain: true, anchoredAt: new Date() })
+        .where(inArray(evidenceChainEntries.id, entries.map(e => e.id)));
+
+      logger.info(
+        `[BitcoinAnchoring] Compiled ${leaves.length} evidenceChainEntries → ` +
+        `merkleTree ${treeId} (root=${treeResult.root.slice(0, 16)}...) for org ${orgId}`,
+      );
+    }
+  }
+
   // ─── Monthly anchoring cycle ─────────────────────────────────────────────────
 
   async runAnchoringCycle(): Promise<{ anchorId: number; tenantCount: number; metaRoot: string } | null> {
+    // Step 1: compile any pending evidenceChainEntries into merkleTrees first
+    await this.compileEvidenceChainTrees();
+
     const trees = await db.select().from(merkleTrees).orderBy(desc(merkleTrees.createdAt));
     if (trees.length === 0) {
       logger.info('[BitcoinAnchoring] No Merkle trees found, skipping cycle');
       return null;
     }
 
-    // One root per org — take the most recent tree per org
+    // Step 2: collect the most recent root per org
     const orgRoots = new Map<string, string>();
+    const orgTreeIds = new Map<string, number>();
     for (const tree of trees) {
       const orgId = tree.orgId || 'platform';
       if (!orgRoots.has(orgId)) {
         orgRoots.set(orgId, tree.merkleRoot);
+        orgTreeIds.set(orgId, tree.id);
+      }
+    }
+
+    // Step 3: skip roots already in a Bitcoin anchor (idempotency — avoids re-broadcasting same meta-root)
+    const existingAnchors = await db.select({ merkleRoot: bitcoinAnchors.merkleRoot })
+      .from(bitcoinAnchors)
+      .where(eq(bitcoinAnchors.anchorType, 'tenant_root'));
+    const alreadyAnchored = new Set(existingAnchors.map(a => a.merkleRoot));
+    for (const [orgId, root] of [...orgRoots.entries()]) {
+      if (alreadyAnchored.has(root)) {
+        orgRoots.delete(orgId);
+        orgTreeIds.delete(orgId);
       }
     }
 
     const tenantRoots = Array.from(orgRoots.values());
+    if (tenantRoots.length === 0) {
+      logger.info('[BitcoinAnchoring] All current tree roots already anchored, skipping cycle');
+      return null;
+    }
+
     const metaTree = this.buildMetaMerkleTree(tenantRoots);
     const anchorId = await this.anchorToBitcoin(metaTree.root, tenantRoots);
 
@@ -266,6 +348,7 @@ class BitcoinAnchoringService {
           status: metaAnchor?.status ?? 'pending',
           confirmations: metaAnchor?.confirmations ?? 0,
           isSimulated: metaAnchor?.isSimulated ?? false,
+          signingMode: metaAnchor?.signingMode ?? 'simulation',
           confirmedAt: metaAnchor?.confirmedAt ?? null,
         });
       }
@@ -349,17 +432,37 @@ class BitcoinAnchoringService {
             `${status.blockHeight} (${status.confirmations} confirmations)`
           );
 
-          // Notify the platform so tenants and downstream services can react
-          if (anchor.orgId) {
-            emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, anchor.orgId, {
-              anchorId: anchor.id,
-              bitcoinTxId: anchor.bitcoinTxId,
-              blockHeight: status.blockHeight,
-              confirmations: status.confirmations,
-              metaMerkleRoot: anchor.metaMerkleRoot,
-              explorerUrl: `${explorerBase()}${anchor.bitcoinTxId}`,
-              signingMode: anchor.signingMode,
-            });
+          // Notify the platform — emit a per-tenant event for every tenant_root
+          // linked to this txId. meta_root anchors have no orgId so we look up
+          // the child tenant_root records to find which orgs are affected.
+          const eventPayload = {
+            anchorId: anchor.id,
+            bitcoinTxId: anchor.bitcoinTxId,
+            blockHeight: status.blockHeight,
+            confirmations: status.confirmations,
+            metaMerkleRoot: anchor.metaMerkleRoot,
+            explorerUrl: `${explorerBase()}${anchor.bitcoinTxId}`,
+            signingMode: anchor.signingMode,
+          };
+
+          // Platform-level event (admin dashboards, audit logs)
+          emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, 'platform', eventPayload);
+
+          // Per-tenant events: look up tenant_root anchors sharing this txId
+          try {
+            const tenantRoots = await db.select({ orgId: bitcoinAnchors.orgId })
+              .from(bitcoinAnchors)
+              .where(and(
+                eq(bitcoinAnchors.bitcoinTxId, anchor.bitcoinTxId!),
+                eq(bitcoinAnchors.anchorType, 'tenant_root'),
+              ));
+            for (const t of tenantRoots) {
+              if (t.orgId) {
+                emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, t.orgId, eventPayload);
+              }
+            }
+          } catch (err: any) {
+            logger.warn(`[BitcoinAnchoring] Failed to emit per-tenant events for anchor ${anchor.id}: ${err.message}`);
           }
         } else {
           await db.update(bitcoinAnchors)
