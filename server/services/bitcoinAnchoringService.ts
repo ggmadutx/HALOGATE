@@ -7,8 +7,9 @@
  *   3. Meta root embedded in a Bitcoin OP_RETURN transaction
  *
  * Mode selection:
- *   - BTC_WALLET_WIF set  →  real on-chain anchoring via bitcoinTransactionBuilder
- *   - BTC_WALLET_WIF unset →  simulation mode (isSimulated=true on all records)
+ *   - BTC_KMS_KEY_ID set   →  HSM signing via AWS KMS (key never leaves KMS)
+ *   - BTC_WALLET_WIF set  →  local WIF signing (development / low-security)
+ *   - Neither set         →  simulation mode (isSimulated=true on all records)
  *
  * Schedule: monthly (1st of each month at 00:00 UTC) via bitcoinAnchoringJobs.ts
  *
@@ -126,7 +127,7 @@ class BitcoinAnchoringService {
 
   /**
    * Anchor a meta Merkle root to Bitcoin.
-   * Uses real broadcasting when BTC_WALLET_WIF is configured, otherwise falls
+   * Uses real broadcasting when BTC_KMS_KEY_ID or BTC_WALLET_WIF is configured, otherwise falls
    * back to a deterministic simulation (isSimulated=true).
    */
   async anchorToBitcoin(
@@ -165,7 +166,7 @@ class BitcoinAnchoringService {
       blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
       feeSpent = 1500 + Math.floor(Math.random() * 3000);
       status = 'confirmed'; // simulated anchors are "instantly confirmed"
-      logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_WALLET_WIF to enable)`);
+      logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_KMS_KEY_ID or BTC_WALLET_WIF to enable)`);
     }
 
     const [inserted] = await db.insert(bitcoinAnchors).values({
@@ -278,7 +279,7 @@ class BitcoinAnchoringService {
       : null;
 
     if (!builder) {
-      logger.warn('[BitcoinAnchoring] pollPendingAnchors: BTC_WALLET_WIF not configured, skipping');
+      logger.warn('[BitcoinAnchoring] pollPendingAnchors: neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF configured, skipping');
       return;
     }
 

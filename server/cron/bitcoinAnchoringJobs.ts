@@ -5,8 +5,8 @@
  *
  *   1. bitcoin-monthly-anchor  — 1st of each month, 00:00 UTC
  *      Builds the meta Merkle tree over all tenant roots and anchors it to
- *      Bitcoin via OP_RETURN. Real broadcast when BTC_WALLET_WIF is set,
- *      otherwise simulation mode.
+ *      Bitcoin via OP_RETURN. Real broadcast when BTC_KMS_KEY_ID or
+ *      BTC_WALLET_WIF is set, otherwise simulation mode.
  *
  *   2. bitcoin-confirm-poller  — every 15 minutes
  *      Polls Blockstream for pending (non-simulated) Bitcoin transactions,
@@ -19,7 +19,8 @@
  *   - All events also logged via the structured logger
  *
  * Env vars:
- *   BTC_WALLET_WIF            Real anchoring (absent = simulation mode)
+ *   BTC_KMS_KEY_ID            HSM signing via AWS KMS (takes precedence over WIF)
+ *   BTC_WALLET_WIF            Local WIF signing fallback (absent = simulation mode)
  *   BTC_NETWORK               mainnet | testnet
  *   SLACK_WEBHOOK_URL         Slack channel for anchoring alerts
  *   PAGERDUTY_ROUTING_KEY     PagerDuty routing key for critical alerts
@@ -166,7 +167,7 @@ async function runMonthlyAnchoringCycle(): Promise<void> {
       await slackAlert(
         `:rotating_light: *Bitcoin Anchoring* — CRITICAL: wallet insufficient funds. Top up required.`,
         'critical',
-        { network, error: err.message, action: 'Top up BTC_WALLET_WIF funding wallet immediately.' },
+        { network, error: err.message, action: 'Top up the Bitcoin funding wallet immediately.' },
       );
       await pagerDutyAlert(summary, 'critical', { error: err.message });
     } else {
@@ -263,7 +264,7 @@ async function runWalletBalanceCheck(): Promise<void> {
           network,
           balanceSats,
           thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
-          action: 'Top up BTC_WALLET_WIF funding wallet before the 1st of the month.',
+          action: 'Top up the Bitcoin funding wallet before the 1st of the month.',
         });
         await pagerDutyAlert(msg, 'warning', { balanceSats, thresholdSats: BTC_LOW_BALANCE_THRESHOLD });
       } else {
