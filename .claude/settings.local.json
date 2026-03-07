@@ -185,7 +185,13 @@
       "Bash(grep -rn \"audit-log/recent\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -3\ngrep -n \"Generate realistic audit log\\\\|hardcoded\\\\|fake\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -10)",
       "Bash(grep -n \"auditLogs\\\\|audit_logs\\\\|adminAuditLog\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -10\ngrep -n \"auditLogs\\\\|admin_audit\\\\|logAudit\" /home/runner/workspace/server/routes/admin.ts | head -10)",
       "Bash(node_modules/.bin/drizzle-kit push 2>&1 | tail -30)",
-      "Bash(printenv | grep -i \"database\\\\|postgres\\\\|pg_\\\\|PGURL\\\\|NEON\" | head -5)"
+      "Bash(printenv | grep -i \"database\\\\|postgres\\\\|pg_\\\\|PGURL\\\\|NEON\" | head -5)",
+      "Bash(./node_modules/.bin/tsc --noEmit 2>&1 | head -60)",
+      "Bash(./node_modules/.bin/tsc --noEmit --skipLibCheck --isolatedModules server/services/bitcoinAnchoringService.ts 2>&1 | head -40)",
+      "Bash(./node_modules/.bin/tsc --noEmit --skipLibCheck 2>&1 | grep -E \"\\(error TS|complianceIntelligence|benchmarking|regulatoryChange|anchorWebSocket|verificationRoutes\\)\" | head -40)",
+      "Bash(./node_modules/.bin/tsc --noEmit --skipLibCheck 2>&1 | grep -E \"\\(error TS|complianceIntelligence|benchmarking|regulatoryChange|anchorWebSocket|verificationRoutes\\)\" | head -30)",
+      "Bash(./node_modules/.bin/tsc --noEmit --skipLibCheck 2>&1 | grep -E \"error TS\" | grep -E \"\\(Benchmarks|EvidenceAnchoring|RegulatoryIntelligence|anchor-websocket|VerifyWidgetDemo|publicRoutes|regulatoryChangeFeed\\)\" | head -30)",
+      "Bash(wait 26004 && cat /tmp/claude-1000/-home-runner-workspace/tasks/btnqs6pz2.output)"
     ]
   }
 }
