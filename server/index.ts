@@ -63,6 +63,7 @@ import { startEmailNurtureCron } from "./cron/emailNurtureCron";
 import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
+import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 
 // Initialize Sentry first (before creating app)
 initSentry();
@@ -340,6 +341,9 @@ app.use((req, res, next) => {
 
       // Register predictive analytics job (daily at 1:00 AM — BCDR, evidence, vendor, training, incident, audit)
       registerPredictiveAnalyticsJobs();
+
+      // Load anchoring private keys from AWS Secrets Manager (falls back to env vars)
+      await loadAnchoringSecrets();
 
       // Register Bitcoin anchoring jobs (monthly anchor + 15-min confirmation poller)
       registerBitcoinAnchoringJobs();

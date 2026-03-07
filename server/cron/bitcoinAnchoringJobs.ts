@@ -32,6 +32,21 @@ import { BitcoinTransactionBuilder } from '../services/bitcoinTransactionBuilder
 import { sendSlackNotification } from '../utils/notifications';
 import pagerDutyService from '../services/pagerDutyService';
 import { logger } from '../logger';
+import { db } from '../db';
+import { merkleTrees, anchoringCertificates } from '@shared/schema';
+import { eq, and } from 'drizzle-orm';
+import { ethers } from 'ethers';
+
+function isEvmConfigured(): boolean {
+  return !!(process.env.ETH_ANCHOR_PRIVATE_KEY && process.env.ETH_ANCHOR_RPC_URL);
+}
+
+// Minimum BTC balance before firing a low-balance warning (in sats)
+// Default: 10,000 sats — covers ~7 monthly anchors at average fees
+const BTC_LOW_BALANCE_THRESHOLD = parseInt(process.env.BTC_LOW_BALANCE_SATS || '10000', 10);
+
+// Minimum ETH balance before firing a low-balance warning (in wei)
+const ETH_LOW_BALANCE_THRESHOLD = ethers.parseEther(process.env.ETH_LOW_BALANCE_ETH || '0.005');
 
 const STALL_HOURS = parseInt(process.env.BTC_STALL_HOURS || '4', 10);
 const DEDUP_KEY_PREFIX = 'bitcoin-anchoring';
@@ -229,6 +244,124 @@ async function runConfirmationPoller(): Promise<void> {
   }
 }
 
+// ─── Job 3: Wallet balance pre-flight check (25th of each month) ─────────────
+
+async function runWalletBalanceCheck(): Promise<void> {
+  logger.info('[BitcoinAnchoringJobs] Running monthly wallet balance pre-flight check');
+  const network = process.env.BTC_NETWORK || 'mainnet';
+
+  // ── Bitcoin ────────────────────────────────────────────────────────────────
+  if (BitcoinTransactionBuilder.isConfigured()) {
+    try {
+      const builder = BitcoinTransactionBuilder.fromEnv();
+      const balanceSats = await builder.getWalletBalanceSats();
+
+      if (balanceSats < BTC_LOW_BALANCE_THRESHOLD) {
+        const msg = `Bitcoin anchoring wallet low balance: ${balanceSats} sats (threshold: ${BTC_LOW_BALANCE_THRESHOLD} sats). Top up before the 1st.`;
+        logger.warn(`[BitcoinAnchoringJobs] ${msg}`);
+        await slackAlert(`:warning: *Bitcoin Anchoring* — wallet balance low ahead of monthly anchor.`, 'warning', {
+          network,
+          balanceSats,
+          thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
+          action: 'Top up BTC_WALLET_WIF funding wallet before the 1st of the month.',
+        });
+        await pagerDutyAlert(msg, 'warning', { balanceSats, thresholdSats: BTC_LOW_BALANCE_THRESHOLD });
+      } else {
+        logger.info(`[BitcoinAnchoringJobs] BTC wallet balance OK: ${balanceSats} sats`);
+        await slackAlert(`:white_check_mark: *Bitcoin Anchoring* — wallet balance pre-flight OK.`, 'info', {
+          network,
+          balanceSats,
+          thresholdSats: BTC_LOW_BALANCE_THRESHOLD,
+        });
+      }
+    } catch (err: any) {
+      logger.warn(`[BitcoinAnchoringJobs] BTC balance check failed: ${err.message}`);
+      await slackAlert(`:warning: *Bitcoin Anchoring* — could not fetch wallet balance.`, 'warning', {
+        network,
+        error: err.message,
+      });
+    }
+  } else {
+    logger.info('[BitcoinAnchoringJobs] BTC balance check skipped — simulation mode');
+  }
+
+  // ── EVM ───────────────────────────────────────────────────────────────────
+  if (isEvmConfigured()) {
+    try {
+      const provider = new ethers.JsonRpcProvider(process.env.ETH_ANCHOR_RPC_URL);
+      const signer = new ethers.Wallet(
+        `0x${process.env.ETH_ANCHOR_PRIVATE_KEY!.replace(/^0x/, '')}`,
+        provider,
+      );
+      const balanceWei = await provider.getBalance(signer.address);
+      const evmNetwork = process.env.ETH_ANCHOR_NETWORK || 'sepolia';
+
+      if (balanceWei < ETH_LOW_BALANCE_THRESHOLD) {
+        const balanceEth = ethers.formatEther(balanceWei);
+        const msg = `EVM anchoring wallet low balance: ${balanceEth} ETH (threshold: ${ethers.formatEther(ETH_LOW_BALANCE_THRESHOLD)} ETH)`;
+        logger.warn(`[BitcoinAnchoringJobs] ${msg}`);
+        await slackAlert(`:warning: *EVM Anchoring* — wallet balance low.`, 'warning', {
+          network: evmNetwork,
+          balanceEth,
+          thresholdEth: ethers.formatEther(ETH_LOW_BALANCE_THRESHOLD),
+          action: 'Top up ETH_ANCHOR_PRIVATE_KEY wallet.',
+        });
+      } else {
+        logger.info(`[BitcoinAnchoringJobs] EVM wallet balance OK: ${ethers.formatEther(balanceWei)} ETH`);
+      }
+    } catch (err: any) {
+      logger.warn(`[BitcoinAnchoringJobs] EVM balance check failed: ${err.message}`);
+    }
+  }
+}
+
+// ─── Job 4: EVM confirmation poller ──────────────────────────────────────────
+
+async function runEvmConfirmationPoller(): Promise<void> {
+  if (!isEvmConfigured()) return;
+
+  // Find merkle trees anchored on EVM but awaiting block confirmation
+  const pending = await db.select({
+    id: merkleTrees.id,
+    transactionHash: merkleTrees.transactionHash,
+    chain: merkleTrees.chain,
+  })
+    .from(merkleTrees)
+    .where(and(
+      eq(merkleTrees.blockNumber, 'pending'),
+    ));
+
+  if (pending.length === 0) return;
+
+  logger.info(`[BitcoinAnchoringJobs] EVM poller: checking ${pending.length} pending tree(s)`);
+
+  const provider = new ethers.JsonRpcProvider(process.env.ETH_ANCHOR_RPC_URL);
+
+  for (const tree of pending) {
+    if (!tree.transactionHash) continue;
+    try {
+      const receipt = await provider.getTransactionReceipt(tree.transactionHash);
+      if (!receipt) continue; // still pending in mempool
+
+      const blockNumber = String(receipt.blockNumber);
+
+      // Update the merkle tree
+      await db.update(merkleTrees)
+        .set({ blockNumber })
+        .where(eq(merkleTrees.id, tree.id));
+
+      // Update any certificates linked to this tree
+      await db.update(anchoringCertificates)
+        .set({ blockNumber })
+        .where(eq(anchoringCertificates.treeId, tree.id));
+
+      logger.info(`[BitcoinAnchoringJobs] EVM tree ${tree.id} confirmed at block ${blockNumber} (${tree.transactionHash.slice(0, 16)}...)`);
+    } catch (err: any) {
+      logger.warn(`[BitcoinAnchoringJobs] EVM poller failed for tree ${tree.id}: ${err.message}`);
+    }
+  }
+}
+
 // ─── Registration ─────────────────────────────────────────────────────────────
 
 export function registerBitcoinAnchoringJobs(): void {
@@ -263,8 +396,40 @@ export function registerBitcoinAnchoringJobs(): void {
     }
   );
 
+  // Wallet balance pre-flight: 25th of each month at 09:00 UTC
+  registerScheduledJob(
+    'Anchoring Wallet Balance Check',
+    '0 9 25 * *',
+    runWalletBalanceCheck,
+    {
+      id: 'anchoring-wallet-balance-check',
+      description: 'Check BTC and EVM wallet balances ahead of the monthly anchor on the 1st',
+      priority: 'high',
+      category: 'blockchain',
+      timeoutMs: 60_000,
+      retryOnFailure: false,
+    }
+  );
+
+  // EVM confirmation poller: every 15 minutes
+  registerScheduledJob(
+    'EVM Confirmation Poller',
+    '*/15 * * * *',
+    runEvmConfirmationPoller,
+    {
+      id: 'evm-confirm-poller',
+      description: 'Poll EVM provider for pending merkle tree transaction confirmations',
+      priority: 'high',
+      category: 'blockchain',
+      timeoutMs: 120_000,
+      retryOnFailure: false,
+    }
+  );
+
   const mode = BitcoinTransactionBuilder.isConfigured() ? 'LIVE' : 'SIMULATION';
   logger.info('[BitcoinAnchoringJobs] Registered:');
-  logger.info(`  - Bitcoin Monthly Anchor:      0 0 1 * *   (mode=${mode})`);
-  logger.info(`  - Bitcoin Confirmation Poller: */15 * * * * (stall threshold=${STALL_HOURS}h)`);
+  logger.info(`  - Bitcoin Monthly Anchor:          0 0 1 * *   (mode=${mode})`);
+  logger.info(`  - Bitcoin Confirmation Poller:     */15 * * * * (stall threshold=${STALL_HOURS}h)`);
+  logger.info('  - Anchoring Wallet Balance Check:  0 9 25 * *');
+  logger.info('  - EVM Confirmation Poller:         */15 * * * *');
 }

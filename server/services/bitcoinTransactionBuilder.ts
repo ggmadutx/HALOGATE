@@ -248,6 +248,15 @@ export class BitcoinTransactionBuilder {
   }
 
   /**
+   * Returns the total confirmed balance of the wallet in satoshis.
+   * Used by the pre-flight balance check job.
+   */
+  async getWalletBalanceSats(): Promise<number> {
+    const utxos = await this.getConfirmedUtxos();
+    return utxos.reduce((sum, u) => sum + u.value, 0);
+  }
+
+  /**
    * Poll a transaction for confirmation status and current confirmation count.
    * Uses tip height from Blockstream to compute confirmations.
    */

@@ -417,7 +417,7 @@ router.get('/admin/anchor-overview', requirePlatformRole('admin'), async (_req: 
 
 router.post('/admin/trigger-anchor', requirePlatformRole('admin'), async (_req: Request, res: Response) => {
   try {
-    const result = await bitcoinAnchoringService.runDailyAnchoringCycle();
+    const result = await bitcoinAnchoringService.runAnchoringCycle();
 
     if (!result) {
       return res.json({ message: 'No Merkle trees found to anchor', triggered: false });

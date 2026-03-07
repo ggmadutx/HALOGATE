@@ -637,7 +637,17 @@ class BitcoinAnchoringService {
       totalFeesSats: Number(feeResult?.total || 0),
       avgConfirmations: Math.round(Number(avgConfResult?.avg || 0)),
       lastAnchorTime: latestAnchor?.createdAt?.toISOString() || null,
-      anchorsByDay: [],
+      anchorsByDay: await (async () => {
+        const rows = await db.execute(sql`
+          SELECT DATE(created_at)::text AS date, COUNT(*)::int AS count
+          FROM bitcoin_anchors
+          WHERE anchor_type = 'meta_root'
+            AND created_at >= NOW() - INTERVAL '30 days'
+          GROUP BY DATE(created_at)
+          ORDER BY date ASC
+        `);
+        return ((rows.rows || rows) as any[]).map((r: any) => ({ date: r.date, count: Number(r.count) }));
+      })(),
     };
   }
 

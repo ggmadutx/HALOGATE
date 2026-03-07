@@ -69,16 +69,29 @@ async function anchorRootOnEvm(merkleRoot: string): Promise<{
     value: 0n,
   });
 
-  const receipt = await tx.wait(1);
-  if (!receipt) throw new Error('EVM transaction receipt was null');
-
   const explorerBase = getEvmExplorerBase();
-  logger.info(`[EVMAnchor] Anchored merkle root on-chain: ${receipt.hash} block=${receipt.blockNumber}`);
+
+  // Wait up to 90s for confirmation. If it times out the tx is still broadcast —
+  // we store blockNumber='pending' and the EVM confirmation poller fills it in.
+  let blockNumber: string;
+  try {
+    const receipt = await tx.wait(1, 90_000);
+    if (!receipt) throw new Error('EVM transaction receipt was null');
+    blockNumber = String(receipt.blockNumber);
+    logger.info(`[EVMAnchor] Confirmed on-chain: ${receipt.hash} block=${receipt.blockNumber}`);
+  } catch (err: any) {
+    if (err.code === 'TIMEOUT' || err.message?.includes('timeout') || err.message?.includes('TIMEOUT')) {
+      blockNumber = 'pending';
+      logger.warn(`[EVMAnchor] TX broadcast but confirmation timed out — stored as pending: ${tx.hash}`);
+    } else {
+      throw err;
+    }
+  }
 
   return {
-    transactionHash: receipt.hash,
-    blockNumber: String(receipt.blockNumber),
-    explorerUrl: `${explorerBase}${receipt.hash}`,
+    transactionHash: tx.hash,
+    blockNumber,
+    explorerUrl: `${explorerBase}${tx.hash}`,
     isSimulated: false,
   };
 }
