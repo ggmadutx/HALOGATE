@@ -564,6 +564,29 @@ class BitcoinAnchoringService {
     }));
   }
 
+  /**
+   * Returns pending non-simulated meta_root anchors whose createdAt is older
+   * than stallHours with fewer than MIN_CONFIRMATIONS. Used by the confirmation
+   * poller to fire stall alerts.
+   */
+  async getStalledAnchors(stallHours = 4): Promise<Array<{ id: number; bitcoinTxId: string; createdAt: Date; confirmations: number }>> {
+    const cutoff = new Date(Date.now() - stallHours * 60 * 60 * 1000);
+    const stalled = await db.select({
+      id: bitcoinAnchors.id,
+      bitcoinTxId: bitcoinAnchors.bitcoinTxId,
+      createdAt: bitcoinAnchors.createdAt,
+      confirmations: bitcoinAnchors.confirmations,
+    })
+      .from(bitcoinAnchors)
+      .where(and(
+        eq(bitcoinAnchors.status, 'pending'),
+        eq(bitcoinAnchors.isSimulated, false),
+        eq(bitcoinAnchors.anchorType, 'meta_root'),
+        sql`${bitcoinAnchors.createdAt} < ${cutoff}`,
+      ));
+    return stalled.filter(a => !!a.bitcoinTxId) as Array<{ id: number; bitcoinTxId: string; createdAt: Date; confirmations: number }>;
+  }
+
   async getPackagesForOrg(orgId: string): Promise<any[]> {
     return db.select().from(evidenceVerificationPackages)
       .where(eq(evidenceVerificationPackages.orgId, orgId))
