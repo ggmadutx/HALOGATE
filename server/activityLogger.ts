@@ -63,6 +63,8 @@ const eventSeverityMap: Record<PlatformEventType, "info" | "warning" | "error" |
   [PLATFORM_EVENTS.RCSA_CONTROL_CUSTOMIZED]: "info",
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: "info",
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: "info",
+
+  [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: "info",
 };
 
 const eventTitleMap: Record<PlatformEventType, (data: Record<string, unknown>) => string> = {
@@ -104,6 +106,8 @@ const eventTitleMap: Record<PlatformEventType, (data: Record<string, unknown>) =
   [PLATFORM_EVENTS.RCSA_CONTROL_CUSTOMIZED]: (data) => `RCSA Control Customized: ${data.controlTitle || data.controlId || "Control"}`,
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: (data) => `RCSA Control Updated: ${data.controlTitle || data.controlId || "Control"}`,
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: (data) => `RCSA Control Exported: ${data.exportCount || 1} control(s) as ${data.exportType || "document"}`,
+
+  [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (data) => `Bitcoin Anchor Confirmed: ${data.confirmations || 6} confirmations on block #${data.blockHeight || '—'}`,
 };
 
 const eventDescriptionMap: Record<PlatformEventType, (data: Record<string, unknown>) => string> = {
@@ -145,6 +149,8 @@ const eventDescriptionMap: Record<PlatformEventType, (data: Record<string, unkno
   [PLATFORM_EVENTS.RCSA_CONTROL_CUSTOMIZED]: (data) => `RCSA control "${data.controlTitle || data.controlId || ""}" from ${data.framework || "framework"} was customized for your organization`,
   [PLATFORM_EVENTS.RCSA_CONTROL_UPDATED]: (data) => `RCSA control "${data.controlTitle || data.controlId || ""}" was updated with new settings`,
   [PLATFORM_EVENTS.RCSA_CONTROL_EXPORTED]: (data) => `${data.exportCount || 1} RCSA control(s) exported as ${data.exportType || "document"} format`,
+
+  [PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED]: (data) => `Compliance evidence anchored to Bitcoin (txId: ${String(data.bitcoinTxId || '').slice(0, 16)}..., block #${data.blockHeight || '—'}, ${data.confirmations || 6} confirmations, signing: ${data.signingMode || 'simulation'})`,
 };
 
 function createActivityFromEvent(event: PlatformEventData): Activity {
