@@ -78,6 +78,9 @@ interface VerificationPackageJson {
   generatedAt: string;
   certificateId: string;
   verificationInstructions: string;
+  verificationUrl: string;
+  verifiableCredentialUrl: string;
+  qrCodeUrl: string;
 }
 
 class BitcoinAnchoringService {
@@ -552,6 +555,9 @@ class BitcoinAnchoringService {
       } : null,
       generatedAt: new Date().toISOString(),
       certificateId: certId,
+      verificationUrl: `${process.env.APP_URL || 'https://halogate.io'}/verify/${certId}`,
+      verifiableCredentialUrl: `${process.env.APP_URL || 'https://halogate.io'}/api/public/verification/vc/${certId}`,
+      qrCodeUrl: `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`${process.env.APP_URL || 'https://halogate.io'}/verify/${certId}`)}`,
       verificationInstructions: isSimulated
         ? 'NOTICE: This anchor is simulated and does not correspond to a real Bitcoin transaction. ' +
           'Independent verification against the Bitcoin blockchain is not possible.'

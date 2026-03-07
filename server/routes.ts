@@ -150,6 +150,7 @@ import partnerExportRoutes from "./routes/partnerExportRoutes";
 import demoAccessRoutes from "./routes/demoAccessRoutes";
 import publicLeadsRoutes from "./routes/public-leads";
 import { registerInterconnectednessRoutes } from "./routes/interconnectedness";
+import complianceIntelligenceRoutes from "./routes/complianceIntelligenceRoutes";
 import {
   seedProtocolSecurityData,
   getRegulatoryEvents,
@@ -3573,6 +3574,7 @@ export async function registerRoutes(
   registerAdminQuickActionsRoutes(app);
   await registerPublicApiRoutes(app);
   registerInterconnectednessRoutes(app);
+  app.use('/api/compliance', isAuthenticated, complianceIntelligenceRoutes);
 
   // ============================================
   // HALOGATE ADMIN - DEMO REQUEST MANAGEMENT

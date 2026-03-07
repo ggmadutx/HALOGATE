@@ -706,4 +706,76 @@ router.get('/bitcoin/certificate/:certificateId', verifyRateLimit, async (req: R
   }
 });
 
+// ─── W3C Verifiable Credential export ────────────────────────────────────────
+
+/**
+ * GET /api/public/verification/vc/:certificateId
+ *
+ * Returns a W3C Verifiable Credential (JSON-LD) for the given evidence
+ * verification package. The credential is unsigned (proof-of-concept without
+ * a DID key); production deployments should attach a linked-data proof using
+ * the operator's DID and a signing key from AWS KMS.
+ *
+ * Spec: https://www.w3.org/TR/vc-data-model/
+ */
+router.get('/vc/:certificateId', verifyRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { certificateId } = req.params;
+    const pkg = await bitcoinAnchoringService.getPackageByCertificateId(certificateId);
+
+    if (!pkg) {
+      return res.status(404).json({ error: 'Certificate not found' });
+    }
+
+    const packageJson = pkg.packageJson as any;
+
+    // Build W3C VC 1.1 document
+    const vc = {
+      '@context': [
+        'https://www.w3.org/2018/credentials/v1',
+        'https://w3id.org/security/suites/ed25519-2020/v1',
+      ],
+      type: ['VerifiableCredential', 'ComplianceEvidenceCredential'],
+      id: `urn:halogate:certificate:${certificateId}`,
+      issuer: 'did:web:halogate.io',
+      issuanceDate: packageJson.generatedAt || new Date().toISOString(),
+      credentialSubject: {
+        id: `urn:halogate:org:${pkg.orgId}`,
+        type: 'ComplianceEvidenceRecord',
+        certificateId,
+        documentHash: pkg.documentHash,
+        documentTitle: pkg.documentTitle || null,
+        documentType: pkg.documentType || null,
+        platform: 'Halogate',
+        signingMode: packageJson.signingMode || 'simulation',
+        isSimulated: pkg.isSimulated,
+        merkleProof: {
+          tenantMerkleRoot: pkg.tenantMerkleRoot,
+          metaMerkleRoot: pkg.metaMerkleRoot || null,
+        },
+        bitcoinAnchor: packageJson.bitcoinAnchor
+          ? {
+              txId: packageJson.bitcoinAnchor.txId,
+              blockHeight: packageJson.bitcoinAnchor.blockHeight,
+              blockHash: packageJson.bitcoinAnchor.blockHash,
+              blockTimestamp: packageJson.bitcoinAnchor.blockTimestamp,
+              confirmations: packageJson.bitcoinAnchor.confirmations,
+              explorerUrl: packageJson.bitcoinAnchor.explorerUrl,
+            }
+          : null,
+        verificationStatus: pkg.verificationStatus,
+        verificationInstructions: packageJson.verificationInstructions || null,
+      },
+      // proof section is intentionally omitted — add a linked-data proof
+      // (e.g. Ed25519Signature2020) in production via a DID + KMS signing step
+    };
+
+    res.setHeader('Content-Type', 'application/ld+json');
+    res.json(vc);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error generating VC:', error.message);
+    res.status(500).json({ error: 'Failed to generate Verifiable Credential' });
+  }
+});
+
 export default router;

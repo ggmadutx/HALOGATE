@@ -192,6 +192,10 @@ app.use((req, res, next) => {
   
   await registerRoutes(httpServer, app);
 
+  // Real-time anchor confirmation push via WebSocket
+  const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');
+  initAnchorWebSocketServer(httpServer);
+
   // Apply global tenant isolation middleware after auth is set up
   // This ensures tenant context is available for all authenticated API routes
   app.use(globalTenantIsolationMiddleware);
