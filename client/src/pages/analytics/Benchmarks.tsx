@@ -8,8 +8,105 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { RefreshCw, TrendingUp, TrendingDown, Target, Award, AlertTriangle, CheckCircle } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { RefreshCw, TrendingUp, TrendingDown, Target, Award, AlertTriangle, CheckCircle, Users } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from "recharts";
+
+interface OrgBenchmarkResult {
+  orgScore: number | null;
+  industry: string;
+  benchmark: {
+    industry: string;
+    cohortSize: number;
+    percentiles: { p25: number; p50: number; p75: number; p90: number };
+    average: number;
+  } | null;
+  percentileRank: number | null;
+  message: string;
+}
+
+function PeerBenchmarkCard() {
+  const { data, isLoading } = useQuery<OrgBenchmarkResult>({
+    queryKey: ["/api/compliance/benchmark"],
+  });
+
+  if (isLoading) {
+    return (
+      <Card data-testid="card-peer-benchmark">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Peer Benchmark</CardTitle>
+          <CardDescription>Your real percentile rank vs industry peers</CardDescription>
+        </CardHeader>
+        <CardContent><Skeleton className="h-40 w-full" /></CardContent>
+      </Card>
+    );
+  }
+
+  if (!data?.benchmark) {
+    return (
+      <Card data-testid="card-peer-benchmark">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Peer Benchmark</CardTitle>
+          <CardDescription>Your real percentile rank vs industry peers</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">{data?.message || "No peer data available yet."}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const { orgScore, percentileRank, benchmark, message } = data;
+  const pctData = [
+    { label: "P25", value: benchmark.percentiles.p25 },
+    { label: "P50", value: benchmark.percentiles.p50 },
+    { label: "P75", value: benchmark.percentiles.p75 },
+    { label: "P90", value: benchmark.percentiles.p90 },
+  ];
+
+  return (
+    <Card data-testid="card-peer-benchmark">
+      <CardHeader>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Peer Benchmark</CardTitle>
+            <CardDescription>{message}</CardDescription>
+          </div>
+          <Badge variant={percentileRank !== null && percentileRank >= 75 ? "default" : "secondary"}>
+            {percentileRank !== null ? `${percentileRank}th percentile` : "—"}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          {pctData.map((p) => (
+            <div key={p.label} className="text-center p-3 rounded-lg bg-muted/50">
+              <div className="text-xs text-muted-foreground mb-1">{p.label}</div>
+              <div className={`text-2xl font-bold ${orgScore !== null && orgScore >= p.value ? "text-green-600 dark:text-green-400" : ""}`}>
+                {p.value}
+              </div>
+            </div>
+          ))}
+        </div>
+        <ResponsiveContainer width="100%" height={160}>
+          <BarChart data={pctData} margin={{ top: 4, right: 40, left: 0, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+            <XAxis dataKey="label" className="text-xs" />
+            <YAxis domain={[0, 100]} className="text-xs" />
+            <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "6px" }} />
+            <Bar dataKey="value" name="Peer score" fill="hsl(var(--muted-foreground))" radius={[4, 4, 0, 0]} />
+            {orgScore !== null && (
+              <ReferenceLine y={orgScore} stroke="hsl(var(--primary))" strokeWidth={2} strokeDasharray="4 2"
+                label={{ value: `You (${orgScore})`, fill: "hsl(var(--primary))", fontSize: 11, position: "insideTopRight" }} />
+            )}
+          </BarChart>
+        </ResponsiveContainer>
+        <p className="text-xs text-muted-foreground text-center mt-2">
+          {benchmark.cohortSize} organisations in {benchmark.industry} · cohort average {benchmark.average}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
 
 interface BenchmarkComparison {
   summary: {
@@ -262,6 +359,8 @@ export default function Benchmarks() {
           </CardContent>
         </Card>
       </div>
+
+      <PeerBenchmarkCard />
 
       <Card data-testid="card-framework-chart">
         <CardHeader>

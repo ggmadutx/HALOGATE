@@ -109,6 +109,7 @@ const OccCryptoCustodyAuditProgram = lazy(() => import("@/pages/blockchain/OccCr
 const SalesBattlecard = lazy(() => import("@/pages/public/SalesBattlecard"));
 const ChainNetworksDashboard = lazy(() => import("@/pages/blockchain/ChainNetworksDashboard"));
 const AuditorVerificationGuide = lazy(() => import("@/pages/public/AuditorVerificationGuide"));
+const VerifyWidgetDemo = lazy(() => import("@/pages/public/VerifyWidgetDemo"));
 
 export const publicRoutes: RouteConfig[] = [
   { path: "/", component: LandingDatabox, category: "public" },
@@ -235,4 +236,5 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/wallet-screening-demo", component: WalletScreeningDemo, category: "public" },
   { path: "/dsar-automation-demo", component: DSARAutomationDemo, category: "public" },
   { path: "/auditor-guide", component: AuditorVerificationGuide, category: "public" },
+  { path: "/verify-widget", component: VerifyWidgetDemo, category: "public" },
 ];

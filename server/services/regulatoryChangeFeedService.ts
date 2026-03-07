@@ -14,7 +14,6 @@ import { db } from '../db';
 import { orgProfiles } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 import { logger } from '../logger';
-import { emitPlatformEvent, PLATFORM_EVENTS } from '../events';
 
 export type ChangeStatus = 'upcoming' | 'in_force' | 'consultation' | 'draft';
 export type ImpactLevel = 'critical' | 'high' | 'medium' | 'low';

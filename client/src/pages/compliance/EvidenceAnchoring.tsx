@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAnchorWebSocket } from "@/hooks/use-anchor-websocket";
+import { useAuth } from "@/hooks/use-auth";
 import {
   Table,
   TableBody,
@@ -558,6 +560,9 @@ function IntegrityCheckSection() {
 }
 
 export default function EvidenceAnchoring() {
+  const { user } = useAuth();
+  useAnchorWebSocket((user as any)?.orgProfileId ?? null);
+
   return (
     <div className="space-y-6 p-6">
       <div data-testid="header-evidence-anchoring">
