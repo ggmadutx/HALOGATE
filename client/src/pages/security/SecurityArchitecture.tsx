@@ -153,13 +153,13 @@ const complianceBadges = [
   {
     framework: "SOC 2 Type II",
     status: "Architected for SOC 2 Type II",
-    label: "(Certification In Progress)",
+    label: "(Audit Planned Q3 2026)",
     icon: Shield,
   },
   {
     framework: "ISO 27001",
-    status: "Architected for ISO 27001",
-    label: "(Certification In Progress)",
+    status: "Self-Assessment Complete",
+    label: "(Stage 1 Audit Q4 2026)",
     icon: FileCheck,
   },
   {

@@ -168,7 +168,7 @@ export default function SubProcessorRegistry() {
               All sub-processors are contractually bound to protect your data and maintain appropriate security measures.
             </p>
             <p className="text-sm text-[#A0B1C0]">
-              <strong className="text-[#E8EEF2]">Last Updated:</strong> January 11, 2026 | <strong className="text-[#E8EEF2]">Total Sub-Processors:</strong> {subProcessors.length}
+              <strong className="text-[#E8EEF2]">Last Updated:</strong> March 2026 | <strong className="text-[#E8EEF2]">Total Sub-Processors:</strong> {subProcessors.length}
             </p>
           </div>
         </section>

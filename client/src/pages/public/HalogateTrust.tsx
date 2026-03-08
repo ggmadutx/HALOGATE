@@ -211,7 +211,7 @@ export default function HalogateTrust() {
         <section className="py-20 px-4 sm:px-6 border-b border-[#2D3F54]">
           <div className="max-w-4xl mx-auto text-center">
             <Badge className="mb-6 bg-[#64FFDA]/20 text-[#64FFDA] border-[#64FFDA]/30 text-xs uppercase tracking-wide">
-              Updated: February 10, 2026
+              Updated: March 8, 2026
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold text-[#E8EEF2] mb-6">
               Halogate Trust Center
@@ -223,7 +223,7 @@ export default function HalogateTrust() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Badge variant="outline" className="border-[#64FFDA]/30 text-[#64FFDA]">
                 <CheckCircle2 className="w-3 h-3 mr-1" />
-                56 Security Policies
+                56 Security & Compliance Policies
               </Badge>
               <Badge variant="outline" className="border-[#64FFDA]/30 text-[#64FFDA]">
                 <Shield className="w-3 h-3 mr-1" />
@@ -829,7 +829,7 @@ export default function HalogateTrust() {
             <Card className="bg-[#1A2332] border-[#2D3F54] mb-6">
               <CardContent className="p-6">
                 <p className="text-[#A0B1C0] mb-4">
-                  Our comprehensive 56 security and compliance policies cover SOC 2, ISO 27001, GDPR, and CCPA requirements.
+                  Our comprehensive framework includes 15 core security policies (POL-001 to POL-015) plus 41 additional compliance and governance policies, totaling 56 across SOC 2, ISO 27001, GDPR, and CCPA requirements.
                   All policies were created in January 2026 and are signed by our Founder/CEO.
                 </p>
                 <div className="grid md:grid-cols-2 gap-3">

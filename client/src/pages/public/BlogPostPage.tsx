@@ -164,7 +164,7 @@ const blogPostsData: Record<string, BlogPostData> = {
       </>
     ),
   },
-  "esma-sec-convergence": {
+  "esma-sec-comparison": {
     title: "ESMA and the SEC: Same Mission, Different Playbooks \u2014 What It Means for Your Compliance Program",
     subtitle: "Both agencies want to protect investors and regulate crypto markets. But their approaches couldn\u2019t be more different \u2014 and operating in both jurisdictions is where companies are getting caught.",
     category: "Regulatory Intelligence",

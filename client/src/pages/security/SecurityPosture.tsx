@@ -51,16 +51,16 @@ export default function SecurityPosture() {
     {
       id: "vuln-scanning",
       title: "Continuous Vulnerability Scanning",
-      status: "in-progress" as const,
+      status: "complete" as const,
       targetDate: "Q1 2026",
-      description: "Automated vulnerability detection and monitoring",
+      description: "Automated vulnerability detection and monitoring — active",
     },
     {
       id: "csa-star",
       title: "CSA STAR Level 1 Self-Assessment",
-      status: "in-progress" as const,
-      targetDate: "Q1 2026",
-      description: "Cloud Security Alliance CAIQ self-assessment questionnaire",
+      status: "complete" as const,
+      targetDate: "Feb 2026",
+      description: "Cloud Security Alliance CAIQ self-assessment — listed on CSA STAR Registry",
     },
     {
       id: "soc2-type1",
@@ -80,8 +80,8 @@ export default function SecurityPosture() {
       id: "iso27001",
       title: "ISO 27001 Certification",
       status: "planned" as const,
-      targetDate: "Q2 2027",
-      description: "International information security management certification",
+      targetDate: "Q4 2026",
+      description: "International information security management certification (self-assessment complete)",
     },
   ];
 
@@ -170,7 +170,7 @@ export default function SecurityPosture() {
                   <div>
                     <CardTitle className="text-3xl font-bold mb-1">Security and Privacy Posture</CardTitle>
                     <CardDescription className="text-sm">
-                      Document Version 1.1 | Effective: January 24, 2026
+                      Document Version 1.2 | Effective: March 8, 2026
                     </CardDescription>
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export default function SecurityPosture() {
                   This document outlines our security controls, privacy practices, data handling procedures, and regulatory
                   compliance posture to provide transparency to customers, partners, and regulatory authorities. Our platform
                   features mandatory multi-tenant architecture with zero-tolerance PII leakage policies, Chain Evidence Mesh
-                  supporting 61 blockchain networks, and comprehensive DSAR automation.
+                  supporting 30+ blockchain networks, and comprehensive DSAR automation.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-6 border-t">
                   <div className="space-y-1">
@@ -219,7 +219,7 @@ export default function SecurityPosture() {
                       </CardDescription>
                     </div>
                     <Badge variant="outline" className="border-primary/50 text-primary">
-                      Updated January 2026
+                      Updated March 2026
                     </Badge>
                   </div>
                 </CardHeader>
@@ -228,8 +228,7 @@ export default function SecurityPosture() {
                     <p className="text-sm text-muted-foreground">
                       <strong>Our Commitment:</strong> As a startup, we're transparent about where we are in our security journey.
                       We've architected our platform to meet enterprise security requirements from day one, and we're actively
-                      pursuing formal certifications on the timeline below. We're currently completing SIG Lite and CSA STAR Level 1
-                      assessments (target: end of February 2026).
+                      pursuing formal certifications on the timeline below. CSA STAR Level 1 achieved February 2026. SIG Lite and VSA questionnaires complete.
                     </p>
                   </div>
                   
@@ -309,12 +308,12 @@ export default function SecurityPosture() {
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-base">Vulnerability Scanning</CardTitle>
-                          <Badge className="bg-primary/10 text-primary border-primary/30">In Progress</Badge>
+                          <Badge className="bg-green-500/10 text-green-500 border-green-500/30">Active</Badge>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-muted-foreground mb-3">
-                          Continuous automated vulnerability detection across our infrastructure 
+                          Continuous automated vulnerability detection active across our infrastructure 
                           and application layers.
                         </p>
                         <div className="text-xs text-muted-foreground space-y-1">
@@ -329,16 +328,16 @@ export default function SecurityPosture() {
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-base">Security Questionnaires</CardTitle>
-                          <Badge className="bg-primary/10 text-primary border-primary/30">In Progress</Badge>
+                          <Badge className="bg-green-500/10 text-green-500 border-green-500/30">Complete</Badge>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-muted-foreground mb-3">
-                          Currently completing standard security questionnaires for enterprise customers.
+                          Standard security questionnaires completed and available for enterprise customers.
                         </p>
                         <div className="text-xs text-muted-foreground space-y-1">
-                          <p><strong>SIG Lite:</strong> In progress (Target: January 15, 2026)</p>
-                          <p><strong>VSA:</strong> In progress (Target: January 15, 2026)</p>
+                          <p><strong>SIG Lite:</strong> Complete</p>
+                          <p><strong>VSA:</strong> Complete</p>
                           <p><strong>Custom:</strong> Completed within 5 business days</p>
                         </div>
                       </CardContent>
@@ -348,13 +347,13 @@ export default function SecurityPosture() {
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
                           <CardTitle className="text-base">CSA STAR Assessment</CardTitle>
-                          <Badge className="bg-primary/10 text-primary border-primary/30">In Progress</Badge>
+                          <Badge className="bg-green-500/10 text-green-500 border-green-500/30">Listed</Badge>
                         </div>
                       </CardHeader>
                       <CardContent>
                         <p className="text-sm text-muted-foreground mb-3">
-                          Currently completing Cloud Security Alliance STAR Level 1 self-assessment based on the
-                          Consensus Assessments Initiative Questionnaire (CAIQ). Target completion: February 28, 2026.
+                          Cloud Security Alliance STAR Level 1 self-assessment complete. Halogate is listed on the
+                          CSA STAR Registry as of February 10, 2026.
                         </p>
                         <div className="text-xs text-muted-foreground space-y-1">
                           <p><strong>Standard:</strong> CSA CCM v4</p>
@@ -1172,7 +1171,7 @@ export default function SecurityPosture() {
                   <div className="bg-muted/50 rounded-lg p-4">
                     <p className="text-sm text-muted-foreground">
                       <strong>Our Path Forward:</strong> While we inherit robust infrastructure security from certified providers, 
-                      we are pursuing our own SOC 2 Type II certification (Q3 2026) and ISO 27001 certification (Q2 2027) to provide 
+                      we are pursuing our own SOC 2 Type I audit (Q3 2026), SOC 2 Type II (Q1 2027), and ISO 27001 Stage 1 audit (Q4 2026) to provide 
                       customers with direct attestation of our application-layer security controls.
                     </p>
                   </div>
@@ -1486,15 +1485,15 @@ export default function SecurityPosture() {
                       </TableRow>
                       <TableRow>
                         <TableCell className="font-medium">ISO 27001</TableCell>
-                        <TableCell><Badge variant="outline">Planned</Badge></TableCell>
-                        <TableCell className="text-sm text-muted-foreground">Q2 2027</TableCell>
-                        <TableCell className="text-sm">ISMS designed; formal certification to follow SOC 2</TableCell>
+                        <TableCell><Badge className="bg-green-500/10 text-green-500 border-green-500/30">Self-Assessment Complete</Badge></TableCell>
+                        <TableCell className="text-sm text-muted-foreground">Q4 2026</TableCell>
+                        <TableCell className="text-sm">133/133 controls assessed; Stage 1 audit targeted Q4 2026</TableCell>
                       </TableRow>
                       <TableRow>
                         <TableCell className="font-medium">CSA STAR Level 1</TableCell>
-                        <TableCell><Badge className="bg-primary/10 text-primary border-primary/30">In Progress</Badge></TableCell>
-                        <TableCell className="text-sm text-muted-foreground">Q1 2026</TableCell>
-                        <TableCell className="text-sm">Self-assessment questionnaire (CAIQ) - Target: February 28, 2026</TableCell>
+                        <TableCell><Badge className="bg-green-500/10 text-green-500 border-green-500/30">Listed</Badge></TableCell>
+                        <TableCell className="text-sm text-muted-foreground">Feb 2026</TableCell>
+                        <TableCell className="text-sm">CAIQ self-assessment complete — listed on CSA STAR Registry</TableCell>
                       </TableRow>
                       <TableRow>
                         <TableCell className="font-medium">Penetration Test</TableCell>
@@ -1597,7 +1596,7 @@ export default function SecurityPosture() {
             </section>
 
             <div className="text-center text-sm text-muted-foreground pb-8">
-              <p>Document Version 1.0 | Last Updated: January 1, 2026</p>
+              <p>Document Version 1.2 | Last Updated: March 8, 2026</p>
               <p className="mt-1">For the most current version, please contact support@halogate.io</p>
             </div>
           </main>

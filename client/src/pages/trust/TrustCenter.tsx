@@ -178,10 +178,10 @@ export default function TrustCenter() {
       { id: "4", name: "Privacy by Design", issuer: "Self-Assessment", status: "pending", expiresAt: "" },
     ],
     documents: [
-      { id: "1", title: "Security Practices Overview", category: "policy", description: "How we build with security in mind", fileUrl: "#", updatedAt: "2024-11-01" },
-      { id: "2", title: "Privacy Policy", category: "policy", description: "How we handle data", fileUrl: "#", updatedAt: "2024-10-15" },
-      { id: "3", title: "Compliance Roadmap", category: "policy", description: "Our path to formal certifications", fileUrl: "#", updatedAt: "2024-09-01" },
-      { id: "4", title: "Platform Architecture", category: "policy", description: "Technical security overview", fileUrl: "#", updatedAt: "2024-08-01" },
+      { id: "1", title: "Security Practices Overview", category: "policy", description: "How we build with security in mind", fileUrl: "#", updatedAt: "2026-03-08" },
+      { id: "2", title: "Privacy Policy", category: "policy", description: "How we handle data", fileUrl: "#", updatedAt: "2026-03-08" },
+      { id: "3", title: "Compliance Roadmap", category: "policy", description: "Our path to formal certifications", fileUrl: "#", updatedAt: "2026-03-08" },
+      { id: "4", title: "Platform Architecture", category: "policy", description: "Technical security overview", fileUrl: "#", updatedAt: "2026-03-08" },
     ],
     faqs: [
       { id: "1", question: "Are you certified?", answer: "Yes — Halogate is listed on the CSA STAR Registry (Level 1, CAIQ self-assessment) as of February 2026. We are also actively pursuing SOC 2 Type II and ISO 27001 certifications." },

@@ -43,7 +43,7 @@ const aiFeatures = [
       "Share your content with other customers",
       "Use your policies to train external models",
     ],
-    models: "OpenAI GPT-4o, Anthropic Claude 3.5",
+    models: "OpenAI GPT-4o, Anthropic Claude 3.5 Sonnet",
     dataRetention: "Prompts/responses deleted within 30 days",
   },
   {
@@ -98,7 +98,7 @@ export default function AITransparency() {
         <section className="py-20 px-4 sm:px-6">
           <div className="max-w-4xl mx-auto">
             <Badge className="mb-6 bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide">
-              Last Updated: January 2026
+              Last Updated: March 2026
             </Badge>
             <div className="flex items-center gap-4 mb-4">
               <Button variant="ghost" size="icon" data-testid="button-back" asChild>
@@ -313,7 +313,7 @@ export default function AITransparency() {
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle2 className="h-4 w-4 text-[#64FFDA] mt-0.5" />
-                          <span><strong>Anthropic</strong> - Claude 3.5 for compliance analysis and document review</span>
+                          <span><strong>Anthropic</strong> - Claude 3.5 Sonnet for compliance analysis and document review</span>
                         </li>
                         <li className="flex items-start gap-2">
                           <CheckCircle2 className="h-4 w-4 text-[#64FFDA] mt-0.5" />

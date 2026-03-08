@@ -78,7 +78,7 @@ export default function Subprocessors() {
               </h1>
             </div>
             <p className="text-[#A0B1C0] mb-2">
-              Last updated: January 2026
+              Last updated: March 2026
             </p>
             <p className="text-lg text-[#A0B1C0]">
               Halogate uses the following third-party service providers (subprocessors) to help deliver our services. 

@@ -55,7 +55,7 @@ export default function LicensingFAQ() {
                 <HelpCircle className="h-8 w-8 text-[#64FFDA]" />
               </div>
               <Badge className="bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide">
-                Sales Resource
+                Last Updated: March 2026
               </Badge>
             </div>
 

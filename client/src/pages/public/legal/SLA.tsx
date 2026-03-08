@@ -31,7 +31,7 @@ export default function SLA() {
         <section className="py-20 px-4 sm:px-6">
           <div className="max-w-6xl mx-auto">
             <Badge className="mb-6 bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide">
-              Last Updated: January 2026
+              Last Updated: March 2026
             </Badge>
             <div className="flex items-center gap-4 mb-4">
               <Button variant="ghost" size="icon" data-testid="button-back" asChild>

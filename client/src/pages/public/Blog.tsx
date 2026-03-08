@@ -53,7 +53,7 @@ const blogPosts: BlogPost[] = [
     category: "Regulatory Intelligence",
     readTime: "10 min",
     publishedDate: "February 2026",
-    slug: "esma-sec-convergence",
+    slug: "esma-sec-comparison",
     featured: true,
   },
   {

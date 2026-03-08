@@ -95,7 +95,7 @@ const comparisonData: ComparisonCategory[] = [
       { feature: "Blockchain Integrations", halogate: "20 connectors", onetrust: "no", vanta: "no", drata: "no", cyberarrow: "no" },
       { feature: "Workflow Automation", halogate: "120+ workflows", onetrust: "enterprise", vanta: "yes", drata: "yes", cyberarrow: "90% automated" },
       { feature: "Continuous Monitoring", halogate: "yes", onetrust: "yes", vanta: "yes", drata: "yes", cyberarrow: "yes" },
-      { feature: "AI Compliance Assistant", halogate: "GPT-4 powered", onetrust: "enterprise", vanta: "yes", drata: "yes", cyberarrow: "Virtual CISO" },
+      { feature: "AI Compliance Assistant", halogate: "Multi-model AI", onetrust: "enterprise", vanta: "yes", drata: "yes", cyberarrow: "Virtual CISO" },
       { feature: "Auto-Evidence Collection", halogate: "yes", onetrust: "yes", vanta: "yes", drata: "yes", cyberarrow: "yes" },
     ],
   },
@@ -104,9 +104,9 @@ const comparisonData: ComparisonCategory[] = [
     icon: DollarSign,
     rows: [
       { feature: "Published Pricing", halogate: "yes", onetrust: "no", vanta: "Partial", drata: "no", cyberarrow: "no" },
-      { feature: "Readiness/Entry (Annual)", halogate: "$7,700", onetrust: "$11,500+", vanta: "$7,500+", drata: "$10,000+", cyberarrow: "Contact sales" },
-      { feature: "GDPR Operations (Annual)", halogate: "$19,200", onetrust: "$40,000+", vanta: "$19,000+", drata: "$20,000+", cyberarrow: "Contact sales" },
-      { feature: "Enterprise (Annual)", halogate: "$48,000", onetrust: "$150,000+", vanta: "$80,000+", drata: "$80,000+", cyberarrow: "$50K-150K+" },
+      { feature: "Starter (Annual)", halogate: "$12,000", onetrust: "$11,500+", vanta: "$7,500+", drata: "$10,000+", cyberarrow: "Contact sales" },
+      { feature: "Business (Annual)", halogate: "$48,000", onetrust: "$40,000+", vanta: "$19,000+", drata: "$20,000+", cyberarrow: "Contact sales" },
+      { feature: "Enterprise (Annual)", halogate: "$96,000", onetrust: "$150,000+", vanta: "$80,000+", drata: "$80,000+", cyberarrow: "$50K-150K+" },
       { feature: "Web3 Founding Partner", halogate: "$48K (50% off)", onetrust: "N/A", vanta: "N/A", drata: "N/A", cyberarrow: "N/A" },
       { feature: "Framework Add-on Fees", halogate: "no", onetrust: "Per module", vanta: "$5K each", drata: "$5K each", cyberarrow: "Included" },
       { feature: "Price Increase Caps", halogate: "yes", onetrust: "10-80%", vanta: "10-40%", drata: "10-40%", cyberarrow: "Unknown" },
@@ -139,7 +139,7 @@ const blockchainToolsComparison: BlockchainToolRow[] = [
   { tool: "Scorechain", focus: "AML/Compliance", annualCost: "Custom", miCa: false, dora: false, travelRule: true, grc: false },
   { tool: "Elliptic", focus: "Risk Detection", annualCost: "$50K+", miCa: false, dora: false, travelRule: true, grc: false },
   { tool: "MiCA Consulting", focus: "Licensing", annualCost: "€150K-500K (project)", miCa: true, dora: false, travelRule: false, grc: false },
-  { tool: "Halogate", focus: "Full Compliance Platform", annualCost: "$72K-384K", miCa: true, dora: true, travelRule: true, grc: true },
+  { tool: "Halogate", focus: "Full Compliance Platform", annualCost: "$48K-192K", miCa: true, dora: true, travelRule: true, grc: true },
 ];
 
 function renderValue(value: FeatureValue) {
@@ -280,7 +280,7 @@ export default function CompetitiveComparison() {
                 </div>
                 <div className="flex justify-between items-center py-3 bg-primary/10 rounded px-3">
                   <span className="font-semibold">Halogate Web3 Plans</span>
-                  <span className="font-bold text-primary">$72,000 - $384,000/yr</span>
+                  <span className="font-bold text-primary">$48,000 - $192,000/yr</span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-4 text-center">
                   One platform. Comprehensive blockchain + traditional compliance coverage.

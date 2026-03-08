@@ -425,7 +425,7 @@ const halogateCapabilities = [
   },
   { 
     title: "AI Compliance Engine", 
-    description: "GPT-4 powered gap resolution, policy generation, and risk assessment",
+    description: "AI-powered gap resolution, policy generation, and risk assessment",
     icon: Brain,
     stat: "85%",
     statLabel: "Time Saved"

@@ -59,3 +59,13 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture (Option 4). Daily batched OP_RETURN transactions anchor meta-Merkle roots to Bitcoin. Deterministic simulation mode for dev, real Bitcoin RPC for production. Verification via mempool.space. Fee ceiling mechanism with queue. Schema: `bitcoinAnchors`, `evidenceVerificationPackages` tables in `shared/schema-verification.ts`. Service: `server/services/bitcoinAnchoringService.ts`. Routes: public endpoints at `/api/public/verification/bitcoin/*`, authenticated at `/api/verification/my-anchors|my-packages|anchor-status|generate-package|partner/anchor-summary|admin/anchor-overview|admin/trigger-anchor`. Frontend: Tenant (`/evidence-anchoring`), Partner (`/partners/evidence-anchoring`), Admin (`/halogate-admin/bitcoin-anchoring`). Public pages: enhanced `/verify` with package verification, `/auditor-guide`, updated Auditor Verification Portal. KBA articles in `knowledge_base_articles` table. Customer Portal Manual Section 21.
 -   **Monitoring (optional)**: Sentry (error tracking), PagerDuty (alerting)
+
+## Public Materials Consistency (March 2026 Refresh)
+-   **Pricing alignment**: CompetitiveComparison.tsx prices match Pricing.tsx tiers exactly. Blockchain Web3 range: $48K-$192K (Protocol $48K, Exchange $96K, Global $192K).
+-   **Policy count**: Trust Center badge reads "56 Security & Compliance Policies" with detail text explaining breakdown (15 core security POL-001–POL-015 + 41 compliance/governance = 56 total).
+-   **Blog slug**: Blog post #8 ESMA/SEC uses slug `esma-sec-comparison`; whitepaper uses `esma-sec-convergence` (no collision).
+-   **AI model names**: "Multi-model AI" in competitive comparison; "Claude 3.5 Sonnet" standardized everywhere; "AI-powered" in generic references (no specific model names in marketing copy).
+-   **Network count**: Standardized to "30+" across SecurityPosture.tsx and SecurityArchitecture.tsx.
+-   **Legal pages**: All 8 legal pages show "Last Updated: March 2026". LicensingFAQ now has a Last Updated badge.
+-   **SecurityPosture.tsx**: Document v1.2, Effective March 8 2026. CSA STAR = Listed, Vuln Scanning = Active, SIG Lite/VSA = Complete. ISO 27001 target = Q4 2026 (self-assessment complete). Cookie Policy uses "OIDC Authentication" (not "Replit Auth").
+-   **SecurityArchitecture.tsx**: SOC 2 = "Audit Planned Q3 2026", ISO 27001 = "Self-Assessment Complete (Stage 1 Audit Q4 2026)".
