@@ -310,7 +310,7 @@ export default function LandingDatabox() {
       <section className="pt-32 pb-20 px-6 relative z-10" aria-label="Hero">
 
         <div
-          className="max-w-5xl mx-auto text-center relative z-10 transition-all duration-[600ms] ease-out"
+          className="max-w-5xl mx-auto text-center relative z-10 transition-all duration-700 ease-out"
           style={{
             opacity: heroVisible ? 1 : 0,
             transform: heroVisible ? "translateY(0)" : "translateY(16px)",
