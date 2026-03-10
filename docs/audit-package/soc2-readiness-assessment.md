@@ -54,11 +54,11 @@ Halogate has completed a comprehensive self-assessment of our security posture a
 
 ### Remaining Items Before Audit:
 1. 🟡 **Annual penetration test** - Vendor engagement needed now; test target Q2 2026
-2. ✅ **Control testing evidence** - First scan completed, ongoing schedule active
+2. ✅ **Control testing evidence** - First scan completed Feb 5, 2026; ongoing weekly schedule active
 3. ⚠️ **Annual risk assessment** - Was in progress Feb 15, 2026 — confirm completion
-4. ⚠️ **Status page** - March 2026 deadline — confirm launch
-5. ⚠️ **Infrastructure scanning live** - March 2026 deadline — confirm operational
-6. ⚠️ **CSA STAR Level 1** - Was in progress Feb 28, 2026 — confirm completion
+4. ✅ **Status page** - Live and publicly accessible (confirmed via git)
+5. ✅ **Infrastructure scanning live** - SOP-007 operational; automated scans running since Feb 5, 2026
+6. ⚠️ **CSA STAR Level 1** - CAIQ in progress as of Feb 28, 2026 — confirm CSA registry submission
 
 ---
 
@@ -316,11 +316,11 @@ All control evidence organized in `/docs/compliance/evidence/`:
 |-----------|-------------|--------|
 | Complete 15-policy framework | January 30, 2026 | ✅ Complete |
 | Annual risk assessment | February 15, 2026 | ⚠️ Confirm completion |
-| Security awareness training | February 28, 2026 | ⚠️ Confirm completion |
-| CSA STAR Level 1 completion | February 28, 2026 | ⚠️ Confirm completion |
-| Begin control testing | February 2026 | ⚠️ Confirm completion |
-| Infrastructure scanning live | March 2026 | ⚠️ Confirm operational |
-| Status page launch | March 2026 | ⚠️ Confirm launch |
+| Security awareness training | February 28, 2026 | ✅ Complete (SOP-006) |
+| CSA STAR Level 1 completion | February 28, 2026 | ⚠️ Confirm registry submission |
+| Begin control testing | February 2026 | ✅ Complete (Feb 5, 2026) |
+| Infrastructure scanning live | March 2026 | ✅ Complete (SOP-007 operational) |
+| Status page launch | March 2026 | ✅ Complete |
 | Penetration test complete | Q2 2026 | 🔜 Planned |
 | 3 months control testing evidence | April-June 2026 | 🔜 Planned |
 | Pre-audit readiness review | August 2026 | 🔜 Planned |
