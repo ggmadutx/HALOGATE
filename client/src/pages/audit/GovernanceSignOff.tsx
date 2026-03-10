@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   FileText, CheckCircle2, Clock, AlertTriangle, ShieldCheck, History, ChevronDown, ChevronUp, PenTool,
+  Eye, X, CalendarClock, TrendingUp,
 } from "lucide-react";
 
 interface GovernanceDocument {
@@ -80,6 +81,9 @@ const CATEGORY_BADGE_STYLES: Record<string, string> = {
   "ISO 27001": "bg-blue-500/10 text-blue-700 dark:text-blue-400",
   "ISO 27701": "bg-purple-500/10 text-purple-700 dark:text-purple-400",
   "SOC 2": "bg-teal-500/10 text-teal-700 dark:text-teal-400",
+  "Monthly Records": "bg-orange-500/10 text-orange-700 dark:text-orange-400",
+  "Policy Reviews": "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400",
+  "SOC 2 Evidence": "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400",
 };
 
 const SIGNER_ROLES = ["CEO", "CISO", "DPO", "Compliance Officer"];
@@ -92,6 +96,8 @@ export default function GovernanceSignOff() {
   const [documentVersion, setDocumentVersion] = useState("1.0");
   const [comments, setComments] = useState("");
   const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [draftDialogOpen, setDraftDialogOpen] = useState(false);
+  const [draftDocType, setDraftDocType] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: documentsData, isLoading: docsLoading } = useQuery<{ documents: GovernanceDocument[] }>({
@@ -105,6 +111,16 @@ export default function GovernanceSignOff() {
   const { data: historyData } = useQuery<{ signoffs: SignoffHistoryEntry[] }>({
     queryKey: ["/api/governance-signoffs/history"],
     enabled: historyExpanded,
+  });
+
+  const { data: draftData, isLoading: draftLoading } = useQuery<{
+    documentType: string;
+    documentTitle: string;
+    documentCategory: string;
+    content: string;
+  }>({
+    queryKey: [`/api/governance-signoffs/documents/${draftDocType}/draft`],
+    enabled: !!draftDocType && draftDialogOpen,
   });
 
   const signMutation = useMutation({
@@ -152,10 +168,21 @@ export default function GovernanceSignOff() {
     });
   };
 
+  const handleOpenDraftDialog = (docType: string) => {
+    setDraftDocType(docType);
+    setDraftDialogOpen(true);
+  };
+
   const documents = documentsData?.documents || [];
   const filteredDocuments = selectedTab === "all"
     ? documents
     : documents.filter(d => d.documentCategory === selectedTab);
+
+  // SOC 2 readiness: combine core SOC 2, SOC 2 Evidence, and Monthly Records
+  const soc2Categories = ["SOC 2", "SOC 2 Evidence", "Monthly Records", "Policy Reviews"];
+  const soc2Docs = documents.filter(d => soc2Categories.includes(d.documentCategory));
+  const soc2Signed = soc2Docs.filter(d => d.status === "signed").length;
+  const soc2ReadinessPct = soc2Docs.length > 0 ? Math.round((soc2Signed / soc2Docs.length) * 100) : 0;
 
   const isLoading = docsLoading || summaryLoading;
 
@@ -183,7 +210,7 @@ export default function GovernanceSignOff() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card data-testid="card-total-documents">
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Documents</CardTitle>
@@ -228,14 +255,38 @@ export default function GovernanceSignOff() {
             </div>
           </CardContent>
         </Card>
+        <Card data-testid="card-soc2-readiness">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">SOC 2 Readiness</CardTitle>
+            <TrendingUp className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-cyan-600 dark:text-cyan-400" data-testid="stat-soc2-readiness">
+              {soc2ReadinessPct}%
+            </div>
+            <div className="mt-1 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full rounded-full bg-cyan-500 transition-all"
+                style={{ width: `${soc2ReadinessPct}%` }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">{soc2Signed}/{soc2Docs.length} signed</p>
+          </CardContent>
+        </Card>
       </div>
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-        <TabsList data-testid="tabs-category-filter">
+        <TabsList data-testid="tabs-category-filter" className="flex-wrap h-auto gap-1">
           <TabsTrigger value="all" data-testid="tab-all">All</TabsTrigger>
           <TabsTrigger value="ISO 27001" data-testid="tab-iso27001">ISO 27001</TabsTrigger>
           <TabsTrigger value="ISO 27701" data-testid="tab-iso27701">ISO 27701</TabsTrigger>
-          <TabsTrigger value="SOC 2" data-testid="tab-soc2">SOC 2</TabsTrigger>
+          <TabsTrigger value="SOC 2" data-testid="tab-soc2">SOC 2 Policies</TabsTrigger>
+          <TabsTrigger value="SOC 2 Evidence" data-testid="tab-soc2-evidence">SOC 2 Evidence</TabsTrigger>
+          <TabsTrigger value="Monthly Records" data-testid="tab-monthly-records">
+            <CalendarClock className="h-3 w-3 mr-1" />
+            Monthly Records
+          </TabsTrigger>
+          <TabsTrigger value="Policy Reviews" data-testid="tab-policy-reviews">Policy Reviews</TabsTrigger>
         </TabsList>
 
         <TabsContent value={selectedTab} className="mt-4">
@@ -290,21 +341,32 @@ export default function GovernanceSignOff() {
                         : "N/A"}
                     </TableCell>
                     <TableCell>
-                      {doc.status === "signed" ? (
-                        <span className="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm" data-testid={`text-verified-${index}`}>
-                          <ShieldCheck className="h-4 w-4" />
-                          Verified
-                        </span>
-                      ) : (
+                      <div className="flex items-center gap-2">
+                        {doc.status === "signed" ? (
+                          <span className="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm" data-testid={`text-verified-${index}`}>
+                            <ShieldCheck className="h-4 w-4" />
+                            Verified
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handleOpenSignDialog(doc)}
+                            data-testid={`button-sign-${index}`}
+                          >
+                            <PenTool className="h-3 w-3 mr-1" />
+                            Sign
+                          </Button>
+                        )}
                         <Button
                           size="sm"
-                          onClick={() => handleOpenSignDialog(doc)}
-                          data-testid={`button-sign-${index}`}
+                          variant="ghost"
+                          onClick={() => handleOpenDraftDialog(doc.documentType)}
+                          data-testid={`button-view-draft-${index}`}
+                          title="View draft document"
                         >
-                          <PenTool className="h-3 w-3 mr-1" />
-                          Sign
+                          <Eye className="h-3 w-3" />
                         </Button>
-                      )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -455,6 +517,49 @@ export default function GovernanceSignOff() {
             >
               <PenTool className="h-4 w-4 mr-2" />
               {signMutation.isPending ? "Signing..." : "Sign Document"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Draft Document Preview Dialog */}
+      <Dialog open={draftDialogOpen} onOpenChange={(open) => { setDraftDialogOpen(open); if (!open) setDraftDocType(null); }}>
+        <DialogContent className="max-w-3xl max-h-[80vh] flex flex-col" data-testid="dialog-view-draft">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              {draftData?.documentTitle ?? "Document Draft"}
+            </DialogTitle>
+            <DialogDescription>
+              {draftData?.documentCategory && (
+                <Badge variant="outline" className={CATEGORY_BADGE_STYLES[draftData.documentCategory] || ""}>
+                  {draftData.documentCategory}
+                </Badge>
+              )}
+              {" "}Draft — review content before signing
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto mt-2 min-h-0">
+            {draftLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <Skeleton className="h-4 w-4/6" />
+              </div>
+            ) : draftData?.content ? (
+              <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed bg-muted/50 rounded-md p-4 border" data-testid="text-draft-content">
+                {draftData.content}
+              </pre>
+            ) : (
+              <p className="text-muted-foreground text-sm py-4 text-center">
+                No draft content available for this document type.
+              </p>
+            )}
+          </div>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => { setDraftDialogOpen(false); setDraftDocType(null); }} data-testid="button-close-draft">
+              <X className="h-4 w-4 mr-2" />
+              Close
             </Button>
           </DialogFooter>
         </DialogContent>

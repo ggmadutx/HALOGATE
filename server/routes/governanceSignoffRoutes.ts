@@ -5,6 +5,7 @@ import { eq, and, desc } from "drizzle-orm";
 import crypto from "crypto";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
+import { DOCUMENT_DRAFTS } from "../governance/documentDrafts";
 
 const router = Router();
 
@@ -43,6 +44,39 @@ const REQUIRED_DOCUMENTS = [
   { documentType: "sop-013-incident-response", documentCategory: "SOC 2", documentTitle: "SOP-013 Incident Response Execution", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "sop-014-bcdr-testing", documentCategory: "SOC 2", documentTitle: "SOP-014 Business Continuity Testing", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "sop-015-backup-recovery", documentCategory: "SOC 2", documentTitle: "SOP-015 Data Backup & Recovery", requiredRole: "CEO", renewalMonths: 12 },
+  // Monthly Records (must be renewed each month)
+  { documentType: "monthly-backup-restoration-test", documentCategory: "Monthly Records", documentTitle: "Monthly Backup & Restoration Test Record", requiredRole: "CISO", renewalMonths: 1 },
+  { documentType: "monthly-access-rights-review", documentCategory: "Monthly Records", documentTitle: "Monthly Access Rights Review", requiredRole: "CISO", renewalMonths: 1 },
+  { documentType: "monthly-vulnerability-scan", documentCategory: "Monthly Records", documentTitle: "Monthly Vulnerability Scan Report", requiredRole: "CISO", renewalMonths: 1 },
+  { documentType: "monthly-incident-log", documentCategory: "Monthly Records", documentTitle: "Monthly Incident Log Review", requiredRole: "CISO", renewalMonths: 1 },
+  { documentType: "monthly-change-log", documentCategory: "Monthly Records", documentTitle: "Monthly Change Management Log", requiredRole: "CISO", renewalMonths: 1 },
+  { documentType: "monthly-vendor-status-review", documentCategory: "Monthly Records", documentTitle: "Monthly Vendor Status Review", requiredRole: "Compliance Officer", renewalMonths: 1 },
+  { documentType: "monthly-ai-governance-report", documentCategory: "Monthly Records", documentTitle: "Monthly AI Governance Report", requiredRole: "Compliance Officer", renewalMonths: 1 },
+  // Policy Reviews — Annual attestation per GOV-028 review schedule
+  { documentType: "gov-001-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-001 Information Security Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-002-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-002 Acceptable Use Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-003-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-003 Access Control Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-004-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-004 Data Classification Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-007-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-007/008 Risk Management & Treatment — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-009-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-009/010 Business Continuity & DR — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-026-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-026 Incident Response Process — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  // SOC 2 Evidence — supporting audit evidence for Type 1 report
+  { documentType: "soc2-fraud-risk-assessment", documentCategory: "SOC 2 Evidence", documentTitle: "Fraud Risk Assessment (FRA-001)", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-risk-acceptance-register", documentCategory: "SOC 2 Evidence", documentTitle: "Risk Acceptance Register", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-ir-tabletop-report", documentCategory: "SOC 2 Evidence", documentTitle: "Incident Response Tabletop Exercise Report", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-security-awareness-attestation", documentCategory: "SOC 2 Evidence", documentTitle: "Security Awareness Training Attestation", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-background-check-attestation", documentCategory: "SOC 2 Evidence", documentTitle: "Background Check Policy Attestation", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-aws-vendor-assessment", documentCategory: "SOC 2 Evidence", documentTitle: "AWS Infrastructure Vendor Assessment", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-ai-vendor-assessment", documentCategory: "SOC 2 Evidence", documentTitle: "AI Services Vendor Assessment (OpenAI / Bedrock)", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-subprocessor-register", documentCategory: "SOC 2 Evidence", documentTitle: "Sub-Processor Register", requiredRole: "DPO", renewalMonths: 12 },
+  { documentType: "soc2-encryption-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Encryption & Key Management Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-secure-development-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Secure Development Lifecycle Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-availability-commitments", documentCategory: "SOC 2 Evidence", documentTitle: "Availability Commitments & SLA", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-bcdr-test-record", documentCategory: "SOC 2 Evidence", documentTitle: "BCDR Test Record", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-monitoring-procedures", documentCategory: "SOC 2 Evidence", documentTitle: "Security Monitoring Procedures", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-data-retention-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Data Retention & Disposal Policy", requiredRole: "CISO", renewalMonths: 12 },
+  { documentType: "soc2-org-chart-roles", documentCategory: "SOC 2 Evidence", documentTitle: "Organizational Chart & Roles", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-management-representation-letter", documentCategory: "SOC 2 Evidence", documentTitle: "Management Representation Letter", requiredRole: "CEO", renewalMonths: 12 },
 ];
 
 function computeHmacSignature(payload: Record<string, unknown>): string {
@@ -346,6 +380,33 @@ router.get("/summary", isAuthenticated, async (req: Request, res: Response) => {
   } catch (error) {
     logger.error("[Governance Signoffs] Failed to fetch summary", { error });
     res.status(500).json({ error: "Failed to fetch summary" });
+  }
+});
+
+/**
+ * GET /api/governance-signoffs/documents/:type/draft
+ * Return the pre-drafted content for a given document type.
+ */
+router.get("/documents/:type/draft", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const { type } = req.params;
+    const doc = REQUIRED_DOCUMENTS.find(d => d.documentType === type);
+    if (!doc) {
+      return res.status(404).json({ error: "Document type not found" });
+    }
+    const content = DOCUMENT_DRAFTS[type];
+    if (!content) {
+      return res.status(404).json({ error: "No draft available for this document type" });
+    }
+    res.json({
+      documentType: type,
+      documentTitle: doc.documentTitle,
+      documentCategory: doc.documentCategory,
+      content,
+    });
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to fetch document draft", { error });
+    res.status(500).json({ error: "Failed to fetch document draft" });
   }
 });
 
