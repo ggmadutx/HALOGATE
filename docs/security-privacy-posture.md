@@ -78,13 +78,9 @@ Continuous automated vulnerability detection across our infrastructure and appli
 - **Coverage:** CVSS-rated vulnerabilities
 - **SLA:** Critical: 24h, High: 7 days, Medium: 30 days
 
-### Security Questionnaires - *In Progress*
+### Security Questionnaires
 
-Currently completing standard security questionnaires for enterprise customers.
-
-- **SIG Lite:** In progress (Target: January 15, 2026)
-- **VSA:** In progress (Target: January 15, 2026)
-- **Custom:** Completed within 5 business days
+Custom security questionnaires completed within 5 business days upon request.
 
 ### CSA STAR Assessment - *Complete*
 
@@ -560,7 +556,6 @@ As a shared responsibility model, customers are responsible for:
 |-----------|--------|-------------|-------------|
 | **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026 | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
 | **CSA STAR Level 1 Self-Assessment** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
-| **SIG Lite / VSA Questionnaires** | ✅ Complete | January 15, 2026 | Standard enterprise security questionnaires |
 | **Independent Penetration Test** | Planned | Q2 2026 | Third-party security assessment by certified firm |
 | **SOC 2 Type I Audit** | Planned | Q3 2026 | Point-in-time assessment of security controls |
 | **SOC 2 Type II Audit** | Planned | Q1 2027 | Operational effectiveness over 6-12 month period |
@@ -598,7 +593,7 @@ Frameworks and regulations that Halogate helps customers achieve compliance with
 
 ### 14.4 Evidence Available Upon Request
 
-- Completed security questionnaires (SIG Lite, CAIQ - available Q1 2026)
+- CSA STAR Level 1 CAIQ (listed on CSA STAR Registry since February 10, 2026)
 - Architecture documentation
 - Data Processing Agreement template
 - Platform security overview
