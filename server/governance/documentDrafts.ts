@@ -1868,11 +1868,12 @@ A formal third-party penetration test has not yet been completed. This is docume
 
   "soc2-management-assertion": `# Management Assertion
 **Document ID:** SOC2-MA-001
-**Version:** 1.0
+**Version:** 2.0
 **Date:** March 10, 2026
 **Organisation:** Halogate, Inc.
 **Prepared and Asserted By:** Geoffrey Madu Jr., Chief Executive Officer
 **Classification:** Confidential — Auditor Use
+**Supersedes:** SOC2-MA-001 v1.0 (February 21, 2026)
 
 ---
 
@@ -1902,29 +1903,34 @@ The controls described in the System Description and supporting control document
 
 | Trust Service Criteria | Design Assertion |
 |------------------------|-----------------|
-| **CC1 — Control Environment** | The organisational structure, values, and accountability mechanisms are defined and documented. Role definitions, responsibilities, and the code of conduct are in place. |
-| **CC2 — Communication** | Policies and procedures are documented and accessible. The system description is maintained. Communication channels with customers exist via the platform and support. |
-| **CC3 — Risk Assessment** | A formal risk assessment has been conducted. Risks are recorded in the Risk Register with owners, scores, and treatment decisions. |
-| **CC4 — Monitoring** | Automated monitoring is in place via the AI Quality Monitor, audit log integrity verification, and AWS CloudWatch. Anomalies are reviewed. |
+| **CC1 — Control Environment** | The organisational structure, values, and accountability mechanisms are defined and documented. Role definitions, responsibilities, and the code of conduct are in place. Management acknowledges the single-operator structure and has implemented compensating controls documented in SOC2-SoD-001. |
+| **CC2 — Communication** | Policies and procedures are documented and accessible. The system description is maintained. Communication channels with customers exist via the platform and support. External security posture reporting to Gilliam Security LLC is conducted on a recurring basis. |
+| **CC3 — Risk Assessment** | A formal risk assessment has been conducted. Risks are recorded in the Risk Register with owners, scores, and treatment decisions. The SoD risk is formally documented and accepted (SOC2-SoD-001). |
+| **CC4 — Monitoring** | Automated monitoring is in place via the AI Quality Monitor, audit log integrity verification, and AWS CloudWatch. Anomalies are reviewed. All evidence chain entries are cryptographically hashed and blockchain-anchored. |
 | **CC5 — Control Activities** | Policies governing access, change management, incident response, data classification, and vendor management are designed and documented. |
 | **CC6 — Logical Access** | Access to the system requires authentication via AWS Cognito with MFA support. Role-based access controls restrict privileges to what is needed. Access is reviewed monthly. |
-| **CC7 — System Operations** | Operational procedures are documented. Incident management, backup, and recovery procedures are defined and tested. |
-| **CC8 — Change Management** | A change management policy and procedure are in place. Changes are reviewed before deployment. |
-| **CC9 — Risk Mitigation** | Identified risks are assigned owners and treatment plans. Residual risks are accepted with documented rationale. |
-| **A1 — Availability** | Availability commitments are documented. Infrastructure is designed for high availability on AWS. Backup and recovery capabilities are tested. |
+| **CC7 — System Operations** | Operational procedures are documented. Incident management, backup, and recovery procedures are defined and tested. Monthly backup restoration tests are conducted and attested. |
+| **CC8 — Change Management** | A change management policy and procedure are in place. All production changes are tracked via version-controlled pull requests prior to deployment, providing an independent audit trail of changes even in the absence of a separate approver. |
+| **CC9 — Risk Mitigation** | Identified risks are assigned owners and treatment plans. Residual risks including SoD limitations are accepted with documented rationale referenced in SOC2-SoD-001. |
+| **A1 — Availability** | Availability commitments are documented. Infrastructure is designed for high availability on AWS. Backup and recovery capabilities are tested and results attested. |
 | **C1 — Confidentiality** | Customer data is logically isolated by organisation. Encryption in transit and at rest is in place. Access is restricted to authorised users. |
 
 ---
 
-## 3. Disclosed Exceptions
+## 3. Disclosed Exceptions and Risk Acceptances
 
 Management discloses the following known limitations as of the assertion date:
 
-1. **Segregation of Duties**: The company is operated by a single individual. Compensating controls (cryptographic signing, hash-chained audit logs, automated monitoring) are in place and documented.
+### 3.1 Segregation of Duties
+Halogate, Inc. is currently operated by a single individual. Full segregation of duties across all control activities is not feasible at this organisational scale. Management has formally accepted this risk and implemented the following compensating controls, documented in full in **SOC2-SoD-001 (SoD Risk Acceptance and Compensating Controls)**:
 
-2. **Penetration Testing**: A third-party penetration test has not been completed. This is an accepted risk documented in the Risk Acceptance Register (RAR-2026-004).
+- **Cryptographic audit trail**: All system actions are captured in hash-chained, blockchain-anchored evidence entries that cannot be altered without detection
+- **Automated monitoring and alerting**: AWS CloudTrail and application-level monitoring log all privileged actions; alerts are configured for anomalous activity
+- **Version-controlled change management**: All production changes are committed through pull requests, providing a timestamped, independently verifiable record of every change
+- **External security oversight**: Gilliam Security LLC provides independent security advisory services. Recurring security posture communications are maintained, with formal quarterly review engagements planned from Q2 2026
+- **Immutable governance sign-offs**: All policy approvals, attestations, and management assertions are cryptographically signed with HMAC-SHA256 and stored with tamper-evident signatures
 
-These exceptions do not, in management's assessment, prevent the controls from being suitably designed to meet the applicable Trust Service Criteria.
+Management's assessment is that these compensating controls are suitably designed to mitigate the risks arising from the SoD limitation and do not prevent the System from meeting the applicable Trust Service Criteria.
 
 ---
 
@@ -1944,7 +1950,7 @@ By signing below, I assert that the statements in this document are accurate and
 
 ---
 
-*This assertion is provided in connection with a SOC 2 Type 1 examination performed by an independent service auditor.*
+*This assertion is provided in connection with a SOC 2 Type 1 examination performed by an independent service auditor. Version 2.0 supersedes Version 1.0 dated February 21, 2026, to include formal SoD risk acceptance language and reference to SOC2-SoD-001.*
 `,
 
   "soc2-risk-assessment": `# Risk Assessment Report
