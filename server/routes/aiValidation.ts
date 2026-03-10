@@ -9,7 +9,10 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import {
   getValidationStats,
   getValidationById,
+  runRedTeamProbes,
+  getSocietalImpactMetrics,
 } from "../services/aiOutputValidationService";
+import { aiQualityMonitor } from "../services/aiQualityMonitor";
 import { db } from "../db";
 import { aiOutputValidations } from "@shared/schema";
 import { desc, eq, and, gte, sql } from "drizzle-orm";
@@ -204,6 +207,86 @@ export function registerAiValidationRoutes(app: Express) {
     } catch (error) {
       logger.error("[AIValidationRoutes] Error fetching service stats:", error);
       res.status(500).json({ error: "Failed to fetch service statistics" });
+    }
+  });
+
+  /**
+   * GET /api/ai-validations/red-team
+   * Run guardrail coverage check against the built-in adversarial probe catalog.
+   * Addresses NIST AI 800-4 security monitoring gap.
+   */
+  app.get("/api/ai-validations/red-team", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
+        return res.status(403).json({ error: "Unauthorized: Admin or compliance officer access required" });
+      }
+      const report = runRedTeamProbes();
+      res.json(report);
+    } catch (error) {
+      logger.error("[AIValidationRoutes] Error running red-team probes:", error);
+      res.status(500).json({ error: "Failed to run red-team probes" });
+    }
+  });
+
+  /**
+   * GET /api/ai-validations/societal-impact
+   * Aggregated bias and societal impact metrics from validation history.
+   * Addresses NIST AI 800-4 large-scale impacts gap.
+   */
+  app.get("/api/ai-validations/societal-impact", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      const since = req.query.since ? new Date(req.query.since as string) : undefined;
+      const metrics = await getSocietalImpactMetrics({
+        orgProfileId: user?.orgProfileId || undefined,
+        since,
+      });
+      res.json(metrics);
+    } catch (error) {
+      logger.error("[AIValidationRoutes] Error fetching societal impact metrics:", error);
+      res.status(500).json({ error: "Failed to fetch societal impact metrics" });
+    }
+  });
+
+  /**
+   * GET /api/ai-validations/output-drift
+   * Detect output quality drift for a given AI service.
+   * Addresses NIST AI 800-4 operational monitoring gap (model drift).
+   */
+  app.get("/api/ai-validations/output-drift", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      const service = (req.query.service as string) || "policy_generation";
+      const days = Math.min(30, Math.max(1, parseInt(req.query.days as string) || 7));
+      const result = await aiQualityMonitor.detectOutputDrift(service, days);
+      res.json(result);
+    } catch (error) {
+      logger.error("[AIValidationRoutes] Error detecting output drift:", error);
+      res.status(500).json({ error: "Failed to detect output drift" });
+    }
+  });
+
+  /**
+   * GET /api/ai-validations/compliance-freshness
+   * Check whether compliance-critical AI services have had recent validation activity.
+   * Addresses NIST AI 800-4 compliance monitoring gap.
+   */
+  app.get("/api/ai-validations/compliance-freshness", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      const days = Math.min(30, Math.max(1, parseInt(req.query.days as string) || 7));
+      const alerts = await aiQualityMonitor.checkComplianceServiceFreshness(days);
+      res.json({ alerts, period_days: days, stale_services: alerts.length });
+    } catch (error) {
+      logger.error("[AIValidationRoutes] Error checking compliance freshness:", error);
+      res.status(500).json({ error: "Failed to check compliance service freshness" });
     }
   });
 }

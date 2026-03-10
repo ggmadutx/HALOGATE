@@ -17,6 +17,8 @@ import {
   Zap,
   DollarSign,
   Clock,
+  ShieldCheck,
+  Globe,
 } from "lucide-react";
 
 interface QualityMetrics {
@@ -53,6 +55,24 @@ interface DailyReport {
   critical_alerts: number;
   high_alerts: number;
   alerts_by_template: Record<string, QualityAlert[]>;
+  compliance_freshness_alerts: QualityAlert[];
+}
+
+interface SocietalImpact {
+  totalOutputsAnalyzed: number;
+  outputsWithBiasFlags: number;
+  biasFlagRate: number;
+  topBiasCategories: { category: string; count: number }[];
+  impactScore: number;
+}
+
+interface RedTeamReport {
+  totalProbes: number;
+  detected: number;
+  missed: number;
+  coveragePercent: number;
+  results: { probeId: string; expectedThreat: string; detected: boolean }[];
+  ranAt: string;
 }
 
 interface DashboardData {
@@ -92,8 +112,29 @@ export default function AIMonitoringDashboard() {
     },
   });
 
+  const { data: sociedalImpact } = useQuery<SocietalImpact>({
+    queryKey: ["/api/ai-validations/societal-impact"],
+    queryFn: async () => {
+      const res = await fetch("/api/ai-validations/societal-impact");
+      if (!res.ok) throw new Error("Failed to load societal impact");
+      return res.json();
+    },
+  });
+
+  const { data: redTeam } = useQuery<RedTeamReport>({
+    queryKey: ["/api/ai-validations/red-team"],
+    queryFn: async () => {
+      const res = await fetch("/api/ai-validations/red-team");
+      if (!res.ok) throw new Error("Failed to load red team report");
+      return res.json();
+    },
+  });
+
   const allAlerts: QualityAlert[] = data
-    ? Object.values(data.dailyReport.alerts_by_template).flat()
+    ? [
+        ...Object.values(data.dailyReport.alerts_by_template).flat(),
+        ...(data.dailyReport.compliance_freshness_alerts ?? []),
+      ]
     : [];
 
   return (
@@ -187,6 +228,79 @@ export default function AIMonitoringDashboard() {
                   </p>
                 </CardContent>
               </Card>
+            </div>
+
+            {/* NIST AI 800-4 Operational & Societal Panels */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Red-Team Coverage — Security Monitoring */}
+              {redTeam && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-primary" />
+                      Guardrail Coverage (Red-Team)
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      NIST AI 800-4 · Security Monitoring
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-end gap-3">
+                      <p className={`text-3xl font-bold ${redTeam.coveragePercent === 100 ? "text-emerald-500" : redTeam.coveragePercent >= 80 ? "text-amber-500" : "text-red-500"}`}>
+                        {redTeam.coveragePercent}%
+                      </p>
+                      <p className="text-xs text-muted-foreground mb-1.5">
+                        {redTeam.detected}/{redTeam.totalProbes} probes detected
+                      </p>
+                    </div>
+                    {redTeam.missed > 0 && (
+                      <p className="text-xs text-red-500 mt-1">
+                        {redTeam.missed} attack pattern{redTeam.missed > 1 ? "s" : ""} not detected — review guardrail patterns
+                      </p>
+                    )}
+                    {redTeam.missed === 0 && (
+                      <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">All probes blocked successfully</p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Societal Impact — Large-Scale Impacts */}
+              {sociedalImpact && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Globe className="w-4 h-4 text-primary" />
+                      Societal Impact Score
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      NIST AI 800-4 · Large-Scale Impacts Monitoring
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-end gap-3">
+                      <p className={`text-3xl font-bold ${sociedalImpact.impactScore >= 90 ? "text-emerald-500" : sociedalImpact.impactScore >= 70 ? "text-amber-500" : "text-red-500"}`}>
+                        {sociedalImpact.impactScore}
+                      </p>
+                      <p className="text-xs text-muted-foreground mb-1.5">
+                        / 100 · {sociedalImpact.biasFlagRate.toFixed(1)}% outputs flagged
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {sociedalImpact.totalOutputsAnalyzed.toLocaleString()} outputs analyzed · {sociedalImpact.outputsWithBiasFlags} with bias flags (30d)
+                    </p>
+                    {sociedalImpact.topBiasCategories.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {sociedalImpact.topBiasCategories.slice(0, 2).map(c => (
+                          <Badge key={c.category} variant="outline" className="text-xs truncate max-w-[200px]">
+                            {c.category.length > 40 ? c.category.slice(0, 40) + "…" : c.category} ({c.count})
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {/* Alerts */}

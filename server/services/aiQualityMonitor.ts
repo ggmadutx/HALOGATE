@@ -6,7 +6,7 @@
  */
 
 import { db } from "../db";
-import { aiGenerationHistory, aiContentFeedback, aiPromptTemplates } from "@shared/schema";
+import { aiGenerationHistory, aiContentFeedback, aiPromptTemplates, aiOutputValidations } from "@shared/schema";
 import { eq, and, gte, sql } from "drizzle-orm";
 
 export interface QualityAlert {
@@ -47,7 +47,16 @@ export class AiQualityMonitor {
     COST_INCREASE_MAX: 20, // percentage
     LATENCY_INCREASE_MAX: 50, // percentage
     MIN_SAMPLE_SIZE: 100,
+    // Operational monitoring (NIST AI 800-4)
+    SCORE_DRIFT_MIN: 10,        // points drop triggers drift alert
+    LATENCY_SLA_P95_MS: 8000,  // absolute p95 latency SLA in ms
   };
+
+  // AI service types that must show recent validation activity for compliance freshness
+  private readonly COMPLIANCE_SERVICES = [
+    "control_suggestions", "framework_mapping", "gap_analysis",
+    "compliance_narrative", "risk_prediction",
+  ];
 
   /**
    * Check quality metrics for a specific template and generate alerts
@@ -185,6 +194,14 @@ export class AiQualityMonitor {
       });
     }
 
+    // Check 8: Output score drift (operational monitoring — NIST AI 800-4)
+    const drift = await this.detectOutputDrift(templateName, daysBack);
+    if (drift.alert) alerts.push(drift.alert);
+
+    // Check 9: Absolute latency SLA breach
+    const slaAlert = await this.checkAbsoluteLatencySLA(templateName, daysBack);
+    if (slaAlert) alerts.push(slaAlert);
+
     return { metrics, alerts };
   }
 
@@ -302,6 +319,136 @@ export class AiQualityMonitor {
   }
 
   /**
+   * Detect output quality drift by comparing validation scores across consecutive periods.
+   * Addresses NIST AI 800-4 operational monitoring gap (model drift detection).
+   */
+  async detectOutputDrift(
+    service: string,
+    daysBack: number = 7
+  ): Promise<{ detected: boolean; scoreDelta: number; alert?: QualityAlert }> {
+    const now = new Date();
+    const periodStart = new Date(now);
+    periodStart.setDate(periodStart.getDate() - daysBack);
+    const previousEnd = new Date(periodStart);
+    const previousStart = new Date(previousEnd);
+    previousStart.setDate(previousStart.getDate() - daysBack);
+
+    const [current] = await db
+      .select({ avgScore: sql<number>`AVG(${aiOutputValidations.overallScore})::float` })
+      .from(aiOutputValidations)
+      .where(and(
+        eq(aiOutputValidations.aiService, service),
+        gte(aiOutputValidations.createdAt, periodStart),
+        sql`${aiOutputValidations.createdAt} < ${now}`
+      ));
+
+    const [previous] = await db
+      .select({ avgScore: sql<number>`AVG(${aiOutputValidations.overallScore})::float` })
+      .from(aiOutputValidations)
+      .where(and(
+        eq(aiOutputValidations.aiService, service),
+        gte(aiOutputValidations.createdAt, previousStart),
+        sql`${aiOutputValidations.createdAt} < ${previousEnd}`
+      ));
+
+    const currentScore = current?.avgScore ?? 0;
+    const previousScore = previous?.avgScore ?? 0;
+    const scoreDelta = previousScore - currentScore; // positive = degradation
+
+    if (previousScore > 0 && scoreDelta >= this.THRESHOLDS.SCORE_DRIFT_MIN) {
+      return {
+        detected: true,
+        scoreDelta,
+        alert: {
+          severity: scoreDelta >= 20 ? "high" : "medium",
+          template_name: service,
+          template_version: "current",
+          metric: "output_score_drift",
+          message: `Output quality drift: score dropped ${scoreDelta.toFixed(1)} pts (${previousScore.toFixed(0)} → ${currentScore.toFixed(0)})`,
+          current_value: currentScore,
+          threshold: previousScore - this.THRESHOLDS.SCORE_DRIFT_MIN,
+          recommendation: "Review recent AI outputs for systematic quality degradation. Check for model version changes, prompt modifications, or input distribution shift.",
+          created_at: new Date(),
+        },
+      };
+    }
+
+    return { detected: false, scoreDelta };
+  }
+
+  /**
+   * Check absolute latency SLA using p95. Complements the existing relative % check.
+   * Addresses NIST AI 800-4 operational monitoring gap (inference latency SLA).
+   */
+  async checkAbsoluteLatencySLA(
+    templateName: string,
+    daysBack: number = 7
+  ): Promise<QualityAlert | null> {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - daysBack);
+
+    const rows = await db.execute(sql`
+      SELECT PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY ${aiGenerationHistory.latencyMs})::float as p95
+      FROM ${aiGenerationHistory}
+      WHERE ${aiGenerationHistory.templateName} = ${templateName}
+        AND ${aiGenerationHistory.createdAt} >= ${cutoff}
+    `);
+
+    const p95 = Number((rows.rows[0] as { p95: number } | undefined)?.p95 ?? 0);
+    if (p95 > this.THRESHOLDS.LATENCY_SLA_P95_MS) {
+      return {
+        severity: "high",
+        template_name: templateName,
+        template_version: "current",
+        metric: "latency_sla_p95",
+        message: `P95 latency ${p95.toFixed(0)}ms exceeds SLA of ${this.THRESHOLDS.LATENCY_SLA_P95_MS}ms`,
+        current_value: p95,
+        threshold: this.THRESHOLDS.LATENCY_SLA_P95_MS,
+        recommendation: "Investigate AI inference endpoint performance. Consider request queuing strategy or fallback to a faster model tier for non-critical paths.",
+        created_at: new Date(),
+      };
+    }
+
+    return null;
+  }
+
+  /**
+   * Verify compliance-critical AI services have had recent validation activity.
+   * Addresses NIST AI 800-4 compliance monitoring gap (automated compliance gap alerting).
+   */
+  async checkComplianceServiceFreshness(daysBack: number = 7): Promise<QualityAlert[]> {
+    const alerts: QualityAlert[] = [];
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - daysBack);
+
+    for (const service of this.COMPLIANCE_SERVICES) {
+      const [row] = await db
+        .select({ cnt: sql<number>`COUNT(*)::int` })
+        .from(aiOutputValidations)
+        .where(and(
+          eq(aiOutputValidations.aiService, service),
+          gte(aiOutputValidations.createdAt, cutoff)
+        ));
+
+      if ((row?.cnt ?? 0) === 0) {
+        alerts.push({
+          severity: "medium",
+          template_name: service,
+          template_version: "n/a",
+          metric: "compliance_service_freshness",
+          message: `No validation activity for compliance service "${service}" in the last ${daysBack} days`,
+          current_value: 0,
+          threshold: 1,
+          recommendation: `Verify the ${service} service is actively used. Stale compliance AI services may represent regulatory monitoring gaps per NIST AI 800-4 operational requirements.`,
+          created_at: new Date(),
+        });
+      }
+    }
+
+    return alerts;
+  }
+
+  /**
    * Check all active templates and generate daily quality report
    */
   async generateDailyQualityReport(): Promise<{
@@ -311,6 +458,7 @@ export class AiQualityMonitor {
     critical_alerts: number;
     high_alerts: number;
     alerts_by_template: Record<string, QualityAlert[]>;
+    compliance_freshness_alerts: QualityAlert[];
   }> {
     const activeTemplates = await db.query.aiPromptTemplates.findMany({
       where: eq(aiPromptTemplates.status, "active"),
@@ -333,6 +481,10 @@ export class AiQualityMonitor {
       }
     }
 
+    // Compliance service freshness check surfaces in the daily report
+    const complianceFreshnessAlerts = await this.checkComplianceServiceFreshness(7);
+    totalAlerts += complianceFreshnessAlerts.length;
+
     return {
       date: new Date(),
       templates_checked: uniqueTemplateNames.length,
@@ -340,6 +492,7 @@ export class AiQualityMonitor {
       critical_alerts: criticalAlerts,
       high_alerts: highAlerts,
       alerts_by_template: alertsByTemplate,
+      compliance_freshness_alerts: complianceFreshnessAlerts,
     };
   }
 

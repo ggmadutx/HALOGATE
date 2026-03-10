@@ -232,6 +232,75 @@ export class AiFeedbackService {
   }
 
   /**
+   * Weekly satisfaction trend over N weeks.
+   * Addresses NIST AI 800-4 human factors gap (user satisfaction measurement).
+   */
+  async getSatisfactionTrend(
+    orgProfileId: string,
+    weeks: number = 8
+  ): Promise<{ week: string; averageRating: number; totalFeedback: number }[]> {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - weeks * 7);
+
+    const rows = await db.execute(sql`
+      SELECT
+        TO_CHAR(DATE_TRUNC('week', created_at), 'YYYY-MM-DD') as week,
+        AVG(overall_rating)::float as average_rating,
+        COUNT(*)::int as total_feedback
+      FROM ${aiContentFeedback}
+      WHERE org_profile_id = ${orgProfileId}
+        AND created_at >= ${cutoff}
+      GROUP BY DATE_TRUNC('week', created_at)
+      ORDER BY DATE_TRUNC('week', created_at) ASC
+    `);
+
+    return (rows.rows as { week: string; average_rating: number; total_feedback: number }[]).map(r => ({
+      week: r.week,
+      averageRating: Math.round(r.average_rating * 10) / 10,
+      totalFeedback: r.total_feedback,
+    }));
+  }
+
+  /**
+   * Measures whether actioned feedback leads to rating improvement (loop closure).
+   * Addresses NIST AI 800-4 human factors gap (feedback loop measurement).
+   * loopClosureRate = % of negative feedback that was reviewed and actioned.
+   */
+  async getFeedbackLoopEffectiveness(): Promise<{
+    totalActioned: number;
+    loopClosureRate: number;
+    avgRatingOnActionedItems: number;
+    recentAvgRating: number;
+  }> {
+    const [overall] = await db
+      .select({
+        totalNegative: sql<number>`COUNT(CASE WHEN ${aiContentFeedback.overallRating} <= 2 THEN 1 END)::int`,
+        totalActioned: sql<number>`COUNT(CASE WHEN ${aiContentFeedback.status} = 'actioned' AND ${aiContentFeedback.overallRating} <= 2 THEN 1 END)::int`,
+        avgActionedRating: sql<number>`AVG(CASE WHEN ${aiContentFeedback.status} = 'actioned' THEN ${aiContentFeedback.overallRating} END)::float`,
+      })
+      .from(aiContentFeedback);
+
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const [recent] = await db
+      .select({ avgRating: sql<number>`AVG(${aiContentFeedback.overallRating})::float` })
+      .from(aiContentFeedback)
+      .where(gte(aiContentFeedback.createdAt, thirtyDaysAgo));
+
+    const totalNeg = overall?.totalNegative ?? 0;
+    const totalActioned = overall?.totalActioned ?? 0;
+    const loopClosureRate = totalNeg > 0 ? Math.round((totalActioned / totalNeg) * 100) : 0;
+
+    return {
+      totalActioned,
+      loopClosureRate,
+      avgRatingOnActionedItems: Math.round((overall?.avgActionedRating ?? 0) * 10) / 10,
+      recentAvgRating: Math.round((recent?.avgRating ?? 0) * 10) / 10,
+    };
+  }
+
+  /**
    * Get feedback summary statistics
    */
   async getFeedbackSummary(orgProfileId: string): Promise<{

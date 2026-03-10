@@ -234,6 +234,46 @@ export function registerAiFeedbackRoutes(app: Express) {
   });
 
   /**
+   * GET /api/ai-feedback/satisfaction-trend
+   * Weekly satisfaction trend over N weeks.
+   * Addresses NIST AI 800-4 human factors gap (feedback loop measurement).
+   */
+  app.get("/api/ai-feedback/satisfaction-trend", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      const orgId = user?.orgProfileId;
+      if (!orgId) {
+        return res.status(400).json({ error: "Organization ID not found" });
+      }
+      const weeks = Math.min(26, Math.max(1, parseInt(req.query.weeks as string) || 8));
+      const trend = await aiFeedbackService.getSatisfactionTrend(orgId, weeks);
+      res.json({ trend, weeks });
+    } catch (error) {
+      logger.error("Error fetching satisfaction trend:", error);
+      res.status(500).json({ error: "Failed to fetch satisfaction trend" });
+    }
+  });
+
+  /**
+   * GET /api/ai-feedback/loop-effectiveness (Admin only)
+   * Feedback loop closure rate — measures whether negative feedback gets actioned.
+   * Addresses NIST AI 800-4 human factors gap (feedback loop measurement).
+   */
+  app.get("/api/ai-feedback/loop-effectiveness", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as User;
+      if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
+        return res.status(403).json({ error: "Unauthorized: Admin access required" });
+      }
+      const effectiveness = await aiFeedbackService.getFeedbackLoopEffectiveness();
+      res.json(effectiveness);
+    } catch (error) {
+      logger.error("Error fetching loop effectiveness:", error);
+      res.status(500).json({ error: "Failed to fetch feedback loop effectiveness" });
+    }
+  });
+
+  /**
    * GET /api/ai-feedback/pending (Admin only)
    * Get pending feedback for review
    */
