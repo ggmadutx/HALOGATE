@@ -203,6 +203,11 @@ const governanceArtifacts = [
     exists: true,
   },
   {
+    name: "ISO 27001 Gap Analysis",
+    link: "/halogate-admin/iso-gap-analysis",
+    exists: true,
+  },
+  {
     name: "Compliance Frameworks",
     link: "/halogate-admin/frameworks",
     exists: true,
