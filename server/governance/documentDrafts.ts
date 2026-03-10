@@ -1800,7 +1800,7 @@ The platform follows a three-tier architecture:
 2. **Application Layer**: Express.js REST API on Node.js; stateless; JWT tokens validated on every request
 3. **Data Layer**: AWS RDS PostgreSQL; encrypted at rest; accessed only by the application layer via environment-variable-managed credentials
 
-All inter-service communication is encrypted. The application enforces organisation-level data isolation via `orgProfileId` on all database queries.
+All inter-service communication is encrypted. The application enforces organisation-level data isolation via orgProfileId on all database queries.
 
 ---
 
@@ -2638,7 +2638,7 @@ This plan defines how Halogate will maintain and restore operations following a 
 
 ### 5.2 Application Recovery
 1. Identify last known good deployment in GitHub
-2. Revert to that commit via `git revert` or tag rollback
+2. Revert to that commit via git revert or tag rollback
 3. Redeploy via Replit deployment pipeline
 4. Monitor for 30 minutes
 
@@ -2722,7 +2722,7 @@ Roles are assigned during user provisioning and reviewed monthly.
 
 **Principle of Least Privilege:**
 - Each role is granted only permissions necessary for its function
-- Database queries enforce `orgProfileId` filtering to prevent cross-tenant data access
+- Database queries enforce orgProfileId filtering to prevent cross-tenant data access
 - API routes enforce role checks for sensitive operations
 
 ---
@@ -3744,8 +3744,8 @@ Step-by-step procedure for planning, reviewing, testing, deploying, and document
 
 ### For Code Changes
 1. Write and commit code to feature branch (never directly to main)
-2. Run test suite: `npm test` — all tests must pass
-3. Run security checks: `npm audit` — no high/critical vulnerabilities
+2. Run test suite: npm test — all tests must pass
+3. Run security checks: npm audit — no high/critical vulnerabilities
 4. Review diff for secrets, hardcoded values, and SQL injection risks
 5. Merge to main branch
 6. Deploy via Replit deployment pipeline
@@ -3756,7 +3756,7 @@ Step-by-step procedure for planning, reviewing, testing, deploying, and document
 1. Write migration using Drizzle schema definition
 2. Test migration in staging environment
 3. Verify migration is reversible (down migration exists)
-4. Run `npm run db:migrate` in production during low-traffic window
+4. Run npm run db:migrate in production during low-traffic window
 5. Confirm schema change applied correctly
 6. Monitor application error rate post-migration
 
@@ -4153,13 +4153,13 @@ Run on the first Monday of each month:
 3. **Confirm** snapshot status is "Available" (not "Failed")
 4. **Restore** snapshot to a test RDS instance:
    - Select snapshot → Actions → Restore Snapshot
-   - Use instance class `db.t3.micro` in staging VPC
-   - Name instance `halogate-restore-test-[YYYYMM]`
+   - Use instance class db.t3.micro in staging VPC
+   - Name instance halogate-restore-test-[YYYYMM]
 5. **Connect** to restored instance using staging database credentials
 6. **Validate** data:
-   - `SELECT COUNT(*) FROM users;` — confirm > 0
-   - `SELECT COUNT(*) FROM governance_signoffs;` — confirm > 0
-   - `SELECT MAX(created_at) FROM audit_logs;` — confirm recent activity
+   - SELECT COUNT(*) FROM users; — confirm > 0
+   - SELECT COUNT(*) FROM governance_signoffs; — confirm > 0
+   - SELECT MAX(created_at) FROM audit_logs; — confirm recent activity
 7. **Delete** the test instance immediately after validation
 8. **Document** result in backup restoration test record:
    - Snapshot date used, restore duration, validation queries, outcome (PASS/FAIL)
@@ -4174,9 +4174,9 @@ If the primary database is unavailable or compromised:
 1. Invoke BCDR Plan (SOC2-BCDR-001)
 2. Identify most recent clean snapshot (before incident)
 3. Restore to new RDS instance (us-east-1 or failover region)
-4. Update `DATABASE_URL` in Replit Secrets to point to new instance
+4. Update DATABASE_URL in Replit Secrets to point to new instance
 5. Restart application via Replit deployment
-6. Validate application health via `/api/health` endpoint
+6. Validate application health via /api/health endpoint
 7. Notify customers via status page
 
 **Target time for Steps 1–7: < 4 hours (RTO)**
