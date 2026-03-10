@@ -199,7 +199,17 @@
       "Bash(git -C /home/runner/workspace log --oneline | head -5)",
       "Bash(git -C /home/runner/workspace log --oneline --all | grep -i \"status page\\\\|network status\" | head -5)",
       "Bash(git -C /home/runner/workspace log --all --pretty=format:\"%h %s\" | grep -i \"infrastructure.*scan\\\\|SOP-007\\\\|scanning.*live\" | head -5)",
-      "Bash(pdftoppm -r 150 -png /tmp/sample-governance.pdf /tmp/gov-pdf-page && ls /tmp/gov-pdf-page*.png)"
+      "Bash(pdftoppm -r 150 -png /tmp/sample-governance.pdf /tmp/gov-pdf-page && ls /tmp/gov-pdf-page*.png)",
+      "Bash(node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json server/seeds/auditGapsSeed.ts 2>&1 | tail -10)",
+      "Bash(uniq ls:*)",
+      "Read(//home/runner/workspace/**)",
+      "Read(//tmp/**)",
+      "Bash(node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json -e \"\nimport { PreFlightAuditChecker } from './server/services/preFlightAuditChecker.js';\nconst checker = new PreFlightAuditChecker\\(\\);\nconst result = await checker.runCheck\\('acce89a8-ef4e-461c-8b6a-c0d86e4b1aca'\\);\nconsole.log\\('Overall Readiness:', result.overallReadiness + '%'\\);\nconsole.log\\('Status:', result.status\\);\nconsole.log\\('Passed:', result.checksPassed, '/', result.checksTotal\\);\nconsole.log\\(''\\);\nconsole.log\\('Category Scores:'\\);\nresult.categories.forEach\\(c => {\n  const icon = c.status === 'pass' ? '✓' : c.status === 'warning' ? '⚠' : '✗';\n  console.log\\(icon, c.category + ':', c.score + '% \\(' + c.passed + '/' + c.total + '\\)'\\);\n}\\);\nif \\(result.criticalBlockers.length > 0\\) {\n  console.log\\(''\\);\n  console.log\\('Critical Blockers:'\\);\n  result.criticalBlockers.forEach\\(b => console.log\\(' -', b.title\\)\\);\n}\nif \\(result.warnings.length > 0\\) {\n  console.log\\(''\\);\n  console.log\\('Warnings:'\\);\n  result.warnings.forEach\\(w => console.log\\(' -', w.title\\)\\);\n}\nprocess.exit\\(0\\);\n\" 2>&1)",
+      "Bash(grep -n \"policies = pgTable\\\\|export const policies\" /home/runner/workspace/shared/schema.ts | head -5\ngrep -rn \"policies = pgTable\\\\|export const policies\" /home/runner/workspace/shared/ --include=\"*.ts\" | head -5)",
+      "Bash(for f:*)",
+      "Bash(grep -n \"csrf\\\\|CSRF\\\\|csrfToken\" /home/runner/workspace/server/middleware/csrf.ts 2>/dev/null | head -20\ngrep -rn \"csrfToken\\\\|csrf\" /home/runner/workspace/server/ --include=\"*.ts\" -l 2>/dev/null | head -5)",
+      "Bash(grep -rn \"app.post.*'/api/login'\\\\|router.post.*login\\\\|post.*login\" /home/runner/workspace/server/routes.ts | head -5\ngrep -rn \"app.post.*login\\\\|\\\\\"login\\\\\"\\\\|'login'\" /home/runner/workspace/server/auth.ts 2>/dev/null | head -5\nls /home/runner/workspace/server/routes/auth* 2>/dev/null | head -5)",
+      "Bash(SID=\"3d06FCzG2YW5Gn6iJoCz8bdCc0iZ2W9s\"\nCSRF=\"15b65f14e221fc04520d80162791704fe9ec3bba35894874bb45c6edc6f1bd83\"\n\ncurl -s -X POST http://localhost:5000/api/pre-flight-check/run \\\\\n  -H \"Content-Type: application/json\" \\\\\n  -H \"x-csrf-token: $CSRF\" \\\\\n  -H \"Cookie: connect.sid=s%3A${SID}.placeholder\" \\\\\n  -d '{}' 2>&1 | head -5)"
     ]
   }
 }
