@@ -22,8 +22,10 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
   FileText, CheckCircle2, Clock, AlertTriangle, ShieldCheck, History, ChevronDown, ChevronUp, PenTool,
-  Eye, X, CalendarClock, TrendingUp,
+  Eye, X, CalendarClock, TrendingUp, Download,
 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface GovernanceDocument {
   documentType: string;
@@ -98,6 +100,7 @@ export default function GovernanceSignOff() {
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [draftDialogOpen, setDraftDialogOpen] = useState(false);
   const [draftDocType, setDraftDocType] = useState<string | null>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const { toast } = useToast();
 
   const { data: documentsData, isLoading: docsLoading } = useQuery<{ documents: GovernanceDocument[] }>({
@@ -171,6 +174,27 @@ export default function GovernanceSignOff() {
   const handleOpenDraftDialog = (docType: string) => {
     setDraftDocType(docType);
     setDraftDialogOpen(true);
+  };
+
+  const handleDownloadPdf = async (docType: string, docTitle: string) => {
+    setIsDownloadingPdf(true);
+    try {
+      const response = await fetch(`/api/governance-signoffs/documents/${encodeURIComponent(docType)}/pdf`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("PDF generation failed");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${docType}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast({ title: "Download failed", description: "Could not generate PDF. Please try again.", variant: "destructive" });
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   const documents = documentsData?.documents || [];
@@ -547,9 +571,37 @@ export default function GovernanceSignOff() {
                 <Skeleton className="h-4 w-4/6" />
               </div>
             ) : draftData?.content ? (
-              <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed bg-muted/50 rounded-md p-4 border" data-testid="text-draft-content">
-                {draftData.content}
-              </pre>
+              <div className="p-4 rounded-md border bg-background text-sm leading-relaxed" data-testid="text-draft-content">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h1: ({ children }) => <h1 className="text-lg font-bold text-foreground mt-4 mb-2 pb-1 border-b">{children}</h1>,
+                    h2: ({ children }) => <h2 className="text-base font-semibold text-foreground mt-4 mb-2">{children}</h2>,
+                    h3: ({ children }) => <h3 className="text-sm font-semibold text-foreground mt-3 mb-1">{children}</h3>,
+                    h4: ({ children }) => <h4 className="text-sm font-medium text-foreground mt-2 mb-1">{children}</h4>,
+                    p: ({ children }) => <p className="mb-2 text-sm text-foreground/90">{children}</p>,
+                    ul: ({ children }) => <ul className="mb-2 ml-4 space-y-1 list-disc list-outside">{children}</ul>,
+                    ol: ({ children }) => <ol className="mb-2 ml-4 space-y-1 list-decimal list-outside">{children}</ol>,
+                    li: ({ children }) => <li className="text-sm text-foreground/90">{children}</li>,
+                    strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+                    em: ({ children }) => <em className="italic text-foreground/80">{children}</em>,
+                    code: ({ children }) => <code className="text-xs bg-muted px-1 py-0.5 rounded font-mono">{children}</code>,
+                    blockquote: ({ children }) => <blockquote className="border-l-4 border-primary/30 pl-3 my-2 text-muted-foreground italic">{children}</blockquote>,
+                    hr: () => <hr className="my-4 border-border" />,
+                    table: ({ children }) => (
+                      <div className="overflow-x-auto my-3">
+                        <table className="w-full border-collapse text-xs">{children}</table>
+                      </div>
+                    ),
+                    thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
+                    th: ({ children }) => <th className="border border-border px-3 py-2 text-left font-semibold text-foreground">{children}</th>,
+                    td: ({ children }) => <td className="border border-border px-3 py-2 text-foreground/90 align-top">{children}</td>,
+                    tr: ({ children }) => <tr className="even:bg-muted/30">{children}</tr>,
+                  }}
+                >
+                  {draftData.content}
+                </ReactMarkdown>
+              </div>
             ) : (
               <p className="text-muted-foreground text-sm py-4 text-center">
                 No draft content available for this document type.
@@ -561,6 +613,16 @@ export default function GovernanceSignOff() {
               <X className="h-4 w-4 mr-2" />
               Close
             </Button>
+            {draftData?.content && (
+              <Button
+                onClick={() => handleDownloadPdf(draftData.documentType, draftData.documentTitle)}
+                disabled={isDownloadingPdf}
+                data-testid="button-download-pdf"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                {isDownloadingPdf ? "Generating PDF..." : "Download PDF"}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -437,6 +437,374 @@ function drawRegulatorySection(
   return y;
 }
 
+export interface GovernanceDocPDFData {
+  documentType: string;
+  documentTitle: string;
+  documentCategory: string;
+  content: string;
+  signoff?: {
+    signerName: string;
+    signerRole: string;
+    signedAt: string;
+    documentVersion: string;
+    signatureHash: string;
+  } | null;
+}
+
+// Strips inline markdown bold/italic markers for plain text rendering
+function stripInline(text: string): string {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
+// Returns true if a line looks like a markdown table row
+function isTableRow(line: string): boolean {
+  return line.trim().startsWith('|') && line.trim().endsWith('|');
+}
+
+// Returns true if line is a table separator row (|---|---|)
+function isTableSep(line: string): boolean {
+  return /^\|[\s\-:|]+\|$/.test(line.trim());
+}
+
+// Parses a table row into cell strings
+function parseTableRow(line: string): string[] {
+  return line.trim().slice(1, -1).split('|').map(c => stripInline(c.trim()));
+}
+
+export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: 'A4',
+        margins: { top: 60, bottom: 60, left: 60, right: 60 },
+      });
+
+      const chunks: Buffer[] = [];
+      doc.on('data', (c: Buffer) => chunks.push(c));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+
+      const pageWidth = doc.page.width;
+      const contentWidth = pageWidth - 120;
+      const leftMargin = 60;
+
+      // --- HEADER ---
+      doc.rect(0, 0, pageWidth, 55).fill(COLORS.primaryNavy);
+      doc.font('Helvetica-Bold').fontSize(16).fillColor(COLORS.white);
+      doc.text('HALOGATE', leftMargin, 16);
+      doc.font('Helvetica').fontSize(9).fillColor('#94A3B8');
+      doc.text('Governance & Compliance Platform', leftMargin, 35);
+      // Category badge area top-right
+      doc.font('Helvetica').fontSize(9).fillColor(COLORS.white);
+      doc.text(data.documentCategory, pageWidth - leftMargin - 120, 23, { width: 120, align: 'right' });
+
+      // --- DOCUMENT TITLE BLOCK ---
+      let y = 75;
+      doc.font('Helvetica-Bold').fontSize(17).fillColor(COLORS.primaryNavy);
+      const titleHeight = doc.heightOfString(data.documentTitle, { width: contentWidth });
+      doc.text(data.documentTitle, leftMargin, y, { width: contentWidth });
+      y += titleHeight + 8;
+
+      // Thin accent line under title
+      doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+        .lineWidth(1.5).strokeColor(COLORS.accentGreen).stroke();
+      y += 12;
+
+      // Doc metadata row
+      doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.textMedium);
+      const metaLeft = `Document Type: ${data.documentType}`;
+      const metaRight = `Generated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+      doc.text(metaLeft, leftMargin, y);
+      doc.text(metaRight, leftMargin, y, { width: contentWidth, align: 'right' });
+      y += 18;
+
+      // Signed status row (if applicable)
+      if (data.signoff) {
+        const signedLabel = `Signed by: ${data.signoff.signerName} (${data.signoff.signerRole})  ·  ${new Date(data.signoff.signedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}  ·  v${data.signoff.documentVersion}`;
+        doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.accentGreen);
+        doc.text('✓ SIGNED  ' + signedLabel, leftMargin, y);
+        y += 14;
+      }
+
+      y += 6;
+      doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+        .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
+      y += 14;
+
+      // --- MARKDOWN CONTENT RENDERER ---
+      const lines = data.content.split('\n');
+      let i = 0;
+      const pageBottom = doc.page.height - 80;
+
+      const checkPageBreak = (needed: number) => {
+        if (y + needed > pageBottom) {
+          doc.addPage();
+          drawDeedBorder(doc);
+          // Minimal header on continuation pages
+          doc.rect(0, 0, pageWidth, 30).fill(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.white);
+          doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true });
+          y = 50;
+        }
+      };
+
+      while (i < lines.length) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        // Skip blank lines (just spacing)
+        if (trimmed === '') {
+          y += 6;
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+          checkPageBreak(12);
+          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+            .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
+          y += 10;
+          i++;
+          continue;
+        }
+
+        // H1
+        if (trimmed.startsWith('# ') && !trimmed.startsWith('## ')) {
+          const text = stripInline(trimmed.slice(2));
+          checkPageBreak(30);
+          doc.font('Helvetica-Bold').fontSize(14).fillColor(COLORS.primaryNavy);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          doc.text(text, leftMargin, y, { width: contentWidth });
+          y += h + 4;
+          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+            .lineWidth(0.5).strokeColor(COLORS.accentGreen).stroke();
+          y += 8;
+          i++;
+          continue;
+        }
+
+        // H2
+        if (trimmed.startsWith('## ') && !trimmed.startsWith('### ')) {
+          const text = stripInline(trimmed.slice(3));
+          checkPageBreak(22);
+          doc.font('Helvetica-Bold').fontSize(11.5).fillColor(COLORS.primaryNavy);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          doc.text(text, leftMargin, y, { width: contentWidth });
+          y += h + 6;
+          i++;
+          continue;
+        }
+
+        // H3
+        if (trimmed.startsWith('### ')) {
+          const text = stripInline(trimmed.slice(4));
+          checkPageBreak(18);
+          doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.textDark);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          doc.text(text, leftMargin, y, { width: contentWidth });
+          y += h + 4;
+          i++;
+          continue;
+        }
+
+        // H4 / H5 / H6
+        if (trimmed.startsWith('#')) {
+          const text = stripInline(trimmed.replace(/^#+\s*/, ''));
+          checkPageBreak(16);
+          doc.font('Helvetica-Bold').fontSize(9.5).fillColor(COLORS.textDark);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          doc.text(text, leftMargin, y, { width: contentWidth });
+          y += h + 4;
+          i++;
+          continue;
+        }
+
+        // Table: collect all rows
+        if (isTableRow(trimmed)) {
+          const tableLines: string[] = [];
+          while (i < lines.length && isTableRow(lines[i].trim())) {
+            tableLines.push(lines[i]);
+            i++;
+          }
+          // Filter out separator rows
+          const dataRows = tableLines.filter(l => !isTableSep(l));
+          if (dataRows.length === 0) continue;
+
+          const headers = parseTableRow(dataRows[0]);
+          const colCount = headers.length;
+          if (colCount === 0) continue;
+
+          // Try to compute col widths based on content
+          const colWidth = contentWidth / colCount;
+          const rowH = 20;
+          const headerH = 22;
+
+          checkPageBreak(headerH + rowH * Math.min(dataRows.length - 1, 3));
+
+          // Header row
+          doc.rect(leftMargin, y, contentWidth, headerH).fill(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.white);
+          headers.forEach((cell, ci) => {
+            doc.text(cell, leftMargin + ci * colWidth + 6, y + 7, { width: colWidth - 12, ellipsis: true });
+          });
+          y += headerH;
+
+          // Data rows
+          for (let ri = 1; ri < dataRows.length; ri++) {
+            const cells = parseTableRow(dataRows[ri]);
+            const rowBg = ri % 2 === 0 ? COLORS.lightGray : COLORS.white;
+
+            // Calculate actual row height needed
+            let maxLines = 1;
+            cells.forEach((cell, ci) => {
+              const cellH = doc.heightOfString(cell, { width: colWidth - 12, font: 'Helvetica', fontSize: 8 });
+              const lineCount = Math.ceil(cellH / 11);
+              if (lineCount > maxLines) maxLines = lineCount;
+            });
+            const actualRowH = Math.max(rowH, maxLines * 11 + 8);
+
+            checkPageBreak(actualRowH);
+
+            doc.rect(leftMargin, y, contentWidth, actualRowH).fill(rowBg);
+            doc.rect(leftMargin, y, contentWidth, actualRowH).lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+            doc.font('Helvetica').fontSize(8).fillColor(COLORS.textDark);
+            cells.forEach((cell, ci) => {
+              if (ci < colCount) {
+                doc.text(cell, leftMargin + ci * colWidth + 6, y + 5, { width: colWidth - 12 });
+              }
+            });
+            y += actualRowH;
+          }
+          y += 8;
+          continue;
+        }
+
+        // Bullet points (-, *, •)
+        if (/^[-*•]\s/.test(trimmed)) {
+          const text = stripInline(trimmed.slice(2));
+          const h = doc.heightOfString(text, { width: contentWidth - 20 });
+          checkPageBreak(h + 4);
+          doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
+          doc.circle(leftMargin + 6, y + 5, 2).fill(COLORS.accentGreen);
+          doc.text(text, leftMargin + 16, y, { width: contentWidth - 16 });
+          y += h + 4;
+          i++;
+          continue;
+        }
+
+        // Numbered list
+        if (/^\d+\.\s/.test(trimmed)) {
+          const match = trimmed.match(/^(\d+)\.\s(.*)$/);
+          if (match) {
+            const num = match[1];
+            const text = stripInline(match[2]);
+            const h = doc.heightOfString(text, { width: contentWidth - 24 });
+            checkPageBreak(h + 4);
+            doc.font('Helvetica-Bold').fontSize(9).fillColor(COLORS.accentGreen);
+            doc.text(num + '.', leftMargin, y, { width: 16 });
+            doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
+            doc.text(text, leftMargin + 18, y, { width: contentWidth - 18 });
+            y += h + 4;
+          }
+          i++;
+          continue;
+        }
+
+        // Bold-only line (used as a label/field in some docs)
+        if (/^\*\*[^*]+\*\*:?$/.test(trimmed) || /^\*\*[^*]+\*\*\s/.test(trimmed)) {
+          const text = stripInline(trimmed);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          checkPageBreak(h + 4);
+          doc.font('Helvetica-Bold').fontSize(9).fillColor(COLORS.textDark);
+          doc.text(text, leftMargin, y, { width: contentWidth });
+          y += h + 4;
+          i++;
+          continue;
+        }
+
+        // Regular paragraph
+        const text = stripInline(trimmed);
+        const h = doc.heightOfString(text, { width: contentWidth });
+        checkPageBreak(h + 4);
+        doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
+        doc.text(text, leftMargin, y, { width: contentWidth });
+        y += h + 4;
+        i++;
+      }
+
+      // --- SIGNATURE / INTEGRITY BLOCK ---
+      if (data.signoff) {
+        checkPageBreak(120);
+        y += 12;
+
+        // Section header
+        doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+          .lineWidth(1).strokeColor(COLORS.accentGreen).stroke();
+        y += 10;
+        doc.font('Helvetica-Bold').fontSize(11).fillColor(COLORS.primaryNavy);
+        doc.text('SIGNATURE & CRYPTOGRAPHIC INTEGRITY', leftMargin, y);
+        y += 18;
+
+        // Signatory details table
+        const sigRows = [
+          { label: 'Signed By', value: data.signoff.signerName },
+          { label: 'Role', value: data.signoff.signerRole },
+          { label: 'Date Signed', value: new Date(data.signoff.signedAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) },
+          { label: 'Document Version', value: `v${data.signoff.documentVersion}` },
+          { label: 'Signature Algorithm', value: 'HMAC-SHA256' },
+        ];
+        y = drawSectionTable(doc, sigRows, y, pageWidth);
+
+        // Hash block — Halogate calling card
+        y += 12;
+        doc.rect(leftMargin, y, contentWidth, 44).fill(COLORS.primaryNavy);
+        doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.accentGreen);
+        doc.text('CRYPTOGRAPHIC SIGNATURE HASH (HMAC-SHA256)', leftMargin + 10, y + 7);
+        doc.font('Helvetica').fontSize(7.5).fillColor(COLORS.white);
+        doc.text(data.signoff.signatureHash, leftMargin + 10, y + 20, { width: contentWidth - 100, characterSpacing: 0.5 });
+
+        // Halogate stamp
+        const stampX = leftMargin + contentWidth - 40;
+        const stampY = y + 22;
+        doc.lineWidth(1.5).strokeColor(COLORS.accentGreen);
+        doc.circle(stampX, stampY, 18).stroke();
+        doc.circle(stampX, stampY, 14).stroke();
+        doc.font('Helvetica-Bold').fontSize(5).fillColor(COLORS.accentGreen);
+        doc.text('HALOGATE', stampX - 18, stampY - 5, { width: 36, align: 'center' });
+        doc.font('Helvetica').fontSize(4).fillColor(COLORS.accentGreen);
+        doc.text('VERIFIED', stampX - 18, stampY + 2, { width: 36, align: 'center' });
+
+        y += 56;
+
+        // Integrity note
+        doc.font('Helvetica-Oblique').fontSize(7.5).fillColor(COLORS.textMedium);
+        doc.text(
+          'This document\'s integrity can be verified by recomputing the HMAC-SHA256 hash of the canonical payload using the Halogate signing key. The hash above constitutes a cryptographic proof of sign-off.',
+          leftMargin, y, { width: contentWidth }
+        );
+        y += 28;
+      }
+
+      // --- FOOTER ---
+      const footerY = doc.page.height - 40;
+      doc.moveTo(leftMargin, footerY - 8).lineTo(leftMargin + contentWidth, footerY - 8)
+        .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+      doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
+      doc.text('Halogate Governance & Compliance Platform  ·  app.halogate.io', leftMargin, footerY);
+      doc.text(new Date().toISOString(), leftMargin, footerY, { width: contentWidth, align: 'right' });
+
+      doc.end();
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
 export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {

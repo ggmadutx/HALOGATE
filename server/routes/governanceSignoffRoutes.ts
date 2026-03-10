@@ -6,6 +6,7 @@ import crypto from "crypto";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
 import { DOCUMENT_DRAFTS } from "../governance/documentDrafts";
+import { generateGovernanceDocumentPDF } from "../lib/pdfGenerator";
 
 const router = Router();
 
@@ -380,6 +381,70 @@ router.get("/summary", isAuthenticated, async (req: Request, res: Response) => {
   } catch (error) {
     logger.error("[Governance Signoffs] Failed to fetch summary", { error });
     res.status(500).json({ error: "Failed to fetch summary" });
+  }
+});
+
+/**
+ * GET /api/governance-signoffs/documents/:type/pdf
+ * Generate and return a professional PDF of the document, including signature block if signed.
+ */
+router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Response) => {
+  try {
+    const { type } = req.params;
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+
+    const doc = REQUIRED_DOCUMENTS.find(d => d.documentType === type);
+    if (!doc) {
+      return res.status(404).json({ error: "Document type not found" });
+    }
+    const content = DOCUMENT_DRAFTS[type];
+    if (!content) {
+      return res.status(404).json({ error: "No draft available for this document type" });
+    }
+
+    let signoff = null;
+    if (orgProfileId) {
+      const signoffs = await db
+        .select()
+        .from(governanceSignoffs)
+        .where(
+          and(
+            eq(governanceSignoffs.orgProfileId, orgProfileId),
+            eq(governanceSignoffs.documentType, type),
+            eq(governanceSignoffs.status, "signed")
+          )
+        )
+        .orderBy(desc(governanceSignoffs.signedAt))
+        .limit(1);
+      if (signoffs[0]) {
+        const s = signoffs[0];
+        signoff = {
+          signerName: s.signerName || "Unknown",
+          signerRole: s.signerRole || "Unknown",
+          signedAt: s.signedAt ? s.signedAt.toISOString() : new Date().toISOString(),
+          documentVersion: s.documentVersion || "1.0",
+          signatureHash: s.signatureHash || "",
+        };
+      }
+    }
+
+    const pdfBuffer = await generateGovernanceDocumentPDF({
+      documentType: type,
+      documentTitle: doc.documentTitle,
+      documentCategory: doc.documentCategory,
+      content,
+      signoff,
+    });
+
+    const safeFilename = `${type}.pdf`.replace(/[^a-z0-9._-]/gi, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to generate PDF", { error });
+    res.status(500).json({ error: "Failed to generate PDF" });
   }
 });
 
