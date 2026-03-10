@@ -311,7 +311,9 @@ export async function runAllSeeds(): Promise<void> {
 
     const batch29: SeedTask[] = [
       { name: "IsoCompletion",              fn: () => seedIsoCompletionData("1") },
+      { name: "IsoCompletionHalogate",      fn: () => seedIsoCompletionData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
       { name: "IsoEvidence",                fn: () => seedIsoEvidenceData("1") },
+      { name: "IsoEvidenceHalogate",        fn: () => seedIsoEvidenceData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
       { name: "AuditEvidencePackaging",     fn: seedAuditEvidencePackageData },
       { name: "AuditPhase4",                fn: seedPhase4Data },
       { name: "AuditStage2Phase3",          fn: seedPhase3Data },

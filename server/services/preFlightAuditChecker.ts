@@ -27,7 +27,8 @@ import {
   occSupervisoryActions,
   occInterpretiveLetterCompliance,
 } from "@shared/schema-occ-evidence";
-import { eq, sql, and, or, not, inArray, isNull, lt, isNotNull } from "drizzle-orm";
+import { governanceSignoffs } from "@shared/schema";
+import { eq, sql, and, or, not, inArray, isNull, lt, isNotNull, desc } from "drizzle-orm";
 
 export interface PreFlightCheckResult {
   overallReadiness: number;
@@ -234,6 +235,14 @@ export class PreFlightAuditChecker {
       checksTotal += micaTokenCaspResult.total;
       criticalBlockers.push(...micaTokenCaspResult.blockers);
       warnings.push(...micaTokenCaspResult.warnings);
+
+      // Check 22: SOC 2 Type 1 & Governance Sign-Offs
+      const soc2Result = await this.checkSoc2AndGovernanceSignoffs(orgId.toString());
+      categories.push(soc2Result.category);
+      checksPassed += soc2Result.passed;
+      checksTotal += soc2Result.total;
+      criticalBlockers.push(...soc2Result.blockers);
+      warnings.push(...soc2Result.warnings);
 
       // Calculate overall readiness
       const overallReadiness = checksTotal > 0 ? Math.round((checksPassed / checksTotal) * 100) : 0;
@@ -2548,6 +2557,189 @@ export class PreFlightAuditChecker {
       return {
         category: {
           category: "MiCA Token & CASP Obligations",
+          score: 0,
+          status: "error",
+          passed: 0,
+          total,
+        },
+        blockers,
+        warnings,
+        passed: 0,
+        total,
+      };
+    }
+  }
+
+  private async checkSoc2AndGovernanceSignoffs(orgProfileId: string): Promise<{
+    category: CategoryResult;
+    blockers: CheckItem[];
+    warnings: CheckItem[];
+    passed: number;
+    total: number;
+  }> {
+    const blockers: CheckItem[] = [];
+    const warnings: CheckItem[] = [];
+    let passed = 0;
+    const total = 5;
+
+    try {
+      const now = new Date();
+
+      // Fetch all current signed signoffs for this org
+      const signoffs = await db
+        .select()
+        .from(governanceSignoffs)
+        .where(and(
+          eq(governanceSignoffs.orgProfileId, orgProfileId),
+          eq(governanceSignoffs.status, "signed"),
+        ));
+
+      const latestByType: Record<string, typeof signoffs[0]> = {};
+      for (const s of signoffs) {
+        if (!latestByType[s.documentType] || new Date(s.signedAt) > new Date(latestByType[s.documentType].signedAt)) {
+          latestByType[s.documentType] = s;
+        }
+      }
+
+      const isValid = (docType: string, renewalMonths: number): boolean => {
+        const s = latestByType[docType];
+        if (!s) return false;
+        const monthsOld = (now.getTime() - new Date(s.signedAt).getTime()) / (1000 * 60 * 60 * 24 * 30);
+        return monthsOld <= renewalMonths;
+      };
+
+      // Sub-check 1: Core SOC 2 policy documents signed
+      const coreSoc2Docs = [
+        "soc2-system-description", "soc2-management-assertion", "soc2-risk-assessment",
+        "soc2-control-environment", "soc2-infosec-policy", "soc2-incident-response",
+        "soc2-change-management", "soc2-vendor-management", "soc2-data-classification",
+        "soc2-bcdr-plan", "soc2-logical-access",
+      ];
+      const coreSigned = coreSoc2Docs.filter(d => isValid(d, 12)).length;
+      if (coreSigned < coreSoc2Docs.length) {
+        blockers.push({
+          id: "soc2-core-policies-incomplete",
+          title: "SOC 2 Core Policy Documents Incomplete",
+          description: `${coreSigned}/${coreSoc2Docs.length} core SOC 2 policy documents are signed. All must be signed before Type 1 audit.`,
+          severity: "critical",
+          category: "SOC 2",
+          fixAction: "Complete governance sign-offs for all SOC 2 policy documents",
+          link: "/halogate-admin/governance-signoff",
+        });
+      } else {
+        passed++;
+      }
+
+      // Sub-check 2: SOC 2 Evidence documents signed
+      const evidenceDocs = [
+        "soc2-fraud-risk-assessment", "soc2-risk-acceptance-register", "soc2-ir-tabletop-report",
+        "soc2-security-awareness-attestation", "soc2-background-check-attestation",
+        "soc2-aws-vendor-assessment", "soc2-ai-vendor-assessment", "soc2-subprocessor-register",
+        "soc2-encryption-policy", "soc2-secure-development-policy", "soc2-availability-commitments",
+        "soc2-bcdr-test-record", "soc2-monitoring-procedures", "soc2-data-retention-policy",
+        "soc2-org-chart-roles", "soc2-management-representation-letter",
+      ];
+      const evidenceSigned = evidenceDocs.filter(d => isValid(d, 12)).length;
+      if (evidenceSigned < evidenceDocs.length) {
+        warnings.push({
+          id: "soc2-evidence-incomplete",
+          title: "SOC 2 Evidence Documents Incomplete",
+          description: `${evidenceSigned}/${evidenceDocs.length} SOC 2 evidence documents are signed.`,
+          severity: "high",
+          category: "SOC 2",
+          fixAction: "Sign all SOC 2 evidence documents in governance sign-off portal",
+          link: "/halogate-admin/governance-signoff",
+        });
+      } else {
+        passed++;
+      }
+
+      // Sub-check 3: Monthly records current (within 1 month)
+      const monthlyDocs = [
+        "monthly-backup-restoration-test", "monthly-access-rights-review",
+        "monthly-vulnerability-scan", "monthly-incident-log",
+        "monthly-change-log", "monthly-vendor-status-review", "monthly-ai-governance-report",
+      ];
+      const monthlyCurrent = monthlyDocs.filter(d => isValid(d, 1)).length;
+      if (monthlyCurrent < monthlyDocs.length) {
+        warnings.push({
+          id: "monthly-records-stale",
+          title: "Monthly Operational Records Not Current",
+          description: `${monthlyCurrent}/${monthlyDocs.length} monthly records are current. All must be renewed each month.`,
+          severity: "medium",
+          category: "SOC 2",
+          fixAction: "Re-sign monthly records in governance sign-off portal",
+          link: "/halogate-admin/governance-signoff",
+        });
+      } else {
+        passed++;
+      }
+
+      // Sub-check 4: Trust Services Criteria — CC (Common Criteria) coverage
+      // Verify key controls map to CC categories: CC1 (COSO), CC2 (Communication), CC3 (Risk), CC4 (Monitoring), CC5 (Control Activities), CC6 (Logical Access), CC7 (System Ops), CC8 (Change Mgmt), CC9 (Risk Mitigation)
+      const tscDocs = [
+        "soc2-risk-assessment",       // CC3 Risk Assessment
+        "soc2-logical-access",        // CC6 Logical & Physical Access
+        "soc2-change-management",     // CC8 Change Management
+        "soc2-monitoring-procedures", // CC7 System Operations / CC4 Monitoring
+        "soc2-control-environment",   // CC1 Control Environment
+      ];
+      const tscSigned = tscDocs.filter(d => isValid(d, 12)).length;
+      if (tscSigned < tscDocs.length) {
+        blockers.push({
+          id: "soc2-tsc-coverage-gap",
+          title: "SOC 2 Trust Services Criteria Coverage Gap",
+          description: `${tscSigned}/${tscDocs.length} Trust Services Criteria anchor documents are signed. CC1, CC3, CC6, CC7, CC8 must all have signed evidence.`,
+          severity: "critical",
+          category: "SOC 2",
+          fixAction: "Sign TSC anchor documents in governance sign-off portal",
+          link: "/halogate-admin/governance-signoff",
+        });
+      } else {
+        passed++;
+      }
+
+      // Sub-check 5: Policy reviews signed (annual governance attestation)
+      const policyReviewDocs = [
+        "gov-001-annual-review", "gov-002-risk-appetite-review", "gov-003-security-metrics-review",
+        "gov-004-budget-review", "gov-007-pims-reaffirmation", "gov-009-privacy-policy-review",
+        "gov-026-incident-process-review",
+      ];
+      const policyReviewsSigned = policyReviewDocs.filter(d => isValid(d, 12)).length;
+      if (policyReviewsSigned < policyReviewDocs.length) {
+        warnings.push({
+          id: "policy-reviews-incomplete",
+          title: "Annual Policy Reviews Incomplete",
+          description: `${policyReviewsSigned}/${policyReviewDocs.length} annual policy reviews are signed.`,
+          severity: "medium",
+          category: "SOC 2",
+          fixAction: "Complete annual policy review sign-offs",
+          link: "/halogate-admin/governance-signoff",
+        });
+      } else {
+        passed++;
+      }
+
+      const score = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+      return {
+        category: {
+          category: "SOC 2 & Governance Sign-Offs",
+          score,
+          status: score >= 80 ? "pass" : score >= 60 ? "warning" : "fail",
+          passed,
+          total,
+        },
+        blockers,
+        warnings,
+        passed,
+        total,
+      };
+    } catch (error) {
+      logger.error("[PreFlightAuditChecker] Error checking SOC 2 & Governance Sign-Offs:", error);
+      return {
+        category: {
+          category: "SOC 2 & Governance Sign-Offs",
           score: 0,
           status: "error",
           passed: 0,
