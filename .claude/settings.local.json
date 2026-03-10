@@ -198,7 +198,8 @@
       "Bash(git -C /home/runner/workspace log --all --oneline --grep=\"risk assessment\\\\|CSA STAR\\\\|status page\\\\|scanning\" -i | head -20)",
       "Bash(git -C /home/runner/workspace log --oneline | head -5)",
       "Bash(git -C /home/runner/workspace log --oneline --all | grep -i \"status page\\\\|network status\" | head -5)",
-      "Bash(git -C /home/runner/workspace log --all --pretty=format:\"%h %s\" | grep -i \"infrastructure.*scan\\\\|SOP-007\\\\|scanning.*live\" | head -5)"
+      "Bash(git -C /home/runner/workspace log --all --pretty=format:\"%h %s\" | grep -i \"infrastructure.*scan\\\\|SOP-007\\\\|scanning.*live\" | head -5)",
+      "Bash(pdftoppm -r 150 -png /tmp/sample-governance.pdf /tmp/gov-pdf-page && ls /tmp/gov-pdf-page*.png)"
     ]
   }
 }
