@@ -39,16 +39,16 @@ Halogate is an enterprise privacy compliance platform designed for Web3, blockch
 
 ## 1. Security & Compliance Roadmap
 
-**Our Commitment:** As a startup, we're transparent about where we are in our security journey. We've architected our platform to meet enterprise security requirements from day one, and we're actively pursuing formal certifications. We're currently completing SIG Lite and CSA STAR Level 1 assessments (target: end of February 2026).
+**Our Commitment:** As a startup, we're transparent about where we are in our security journey. We've architected our platform to meet enterprise security requirements from day one, and we're actively pursuing formal certifications.
 
-**Updated:** January 2026
+**Updated:** March 10, 2026
 
 ### Planned Initiatives
 
 | Initiative | Status | Target Date | Description |
 |-----------|--------|-------------|-------------|
-| **Continuous Vulnerability Scanning** | In Progress | Q1 2026 | Automated vulnerability detection and monitoring |
-| **CSA STAR Level 1 Self-Assessment** | In Progress | Q1 2026 | Cloud Security Alliance CAIQ self-assessment questionnaire |
+| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026 | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
+| **CSA STAR Level 1 Self-Assessment** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
 | **Independent Penetration Test** | Planned | Q2 2026 | Third-party security assessment by certified firm |
 | **SOC 2 Type I Audit** | Planned | Q3 2026 | Point-in-time assessment of security controls |
 | **SOC 2 Type II Audit** | Planned | Q1 2027 | Operational effectiveness over 6-12 month period |
@@ -86,12 +86,13 @@ Currently completing standard security questionnaires for enterprise customers.
 - **VSA:** In progress (Target: January 15, 2026)
 - **Custom:** Completed within 5 business days
 
-### CSA STAR Assessment - *In Progress*
+### CSA STAR Assessment - *Complete*
 
-Currently completing Cloud Security Alliance STAR Level 1 self-assessment based on the Consensus Assessments Initiative Questionnaire (CAIQ). Target completion: February 28, 2026.
+Halogate is listed on the Cloud Security Alliance STAR Registry (Level 1, CAIQ self-assessment) as of February 10, 2026.
 
 - **Standard:** CSA CCM v4
 - **Publication:** CSA STAR Registry
+- **Listed:** February 10, 2026
 - **Renewal:** Annual
 
 **Request Documentation:** Enterprise customers can request penetration test executive summaries, vulnerability scan reports, and completed security questionnaires by contacting security@halogate.io
@@ -551,15 +552,15 @@ As a shared responsibility model, customers are responsible for:
 
 ### 14.1 Security & Compliance Roadmap
 
-**Our Commitment:** As a startup, we're transparent about where we are in our security journey. We've architected our platform to meet enterprise security requirements from day one, and we're actively pursuing formal certifications. We're currently completing SIG Lite and CSA STAR Level 1 assessments (target: end of February 2026).
+**Our Commitment:** As a startup, we're transparent about where we are in our security journey. We've architected our platform to meet enterprise security requirements from day one, and we're actively pursuing formal certifications.
 
-**Updated:** January 2026
+**Updated:** March 10, 2026
 
 | Initiative | Status | Target Date | Description |
 |-----------|--------|-------------|-------------|
-| **Continuous Vulnerability Scanning** | In Progress | Q1 2026 | Automated vulnerability detection and monitoring |
-| **CSA STAR Level 1 Self-Assessment** | In Progress | Q1 2026 | Cloud Security Alliance CAIQ self-assessment questionnaire |
-| **SIG Lite / VSA Questionnaires** | In Progress | January 15, 2026 | Standard enterprise security questionnaires |
+| **Continuous Vulnerability Scanning** | ✅ Complete | Q1 2026 | Automated vulnerability detection and monitoring — operational since Feb 5, 2026 |
+| **CSA STAR Level 1 Self-Assessment** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
+| **SIG Lite / VSA Questionnaires** | ✅ Complete | January 15, 2026 | Standard enterprise security questionnaires |
 | **Independent Penetration Test** | Planned | Q2 2026 | Third-party security assessment by certified firm |
 | **SOC 2 Type I Audit** | Planned | Q3 2026 | Point-in-time assessment of security controls |
 | **SOC 2 Type II Audit** | Planned | Q1 2027 | Operational effectiveness over 6-12 month period |
@@ -576,7 +577,7 @@ As a shared responsibility model, customers are responsible for:
 | **SOC 2 Type I** | Architected | Q3 2026 | Controls designed; audit engagement planned |
 | **SOC 2 Type II** | Planned | Q1 2027 | Following successful Type I completion |
 | **ISO 27001** | Planned | Q2 2027 | ISMS designed; formal certification to follow SOC 2 |
-| **CSA STAR Level 1** | In Progress | Q1 2026 | Self-assessment questionnaire (CAIQ) - Target: February 28, 2026 |
+| **CSA STAR Level 1** | ✅ Complete | Q1 2026 | Listed on CSA STAR Registry since February 10, 2026 |
 | **Penetration Test** | Planned | Q2 2026 | Third-party security assessment |
 
 ### 14.3 Customer Compliance Capabilities
