@@ -78,6 +78,7 @@ const REQUIRED_DOCUMENTS = [
   { documentType: "soc2-data-retention-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Data Retention & Disposal Policy", requiredRole: "CISO", renewalMonths: 12 },
   { documentType: "soc2-org-chart-roles", documentCategory: "SOC 2 Evidence", documentTitle: "Organizational Chart & Roles", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "soc2-management-representation-letter", documentCategory: "SOC 2 Evidence", documentTitle: "Management Representation Letter", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-sod-risk-acceptance", documentCategory: "SOC 2 Evidence", documentTitle: "Segregation of Duties Risk Acceptance & Compensating Controls (SOC2-SoD-001)", requiredRole: "CEO", renewalMonths: 12 },
 ];
 
 function computeHmacSignature(payload: Record<string, unknown>): string {

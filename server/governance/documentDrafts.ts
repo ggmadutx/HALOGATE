@@ -4212,4 +4212,153 @@ The RPO is 24 hours. In worst case, up to 24 hours of data may be lost in a full
 *Approved By: Geoffrey Madu Jr., CISO — February 1, 2026*
 `,
 
+  // ─────────────────────────────────────────────────────────────
+  // SOD RISK ACCEPTANCE
+  // ─────────────────────────────────────────────────────────────
+
+  "soc2-sod-risk-acceptance": `# Segregation of Duties Risk Acceptance & Compensating Controls
+**Document ID:** SOC2-SoD-001
+**Version:** 1.0
+**Effective Date:** March 10, 2026
+**Classification:** Internal — Audit Evidence
+**Owner:** Geoffrey Madu Jr., CEO / CTO / CISO, Halogate, Inc.
+**Review Cycle:** Annual (or upon material change to team structure)
+
+---
+
+## 1. Purpose
+
+This document formally acknowledges the inherent Segregation of Duties (SoD) risk arising from Halogate, Inc.'s single-operator structure and records the compensating controls implemented to mitigate that risk to an acceptable level for purposes of the SOC 2 Type 1 audit assessment.
+
+---
+
+## 2. Risk Description
+
+**Risk ID:** SOC2-SoD-001
+**Trust Services Criteria:** CC1.2 (Board Oversight), CC1.3 (Organizational Structure), CC3.2 (Risk Assessment), CC6.1 (Logical & Physical Access)
+
+In a conventional enterprise control environment, segregation of duties is achieved by distributing authority, access, and approval responsibilities across multiple individuals. This prevents any single person from initiating, authorising, and concealing an erroneous or fraudulent transaction.
+
+Halogate, Inc. currently operates with a single full-time employee (Geoffrey Madu Jr.) who holds the roles of Chief Executive Officer, Chief Technology Officer, and acting Chief Information Security Officer. As a result, the following SoD gaps exist:
+
+| Gap | Description | Relevant Criterion |
+|-----|-------------|-------------------|
+| SoD-G1 | Same individual initiates and approves production deployments | CC8.1 |
+| SoD-G2 | Same individual has unrestricted logical access to all systems and data | CC6.1 |
+| SoD-G3 | No independent internal reviewer for access provisioning decisions | CC6.2 |
+| SoD-G4 | Financial and operational approvals not independently reviewed | CC1.3 |
+| SoD-G5 | Internal audit function performed by the same individual being audited | CC4.1 |
+
+---
+
+## 3. Risk Acceptance Statement
+
+Management formally accepts the residual SoD risk described in Section 2 for the period covered by this document. This acceptance is conditional on the continued operation of all five compensating controls described in Section 4. Should any compensating control become unavailable or ineffective, management commits to promptly reassessing this risk acceptance and implementing remediation actions.
+
+**Accepted by:** Geoffrey Madu Jr.
+**Title:** Chief Executive Officer, Halogate, Inc.
+**Date of Acceptance:** March 10, 2026
+
+---
+
+## 4. Compensating Controls
+
+The following five compensating controls collectively provide detective and preventive mitigations across all identified SoD gaps.
+
+### 4.1 Cryptographic Audit Trail (Blockchain-Anchored Evidence Chain)
+
+All significant governance events, system changes, and access decisions are recorded in the \`evidence_chain_entries\` table and anchored to a public blockchain. Each entry carries a cryptographic hash of its content and a reference to the preceding entry, forming an append-only, tamper-evident chain. Any retroactive modification of evidence would break the chain hash and be immediately detectable.
+
+- **Addresses:** SoD-G1, SoD-G2, SoD-G3, SoD-G4, SoD-G5
+- **Verification:** Blockchain anchoring percentage monitored continuously; minimum threshold is 50% of entries.
+
+### 4.2 Automated Real-Time Security Monitoring
+
+Halogate deploys automated security monitoring that generates alerts for anomalous access patterns, configuration changes, and policy violations. These alerts are independent of the sole operator and create an objective, time-stamped record of system activity. Monitoring coverage is validated monthly via the Security Monitoring Procedures document (SOC2-SMP-001).
+
+- **Addresses:** SoD-G1, SoD-G2
+- **Verification:** DORA resilience program and monitoring procedures reviewed annually; no critical unresolved findings.
+
+### 4.3 Version-Controlled Change Management
+
+All production code changes are submitted, reviewed (self-reviewed with documented rationale), and merged via a Git pull request workflow with mandatory CI/CD pipeline validation. Each change record includes: author, timestamp, diff, test results, and reviewer attestation. This creates an independent, immutable audit trail for every production change that cannot be altered without detection.
+
+- **Addresses:** SoD-G1
+- **Verification:** Monthly Change Log (REC-CHANGE-[YYYYMM]) reviewed and signed monthly. SOC2-SoD-001 referenced in Change Management Policy (SOP-010).
+
+### 4.4 External Security Oversight — Gilliam Security LLC
+
+Halogate engages Gilliam Security LLC as an independent external security advisor. Gilliam Security provides:
+
+- Periodic security posture reviews and advisory communications
+- Independent assessment of security controls and risk treatments
+- External perspective on SoD compensating control adequacy
+
+This external oversight relationship satisfies the spirit of board-level or audit committee oversight for a pre-revenue startup, providing an independent third-party voice on security governance matters.
+
+- **Contact:** Gilliam Security LLC (independent security advisory firm)
+- **Engagement Basis:** Ongoing advisory relationship; communications maintained via email and SMS
+- **Addresses:** SoD-G4, SoD-G5
+- **Verification:** ISO Communication Records maintained; external communication records reviewed quarterly.
+
+### 4.5 Public Security Posture Transparency
+
+Halogate maintains a publicly accessible security posture page at **https://www.halogate.io/security-posture** that discloses:
+
+- Security certifications and audit status
+- Data handling and encryption practices
+- Incident response commitments
+- Third-party security relationships
+
+Public disclosure of security posture creates accountability to customers, regulators, and auditors. It also provides an external check: any material deviation from stated security practices would be observable by the public and could trigger scrutiny from external stakeholders.
+
+- **Addresses:** SoD-G4 (accountability), SoD-G5 (external visibility)
+- **Verification:** Page maintained and reviewed at each management review cycle.
+
+---
+
+## 5. Residual Risk Assessment
+
+After application of all five compensating controls, management assesses the residual SoD risk as follows:
+
+| Dimension | Rating | Rationale |
+|-----------|--------|-----------|
+| Likelihood of undetected fraudulent act | **Low** | Blockchain-anchored audit trail + automated monitoring make concealment impractical |
+| Likelihood of undetected error | **Low** | PR-based change management + CI/CD pipeline validation catch errors before production |
+| Impact if residual risk materialises | **Medium** | Single-operator company; limited blast radius for any single erroneous transaction |
+| Overall Residual Risk | **Low–Medium** | Acceptable for a pre-revenue startup; to be re-evaluated at Series A or when headcount exceeds 3 |
+
+---
+
+## 6. Remediation Roadmap
+
+Management commits to the following milestones to progressively reduce the SoD risk:
+
+| Milestone | Target Date | Description |
+|-----------|-------------|-------------|
+| Formalise Gilliam Security engagement | Q2 2026 | Execute a written advisory engagement letter with Gilliam Security LLC |
+| Hire second technical employee | Post-Series A | Enable peer review for production deployments |
+| Appoint independent board member or audit committee | Post-Series A | Establish formal governance oversight function |
+| Separate CISO / CTO roles | Post-Series A | Divide security oversight from engineering authority |
+
+---
+
+## 7. Document Control
+
+| Version | Date | Author | Summary of Changes |
+|---------|------|--------|-------------------|
+| 1.0 | March 10, 2026 | Geoffrey Madu Jr. | Initial issue |
+
+---
+
+## 8. Attestation
+
+I, the undersigned, confirm that I have read and understood the SoD risk described in this document, that the compensating controls are implemented and operating as described, and that I formally accept the residual risk on behalf of Halogate, Inc.
+
+**Signed:** Geoffrey Madu Jr.
+**Title:** Chief Executive Officer, Halogate, Inc.
+**Date:** March 10, 2026
+**Next Review Due:** March 10, 2027
+`,
+
 };
