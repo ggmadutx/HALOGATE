@@ -54,12 +54,12 @@ const REQUIRED_DOCUMENTS = [
   { documentType: "monthly-ai-governance-report", documentCategory: "Monthly Records", documentTitle: "Monthly AI Governance Report", requiredRole: "Compliance Officer", renewalMonths: 1 },
   // Policy Reviews — Annual attestation per GOV-028 review schedule
   { documentType: "gov-001-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-001 Information Security Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-002-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-002 Acceptable Use Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-003-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-003 Access Control Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-004-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-004 Data Classification Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-007-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-007/008 Risk Management & Treatment — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-009-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-009/010 Business Continuity & DR — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
-  { documentType: "gov-026-annual-review", documentCategory: "Policy Reviews", documentTitle: "GOV-026 Incident Response Process — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-002-risk-appetite-review", documentCategory: "Policy Reviews", documentTitle: "GOV-002 Acceptable Use Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-003-security-metrics-review", documentCategory: "Policy Reviews", documentTitle: "GOV-003 Access Control Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-004-budget-review", documentCategory: "Policy Reviews", documentTitle: "GOV-004 Data Classification Policy — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-007-pims-reaffirmation", documentCategory: "Policy Reviews", documentTitle: "GOV-007/008 Risk Management & Treatment — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-009-privacy-policy-review", documentCategory: "Policy Reviews", documentTitle: "GOV-009/010 Business Continuity & DR — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "gov-026-incident-process-review", documentCategory: "Policy Reviews", documentTitle: "GOV-026 Incident Response Process — Annual Review", requiredRole: "CEO", renewalMonths: 12 },
   // SOC 2 Evidence — supporting audit evidence for Type 1 report
   { documentType: "soc2-fraud-risk-assessment", documentCategory: "SOC 2 Evidence", documentTitle: "Fraud Risk Assessment (FRA-001)", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "soc2-risk-acceptance-register", documentCategory: "SOC 2 Evidence", documentTitle: "Risk Acceptance Register", requiredRole: "CEO", renewalMonths: 12 },
