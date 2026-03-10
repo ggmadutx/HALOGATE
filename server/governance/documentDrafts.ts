@@ -1715,11 +1715,12 @@ Halogate, Inc.
 
   "soc2-system-description": `# System Description
 **Document ID:** SOC2-SD-001
-**Version:** 1.0
+**Version:** 2.0
 **Date:** March 10, 2026
 **Organisation:** Halogate, Inc.
 **Prepared By:** Geoffrey Madu Jr., CEO
 **Classification:** Confidential — Auditor Use
+**Supersedes:** SOC2-SD-001 v1.0 (February 21, 2026)
 
 ---
 
@@ -1846,19 +1847,26 @@ Customers of Halogate are responsible for:
 
 ---
 
-## 9. Known Limitations and Risk Disclosures
+## 9. Transparency and External Accountability
+
+Halogate maintains a **public-facing security posture page** at **https://www.halogate.io/security-posture**, which discloses Halogate's security certifications, compliance status, infrastructure controls, and ongoing monitoring posture. This page is accessible to customers, prospects, auditors, and any other stakeholder at any time without authentication.
+
+This public disclosure supports CC2 (Communication and Information) by providing an independently verifiable, always-available reference for Halogate's security commitments and current compliance posture.
+
+---
+
+## 10. Known Limitations and Risk Disclosures
 
 ### Segregation of Duties
-Halogate is currently operated by a single individual (Geoffrey Madu Jr.) who holds all executive and operational roles. This creates inherent segregation of duties limitations. These are mitigated by:
+Halogate is currently operated by a single individual (Geoffrey Madu Jr.) who holds all executive and operational roles. This creates inherent segregation of duties limitations. These are formally accepted in **SOC2-SoD-001** and mitigated by the following compensating controls:
 
-- Cryptographically signed governance documents (HMAC-SHA256) with tamper-evident audit trail
-- Hash-chained audit log entries preventing retroactive modification
-- Automated AI output monitoring providing independent quality control
-- Immutable AWS CloudTrail infrastructure logs
-- This limitation is documented as an accepted risk in the Risk Acceptance Register
+- **Cryptographic audit trail**: Governance documents are signed with HMAC-SHA256; all evidence entries are hash-chained and blockchain-anchored, preventing retroactive modification
+- **Version-controlled change management**: Every production change is committed via a pull request, providing a timestamped, independently verifiable record of all system changes
+- **Automated monitoring**: AWS CloudTrail logs all infrastructure-level privileged actions; application-level audit logs capture all user and system activity
+- **External security oversight**: Gilliam Security LLC provides independent security advisory services; recurring security posture communications are maintained with formal quarterly reviews planned from Q2 2026
+- **Public security posture page**: Halogate's security commitments are publicly disclosed at https://www.halogate.io/security-posture, providing external accountability independent of internal controls
 
-### Penetration Testing
-A formal third-party penetration test has not yet been completed. This is documented in the Risk Acceptance Register as an accepted risk pending vendor engagement. Infrastructure security is currently maintained through automated vulnerability scanning and AWS security tooling.
+These compensating controls are documented in full in **SOC2-SoD-001 (SoD Risk Acceptance and Compensating Controls)**, formally accepted by management.
 
 ---
 
@@ -1928,6 +1936,7 @@ Halogate, Inc. is currently operated by a single individual. Full segregation of
 - **Automated monitoring and alerting**: AWS CloudTrail and application-level monitoring log all privileged actions; alerts are configured for anomalous activity
 - **Version-controlled change management**: All production changes are committed through pull requests, providing a timestamped, independently verifiable record of every change
 - **External security oversight**: Gilliam Security LLC provides independent security advisory services. Recurring security posture communications are maintained, with formal quarterly review engagements planned from Q2 2026
+- **Public security posture transparency**: Halogate publishes a real-time security posture page at **https://www.halogate.io/security-posture**, providing public accountability and enabling any stakeholder to independently verify Halogate's security commitments at any time
 - **Immutable governance sign-offs**: All policy approvals, attestations, and management assertions are cryptographically signed with HMAC-SHA256 and stored with tamper-evident signatures
 
 Management's assessment is that these compensating controls are suitably designed to mitigate the risks arising from the SoD limitation and do not prevent the System from meeting the applicable Trust Service Criteria.
