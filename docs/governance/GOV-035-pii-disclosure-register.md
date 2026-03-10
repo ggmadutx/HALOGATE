@@ -8,8 +8,8 @@
 | **Classification** | Confidential |
 | **Owner** | CEO / Data Protection Officer |
 | **Approver** | CEO |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **ISO 27701:2019 References** | A.7.5.3 (Records of PII Disclosure to Third Parties), A.7.5.4 (Recording Disclosures of PII), B.8.5.3 (Records of PII Disclosure to Third Parties), B.8.5.4 (Notification of PII Disclosure Requests), B.8.5.5 (Legally Binding PII Disclosures) |
 | **GDPR References** | Article 6 (Lawfulness of Processing), Article 15 (Right of Access - includes disclosure information), Article 30 (Records of Processing Activities) |
 
@@ -302,7 +302,7 @@ All disclosure register entries and supporting documentation are maintained as a
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | [Pending CEO Review] | CEO/DPO | Initial version |
+| 1.0 | March 10, 2026 | CEO/DPO | Initial version |
 
 ---
 
@@ -312,19 +312,19 @@ This document has been reviewed and approved by:
 
 **CEO / Founder:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 **Data Protection Officer:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 ---
 

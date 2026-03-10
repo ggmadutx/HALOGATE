@@ -8,8 +8,8 @@
 | **Classification** | Internal |
 | **Owner** | CEO / Data Protection Officer |
 | **Approver** | CEO |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **ISO 27701:2019 References** | 7.5.1 (Identify Basis for PII Transfer Between Jurisdictions), A.7.5.1 (Identify Basis for PII Transfer Between Jurisdictions), A.7.5.2 (Countries and International Organizations to Which PII May Be Transferred), B.8.5.1 (Basis for PII Transfer Between Jurisdictions), B.8.5.2 (Countries and International Organizations to Which PII May Be Transferred) |
 | **ISO 27001:2022 References** | A.5.31 (Legal, Statutory, Regulatory and Contractual Requirements) |
 | **GDPR References** | Articles 44-49 (Transfers of Personal Data to Third Countries or International Organizations) |
@@ -340,7 +340,7 @@ In the event that the primary transfer mechanism becomes invalid (e.g., adequacy
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | [Pending CEO Review] | CEO/DPO | Initial version |
+| 1.0 | March 10, 2026 | CEO/DPO | Initial version |
 
 ---
 
@@ -350,19 +350,19 @@ This document has been reviewed and approved by:
 
 **CEO / Founder:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 **Data Protection Officer:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 ---
 

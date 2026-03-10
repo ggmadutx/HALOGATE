@@ -8,8 +8,8 @@
 | **Classification** | Confidential |
 | **Owner** | CEO / Data Protection Officer |
 | **Approver** | CEO |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **ISO 27001:2022 References** | A.5.19 (Information Security in Supplier Relationships), A.5.20 (Addressing Information Security Within Supplier Agreements), A.5.21 (Managing Information Security in the ICT Supply Chain), A.5.22 (Monitoring, Review and Change Management of Supplier Services) |
 | **ISO 27701:2019 References** | 6.12.1.2 (Addressing Security Within Supplier Agreements), B.8.5.6 (Disclosure of Sub-contracted PII Processing) |
 
@@ -325,7 +325,7 @@ All sub-contractors must be bound by obligations no less protective than those i
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | [Pending CEO Review] | CEO/DPO | Initial version |
+| 1.0 | March 10, 2026 | CEO/DPO | Initial version |
 
 ---
 
@@ -335,19 +335,19 @@ This document has been reviewed and approved by:
 
 **CEO / Founder:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 **Data Protection Officer:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 ---
 

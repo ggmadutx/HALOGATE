@@ -8,8 +8,8 @@
 | **Classification** | Internal |
 | **Owner** | CEO / Data Protection Officer |
 | **Approver** | CEO |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **ISO 27701:2019 References** | B.8.2.2 (Organization's Purposes), B.8.2.3 (Marketing and Advertising), B.8.2.4 (Infringing Instruction), B.8.2.5 (Customer Obligations), B.8.3.1 (Obligations to PII Principals), B.8.4.1 (Temporary Files), A.7.3.7 (De-identification and Deletion of PII at End of Processing), A.7.4.3 (PII Accuracy and Quality), A.7.4.4 (PII Minimization Objectives), A.7.4.6 (Temporary Files) |
 | **GDPR References** | Article 28(3) (Processor Obligations), Article 29 (Processing Under Controller Authority), Article 32 (Security of Processing) |
 
@@ -378,7 +378,7 @@ All controls documented in this policy are flowed down to sub-processors through
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | [Pending CEO Review] | CEO/DPO | Initial version |
+| 1.0 | March 10, 2026 | CEO/DPO | Initial version |
 
 ---
 
@@ -388,19 +388,19 @@ This document has been reviewed and approved by:
 
 **CEO / Founder:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 **Data Protection Officer:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 ---
 

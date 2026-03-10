@@ -8,8 +8,8 @@
 | **Classification** | Internal |
 | **Owner** | CEO / Data Protection Officer |
 | **Approver** | CEO |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **ISO 27701:2019 References** | 7.3.1 (Determining and Fulfilling Obligations to PII Principals), B.8.5.6 (Disclosure of Sub-contracted PII Processing), B.8.5.7 (Engagement of a Sub-contractor), B.8.5.8 (Change of Sub-contractor) |
 | **ISO 27001:2022 References** | A.5.19 (Information Security in Supplier Relationships), A.5.21 (Managing Information Security in the ICT Supply Chain) |
 | **GDPR References** | Article 28(2), Article 28(4) |
@@ -360,7 +360,7 @@ Given the nature of AI processing:
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | [Pending CEO Review] | CEO/DPO | Initial version |
+| 1.0 | March 10, 2026 | CEO/DPO | Initial version |
 
 ---
 
@@ -370,19 +370,19 @@ This document has been reviewed and approved by:
 
 **CEO / Founder:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 **Data Protection Officer:**
 
-Name: ___________________________
+Name: Geoffrey Madu Jr.
 
-Signature: ___________________________
+Signature: Geoffrey Madu Jr.
 
-Date: ___________________________
+Date: March 10, 2026
 
 ---
 

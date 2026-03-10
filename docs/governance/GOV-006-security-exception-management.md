@@ -5,8 +5,8 @@
 | **Document ID** | GOV-006 |
 | **Version** | 1.0 |
 | **Classification** | Internal |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **Author** | CEO / Founder |
 | **Approver** | CEO / Founder |
 | **Owner** | Security Governance Committee |
@@ -376,10 +376,10 @@ I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Se
 
 | Field | Detail |
 |---|---|
-| **Name** | _________________________________ |
+| **Name** | Geoffrey Madu Jr. |
 | **Title** | CEO / Founder, Halogate, Inc. |
-| **Signature** | _________________________________ |
-| **Date** | [Pending CEO Review] |
+| **Signature** | Geoffrey Madu Jr. |
+| **Date** | March 10, 2026 |
 
 ---
 
@@ -387,4 +387,4 @@ I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Se
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0 | [Pending CEO Review] | CEO / Founder | Initial security exception management policy |
+| 1.0 | March 10, 2026 | CEO / Founder | Initial security exception management policy |

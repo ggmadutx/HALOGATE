@@ -7,8 +7,8 @@
 | **Classification** | Internal |
 | **Owner** | CEO / Founder |
 | **Approver** | CEO / Founder |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 6 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | September 10, 2026 |
 | **ISO 27001:2022 Reference** | A.5.5 - Contact with authorities |
 
 ---
@@ -219,7 +219,7 @@ All contact information in this register is verified:
 
 | Date | Version | Change Description | Author |
 |---|---|---|---|
-| [Pending CEO Review] | 1.0 | Initial authority contact register creation | CEO / Founder |
+| March 10, 2026 | 1.0 | Initial authority contact register creation | CEO / Founder |
 
 ## 12. Related Documents
 
@@ -236,14 +236,14 @@ All contact information in this register is verified:
 
 | Role | Name | Signature | Date |
 |---|---|---|---|
-| **Document Owner** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Approver** | CEO / Founder | _________________ | [Pending CEO Review] |
+| **Document Owner** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
 **Approval Statement:** I have reviewed this Authority Contact Register and confirm it provides appropriate contact information for regulatory authorities, law enforcement, CERTs, and industry bodies relevant to Halogate's operations. I commit to maintaining current contact information and following the contact procedures defined herein.
 
-**CEO Signature:** _________________________
+**CEO Signature:** Geoffrey Madu Jr.
 
-**Date:** _________________________
+**Date:** March 10, 2026
 
 ---
 

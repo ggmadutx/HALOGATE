@@ -7,8 +7,8 @@
 | **Classification** | Internal |
 | **Owner** | CTO |
 | **Approver** | CEO / Founder |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 6 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | September 10, 2026 |
 | **ISO 27001:2022 Reference** | A.5.30 - ICT readiness for business continuity |
 
 ---
@@ -418,7 +418,7 @@ This plan must be reviewed and updated when:
 
 | Date | Version | Change Description | Author |
 |---|---|---|---|
-| [Pending CEO Review] | 1.0 | Initial ICT Continuity Plan creation | CTO |
+| March 10, 2026 | 1.0 | Initial ICT Continuity Plan creation | CTO |
 
 ## 9. Related Documents
 
@@ -435,15 +435,15 @@ This plan must be reviewed and updated when:
 
 | Role | Name | Signature | Date |
 |---|---|---|---|
-| **Document Owner** | CTO | _________________ | [Pending CEO Review] |
-| **Approver** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Technical Review** | Engineer | _________________ | [Pending CEO Review] |
+| **Document Owner** | CTO | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Technical Review** | Engineer | Geoffrey Madu Jr. | March 10, 2026 |
 
 **Approval Statement:** I have reviewed this ICT Continuity Plan and confirm it accurately reflects Halogate's technical infrastructure, recovery procedures, and backup capabilities. I authorize its implementation and commit to the testing schedule defined herein.
 
-**CEO Signature:** _________________________
+**CEO Signature:** Geoffrey Madu Jr.
 
-**Date:** _________________________
+**Date:** March 10, 2026
 
 ---
 

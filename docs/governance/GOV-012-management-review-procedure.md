@@ -5,8 +5,8 @@
 | **Document ID** | GOV-012 |
 | **Version** | 1.0 |
 | **Classification** | Internal |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 6 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | September 10, 2026 |
 | **Author** | CEO / Founder (DPO) |
 | **Reviewer** | Security Governance Committee |
 | **Approver** | CEO / Founder |
@@ -453,13 +453,13 @@ The management review process itself is subject to continual improvement:
 
 I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Management Review Procedure and commit to chairing all management reviews as defined herein.
 
-**Signature:** ___________________________
+**Signature:** Geoffrey Madu Jr.
 
-**Name:** CEO / Founder, Halogate, Inc.
+**Name:** Geoffrey Madu Jr.
 
 **Title:** Chief Executive Officer and Data Protection Officer
 
-**Date:** [Pending CEO Review]
+**Date:** March 10, 2026
 
 ---
 
@@ -467,7 +467,7 @@ I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Management Rev
 
 | Version | Date | Author | Changes | Approved By |
 |---|---|---|---|---|
-| 1.0 | [Pending CEO Review] | CEO / Founder (DPO) | Initial PIMS management review procedure | CEO / Founder |
+| 1.0 | March 10, 2026 | CEO / Founder (DPO) | Initial PIMS management review procedure | CEO / Founder |
 
 ---
 

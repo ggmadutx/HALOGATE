@@ -5,8 +5,8 @@
 | **Document ID** | GOV-020 |
 | **Version** | 1.0 |
 | **Classification** | Internal |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **Author** | CEO / Founder |
 | **Approver** | CEO / Founder |
 | **Owner** | CEO / Founder |
@@ -278,8 +278,8 @@ Halogate reserves the right to:
 
 | Role | Name | Signature | Date |
 |---|---|---|---|
-| **Author** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Approver** | CEO / Founder | _________________ | [Pending CEO Review] |
+| **Author** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
 By signing above, the approver confirms that this policy has been reviewed and is approved for implementation across all Halogate contractor engagements.
 
@@ -289,4 +289,4 @@ By signing above, the approver confirms that this policy has been reviewed and i
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0 | [Pending CEO Review] | CEO / Founder | Initial policy creation |
+| 1.0 | March 10, 2026 | CEO / Founder | Initial policy creation |

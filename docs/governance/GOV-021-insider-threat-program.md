@@ -5,8 +5,8 @@
 | **Document ID** | GOV-021 |
 | **Version** | 1.0 |
 | **Classification** | Internal |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **Author** | CEO / Founder |
 | **Approver** | CEO / Founder |
 | **Owner** | CEO / Founder |
@@ -315,8 +315,8 @@ As Halogate grows, the insider threat program will evolve:
 
 | Role | Name | Signature | Date |
 |---|---|---|---|
-| **Author** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Approver** | CEO / Founder | _________________ | [Pending CEO Review] |
+| **Author** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
 By signing above, the approver confirms that this Insider Threat Program has been reviewed and is approved for implementation across Halogate, Inc.
 
@@ -326,4 +326,4 @@ By signing above, the approver confirms that this Insider Threat Program has bee
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0 | [Pending CEO Review] | CEO / Founder | Initial program creation |
+| 1.0 | March 10, 2026 | CEO / Founder | Initial program creation |

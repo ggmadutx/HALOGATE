@@ -5,8 +5,8 @@
 | **Document ID** | GOV-007 |
 | **Version** | 1.0 |
 | **Classification** | Internal |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 12 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | March 10, 2027 |
 | **Author** | CEO / Founder |
 | **Reviewer** | Security Governance Committee |
 | **Approver** | CEO / Founder |
@@ -270,7 +270,7 @@ The PIMS is hereby established as an extension of the existing ISMS, incorporati
 
 | Version | Date | Author | Changes |
 |---|---|---|---|
-| 1.0 | [Pending CEO Review] | CEO / Founder | Initial PIMS scope and establishment document |
+| 1.0 | March 10, 2026 | CEO / Founder | Initial PIMS scope and establishment document |
 
 ---
 
@@ -285,11 +285,11 @@ I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Scope and Esta
 5. Adequate resources will be allocated to implement and maintain the PIMS (see GOV-004)
 6. This document will be reviewed at least annually or upon significant changes to processing activities
 
-**Signature:** ___________________________
+**Signature:** Geoffrey Madu Jr.
 
-**Name:** CEO / Founder, Halogate, Inc.
+**Name:** Geoffrey Madu Jr., CEO / Founder, Halogate, Inc.
 
-**Date:** [Pending CEO Review]
+**Date:** March 10, 2026
 
 ---
 

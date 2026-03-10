@@ -7,8 +7,8 @@
 | **Classification** | Internal |
 | **Owner** | CEO / Founder |
 | **Approver** | CEO / Founder |
-| **Effective Date** | [Pending CEO Review] |
-| **Next Review Date** | [Pending CEO Review + 6 months] |
+| **Effective Date** | March 10, 2026 |
+| **Next Review Date** | September 10, 2026 |
 | **ISO 27001:2022 Reference** | A.5.29 - Information security during disruption |
 
 ---
@@ -406,7 +406,7 @@ Test results are stored as evidence for ISO 27001 audit readiness.
 
 | Date | Version | Change Description | Author |
 |---|---|---|---|
-| [Pending CEO Review] | 1.0 | Initial BCP creation | CEO/Founder |
+| March 10, 2026 | 1.0 | Initial BCP creation | CEO/Founder |
 
 ## 10. Related Documents
 
@@ -437,15 +437,15 @@ Test results are stored as evidence for ISO 27001 audit readiness.
 
 | Role | Name | Signature | Date |
 |---|---|---|---|
-| **Document Owner** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Approver** | CEO / Founder | _________________ | [Pending CEO Review] |
-| **Technical Review** | CTO | _________________ | [Pending CEO Review] |
+| **Document Owner** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
+| **Technical Review** | CTO | Geoffrey Madu Jr. | March 10, 2026 |
 
 **Approval Statement:** I have reviewed this Business Continuity Plan and confirm it accurately reflects Halogate's operational reality, recovery capabilities, and organizational structure. I authorize its implementation and commit to the testing schedule defined herein.
 
-**CEO Signature:** _________________________
+**CEO Signature:** Geoffrey Madu Jr.
 
-**Date:** _________________________
+**Date:** March 10, 2026
 
 ---
 
