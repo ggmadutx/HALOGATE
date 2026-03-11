@@ -15,7 +15,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import * as readline from "readline";
 
 const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
+  apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY,
 });
 
 type Message = { role: "user" | "assistant"; content: string };
