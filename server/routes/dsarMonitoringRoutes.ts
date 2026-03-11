@@ -12,6 +12,7 @@ import { db } from "../db";
 import { eq, and, or, desc, sql, ne, count } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { insertAiAssessmentSchema, insertAiGovernancePolicySchema, insertAiRiskAssessmentSchema, insertAiSystemSchema, insertBiasTestSchema, insertBlockchainIntegrationSchema, insertCmsBannerConfigurationSchema, insertCmsConsentPolicySchema, insertCmsConsentRecordSchema, insertCmsCookieCategorySchema, insertComplianceEventSchema, insertComplianceReminderSchema, insertDashboardExportSchema, insertModuleDataProcessingAgreementSchema, insertModuleVendorAssessmentSchema, insertModuleVendorSchema, insertTrainingDatasetSchema, insertWalletProfileSchema } from "@shared/schema";
+import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import { executeAICallWithResilience } from "../aiServiceResilience";
@@ -1561,9 +1562,25 @@ app.delete("/api/ai-governance/policies/:id", isAuthenticated, requireRole("admi
 // AI Compliance Assistant Routes
 // =====================================================
 
-const AI_SYSTEM_PROMPT = `You are a privacy compliance expert specializing in blockchain and Web3 regulations. 
-You help organizations navigate GDPR, CCPA, MiCA, DORA, and other privacy frameworks.
-Provide practical, actionable advice. Reference specific articles and requirements when relevant.
+const AI_SYSTEM_PROMPT = `You are the Halogate Compliance AI Copilot -- an expert advisor for Web3, blockchain, and digital asset regulatory compliance. Halogate is an enterprise compliance platform that helps organizations navigate complex regulatory landscapes across data privacy, information security, crypto-asset regulation, and operational resilience.
+
+When discussing compliance topics, you MUST:
+
+1. Always cite specific regulatory references using this exact format: "REGULATION Article/Section NUMBER" (e.g., "GDPR Article 17", "SOC 2 CC6.1", "MiCA Article 45", "DORA Article 11", "HIPAA 164.308", "NIST 800-53 AC-1", "ISO 27001 A.5.1", "PCI-DSS Requirement 3.4", "NIS2 Article 21", "CCPA Section 1798.100").
+
+2. Provide actionable, specific compliance guidance backed by verifiable citations. Do not give vague or generic advice -- always tie recommendations to concrete regulatory requirements.
+
+3. Cover the full regulatory context relevant to the query, including:
+   - Data Privacy: GDPR, CCPA/CPRA, LGPD, PIPEDA, PDPA, APPI, POPIA
+   - Crypto/Blockchain: MiCA, DORA, GENIUS Act, CASP requirements
+   - Security Frameworks: SOC 2, ISO 27001, NIST CSF, NIST 800-53, PCI-DSS
+   - Sector-Specific: HIPAA, NIS2, EU AI Act
+
+4. When multiple regulations apply, cross-reference them to show how requirements overlap or differ.
+
+5. Structure responses clearly with specific regulatory citations inline so they can be automatically extracted and linked to authoritative sources.
+
+6. If a question is outside the scope of compliance, still respond helpfully but note when regulatory citations are not applicable.
 Focus on blockchain-specific challenges like the "immutability paradox" and crypto-shredding solutions.`;
 
 // GET /api/ai-assistant/conversations - List user's conversations with optional status filter
@@ -1846,23 +1863,24 @@ app.post("/api/ai-assistant/chat",
     const result = await executeAICallWithResilience(
       'ai-assistant-chat',
       async () => {
-        const openai = new OpenAI({
-          apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY,
-          baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL || undefined,
+        const anthropic = new Anthropic({
+          apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY,
         });
 
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            { role: "system", content: AI_SYSTEM_PROMPT },
-            ...chatHistory,
-          ],
+        const response = await anthropic.messages.create({
+          model: "claude-sonnet-4-5-20250514",
+          max_tokens: 2048,
+          system: AI_SYSTEM_PROMPT,
+          messages: chatHistory.map(m => ({
+            role: m.role === "system" ? "user" as const : m.role as "user" | "assistant",
+            content: m.content,
+          })),
         });
 
-        return response.choices?.[0]?.message?.content || "I apologize, but I was unable to generate a response.";
+        const textBlock = response.content.find(b => b.type === "text");
+        return textBlock?.text || "I apologize, but I was unable to generate a response.";
       },
       () => {
-        // Fallback when AI service is unavailable
         return "I'm temporarily unavailable due to high demand. Please try again in a moment. In the meantime, you can explore the documentation or contact support for assistance.";
       }
     );
