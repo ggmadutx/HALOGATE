@@ -15,8 +15,8 @@ export const DOCUMENT_DRAFTS: Record<string, string> = {
   "monthly-backup-restoration-test": `# Monthly Backup Restoration Test Record
 **Document ID:** REC-BACKUP-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO / CTO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO / CTO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -71,8 +71,8 @@ export const DOCUMENT_DRAFTS: Record<string, string> = {
 
 I confirm that a backup restoration test was performed during the period stated above. The test results documented herein are accurate to the best of my knowledge.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 **Next Test Due:** [First week of next calendar month]
 `,
@@ -80,8 +80,8 @@ I confirm that a backup restoration test was performed during the period stated 
   "monthly-access-rights-review": `# Monthly Access Rights Review Record
 **Document ID:** REC-ACCESS-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -101,7 +101,7 @@ This review covers all user accounts with access to:
 
 | User | Role | Platform Access | Last Active | Status |
 |------|------|-----------------|-------------|--------|
-| Geoffrey Madu Jr. | CEO / halogate_admin | All platforms | [Date] | ✅ Appropriate |
+| [SIGNER_NAME] | CEO / halogate_admin | All platforms | [Date] | ✅ Appropriate |
 | [User 2] | [Role] | [Platforms] | [Date] | ✅ / ⚠️ / ❌ |
 
 *Add all active users. Mark any accounts that should be reviewed.*
@@ -137,8 +137,8 @@ This review covers all user accounts with access to:
 
 I have reviewed all user accounts and access rights for the period above. Access is appropriate, least-privilege principles are maintained, and no orphaned or unauthorised accounts were identified.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 **Next Review Due:** [Same review next calendar month]
 `,
@@ -146,8 +146,8 @@ I have reviewed all user accounts and access rights for the period above. Access
   "monthly-vulnerability-scan": `# Monthly Security & Vulnerability Scan Report
 **Document ID:** REC-VULN-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO / CTO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO / CTO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -209,16 +209,16 @@ I have reviewed all user accounts and access rights for the period above. Access
 
 I confirm the above represents a complete and accurate summary of security scan results for the period stated. All critical and high findings have been addressed or formally accepted with documented justification.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
   "monthly-incident-log": `# Monthly Incident Log
 **Document ID:** REC-INCIDENT-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -265,16 +265,16 @@ I confirm the above represents a complete and accurate summary of security scan 
 
 I confirm this log represents a complete and accurate record of all security, privacy, and availability incidents during the period stated. Where no incidents are recorded, I attest that no incidents occurred or were reported.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
   "monthly-change-log": `# Monthly Change Management Log
 **Document ID:** REC-CHANGE-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO / CTO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO / CTO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -296,7 +296,7 @@ I confirm this log represents a complete and accurate record of all security, pr
 
 | Change ID | Date | Type | Description | Risk Level | Tested? | Approved By | Outcome |
 |-----------|------|------|-------------|------------|---------|-------------|---------|
-| CHG-[YYYYMM]-001 | [Date] | Release | [Brief description] | [Low/Medium/High] | ✅ Yes | Geoffrey Madu Jr. | ✅ Successful |
+| CHG-[YYYYMM]-001 | [Date] | Release | [Brief description] | [Low/Medium/High] | ✅ Yes | [SIGNER_NAME] | ✅ Successful |
 
 ---
 
@@ -318,16 +318,16 @@ I confirm this log represents a complete and accurate record of all security, pr
 
 I confirm this log represents all material changes to Halogate's production environment during the period stated. All changes followed the approved change management process (SOP-010) and were tested before deployment.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
   "monthly-vendor-status-review": `# Monthly Sub-Processor & Vendor Status Review
 **Document ID:** REC-VENDOR-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO / DPO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO / DPO
 **Classification:** Internal — Audit Evidence
 
 ---
@@ -370,16 +370,16 @@ I confirm this log represents all material changes to Halogate's production envi
 
 I confirm the above represents an accurate review of all sub-processors and key vendors for the period stated. No new sub-processors were engaged without prior authorisation. All DPAs remain in effect.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
   "monthly-ai-governance-report": `# Monthly AI Governance Quality Report
 **Document ID:** REC-AI-[YYYYMM]
 **Period:** [Month Year]
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO / CTO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO / CTO
 **Classification:** Internal — Audit Evidence
 **Reference:** NIST AI 800-4 Post-Deployment Monitoring
 
@@ -448,8 +448,8 @@ I confirm the above represents an accurate review of all sub-processors and key 
 
 I confirm the above represents an accurate summary of AI governance monitoring data for the period stated, aligned with our NIST AI 800-4 monitoring obligations.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -461,8 +461,8 @@ I confirm the above represents an accurate summary of AI governance monitoring d
 **Review ID:** REV-GOV-001-2026
 **Document Reviewed:** GOV-001 Security Governance Committee Charter
 **Review Period:** Q1 2026 (January – March 2026)
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO
 
 ---
 
@@ -509,8 +509,8 @@ I confirm the above represents an accurate summary of AI governance monitoring d
 
 I confirm that I have reviewed GOV-001 Security Governance Committee Charter against current Halogate operations and that the policy remains accurate, appropriate, and effective for the current period. No material changes were required.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Founder, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Founder, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -518,8 +518,8 @@ I confirm that I have reviewed GOV-001 Security Governance Committee Charter aga
 **Review ID:** REV-GOV-002-2026
 **Document Reviewed:** GOV-002 Risk Appetite Statement
 **Review Period:** Q1 2026 (January – March 2026)
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO
 
 ---
 
@@ -557,8 +557,8 @@ I confirm that I have reviewed GOV-001 Security Governance Committee Charter aga
 
 I have reviewed and hereby re-approve the Risk Appetite Statement (GOV-002). The risk appetite levels stated therein remain appropriate for Halogate's current stage, obligations, and strategic objectives.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Founder, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Founder, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -566,8 +566,8 @@ I have reviewed and hereby re-approve the Risk Appetite Statement (GOV-002). The
 **Review ID:** REV-GOV-003-Q1-2026
 **Document Reviewed:** GOV-003 Security Metrics & KPIs
 **Review Period:** Q1 2026 (January – March 2026)
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO / CTO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO / CTO
 
 ---
 
@@ -595,8 +595,8 @@ I have reviewed and hereby re-approve the Risk Appetite Statement (GOV-002). The
 
 I confirm the above represents an accurate Q1 2026 performance review against GOV-003 Security Metrics & KPIs.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -604,8 +604,8 @@ I confirm the above represents an accurate Q1 2026 performance review against GO
 **Review ID:** REV-GOV-004-2026
 **Document Reviewed:** GOV-004 Security Budget Allocation
 **Review Period:** Q1 2026 (for Fiscal Year 2026)
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO
 
 ---
 
@@ -634,8 +634,8 @@ I confirm the above represents an accurate Q1 2026 performance review against GO
 
 I confirm the security budget review above is accurate and that the allocated budget is appropriate to meet Halogate's security and compliance objectives for FY2026.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -643,13 +643,13 @@ I confirm the security budget review above is accurate and that the allocated bu
 **Review ID:** REV-GOV-007-2026
 **Documents Reaffirmed:** GOV-007 PIMS Scope Establishment, GOV-008 CEO Privacy Commitment
 **Review Period:** Q1 2026
-**Organisation:** Halogate, Inc.
+**Organisation:** [ORG_NAME]
 
 ---
 
 ## 1. Reaffirmation Statement
 
-As CEO and Data Protection Officer of Halogate, Inc., I hereby reaffirm my personal commitment to:
+As CEO and Data Protection Officer of [ORG_NAME], I hereby reaffirm my personal commitment to:
 
 1. **Maintaining an effective Privacy Information Management System (PIMS)** aligned with ISO 27701:2019 and applicable data protection regulations including GDPR, CCPA, and equivalent frameworks.
 
@@ -675,8 +675,8 @@ The PIMS scope as defined in GOV-007 remains accurate and appropriate:
 
 ## 3. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer / Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 **Valid Until:** [Same date, next year]
 `,
@@ -685,8 +685,8 @@ The PIMS scope as defined in GOV-007 remains accurate and appropriate:
 **Review ID:** REV-GOV-009-2026
 **Documents Reviewed:** GOV-009 DPO Appointment, GOV-010 Privacy Policy (Approved)
 **Review Period:** Q1 2026
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO / DPO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO / DPO
 
 ---
 
@@ -722,8 +722,8 @@ The PIMS scope as defined in GOV-007 remains accurate and appropriate:
 
 I confirm I have reviewed the Halogate privacy policy and DPO appointment documentation. The privacy policy accurately reflects our data processing activities and remains compliant with applicable regulations.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Data Protection Officer / CEO, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Data Protection Officer / CEO, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -731,8 +731,8 @@ I confirm I have reviewed the Halogate privacy policy and DPO appointment docume
 **Review ID:** REV-GOV-026-2026
 **Document Reviewed:** GOV-026 Post-Incident Review Process
 **Review Period:** Q1 2026
-**Organisation:** Halogate, Inc.
-**Reviewer:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Reviewer:** [SIGNER_NAME], CEO
 
 ---
 
@@ -765,8 +765,8 @@ I confirm I have reviewed the Halogate privacy policy and DPO appointment docume
 
 I confirm I have assessed the effectiveness of GOV-026 Post-Incident Review Process. The process is appropriate and was exercised during the period.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -778,7 +778,7 @@ I confirm I have assessed the effectiveness of GOV-026 Post-Incident Review Proc
 **Document ID:** FRA-001
 **Version:** 1.0
 **Classification:** Confidential — SOC 2 Type I Evidence
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Prepared By:** [SIGNER_NAME], CEO
 **Date:** March 2026
 **SOC 2 Reference:** CC3.3 (COSO Principle 8 — Considers the Potential for Fraud)
 
@@ -824,8 +824,8 @@ The overall residual fraud risk is assessed as **Low**. No material fraud risks 
 
 ## 5. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -833,7 +833,7 @@ The overall residual fraud risk is assessed as **Low**. No material fraud risks 
 **Document ID:** RISK-EXC-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Date:** March 2026
 **SOC 2 Reference:** CC3 (Risk Assessment), CC9 (Risk Mitigation)
 
@@ -872,8 +872,8 @@ This register is reviewed quarterly by the CEO and updated at each management re
 
 ## 5. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -882,8 +882,8 @@ This register is reviewed quarterly by the CEO and updated at each management re
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
 **Exercise Date:** March 4, 2026
-**Participants:** Geoffrey Madu Jr. (CEO/DPO), [CTO name], [Additional participants]
-**Facilitator:** Geoffrey Madu Jr.
+**Participants:** [SIGNER_NAME] (CEO/DPO), [CTO name], [Additional participants]
+**Facilitator:** [SIGNER_NAME]
 **SOC 2 Reference:** CC7.3, CC7.4 (System Operations — Incident Response)
 
 ---
@@ -960,8 +960,8 @@ The tabletop exercise confirmed that Halogate's incident response procedures are
 
 ## 5. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** March 4, 2026
 `,
 
@@ -969,7 +969,7 @@ The tabletop exercise confirmed that Halogate's incident response procedures are
 **Document ID:** SEC-AWARE-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Prepared By:** [SIGNER_NAME], CEO
 **Period:** Q1 2026
 **SOC 2 Reference:** CC1.4, CC2.2 (Control Environment — Commitment to Competence; Communication)
 
@@ -990,7 +990,7 @@ Security awareness training for the Halogate team is conducted in accordance wit
 
 | Team Member | Role | Annual Security Training | Privacy Training | Role-Based Training | Completion Date |
 |-------------|------|--------------------------|------------------|---------------------|-----------------|
-| Geoffrey Madu Jr. | CEO / DPO | ✅ Complete | ✅ Complete | ✅ Complete | [Date] |
+| [SIGNER_NAME] | CEO / DPO | ✅ Complete | ✅ Complete | ✅ Complete | [Date] |
 | [Team Member 2] | [Role] | ✅ Complete | ✅ / N/A | ✅ Complete | [Date] |
 | [Team Member 3] | [Role] | ✅ Complete | ✅ / N/A | ✅ Complete | [Date] |
 
@@ -1012,8 +1012,8 @@ Each team member has:
 
 I confirm that all current Halogate team members have completed the required security awareness and role-based training for the period stated. Acknowledgement records are on file.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1021,7 +1021,7 @@ I confirm that all current Halogate team members have completed the required sec
 **Document ID:** BGC-ATTEST-2026
 **Version:** 1.0
 **Classification:** Confidential — SOC 2 Type I Evidence
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Prepared By:** [SIGNER_NAME], CEO
 **SOC 2 Reference:** CC1.1 (Control Environment — Integrity and Ethical Values), CC1.4
 
 ---
@@ -1043,7 +1043,7 @@ Checks include:
 
 | Team Member | Role | Start Date | Identity Verified | References Checked | Check Date | Status |
 |-------------|------|------------|-------------------|-------------------|------------|--------|
-| Geoffrey Madu Jr. | CEO / DPO | [Date] | ✅ | ✅ | [Date] | Complete |
+| [SIGNER_NAME] | CEO / DPO | [Date] | ✅ | ✅ | [Date] | Complete |
 | [Team Member 2] | [Role] | [Date] | ✅ | ✅ | [Date] | Complete |
 | [Team Member 3] | [Role] | [Date] | ✅ | ✅ | [Date] | Complete |
 
@@ -1053,8 +1053,8 @@ Checks include:
 
 I confirm that background checks have been completed for all current Halogate team members in accordance with GOV-014. No adverse findings requiring escalation were identified. Records are retained securely in accordance with applicable employment law.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1062,7 +1062,7 @@ I confirm that background checks have been completed for all current Halogate te
 **Document ID:** VRA-AWS-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Assessed By:** Geoffrey Madu Jr., CEO
+**Assessed By:** [SIGNER_NAME], CEO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC9.2 (Risk Mitigation — Vendor and Business Partner Risk)
 
@@ -1122,8 +1122,8 @@ I confirm that background checks have been completed for all current Halogate te
 
 ## 5. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 **Next Review:** Q1 2027
 `,
@@ -1132,7 +1132,7 @@ I confirm that background checks have been completed for all current Halogate te
 **Document ID:** VRA-AI-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Assessed By:** Geoffrey Madu Jr., CEO
+**Assessed By:** [SIGNER_NAME], CEO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC9.2, CC6.7 (Third-Party Risk; Data Transmission)
 
@@ -1196,8 +1196,8 @@ All data sent to AI providers is:
 
 ## 6. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1205,7 +1205,7 @@ All data sent to AI providers is:
 **Document ID:** SPR-2026
 **Version:** 1.1
 **Classification:** Internal — SOC 2 Type I Evidence / Published Summary
-**Owner:** Geoffrey Madu Jr., DPO
+**Owner:** [SIGNER_NAME], DPO
 **Date:** March 2026
 **SOC 2 Reference:** CC9.2 (Vendor and Business Partner Risk)
 **ISO 27701 Reference:** 6.12 (Sub-Processor Obligations)
@@ -1249,8 +1249,8 @@ I confirm that all active sub-processors have:
 
 ## 4. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1258,7 +1258,7 @@ I confirm that all active sub-processors have:
 **Document ID:** POL-013
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO / CTO
+**Owner:** [SIGNER_NAME], CEO / CTO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC6.7 (Logical and Physical Access — Encryption)
 **ISO 27001 Reference:** A.10.1 (Cryptographic Controls)
@@ -1315,8 +1315,8 @@ The following are prohibited:
 
 I confirm that Halogate's cryptographic controls conform to this policy. Implementation has been verified as part of the Q1 2026 technical controls review.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1324,7 +1324,7 @@ I confirm that Halogate's cryptographic controls conform to this policy. Impleme
 **Document ID:** POL-011
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO / CTO
+**Owner:** [SIGNER_NAME], CEO / CTO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC8.1 (Change Management), CC7.1 (System Operations)
 **ISO 27001 Reference:** A.8.25–A.8.31 (Secure Development)
@@ -1374,8 +1374,8 @@ This policy establishes secure software development practices for the Halogate p
 
 ## 3. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1383,7 +1383,7 @@ This policy establishes secure software development practices for the Halogate p
 **Document ID:** AVAIL-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO / CTO
+**Owner:** [SIGNER_NAME], CEO / CTO
 **Date:** Q1 2026
 **SOC 2 Reference:** A1.1, A1.2, A1.3 (Availability Trust Service Criteria)
 
@@ -1434,8 +1434,8 @@ This policy establishes secure software development practices for the Halogate p
 
 ## 5. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1443,7 +1443,7 @@ This policy establishes secure software development practices for the Halogate p
 **Document ID:** BCDR-TEST-2026-Q1
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Date:** Q1 2026
 **SOC 2 Reference:** A1.3 (Availability — Recovery Testing)
 **Reference:** GOV-022 (Business Continuity Plan), SOP-014
@@ -1484,8 +1484,8 @@ This policy establishes secure software development practices for the Halogate p
 
 I confirm the above represents an accurate record of BCDR testing activities for Q1 2026.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1493,7 +1493,7 @@ I confirm the above represents an accurate record of BCDR testing activities for
 **Document ID:** SOP-008-SIGNOFF
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO / CTO
+**Owner:** [SIGNER_NAME], CEO / CTO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC4.1, CC7.1, CC7.2 (Monitoring Activities; System Operations)
 
@@ -1541,8 +1541,8 @@ Monitoring outputs are:
 
 I confirm that the monitoring and alerting procedures described above are implemented, active, and functioning as of the sign-off date.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1550,7 +1550,7 @@ I confirm that the monitoring and alerting procedures described above are implem
 **Document ID:** POL-DRP-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., DPO
+**Owner:** [SIGNER_NAME], DPO
 **Date:** Q1 2026
 **SOC 2 Reference:** C1.2 (Confidentiality — Data Disposal), CC6.5
 **ISO 27701 Reference:** 7.4.7 (PII Disposal)
@@ -1592,8 +1592,8 @@ Data Subject Access and Erasure Requests are processed per SOP-001 (DSR Verifica
 
 ## 4. Attestation
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Data Protection Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Data Protection Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1601,7 +1601,7 @@ Data Subject Access and Erasure Requests are processed per SOP-001 (DSR Verifica
 **Document ID:** ORG-2026
 **Version:** 1.0
 **Classification:** Internal — SOC 2 Type I Evidence
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Date:** Q1 2026
 **SOC 2 Reference:** CC1.1, CC1.3 (Control Environment — Organisational Structure)
 
@@ -1610,8 +1610,8 @@ Data Subject Access and Erasure Requests are processed per SOP-001 (DSR Verifica
 ## 1. Organisational Structure
 
 \`\`\`
-Halogate, Inc.
-└── Geoffrey Madu Jr. — CEO / Founder / DPO
+[ORG_NAME]
+└── [SIGNER_NAME] — CEO / Founder / DPO
     ├── Technology & Product
     │   └── [CTO Name] — Chief Technology Officer
     │       └── [Engineer Name] — Software Engineer
@@ -1625,7 +1625,7 @@ Halogate, Inc.
 
 | Role | Individual | Security Responsibilities | Privacy Responsibilities |
 |------|-----------|--------------------------|--------------------------|
-| **CEO / Founder** | Geoffrey Madu Jr. | Ultimate accountability for information security; approves all policies; chairs management review; approves risk acceptance | Data Protection Officer; approves privacy policy; oversees DSAR process; regulatory breach notification authority |
+| **CEO / Founder** | [SIGNER_NAME] | Ultimate accountability for information security; approves all policies; chairs management review; approves risk acceptance | Data Protection Officer; approves privacy policy; oversees DSAR process; regulatory breach notification authority |
 | **CTO** | [Name] | Technical architecture security; infrastructure security; code review; vulnerability management; AI governance oversight | Technical privacy controls implementation; crypto-shredding; data minimisation in product design |
 | **Software Engineer** | [Name] | Secure development practices; peer code review participation; incident response support | Privacy-by-design implementation; data handling per policy |
 
@@ -1648,8 +1648,8 @@ Halogate, Inc.
 
 I confirm the above accurately represents Halogate's organisational structure and segregation of duties as of the sign-off date.
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1657,7 +1657,7 @@ I confirm the above accurately represents Halogate's organisational structure an
 **Document ID:** MRL-SOC2-2026
 **Version:** 1.0
 **Classification:** Confidential — For Auditor Use
-**From:** Geoffrey Madu Jr., CEO, Halogate, Inc.
+**From:** [SIGNER_NAME], CEO, [ORG_NAME]
 **To:** [Auditing Firm Name]
 **Date:** [Date of SOC 2 Type I Audit]
 **SOC 2 Reference:** Required auditor deliverable
@@ -1672,7 +1672,7 @@ I confirm the above accurately represents Halogate's organisational structure an
 
 Dear [Auditor Name],
 
-This letter is provided in connection with your examination of Halogate, Inc.'s description of its [Service Name] system and the suitability of the design of controls to achieve the related control objectives as of [Report Date] (the "Description").
+This letter is provided in connection with your examination of [ORG_NAME]'s description of its [Service Name] system and the suitability of the design of controls to achieve the related control objectives as of [Report Date] (the "Description").
 
 We confirm, to the best of our knowledge and belief, the following representations:
 
@@ -1701,9 +1701,9 @@ Halogate is not aware of any actual or alleged violations of laws or regulations
 
 Yours sincerely,
 
-**Geoffrey Madu Jr.**
+**[SIGNER_NAME]**
 Chief Executive Officer / Data Protection Officer
-Halogate, Inc.
+[ORG_NAME]
 [Address]
 
 **Date:** [Date]
@@ -1717,8 +1717,8 @@ Halogate, Inc.
 **Document ID:** SOC2-SD-001
 **Version:** 2.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Prepared By:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], CEO
 **Classification:** Confidential — Auditor Use
 **Supersedes:** SOC2-SD-001 v1.0 (February 21, 2026)
 
@@ -1726,7 +1726,7 @@ Halogate, Inc.
 
 ## 1. Overview of Halogate
 
-Halogate, Inc. ("Halogate") is a Software-as-a-Service company providing an AI-powered compliance management platform that enables organisations to manage, evidence, and demonstrate adherence to information security frameworks including SOC 2, ISO 27001, ISO 27701, GDPR, HIPAA, PCI DSS, NIST CSF, and others.
+[ORG_NAME] ("Halogate") is a Software-as-a-Service company providing an AI-powered compliance management platform that enables organisations to manage, evidence, and demonstrate adherence to information security frameworks including SOC 2, ISO 27001, ISO 27701, GDPR, HIPAA, PCI DSS, NIST CSF, and others.
 
 The platform automates evidence collection, generates policy documentation, tracks compliance posture, manages risk registers, and facilitates governance sign-off workflows — reducing the time and cost for organisations pursuing security certifications.
 
@@ -1764,7 +1764,7 @@ Halogate commits to the following service principles to its customers:
 - Drizzle ORM (database access layer)
 
 **People:**
-- Geoffrey Madu Jr. — sole employee; holds roles of CEO, CISO, DPO, and Compliance Officer
+- [SIGNER_NAME] — sole employee; holds roles of CEO, CISO, DPO, and Compliance Officer
 - Third-party AI subprocessors operating under data processing agreements
 
 **Processes:**
@@ -1858,7 +1858,7 @@ This public disclosure supports CC2 (Communication and Information) by providing
 ## 10. Known Limitations and Risk Disclosures
 
 ### Segregation of Duties
-Halogate is currently operated by a single individual (Geoffrey Madu Jr.) who holds all executive and operational roles. This creates inherent segregation of duties limitations. These are formally accepted in **SOC2-SoD-001** and mitigated by the following compensating controls:
+Halogate is currently operated by a single individual ([SIGNER_NAME]) who holds all executive and operational roles. This creates inherent segregation of duties limitations. These are formally accepted in **SOC2-SoD-001** and mitigated by the following compensating controls:
 
 - **Cryptographic audit trail**: Governance documents are signed with HMAC-SHA256; all evidence entries are hash-chained and blockchain-anchored, preventing retroactive modification
 - **Version-controlled change management**: Every production change is committed via a pull request, providing a timestamped, independently verifiable record of all system changes
@@ -1870,7 +1870,7 @@ These compensating controls are documented in full in **SOC2-SoD-001 (SoD Risk A
 
 ---
 
-*Document prepared by: Geoffrey Madu Jr., CEO*
+*Document prepared by: [SIGNER_NAME], CEO*
 *Date: March 10, 2026*
 `,
 
@@ -1878,8 +1878,8 @@ These compensating controls are documented in full in **SOC2-SoD-001 (SoD Risk A
 **Document ID:** SOC2-MA-001
 **Version:** 2.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Prepared and Asserted By:** Geoffrey Madu Jr., Chief Executive Officer
+**Organisation:** [ORG_NAME]
+**Prepared and Asserted By:** [SIGNER_NAME], Chief Executive Officer
 **Classification:** Confidential — Auditor Use
 **Supersedes:** SOC2-MA-001 v1.0 (February 21, 2026)
 
@@ -1887,7 +1887,7 @@ These compensating controls are documented in full in **SOC2-SoD-001 (SoD Risk A
 
 ## Assertion of Management
 
-I, Geoffrey Madu Jr., in my capacity as Chief Executive Officer of Halogate, Inc., make the following assertions regarding the Halogate compliance management platform (the "System") for the purposes of a SOC 2 Type 1 examination.
+I, [SIGNER_NAME], in my capacity as Chief Executive Officer of [ORG_NAME], make the following assertions regarding the Halogate compliance management platform (the "System") for the purposes of a SOC 2 Type 1 examination.
 
 ---
 
@@ -1930,7 +1930,7 @@ The controls described in the System Description and supporting control document
 Management discloses the following known limitations as of the assertion date:
 
 ### 3.1 Segregation of Duties
-Halogate, Inc. is currently operated by a single individual. Full segregation of duties across all control activities is not feasible at this organisational scale. Management has formally accepted this risk and implemented the following compensating controls, documented in full in **SOC2-SoD-001 (SoD Risk Acceptance and Compensating Controls)**:
+[ORG_NAME] is currently operated by a single individual. Full segregation of duties across all control activities is not feasible at this organisational scale. Management has formally accepted this risk and implemented the following compensating controls, documented in full in **SOC2-SoD-001 (SoD Risk Acceptance and Compensating Controls)**:
 
 - **Cryptographic audit trail**: All system actions are captured in hash-chained, blockchain-anchored evidence entries that cannot be altered without detection
 - **Automated monitoring and alerting**: AWS CloudTrail and application-level monitoring log all privileged actions; alerts are configured for anomalous activity
@@ -1951,9 +1951,9 @@ By signing below, I assert that the statements in this document are accurate and
 
 **Signature:** _______________________________
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Title:** Chief Executive Officer, [ORG_NAME]
 
 **Date:** ___________________________
 
@@ -1967,8 +1967,8 @@ By signing below, I assert that the statements in this document are accurate and
 **Version:** 1.1
 **Assessment Date:** March 10, 2026
 **Next Review:** March 10, 2027
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Confidential — Internal
 
 ---
@@ -2045,7 +2045,7 @@ All high and critical inherent risks have been reduced to medium or low through 
 
 ## 5. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO / CISO
 **Date:** March 10, 2026
 `,
@@ -2054,8 +2054,8 @@ All high and critical inherent risks have been reduced to medium or low through 
 **Document ID:** SOC2-CE-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Confidential — Internal
 
 ---
@@ -2068,7 +2068,7 @@ This document describes Halogate's control environment — the foundation upon w
 
 ## 2. Organisational Structure
 
-Halogate, Inc. is a single-person operated technology company. Geoffrey Madu Jr. serves as:
+[ORG_NAME] is a single-person operated technology company. [SIGNER_NAME] serves as:
 
 | Role | Responsibilities |
 |------|----------------|
@@ -2151,7 +2151,7 @@ Controls are monitored through:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — March 10, 2026*
+*Approved By: [SIGNER_NAME], CEO — March 10, 2026*
 `,
 
   "soc2-infosec-policy": `# Information Security Policy
@@ -2159,7 +2159,7 @@ Controls are monitored through:
 **Version:** 2.0
 **Effective Date:** March 1, 2026
 **Review Date:** March 1, 2027
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Internal
 
 ---
@@ -2236,14 +2236,14 @@ This policy is reviewed annually or following significant changes to the threat 
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — March 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — March 1, 2026*
 `,
 
   "soc2-incident-response": `# Incident Response Plan
 **Document ID:** GOV-026 / SOC2-IRP-001
 **Version:** 1.2
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Confidential — Internal
 
 ---
@@ -2309,7 +2309,7 @@ If the incident involves personal data and meets the GDPR Article 33 threshold:
 
 ## 5. Contact and Escalation
 
-**Incident Commander:** Geoffrey Madu Jr. (all incidents)
+**Incident Commander:** [SIGNER_NAME] (all incidents)
 
 For incidents requiring legal or regulatory expertise:
 - Legal counsel: [To be retained]
@@ -2329,14 +2329,14 @@ All incidents are logged in the Halogate platform's incident register with:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO / CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO / CISO — February 1, 2026*
 `,
 
   "soc2-change-management": `# Change Management Policy
 **Document ID:** GOV-020 / SOC2-CMP-001
 **Version:** 1.1
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Internal
 
 ---
@@ -2414,14 +2414,14 @@ Applies to all changes to production systems including:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "soc2-vendor-management": `# Vendor Management Policy
 **Document ID:** GOV-022 / SOC2-VMP-001
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Internal
 
 ---
@@ -2493,14 +2493,14 @@ Upon terminating a vendor relationship:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "soc2-data-classification": `# Data Classification Policy
 **Document ID:** GOV-004 / SOC2-DCP-001
 **Version:** 1.1
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Internal
 
 ---
@@ -2589,14 +2589,14 @@ All personal data is treated as Confidential at minimum, regardless of content t
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "soc2-bcdr-plan": `# Business Continuity and Disaster Recovery Plan
 **Document ID:** GOV-009 / SOC2-BCDR-001
 **Version:** 1.1
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Confidential — Internal
 
 ---
@@ -2682,14 +2682,14 @@ The BCDR plan is tested at minimum annually via tabletop exercise. Backup restor
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "soc2-logical-access": `# Logical Access Policy
 **Document ID:** GOV-003 / SOC2-LAP-001
 **Version:** 1.1
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Internal
 
 ---
@@ -2776,7 +2776,7 @@ Revocation process:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO / CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO / CISO — February 1, 2026*
 `,
 
   // ─────────────────────────────────────────────────────────────
@@ -2787,8 +2787,8 @@ Revocation process:
 **Document ID:** ISO27001-SOA-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022
 **Classification:** Confidential — Internal
 
@@ -2908,7 +2908,7 @@ This Statement of Applicability (SoA) documents which ISO/IEC 27001:2022 Annex A
 
 ## 3. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO
 **Date:** March 10, 2026
 `,
@@ -2917,8 +2917,8 @@ This Statement of Applicability (SoA) documents which ISO/IEC 27001:2022 Annex A
 **Document ID:** ISO27001-RTP-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO / CISO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO / CISO
 **Classification:** Confidential — Internal
 
 ---
@@ -2965,7 +2965,7 @@ All residual risks have been reviewed and accepted by management as within the o
 
 ## 5. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO / CISO
 **Date:** March 10, 2026
 `,
@@ -2974,7 +2974,7 @@ All residual risks have been reviewed and accepted by management as within the o
 **Document ID:** ISO27001-ISMS-001
 **Version:** 1.0
 **Effective Date:** March 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022 — Clause 5.2
 **Classification:** Internal
 
@@ -2982,7 +2982,7 @@ All residual risks have been reviewed and accepted by management as within the o
 
 ## 1. Management Commitment
 
-I, Geoffrey Madu Jr., as CEO of Halogate, Inc., commit to establishing, implementing, maintaining, and continually improving an Information Security Management System (ISMS) in accordance with ISO/IEC 27001:2022.
+I, [SIGNER_NAME], as CEO of [ORG_NAME], commit to establishing, implementing, maintaining, and continually improving an Information Security Management System (ISMS) in accordance with ISO/IEC 27001:2022.
 
 ---
 
@@ -3039,9 +3039,9 @@ The ISMS is reviewed at minimum annually. Findings from audits, incidents, and r
 
 **Signature:** _______________________________
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 
-**Title:** CEO, Halogate, Inc.
+**Title:** CEO, [ORG_NAME]
 
 **Date:** March 1, 2026
 `,
@@ -3050,8 +3050,8 @@ The ISMS is reviewed at minimum annually. Findings from audits, incidents, and r
 **Document ID:** ISO27001-ISO-001
 **Version:** 1.0
 **Period:** 2026 (Annual)
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022 — Clause 6.2
 **Classification:** Internal
 
@@ -3088,7 +3088,7 @@ Security objectives are reviewed at each monthly management check-in and formall
 
 ## 4. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO
 **Date:** March 10, 2026
 `,
@@ -3097,8 +3097,8 @@ Security objectives are reviewed at each monthly management check-in and formall
 **Document ID:** GOV-044 / ISO27001-IAP-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Approved By:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Approved By:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022 — Clause 9.2
 **Classification:** Internal
 
@@ -3164,7 +3164,7 @@ Each internal audit will produce:
 
 The above audit program is approved for implementation.
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO
 **Date:** March 10, 2026
 `,
@@ -3173,8 +3173,8 @@ The above audit program is approved for implementation.
 **Document ID:** ISO27001-MRM-001
 **Review Period:** Q1 2026 (January 1 — March 10, 2026)
 **Review Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Chair:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Chair:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022 — Clause 9.3
 **Classification:** Confidential — Internal
 
@@ -3184,7 +3184,7 @@ The above audit program is approved for implementation.
 
 | Name | Role |
 |------|------|
-| Geoffrey Madu Jr. | CEO / CISO / DPO / Compliance Officer |
+| [SIGNER_NAME] | CEO / CISO / DPO / Compliance Officer |
 
 ---
 
@@ -3255,7 +3255,7 @@ The management review concludes that the ISMS is operating effectively. The foll
 
 ## 5. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO
 **Date:** March 10, 2026
 `,
@@ -3264,7 +3264,7 @@ The management review concludes that the ISMS is operating effectively. The foll
 **Document ID:** GOV-009 / ISO27001-BCDR-POL-001
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Standard:** ISO/IEC 27001:2022 — A.5.29, A.5.30
 **Classification:** Internal
 
@@ -3325,15 +3325,15 @@ This policy is reviewed annually or following any significant incident, system c
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "gov-044-internal-audit-charter": `# Internal Audit Program Charter
 **Document ID:** GOV-044
 **Version:** 1.0
 **Effective Date:** March 1, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., CEO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Internal
 
 ---
@@ -3397,7 +3397,7 @@ Each audit produces:
 
 ## 7. Approved By
 
-**Name:** Geoffrey Madu Jr.
+**Name:** [SIGNER_NAME]
 **Role:** CEO
 **Date:** March 1, 2026
 `,
@@ -3406,7 +3406,7 @@ Each audit produces:
 **Document ID:** SOP-009
 **Version:** 1.0
 **Effective Date:** March 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Internal
 
 ---
@@ -3479,7 +3479,7 @@ Applies to all internal audits within the Halogate ISMS audit programme.
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — March 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — March 1, 2026*
 `,
 
   // ─────────────────────────────────────────────────────────────
@@ -3490,7 +3490,7 @@ Applies to all internal audits within the Halogate ISMS audit programme.
 **Document ID:** ISO27701-PIMS-001
 **Version:** 1.0
 **Effective Date:** March 1, 2026
-**Owner:** Geoffrey Madu Jr., Data Protection Officer
+**Owner:** [SIGNER_NAME], Data Protection Officer
 **Standard:** ISO/IEC 27701:2019
 **Classification:** Internal
 
@@ -3498,7 +3498,7 @@ Applies to all internal audits within the Halogate ISMS audit programme.
 
 ## 1. Management Commitment
 
-Halogate, Inc. is committed to establishing, implementing, maintaining, and continually improving a Privacy Information Management System (PIMS) in accordance with ISO/IEC 27701:2019, as an extension of our ISMS (ISO/IEC 27001:2022).
+[ORG_NAME] is committed to establishing, implementing, maintaining, and continually improving a Privacy Information Management System (PIMS) in accordance with ISO/IEC 27701:2019, as an extension of our ISMS (ISO/IEC 27001:2022).
 
 ---
 
@@ -3568,15 +3568,15 @@ Privacy-related incidents are handled per the Incident Response Plan (GOV-026) w
 
 ---
 
-*Approved By: Geoffrey Madu Jr., DPO — March 1, 2026*
+*Approved By: [SIGNER_NAME], DPO — March 1, 2026*
 `,
 
   "iso27701-pii-processing-register": `# PII Processing Purposes Register
 **Document ID:** ISO27701-PPR-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., DPO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], DPO
 **Standard:** ISO/IEC 27701:2019; GDPR Article 30 (Records of Processing Activities)
 **Classification:** Confidential — Internal
 
@@ -3636,15 +3636,15 @@ This register is reviewed and updated whenever processing activities change and 
 
 ---
 
-*Approved By: Geoffrey Madu Jr., DPO — March 10, 2026*
+*Approved By: [SIGNER_NAME], DPO — March 10, 2026*
 `,
 
   "iso27701-dpia-program": `# Data Protection Impact Assessment Programme
 **Document ID:** ISO27701-DPIA-001
 **Version:** 1.0
 **Date:** March 10, 2026
-**Organisation:** Halogate, Inc.
-**Owner:** Geoffrey Madu Jr., DPO
+**Organisation:** [ORG_NAME]
+**Owner:** [SIGNER_NAME], DPO
 **Standard:** ISO/IEC 27701:2019; GDPR Article 35
 **Classification:** Confidential — Internal
 
@@ -3725,7 +3725,7 @@ The DPIA programme is reviewed annually or when significant changes occur to the
 
 ---
 
-*Approved By: Geoffrey Madu Jr., DPO — March 10, 2026*
+*Approved By: [SIGNER_NAME], DPO — March 10, 2026*
 `,
 
   // ─────────────────────────────────────────────────────────────
@@ -3736,7 +3736,7 @@ The DPIA programme is reviewed annually or when significant changes occur to the
 **Document ID:** SOP-010
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Internal
 
 ---
@@ -3805,14 +3805,14 @@ Step-by-step procedure for planning, reviewing, testing, deploying, and document
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "sop-011-access-review": `# SOP-011 Access Review Procedures
 **Document ID:** SOP-011
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CISO
+**Owner:** [SIGNER_NAME], CISO
 **Classification:** Internal
 
 ---
@@ -3892,14 +3892,14 @@ Sign the Monthly Access Rights Review document (monthly-access-rights-review) in
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CISO — February 1, 2026*
 `,
 
   "sop-012-vendor-assessment": `# SOP-012 Vendor Assessment Execution
 **Document ID:** SOP-012
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CISO
+**Owner:** [SIGNER_NAME], CISO
 **Classification:** Internal
 
 ---
@@ -3968,14 +3968,14 @@ Sign the relevant vendor assessment document in the governance portal.
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CISO — February 1, 2026*
 `,
 
   "sop-013-incident-response": `# SOP-013 Incident Response Execution
 **Document ID:** SOP-013
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CISO
+**Owner:** [SIGNER_NAME], CISO
 **Classification:** Confidential — Internal
 
 ---
@@ -4052,14 +4052,14 @@ Step-by-step operational procedure for responding to a confirmed or suspected se
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CISO — February 1, 2026*
 `,
 
   "sop-014-bcdr-testing": `# SOP-014 Business Continuity Testing
 **Document ID:** SOP-014
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CEO
+**Owner:** [SIGNER_NAME], CEO
 **Classification:** Internal
 
 ---
@@ -4129,14 +4129,14 @@ For the selected scenario, walk through each recovery phase:
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CEO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CEO — February 1, 2026*
 `,
 
   "sop-015-backup-recovery": `# SOP-015 Data Backup and Recovery
 **Document ID:** SOP-015
 **Version:** 1.0
 **Effective Date:** February 1, 2026
-**Owner:** Geoffrey Madu Jr., CISO
+**Owner:** [SIGNER_NAME], CISO
 **Classification:** Internal
 
 ---
@@ -4209,7 +4209,7 @@ The RPO is 24 hours. In worst case, up to 24 hours of data may be lost in a full
 
 ---
 
-*Approved By: Geoffrey Madu Jr., CISO — February 1, 2026*
+*Approved By: [SIGNER_NAME], CISO — February 1, 2026*
 `,
 
   // ─────────────────────────────────────────────────────────────
@@ -4221,14 +4221,14 @@ The RPO is 24 hours. In worst case, up to 24 hours of data may be lost in a full
 **Version:** 1.0
 **Effective Date:** March 10, 2026
 **Classification:** Internal — Audit Evidence
-**Owner:** Geoffrey Madu Jr., CEO / CTO / CISO, Halogate, Inc.
+**Owner:** [SIGNER_NAME], CEO / CTO / CISO, [ORG_NAME]
 **Review Cycle:** Annual (or upon material change to team structure)
 
 ---
 
 ## 1. Purpose
 
-This document formally acknowledges the inherent Segregation of Duties (SoD) risk arising from Halogate, Inc.'s single-operator structure and records the compensating controls implemented to mitigate that risk to an acceptable level for purposes of the SOC 2 Type 1 audit assessment.
+This document formally acknowledges the inherent Segregation of Duties (SoD) risk arising from [ORG_NAME]'s single-operator structure and records the compensating controls implemented to mitigate that risk to an acceptable level for purposes of the SOC 2 Type 1 audit assessment.
 
 ---
 
@@ -4239,7 +4239,7 @@ This document formally acknowledges the inherent Segregation of Duties (SoD) ris
 
 In a conventional enterprise control environment, segregation of duties is achieved by distributing authority, access, and approval responsibilities across multiple individuals. This prevents any single person from initiating, authorising, and concealing an erroneous or fraudulent transaction.
 
-Halogate, Inc. currently operates with a single full-time employee (Geoffrey Madu Jr.) who holds the roles of Chief Executive Officer, Chief Technology Officer, and acting Chief Information Security Officer. As a result, the following SoD gaps exist:
+[ORG_NAME] currently operates with a single full-time employee ([SIGNER_NAME]) who holds the roles of Chief Executive Officer, Chief Technology Officer, and acting Chief Information Security Officer. As a result, the following SoD gaps exist:
 
 | Gap | Description | Relevant Criterion |
 |-----|-------------|-------------------|
@@ -4255,8 +4255,8 @@ Halogate, Inc. currently operates with a single full-time employee (Geoffrey Mad
 
 Management formally accepts the residual SoD risk described in Section 2 for the period covered by this document. This acceptance is conditional on the continued operation of all five compensating controls described in Section 4. Should any compensating control become unavailable or ineffective, management commits to promptly reassessing this risk acceptance and implementing remediation actions.
 
-**Accepted by:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Accepted by:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date of Acceptance:** March 10, 2026
 
 ---
@@ -4347,16 +4347,16 @@ Management commits to the following milestones to progressively reduce the SoD r
 
 | Version | Date | Author | Summary of Changes |
 |---------|------|--------|-------------------|
-| 1.0 | March 10, 2026 | Geoffrey Madu Jr. | Initial issue |
+| 1.0 | March 10, 2026 | [SIGNER_NAME] | Initial issue |
 
 ---
 
 ## 8. Attestation
 
-I, the undersigned, confirm that I have read and understood the SoD risk described in this document, that the compensating controls are implemented and operating as described, and that I formally accept the residual risk on behalf of Halogate, Inc.
+I, the undersigned, confirm that I have read and understood the SoD risk described in this document, that the compensating controls are implemented and operating as described, and that I formally accept the residual risk on behalf of [ORG_NAME]
 
-**Signed:** Geoffrey Madu Jr.
-**Title:** Chief Executive Officer, Halogate, Inc.
+**Signed:** [SIGNER_NAME]
+**Title:** Chief Executive Officer, [ORG_NAME]
 **Date:** March 10, 2026
 **Next Review Due:** March 10, 2027
 `,

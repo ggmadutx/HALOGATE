@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import { db } from "../db";
-import { governanceSignoffs } from "@shared/schema";
+import { governanceSignoffs, orgProfiles } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import crypto from "crypto";
 import { isAuthenticated } from "../replit_integrations/auth";
@@ -80,6 +80,49 @@ const REQUIRED_DOCUMENTS = [
   { documentType: "soc2-management-representation-letter", documentCategory: "SOC 2 Evidence", documentTitle: "Management Representation Letter", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "soc2-sod-risk-acceptance", documentCategory: "SOC 2 Evidence", documentTitle: "Segregation of Duties Risk Acceptance & Compensating Controls (SOC2-SoD-001)", requiredRole: "CEO", renewalMonths: 12 },
 ];
+
+/**
+ * Replace template placeholders with actual values so the PDF is fully
+ * populated before it reaches the signer.
+ *
+ * System-knowable values (dates, org name, signer identity) are substituted
+ * automatically. Fields requiring manual data entry ([N], [Brief description],
+ * etc.) are left in place — the amber highlight in the PDF renderer flags them.
+ */
+function preprocessContent(
+  content: string,
+  signoff: { signerName?: string; signedAt?: string } | null,
+  orgName: string,
+  signerName: string,
+): string {
+  const now = new Date();
+  const sigDate = signoff?.signedAt ? new Date(signoff.signedAt) : now;
+
+  const fullDate = now.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const sigFullDate = sigDate.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const ddMonthYYYY = `${now.getDate().toString().padStart(2, '0')} ${now.toLocaleDateString('en-US', { month: 'long' })} ${now.getFullYear()}`;
+  const monthYear = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const yyyymm = `${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}`;
+  const yyyy = now.getFullYear().toString();
+
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const nextMonthLabel = nextMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  return content
+    // Org / signer identity
+    .replace(/\[ORG_NAME\]/g, orgName)
+    .replace(/\[SIGNER_NAME\]/g, signerName)
+    // Dates
+    .replace(/\[Signature Date\]/g, sigFullDate)
+    .replace(/\[Current Date\]/g, fullDate)
+    .replace(/\[Date\]/g, fullDate)
+    .replace(/\[DD Month YYYY\]/g, ddMonthYYYY)
+    .replace(/\[Month Year\]/g, monthYear)
+    .replace(/\[YYYYMM\]/g, yyyymm)
+    .replace(/\[YYYY\]/g, yyyy)
+    .replace(/\[First week of next calendar month\]/g, `First week of ${nextMonthLabel}`)
+    .replace(/\[Same review next calendar month\]/g, nextMonthLabel);
+}
 
 function computeHmacSignature(payload: Record<string, unknown>): string {
   const key = process.env.FILE_ENCRYPTION_KEY || "default-signing-key";
@@ -404,6 +447,19 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
       return res.status(404).json({ error: "No draft available for this document type" });
     }
 
+    // Resolve org name and signer identity for content pre-population
+    let orgName = 'Halogate';
+    if (orgProfileId) {
+      const orgs = await db.select({ name: orgProfiles.name }).from(orgProfiles).where(eq(orgProfiles.id, orgProfileId)).limit(1);
+      if (orgs[0]?.name) orgName = orgs[0].name;
+    }
+
+    const currentUserName = (() => {
+      const claims = user?.claims;
+      if (claims?.first_name) return `${claims.first_name} ${claims.last_name || ''}`.trim();
+      return user?.name || user?.email || 'Unknown';
+    })();
+
     let signoff = null;
     if (orgProfileId) {
       const signoffs = await db
@@ -421,8 +477,8 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
       if (signoffs[0]) {
         const s = signoffs[0];
         signoff = {
-          signerName: s.signerName || "Unknown",
-          signerRole: s.signerRole || "Unknown",
+          signerName: s.signerName || currentUserName,
+          signerRole: s.signerRole || doc.requiredRole,
           signedAt: s.signedAt ? s.signedAt.toISOString() : new Date().toISOString(),
           documentVersion: s.documentVersion || "1.0",
           signatureHash: s.signatureHash || "",
@@ -430,11 +486,14 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
       }
     }
 
+    // Use the actual signer name if signed, otherwise the current user viewing the doc
+    const signerName = signoff?.signerName || currentUserName;
+
     const pdfBuffer = await generateGovernanceDocumentPDF({
       documentType: type,
       documentTitle: doc.documentTitle,
       documentCategory: doc.documentCategory,
-      content,
+      content: preprocessContent(content, signoff, orgName, signerName),
       signoff,
     });
 

@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document defines the scope, boundaries, and context for the Privacy Information Management System (PIMS) operated by Halogate, Inc. It establishes the organizational context within which the PIMS operates, identifies all interested parties and their privacy requirements, catalogues all categories of personally identifiable information (PII) processed, and confirms Halogate's roles as both PII Controller and PII Processor under ISO 27701:2019.
+This document defines the scope, boundaries, and context for the Privacy Information Management System (PIMS) operated by Halogate It establishes the organizational context within which the PIMS operates, identifies all interested parties and their privacy requirements, catalogues all categories of personally identifiable information (PII) processed, and confirms Halogate's roles as both PII Controller and PII Processor under ISO 27701:2019.
 
 This document fulfills the requirements of ISO 27701:2019 Clauses 5.2.1 through 5.2.4 and extends the existing ISMS scope (documented in the ISMS Scope Statement) to incorporate privacy-specific requirements.
 
@@ -28,7 +28,7 @@ This document fulfills the requirements of ISO 27701:2019 Clauses 5.2.1 through 
 
 ### 2.1 About Halogate
 
-Halogate, Inc. is an enterprise privacy compliance platform purpose-built for Web3 and blockchain companies. The platform automates global regulatory compliance across 68+ regulatory frameworks and provides privacy-enhancing capabilities including DSAR automation, consent management, crypto-shredding, privacy notice management, data classification, PII detection, and cookie consent management.
+Halogate is an enterprise privacy compliance platform purpose-built for Web3 and blockchain companies. The platform automates global regulatory compliance across 68+ regulatory frameworks and provides privacy-enhancing capabilities including DSAR automation, consent management, crypto-shredding, privacy notice management, data classification, PII detection, and cookie consent management.
 
 As of the effective date, Halogate operates with a team of three (3) persons. The CEO is a qualified data protection and privacy professional with extensive expertise in privacy law, data protection frameworks, and a professional network within the global privacy community. This expertise is a foundational strength of the organization and is directly reflected in the platform's design and capabilities.
 
@@ -62,7 +62,7 @@ As of the effective date, Halogate operates with a team of three (3) persons. Th
 
 ### 3.1 Scope Statement
 
-The PIMS applies to all processing of personally identifiable information (PII) carried out by Halogate, Inc. in connection with the operation of the Halogate privacy compliance platform and the conduct of its business operations. This includes:
+The PIMS applies to all processing of personally identifiable information (PII) carried out by Halogate in connection with the operation of the Halogate privacy compliance platform and the conduct of its business operations. This includes:
 
 1. **All PII processed by the Halogate platform** on behalf of customers (Processor role)
 2. **All PII collected and processed by Halogate** for its own business purposes (Controller role)
@@ -276,7 +276,7 @@ The PIMS is hereby established as an extension of the existing ISMS, incorporati
 
 ## 11. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Scope and Establishment Document. I confirm that:
+I, as CEO and Founder of Halogate, hereby approve this PIMS Scope and Establishment Document. I confirm that:
 
 1. The scope defined herein accurately represents all PII processing activities conducted by Halogate
 2. Halogate's dual role as PII Controller and PII Processor is correctly documented
@@ -287,7 +287,7 @@ I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Scope and Esta
 
 **Signature:** Geoffrey Madu Jr.
 
-**Name:** Geoffrey Madu Jr., CEO / Founder, Halogate, Inc.
+**Name:** Geoffrey Madu Jr., CEO / Founder, Halogate
 
 **Date:** March 10, 2026
 

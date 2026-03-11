@@ -2,7 +2,7 @@
 
 ## Requesting Party
 
-**Halogate, Inc.**
+**Halogate**
 Geoffrey Madu Jr., Founder & CEO
 Dallas, Texas
 

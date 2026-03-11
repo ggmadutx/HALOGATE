@@ -33,7 +33,7 @@
 
 ## 1. Purpose
 
-This document defines the security onboarding process and checklist for all new personnel joining Halogate, Inc. It ensures that every individual who accesses Halogate systems receives consistent security orientation, understands their responsibilities, and is provisioned with appropriate access from day one.
+This document defines the security onboarding process and checklist for all new personnel joining Halogate It ensures that every individual who accesses Halogate systems receives consistent security orientation, understands their responsibilities, and is provisioned with appropriate access from day one.
 
 Security onboarding is a critical control for a company that handles sensitive enterprise compliance data for blockchain and Web3 customers. Every new team member must understand the multi-tenant isolation requirements, data protection obligations, and incident reporting procedures before accessing any system.
 

@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-This Standard Operating Procedure establishes the step-by-step process for planning, executing, reporting, and following up on internal audits of the Information Security Management System (ISMS) and Privacy Information Management System (PIMS) at Halogate, Inc. It operationalizes the Internal Audit Program Charter (GOV-044) and ensures consistent, repeatable, and effective audit execution.
+This Standard Operating Procedure establishes the step-by-step process for planning, executing, reporting, and following up on internal audits of the Information Security Management System (ISMS) and Privacy Information Management System (PIMS) at Halogate It operationalizes the Internal Audit Program Charter (GOV-044) and ensures consistent, repeatable, and effective audit execution.
 
 ---
 
@@ -480,11 +480,11 @@ All records generated under this SOP are retained for 7 years in accordance with
 
 ## 13. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this Internal Audit Execution SOP and commit to ensuring that all internal audits are conducted in accordance with this procedure.
+I, as CEO and Founder of Halogate, hereby approve this Internal Audit Execution SOP and commit to ensuring that all internal audits are conducted in accordance with this procedure.
 
 **Signature:** Geoffrey Madu Jr.
 
-**Name:** CEO / Founder, Halogate, Inc.
+**Name:** CEO / Founder, Halogate
 
 **Title:** Chief Executive Officer and Data Protection Officer
 

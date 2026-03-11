@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document establishes the organizational privacy policy for Halogate, Inc. It governs all processing of personally identifiable information (PII) by Halogate, whether in the capacity of PII Controller or PII Processor. This is an internal governance document that sets the standards, principles, and requirements that all Halogate personnel must follow when handling PII.
+This document establishes the organizational privacy policy for Halogate It governs all processing of personally identifiable information (PII) by Halogate, whether in the capacity of PII Controller or PII Processor. This is an internal governance document that sets the standards, principles, and requirements that all Halogate personnel must follow when handling PII.
 
 This policy is distinct from Halogate's external-facing privacy notice (which informs data subjects about processing activities). This policy defines *how* Halogate manages PII internally and *what standards* apply.
 
@@ -28,7 +28,7 @@ This policy is distinct from Halogate's external-facing privacy notice (which in
 
 This policy applies to:
 
-- **All PII processing activities** conducted by Halogate, Inc. in any capacity (Controller or Processor)
+- **All PII processing activities** conducted by Halogate in any capacity (Controller or Processor)
 - **All personnel** including employees, contractors, and temporary staff (currently 3 team members)
 - **All systems and infrastructure** used to process PII, including the Halogate platform, AWS cloud infrastructure, third-party services, and communication tools
 - **All stages of the PII lifecycle** from collection through storage, use, sharing, and destruction
@@ -330,7 +330,7 @@ Data subjects who believe their privacy rights have been violated may lodge a co
 |---|---|
 | **Email** | dpo@halogate.io |
 | **Platform** | Data subject rights portal within the Halogate platform |
-| **Post** | Data Protection Officer, Halogate, Inc. (registered address) |
+| **Post** | Data Protection Officer, Halogate (registered address) |
 
 ### 13.2 Complaint Handling Process
 
@@ -395,7 +395,7 @@ This policy shall be reviewed:
 
 ## 17. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this Privacy Policy. I confirm that:
+I, as CEO and Founder of Halogate, hereby approve this Privacy Policy. I confirm that:
 
 1. This policy accurately reflects Halogate's commitment to the protection of personally identifiable information
 2. Adequate resources are allocated to implement and maintain this policy

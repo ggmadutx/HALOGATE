@@ -19,7 +19,7 @@
 
 ## 1. Purpose
 
-This charter establishes the internal audit program for the Information Security Management System (ISMS) and Privacy Information Management System (PIMS) at Halogate, Inc. It defines the authority, objectives, scope, and operational framework for conducting internal audits in accordance with ISO 27001:2022 Clause 9.2 and ISO 27701:2019 Clause 5.7.2.
+This charter establishes the internal audit program for the Information Security Management System (ISMS) and Privacy Information Management System (PIMS) at Halogate It defines the authority, objectives, scope, and operational framework for conducting internal audits in accordance with ISO 27001:2022 Clause 9.2 and ISO 27701:2019 Clause 5.7.2.
 
 The internal audit program provides independent and objective assurance that Halogate's ISMS and PIMS:
 
@@ -32,7 +32,7 @@ The internal audit program provides independent and objective assurance that Hal
 
 ## 2. Authority
 
-The internal audit program is authorized by the CEO / Founder of Halogate, Inc. The audit program manager (CEO / DPO) has the authority to:
+The internal audit program is authorized by the CEO / Founder of Halogate The audit program manager (CEO / DPO) has the authority to:
 
 - Plan, establish, implement, and maintain the audit program
 - Define audit objectives, scope, and criteria for each audit
@@ -421,7 +421,7 @@ Given the current team of three (3) persons, the CEO/DPO serves as the audit pro
 
 ## 16. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this Internal Audit Program Charter and commit to:
+I, as CEO and Founder of Halogate, hereby approve this Internal Audit Program Charter and commit to:
 
 1. Providing the authority and resources necessary for an effective internal audit program
 2. Ensuring auditor independence is maintained through cross-auditing and external auditor engagement
@@ -431,7 +431,7 @@ I, as CEO and Founder of Halogate, Inc., hereby approve this Internal Audit Prog
 
 **Signature:** Geoffrey Madu Jr.
 
-**Name:** CEO / Founder, Halogate, Inc.
+**Name:** CEO / Founder, Halogate
 
 **Title:** Chief Executive Officer and Data Protection Officer
 

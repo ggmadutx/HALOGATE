@@ -34,7 +34,7 @@
 
 ## 1. Purpose
 
-This policy establishes the security requirements for all contractors, consultants, freelancers, managed service providers, and other third-party personnel engaged by Halogate, Inc. It ensures that non-employee personnel who access Halogate systems or data are subject to security controls proportionate to the risk they represent.
+This policy establishes the security requirements for all contractors, consultants, freelancers, managed service providers, and other third-party personnel engaged by Halogate It ensures that non-employee personnel who access Halogate systems or data are subject to security controls proportionate to the risk they represent.
 
 As a small team of three (3) persons, Halogate relies on contractors for specialized skills and surge capacity. This reliance makes contractor security management a critical control. Every contractor with system access represents an extension of Halogate's attack surface, and their access must be managed with the same rigor applied to employees.
 

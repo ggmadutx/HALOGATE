@@ -40,7 +40,7 @@ This policy establishes the requirements for background screening of all personn
 
 This policy applies to:
 
-- All candidates for employment at Halogate, Inc.
+- All candidates for employment at Halogate
 - All contractors, consultants, and freelancers engaged by Halogate
 - Third-party service provider personnel who will have access to Halogate systems or data
 - Current personnel when undergoing role changes that increase access privileges
@@ -271,7 +271,7 @@ Exceptions are tracked in the Security Exception Register per GOV-006.
 | **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
-By signing above, the approver confirms that this policy has been reviewed and is approved for implementation across Halogate, Inc.
+By signing above, the approver confirms that this policy has been reviewed and is approved for implementation across Halogate
 
 ---
 

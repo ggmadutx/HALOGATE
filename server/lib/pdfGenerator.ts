@@ -475,12 +475,45 @@ function parseTableRow(line: string): string[] {
   return line.trim().slice(1, -1).split('|').map(c => stripInline(c.trim()));
 }
 
+/**
+ * Renders a line of text with any remaining [PLACEHOLDER] tokens highlighted
+ * in amber so signers can see at a glance what still needs manual completion.
+ */
+function renderWithPlaceholders(
+  doc: PDFKit.PDFDocument,
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  font: string,
+  fontSize: number,
+  baseColor: string,
+): void {
+  const parts = text.split(/(\[[^\]]+\])/).filter(p => p !== '');
+  if (parts.length === 1) {
+    doc.font(font).fontSize(fontSize).fillColor(baseColor);
+    doc.text(text, x, y, { width });
+    return;
+  }
+  parts.forEach((part, idx) => {
+    const isPlaceholder = /^\[[^\]]+\]$/.test(part);
+    const isLast = idx === parts.length - 1;
+    doc.font(font).fontSize(fontSize).fillColor(isPlaceholder ? COLORS.alertOrange : baseColor);
+    if (idx === 0) {
+      doc.text(part, x, y, { continued: !isLast, width });
+    } else {
+      doc.text(part, { continued: !isLast });
+    }
+  });
+}
+
 export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({
         size: 'A4',
         margins: { top: 60, bottom: 60, left: 60, right: 60 },
+        bufferPages: true, // enables post-render page pass for footers and page numbers
       });
 
       const chunks: Buffer[] = [];
@@ -535,20 +568,32 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
       y += 14;
 
+      // --- CONTINUATION PAGE HANDLER ---
+      // Fires for every new page: explicit addPage() calls AND PDFKit auto-flow page breaks
+      let pageCount = 0;
+      doc.on('pageAdded', () => {
+        pageCount++;
+        if (pageCount === 1) return; // First page — initial render, skip
+        drawDeedBorder(doc);
+        doc.rect(0, 0, pageWidth, 30).fill(COLORS.primaryNavy);
+        doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.white);
+        doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true });
+        y = 50;
+      });
+
       // --- MARKDOWN CONTENT RENDERER ---
-      const lines = data.content.split('\n');
+      // Strip trailing blank lines to prevent a phantom page break at end of content
+      const rawLines = data.content.split('\n');
+      let lastNonBlank = rawLines.length - 1;
+      while (lastNonBlank > 0 && rawLines[lastNonBlank].trim() === '') lastNonBlank--;
+      const lines = rawLines.slice(0, lastNonBlank + 1);
+
       let i = 0;
       const pageBottom = doc.page.height - 80;
 
       const checkPageBreak = (needed: number) => {
         if (y + needed > pageBottom) {
-          doc.addPage();
-          drawDeedBorder(doc);
-          // Minimal header on continuation pages
-          doc.rect(0, 0, pageWidth, 30).fill(COLORS.primaryNavy);
-          doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.white);
-          doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true });
-          y = 50;
+          doc.addPage(); // pageAdded handler draws the header and resets y to 50
         }
       };
 
@@ -556,9 +601,9 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         const raw = lines[i];
         const trimmed = raw.trim();
 
-        // Skip blank lines (just spacing)
+        // Skip blank lines (just spacing) — guard against drifting past pageBottom
         if (trimmed === '') {
-          y += 6;
+          if (y < pageBottom - 6) y += 6;
           i++;
           continue;
         }
@@ -577,10 +622,10 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         if (trimmed.startsWith('# ') && !trimmed.startsWith('## ')) {
           const text = stripInline(trimmed.slice(2));
           checkPageBreak(30);
-          doc.font('Helvetica-Bold').fontSize(14).fillColor(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(14);
           const h = doc.heightOfString(text, { width: contentWidth });
-          doc.text(text, leftMargin, y, { width: contentWidth });
-          y += h + 4;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 14, COLORS.primaryNavy);
+          y = doc.y + 4;
           doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
             .lineWidth(0.5).strokeColor(COLORS.accentGreen).stroke();
           y += 8;
@@ -592,10 +637,10 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         if (trimmed.startsWith('## ') && !trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(3));
           checkPageBreak(22);
-          doc.font('Helvetica-Bold').fontSize(11.5).fillColor(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(11.5);
           const h = doc.heightOfString(text, { width: contentWidth });
-          doc.text(text, leftMargin, y, { width: contentWidth });
-          y += h + 6;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 11.5, COLORS.primaryNavy);
+          y = doc.y + 6;
           i++;
           continue;
         }
@@ -604,10 +649,10 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         if (trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(4));
           checkPageBreak(18);
-          doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.textDark);
+          doc.font('Helvetica-Bold').fontSize(10);
           const h = doc.heightOfString(text, { width: contentWidth });
-          doc.text(text, leftMargin, y, { width: contentWidth });
-          y += h + 4;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 10, COLORS.textDark);
+          y = doc.y + 4;
           i++;
           continue;
         }
@@ -616,10 +661,10 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         if (trimmed.startsWith('#')) {
           const text = stripInline(trimmed.replace(/^#+\s*/, ''));
           checkPageBreak(16);
-          doc.font('Helvetica-Bold').fontSize(9.5).fillColor(COLORS.textDark);
+          doc.font('Helvetica-Bold').fontSize(9.5);
           const h = doc.heightOfString(text, { width: contentWidth });
-          doc.text(text, leftMargin, y, { width: contentWidth });
-          y += h + 4;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9.5, COLORS.textDark);
+          y = doc.y + 4;
           i++;
           continue;
         }
@@ -687,12 +732,12 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         // Bullet points (-, *, •)
         if (/^[-*•]\s/.test(trimmed)) {
           const text = stripInline(trimmed.slice(2));
+          doc.font('Helvetica').fontSize(9);
           const h = doc.heightOfString(text, { width: contentWidth - 20 });
           checkPageBreak(h + 4);
-          doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
           doc.circle(leftMargin + 6, y + 5, 2).fill(COLORS.accentGreen);
-          doc.text(text, leftMargin + 16, y, { width: contentWidth - 16 });
-          y += h + 4;
+          renderWithPlaceholders(doc, text, leftMargin + 16, y, contentWidth - 16, 'Helvetica', 9, COLORS.textDark);
+          y = doc.y + 4;
           i++;
           continue;
         }
@@ -703,13 +748,13 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
           if (match) {
             const num = match[1];
             const text = stripInline(match[2]);
+            doc.font('Helvetica').fontSize(9);
             const h = doc.heightOfString(text, { width: contentWidth - 24 });
             checkPageBreak(h + 4);
             doc.font('Helvetica-Bold').fontSize(9).fillColor(COLORS.accentGreen);
             doc.text(num + '.', leftMargin, y, { width: 16 });
-            doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
-            doc.text(text, leftMargin + 18, y, { width: contentWidth - 18 });
-            y += h + 4;
+            renderWithPlaceholders(doc, text, leftMargin + 18, y, contentWidth - 18, 'Helvetica', 9, COLORS.textDark);
+            y = doc.y + 4;
           }
           i++;
           continue;
@@ -718,22 +763,22 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         // Bold-only line (used as a label/field in some docs)
         if (/^\*\*[^*]+\*\*:?$/.test(trimmed) || /^\*\*[^*]+\*\*\s/.test(trimmed)) {
           const text = stripInline(trimmed);
+          doc.font('Helvetica-Bold').fontSize(9);
           const h = doc.heightOfString(text, { width: contentWidth });
           checkPageBreak(h + 4);
-          doc.font('Helvetica-Bold').fontSize(9).fillColor(COLORS.textDark);
-          doc.text(text, leftMargin, y, { width: contentWidth });
-          y += h + 4;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9, COLORS.textDark);
+          y = doc.y + 4;
           i++;
           continue;
         }
 
         // Regular paragraph
         const text = stripInline(trimmed);
+        doc.font('Helvetica').fontSize(9);
         const h = doc.heightOfString(text, { width: contentWidth });
         checkPageBreak(h + 4);
-        doc.font('Helvetica').fontSize(9).fillColor(COLORS.textDark);
-        doc.text(text, leftMargin, y, { width: contentWidth });
-        y += h + 4;
+        renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica', 9, COLORS.textDark);
+        y = doc.y + 4;
         i++;
       }
 
@@ -790,14 +835,21 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         y += 28;
       }
 
-      // --- FOOTER ---
-      const footerY = doc.page.height - 40;
-      doc.moveTo(leftMargin, footerY - 8).lineTo(leftMargin + contentWidth, footerY - 8)
-        .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
-      doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
-      doc.text('Halogate Governance & Compliance Platform  ·  app.halogate.io', leftMargin, footerY);
-      doc.text(new Date().toISOString(), leftMargin, footerY, { width: contentWidth, align: 'right' });
+      // --- FOOTER + PAGE NUMBERS (applied to every page in a single final pass) ---
+      const totalPages = doc.bufferedPageRange().count;
+      const genDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      for (let p = 0; p < totalPages; p++) {
+        doc.switchToPage(p);
+        const fY = doc.page.height - 40;
+        doc.moveTo(leftMargin, fY - 8).lineTo(leftMargin + contentWidth, fY - 8)
+          .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+        doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
+        doc.text('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2 });
+        doc.text(`Page ${p + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center' });
+        doc.text(genDate, leftMargin, fY, { width: contentWidth, align: 'right' });
+      }
 
+      doc.flushPages();
       doc.end();
     } catch (error) {
       reject(error);

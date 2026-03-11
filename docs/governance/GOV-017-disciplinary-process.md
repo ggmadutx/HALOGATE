@@ -33,7 +33,7 @@
 
 ## 1. Purpose
 
-This document establishes a fair, consistent, and documented disciplinary process for security policy violations at Halogate, Inc. It ensures that all personnel understand the consequences of non-compliance with information security policies and that disciplinary actions are proportionate, well-documented, and legally defensible.
+This document establishes a fair, consistent, and documented disciplinary process for security policy violations at Halogate It ensures that all personnel understand the consequences of non-compliance with information security policies and that disciplinary actions are proportionate, well-documented, and legally defensible.
 
 A formal disciplinary process is required under ISO 27001:2022 (A.6.4) to deter security policy violations and to demonstrate to auditors, customers, and regulators that Halogate takes security non-compliance seriously.
 
@@ -41,7 +41,7 @@ A formal disciplinary process is required under ISO 27001:2022 (A.6.4) to deter 
 
 This process applies to:
 
-- All employees of Halogate, Inc. (full-time, part-time, temporary)
+- All employees of Halogate (full-time, part-time, temporary)
 - All contractors, consultants, and freelancers engaged by Halogate (with disciplinary actions adapted to the contractual relationship)
 - All personnel with access to Halogate information systems, data, or infrastructure
 
@@ -298,7 +298,7 @@ Where a security violation results in a personal data breach or regulatory viola
 | **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
-By signing above, the approver confirms that this disciplinary process has been reviewed, is consistent with applicable employment law, and is approved for implementation across Halogate, Inc.
+By signing above, the approver confirms that this disciplinary process has been reviewed, is consistent with applicable employment law, and is approved for implementation across Halogate
 
 ---
 

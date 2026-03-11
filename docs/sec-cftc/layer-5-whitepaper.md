@@ -355,6 +355,6 @@ This paper was inspired by a conversation with **Antonio A. Batalla** (Structure
 
 ---
 
-*Halogate, Inc. | Dallas, Texas | halogate.io*
+*Halogate | Dallas, Texas | halogate.io*
 
 *Geoffrey Madu Jr., Founder & CEO*

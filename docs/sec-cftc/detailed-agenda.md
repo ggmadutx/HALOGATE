@@ -1,9 +1,9 @@
 # SEC-CFTC Harmonization Initiative
-# Detailed Meeting Agenda — Halogate, Inc.
+# Detailed Meeting Agenda — Halogate
 
 ---
 
-**Requesting Party:** Halogate, Inc.
+**Requesting Party:** Halogate
 **Proposed Attendees:** Geoffrey Madu Jr. (Founder & CEO), Antonio A. Batalla (External Advisor)
 **Requested Format:** 30-minute virtual meeting (or in-person, Washington, D.C.)
 **Date:** At the convenience of SEC and CFTC staff
@@ -100,5 +100,5 @@ Halogate's platform generates compliance evidence using the following architectu
 
 ---
 
-*Halogate, Inc. | Dallas, Texas | halogate.io*
+*Halogate | Dallas, Texas | halogate.io*
 *Geoffrey Madu Jr., Founder & CEO*

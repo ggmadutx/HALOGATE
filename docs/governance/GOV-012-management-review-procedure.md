@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document establishes the procedure for conducting management reviews of the Privacy Information Management System (PIMS) at Halogate, Inc. Management reviews ensure that the PIMS remains suitable, adequate, effective, and aligned with the organization's strategic direction. This procedure fulfills the requirements of ISO 27701:2019 Clause 5.7.3 and ISO 27001:2022 Clause 9.3.
+This document establishes the procedure for conducting management reviews of the Privacy Information Management System (PIMS) at Halogate Management reviews ensure that the PIMS remains suitable, adequate, effective, and aligned with the organization's strategic direction. This procedure fulfills the requirements of ISO 27701:2019 Clause 5.7.3 and ISO 27001:2022 Clause 9.3.
 
 ---
 
@@ -451,7 +451,7 @@ The management review process itself is subject to continual improvement:
 
 ## 14. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this PIMS Management Review Procedure and commit to chairing all management reviews as defined herein.
+I, as CEO and Founder of Halogate, hereby approve this PIMS Management Review Procedure and commit to chairing all management reviews as defined herein.
 
 **Signature:** Geoffrey Madu Jr.
 

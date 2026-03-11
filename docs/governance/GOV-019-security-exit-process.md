@@ -36,7 +36,7 @@
 
 ## 1. Purpose
 
-This document defines the security exit and offboarding process for all personnel departing Halogate, Inc. It ensures that access to systems and data is revoked promptly, Company assets are returned, confidential information is protected, and post-termination obligations are clearly communicated.
+This document defines the security exit and offboarding process for all personnel departing Halogate It ensures that access to systems and data is revoked promptly, Company assets are returned, confidential information is protected, and post-termination obligations are clearly communicated.
 
 For a company handling sensitive enterprise compliance data across a multi-tenant platform, a thorough offboarding process is essential. A single overlooked active account or unreturned device represents an unacceptable security risk.
 
@@ -212,7 +212,7 @@ As specified in the employment agreement or applicable non-solicitation/non-comp
 
 ### 10.4 Intellectual Property
 
-- All intellectual property created during employment remains the property of Halogate, Inc.
+- All intellectual property created during employment remains the property of Halogate
 - The individual must not use or disclose any proprietary methodologies, algorithms, or trade secrets developed during employment
 
 ---
@@ -304,7 +304,7 @@ I confirm that all offboarding checklist items have been completed, all system a
 | **Author** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | February 6, 2026 |
 
-By signing above, the approver confirms that this exit/offboarding process has been reviewed and is approved for implementation across Halogate, Inc.
+By signing above, the approver confirms that this exit/offboarding process has been reviewed and is approved for implementation across Halogate
 
 ---
 

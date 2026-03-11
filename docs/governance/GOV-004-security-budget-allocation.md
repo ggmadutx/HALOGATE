@@ -35,7 +35,7 @@
 
 ## 1. Purpose
 
-This document establishes the security budget allocation for Halogate, Inc. for FY2026. It demonstrates management's commitment to providing adequate resources for information security and privacy management (ISO 27001 Clause 5.1, Clause 7.1) and provides a framework for the approval, tracking, and review of security-related expenditures.
+This document establishes the security budget allocation for Halogate for FY2026. It demonstrates management's commitment to providing adequate resources for information security and privacy management (ISO 27001 Clause 5.1, Clause 7.1) and provides a framework for the approval, tracking, and review of security-related expenditures.
 
 As a three-person startup, Halogate's security budget reflects the reality of limited financial resources allocated with discipline toward the highest-impact security investments. We prioritize leveraging built-in platform security features (AWS native services, open-source tooling) and the security expertise within our team to maximize the effectiveness of every dollar spent.
 
@@ -266,7 +266,7 @@ Mid-year budget adjustments may be initiated when:
 
 ### CEO / Founder Approval
 
-I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Security Budget Allocation for FY2026. I commit to ensuring that adequate financial resources are provided to establish, implement, maintain, and continually improve the Information Security Management System and Privacy Information Management System.
+I, the undersigned, as CEO and Founder of Halogate, hereby approve this Security Budget Allocation for FY2026. I commit to ensuring that adequate financial resources are provided to establish, implement, maintain, and continually improve the Information Security Management System and Privacy Information Management System.
 
 | Field | Detail |
 |---|---|

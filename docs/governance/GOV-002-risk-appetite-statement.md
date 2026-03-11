@@ -268,7 +268,7 @@ This statement must be reviewed and potentially updated when:
 
 ### CEO / Founder Approval
 
-I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Risk Appetite Statement. I affirm that this statement accurately reflects the organization's risk tolerance and that I accept responsibility for ensuring risk management decisions remain within these defined boundaries.
+I, the undersigned, as CEO and Founder of Halogate, hereby approve this Risk Appetite Statement. I affirm that this statement accurately reflects the organization's risk tolerance and that I accept responsibility for ensuring risk management decisions remain within these defined boundaries.
 
 | Field | Detail |
 |---|---|

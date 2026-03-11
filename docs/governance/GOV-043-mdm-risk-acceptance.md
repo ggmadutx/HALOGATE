@@ -94,7 +94,7 @@ This risk acceptance is not time-bounded in the traditional 90-day exception sen
 | **Conditions** | (1) All 8 compensating controls must remain active and verified quarterly. (2) Review triggers in Section E must be monitored continuously. (3) Any change in team size, data handling, or regulatory requirements triggers immediate re-assessment. |
 | **Decision Rationale** | The residual risk after 8 compensating controls is Very Low (score 2). The cloud-native architecture, zero local data storage, MFA everywhere, and full-disk encryption provide defense-in-depth that adequately addresses the threat scenarios that MDM would mitigate. The cost-benefit analysis clearly favors risk acceptance at current scale. This position is defensible with ISO 27001 auditors and is consistent with the organization's documented risk appetite (GOV-002). |
 | **Approval Authority Name** | Geoffrey Madu Jr. |
-| **Approval Authority Title** | CEO / Founder, Halogate, Inc. |
+| **Approval Authority Title** | CEO / Founder, Halogate |
 | **Signature** | Geoffrey Madu Jr. (digitally signed) |
 | **Date** | February 11, 2026 |
 

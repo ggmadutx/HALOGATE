@@ -528,7 +528,7 @@ Metrics may be added, modified, or retired by the Security Governance Committee 
 
 ### CEO / Founder Acknowledgment
 
-I, the undersigned, as CEO and Founder of Halogate, Inc., acknowledge this Security Metrics & KPI Framework and commit to ensuring that security and privacy metrics are regularly collected, reviewed, and acted upon to drive continual improvement of the ISMS and PIMS.
+I, the undersigned, as CEO and Founder of Halogate, acknowledge this Security Metrics & KPI Framework and commit to ensuring that security and privacy metrics are regularly collected, reviewed, and acted upon to drive continual improvement of the ISMS and PIMS.
 
 | Field | Detail |
 |---|---|

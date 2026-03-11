@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document establishes the Continual Improvement Program for the Privacy Information Management System (PIMS) at Halogate, Inc. in accordance with ISO 27701:2019 Clause 5.8.2 and ISO 27001:2022 Clause 10.1. It defines how improvements to the PIMS are identified, evaluated, prioritized, implemented, and verified for effectiveness.
+This document establishes the Continual Improvement Program for the Privacy Information Management System (PIMS) at Halogate in accordance with ISO 27701:2019 Clause 5.8.2 and ISO 27001:2022 Clause 10.1. It defines how improvements to the PIMS are identified, evaluated, prioritized, implemented, and verified for effectiveness.
 
 Continual improvement is not an annual exercise at Halogate. With a team of three, improvement is embedded in daily operations. This program formalizes that practice to meet certification requirements while preserving the agility that a small team provides.
 
@@ -340,7 +340,7 @@ The following records are maintained as evidence of the continual improvement pr
 
 ## 13. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve this Continual Improvement Program and commit to:
+I, as CEO and Founder of Halogate, hereby approve this Continual Improvement Program and commit to:
 
 1. Providing the leadership and resources necessary for effective continual improvement of the PIMS
 2. Reviewing improvement progress at each semi-annual management review

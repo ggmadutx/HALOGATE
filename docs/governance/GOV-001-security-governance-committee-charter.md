@@ -34,7 +34,7 @@
 
 ## 1. Purpose
 
-This charter establishes the Security Governance Committee ("the Committee") for Halogate, Inc. The Committee serves as the highest internal authority for information security and privacy governance, providing strategic direction, oversight, and accountability for the Information Security Management System (ISMS) and Privacy Information Management System (PIMS).
+This charter establishes the Security Governance Committee ("the Committee") for Halogate The Committee serves as the highest internal authority for information security and privacy governance, providing strategic direction, oversight, and accountability for the Information Security Management System (ISMS) and Privacy Information Management System (PIMS).
 
 The Committee ensures that information security and privacy objectives are aligned with Halogate's business strategy, regulatory obligations, and the trust expectations of our customers in the Web3 and blockchain compliance space.
 
@@ -298,12 +298,12 @@ Amendments to this charter require:
 
 ### CEO / Founder Approval
 
-I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Security Governance Committee Charter. By this approval, I affirm my commitment to providing the leadership, resources, and organizational support necessary for effective information security and privacy governance.
+I, the undersigned, as CEO and Founder of Halogate, hereby approve this Security Governance Committee Charter. By this approval, I affirm my commitment to providing the leadership, resources, and organizational support necessary for effective information security and privacy governance.
 
 | Field | Detail |
 |---|---|
 | **Name** | Geoffrey Madu Jr. |
-| **Title** | CEO / Founder, Halogate, Inc. |
+| **Title** | CEO / Founder, Halogate |
 | **Signature** | Geoffrey Madu Jr. |
 | **Date** | March 10, 2026 |
 

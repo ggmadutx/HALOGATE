@@ -25,7 +25,7 @@ A well-managed exception process is essential to maintaining the integrity of th
 
 This policy applies to:
 
-- All information security and privacy policies maintained by Halogate, Inc.
+- All information security and privacy policies maintained by Halogate
 - All technical, operational, and administrative security controls within the ISMS and PIMS
 - All personnel (employees, contractors, and temporary staff) with access to Halogate systems
 - All environments: production, staging, and development
@@ -372,12 +372,12 @@ All exception documentation is retained for a minimum of 3 years after the excep
 
 ### CEO / Founder Approval
 
-I, the undersigned, as CEO and Founder of Halogate, Inc., hereby approve this Security Exception Management Policy. I affirm my commitment to maintaining a controlled, transparent process for managing deviations from established security and privacy controls, and I accept responsibility for ensuring that all exceptions are risk-assessed, time-bounded, and properly documented.
+I, the undersigned, as CEO and Founder of Halogate, hereby approve this Security Exception Management Policy. I affirm my commitment to maintaining a controlled, transparent process for managing deviations from established security and privacy controls, and I accept responsibility for ensuring that all exceptions are risk-assessed, time-bounded, and properly documented.
 
 | Field | Detail |
 |---|---|
 | **Name** | Geoffrey Madu Jr. |
-| **Title** | CEO / Founder, Halogate, Inc. |
+| **Title** | CEO / Founder, Halogate |
 | **Signature** | Geoffrey Madu Jr. |
 | **Date** | March 10, 2026 |
 

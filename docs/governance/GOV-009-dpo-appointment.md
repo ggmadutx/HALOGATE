@@ -19,7 +19,7 @@
 
 ## 1. Purpose
 
-This document formally appoints the Data Protection Officer (DPO) for Halogate, Inc. in accordance with GDPR Articles 37-39 and ISO 27701:2019 Clause 5.3.3. It defines the DPO's responsibilities, reporting structure, independence provisions, qualifications, and the management of potential conflicts of interest arising from the CEO serving as DPO in a small organization.
+This document formally appoints the Data Protection Officer (DPO) for Halogate in accordance with GDPR Articles 37-39 and ISO 27701:2019 Clause 5.3.3. It defines the DPO's responsibilities, reporting structure, independence provisions, qualifications, and the management of potential conflicts of interest arising from the CEO serving as DPO in a small organization.
 
 ---
 
@@ -27,11 +27,11 @@ This document formally appoints the Data Protection Officer (DPO) for Halogate, 
 
 ### 2.1 Formal Appointment
 
-The Security Governance Committee of Halogate, Inc. hereby appoints the following individual as Data Protection Officer:
+The Security Governance Committee of Halogate hereby appoints the following individual as Data Protection Officer:
 
 | Field | Detail |
 |---|---|
-| **Appointee** | CEO / Founder, Halogate, Inc. |
+| **Appointee** | CEO / Founder, Halogate |
 | **Role** | Data Protection Officer (DPO) |
 | **Appointment Date** | February 6, 2026 |
 | **Appointment Duration** | Ongoing, subject to annual review |
@@ -141,7 +141,7 @@ Data subjects may contact the DPO regarding their privacy rights and data protec
 |---|---|
 | **Email** | dpo@halogate.io |
 | **Platform** | Through the Halogate platform's data subject rights portal |
-| **Post** | Data Protection Officer, Halogate, Inc. (registered address) |
+| **Post** | Data Protection Officer, Halogate (registered address) |
 | **Response time** | Acknowledgment within 3 business days; substantive response per applicable regulatory timeframes |
 
 ### 5.2 Supervisory Authority Contact
@@ -236,7 +236,7 @@ This appointment will be reviewed:
 
 ### 10.1 Appointing Authority
 
-**On behalf of the Security Governance Committee, I hereby confirm the appointment of the CEO / Founder as Data Protection Officer for Halogate, Inc.**
+**On behalf of the Security Governance Committee, I hereby confirm the appointment of the CEO / Founder as Data Protection Officer for Halogate**
 
 **Signature:** Geoffrey Madu Jr.
 
@@ -246,7 +246,7 @@ This appointment will be reviewed:
 
 ### 10.2 DPO Acceptance
 
-**I accept the appointment as Data Protection Officer for Halogate, Inc. and confirm that I understand the responsibilities, independence provisions, and conflict of interest mitigations documented herein.**
+**I accept the appointment as Data Protection Officer for Halogate and confirm that I understand the responsibilities, independence provisions, and conflict of interest mitigations documented herein.**
 
 **Signature:** Geoffrey Madu Jr.
 

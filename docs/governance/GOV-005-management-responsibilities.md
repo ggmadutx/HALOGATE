@@ -51,7 +51,7 @@ Each individual with system access is required to read, understand, and sign thi
 
 ### 3.1 CEO / Founder Commitment
 
-As CEO and Founder of Halogate, Inc., I commit to the following:
+As CEO and Founder of Halogate, I commit to the following:
 
 1. **Strategic alignment:** Ensuring that the ISMS and PIMS objectives are aligned with Halogate's strategic direction and business objectives
 2. **Policy establishment:** Establishing information security and privacy policies that are appropriate to Halogate's purpose, risk profile, and regulatory obligations

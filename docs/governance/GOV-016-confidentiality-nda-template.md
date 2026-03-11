@@ -28,7 +28,7 @@
 
 ## 1. Purpose
 
-This document provides the standard Mutual Confidentiality and Non-Disclosure Agreement template for use by Halogate, Inc. It protects confidential information exchanged between Halogate and individuals or organizations in the course of employment, contracting, consulting, partnership, or evaluation relationships.
+This document provides the standard Mutual Confidentiality and Non-Disclosure Agreement template for use by Halogate It protects confidential information exchanged between Halogate and individuals or organizations in the course of employment, contracting, consulting, partnership, or evaluation relationships.
 
 Given that Halogate processes sensitive enterprise compliance data for blockchain and Web3 companies, protection of confidential information, including customer data, security configurations, and proprietary compliance methodologies, is essential to maintaining trust and regulatory compliance.
 
@@ -69,7 +69,7 @@ This template is designed for use with:
 
 **BETWEEN:**
 
-**Halogate, Inc.**
+**Halogate**
 ("Disclosing Party" and "Receiving Party")
 
 Represented by: [NAME], [TITLE]

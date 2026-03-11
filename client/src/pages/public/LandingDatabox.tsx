@@ -1343,7 +1343,7 @@ export default function LandingDatabox() {
           </div>
           
           <div className="pt-8 border-t border-gray-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-600">
-            <span>&copy; 2026 Halogate, Inc. All rights reserved.</span>
+            <span>&copy; 2026 Halogate All rights reserved.</span>
             <div className="flex items-center gap-6">
               <Link href="/security" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-security">Security</Link>
               <Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-privacy">Privacy</Link>

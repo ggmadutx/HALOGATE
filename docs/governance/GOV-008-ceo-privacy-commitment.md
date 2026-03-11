@@ -34,7 +34,7 @@ As a three-person team, we have the advantage of speed, direct accountability, a
 
 ## 3. Formal Commitment
 
-As CEO and Founder of Halogate, Inc., I hereby commit to the following:
+As CEO and Founder of Halogate, I hereby commit to the following:
 
 ### 3.1 PIMS Establishment and Operation
 
@@ -120,7 +120,7 @@ Halogate is targeting ISO 27701:2019 certification by Q1 2027. This commitment s
 
 ## 6. CEO Signature
 
-**I hereby affirm this commitment on behalf of Halogate, Inc.**
+**I hereby affirm this commitment on behalf of Halogate**
 
 **Signature:** Geoffrey Madu Jr.
 

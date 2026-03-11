@@ -28,7 +28,7 @@
 
 ## 1. Purpose
 
-This document provides the mandatory information security terms and conditions that must be incorporated into all employment agreements at Halogate, Inc. These terms establish the security obligations of all employees and ensure that personnel understand their responsibilities for protecting information assets, customer data, and the Halogate platform.
+This document provides the mandatory information security terms and conditions that must be incorporated into all employment agreements at Halogate These terms establish the security obligations of all employees and ensure that personnel understand their responsibilities for protecting information assets, customer data, and the Halogate platform.
 
 As an enterprise privacy compliance platform serving blockchain and Web3 companies, Halogate processes highly sensitive compliance data. Every team member, regardless of role, bears responsibility for maintaining the security posture that our customers trust.
 
@@ -36,7 +36,7 @@ As an enterprise privacy compliance platform serving blockchain and Web3 compani
 
 These security terms apply to:
 
-- All full-time and part-time employees of Halogate, Inc.
+- All full-time and part-time employees of Halogate
 - All fixed-term and temporary employees
 - Interns and work experience placements
 
@@ -58,7 +58,7 @@ These security terms are designed to be appended as a schedule or addendum to th
 
 ### SCHEDULE [X]: INFORMATION SECURITY TERMS AND CONDITIONS
 
-**This Schedule forms part of the Employment Agreement between Halogate, Inc. ("the Company") and the undersigned Employee ("the Employee").**
+**This Schedule forms part of the Employment Agreement between Halogate ("the Company") and the undersigned Employee ("the Employee").**
 
 ---
 

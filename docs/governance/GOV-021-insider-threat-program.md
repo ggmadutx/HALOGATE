@@ -35,7 +35,7 @@
 
 ## 1. Purpose
 
-This document establishes the Insider Threat Program for Halogate, Inc. It defines the controls, indicators, response procedures, and governance structure for detecting, preventing, and responding to insider threats, whether malicious, negligent, or compromised.
+This document establishes the Insider Threat Program for Halogate It defines the controls, indicators, response procedures, and governance structure for detecting, preventing, and responding to insider threats, whether malicious, negligent, or compromised.
 
 An insider threat program is a necessary component of a mature information security posture. For a company handling sensitive enterprise compliance data for blockchain and Web3 customers, the consequences of an insider-driven data breach extend beyond Halogate itself, potentially affecting every customer's regulatory standing.
 
@@ -43,7 +43,7 @@ An insider threat program is a necessary component of a mature information secur
 
 This program applies to:
 
-- All employees of Halogate, Inc.
+- All employees of Halogate
 - All contractors, consultants, and freelancers with access to Halogate systems
 - Managed service providers and third-party personnel with privileged access
 - Former personnel during the post-termination NDA period (limited scope)
@@ -318,7 +318,7 @@ As Halogate grows, the insider threat program will evolve:
 | **Author** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 | **Approver** | CEO / Founder | Geoffrey Madu Jr. | March 10, 2026 |
 
-By signing above, the approver confirms that this Insider Threat Program has been reviewed and is approved for implementation across Halogate, Inc.
+By signing above, the approver confirms that this Insider Threat Program has been reviewed and is approved for implementation across Halogate
 
 ---
 

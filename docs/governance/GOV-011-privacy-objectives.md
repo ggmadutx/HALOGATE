@@ -18,7 +18,7 @@
 
 ## 1. Purpose
 
-This document establishes measurable privacy objectives for Halogate, Inc. in accordance with ISO 27701:2019 Clause 5.4.2. Each objective is defined in SMART format (Specific, Measurable, Achievable, Relevant, Time-bound) and includes an action plan, resource requirements, responsible parties, target dates, and measurement methodology.
+This document establishes measurable privacy objectives for Halogate in accordance with ISO 27701:2019 Clause 5.4.2. Each objective is defined in SMART format (Specific, Measurable, Achievable, Relevant, Time-bound) and includes an action plan, resource requirements, responsible parties, target dates, and measurement methodology.
 
 These objectives are aligned with the organizational privacy policy (GOV-010), the CEO Privacy Commitment Statement (GOV-008), and Halogate's business strategy of becoming the trusted privacy compliance platform for blockchain and Web3 companies.
 
@@ -369,7 +369,7 @@ The review shall assess:
 
 ## 7. CEO Approval
 
-I, as CEO and Founder of Halogate, Inc., hereby approve these privacy objectives and commit the necessary resources to their achievement.
+I, as CEO and Founder of Halogate, hereby approve these privacy objectives and commit the necessary resources to their achievement.
 
 **Signature:** Geoffrey Madu Jr.
 
