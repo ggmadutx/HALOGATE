@@ -47,6 +47,7 @@ export type DashboardPreset =
   | "executive"
   | "data_steward"
   | "blockchain_ops"
+  | "third_party_risk"
   | "general";
 
 export type WorkflowMode = 
@@ -389,6 +390,20 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
       { id: "crypto_shredding", type: "metric_card", title: "Crypto-Shredding Events", size: "medium", position: 3 },
       { id: "chain_evidence", type: "list", title: "Recent Evidence", size: "large", position: 4 },
       { id: "network_status", type: "activity_feed", title: "Network Status", size: "full", position: 5 },
+    ],
+  },
+  third_party_risk: {
+    id: "third_party_risk",
+    label: "Third-Party Risk Manager View",
+    description: "Vendor compliance, supply chain risk, BAA/DPA tracking, and assessment pipeline",
+    icon: Building2,
+    widgets: [
+      { id: "vendor_risk_overview", type: "metric_card", title: "Vendor Risk Summary", size: "medium", position: 1 },
+      { id: "assessment_pipeline", type: "list", title: "Assessment Pipeline", size: "medium", position: 2 },
+      { id: "contract_status", type: "progress", title: "BAA/DPA Coverage", size: "medium", position: 3 },
+      { id: "high_risk_vendors", type: "list", title: "High-Risk Vendors", size: "medium", position: 4 },
+      { id: "priority_actions", type: "priority_actions", title: "Vendor Actions", size: "large", position: 5 },
+      { id: "vendor_activity", type: "activity_feed", title: "Vendor Activity", size: "medium", position: 6 },
     ],
   },
   general: {

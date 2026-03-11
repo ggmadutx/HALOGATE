@@ -119,6 +119,7 @@ const intentGroups: IntentGroup[] = [
       { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
       { title: "Legal Documents", url: "/halogate-admin/legal", icon: Scale },
       { title: "Templates", url: "/halogate-admin/template-landscape", icon: Layers },
+      { title: "Healthcare (HIPAA)", url: "/healthcare-governance", icon: HeartPulse },
     ],
   },
   {

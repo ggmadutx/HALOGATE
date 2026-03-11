@@ -2559,6 +2559,1909 @@ Version: 2.0 | Classification: Internal | Audit Period: [Current Year]`,
         lastReviewedAt: subDays(now, 30),
         reviewFrequencyMonths: 12,
       },
+
+      // ============================================
+      // HIPAA NOTICE OF PRIVACY PRACTICES
+      // ============================================
+      {
+        title: "Notice of Privacy Practices",
+        type: "hipaa_npp",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "2.1",
+        owner: "Privacy Officer",
+        description: "Notice of Privacy Practices describing how medical information about individuals may be used and disclosed, as required by 45 CFR 164.520.",
+        content: `# Notice of Privacy Practices
+
+## THIS NOTICE DESCRIBES HOW MEDICAL INFORMATION ABOUT YOU MAY BE USED AND DISCLOSED AND HOW YOU CAN GET ACCESS TO THIS INFORMATION. PLEASE REVIEW IT CAREFULLY.
+
+**Effective Date**: March 2026
+
+## 1. Our Commitment to Your Privacy
+
+${"{"}"COMPANY_NAME"${"}"} ("we," "us," or "our") is committed to protecting the privacy of your protected health information (PHI). This Notice of Privacy Practices describes how we may use and disclose your PHI and your rights regarding that information.
+
+We are required by the Health Insurance Portability and Accountability Act of 1996 (HIPAA) and applicable state laws to:
+- Maintain the privacy of your PHI
+- Provide you with this notice of our legal duties and privacy practices
+- Abide by the terms of this notice currently in effect
+
+## 2. How We May Use and Disclose Your PHI
+
+### 2.1 Treatment, Payment, and Health Care Operations
+
+We may use and disclose your PHI for the following purposes without your written authorization:
+
+**Treatment**: To provide, coordinate, or manage your health care and related services. This includes consultations between health care providers regarding your care and referrals from one provider to another.
+
+**Payment**: To obtain payment for health care services, including billing and collection activities, claims management, health plan determinations of eligibility and coverage, and utilization review activities.
+
+**Health Care Operations**: For our internal operations, including quality assessment and improvement, outcomes evaluation, protocol development, training programs, licensing, and business planning.
+
+### 2.2 Uses and Disclosures Requiring Your Authorization
+
+We will obtain your written authorization before using or disclosing your PHI for purposes not described in this notice, including:
+- Most uses of psychotherapy notes
+- Uses and disclosures for marketing purposes
+- Disclosures that constitute a sale of PHI
+- Other uses and disclosures not described in this notice
+
+You may revoke your authorization at any time by submitting a written revocation to our Privacy Officer.
+
+### 2.3 Uses and Disclosures Without Authorization
+
+We may use or disclose your PHI without your authorization in certain circumstances as permitted or required by law, including:
+- **Required by Law**: When federal, state, or local law requires the disclosure
+- **Public Health**: For public health activities and reporting
+- **Abuse or Neglect**: To report suspected abuse, neglect, or domestic violence
+- **Health Oversight**: For audits, investigations, inspections, and licensure
+- **Judicial Proceedings**: In response to a court order or subpoena
+- **Law Enforcement**: For law enforcement purposes as permitted by law
+- **Serious Threats**: To prevent or lessen a serious and imminent threat to health or safety
+- **Workers Compensation**: For workers compensation claims
+- **Organ Donation**: To organ procurement organizations
+- **Coroners and Funeral Directors**: For identification, cause of death, and funeral arrangements
+
+## 3. Your Rights Regarding Your PHI
+
+### 3.1 Right to Access (45 CFR 164.524)
+You have the right to inspect and obtain a copy of your PHI maintained in our designated record sets. We will respond to your request within 30 days. Reasonable, cost-based fees may apply for copies.
+
+### 3.2 Right to Amend (45 CFR 164.526)
+You have the right to request that we amend your PHI if you believe it is incorrect or incomplete. We will respond within 60 days and may deny the request under certain circumstances.
+
+### 3.3 Right to Accounting of Disclosures (45 CFR 164.528)
+You have the right to receive an accounting of certain disclosures of your PHI made in the six years prior to your request.
+
+### 3.4 Right to Request Restrictions (45 CFR 164.522)
+You have the right to request restrictions on certain uses and disclosures of your PHI. We are not required to agree to your request, except for disclosures to health plans for services you paid in full out of pocket.
+
+### 3.5 Right to Confidential Communications (45 CFR 164.522)
+You have the right to request that we communicate with you about your PHI in a certain way or at a certain location.
+
+### 3.6 Right to Breach Notification
+You have the right to be notified if a breach of your unsecured PHI occurs, in accordance with 45 CFR Part 164, Subpart D.
+
+## 4. Our Responsibilities
+
+We are required to:
+- Maintain the privacy and security of your PHI
+- Notify you promptly if a breach occurs that may have compromised your PHI
+- Follow the duties and privacy practices described in this notice
+- Not use or disclose your PHI in ways other than described here without your written permission
+
+## 5. Changes to This Notice
+
+We reserve the right to change this notice and make the new provisions effective for all PHI we maintain. If we make a material change to this notice, we will post the revised notice on our website and make it available upon request.
+
+## 6. Complaints
+
+If you believe your privacy rights have been violated, you may file a complaint with:
+
+**Our Privacy Officer**: [Contact information on file]
+
+**U.S. Department of Health and Human Services, Office for Civil Rights**:
+https://www.hhs.gov/hipaa/filing-a-complaint/index.html
+
+We will not retaliate against you for filing a complaint.
+
+**Document Control**
+Version: 2.1 | Classification: Public | CFR Reference: 45 CFR 164.520`,
+        publishedAt: subDays(now, 45),
+        nextReviewDate: addMonths(now, 9),
+        lastReviewedAt: subDays(now, 45),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA SECURITY POLICIES AND PROCEDURES
+      // ============================================
+      {
+        title: "HIPAA Security Policies and Procedures",
+        type: "hipaa_security",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "3.0",
+        owner: "Security Officer",
+        description: "Comprehensive security policies implementing the administrative, physical, and technical safeguards required by the HIPAA Security Rule (45 CFR Part 164, Subpart C).",
+        content: `# HIPAA Security Policies and Procedures
+
+## 1. Purpose and Authority
+
+This document establishes the security policies and procedures required to protect the confidentiality, integrity, and availability of electronic protected health information (ePHI) in compliance with the HIPAA Security Rule (45 CFR Part 164, Subpart C).
+
+The Security Officer is designated as the individual responsible for the development and implementation of these policies per 45 CFR 164.308(a)(2).
+
+## 2. Scope
+
+These policies apply to all:
+- Electronic systems that create, receive, maintain, or transmit ePHI
+- Workforce members with access to ePHI (employees, contractors, volunteers, trainees)
+- Business associates and their subcontractors
+- Physical facilities housing ePHI systems
+
+## 3. Administrative Safeguards (164.308)
+
+### 3.1 Security Management Process - 164.308(a)(1)
+- **Risk Analysis**: Conduct comprehensive risk analysis annually and upon significant system changes. Identify threats, vulnerabilities, and the likelihood and impact of potential risks to ePHI.
+- **Risk Management**: Implement security measures to reduce identified risks to a reasonable and appropriate level.
+- **Sanction Policy**: Apply appropriate sanctions against workforce members who violate security policies per the Workforce Training and Sanctions Policy.
+- **Information System Activity Review**: Regularly review records of information system activity (audit logs, access reports, security incident tracking reports).
+
+### 3.2 Workforce Security - 164.308(a)(3)
+- Authorization and/or supervision of workforce members who access ePHI
+- Clearance procedures for granting ePHI access based on role requirements
+- Termination procedures ensuring immediate revocation of access upon separation (within 24 hours)
+
+### 3.3 Information Access Management - 164.308(a)(4)
+- Access authorization based on the principle of least privilege
+- Role-based access control (RBAC) aligned with job functions
+- Quarterly access reviews to verify appropriateness of access levels
+- Access modification procedures upon role changes
+
+### 3.4 Security Awareness and Training - 164.308(a)(5)
+- Periodic security reminders (monthly communications)
+- Protection from malicious software training
+- Log-in monitoring and reporting procedures
+- Password management best practices
+- Annual comprehensive security training for all workforce members
+
+### 3.5 Security Incident Procedures - 164.308(a)(6)
+- Incident identification, reporting, and response procedures
+- Incident severity classification
+- Containment, eradication, and recovery procedures
+- Documentation and lessons learned
+- Breach notification integration per Subpart D
+
+### 3.6 Contingency Plan - 164.308(a)(7)
+- Data backup plan (daily incremental, weekly full, encrypted off-site)
+- Disaster recovery plan with defined RTO and RPO
+- Emergency mode operation plan
+- Annual testing and revision
+- Applications and data criticality analysis
+
+### 3.7 Evaluation - 164.308(a)(8)
+- Annual technical and non-technical evaluation
+- Assessment of environmental and operational changes
+- Internal audit program aligned with HIPAA requirements
+- Remediation tracking for identified deficiencies
+
+### 3.8 Business Associate Contracts - 164.308(b)
+- Satisfactory assurances from all business associates
+- Written agreements per 164.504(e)
+- Annual BAA review and renewal process
+- BA compliance monitoring
+
+## 4. Physical Safeguards (164.310)
+
+### 4.1 Facility Access Controls - 164.310(a)
+- Contingency operations procedures for facility access during emergencies
+- Facility security plan
+- Access control and validation procedures
+- Maintenance records for physical security components
+
+### 4.2 Workstation Use - 164.310(b)
+- Approved workstation configurations
+- Screen lock requirements (5 minutes of inactivity)
+- Clean desk policy for PHI
+- Remote work security requirements
+
+### 4.3 Workstation Security - 164.310(c)
+- Physical safeguards restricting access to workstations with ePHI
+- Cable locks, locked offices, badge access
+- Visitor escort requirements in ePHI areas
+
+### 4.4 Device and Media Controls - 164.310(d)
+- Disposal procedures (NIST 800-88 media sanitization)
+- Media re-use procedures
+- Accountability tracking for hardware and media
+- Data backup and storage for devices being moved
+
+## 5. Technical Safeguards (164.312)
+
+### 5.1 Access Control - 164.312(a)
+- Unique user identification (individual accounts only, no shared credentials)
+- Emergency access procedure (break-glass with post-access audit)
+- Automatic logoff (15 minutes for standard, 5 minutes for high-sensitivity systems)
+- Encryption and decryption (AES-256 for data at rest, TLS 1.2+ for data in transit)
+
+### 5.2 Audit Controls - 164.312(b)
+- Hardware, software, and procedural audit mechanisms
+- Audit log content requirements (who, what, when, where, outcome)
+- Log retention (minimum 6 years)
+- Automated log monitoring and alerting
+
+### 5.3 Integrity - 164.312(c)
+- Mechanism to authenticate ePHI (checksums, digital signatures)
+- Integrity verification procedures
+- Change detection capabilities
+
+### 5.4 Person or Entity Authentication - 164.312(d)
+- Multi-factor authentication for remote access and privileged accounts
+- Approved authentication methods
+- Authentication failure handling and lockout
+
+### 5.5 Transmission Security - 164.312(e)
+- Integrity controls for data in transit
+- Encryption requirements (TLS 1.2+ minimum, TLS 1.3 preferred)
+- VPN requirements for remote access
+- Secure email and messaging for PHI
+
+## 6. Implementation Specification Tracking
+
+All required and addressable implementation specifications are documented in the HIPAA Implementation Specification Matrix. For addressable specifications, the organization has documented:
+- The rationale for each implementation decision
+- Alternative measures implemented where the specification is not reasonable or appropriate
+- Annual review of all addressable specification decisions
+
+## 7. Policy Maintenance
+
+- Review cycle: Annual (minimum) per 164.316(b)(2)(iii)
+- Retention: 6 years from date of creation or last effective date per 164.316(b)(2)(i)
+- Availability: Accessible to all persons responsible for implementation per 164.316(b)(2)(ii)
+
+**Document Control**
+Version: 3.0 | Classification: Internal | CFR Reference: 45 CFR 164.308-164.316`,
+        publishedAt: subDays(now, 60),
+        nextReviewDate: addMonths(now, 6),
+        lastReviewedAt: subDays(now, 60),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA BREACH NOTIFICATION PROCEDURES
+      // ============================================
+      {
+        title: "HIPAA Breach Notification Procedures",
+        type: "hipaa_breach",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "1.4",
+        owner: "Privacy Officer",
+        description: "Procedures for identifying, investigating, and reporting breaches of unsecured PHI per the HIPAA Breach Notification Rule (45 CFR Part 164, Subpart D).",
+        content: `# HIPAA Breach Notification Procedures
+
+## 1. Purpose
+
+These procedures establish the framework for identifying, investigating, and reporting breaches of unsecured protected health information (PHI) in compliance with the HIPAA Breach Notification Rule (45 CFR 164.400-414).
+
+## 2. Breach Definition
+
+A "breach" is the acquisition, access, use, or disclosure of PHI in a manner not permitted by the Privacy Rule which compromises the security or privacy of the PHI.
+
+### 2.1 Presumption of Breach
+Any impermissible use or disclosure of PHI is presumed to be a breach unless the covered entity or business associate demonstrates a low probability that the PHI has been compromised.
+
+### 2.2 Exclusions
+The following are not considered breaches:
+- Unintentional acquisition by a workforce member acting in good faith and within scope of authority, with no further impermissible use or disclosure
+- Inadvertent disclosure by an authorized person to another authorized person within the same entity
+- Disclosure where the recipient would not reasonably be able to retain the information
+
+## 3. Four-Factor Risk Assessment
+
+When an impermissible use or disclosure occurs, conduct a risk assessment considering:
+
+1. **Nature and extent of PHI involved**: Types of identifiers, sensitivity, and likelihood of re-identification
+2. **Unauthorized person**: Identity of the person who impermissibly used or received the PHI
+3. **Acquisition or viewing**: Whether the PHI was actually acquired or viewed versus merely accessed
+4. **Mitigation**: Extent to which the risk to the PHI has been mitigated (e.g., assurances of deletion, encryption applied)
+
+## 4. Notification Requirements
+
+### 4.1 Individual Notification (164.404)
+- **Timeline**: Without unreasonable delay, no later than 60 calendar days from discovery
+- **Method**: Written notice via first-class mail or email (if individual has agreed to electronic notice)
+- **Content**: Description of the breach, types of information involved, steps individuals should take, actions taken by the entity, and contact information
+- **Substitute notice**: If insufficient contact information for 10+ individuals, conspicuous posting on website for 90 days or major media notice
+
+### 4.2 HHS Notification (164.408)
+- **500+ individuals**: Submit to HHS contemporaneously with individual notification via the HHS Breach Reporting Portal (https://ocrportal.hhs.gov/ocr/breach/wizard_breach.jsf)
+- **Fewer than 500**: Maintain breach log and submit annually to HHS by March 1 of the following calendar year
+
+### 4.3 Media Notification (164.406)
+- **500+ residents of a state or jurisdiction**: Notify prominent media outlets serving that state
+- **Timeline**: Without unreasonable delay, no later than 60 calendar days
+- **Content**: Same as individual notification content
+
+## 5. Business Associate Breach Obligations
+
+Business associates must:
+- Report breaches to the covered entity within the timeframe specified in the BAA (maximum 60 days per 164.410)
+- Identify each individual whose unsecured PHI was or is reasonably believed to have been breached
+- Provide all information necessary for the covered entity to fulfill its notification obligations
+
+## 6. State Law Coordination
+
+### 6.1 California (CMIA)
+15 business days from discovery, AG notification if 500+, parallel to HIPAA
+
+### 6.2 Texas (HB 300)
+60 days, AG notification if 250+, consistent with HIPAA timeline
+
+### 6.3 New York (SHIELD Act)
+Without unreasonable delay, AG notification if 500+, operates alongside HIPAA
+
+### 6.4 Other States
+Consult the Breach Notification Rule Matrix for state-specific requirements
+
+## 7. Investigation and Documentation
+
+- Preserve all evidence related to the incident
+- Conduct root cause analysis
+- Document the risk assessment and breach determination
+- Maintain all records for 6 years per 164.530(j)
+- Prepare corrective action plan
+
+## 8. Post-Breach Remediation
+
+- Implement technical and administrative safeguards to prevent recurrence
+- Update security and privacy policies as needed
+- Provide additional training to affected workforce members
+- Monitor for subsequent unauthorized use of compromised PHI
+- Prepare for potential OCR investigation
+
+**Document Control**
+Version: 1.4 | Classification: Internal | CFR Reference: 45 CFR 164.400-414`,
+        publishedAt: subDays(now, 30),
+        nextReviewDate: addMonths(now, 9),
+        lastReviewedAt: subDays(now, 30),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA BUSINESS ASSOCIATE AGREEMENT (MASTER)
+      // ============================================
+      {
+        title: "Master Business Associate Agreement",
+        type: "hipaa_baa",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "4.0",
+        owner: "Privacy Officer",
+        description: "Master Business Associate Agreement template satisfying requirements of 45 CFR 164.504(e) and the HIPAA Omnibus Rule for all entities handling PHI.",
+        content: `# Master Business Associate Agreement
+
+## BUSINESS ASSOCIATE AGREEMENT
+
+This Business Associate Agreement ("Agreement") is entered into as of the date of last signature below, between the Covered Entity and the Business Associate identified in the applicable service agreement.
+
+## 1. Definitions
+
+**Business Associate** means an entity that creates, receives, maintains, or transmits PHI on behalf of the Covered Entity.
+
+**Covered Entity** means a health plan, health care clearinghouse, or health care provider that transmits health information electronically.
+
+**Protected Health Information (PHI)** means individually identifiable health information as defined in 45 CFR 160.103.
+
+**Security Incident** means the attempted or successful unauthorized access, use, disclosure, modification, or destruction of information or interference with system operations per 45 CFR 164.304.
+
+**Unsecured PHI** means PHI that is not rendered unusable, unreadable, or indecipherable to unauthorized persons through use of a technology or methodology specified by HHS guidance.
+
+## 2. Obligations of Business Associate
+
+### 2.1 Permitted Uses and Disclosures
+Business Associate shall not use or disclose PHI other than as permitted or required by this Agreement or as required by law.
+
+### 2.2 Safeguards
+Business Associate shall implement administrative, physical, and technical safeguards that reasonably and appropriately protect the confidentiality, integrity, and availability of ePHI per 45 CFR 164.308, 164.310, and 164.312.
+
+### 2.3 Reporting
+Business Associate shall report to Covered Entity:
+- Any use or disclosure of PHI not provided for by this Agreement
+- Any security incident of which it becomes aware
+- Any breach of unsecured PHI without unreasonable delay and no later than 60 calendar days after discovery
+
+### 2.4 Subcontractors
+Business Associate shall ensure that any subcontractor that creates, receives, maintains, or transmits PHI agrees to the same restrictions and conditions per 45 CFR 164.504(e)(2)(ii)(D).
+
+### 2.5 Access to PHI
+Business Associate shall make PHI available to Covered Entity or to individuals as required under 45 CFR 164.524.
+
+### 2.6 Amendment
+Business Associate shall make PHI available for amendment and incorporate amendments per 45 CFR 164.526.
+
+### 2.7 Accounting of Disclosures
+Business Associate shall maintain and make available information required for an accounting of disclosures per 45 CFR 164.528.
+
+### 2.8 HHS Access
+Business Associate shall make its internal practices, books, and records available to the Secretary of HHS for determining compliance.
+
+### 2.9 Minimum Necessary
+Business Associate shall limit uses and disclosures to the minimum necessary to accomplish the intended purpose.
+
+## 3. Permitted Uses and Disclosures by Business Associate
+
+### 3.1 General Use and Disclosure
+Except as otherwise limited in this Agreement, Business Associate may use or disclose PHI to perform functions, activities, or services as specified in the underlying service agreement.
+
+### 3.2 Proper Management and Administration
+Business Associate may use PHI for its proper management and administration, and may disclose PHI for that purpose if the disclosure is required by law or Business Associate obtains reasonable assurances that the information will be held confidentially.
+
+### 3.3 Data Aggregation
+Business Associate may use PHI to provide data aggregation services relating to the health care operations of the Covered Entity.
+
+### 3.4 De-identification
+Business Associate may de-identify PHI in accordance with 45 CFR 164.514(a)-(c).
+
+## 4. Obligations of Covered Entity
+
+### 4.1 Notice of Privacy Practices
+Covered Entity shall notify Business Associate of any limitations in its Notice of Privacy Practices that may affect Business Associate's use or disclosure of PHI.
+
+### 4.2 Restrictions
+Covered Entity shall notify Business Associate of any agreed-upon restrictions on use or disclosure per 45 CFR 164.522.
+
+### 4.3 Permissions
+Covered Entity shall not request Business Associate to use or disclose PHI in any manner that would not be permissible under the Privacy Rule.
+
+## 5. Term and Termination
+
+### 5.1 Term
+This Agreement shall be effective for the duration of the underlying service agreement.
+
+### 5.2 Termination for Cause
+Covered Entity may terminate this Agreement if it determines that Business Associate has violated a material term of this Agreement. Covered Entity shall provide Business Associate with 30 days to cure the breach.
+
+### 5.3 Effect of Termination
+Upon termination, Business Associate shall return or destroy all PHI, if feasible. If return or destruction is not feasible, Business Associate shall extend the protections of this Agreement to the PHI and limit further uses and disclosures.
+
+## 6. Miscellaneous
+
+### 6.1 Regulatory References
+This Agreement incorporates the requirements of 45 CFR 164.504(e), as amended by the HITECH Act and the HIPAA Omnibus Rule.
+
+### 6.2 Amendment
+This Agreement may not be modified except in writing signed by both parties.
+
+### 6.3 Survival
+Certain obligations shall survive termination of this Agreement, including obligations regarding PHI retention and protection.
+
+**Document Control**
+Version: 4.0 | Classification: Confidential | CFR Reference: 45 CFR 164.504(e)`,
+        publishedAt: subDays(now, 90),
+        nextReviewDate: addMonths(now, 3),
+        lastReviewedAt: subDays(now, 90),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA CONTINGENCY AND DISASTER RECOVERY PLAN
+      // ============================================
+      {
+        title: "HIPAA Contingency and Disaster Recovery Plan",
+        type: "hipaa_contingency",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "2.2",
+        owner: "Security Officer",
+        description: "Contingency plan covering data backup, disaster recovery, and emergency mode operations for ePHI systems per 45 CFR 164.308(a)(7).",
+        content: `# HIPAA Contingency and Disaster Recovery Plan
+
+## 1. Purpose
+
+This plan establishes the procedures for responding to emergencies or disasters affecting systems that contain electronic protected health information (ePHI) per 45 CFR 164.308(a)(7).
+
+## 2. Scope
+
+This plan covers all systems, applications, and infrastructure classified as critical or essential for ePHI processing, including:
+- Electronic Health Record (EHR) systems
+- Practice Management Systems
+- Health Information Exchange (HIE) connections
+- Billing and Claims Processing systems
+- Communication systems used for PHI
+- Backup and archival systems
+
+## 3. Data Backup Plan - 164.308(a)(7)(ii)(A)
+
+### 3.1 Backup Schedule
+- **Critical ePHI databases**: Real-time replication + daily snapshots
+- **Application configurations**: Daily automated backups
+- **File shares with ePHI**: Daily incremental, weekly full
+- **System state backups**: Weekly
+
+### 3.2 Backup Security
+- All backups encrypted using AES-256
+- Encryption keys managed through the Key Management System
+- Off-site backup storage at geographically separate facility (minimum 100 miles)
+- Quarterly backup restoration testing
+
+### 3.3 Backup Verification
+- Automated integrity checks after each backup
+- Monthly test restoration of randomly selected data sets
+- Annual full restoration test of critical systems
+
+## 4. Disaster Recovery Plan - 164.308(a)(7)(ii)(B)
+
+### 4.1 Recovery Objectives
+| System Tier | RTO | RPO | Examples |
+|---|---|---|---|
+| Tier 1 - Critical | 4 hours | 1 hour | EHR, clinical systems |
+| Tier 2 - Essential | 24 hours | 4 hours | Billing, scheduling |
+| Tier 3 - Important | 72 hours | 24 hours | Analytics, reporting |
+| Tier 4 - Non-critical | 1 week | 1 week | Training, development |
+
+### 4.2 Recovery Procedures
+1. Incident assessment and declaration
+2. Activation of recovery team
+3. Damage assessment and prioritization
+4. Recovery of Tier 1 systems at alternate processing facility
+5. Sequential recovery of Tier 2-4 systems
+6. Data integrity verification
+7. User acceptance testing
+8. Return to primary operations
+
+### 4.3 Alternate Processing Facility
+- Cloud-based disaster recovery environment
+- Pre-configured system images for critical systems
+- Network connectivity to required external systems
+- Tested annually for operational readiness
+
+## 5. Emergency Mode Operation Plan - 164.308(a)(7)(ii)(C)
+
+### 5.1 Emergency Declaration
+- Criteria for emergency declaration
+- Authorization levels (Security Officer, CISO, or designee)
+- Communication to workforce and business associates
+
+### 5.2 Critical Business Functions During Emergency
+- Patient care coordination (manual procedures)
+- Medication management (downtime procedures)
+- Emergency department operations
+- Lab and radiology result delivery
+- Pharmacy operations
+
+### 5.3 Security During Emergency Mode
+- Maintain minimum necessary ePHI access
+- Emergency access (break-glass) procedures
+- Enhanced logging and monitoring
+- Post-emergency access audit
+
+## 6. Testing and Revision - 164.308(a)(7)(ii)(D)
+
+### 6.1 Testing Schedule
+- **Tabletop exercises**: Semi-annually
+- **Functional recovery test**: Annually
+- **Full-scale simulation**: Every two years
+- **Backup restoration tests**: Quarterly
+
+### 6.2 Test Documentation
+- Test objectives and scope
+- Participants and roles
+- Test results and observations
+- Identified gaps and remediation actions
+- Lessons learned and plan updates
+
+## 7. Applications and Data Criticality Analysis - 164.308(a)(7)(ii)(E)
+
+All systems are classified based on their criticality to ePHI operations and patient safety. The criticality analysis is reviewed annually and updated when significant changes occur.
+
+**Document Control**
+Version: 2.2 | Classification: Internal | CFR Reference: 45 CFR 164.308(a)(7)`,
+        publishedAt: subDays(now, 120),
+        nextReviewDate: addMonths(now, 3),
+        lastReviewedAt: subDays(now, 120),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA WORKFORCE TRAINING PROGRAM
+      // ============================================
+      {
+        title: "HIPAA Workforce Training Program",
+        type: "hipaa_training",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "published" as const,
+        version: "2.0",
+        owner: "Privacy Officer",
+        description: "Workforce training program documentation covering privacy and security awareness requirements per 45 CFR 164.308(a)(5) and 164.530(b).",
+        content: `# HIPAA Workforce Training Program
+
+## 1. Purpose
+
+This document establishes the workforce training program for HIPAA Privacy and Security Rule compliance per 45 CFR 164.308(a)(5) (Security Awareness and Training) and 45 CFR 164.530(b) (Training Requirements).
+
+## 2. Applicability
+
+This program applies to all workforce members as defined by HIPAA: employees, volunteers, trainees, and other persons whose conduct, in the performance of work for the covered entity or business associate, is under the direct control of such entity.
+
+## 3. Training Requirements
+
+### 3.1 New Workforce Member Orientation
+All new workforce members must complete HIPAA training within 14 days of their start date. Training includes:
+- Overview of HIPAA Privacy and Security Rules
+- Organizational privacy and security policies
+- Individual responsibilities for PHI protection
+- Reporting procedures for suspected violations
+- Sanctions for non-compliance
+
+### 3.2 Annual Refresher Training
+All workforce members must complete annual refresher training covering:
+- Updates to HIPAA regulations and organizational policies
+- Common privacy and security scenarios
+- Breach notification procedures
+- Recent incidents and lessons learned
+- Emerging threats (phishing, social engineering, ransomware)
+
+### 3.3 Role-Specific Training
+Additional training based on job function:
+
+**Clinical Staff**: PHI access protocols, verbal disclosure safeguards, patient rights, minimum necessary standard application in clinical settings
+
+**IT and Security Staff**: Technical safeguard implementation, audit log management, encryption standards, incident response procedures, vulnerability management
+
+**Management**: Oversight responsibilities, access authorization authority, sanction enforcement, compliance reporting
+
+**Privacy/Security Officers**: Advanced regulatory interpretation, OCR audit preparation, risk analysis methodology, breach determination process
+
+**Business Associate Coordinators**: BAA requirements, vendor risk assessment, BA compliance monitoring
+
+### 3.4 Material Change Training
+When material changes to policies occur, affected workforce members receive targeted training within 30 days of the change effective date.
+
+## 4. Training Delivery
+
+### 4.1 Methods
+- Online learning management system (LMS) modules
+- In-person instructor-led sessions
+- Department-specific workshops
+- Simulated phishing exercises (quarterly)
+- Security awareness bulletins (monthly)
+
+### 4.2 Competency Assessment
+- Post-training assessments with 80% passing threshold
+- Failed assessments require remediation and retesting within 14 days
+- Practical scenario-based evaluations for role-specific training
+
+## 5. Training Content Areas
+
+### 5.1 Privacy Rule Topics
+- PHI definition and identification
+- Uses and disclosures (TPO, authorized, required)
+- Minimum necessary standard
+- Patient rights under HIPAA
+- Notice of Privacy Practices
+- De-identification methods
+- Business associate requirements
+
+### 5.2 Security Rule Topics
+- ePHI safeguards (administrative, physical, technical)
+- Password and authentication management
+- Workstation security and clean desk policy
+- Mobile device and remote work security
+- Email and communication security
+- Physical security and visitor management
+- Incident identification and reporting
+
+### 5.3 Breach Notification Topics
+- Breach definition and examples
+- Reporting obligations and timelines
+- Workforce member reporting procedures
+- Investigation cooperation requirements
+
+## 6. Documentation and Recordkeeping
+
+### 6.1 Training Records
+Maintained for each workforce member:
+- Training completion dates
+- Assessment scores
+- Acknowledgment of policies
+- Remediation activities
+
+### 6.2 Retention
+All training records retained for 6 years per 45 CFR 164.530(j).
+
+## 7. Compliance Monitoring
+
+### 7.1 Metrics
+- Training completion rate (target: 100% within required timeframes)
+- Assessment pass rates
+- Phishing simulation results
+- Incident reports related to training gaps
+
+### 7.2 Reporting
+Quarterly training compliance reports to Privacy and Security Officers, with annual summary to senior leadership.
+
+**Document Control**
+Version: 2.0 | Classification: Internal | CFR Reference: 45 CFR 164.308(a)(5), 164.530(b)`,
+        publishedAt: subDays(now, 15),
+        nextReviewDate: addMonths(now, 9),
+        lastReviewedAt: subDays(now, 15),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // HIPAA ePHI ACCESS AND ENCRYPTION POLICY
+      // ============================================
+      {
+        title: "ePHI Access Control and Encryption Policy",
+        type: "hipaa_access",
+        category: "Healthcare Compliance",
+        frameworks: ["HIPAA"],
+        status: "under_review" as const,
+        version: "1.8",
+        owner: "Security Officer",
+        description: "Access control and encryption policy for ePHI implementing technical safeguards per 45 CFR 164.312(a)(1) and 164.312(e)(1).",
+        content: `# ePHI Access Control and Encryption Policy
+
+## 1. Purpose
+
+This policy establishes access control and encryption requirements for all systems containing electronic protected health information (ePHI) per the HIPAA Security Rule technical safeguards (45 CFR 164.312).
+
+## 2. Access Control Requirements - 164.312(a)(1)
+
+### 2.1 Unique User Identification - 164.312(a)(2)(i) [Required]
+- Every workforce member must have a unique user identifier
+- Shared, generic, or group accounts are prohibited for ePHI access
+- Service accounts must be individually tracked and assigned to responsible administrators
+
+### 2.2 Emergency Access Procedure - 164.312(a)(2)(ii) [Required]
+- Break-glass emergency access accounts maintained for critical ePHI systems
+- Activation requires documented justification
+- All emergency access events logged and reviewed within 24 hours
+- Post-emergency access audit conducted by Security Officer
+
+### 2.3 Automatic Logoff - 164.312(a)(2)(iii) [Addressable]
+Implementation decision: IMPLEMENTED
+- Clinical workstations: 10-minute inactivity timeout
+- Administrative workstations: 15-minute inactivity timeout
+- High-sensitivity systems: 5-minute inactivity timeout
+- Remote access sessions: 15-minute inactivity timeout
+
+### 2.4 Encryption and Decryption - 164.312(a)(2)(iv) [Addressable]
+Implementation decision: IMPLEMENTED
+- All ePHI at rest encrypted using AES-256
+- Database-level encryption for ePHI data stores
+- Full-disk encryption on all devices with potential ePHI access
+- Encryption key management per organizational KMS policy
+
+## 3. Transmission Security - 164.312(e)(1)
+
+### 3.1 Integrity Controls - 164.312(e)(2)(i) [Addressable]
+Implementation decision: IMPLEMENTED
+- TLS 1.2 minimum for all ePHI in transit (TLS 1.3 preferred)
+- Message integrity verification via HMAC
+- Digital signatures for sensitive transmissions
+
+### 3.2 Encryption - 164.312(e)(2)(ii) [Addressable]
+Implementation decision: IMPLEMENTED
+- VPN required for remote ePHI access
+- End-to-end encryption for ePHI messaging
+- Secure email (S/MIME or equivalent) for external PHI transmission
+- Prohibition of unencrypted ePHI transmission (email, FTP, HTTP)
+
+## 4. Authentication - 164.312(d)
+
+### 4.1 Person or Entity Authentication [Required]
+- Multi-factor authentication required for:
+  - Remote access to ePHI systems
+  - Administrative/privileged accounts
+  - Access to ePHI from new devices
+- Approved authentication factors: password + OTP, password + hardware token, biometric + PIN
+
+## 5. Audit Controls - 164.312(b) [Required]
+
+- All ePHI access events logged (read, create, modify, delete, print, export)
+- Log content: user ID, timestamp, action, resource accessed, source IP, success/failure
+- Logs retained for minimum 6 years
+- Automated alerts for suspicious access patterns
+- Weekly log review by designated security personnel
+
+## 6. Access Review Schedule
+
+| Review Type | Frequency | Responsible Party |
+|---|---|---|
+| User access certification | Quarterly | Department managers |
+| Privileged access review | Monthly | Security Officer |
+| Terminated user audit | Within 24 hours of termination | HR + IT |
+| Role change access review | Within 48 hours of change | Manager + IT |
+| Emergency access audit | Within 24 hours of use | Security Officer |
+
+## 7. Policy Review
+
+This policy is under review for version 2.0 updates to incorporate recent HHS guidance on recognized security practices per the HIPAA Safe Harbor provision (Public Law 116-321).
+
+**Document Control**
+Version: 1.8 | Classification: Internal | Status: Under Review | CFR Reference: 45 CFR 164.312`,
+        nextReviewDate: addMonths(now, 1),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // CHANGE MANAGEMENT POLICY
+      // ============================================
+      {
+        title: "Change Management Policy",
+        type: "change_management",
+        category: "Information Security",
+        frameworks: ["ISO 27001", "SOC 2", "DORA"],
+        status: "published" as const,
+        version: "2.5",
+        owner: "IT Operations Manager",
+        description: "Comprehensive change management policy governing all changes to information systems, infrastructure, applications, and configurations.",
+        content: `# Change Management Policy
+
+## 1. Purpose
+
+This policy establishes a structured process for managing all changes to information systems, infrastructure, applications, and configurations to minimize risk and ensure service continuity. Aligned with ISO 27001 Annex A.8.32, SOC 2 CC8.1, and DORA Article 9.
+
+## 2. Scope
+
+This policy applies to all changes affecting:
+- Production and pre-production environments
+- Network infrastructure and security configurations
+- Applications, databases, and middleware
+- Operating systems and firmware
+- Cloud services and third-party integrations
+- Business processes dependent on IT systems
+
+## 3. Change Categories
+
+### 3.1 Standard Changes
+Pre-approved, low-risk, routine changes with documented procedures. Examples: password resets, scheduled patching, user provisioning within existing roles.
+
+### 3.2 Normal Changes
+Non-emergency changes requiring formal review and approval. Classified by risk level:
+- **Low Risk**: Minimal impact, reversible (e.g., minor configuration updates)
+- **Medium Risk**: Moderate impact, limited blast radius (e.g., application updates, firewall rule changes)
+- **High Risk**: Significant impact, potentially irreversible (e.g., database schema changes, infrastructure migrations)
+
+### 3.3 Emergency Changes
+Urgent changes required to restore service or prevent imminent security breach. Expedited approval process with mandatory post-implementation review.
+
+## 4. Change Request Process
+
+### 4.1 Submission
+All change requests must include:
+- Description of the proposed change and business justification
+- Risk assessment (likelihood and impact of failure)
+- Rollback plan with estimated rollback time
+- Testing evidence from non-production environments
+- Affected systems, services, and stakeholders
+- Implementation schedule and maintenance window
+- Communication plan
+
+### 4.2 Review and Approval
+- **Low Risk**: Peer review + team lead approval
+- **Medium Risk**: Change Advisory Board (CAB) review + manager approval
+- **High Risk**: Full CAB review + director approval + security review
+- **Emergency**: CISO or on-call manager approval with retrospective CAB review within 5 business days
+
+### 4.3 Implementation
+- Changes implemented only during approved maintenance windows (except emergencies)
+- Real-time monitoring during and after implementation
+- Validation testing against acceptance criteria
+- Rollback execution if acceptance criteria not met
+
+### 4.4 Post-Implementation Review
+- Verification that change achieved intended outcome
+- Incident correlation analysis (72-hour monitoring window)
+- Documentation update (runbooks, architecture diagrams, CMDB)
+- Lessons learned for failed or problematic changes
+
+## 5. Change Advisory Board (CAB)
+
+### 5.1 Composition
+- IT Operations Manager (Chair)
+- Security representative
+- Application development lead
+- Infrastructure team representative
+- Business stakeholder representative(s)
+- Compliance officer (for regulatory-impacting changes)
+
+### 5.2 Meeting Cadence
+- Weekly scheduled CAB meetings for normal changes
+- Ad-hoc emergency CAB sessions as needed
+- Monthly review of change metrics and trends
+
+## 6. Controls and Documentation
+
+### 6.1 Audit Trail
+All changes recorded with:
+- Unique change identifier
+- Requestor, approver(s), and implementer
+- Timestamps (request, approval, implementation, closure)
+- Test results and approval evidence
+- Post-implementation verification results
+
+### 6.2 Separation of Duties
+- Change requestor cannot be sole approver
+- Developer cannot deploy to production without independent approval
+- Emergency changes require retrospective approval from a different individual
+
+### 6.3 Metrics
+- Change success rate (target: >95%)
+- Emergency change percentage (target: <10%)
+- Mean time to implement approved changes
+- Change-related incidents per quarter
+
+## 7. Regulatory Alignment
+
+- **ISO 27001 A.8.32**: Change management in information processing facilities
+- **SOC 2 CC8.1**: Changes to infrastructure, data, software, and procedures are authorized, designed, developed, configured, documented, tested, approved, and implemented
+- **DORA Article 9**: ICT change management procedures ensuring controlled changes to ICT systems
+
+**Document Control**
+Version: 2.5 | Classification: Internal | Review Cycle: Annual`,
+        publishedAt: subDays(now, 40),
+        nextReviewDate: addMonths(now, 8),
+        lastReviewedAt: subDays(now, 40),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // ASSET MANAGEMENT POLICY
+      // ============================================
+      {
+        title: "Asset Management Policy",
+        type: "asset_management",
+        category: "Information Security",
+        frameworks: ["ISO 27001", "SOC 2", "NIST CSF"],
+        status: "published" as const,
+        version: "2.0",
+        owner: "IT Operations Manager",
+        description: "Policy governing the identification, classification, handling, and lifecycle management of all information assets including hardware, software, data, and cloud resources.",
+        content: `# Asset Management Policy
+
+## 1. Purpose
+
+This policy establishes requirements for identifying, classifying, and managing information assets throughout their lifecycle to ensure appropriate protection aligned with business value and regulatory requirements. Addresses ISO 27001 Annex A.5.9-5.14, SOC 2 CC6.1, and NIST CSF ID.AM.
+
+## 2. Scope
+
+Applies to all assets owned, leased, or managed by the organization:
+- Hardware assets (servers, workstations, mobile devices, network equipment)
+- Software assets (applications, operating systems, licenses, SaaS subscriptions)
+- Data assets (databases, file stores, backups, archives)
+- Cloud resources (IaaS, PaaS, SaaS instances)
+- Cryptographic assets (keys, certificates, wallets, HSMs)
+- Physical media (removable storage, printed documents)
+
+## 3. Asset Inventory
+
+### 3.1 Registration Requirements
+All assets must be registered in the Configuration Management Database (CMDB) with:
+- Unique asset identifier
+- Asset type and description
+- Owner and custodian
+- Location (physical or cloud region)
+- Classification level
+- Acquisition date and expected end-of-life
+- Associated services and dependencies
+- Licensing and support contract details
+
+### 3.2 Discovery and Reconciliation
+- Automated asset discovery scans: weekly for network-connected assets
+- Cloud resource inventory synchronization: daily
+- Manual reconciliation of CMDB against physical inventory: quarterly
+- Shadow IT detection and remediation process
+
+## 4. Asset Classification
+
+### 4.1 Classification Levels
+| Level | Definition | Examples | Controls |
+|---|---|---|---|
+| **Public** | No harm if disclosed | Marketing materials, public website | No special handling |
+| **Internal** | Business use only | Internal communications, procedures | Access restricted to workforce |
+| **Confidential** | Significant harm if disclosed | Financial data, PII, customer data | Encryption, access control, logging |
+| **Restricted** | Severe harm if disclosed | Cryptographic keys, ePHI, trade secrets | Encryption, MFA, DLP, strict need-to-know |
+
+### 4.2 Labeling
+- Digital assets: metadata tags in CMDB and file systems
+- Physical assets: asset tags with classification labels
+- Cloud resources: resource tags matching classification schema
+
+## 5. Asset Handling
+
+### 5.1 Acceptable Use
+Each classification level has defined handling requirements for:
+- Storage (at rest encryption requirements)
+- Transmission (in transit encryption requirements)
+- Sharing (internal and external sharing rules)
+- Printing and physical handling
+- Mobile device and remote access
+
+### 5.2 Secure Disposal
+- **Hardware**: NIST 800-88 compliant media sanitization (clear, purge, or destroy based on classification)
+- **Software**: License decommissioning and access revocation
+- **Data**: Cryptographic erasure or physical destruction with certificate of destruction
+- **Cloud**: Resource deletion with verification and data remanence assessment
+
+## 6. Ownership and Responsibilities
+
+### 6.1 Asset Owner
+- Accountable for asset classification and protection
+- Approves access to the asset
+- Reviews classification annually or upon significant change
+- Ensures compliance with handling requirements
+
+### 6.2 Asset Custodian
+- Day-to-day management and operational security
+- Implements controls defined by the owner
+- Reports security incidents and vulnerabilities
+- Maintains asset records in CMDB
+
+## 7. Lifecycle Management
+
+### 7.1 Acquisition
+- Security requirements defined before procurement
+- Vendor security assessment for new software/services
+- License compliance verification
+- CMDB registration within 5 business days of deployment
+
+### 7.2 Maintenance
+- Patch management per the Vulnerability Management Policy
+- Configuration baseline monitoring
+- License renewal tracking (60-day advance warning)
+- End-of-life and end-of-support tracking
+
+### 7.3 Decommissioning
+- Data migration or secure deletion
+- Access revocation and credential rotation
+- CMDB record update (status: decommissioned)
+- Physical disposal per secure disposal procedures
+
+## 8. Cryptographic Asset Management
+
+### 8.1 Blockchain-Specific Assets
+- Wallet addresses: registered with classification and owner
+- Private keys: hardware security module (HSM) storage required for Restricted classification
+- Smart contracts: registered with deployment address, version, and audit status
+- Node infrastructure: registered with network, consensus role, and uptime requirements
+
+**Document Control**
+Version: 2.0 | Classification: Internal | Review Cycle: Annual`,
+        publishedAt: subDays(now, 55),
+        nextReviewDate: addMonths(now, 7),
+        lastReviewedAt: subDays(now, 55),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // DORA ICT RISK MANAGEMENT FRAMEWORK
+      // ============================================
+      {
+        title: "DORA ICT Risk Management Framework",
+        type: "dora_ict_risk",
+        category: "Regulatory Compliance",
+        frameworks: ["DORA"],
+        status: "published" as const,
+        version: "1.5",
+        owner: "Chief Information Security Officer",
+        description: "ICT risk management framework implementing DORA Articles 5-16 requirements for digital operational resilience, ICT incident management, and third-party risk oversight.",
+        content: `# DORA ICT Risk Management Framework
+
+## 1. Purpose and Regulatory Basis
+
+This framework establishes the ICT risk management practices required by the Digital Operational Resilience Act (Regulation (EU) 2022/2554). It implements requirements from DORA Articles 5-16 and associated Regulatory Technical Standards (RTS).
+
+The management body bears ultimate responsibility for the ICT risk management framework per Article 5(2).
+
+## 2. Governance Structure
+
+### 2.1 Management Body Responsibilities (Article 5)
+- Define, approve, and oversee the ICT risk management framework
+- Allocate sufficient budget and resources for ICT security
+- Approve the digital operational resilience strategy
+- Review and approve ICT business continuity and disaster recovery plans
+- Receive regular reporting on ICT risks and incidents
+
+### 2.2 ICT Risk Management Function
+- Independent ICT risk management function (or clearly assigned responsibilities for smaller entities)
+- Direct reporting line to management body
+- Separation from ICT operations where proportionate
+
+### 2.3 Three Lines of Defense
+- **First Line**: ICT operations teams managing day-to-day ICT risk
+- **Second Line**: ICT risk management and compliance functions
+- **Third Line**: Internal audit providing independent assurance
+
+## 3. ICT Risk Identification and Assessment (Article 8)
+
+### 3.1 ICT Asset Inventory
+Comprehensive inventory of all ICT assets including:
+- Hardware, software, and network components
+- ICT services provided by third-party providers
+- Information assets and data flows
+- Cryptographic assets and key management infrastructure
+- Dependencies and interconnections between assets
+
+### 3.2 Risk Assessment Methodology
+- Annual comprehensive ICT risk assessment
+- Ad-hoc assessments triggered by significant changes or incidents
+- Threat landscape analysis incorporating cyber threat intelligence
+- Vulnerability assessments and penetration testing results
+- Business impact analysis for critical functions
+
+### 3.3 Risk Tolerance
+- ICT risk appetite statement approved by management body
+- Risk tolerance levels defined per critical function
+- Escalation thresholds for risk acceptance decisions
+
+## 4. ICT Incident Management (Articles 17-23)
+
+### 4.1 Incident Classification
+Major ICT-related incidents classified based on:
+- Number of clients/counterparties affected
+- Duration of the incident
+- Geographical spread
+- Data losses (integrity, confidentiality, availability)
+- Economic impact
+- Criticality of services affected
+
+### 4.2 Incident Reporting (Article 19)
+- **Initial notification**: Within 4 hours of classifying as major (to competent authority)
+- **Intermediate report**: Within 72 hours with updated analysis
+- **Final report**: Within 1 month with root cause and remediation
+
+### 4.3 Significant Cyber Threats (Article 19a)
+- Voluntary reporting of significant cyber threats to competent authority
+- Information sharing with relevant authorities and peers
+
+## 5. Digital Operational Resilience Testing (Articles 24-27)
+
+### 5.1 Basic Testing Program (Article 25)
+All financial entities must conduct:
+- Vulnerability assessments and scans
+- Open-source software security analysis
+- Network security assessments
+- Gap analyses against standards
+- Physical security reviews
+- Compatibility and performance testing
+- Source code reviews where feasible
+- Scenario-based testing
+
+### 5.2 Advanced Testing - TLPT (Article 26)
+Entities identified by competent authorities must conduct Threat-Led Penetration Testing:
+- At least every 3 years
+- Covering critical functions and services
+- Using qualified external testers (with limited internal participation)
+- Following TIBER-EU or equivalent framework
+- Results shared with competent authority
+
+### 5.3 Testing of ICT Tools and Systems (Article 25)
+- Testing after significant changes to ICT infrastructure
+- Annual testing program covering all critical systems
+- Testing results documented and remediation tracked
+
+## 6. ICT Third-Party Risk Management (Articles 28-44)
+
+### 6.1 Pre-Contractual Assessment
+- Due diligence on ICT third-party service providers
+- Assessment of concentration risk
+- Evaluation of sub-outsourcing chains
+- Verification of business continuity capabilities
+
+### 6.2 Contractual Requirements (Article 30)
+Contracts with ICT third-party providers must include:
+- Service level descriptions and performance targets
+- Data location and processing requirements
+- Incident notification obligations
+- Audit and access rights
+- Exit strategies and transition assistance
+- Sub-outsourcing conditions and approval rights
+
+### 6.3 Critical ICT Third-Party Providers
+- Register of all ICT third-party arrangements
+- Enhanced oversight for critical/important functions
+- Exit strategies for critical providers
+- Concentration risk monitoring at entity and sectoral level
+
+### 6.4 Oversight Framework for Critical Providers (Articles 31-44)
+- Designation of critical ICT third-party providers by ESAs
+- Lead overseer appointment and powers
+- Recommendations and compliance monitoring
+
+## 7. Information Sharing (Article 45)
+
+- Participation in threat intelligence sharing arrangements
+- Anonymization and pseudonymization of shared information
+- Compliance with competition law and data protection requirements
+- Notification to competent authority of participation in sharing arrangements
+
+## 8. Proportionality
+
+This framework is applied proportionally based on:
+- Size and overall risk profile of the entity
+- Nature, scale, and complexity of services
+- Criticality of functions supported by ICT systems
+
+Simplified requirements apply to entities meeting the criteria in Article 16.
+
+**Document Control**
+Version: 1.5 | Classification: Internal | Regulatory Reference: EU Regulation 2022/2554`,
+        publishedAt: subDays(now, 35),
+        nextReviewDate: addMonths(now, 6),
+        lastReviewedAt: subDays(now, 35),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // MiCA CASP GOVERNANCE & MARKET INTEGRITY
+      // ============================================
+      {
+        title: "MiCA CASP Governance and Market Integrity Policy",
+        type: "mica_casp_governance",
+        category: "Regulatory Compliance",
+        frameworks: ["MiCA"],
+        status: "published" as const,
+        version: "2.0",
+        owner: "Chief Compliance Officer",
+        description: "Governance framework for Crypto-Asset Service Providers implementing MiCA Regulation requirements for authorization, organizational standards, and market integrity.",
+        content: `# MiCA CASP Governance and Market Integrity Policy
+
+## 1. Purpose
+
+This policy establishes the governance framework, organizational requirements, and market integrity controls for Crypto-Asset Service Provider (CASP) operations under the Markets in Crypto-Assets Regulation (EU) 2023/1114.
+
+## 2. CASP Authorization and Organizational Requirements (Title V)
+
+### 2.1 Authorization Maintenance
+- Ongoing compliance with authorization conditions per Article 59
+- Notification to competent authority of material changes within prescribed timeframes
+- Minimum capital requirements maintained at all times (Article 67)
+- Professional indemnity insurance where applicable
+
+### 2.2 Organizational Requirements (Article 68)
+- Sound internal governance arrangements
+- Clear organizational structure with defined responsibilities
+- Adequate internal control mechanisms
+- Effective procedures for risk assessment and management
+- Business continuity policy and plans
+- Adequate ICT systems and security per DORA
+
+### 2.3 Management Body (Article 68)
+- Members of sufficient good repute and competence
+- At least one management body member with adequate crypto-asset knowledge
+- Collective suitability assessment
+- Conflicts of interest management at management body level
+
+## 3. Conduct of Business Rules (Articles 73-82)
+
+### 3.1 General Obligations
+- Act honestly, fairly, and professionally in clients' best interests
+- Provide clients with fair, clear, and not misleading information
+- Warn clients of risks associated with crypto-assets
+- No discrimination between clients without objective justification
+
+### 3.2 Information to Clients
+- Disclosure of CASP identity, regulatory status, and complaint procedures
+- Clear fee and charge disclosures before transaction execution
+- Information on applicable investor protection mechanisms
+- Risk warnings for volatile and illiquid crypto-assets
+
+### 3.3 Suitability and Appropriateness
+- Suitability assessment for crypto-asset advisory services
+- Appropriateness assessment for complex crypto-asset services
+- Knowledge and experience evaluation
+- Risk tolerance assessment aligned with client profile
+
+## 4. Custody and Safeguarding (Article 75)
+
+### 4.1 Safeguarding Requirements
+- Segregation of client crypto-assets from own assets
+- Robust custody arrangements with adequate controls
+- Insurance or guarantees covering liability for loss
+- Reconciliation procedures for client assets (daily minimum)
+
+### 4.2 Custody Policy
+- Supported blockchains and custody mechanisms
+- Private key management (generation, storage, backup, rotation)
+- Multi-signature or threshold signature requirements
+- Cold storage vs. hot wallet allocation ratios
+- Incident response for custody-related events
+
+## 5. Market Integrity (Title VI)
+
+### 5.1 Market Abuse Prevention (Articles 86-92)
+
+**Inside Information (Article 87)**
+- Definition and identification of inside information
+- Insider lists maintenance and management
+- Prohibition on unlawful disclosure
+- Pre-disclosure procedures for legitimate business purposes
+
+**Market Manipulation (Article 91)**
+- Surveillance systems for detecting manipulative behaviors
+- Prohibited practices: wash trading, spoofing, layering, pump-and-dump
+- Suspicious transaction and order reporting (STOR) to competent authority
+- Employee personal dealing restrictions and monitoring
+
+### 5.2 Public Disclosure
+- Disclosure of inside information as soon as possible per Article 88
+- Conditions for delayed disclosure
+- Disclosure to competent authority when disclosure is delayed
+- Website publication requirements
+
+### 5.3 Whistleblowing (Article 92)
+- Internal reporting channel for suspected violations
+- Protection against retaliation
+- Anonymity guarantees where legally permissible
+- Escalation to competent authority when appropriate
+
+## 6. Crypto-Asset Whitepaper Requirements (Title II-IV)
+
+### 6.1 Content Standards
+- Fair, clear, and not misleading presentation
+- Required content per Article 6 (asset-referenced tokens), Article 51 (e-money tokens), or Article 19 (other crypto-assets)
+- Risk factor disclosure
+- Technology and protocol description
+- Rights and obligations attached to the crypto-asset
+
+### 6.2 Publication and Updates
+- Notification to competent authority before publication
+- Publication on CASP website
+- Modification procedures for material changes
+- Withdrawal rights for holders (where applicable)
+
+## 7. Complaint Handling (Article 71)
+
+- Free-of-charge complaint handling procedures
+- Acknowledgment within 10 business days
+- Resolution within 15 working days (extendable to 35 with explanation)
+- Escalation pathways to competent authorities and ADR bodies
+- Complaint register and trend analysis
+
+## 8. Record Keeping and Reporting
+
+- Transaction records retained for minimum 5 years per Article 68
+- Order records including time, price, volume, and counterparty
+- Client identification and suitability records
+- Suspicious activity reports
+- Regulatory reporting to competent authorities per applicable RTS
+
+**Document Control**
+Version: 2.0 | Classification: Internal | Regulatory Reference: EU Regulation 2023/1114`,
+        publishedAt: subDays(now, 25),
+        nextReviewDate: addMonths(now, 6),
+        lastReviewedAt: subDays(now, 25),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // NIS2 CYBERSECURITY MEASURES
+      // ============================================
+      {
+        title: "NIS2 Cybersecurity Risk Management Measures",
+        type: "nis2_cybersecurity",
+        category: "Regulatory Compliance",
+        frameworks: ["NIS2"],
+        status: "published" as const,
+        version: "1.2",
+        owner: "Chief Information Security Officer",
+        description: "Cybersecurity risk management measures implementing NIS2 Directive (EU) 2022/2555 Article 21 requirements for essential and important entities.",
+        content: `# NIS2 Cybersecurity Risk Management Measures
+
+## 1. Purpose and Regulatory Basis
+
+This document implements the cybersecurity risk management measures required by Article 21 of the NIS2 Directive (EU) 2022/2555. These measures are proportionate to the risks posed to network and information systems and take into account the state of the art, relevant European and international standards, and the cost of implementation.
+
+## 2. Applicability
+
+Applies to all network and information systems used for the provision of services falling within the scope of NIS2. The organization has been classified as an [essential/important] entity under Annex I/II of the Directive.
+
+## 3. Required Measures (Article 21(2))
+
+### 3.1 Risk Analysis and Information System Security Policies
+- Comprehensive risk analysis methodology incorporating threat intelligence
+- Information security policies approved by management body
+- Regular risk assessment cycle (annual minimum, plus event-driven)
+- Risk treatment plans with defined ownership and timelines
+- Management body approval and oversight per Article 20
+
+### 3.2 Incident Handling
+- Incident detection, analysis, and classification procedures
+- Early warning to CSIRT within 24 hours of becoming aware of significant incident
+- Incident notification to CSIRT within 72 hours with initial assessment
+- Final report within 1 month of incident notification
+- Intermediate reports upon CSIRT or competent authority request
+- Cross-border incident coordination procedures
+
+### 3.3 Business Continuity and Crisis Management
+- Business continuity management aligned with ISO 22301
+- Backup management (frequency, encryption, geographic diversity)
+- Disaster recovery with defined RTO/RPO per service criticality
+- Crisis management team composition and activation criteria
+- Regular testing and exercises (annual minimum)
+
+### 3.4 Supply Chain Security
+- Security requirements in contracts with direct suppliers
+- Assessment of overall supply chain risk including sub-supplier dependencies
+- Coordinated vulnerability disclosure with suppliers
+- Evaluation of supplier cybersecurity practices
+- Monitoring of supply chain threat intelligence
+
+### 3.5 Security in Network and Information System Acquisition, Development, and Maintenance
+- Security requirements specification in procurement
+- Secure development lifecycle (SDLC) practices
+- Security testing before deployment
+- Vulnerability handling and disclosure per ISO 29147/30111
+- Patch management with risk-based prioritization
+
+### 3.6 Policies and Procedures for Assessing Cybersecurity Risk Management Effectiveness
+- Internal audit program for cybersecurity measures
+- Key risk indicators (KRIs) and key performance indicators (KPIs)
+- Penetration testing and vulnerability assessments
+- Maturity assessments against recognized frameworks
+- Management review of cybersecurity posture
+
+### 3.7 Basic Cyber Hygiene Practices and Training
+- Cybersecurity awareness training for all personnel
+- Role-specific technical training for ICT staff
+- Management body cybersecurity training per Article 20(2)
+- Phishing simulation and social engineering awareness
+- Secure configuration baselines and hardening standards
+
+### 3.8 Policies and Procedures on Cryptography and Encryption
+- Cryptographic controls aligned with industry standards
+- Encryption requirements for data at rest and in transit
+- Key management lifecycle (generation, distribution, storage, rotation, destruction)
+- Certificate management and PKI governance
+- Post-quantum cryptography readiness assessment
+
+### 3.9 Human Resources Security and Access Control
+- Background verification proportionate to role sensitivity
+- Role-based access control (RBAC) with least privilege
+- Multi-factor authentication for critical system access
+- Access review and recertification (quarterly for privileged access)
+- Joiners, movers, leavers (JML) process
+
+### 3.10 Multi-Factor Authentication and Continuous Authentication
+- MFA for all remote access to network and information systems
+- MFA for privileged and administrative access
+- Secure authentication solutions (FIDO2, hardware tokens, TOTP)
+- Continuous or adaptive authentication for high-risk sessions
+- Secured communication channels for authentication
+
+## 4. Management Body Obligations (Article 20)
+
+- Approve cybersecurity risk management measures
+- Oversee implementation of these measures
+- Be held accountable for non-compliance
+- Undergo regular cybersecurity training
+- Acquire sufficient knowledge and skills to understand ICT risks
+
+## 5. Reporting Obligations (Article 23)
+
+### 5.1 Significant Incident Definition
+An incident is significant if it causes or is capable of causing:
+- Severe operational disruption or financial loss
+- Considerable material or non-material damage to other persons
+
+### 5.2 Reporting Timeline
+- Early warning: within 24 hours of awareness (indicating suspected unlawful/malicious cause)
+- Incident notification: within 72 hours (initial assessment, severity, impact, IoCs)
+- Intermediate report: upon request of CSIRT/competent authority
+- Final report: within 1 month (detailed description, root cause, mitigation, cross-border impact)
+
+## 6. Penalties and Enforcement
+
+The organization acknowledges:
+- Essential entities: administrative fines up to EUR 10,000,000 or 2% of annual worldwide turnover
+- Important entities: administrative fines up to EUR 7,000,000 or 1.4% of annual worldwide turnover
+- Personal liability of management body members for non-compliance
+
+**Document Control**
+Version: 1.2 | Classification: Internal | Regulatory Reference: EU Directive 2022/2555`,
+        publishedAt: subDays(now, 20),
+        nextReviewDate: addMonths(now, 6),
+        lastReviewedAt: subDays(now, 20),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // PCI DSS CARDHOLDER DATA PROTECTION
+      // ============================================
+      {
+        title: "PCI DSS Cardholder Data Protection Policy",
+        type: "pci_dss_protection",
+        category: "Information Security",
+        frameworks: ["PCI DSS"],
+        status: "published" as const,
+        version: "4.0",
+        owner: "Security Officer",
+        description: "Cardholder data protection policy implementing PCI DSS v4.0 requirements for organizations that store, process, or transmit payment card data.",
+        content: `# PCI DSS Cardholder Data Protection Policy
+
+## 1. Purpose
+
+This policy establishes the requirements for protecting cardholder data (CHD) and sensitive authentication data (SAD) in compliance with the Payment Card Industry Data Security Standard (PCI DSS) v4.0.
+
+## 2. Scope
+
+Applies to all systems, personnel, and processes that store, process, or transmit cardholder data, including:
+- Cardholder Data Environment (CDE) systems
+- Systems connected to or that could impact the CDE
+- Systems used for network segmentation
+- Personnel with access to the CDE
+
+## 3. Build and Maintain a Secure Network (Requirements 1-2)
+
+### 3.1 Network Security Controls (Requirement 1)
+- Network security controls installed and maintained between all trusted and untrusted networks
+- Firewall and router configurations reviewed semi-annually
+- Network diagrams maintained showing all cardholder data flows
+- Inbound and outbound traffic restricted to that which is necessary
+- Personal firewall software on mobile devices accessing CDE
+
+### 3.2 Secure Configurations (Requirement 2)
+- Vendor-supplied defaults changed before installation on the network
+- System hardening standards for all system components
+- Non-console administrative access encrypted using strong cryptography
+- System configuration standards for all types of system components
+- Primary functions separated (one primary function per server)
+
+## 4. Protect Account Data (Requirements 3-4)
+
+### 4.1 Stored Account Data (Requirement 3)
+- Cardholder data storage minimized to business need
+- Data retention and disposal policy with quarterly review
+- PAN masked when displayed (first six/last four digits maximum)
+- PAN rendered unreadable anywhere it is stored (encryption, hashing, truncation, or tokenization)
+- SAD not stored after authorization (even if encrypted)
+- Key management procedures for cryptographic keys
+
+### 4.2 Transmission Encryption (Requirement 4)
+- Strong cryptography for CHD transmitted over open, public networks
+- TLS 1.2 minimum for all cardholder data transmissions
+- End-user messaging technologies never used to transmit PAN
+- Certificate validation for all trusted connections
+
+## 5. Vulnerability Management Program (Requirements 5-6)
+
+### 5.1 Malware Protection (Requirement 5)
+- Anti-malware deployed on all systems commonly affected by malware
+- Anti-malware kept current and performs periodic scans
+- Anti-malware logging enabled and retained per Requirement 10
+- Phishing protection mechanisms for personnel
+
+### 5.2 Secure Systems and Software (Requirement 6)
+- Security patches installed within defined timeframes (critical: within 1 month)
+- Custom software developed according to secure coding guidelines (OWASP Top 10)
+- Web application firewall (WAF) for public-facing web applications
+- Change control processes for all system component changes
+
+## 6. Access Control (Requirements 7-9)
+
+### 6.1 Restrict Access by Business Need (Requirement 7)
+- Access limited to individuals whose job requires it
+- Access control system configured to deny all unless specifically allowed
+- Access rights reviewed at least semi-annually
+
+### 6.2 Authentication (Requirement 8)
+- Unique ID for every person with computer access
+- Multi-factor authentication for all access into the CDE
+- MFA for all non-console administrative access
+- Password/passphrase requirements: minimum 12 characters, complexity requirements
+- Account lockout after 10 invalid attempts
+
+### 6.3 Physical Access (Requirement 9)
+- Physical access to CDE limited with appropriate facility entry controls
+- Visitor identification and access procedures
+- Media physically secured and inventory maintained
+- Media destruction when no longer needed (cross-cut shredding, degaussing, incineration)
+
+## 7. Monitoring and Testing (Requirements 10-11)
+
+### 7.1 Logging and Monitoring (Requirement 10)
+- Audit trails for all access to system components and cardholder data
+- Automated audit trail review using log management tools
+- Time synchronization across all critical systems
+- Audit log retention for at least 12 months (3 months immediately available)
+- Prompt detection and alerting on security events
+
+### 7.2 Security Testing (Requirement 11)
+- Wireless access point detection quarterly
+- Internal and external vulnerability scans quarterly (ASV for external)
+- Penetration testing annually and after significant changes
+- Change-detection mechanisms on critical files
+- Intrusion detection/prevention techniques
+
+## 8. Information Security Policy (Requirement 12)
+
+- Information security policy maintained and disseminated to all relevant personnel
+- Annual risk assessment process
+- Acceptable use policies for critical technologies
+- Security awareness program for all personnel
+- Incident response plan tested annually
+- Service provider management program
+
+**Document Control**
+Version: 4.0 | Classification: Internal | Standard Reference: PCI DSS v4.0`,
+        publishedAt: subDays(now, 50),
+        nextReviewDate: addMonths(now, 6),
+        lastReviewedAt: subDays(now, 50),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // CCPA CONSUMER PRIVACY RIGHTS POLICY
+      // ============================================
+      {
+        title: "CCPA/CPRA Consumer Privacy Rights Policy",
+        type: "ccpa_consumer_rights",
+        category: "Privacy Policy",
+        frameworks: ["CCPA"],
+        status: "published" as const,
+        version: "3.0",
+        owner: "Privacy Officer",
+        description: "Consumer privacy rights policy implementing California Consumer Privacy Act (CCPA) and California Privacy Rights Act (CPRA) requirements for businesses handling California consumer personal information.",
+        content: `# CCPA/CPRA Consumer Privacy Rights Policy
+
+## 1. Purpose
+
+This policy implements the requirements of the California Consumer Privacy Act (CCPA), as amended by the California Privacy Rights Act (CPRA), for the collection, use, retention, and sale/sharing of California consumers' personal information.
+
+## 2. Applicability
+
+This policy applies to the organization if it does business in California and meets any of the following thresholds:
+- Annual gross revenues exceeding $25 million
+- Annually buys, sells, or shares personal information of 100,000 or more consumers or households
+- Derives 50% or more of annual revenues from selling or sharing consumers' personal information
+
+## 3. Consumer Rights
+
+### 3.1 Right to Know (Cal. Civ. Code 1798.100, 1798.110, 1798.115)
+Consumers have the right to know:
+- Categories of personal information collected
+- Specific pieces of personal information collected
+- Categories of sources from which PI is collected
+- Business or commercial purpose for collecting/selling PI
+- Categories of third parties with whom PI is shared
+- Categories of PI sold or shared and the categories of third parties involved
+
+### 3.2 Right to Delete (Cal. Civ. Code 1798.105)
+- Consumers may request deletion of personal information collected from them
+- Exceptions: completing transactions, security incident detection, exercising free speech, complying with legal obligations, internal uses reasonably aligned with consumer expectations
+- Business must direct service providers to delete the information
+- Response within 45 calendar days (extendable by 45 days with notice)
+
+### 3.3 Right to Correct (Cal. Civ. Code 1798.106 - CPRA)
+- Consumers may request correction of inaccurate personal information
+- Business must use commercially reasonable efforts to correct information
+- Response within 45 calendar days
+
+### 3.4 Right to Opt-Out of Sale/Sharing (Cal. Civ. Code 1798.120)
+- Consumers may opt out of the sale or sharing of their personal information
+- "Do Not Sell or Share My Personal Information" link on website homepage
+- Respect for Global Privacy Control (GPC) browser signals
+- No sale of PI of consumers under 16 without affirmative authorization (under 13: parental/guardian consent)
+
+### 3.5 Right to Limit Use of Sensitive Personal Information (Cal. Civ. Code 1798.121 - CPRA)
+- Consumers may limit use of sensitive PI to purposes necessary for providing goods/services
+- "Limit the Use of My Sensitive Personal Information" link on website
+- Sensitive PI includes: SSN, financial account info, precise geolocation, racial/ethnic origin, communications content, genetic data, biometric data, health information, sexual orientation
+
+### 3.6 Right to Non-Discrimination (Cal. Civ. Code 1798.125)
+- No discrimination against consumers who exercise CCPA rights
+- No denying goods/services, charging different prices, or providing different quality
+
+## 4. Business Obligations
+
+### 4.1 Notice at Collection (Cal. Civ. Code 1798.100(b))
+Before or at the point of collection, inform consumers of:
+- Categories of PI to be collected
+- Purposes for each category
+- Whether PI is sold or shared
+- Length of time PI will be retained (or criteria for determining retention)
+
+### 4.2 Privacy Policy (Cal. Civ. Code 1798.130(a)(5))
+- Updated at least annually
+- Accessible from the business's website homepage
+- Lists consumer rights and how to exercise them
+- Describes PI collected, sold, shared in preceding 12 months
+- Contact information for submitting requests
+
+### 4.3 Data Minimization (CPRA Addition)
+- Collection limited to what is reasonably necessary and proportionate for the disclosed purpose
+- PI not retained longer than reasonably necessary for the disclosed purpose
+- No use of PI for purposes materially different from disclosed purposes without additional notice
+
+### 4.4 Service Provider and Contractor Agreements
+- Written contracts restricting use of PI to specified business purposes
+- Prohibition on selling or sharing PI received from the business
+- Obligation to comply with CCPA requirements
+- Right to audit and remediate non-compliance
+
+## 5. Request Processing
+
+### 5.1 Verification
+- Reasonable methods to verify identity of requestor
+- Two-factor verification for sensitive PI requests or deletion requests
+- Authorized agent verification (written permission + consumer identity verification)
+
+### 5.2 Response Timelines
+- Acknowledge receipt within 10 business days
+- Respond to request within 45 calendar days of receipt
+- Extension of up to 45 additional calendar days with consumer notification
+- Provide information for the 12-month period preceding the request
+
+### 5.3 Delivery Methods
+- Provide information in a portable and readily usable format
+- Mail or electronic delivery at consumer's option
+- Free of charge (unless requests are manifestly unfounded or excessive)
+
+## 6. Data Processing Agreements
+
+- Contracts with service providers include CCPA-required terms
+- Annual assessment of service provider compliance
+- Vendor due diligence for California consumer data handling
+
+## 7. Enforcement and Penalties
+
+- California Privacy Protection Agency (CPPA) enforcement
+- Administrative fines: up to $2,500 per violation, $7,500 per intentional violation or violation involving minors
+- Private right of action for data breaches: $100-$750 per consumer per incident (or actual damages)
+- 30-day cure period for violations identified by CPPA
+
+**Document Control**
+Version: 3.0 | Classification: Public-Facing | Regulatory Reference: Cal. Civ. Code 1798.100-1798.199.100`,
+        publishedAt: subDays(now, 30),
+        nextReviewDate: addMonths(now, 9),
+        lastReviewedAt: subDays(now, 30),
+        reviewFrequencyMonths: 12,
+      },
+
+      // ============================================
+      // AI GOVERNANCE & ALGORITHMIC ACCOUNTABILITY
+      // ============================================
+      {
+        title: "AI Governance and Algorithmic Accountability Policy",
+        type: "ai_governance",
+        category: "Information Security",
+        frameworks: ["ISO 27001", "SOC 2"],
+        status: "published" as const,
+        version: "1.5",
+        owner: "Chief Technology Officer",
+        description: "Governance framework for the responsible development, deployment, and monitoring of AI and algorithmic systems, including automated compliance decision-making.",
+        content: `# AI Governance and Algorithmic Accountability Policy
+
+## 1. Purpose
+
+This policy establishes the governance framework for the responsible use of artificial intelligence (AI) and algorithmic systems across the organization, with particular focus on AI-assisted compliance automation, risk scoring, and decision-making.
+
+## 2. Scope
+
+Applies to all AI and algorithmic systems that:
+- Process personal data or make decisions affecting individuals
+- Perform automated compliance assessments or risk scoring
+- Generate regulatory reports or audit evidence
+- Provide recommendations for human decision-makers
+- Interact with customers, partners, or regulators
+
+## 3. AI Governance Structure
+
+### 3.1 AI Governance Committee
+- Composition: CTO, CISO, Privacy Officer, Legal Counsel, Ethics Advisor
+- Meets quarterly to review AI system inventory and risk assessments
+- Approves deployment of new AI systems or significant model changes
+- Reviews incident reports involving AI-related errors or bias
+
+### 3.2 AI Risk Classification
+| Risk Level | Definition | Examples | Controls |
+|---|---|---|---|
+| **Minimal** | No decision-making impact | Search, content formatting | Standard monitoring |
+| **Limited** | Advisory outputs, human review | Document summarization, compliance suggestions | Transparency, logging |
+| **High** | Significant impact on compliance posture | Risk scoring, control assessment automation | Impact assessment, bias testing, human oversight |
+| **Critical** | Direct regulatory or legal consequences | Automated breach determination, DSAR auto-processing | Full impact assessment, mandatory human review, audit trail |
+
+## 4. Responsible AI Principles
+
+### 4.1 Transparency
+- AI-generated outputs clearly labeled as such
+- Model methodology documentation for compliance-critical AI systems
+- Explainability requirements proportionate to risk level
+- Users informed when interacting with AI-generated content or decisions
+
+### 4.2 Fairness and Non-Discrimination
+- Bias testing before deployment and at regular intervals
+- Protected characteristic monitoring in training data and outputs
+- Disparate impact analysis for risk scoring and decision systems
+- Remediation procedures for identified bias
+
+### 4.3 Accountability
+- Named owner for each AI system in the AI registry
+- Clear escalation path for AI-related concerns
+- Incident classification for AI errors with regulatory impact
+- Annual review of AI system performance and compliance alignment
+
+### 4.4 Privacy by Design
+- Data minimization in AI training and inference
+- Anonymization and pseudonymization of training data
+- Purpose limitation for AI data processing
+- Data subject rights supported (right to explanation, right to human review)
+
+## 5. AI System Lifecycle
+
+### 5.1 Design and Development
+- Requirements documentation including ethical considerations
+- Training data governance (provenance, bias assessment, consent)
+- Model validation against defined accuracy and fairness thresholds
+- Security review of AI components (adversarial robustness, data poisoning resistance)
+
+### 5.2 Testing and Validation
+- Functional testing against business requirements
+- Bias and fairness testing across demographic groups
+- Performance benchmarking against established baselines
+- Red team testing for adversarial scenarios
+- Regulatory compliance validation
+
+### 5.3 Deployment
+- Staged rollout with monitoring checkpoints
+- A/B testing where appropriate
+- Rollback procedures documented
+- User training on AI system capabilities and limitations
+
+### 5.4 Monitoring and Maintenance
+- Continuous performance monitoring (accuracy drift, distribution shift)
+- Quarterly model revalidation
+- Incident tracking for AI-related errors
+- Feedback loops for continuous improvement
+
+## 6. Compliance-Specific AI Controls
+
+### 6.1 AI-Assisted Compliance Decisions
+- All compliance decisions with regulatory impact require human review
+- AI recommendations documented with confidence scores and reasoning
+- Override capability for all AI-generated assessments
+- Audit trail linking AI recommendation to final human decision
+
+### 6.2 AI-Generated Evidence
+- AI-generated compliance evidence clearly tagged with generation method
+- Validation procedures for AI-summarized audit evidence
+- Prohibited: presenting AI-generated content as human-authored attestations
+- Auditor notification of AI involvement in evidence preparation
+
+### 6.3 Regulatory Reporting
+- AI-assisted report generation with mandatory human review
+- Source data verification for AI-aggregated metrics
+- Accuracy validation for AI-generated regulatory calculations
+- Version control for AI models used in regulatory reporting
+
+## 7. Third-Party AI Systems
+
+- Vendor AI risk assessment before procurement
+- Contractual requirements for transparency, data handling, and liability
+- Regular vendor AI system audits
+- Exit strategy for critical third-party AI dependencies
+
+## 8. EU AI Act Alignment
+
+This policy is designed to align with the EU AI Act (Regulation 2024/1689) risk-based approach, including documentation, transparency, and human oversight requirements applicable to high-risk AI systems.
+
+**Document Control**
+Version: 1.5 | Classification: Internal | Review Cycle: Semi-Annual`,
+        publishedAt: subDays(now, 15),
+        nextReviewDate: addMonths(now, 4),
+        lastReviewedAt: subDays(now, 15),
+        reviewFrequencyMonths: 6,
+      },
     ];
 
     // Create all policy documents

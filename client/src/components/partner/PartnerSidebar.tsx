@@ -80,6 +80,7 @@ const partnerNavItems: NavGroup[] = [
       { title: "Onboarding Checklist", href: "/partners/onboarding", icon: ClipboardCheck },
       { title: "Governance Builder", href: "/partners/governance-builder", icon: Building2 },
       { title: "Client Health", href: "/partners/client-health", icon: Activity },
+      { title: "HIPAA Readiness", href: "/partners/hipaa-readiness", icon: ShieldCheck },
       { title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck },
       { title: "AI Trust Overview", href: "/partners/ai-overview", icon: Bot },
       { title: "Evidence Anchoring", href: "/partners/evidence-anchoring", icon: Anchor },

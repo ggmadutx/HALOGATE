@@ -28,6 +28,7 @@ const ManagedServicesPackages = lazy(() => import("@/pages/partner/ManagedServic
 const SalesBattlecard = lazy(() => import("@/pages/public/SalesBattlecard"));
 const PartnerAIOverview = lazy(() => import("@/pages/partner-portal/PartnerAIOverview"));
 const PartnerEvidenceAnchoring = lazy(() => import("@/pages/partner-portal/PartnerEvidenceAnchoring"));
+const PartnerHipaaReadiness = lazy(() => import("@/pages/partner-portal/PartnerHipaaReadiness"));
 
 export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/portal", component: PartnerPortal, category: "partner", requiresAuth: true },
@@ -57,4 +58,5 @@ export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/managed-services", component: ManagedServicesPackages, category: "partner", requiresAuth: true },
   { path: "/partners/ai-overview", component: PartnerAIOverview, category: "partner", requiresAuth: true },
   { path: "/partners/evidence-anchoring", component: PartnerEvidenceAnchoring, category: "partner", requiresAuth: true },
+  { path: "/partners/hipaa-readiness", component: PartnerHipaaReadiness, category: "partner", requiresAuth: true },
 ];
