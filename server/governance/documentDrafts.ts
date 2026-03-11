@@ -72,7 +72,7 @@ export const DOCUMENT_DRAFTS: Record<string, string> = {
 I confirm that a backup restoration test was performed during the period stated above. The test results documented herein are accurate to the best of my knowledge.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 **Next Test Due:** [First week of next calendar month]
 `,
@@ -138,7 +138,7 @@ This review covers all user accounts with access to:
 I have reviewed all user accounts and access rights for the period above. Access is appropriate, least-privilege principles are maintained, and no orphaned or unauthorised accounts were identified.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 **Next Review Due:** [Same review next calendar month]
 `,
@@ -210,7 +210,7 @@ I have reviewed all user accounts and access rights for the period above. Access
 I confirm the above represents a complete and accurate summary of security scan results for the period stated. All critical and high findings have been addressed or formally accepted with documented justification.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -266,7 +266,7 @@ I confirm the above represents a complete and accurate summary of security scan 
 I confirm this log represents a complete and accurate record of all security, privacy, and availability incidents during the period stated. Where no incidents are recorded, I attest that no incidents occurred or were reported.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -319,7 +319,7 @@ I confirm this log represents a complete and accurate record of all security, pr
 I confirm this log represents all material changes to Halogate's production environment during the period stated. All changes followed the approved change management process (SOP-010) and were tested before deployment.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -371,7 +371,7 @@ I confirm this log represents all material changes to Halogate's production envi
 I confirm the above represents an accurate review of all sub-processors and key vendors for the period stated. No new sub-processors were engaged without prior authorisation. All DPAs remain in effect.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -449,7 +449,7 @@ I confirm the above represents an accurate review of all sub-processors and key 
 I confirm the above represents an accurate summary of AI governance monitoring data for the period stated, aligned with our NIST AI 800-4 monitoring obligations.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -510,7 +510,7 @@ I confirm the above represents an accurate summary of AI governance monitoring d
 I confirm that I have reviewed GOV-001 Security Governance Committee Charter against current Halogate operations and that the policy remains accurate, appropriate, and effective for the current period. No material changes were required.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Founder, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -558,7 +558,7 @@ I confirm that I have reviewed GOV-001 Security Governance Committee Charter aga
 I have reviewed and hereby re-approve the Risk Appetite Statement (GOV-002). The risk appetite levels stated therein remain appropriate for Halogate's current stage, obligations, and strategic objectives.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Founder, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -596,7 +596,7 @@ I have reviewed and hereby re-approve the Risk Appetite Statement (GOV-002). The
 I confirm the above represents an accurate Q1 2026 performance review against GOV-003 Security Metrics & KPIs.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -635,7 +635,7 @@ I confirm the above represents an accurate Q1 2026 performance review against GO
 I confirm the security budget review above is accurate and that the allocated budget is appropriate to meet Halogate's security and compliance objectives for FY2026.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -676,7 +676,7 @@ The PIMS scope as defined in GOV-007 remains accurate and appropriate:
 ## 3. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer / Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 **Valid Until:** [Same date, next year]
 `,
@@ -723,7 +723,7 @@ The PIMS scope as defined in GOV-007 remains accurate and appropriate:
 I confirm I have reviewed the Halogate privacy policy and DPO appointment documentation. The privacy policy accurately reflects our data processing activities and remains compliant with applicable regulations.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Data Protection Officer / CEO, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -766,7 +766,7 @@ I confirm I have reviewed the Halogate privacy policy and DPO appointment docume
 I confirm I have assessed the effectiveness of GOV-026 Post-Incident Review Process. The process is appropriate and was exercised during the period.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -825,7 +825,7 @@ The overall residual fraud risk is assessed as **Low**. No material fraud risks 
 ## 5. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -873,7 +873,7 @@ This register is reviewed quarterly by the CEO and updated at each management re
 ## 5. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -961,7 +961,7 @@ The tabletop exercise confirmed that Halogate's incident response procedures are
 ## 5. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** March 4, 2026
 `,
 
@@ -1013,7 +1013,7 @@ Each team member has:
 I confirm that all current Halogate team members have completed the required security awareness and role-based training for the period stated. Acknowledgement records are on file.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1054,7 +1054,7 @@ Checks include:
 I confirm that background checks have been completed for all current Halogate team members in accordance with GOV-014. No adverse findings requiring escalation were identified. Records are retained securely in accordance with applicable employment law.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1123,7 +1123,7 @@ I confirm that background checks have been completed for all current Halogate te
 ## 5. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 **Next Review:** Q1 2027
 `,
@@ -1197,7 +1197,7 @@ All data sent to AI providers is:
 ## 6. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1250,7 +1250,7 @@ I confirm that all active sub-processors have:
 ## 4. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1316,7 +1316,7 @@ The following are prohibited:
 I confirm that Halogate's cryptographic controls conform to this policy. Implementation has been verified as part of the Q1 2026 technical controls review.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1375,7 +1375,7 @@ This policy establishes secure software development practices for the Halogate p
 ## 3. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1435,7 +1435,7 @@ This policy establishes secure software development practices for the Halogate p
 ## 5. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1485,7 +1485,7 @@ This policy establishes secure software development practices for the Halogate p
 I confirm the above represents an accurate record of BCDR testing activities for Q1 2026.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1542,7 +1542,7 @@ Monitoring outputs are:
 I confirm that the monitoring and alerting procedures described above are implemented, active, and functioning as of the sign-off date.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1593,7 +1593,7 @@ Data Subject Access and Erasure Requests are processed per SOP-001 (DSR Verifica
 ## 4. Attestation
 
 **Signed:** [SIGNER_NAME]
-**Title:** Data Protection Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1649,7 +1649,7 @@ Data Subject Access and Erasure Requests are processed per SOP-001 (DSR Verifica
 I confirm the above accurately represents Halogate's organisational structure and segregation of duties as of the sign-off date.
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** [Signature Date]
 `,
 
@@ -1953,7 +1953,7 @@ By signing below, I assert that the statements in this document are accurate and
 
 **Name:** [SIGNER_NAME]
 
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 
 **Date:** ___________________________
 
@@ -3041,7 +3041,7 @@ The ISMS is reviewed at minimum annually. Findings from audits, incidents, and r
 
 **Name:** [SIGNER_NAME]
 
-**Title:** CEO, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 
 **Date:** March 1, 2026
 `,
@@ -4256,7 +4256,7 @@ In a conventional enterprise control environment, segregation of duties is achie
 Management formally accepts the residual SoD risk described in Section 2 for the period covered by this document. This acceptance is conditional on the continued operation of all five compensating controls described in Section 4. Should any compensating control become unavailable or ineffective, management commits to promptly reassessing this risk acceptance and implementing remediation actions.
 
 **Accepted by:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date of Acceptance:** March 10, 2026
 
 ---
@@ -4356,7 +4356,7 @@ Management commits to the following milestones to progressively reduce the SoD r
 I, the undersigned, confirm that I have read and understood the SoD risk described in this document, that the compensating controls are implemented and operating as described, and that I formally accept the residual risk on behalf of [ORG_NAME]
 
 **Signed:** [SIGNER_NAME]
-**Title:** Chief Executive Officer, [ORG_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
 **Date:** March 10, 2026
 **Next Review Due:** March 10, 2027
 `,

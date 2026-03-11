@@ -89,11 +89,19 @@ const REQUIRED_DOCUMENTS = [
  * automatically. Fields requiring manual data entry ([N], [Brief description],
  * etc.) are left in place — the amber highlight in the PDF renderer flags them.
  */
+const ROLE_TO_TITLE: Record<string, string> = {
+  'CEO': 'Chief Executive Officer',
+  'CISO': 'Chief Information Security Officer',
+  'DPO': 'Data Protection Officer',
+  'Compliance Officer': 'Compliance Officer',
+};
+
 function preprocessContent(
   content: string,
   signoff: { signerName?: string; signedAt?: string } | null,
   orgName: string,
   signerName: string,
+  signerTitle: string,
 ): string {
   const now = new Date();
   const sigDate = signoff?.signedAt ? new Date(signoff.signedAt) : now;
@@ -112,6 +120,7 @@ function preprocessContent(
     // Org / signer identity
     .replace(/\[ORG_NAME\]/g, orgName)
     .replace(/\[SIGNER_NAME\]/g, signerName)
+    .replace(/\[SIGNER_TITLE\]/g, signerTitle)
     // Dates
     .replace(/\[Signature Date\]/g, sigFullDate)
     .replace(/\[Current Date\]/g, fullDate)
@@ -488,12 +497,14 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
 
     // Use the actual signer name if signed, otherwise the current user viewing the doc
     const signerName = signoff?.signerName || currentUserName;
+    const signerRole = signoff?.signerRole || doc.requiredRole;
+    const signerTitle = ROLE_TO_TITLE[signerRole] || signerRole;
 
     const pdfBuffer = await generateGovernanceDocumentPDF({
       documentType: type,
       documentTitle: doc.documentTitle,
       documentCategory: doc.documentCategory,
-      content: preprocessContent(content, signoff, orgName, signerName),
+      content: preprocessContent(content, signoff, orgName, signerName, signerTitle),
       signoff,
     });
 

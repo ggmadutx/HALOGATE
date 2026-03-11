@@ -864,6 +864,7 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
       const doc = new PDFDocument({
         size: 'A4',
         margins: { top: 50, bottom: 50, left: 50, right: 50 },
+        bufferPages: true,
       });
 
       const chunks: Buffer[] = [];
@@ -913,8 +914,6 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
         { label: 'Purpose', value: 'To enable permanent auditability while maintaining the absolute right to erasure.' },
         { label: 'Data Flows', value: 'Halogate acts as a Cryptographic Proxy. Plaintext never touches the long-term ledger; only the FIPS 140-2 L3 encrypted ciphertext is anchored.' },
       ], y, pageWidth);
-
-      drawFooter(doc, verifyUrl);
 
       // ===== PAGE 2 =====
       doc.addPage();
@@ -978,8 +977,6 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
         doc.rect(leftMargin, y, contentWidth, rowH).lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
         y += rowH;
       }
-
-      drawFooter(doc, verifyUrl);
 
       // ===== PAGE 3 =====
       doc.addPage();
@@ -1070,8 +1067,25 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
         60, y + 8, { width: contentWidth - 20, align: 'justify' }
       );
 
-      drawFooter(doc, verifyUrl);
+      // --- FOOTER + PAGE NUMBERS (applied to every page in a final pass) ---
+      const dpiaLeftMargin = 50;
+      const dpiaContentWidth = pageWidth - 100;
+      const dpiaTotalPages = doc.bufferedPageRange().count;
+      const dpiaGenDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      for (let p = 0; p < dpiaTotalPages; p++) {
+        doc.switchToPage(p);
+        const fY = doc.page.height - 40;
+        doc.moveTo(dpiaLeftMargin, fY - 8).lineTo(dpiaLeftMargin + dpiaContentWidth, fY - 8)
+          .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+        doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
+        doc.text('Halogate  ·  Privacy Compliance Platform', dpiaLeftMargin, fY, { width: dpiaContentWidth / 2 });
+        doc.text(`Page ${p + 1} of ${dpiaTotalPages}`, dpiaLeftMargin, fY, { width: dpiaContentWidth, align: 'center' });
+        doc.text(dpiaGenDate, dpiaLeftMargin, fY, { width: dpiaContentWidth, align: 'right' });
+        doc.font('Helvetica').fontSize(6.5).fillColor(COLORS.textMedium);
+        doc.text(`Verify: ${verifyUrl}`, dpiaLeftMargin, fY + 10, { width: dpiaContentWidth, align: 'center' });
+      }
 
+      doc.flushPages();
       doc.end();
     } catch (error) {
       reject(error);
