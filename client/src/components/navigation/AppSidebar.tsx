@@ -64,6 +64,7 @@ import {
   FileText,
   PenLine,
   BookOpen,
+  Heart,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -103,6 +104,7 @@ const navGroups: NavGroup[] = [
       { title: "Compliance Copilot", url: "/ai-recommendations", icon: Brain },
       { title: "Policy Workspace", url: "/policy-workspace", icon: Gavel },
       { title: "Compliance Calendar", url: "/compliance-calendar", icon: ClipboardCheck },
+      { title: "Healthcare", url: "/healthcare-governance", icon: Heart },
     ],
   },
   {

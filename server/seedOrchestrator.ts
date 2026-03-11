@@ -98,6 +98,7 @@ import { seedMaturityQuestions } from "./seeds/maturityQuestionsSeed";
 import { seedSmartRecommendations } from "./seeds/smartRecommendationsSeed";
 import { seedAiAgents } from "./seeds/aiAgentsSeed";
 import { seedHalogateOrgComplete } from "./seeds/halogateOrgCompleteSeed";
+import { seedHealthcareGovernance } from "./seeds/healthcareGovernanceSeed";
 import { seedManager, type SeedTask } from "./lib/seedManager";
 import { logger } from "./logger";
 
@@ -338,6 +339,10 @@ export async function runAllSeeds(): Promise<void> {
       { name: "HalogateOrgComplete",        fn: seedHalogateOrgComplete },
     ];
 
+    const batch33: SeedTask[] = [
+      { name: "HealthcareGovernance",       fn: seedHealthcareGovernance },
+    ];
+
     await runSeedBatchManaged(batch1, "Core (1/31)");
     await runSeedBatchManaged(batch2, "Regulatory (2/31)");
     await runSeedBatchManaged(batch3, "Frameworks (3/31)");
@@ -368,8 +373,9 @@ export async function runAllSeeds(): Promise<void> {
     await runSeedBatchManaged(batch28, "MiCA/DORA Modules (28/31)");
     await runSeedBatchManaged(batch29, "ISO & Audit Completion (29/31)");
     await runSeedBatchManaged(batch30, "Application Data (30/31)");
-    await runSeedBatchManaged(batch31, "Platform Feature Data (31/32)");
-    await runSeedBatchManaged(batch32, "Halogate Org Complete (32/32)");
+    await runSeedBatchManaged(batch31, "Platform Feature Data (31/33)");
+    await runSeedBatchManaged(batch32, "Halogate Org Complete (32/33)");
+    await runSeedBatchManaged(batch33, "Healthcare Governance (33/33)");
 
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);

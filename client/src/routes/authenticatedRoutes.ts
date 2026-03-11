@@ -167,6 +167,7 @@ const ConsortiumAlerts = lazy(() => import("@/pages/blockchain/ConsortiumAlerts"
 const AttestationMarketplace = lazy(() => import("@/pages/blockchain/AttestationMarketplace"));
 const CompliancePassport = lazy(() => import("@/pages/compliance/CompliancePassport"));
 const PolicyProvenance = lazy(() => import("@/pages/blockchain/PolicyProvenance"));
+const HealthcareGovernance = lazy(() => import("@/pages/healthcare/HealthcareGovernance"));
 const RegulatorExports = lazy(() => import("@/pages/regulatory/RegulatorExports"));
 const ExecutiveLiability = lazy(() => import("@/pages/regulatory/ExecutiveLiability"));
 const BYOKManagement = lazy(() => import("@/pages/security/BYOKManagement"));
@@ -306,6 +307,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/competence-matrix", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=improvement" },
   { path: "/communication-register", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=improvement" },
   { path: "/compliance-evidence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=evidence-portal" },
+  { path: "/healthcare-governance", component: HealthcareGovernance, category: "authenticated", requiresAuth: true },
   { path: "/blockchain-hub", component: BlockchainHub, category: "authenticated", requiresAuth: true },
   { path: "/blockchain-analytics", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=overview" },
   { path: "/chain-integrations", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=integrations" },
