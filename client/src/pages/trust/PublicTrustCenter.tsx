@@ -424,7 +424,7 @@ export default function PublicTrustCenter() {
           <p>Powered by Halogate Privacy Compliance Platform</p>
           {usingSampleData && (
             <p className="mt-2 text-amber-500/80">
-              This trust center is displaying sample data. The organization has not yet published their information.
+              This organization's Trust Center is pending publication. The information shown is illustrative. Please check back once the organization has published their security posture.
             </p>
           )}
         </div>

@@ -291,7 +291,7 @@ export default function TenantHealthMonitoring() {
                 ))}
               </div>
             ) : topTalkers.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No tenant data available</p>
+              <p className="text-muted-foreground text-sm">No tenant activity data available. Health snapshots are recorded automatically as tenants interact with the platform.</p>
             ) : (
               <div className="space-y-3">
                 {topTalkers.map((tenant, index) => (
@@ -578,7 +578,7 @@ export default function TenantHealthMonitoring() {
           {healthLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : !healthData || healthData.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No tenants found</p>
+            <p className="text-muted-foreground text-sm">No tenant health data available. Health snapshots are generated automatically as tenants are onboarded and their compliance activity is recorded.</p>
           ) : (
             <Table>
               <TableHeader>

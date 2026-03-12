@@ -864,7 +864,7 @@ export default function PolicyDraftEditor() {
                   {content ? (
                     <MarkdownRenderer content={content} />
                   ) : (
-                    <p className="text-muted-foreground italic">No content yet...</p>
+                    <p className="text-muted-foreground italic">This section has no content. Use the editor to draft policy language for this section.</p>
                   )}
                 </ScrollArea>
               </div>

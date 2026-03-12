@@ -197,7 +197,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-3 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-600" />
           <span className="text-sm text-amber-700 dark:text-amber-300">
-            Viewing sample data. Log in to see your organization's actual audit readiness.
+            You are viewing illustrative data. Sign in to load your organization's live compliance posture and audit readiness metrics.
           </span>
         </div>
       )}

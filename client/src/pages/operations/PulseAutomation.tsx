@@ -485,7 +485,7 @@ export function MorningPulseContent() {
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground text-center py-8">No history available</p>
+                <p className="text-muted-foreground text-center py-8">No execution history recorded. Automation run logs will appear here once rules have been triggered.</p>
               )}
             </CardContent>
           </Card>

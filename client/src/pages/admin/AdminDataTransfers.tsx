@@ -316,7 +316,7 @@ export default function AdminDataTransfers() {
                 data-testid="input-org-profile-id"
               />
               <p className="text-xs text-muted-foreground">
-                In production, this would be a searchable dropdown of org profiles.
+                The unique identifier for the tenant organization whose data will be exported. Find this in the organization's profile settings.
               </p>
             </div>
             <div className="space-y-2">

@@ -489,7 +489,7 @@ function AutomationDashboardContent() {
                       </div>
                     ))}
                     {(!impactData?.data?.topAutomations || impactData.data.topAutomations.length === 0) && (
-                      <p className="text-sm text-muted-foreground">No automation data yet. Seed rules to get started.</p>
+                      <p className="text-sm text-muted-foreground">No automation rules configured. Create a rule to begin automating compliance workflows.</p>
                     )}
                   </div>
                 </CardContent>

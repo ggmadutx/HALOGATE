@@ -1396,7 +1396,7 @@ export default function AIGovernance() {
                         </TableBody>
                       </Table>
                     ) : (
-                      <p className="text-center py-6 text-muted-foreground">No datasets tracked yet</p>
+                      <p className="text-center py-6 text-muted-foreground">No training datasets registered for this agent. Register datasets to track data lineage, monitor for drift, and satisfy AI governance audit requirements.</p>
                     )}
                   </TabsContent>
                 </Tabs>

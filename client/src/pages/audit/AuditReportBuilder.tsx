@@ -1129,7 +1129,7 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
 
 function SectionContentViewer({ content, sectionType }: { content: any; sectionType: string }) {
   if (!content || (typeof content === "object" && Object.keys(content).length === 0)) {
-    return <p className="text-muted-foreground italic">No content yet. Click Edit to add content.</p>;
+    return <p className="text-muted-foreground italic">This section is empty. Select Edit to add findings, evidence, or narrative for this section.</p>;
   }
 
   if (typeof content === "string") {

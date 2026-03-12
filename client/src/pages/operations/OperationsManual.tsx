@@ -2417,7 +2417,7 @@ export default function OperationsManual() {
                       </div>
                     </div>
                   ) : (
-                    <p className="text-muted-foreground">No rotation data available.</p>
+                    <p className="text-muted-foreground">No on-call rotation schedule defined. Configure team assignments to display rotation coverage.</p>
                   )}
                 </CardContent>
               </Card>

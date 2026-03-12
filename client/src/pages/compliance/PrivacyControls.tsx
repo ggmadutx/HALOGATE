@@ -589,7 +589,8 @@ export default function PrivacyControls() {
                                             </div>
                                           ) : (
                                             <div className="text-sm text-muted-foreground">
-                                              Click to select a file (PDF, DOCX, XLSX, PNG, JPG, TXT, CSV)
+                                              Drag and drop or click to upload supporting evidence<br />
+                                              <span className="text-xs">Accepted formats: PDF, DOCX, XLSX, PNG, JPG, TXT, CSV</span>
                                             </div>
                                           )}
                                         </div>

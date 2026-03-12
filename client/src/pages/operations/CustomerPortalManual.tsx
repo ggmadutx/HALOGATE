@@ -1498,7 +1498,7 @@ const featureDocumentation = [
               "Shows total number of items past their due date",
               "Includes DSARs, policy reviews, training, and assessments",
               "Urgent status (red) when count exceeds configured threshold",
-              "Click to view filtered list of all overdue items",
+              "Select to open a filtered view of all overdue items, sorted by escalation priority",
               "Sorted by how long each item has been overdue",
             ],
           },

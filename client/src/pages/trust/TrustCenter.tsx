@@ -201,7 +201,7 @@ export default function TrustCenter() {
           <div className="max-w-6xl mx-auto flex items-center justify-center gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              This Trust Center displays sample data for demonstration purposes. Configure your actual data in Trust Center Settings.
+              This Trust Center has not been published yet. Navigate to <strong>Trust Center Settings</strong> to configure and publish your organization's security posture.
             </p>
           </div>
         </div>

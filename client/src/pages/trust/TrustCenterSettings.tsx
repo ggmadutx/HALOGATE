@@ -206,7 +206,7 @@ function LivePreview({
         >
           <div className="bg-amber-500/10 border-b border-amber-500/30 px-3 py-1.5 flex items-center gap-2" data-testid="banner-preview-sample">
             <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-400" />
-            <span className="text-xs text-amber-700 dark:text-amber-400">Preview with sample data</span>
+            <span className="text-xs text-amber-700 dark:text-amber-400">Preview — publish to replace placeholder content with your organization's live data</span>
           </div>
           <div 
             className={`p-4 ${getFontClass()}`}
@@ -1096,7 +1096,7 @@ export default function TrustCenterSettings() {
                 Configure the settings, then click <strong>Publish</strong> to make your trust center live. Each publication creates a versioned snapshot.
               </p>
               <p>
-                Until you publish, visitors will see sample data with a "(Sample)" badge.
+                Until published, external visitors will see placeholder content marked with a "(Preview)" badge. Publishing replaces all placeholder content with your organization's verified data.
               </p>
             </CardContent>
           </Card>

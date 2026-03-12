@@ -2742,7 +2742,7 @@ export default function PartnerPortal() {
                 <Skeleton className="h-4 w-48" />
               </div>
             ) : partnersList.length === 0 ? (
-              <p className="text-muted-foreground">No partners found. Partners need to be created first.</p>
+              <p className="text-muted-foreground">No reseller partners are registered. Contact your account administrator to provision partner accounts.</p>
             ) : (
               <>
                 <Select onValueChange={(value) => setSelectedPartnerId(value)} data-testid="select-partner">
