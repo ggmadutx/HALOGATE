@@ -17,23 +17,29 @@ import { nanoid } from "nanoid";
 import { logger } from "../logger";
 
 // TRADITIONAL TRACK - Standard Compliance
-// CRITICAL FIX (BUG-001): Aligned pricing with schema.ts TIER_CAPS
+// Annual-only contracts. Monthly figures are for installment billing only.
 const TRADITIONAL_TIER_PRICING: Record<string, { monthly: number; annual: number; name: string; paymentTerms: string }> = {
-  essentials: { monthly: 649, annual: 7788, name: "Essentials", paymentTerms: "net_30" },
-  diy: { monthly: 799, annual: 9588, name: "DIY", paymentTerms: "net_30" },
-  starter: { monthly: 1499, annual: 17988, name: "Starter", paymentTerms: "net_30" },
-  professional: { monthly: 2999, annual: 35988, name: "Professional", paymentTerms: "net_30" },
-  enterprise: { monthly: 6999, annual: 83988, name: "Enterprise", paymentTerms: "net_30" },
-  enterprise_plus: { monthly: 11999, annual: 143988, name: "Enterprise Plus", paymentTerms: "net_30" },
-  custom: { monthly: 18999, annual: 227988, name: "Custom", paymentTerms: "net_60" },
+  essentials:     { monthly: 1667,  annual: 20000,  name: "Essentials",  paymentTerms: "net_30" },
+  professional:   { monthly: 4500,  annual: 54000,  name: "Professional", paymentTerms: "net_30" },
+  business:       { monthly: 9000,  annual: 108000, name: "Business",     paymentTerms: "net_30" },
+  enterprise:     { monthly: 18000, annual: 216000, name: "Enterprise",   paymentTerms: "net_30" },
+  // Legacy/internal tiers — kept for existing contracts
+  diy:            { monthly: 799,   annual: 9588,   name: "DIY",          paymentTerms: "net_30" },
+  starter:        { monthly: 1499,  annual: 17988,  name: "Starter (Legacy)", paymentTerms: "net_30" },
+  enterprise_plus: { monthly: 11999, annual: 143988, name: "Enterprise Plus (Legacy)", paymentTerms: "net_30" },
+  custom:         { monthly: 18999, annual: 227988, name: "Custom",       paymentTerms: "net_60" },
 };
 
-// WEB3 TRACK - Blockchain Compliance (Ferrari Pricing)
+// BLOCKCHAIN TRACK - Crypto & Web3 Compliance
 const WEB3_TIER_PRICING: Record<string, { monthly: number; annual: number; name: string; paymentTerms: string }> = {
-  web3_professional: { monthly: 14999, annual: 179988, name: "Web3 Professional", paymentTerms: "net_15" },
-  web3_enterprise: { monthly: 39999, annual: 479988, name: "Web3 Enterprise", paymentTerms: "net_15" },
-  web3_enterprise_plus: { monthly: 69999, annual: 839988, name: "Web3 Enterprise Plus", paymentTerms: "net_15" },
-  web3_ultimate: { monthly: 120000, annual: 1440000, name: "Web3 Ultimate", paymentTerms: "net_15" },
+  protocol:  { monthly: 6250,  annual: 75000,  name: "Protocol",  paymentTerms: "net_15" },
+  exchange:  { monthly: 12500, annual: 150000, name: "Exchange",  paymentTerms: "net_15" },
+  global:    { monthly: 25000, annual: 300000, name: "Global",    paymentTerms: "net_15" },
+  // Legacy blockchain tiers — kept for existing contracts
+  web3_professional:  { monthly: 14999,  annual: 179988,  name: "Web3 Professional (Legacy)",  paymentTerms: "net_15" },
+  web3_enterprise:    { monthly: 39999,  annual: 479988,  name: "Web3 Enterprise (Legacy)",    paymentTerms: "net_15" },
+  web3_enterprise_plus: { monthly: 69999, annual: 839988, name: "Web3 Enterprise Plus (Legacy)", paymentTerms: "net_15" },
+  web3_ultimate:      { monthly: 120000, annual: 1440000, name: "Web3 Ultimate (Legacy)",      paymentTerms: "net_15" },
 };
 
 // Combined pricing lookup

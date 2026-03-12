@@ -103,7 +103,7 @@ export function getMetricLabel(metric: UsageMetric): string {
 export function getTierLabel(tier: TierName): string {
   const labels: Record<TierName, string> = {
     diy: "DIY",
-    starter: "Starter",
+    starter: "Essentials",
     professional: "Professional",
     enterprise: "Enterprise",
     custom: "Custom",

@@ -3667,7 +3667,7 @@ export default function LifecycleOnboarding() {
     const traditionalTotal = consultantCost + fteCost + toolCost;
     
     // Halogate cost
-    const halogateCost = regulations <= 3 ? 48000 : regulations <= 5 ? 96000 : 300000;
+    const halogateCost = regulations <= 1 ? 20000 : regulations <= 3 ? 54000 : regulations <= 5 ? 108000 : 216000;
     
     // Savings
     const savings = traditionalTotal - halogateCost;

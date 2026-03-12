@@ -49,7 +49,7 @@ const tierEconomics: TierEconomics[] = [
     name: "Registered",
     color: "text-slate-600 dark:text-slate-400",
     bgColor: "bg-slate-100 dark:bg-slate-800/50",
-    discount: 15,
+    discount: 20,
     bountyRate: 5,
     residualRate: 1,
     mdfRate: 0,
@@ -65,66 +65,69 @@ const tierEconomics: TierEconomics[] = [
     residualRate: 2,
     mdfRate: 2,
     clientsRequired: 3,
-    arrRequired: 250000,
+    arrRequired: 162000,
   },
   {
     name: "Gold",
     color: "text-yellow-600 dark:text-yellow-400",
     bgColor: "bg-yellow-100 dark:bg-yellow-900/30",
-    discount: 35,
+    discount: 30,
     bountyRate: 10,
     residualRate: 3,
     mdfRate: 4,
     clientsRequired: 10,
-    arrRequired: 750000,
+    arrRequired: 540000,
   },
   {
     name: "Platinum",
     color: "text-purple-600 dark:text-purple-400",
     bgColor: "bg-purple-100 dark:bg-purple-900/30",
-    discount: 40,
+    discount: 35,
     bountyRate: 12,
     residualRate: 4,
     mdfRate: 6,
     clientsRequired: 25,
-    arrRequired: 2000000,
+    arrRequired: 1350000,
   },
 ];
 
 const halogatePricing = [
-  { tier: "Growth", monthly: 2667, annual: 32000 },
-  { tier: "Scale", monthly: 5417, annual: 65000 },
-  { tier: "Enterprise", monthly: 16250, annual: 195000 },
-  { tier: "Enterprise+", monthly: 28333, annual: 340000 },
+  { tier: "Essentials", monthly: 1667, annual: 20000 },
+  { tier: "Professional", monthly: 4500, annual: 54000 },
+  { tier: "Business", monthly: 9000, annual: 108000 },
+  { tier: "Enterprise", monthly: 18000, annual: 216000 },
+  { tier: "Protocol (Blockchain)", monthly: 6250, annual: 75000 },
+  { tier: "Exchange (Blockchain)", monthly: 12500, annual: 150000 },
+  { tier: "Global (Blockchain)", monthly: 25000, annual: 300000 },
 ];
 
 const dealScenarios = [
   {
-    name: "Growth Company",
-    halogateProduct: "Growth",
-    dealValue: 2667,
-    clientProfile: "Series A/B, 50-200 employees",
-    salesCycle: "4-6 weeks",
+    name: "Small Business",
+    halogateProduct: "Essentials",
+    dealValue: 1667,
+    clientProfile: "Startup / SMB, 1-50 employees",
+    salesCycle: "2-4 weeks",
   },
   {
-    name: "Scale Company",
-    halogateProduct: "Scale",
-    dealValue: 5417,
-    clientProfile: "Series B-C, 200-500 employees",
-    salesCycle: "6-10 weeks",
+    name: "Mid-Market",
+    halogateProduct: "Professional",
+    dealValue: 4500,
+    clientProfile: "Growth company, 50-500 employees",
+    salesCycle: "4-8 weeks",
   },
   {
     name: "Enterprise",
-    halogateProduct: "Enterprise",
-    dealValue: 16250,
-    clientProfile: "Series C+, 500-2000 employees",
-    salesCycle: "10-14 weeks",
+    halogateProduct: "Business",
+    dealValue: 9000,
+    clientProfile: "Mid-enterprise, 500-2000 employees",
+    salesCycle: "8-14 weeks",
   },
   {
     name: "Large Enterprise",
-    halogateProduct: "Enterprise+",
-    dealValue: 28333,
-    clientProfile: "Public/Fortune 500, 2000+ employees",
+    halogateProduct: "Enterprise",
+    dealValue: 18000,
+    clientProfile: "Large enterprise / regulated industry, 2000+ employees",
     salesCycle: "12-20 weeks",
   },
 ];
@@ -140,7 +143,7 @@ function formatCurrency(amount: number): string {
 
 function EarningsCalculator() {
   const [totalClients, setTotalClients] = useState([8]);
-  const [avgDealValue, setAvgDealValue] = useState([2667]);
+  const [avgDealValue, setAvgDealValue] = useState([4500]);
   const [partnerTier, setPartnerTier] = useState("Gold");
   const [earningsModel, setEarningsModel] = useState<"referral" | "reseller">("referral");
 
@@ -237,8 +240,8 @@ function EarningsCalculator() {
             <Slider
               value={avgDealValue}
               onValueChange={setAvgDealValue}
-              min={649}
-              max={11999}
+              min={1667}
+              max={25000}
               step={100}
               className="w-full"
               data-testid="slider-deal-value"
@@ -433,6 +436,18 @@ function TierProgression() {
             <span className="text-muted-foreground">Market Development Funds for co-marketing activities</span>
           </div>
         </div>
+        <div className="mt-4 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-sm space-y-2">
+          <p className="font-medium text-amber-700 dark:text-amber-400">MAP Policy — Minimum Advertised Price</p>
+          <p className="text-muted-foreground">
+            Resellers must sell at or above Halogate list price. Your partner discount is your margin — it is not to be passed through as a discount to end clients. Pricing consistency protects the value of the platform for all partners.
+          </p>
+        </div>
+        <div className="mt-4 p-4 rounded-lg border border-blue-500/30 bg-blue-500/5 text-sm space-y-2">
+          <p className="font-medium text-blue-700 dark:text-blue-400">Support Responsibilities</p>
+          <p className="text-muted-foreground">
+            Resellers own Tier 1 client support — onboarding, training, and day-to-day questions. Halogate handles Tier 2+ technical escalations. Business and Enterprise clients receive a named Halogate account manager for strategic reviews; resellers remain the primary relationship contact.
+          </p>
+        </div>
       </CardContent>
     </Card>
   );
@@ -443,50 +458,50 @@ function TimeToProfit() {
     {
       month: 1,
       event: "First Client Close",
-      referralEarnings: "$30/mo residual + $150 bounty",
-      resellerEarnings: "$600/mo margin",
+      referralEarnings: "$45/mo residual + $225 bounty",
+      resellerEarnings: "$900/mo margin",
       tier: "Registered",
-      description: "Close your first client at $3K/mo. Referral: 1% residual + 5% bounty. Reseller: 20% margin.",
+      description: "Close your first client at $4,500/mo. Referral: 1% residual + 5% bounty. Reseller: 20% margin.",
     },
     {
       month: 3,
       event: "Silver Tier Achieved",
-      referralEarnings: "$180/mo residual",
-      resellerEarnings: "$2,700/mo margin",
+      referralEarnings: "$270/mo residual",
+      resellerEarnings: "$3,375/mo margin",
       tier: "Silver",
-      description: "3 clients at $3K/mo = $108K ARR. Unlock 30% discount, 8% bounty, 2% residual.",
+      description: "3 clients at $4,500/mo = $162K ARR. Unlock 25% discount, 8% bounty, 2% residual.",
     },
     {
       month: 6,
       event: "Sustainable Revenue",
-      referralEarnings: "$360/mo residual",
-      resellerEarnings: "$5,400/mo margin",
+      referralEarnings: "$540/mo residual",
+      resellerEarnings: "$6,750/mo margin",
       tier: "Silver",
-      description: "6 clients = $216K ARR. Predictable monthly recurring income.",
+      description: "6 clients = $324K ARR. Predictable monthly recurring income established.",
     },
     {
       month: 9,
       event: "Gold Tier Threshold",
-      referralEarnings: "$720/mo residual",
-      resellerEarnings: "$9,600/mo margin",
+      referralEarnings: "$1,350/mo residual",
+      resellerEarnings: "$13,500/mo margin",
       tier: "Gold",
-      description: "8 clients = $288K ARR. 40% discount, 10% bounty, 3% residual.",
+      description: "10 clients = $540K ARR. 30% discount, 10% bounty, 3% residual.",
     },
     {
       month: 12,
       event: "Full-Time Potential",
-      referralEarnings: "$1,080/mo residual",
-      resellerEarnings: "$14,400/mo margin",
+      referralEarnings: "$1,890/mo residual",
+      resellerEarnings: "$18,900/mo margin",
       tier: "Gold",
-      description: "12 clients = $432K ARR. Reseller income can replace full-time salary.",
+      description: "14 clients = $756K ARR. Reseller income exceeds a senior executive salary.",
     },
     {
       month: 18,
       event: "Platinum Partner",
-      referralEarnings: "$1,800/mo residual",
-      resellerEarnings: "$22,500/mo margin",
+      referralEarnings: "$3,600/mo residual",
+      resellerEarnings: "$31,500/mo margin",
       tier: "Platinum",
-      description: "15+ clients = $540K+ ARR. 50% discount, 12% bounty, 4% residual.",
+      description: "20+ clients = $1.08M+ ARR. 35% discount, 12% bounty, 4% residual.",
     },
   ];
 
@@ -555,8 +570,8 @@ function TimeToProfit() {
         </div>
         <div className="mt-6 p-4 rounded-lg bg-muted/50 text-sm">
           <p className="text-muted-foreground">
-            Projections based on Professional tier ($2,999/mo) average deal size. 
-            Actual earnings vary by product mix and client retention rates.
+            Projections based on Professional tier ($4,500/mo) average deal size.
+            Actual earnings vary by product mix and client retention rates. All contracts are annual — monthly figures reflect annual commitment divided by 12.
           </p>
         </div>
       </CardContent>
@@ -699,7 +714,7 @@ function QuickWins() {
     {
       icon: Target,
       title: "Focus on Professional Tier",
-      description: "At $2,999/mo, Professional offers the best balance of deal size and close rate. One deal = $1,200 margin + $300 bounty.",
+      description: "At $4,500/mo, Professional offers the best balance of deal size and close rate. One Gold deal = $1,350/mo margin + $450 bounty.",
       impact: "High",
     },
     {
@@ -716,8 +731,8 @@ function QuickWins() {
     },
     {
       icon: Clock,
-      title: "Annual Prepay Incentive",
-      description: "Clients who prepay annually get 2 months free. You get 12 months commission upfront.",
+      title: "Annual Contracts Only",
+      description: "All Halogate subscriptions are annual. Clients commit upfront — you collect a full year of margin or residuals at close, not month by month.",
       impact: "Medium",
     },
     {
@@ -729,7 +744,7 @@ function QuickWins() {
     {
       icon: PiggyBank,
       title: "Tier Up Quickly",
-      description: "3 clients in first 90 days = Silver tier = 10% more discount. Front-load your pipeline.",
+      description: "3 clients in first 90 days = Silver tier. 10 clients = Gold (30% discount). Front-load your pipeline to unlock better margins.",
       impact: "High",
     },
   ];
@@ -803,10 +818,10 @@ export default function PartnerProfitability() {
                 Reseller Year 1 Potential
               </div>
               <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                $115K+
+                $130K+
               </div>
               <div className="text-xs text-muted-foreground">
-                8 clients at Gold (40% margin)
+                8 clients at Gold (30% margin)
               </div>
             </CardContent>
           </Card>
@@ -821,7 +836,7 @@ export default function PartnerProfitability() {
                 3 Clients
               </div>
               <div className="text-xs text-muted-foreground">
-                Unlock 30% discount
+                Unlock 25% discount
               </div>
             </CardContent>
           </Card>
@@ -833,7 +848,7 @@ export default function PartnerProfitability() {
                 Avg Deal Value
               </div>
               <div className="text-2xl font-bold">
-                $2,999/mo
+                $4,500/mo
               </div>
               <div className="text-xs text-muted-foreground">
                 Professional tier

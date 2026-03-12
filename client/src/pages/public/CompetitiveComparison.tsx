@@ -104,10 +104,10 @@ const comparisonData: ComparisonCategory[] = [
     icon: DollarSign,
     rows: [
       { feature: "Published Pricing", halogate: "yes", onetrust: "no", vanta: "Partial", drata: "no", cyberarrow: "no" },
-      { feature: "Starter (Annual)", halogate: "$12,000", onetrust: "$11,500+", vanta: "$7,500+", drata: "$10,000+", cyberarrow: "Contact sales" },
-      { feature: "Business (Annual)", halogate: "$48,000", onetrust: "$40,000+", vanta: "$19,000+", drata: "$20,000+", cyberarrow: "Contact sales" },
-      { feature: "Enterprise (Annual)", halogate: "$96,000", onetrust: "$150,000+", vanta: "$80,000+", drata: "$80,000+", cyberarrow: "$50K-150K+" },
-      { feature: "Web3 Founding Partner", halogate: "$48K (50% off)", onetrust: "N/A", vanta: "N/A", drata: "N/A", cyberarrow: "N/A" },
+      { feature: "Essentials (Annual)", halogate: "$20,000", onetrust: "$11,500+", vanta: "$7,500+", drata: "$10,000+", cyberarrow: "Contact sales" },
+      { feature: "Business (Annual)", halogate: "$108,000", onetrust: "$40,000+", vanta: "$19,000+", drata: "$20,000+", cyberarrow: "Contact sales" },
+      { feature: "Enterprise (Annual)", halogate: "$216,000+", onetrust: "$150,000+", vanta: "$80,000+", drata: "$80,000+", cyberarrow: "$50K-150K+" },
+      { feature: "Blockchain Protocol (Annual)", halogate: "$75,000", onetrust: "N/A", vanta: "N/A", drata: "N/A", cyberarrow: "N/A" },
       { feature: "Framework Add-on Fees", halogate: "no", onetrust: "Per module", vanta: "$5K each", drata: "$5K each", cyberarrow: "Included" },
       { feature: "Price Increase Caps", halogate: "yes", onetrust: "10-80%", vanta: "10-40%", drata: "10-40%", cyberarrow: "Unknown" },
     ],
@@ -139,7 +139,7 @@ const blockchainToolsComparison: BlockchainToolRow[] = [
   { tool: "Scorechain", focus: "AML/Compliance", annualCost: "Custom", miCa: false, dora: false, travelRule: true, grc: false },
   { tool: "Elliptic", focus: "Risk Detection", annualCost: "$50K+", miCa: false, dora: false, travelRule: true, grc: false },
   { tool: "MiCA Consulting", focus: "Licensing", annualCost: "€150K-500K (project)", miCa: true, dora: false, travelRule: false, grc: false },
-  { tool: "Halogate", focus: "Full Compliance Platform", annualCost: "$48K-192K", miCa: true, dora: true, travelRule: true, grc: true },
+  { tool: "Halogate", focus: "Full Compliance Platform", annualCost: "$75K-300K+", miCa: true, dora: true, travelRule: true, grc: true },
 ];
 
 function renderValue(value: FeatureValue) {

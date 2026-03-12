@@ -105,8 +105,8 @@ const clientFormSchema = z.object({
   primaryContactTitle: z.string().optional(),
   complianceNeeds: z.string().optional(),
   estimatedSeats: z.coerce.number().min(1, "Please enter estimated seats").optional(),
-  selectedTier: z.enum(["starter", "professional", "business", "enterprise", "institutional"], { 
-    required_error: "Please select a subscription tier" 
+  selectedTier: z.enum(["essentials", "professional", "business", "enterprise", "protocol", "exchange", "global"], {
+    required_error: "Please select a subscription tier"
   }),
   expectedCloseDate: z.string().optional(),
   resellerNotes: z.string().optional(),
@@ -143,11 +143,15 @@ const companyTypes = [
 ];
 
 const subscriptionTiers = [
-  { value: "starter", label: "Starter - $999/mo, 3 seats" },
-  { value: "professional", label: "Professional - $3,999/mo, 10 seats" },
-  { value: "business", label: "Business - $7,999/mo, 25 seats" },
-  { value: "enterprise", label: "Enterprise - $24,999/mo, 100 seats" },
-  { value: "institutional", label: "Institutional - From $49,999/mo" },
+  // Traditional track
+  { value: "essentials",   label: "Essentials — $20,000/yr (up to 10 users)" },
+  { value: "professional", label: "Professional — $54,000/yr (up to 25 users)" },
+  { value: "business",     label: "Business — $108,000/yr (up to 100 users)" },
+  { value: "enterprise",   label: "Enterprise — $216,000+/yr (unlimited users)" },
+  // Blockchain track
+  { value: "protocol",     label: "Protocol (Blockchain) — $75,000/yr" },
+  { value: "exchange",     label: "Exchange (Blockchain) — $150,000/yr" },
+  { value: "global",       label: "Global (Blockchain) — $300,000+/yr" },
 ];
 
 const steps = [

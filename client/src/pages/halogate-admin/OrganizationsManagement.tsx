@@ -69,13 +69,20 @@ interface TenantSummary {
 }
 
 const SUBSCRIPTION_TIERS = [
-  { value: "essentials", label: "Essentials - $649/mo" },
-  { value: "diy", label: "DIY - $799/mo" },
-  { value: "starter", label: "Starter - $1,499/mo" },
-  { value: "professional", label: "Professional - $2,999/mo" },
-  { value: "enterprise", label: "Enterprise - $6,999/mo" },
-  { value: "enterprise_plus", label: "Enterprise+ - $11,999/mo" },
-  { value: "custom", label: "Custom - $18,999/mo" },
+  // Current tiers
+  { value: "essentials",   label: "Essentials — $20,000/yr" },
+  { value: "professional", label: "Professional — $54,000/yr" },
+  { value: "business",     label: "Business — $108,000/yr" },
+  { value: "enterprise",   label: "Enterprise — $216,000+/yr" },
+  // Blockchain track
+  { value: "protocol",     label: "Protocol (Blockchain) — $75,000/yr" },
+  { value: "exchange",     label: "Exchange (Blockchain) — $150,000/yr" },
+  { value: "global",       label: "Global (Blockchain) — $300,000+/yr" },
+  // Legacy / special
+  { value: "diy",             label: "DIY (Legacy)" },
+  { value: "starter",         label: "Starter (Legacy)" },
+  { value: "enterprise_plus", label: "Enterprise Plus (Legacy)" },
+  { value: "custom",          label: "Custom — negotiated" },
 ];
 
 const INDUSTRIES = [

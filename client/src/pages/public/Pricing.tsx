@@ -40,8 +40,6 @@ import {
   FileCheck,
   Link2,
   Database,
-  CheckCircle,
-  AlertCircle,
 } from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 
@@ -75,108 +73,116 @@ interface PricingTier {
 const traditionalTiers: PricingTier[] = [
   {
     id: "starter",
-    name: "Starter",
-    description: "For startups building compliance foundations",
-    annualPrice: 12000,
-    annualDisplay: "$12,000",
+    name: "Essentials",
+    description: "Your first compliance certification, fully automated. Audit-ready in weeks, not months.",
+    annualPrice: 20000,
+    annualDisplay: "$20,000",
     icon: Rocket,
     popular: false,
     track: "traditional",
-    target: "Seed/Series A, 10-50 employees",
-    supportLevel: "Self-service",
-    cta: "Start Free Trial",
-    ctaLink: "/consultation?tier=starter",
+    target: "Seed/Series A, 10–50 employees",
+    supportLevel: "In-app chat + email · 3 business days · Mon–Fri 9am–6pm CST",
+    cta: "Book Demo",
+    ctaLink: "/consultation?tier=essentials",
     caps: {
-      users: "Up to 5",
-      regulations: "5 frameworks",
-      dsars: "25/year",
+      users: "Up to 10",
+      regulations: "1 framework",
+      dsars: "50/year",
       integrations: "10",
       aiQueries: "500/month",
     },
     features: [
-      "Compliance readiness assessment",
-      "Policy template library (50+ templates)",
-      "Basic risk register",
-      "Compliance task tracking",
-      "Documentation management",
-      "Basic vendor risk tracking",
-      "DSAR intake & tracking",
-      "Self-service onboarding",
-      "Knowledge base access",
+      "1 framework — SOC 2, GDPR, HIPAA, ISO 27001, or CCPA (your choice)",
+      "Full control library with automated evidence collection",
+      "Policy template library with lifecycle management and version history",
+      "Risk register and compliance task tracking",
+      "DSAR intake, SLA tracking, and multi-jurisdiction response templates",
+      "Compliance readiness scoring with gap visibility",
+      "Audit trail and evidence library",
+      "Self-guided onboarding with video walkthroughs and knowledge base",
+      "In-app chat and email support — 3 business day response, Mon–Fri 9am–6pm CST",
     ],
   },
   {
     id: "professional",
     name: "Professional",
-    description: "For growing companies with US privacy needs",
-    annualPrice: 24000,
-    annualDisplay: "$24,000",
+    description: "Replace your DSAR tracker, vendor spreadsheet, and compliance checklist with one automated program.",
+    annualPrice: 54000,
+    annualDisplay: "$54,000",
     icon: Shield,
     popular: false,
     track: "traditional",
-    target: "Series A/B, 50-150 employees",
-    supportLevel: "Email support",
+    target: "Series A/B, 50–150 employees",
+    supportLevel: "Guided onboarding + email · 1 business day · Mon–Fri 9am–6pm CST",
     cta: "Book Demo",
     ctaLink: "/consultation?tier=professional",
     caps: {
-      users: "Up to 10",
-      regulations: "8 frameworks",
-      dsars: "100/year",
+      users: "Up to 25",
+      regulations: "3 frameworks",
+      dsars: "Unlimited",
       integrations: "15",
       aiQueries: "1,500/month",
     },
     features: [
-      "Everything in Starter, plus:",
-      "CCPA/CPRA compliance",
-      "Full DSAR workflow (included)",
-      "Vendor risk management (included)",
-      "Gap analysis tools",
-      "Complete audit trail",
-      "Email support (1 business day)",
+      "Everything in Essentials, plus:",
+      "3 frameworks — any combination from the full library",
+      "Full DSAR workflow — multi-jurisdiction SLA, automated notifications, redaction",
+      "Vendor risk management — onboarding, questionnaires, risk scoring (up to 15 vendors)",
+      "Cross-framework gap analysis",
+      "Policy acceptance workflows — employee sign-off, tracked and auditable",
+      "Training program management with completion tracking",
+      "Incident response tracking and breach notification workflows",
+      "Regulatory change monitoring for all active frameworks",
+      "Guided onboarding — 3 structured setup calls (kickoff, config review, go-live)",
+      "Email and chat support — 1 business day response, Mon–Fri 9am–6pm CST",
     ],
   },
   {
     id: "business",
     name: "Business",
-    description: "For companies with global privacy & security obligations",
-    annualPrice: 48000,
-    annualDisplay: "$48,000",
+    description: "The platform that replaces a $150K+ stack of point solutions. AI runs your evidence. You run your business.",
+    annualPrice: 108000,
+    annualDisplay: "$108,000",
     icon: Building2,
     popular: true,
     track: "traditional",
-    target: "Series B+, 150-500 employees",
-    supportLevel: "Priority email support",
+    target: "Series B+, 150–500 employees",
+    supportLevel: "Named account manager · Same-day response · Mon–Fri 9am–6pm CST",
     cta: "Book Demo",
     ctaLink: "/consultation?tier=business",
     caps: {
-      users: "Up to 25",
-      regulations: "12 frameworks",
-      dsars: "250/year",
-      integrations: "25",
-      aiQueries: "5,000/month",
+      users: "Up to 100",
+      regulations: "All 75+ frameworks",
+      dsars: "Unlimited",
+      integrations: "50",
+      aiQueries: "10,000/month",
     },
     features: [
       "Everything in Professional, plus:",
-      "GDPR compliance module",
-      "SOC 2 Type I/II preparation",
-      "ISO 27001 readiness",
-      "Full DSAR automation",
-      "Vendor risk management",
-      "API access",
-      "Priority support (same day)",
+      "All 75+ frameworks — GDPR, SOC 2, ISO 27001, HIPAA, PCI DSS, NIST, and more",
+      "AI compliance recommendations — gap remediation and control implementation guidance",
+      "Automated evidence collection — workflow-driven and continuous, not manual uploads",
+      "DSAR automation — AI-powered PII detection, automated redaction, crypto shredding",
+      "Vendor risk — full lifecycle, continuous monitoring, unlimited vendors, DPA management",
+      "Audit preparation suite — readiness scoring, pre-flight checks, auditor workspaces, evidence packaging",
+      "BCDR planning, testing records, and continuity evidence",
+      "API access + SSO/SAML",
+      "OCC Charter Module eligible (add-on)",
+      "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
+      "Critical incident escalation — 4-hour response during business hours for platform or audit emergencies",
     ],
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    description: "For large enterprises with complex compliance needs",
-    annualPrice: 96000,
-    annualDisplay: "$96,000",
+    description: "Autonomous compliance at scale. Your team governs the program — agents run it.",
+    annualPrice: 216000,
+    annualDisplay: "$216,000+",
     icon: Crown,
     popular: false,
     track: "traditional",
     target: "Mid-market to Enterprise, 500+ employees",
-    supportLevel: "Dedicated success manager",
+    supportLevel: "Dedicated CSM · Slack channel · Quarterly reviews · After-hours critical line",
     cta: "Contact Sales",
     ctaLink: "/consultation?tier=enterprise",
     caps: {
@@ -188,13 +194,18 @@ const traditionalTiers: PricingTier[] = [
     },
     features: [
       "Everything in Business, plus:",
-      "HIPAA, PCI DSS, NIST CSF",
-      "Multi-entity governance",
-      "Enterprise SSO (SAML/OIDC)",
-      "Custom integrations",
-      "Dedicated success manager",
-      "Quarterly strategic reviews",
-      "Audit preparation support",
+      "Predictive analytics — control failure forecasting, risk prediction, audit readiness scoring",
+      "Autonomous compliance agents — continuous evidence collection, gap remediation, and monitoring",
+      "Zero-knowledge proof support — compliance attestations without revealing underlying data",
+      "Multi-entity governance — separate programs per entity with unified executive reporting",
+      "Custom integrations and unlimited API",
+      "White-glove onboarding — dedicated 6-week implementation program",
+      "OCC Charter Module eligible (add-on)",
+      "Dedicated customer success manager (single named contact)",
+      "Direct Slack or Teams channel with the Halogate team",
+      "Quarterly strategic reviews — program health, roadmap, upcoming audits",
+      "Guaranteed same-day response Mon–Fri 9am–6pm CST",
+      "After-hours critical incident line — platform outages, security events, live audit emergencies",
     ],
   },
 ];
@@ -203,80 +214,83 @@ const blockchainTiers: PricingTier[] = [
   {
     id: "protocol",
     name: "Protocol",
-    description: "For DeFi protocols and blockchain projects",
-    annualPrice: 48000,
-    annualDisplay: "$48,000",
+    description: "Everything a DeFi protocol needs to operate under MiCA — without assembling three separate tools.",
+    annualPrice: 75000,
+    annualDisplay: "$75,000",
     icon: Wallet,
     popular: false,
     track: "traditional",
-    target: "DeFi protocols, NFT platforms",
-    supportLevel: "Guided onboarding",
+    target: "DeFi protocols, NFT platforms, DAOs",
+    supportLevel: "Guided onboarding + email · 1 business day · Mon–Fri 9am–6pm CST",
     cta: "Book Demo",
     ctaLink: "/consultation?tier=protocol",
     caps: {
-      users: "Up to 10",
-      regulations: "10 frameworks",
-      dsars: "100/year",
-      integrations: "20 (incl. blockchain)",
+      users: "Up to 25",
+      regulations: "All + blockchain frameworks",
+      dsars: "Unlimited",
+      integrations: "25 (incl. blockchain)",
       aiQueries: "3,000/month",
       chains: "5 chains",
       wallets: "1,000 wallets",
     },
     features: [
       "All Professional features, plus:",
-      "MiCA readiness pathway",
+      "MiCA readiness pathway with NCA Passport tracker",
       "DORA awareness framework",
-      "Travel Rule basics (IVMS101)",
-      "Wallet address inventory",
-      "Integrates with Chainalysis, TRM Labs",
-      "VASP registration guidance",
-      "Blockchain regulatory calendar",
+      "Travel Rule — IVMS101 format, VASP directory, transaction monitoring",
+      "Wallet address inventory and compliance tracking",
+      "Chainalysis, Elliptic, and TRM Labs integration",
+      "VASP registration guidance and blockchain regulatory calendar",
+      "Guided onboarding — 3 structured setup calls (kickoff, config review, go-live)",
+      "Email and chat support — 1 business day response, Mon–Fri 9am–6pm CST",
     ],
   },
   {
     id: "exchange",
     name: "Exchange",
-    description: "For regional exchanges and large protocols",
-    annualPrice: 96000,
-    annualDisplay: "$96,000",
+    description: "The only platform that handles your MiCA examination and SOC 2 audit in a single evidence chain.",
+    annualPrice: 150000,
+    annualDisplay: "$150,000",
     icon: Zap,
     popular: true,
     track: "traditional",
     target: "Regional exchanges, major protocols",
-    supportLevel: "Direct team access",
+    supportLevel: "Named account manager · Same-day response · Mon–Fri 9am–6pm CST",
     cta: "Book Demo",
     ctaLink: "/consultation?tier=exchange",
     caps: {
-      users: "Up to 30",
-      regulations: "25 frameworks",
-      dsars: "300/year",
-      integrations: "50 (incl. blockchain)",
-      aiQueries: "10,000/month",
+      users: "Up to 75",
+      regulations: "All + blockchain frameworks",
+      dsars: "Unlimited",
+      integrations: "75 (incl. blockchain)",
+      aiQueries: "15,000/month",
       chains: "15 chains",
       wallets: "10,000 wallets",
     },
     features: [
       "All Protocol features, plus:",
-      "Full MiCA compliance",
-      "DORA operational resilience",
-      "Travel Rule (Notabene, TRISA integration)",
-      "Chain Evidence Mesh",
-      "SOC 2 + ISO 27001 prep",
-      "AML/KYC workflow coordination",
-      "Priority support (same day)",
+      "Full MiCA compliance + DORA operational resilience workflows",
+      "Travel Rule — 6 providers: Notabene, TRISA, Sygna, Veriscope, 21 Analytics, Sumsub",
+      "On-chain attestation and Bitcoin/Ethereum evidence anchoring",
+      "Chain Evidence Mesh — cryptographically verifiable audit trails across 15 networks",
+      "AI compliance recommendations and automated evidence collection",
+      "AML/KYC workflow coordination and stablecoin reserve monitoring",
+      "Smart contract audit tracking",
+      "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
+      "Critical incident escalation — 4-hour response during business hours",
     ],
   },
   {
     id: "global",
     name: "Global",
-    description: "For top-tier exchanges and global platforms",
-    annualPrice: 192000,
-    annualDisplay: "$192,000",
+    description: "Autonomous blockchain compliance at institutional scale. Built for exchanges that can't afford gaps.",
+    annualPrice: 300000,
+    annualDisplay: "$300,000+",
     icon: Globe,
     popular: false,
     track: "traditional",
-    target: "Top 50 exchanges, global platforms",
-    supportLevel: "Dedicated success manager",
+    target: "Top-tier exchanges, global platforms",
+    supportLevel: "Dedicated CSM · Slack channel · Quarterly reviews · After-hours critical line",
     cta: "Contact Sales",
     ctaLink: "/consultation?tier=global",
     caps: {
@@ -290,116 +304,22 @@ const blockchainTiers: PricingTier[] = [
     },
     features: [
       "All Exchange features, plus:",
-      "GENIUS Act compliance",
-      "Multi-jurisdiction VASP licensing",
-      "Smart contract audit prep",
-      "DAO governance frameworks",
-      "Stablecoin reserve compliance",
-      "On-chain attestations",
-      "Dedicated success manager",
-      "Quarterly strategic reviews",
+      "Zero-knowledge compliance proofs — attest to regulators without revealing underlying data",
+      "Autonomous blockchain compliance agents — continuous monitoring across 30+ networks",
+      "Predictive risk analytics — control failure forecasting and audit readiness scoring",
+      "Multi-jurisdiction VASP licensing and sovereign regulatory reporting (CARF)",
+      "GENIUS Act compliance and DAO governance frameworks",
+      "Multi-entity governance with unified executive reporting",
+      "Dedicated customer success manager (single named contact)",
+      "Direct Slack or Teams channel with the Halogate team",
+      "Quarterly strategic reviews — program health, roadmap, upcoming regulatory changes",
+      "Guaranteed same-day response Mon–Fri 9am–6pm CST",
+      "After-hours critical incident line — platform outages, security events, live regulatory emergencies",
     ],
   },
 ];
 
-const bankingTiers: PricingTier[] = [
-  {
-    id: "occ-assessment",
-    name: "Assessment",
-    description: "For banks exploring digital asset custody readiness",
-    annualPrice: 35000,
-    annualDisplay: "$35,000",
-    icon: FileCheck,
-    popular: false,
-    track: "traditional",
-    target: "Community banks, trust companies exploring crypto custody",
-    supportLevel: "Self-service with guided assessment",
-    cta: "Start Assessment",
-    ctaLink: "/consultation?tier=occ-assessment",
-    caps: {
-      users: "Up to 5",
-      regulations: "OCC frameworks",
-      dsars: "N/A",
-      integrations: "N/A",
-      aiQueries: "Included",
-    },
-    features: [
-      "Full 8-domain readiness questionnaire",
-      "Automated gap analysis across 127 controls",
-      "Board-ready PDF assessment report",
-      "OCC Interpretive Letter mapping (IL 1170-1188)",
-      "Readiness scoring by domain",
-      "90-day platform access",
-    ],
-    isCustom: false,
-  },
-  {
-    id: "occ-standalone",
-    name: "Standalone Program",
-    description: "Complete OCC examination readiness for digital asset custody",
-    annualPrice: 175000,
-    annualDisplay: "$175,000",
-    icon: Building2,
-    popular: true,
-    track: "traditional",
-    target: "Banks committed to launching crypto custody operations",
-    supportLevel: "Direct team access",
-    cta: "Contact Sales",
-    ctaLink: "/consultation?tier=occ-standalone",
-    caps: {
-      users: "Up to 25",
-      regulations: "OCC frameworks + NIST",
-      dsars: "N/A",
-      integrations: "CSV/Excel/API export",
-      aiQueries: "Unlimited",
-    },
-    features: [
-      "Everything in Assessment, plus:",
-      "127 controls with evidence tracking",
-      "65 examination procedures with workflows",
-      "Policy & procedure templates (all 8 domains)",
-      "RACI matrix with owner assignment",
-      "Examiner evidence package export (PDF)",
-      "Quarterly board reporting packages",
-      "5 read-only examiner portal seats",
-      "Regulatory change alerts",
-      "Remediation workflow & task tracking",
-      "Staffing model & committee templates",
-    ],
-  },
-  {
-    id: "occ-addon",
-    name: "Enterprise + OCC",
-    description: "OCC program added to full Halogate Enterprise platform",
-    annualPrice: 85000,
-    annualDisplay: "+$85,000",
-    icon: Crown,
-    popular: false,
-    track: "traditional",
-    target: "Enterprise customers expanding into digital asset custody",
-    supportLevel: "Dedicated success manager",
-    cta: "Contact Sales",
-    ctaLink: "/consultation?tier=occ-addon",
-    caps: {
-      users: "Unlimited (Enterprise)",
-      regulations: "All 75 + OCC crypto",
-      dsars: "Unlimited",
-      integrations: "Unlimited + API",
-      aiQueries: "Unlimited",
-    },
-    features: [
-      "Full Enterprise platform ($96K/yr base), plus:",
-      "Complete OCC examination readiness program",
-      "Unified evidence collection across all frameworks",
-      "Cross-framework control mapping (OCC + SOC 2 + ISO)",
-      "API access for GRC integration (Archer, ServiceNow)",
-      "Examiner portal with full audit trail",
-      "Board reporting across all compliance programs",
-      "Multi-entity support for bank holding companies",
-      "Dedicated success manager",
-    ],
-  },
-];
+// OCC module is an add-on, not a separate tier — surfaced as a callout below traditional cards
 
 const comparisonFeatures = [
   { 
@@ -463,8 +383,8 @@ const comparisonFeatures = [
 
 const faqData = [
   {
-    question: "Why are there three pricing tracks?",
-    answer: "Traditional track serves fintechs and enterprises needing standard compliance (GDPR, SOC 2, ISO 27001, HIPAA). Blockchain track includes all traditional features PLUS blockchain-specific capabilities: MiCA, DORA, Travel Rule, and Chain Evidence Mesh. Banking track is purpose-built for OCC-supervised institutions entering digital asset custody, with examination readiness mapped to Interpretive Letters 1170-1188.",
+    question: "Why are there two pricing tracks?",
+    answer: "The Traditional track serves fintechs, enterprises, and regulated industries needing GDPR, SOC 2, ISO 27001, and HIPAA compliance. The Blockchain track includes all Traditional features PLUS blockchain-specific capabilities: MiCA, DORA, Travel Rule, and Chain Evidence Mesh. Banks entering digital asset custody can add the OCC Charter Module to any Business or Enterprise plan.",
   },
   {
     question: "Why doesn't Halogate show monthly pricing?",
@@ -503,20 +423,12 @@ const faqData = [
     answer: "Most customers are live within 2-4 weeks. Enterprise deployments with complex integrations may take 6-8 weeks. We provide onboarding support appropriate to your tier.",
   },
   {
-    question: "What is the OCC Crypto Custody Audit Program?",
-    answer: "Our flagship banking product for institutions entering digital asset custody. It provides a complete examination readiness framework with 127 controls across 8 domains, mapped to OCC Interpretive Letters (IL 1170-1188) and Handbook sections. Available as a standalone program ($175K/yr), an add-on to Enterprise ($85K/yr), or a one-time readiness assessment ($35K).",
+    question: "Do you offer OCC digital asset custody compliance?",
+    answer: "Yes, as an add-on module to Business or Enterprise plans (+$75,000/yr). The OCC Charter Module adds 127 controls across 8 domains mapped to OCC Interpretive Letters 1170-1188, examination readiness workflows, policy templates, an examiner portal, and board reporting. A one-time Charter Readiness Assessment ($45,000) is also available for institutions that want a gap analysis before committing to an ongoing program. Contact sales to discuss.",
   },
   {
-    question: "Who needs the OCC program?",
-    answer: "Any OCC-supervised institution considering digital asset custody: national banks, federal savings associations, trust companies, and entities seeking OCC charters. It's also valuable for fintechs partnering with banks on crypto custody services.",
-  },
-  {
-    question: "What's the difference between the Assessment and the full Standalone Program?",
-    answer: "The Assessment ($35K, one-time) gives you a 90-day window to run a gap analysis and produce a board-ready report showing where you stand across all 127 controls. The Standalone Program ($175K/yr) is the operational platform: evidence tracking, remediation workflows, examiner portal, policy templates, and ongoing regulatory updates. Most banks start with the Assessment and upgrade when they're ready to operationalize.",
-  },
-  {
-    question: "Can I export data for OCC examiners?",
-    answer: "Yes. The Standalone and Enterprise + OCC tiers include examiner evidence package exports (organized by OCC examination domain), quarterly board reporting PDFs, CSV/Excel data exports, and read-only examiner portal access with full audit trail. The Assessment tier includes a board-ready PDF gap analysis report.",
+    question: "What are your support hours?",
+    answer: "Halogate operates Monday through Friday, 9am–6pm Central Standard Time. All tiers include in-app chat and email support within those hours. Business and Exchange tiers include a named account manager with same-day response. Enterprise and Global tiers add a dedicated CSM, a direct Slack or Teams channel, and an after-hours critical incident line for genuine emergencies — platform outages, active security incidents, or live regulatory examinations. We believe in honest availability over overpromised 24/7 coverage.",
   },
   {
     question: "Is Halogate a law firm, auditor, or consulting firm?",
@@ -633,7 +545,7 @@ function TierCard({ tier, showBlockchainCaps = false, onPaddleCheckout }: { tier
 }
 
 export default function Pricing() {
-  const [activeTrack, setActiveTrack] = useState<"traditional" | "blockchain" | "banking">("traditional");
+  const [activeTrack, setActiveTrack] = useState<"traditional" | "blockchain">("traditional");
   const [paddle, setPaddle] = useState<Paddle>();
   const [priceMap, setPriceMap] = useState<Record<string, string>>({});
 
@@ -745,15 +657,6 @@ export default function Pricing() {
               <SiBitcoin className="h-4 w-4" />
               Blockchain
             </Button>
-            <Button
-              variant={activeTrack === "banking" ? "default" : "ghost"}
-              className="gap-2"
-              onClick={() => setActiveTrack("banking")}
-              data-testid="button-banking-track"
-            >
-              <Building2 className="h-4 w-4" />
-              Banking
-            </Button>
           </div>
         </div>
 
@@ -761,16 +664,9 @@ export default function Pricing() {
         <div className="text-center mb-8">
           {activeTrack === "traditional" ? (
             <div className="max-w-2xl mx-auto">
-              <h2 className="text-2xl font-semibold mb-2">Traditional Track</h2>
+              <h2 className="text-2xl font-semibold mb-2">Compliance Core</h2>
               <p className="text-muted-foreground">
-                For banks, fintechs, healthcare, and enterprises. GDPR, CCPA, SOC 2, ISO 27001, HIPAA, PCI DSS.
-              </p>
-            </div>
-          ) : activeTrack === "banking" ? (
-            <div className="max-w-2xl mx-auto">
-              <h2 className="text-2xl font-semibold mb-2">Banking Track</h2>
-              <p className="text-muted-foreground">
-                For banks, trust companies, and regulated financial institutions entering digital asset custody. OCC examination readiness mapped to Interpretive Letters 1170-1188.
+                For fintechs, healthcare, and enterprises. GDPR, CCPA, SOC 2, ISO 27001, HIPAA, PCI DSS. OCC Banking add-on available on Business and Enterprise.
               </p>
             </div>
           ) : (
@@ -852,7 +748,7 @@ export default function Pricing() {
                     </div>
                     <div className="flex justify-between items-center p-3 rounded-lg bg-primary/10 border border-primary/30">
                       <span className="font-semibold">Halogate Business</span>
-                      <span className="font-mono font-bold text-primary">$48,000/yr</span>
+                      <span className="font-mono font-bold text-primary">$108,000/yr</span>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">One platform, one login, unified data, cryptographic proof</p>
@@ -865,105 +761,57 @@ export default function Pricing() {
           </Card>
         )}
 
-        {activeTrack === "banking" && (
-          <Card className="mb-12 overflow-hidden border-indigo-500/20 bg-gradient-to-r from-indigo-500/5 to-transparent">
-            <CardContent className="p-8">
-              <div className="text-center mb-6">
-                <Badge variant="outline" className="mb-3">
-                  <Building2 className="h-3 w-3 mr-1" />
-                  OCC Examination Readiness
-                </Badge>
-                <h3 className="text-xl font-bold">How Banks Get Examination-Ready Today</h3>
-                <p className="text-sm text-muted-foreground mt-2">Every alternative is more expensive, slower, or goes stale</p>
-              </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20 space-y-3">
-                  <div className="font-semibold text-sm">Big 4 Engagement</div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <div className="flex justify-between gap-2"><span>Cost</span><span className="font-medium">$500K - $1M+</span></div>
-                    <div className="flex justify-between gap-2"><span>Timeline</span><span className="font-medium">6-12 months</span></div>
-                    <div className="flex justify-between gap-2"><span>Stays Current?</span><span className="text-destructive font-medium">No</span></div>
-                  </div>
-                </div>
-                <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20 space-y-3">
-                  <div className="font-semibold text-sm">Boutique Consultant</div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <div className="flex justify-between gap-2"><span>Cost</span><span className="font-medium">$300-600K</span></div>
-                    <div className="flex justify-between gap-2"><span>Timeline</span><span className="font-medium">4-8 months</span></div>
-                    <div className="flex justify-between gap-2"><span>Stays Current?</span><span className="text-destructive font-medium">No</span></div>
-                  </div>
-                </div>
-                <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20 space-y-3">
-                  <div className="font-semibold text-sm">Internal Build</div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <div className="flex justify-between gap-2"><span>Cost</span><span className="font-medium">$400K+/yr</span></div>
-                    <div className="flex justify-between gap-2"><span>Timeline</span><span className="font-medium">12-18 months</span></div>
-                    <div className="flex justify-between gap-2"><span>Stays Current?</span><span className="text-destructive font-medium">Maybe</span></div>
-                  </div>
-                </div>
-                <div className="p-4 rounded-lg bg-indigo-500/10 border border-indigo-500/30 space-y-3">
-                  <div className="font-semibold text-sm text-indigo-600 dark:text-indigo-400">Halogate OCC Program</div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <div className="flex justify-between gap-2"><span>Cost</span><span className="font-medium text-indigo-600 dark:text-indigo-400">$175K/yr</span></div>
-                    <div className="flex justify-between gap-2"><span>Timeline</span><span className="font-medium text-indigo-600 dark:text-indigo-400">30-90 days</span></div>
-                    <div className="flex justify-between gap-2"><span>Stays Current?</span><span className="font-medium text-indigo-600 dark:text-indigo-400">Yes</span></div>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-6 text-center">
-                <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">Codified expertise that stays current as OCC guidance evolves</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Pricing Cards */}
-        <div className={`grid ${activeTrack === "banking" ? "md:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-4"} gap-6 mb-16`}>
-          {applyPriceMap(activeTrack === "traditional" ? traditionalTiers : activeTrack === "blockchain" ? blockchainTiers : bankingTiers).map((tier) => (
-            <TierCard 
-              key={tier.id} 
-              tier={tier} 
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          {applyPriceMap(activeTrack === "traditional" ? traditionalTiers : blockchainTiers).map((tier) => (
+            <TierCard
+              key={tier.id}
+              tier={tier}
               showBlockchainCaps={activeTrack === "blockchain"}
               onPaddleCheckout={paddle ? openPaddleCheckout : undefined}
             />
           ))}
         </div>
 
-        {activeTrack === "banking" && (
-          <div className="space-y-6 mb-12 -mt-8">
-            <div className="text-center">
-              <p className="text-sm text-muted-foreground">
-                Enterprise + OCC pricing shown as add-on cost. Base Enterprise plan ($96,000/yr) required.
-                <br />
-                <span className="text-xs">Total with add-on: $181,000/yr for full platform + OCC examination readiness.</span>
-              </p>
-            </div>
-            <Card className="max-w-3xl mx-auto" data-testid="card-banking-scope">
-              <CardContent className="p-5">
-                <h3 className="text-sm font-semibold mb-3">What This Includes &mdash; and What It Doesn't</h3>
-                <div className="grid sm:grid-cols-2 gap-4 text-xs text-muted-foreground">
-                  <div className="space-y-1.5">
-                    <div className="font-medium text-foreground text-xs mb-1">Platform delivers:</div>
-                    <div className="flex items-start gap-1.5"><CheckCircle className="h-3 w-3 mt-0.5 shrink-0 text-teal-500" /> Examination readiness framework &amp; controls</div>
-                    <div className="flex items-start gap-1.5"><CheckCircle className="h-3 w-3 mt-0.5 shrink-0 text-teal-500" /> Policy templates, evidence workflows, reporting</div>
-                    <div className="flex items-start gap-1.5"><CheckCircle className="h-3 w-3 mt-0.5 shrink-0 text-teal-500" /> Examiner portal &amp; regulatory change alerts</div>
-                    <div className="flex items-start gap-1.5"><CheckCircle className="h-3 w-3 mt-0.5 shrink-0 text-teal-500" /> Gap analysis, scoring, board-ready exports</div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="font-medium text-foreground text-xs mb-1">Your institution owns:</div>
-                    <div className="flex items-start gap-1.5"><AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> Legal counsel &amp; regulatory opinions</div>
-                    <div className="flex items-start gap-1.5"><AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> Custody technology implementation</div>
-                    <div className="flex items-start gap-1.5"><AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> Charter applications &amp; filings</div>
-                    <div className="flex items-start gap-1.5"><AlertCircle className="h-3 w-3 mt-0.5 shrink-0" /> Internal audit execution &amp; attestation</div>
-                  </div>
+        {/* OCC Add-On Callout — Traditional Track Only */}
+        {activeTrack === "traditional" && (
+          <Card className="mb-16 border-indigo-500/20 bg-gradient-to-r from-indigo-500/5 to-transparent">
+            <CardContent className="p-8">
+              <div className="flex flex-col md:flex-row gap-8 items-start">
+                <div className="flex-1">
+                  <Badge variant="outline" className="mb-3">
+                    <Landmark className="h-3 w-3 mr-1" />
+                    OCC Banking Add-On
+                  </Badge>
+                  <h3 className="text-xl font-bold mb-2">Entering Digital Asset Custody?</h3>
+                  <p className="text-muted-foreground mb-4">
+                    The OCC Charter Module adds examination readiness to any Business or Enterprise plan — 127 controls across 8 domains mapped to OCC Interpretive Letters 1170-1188. You keep everything in your base plan and get OCC compliance on top.
+                  </p>
+                  <ul className="space-y-2 mb-4">
+                    <li className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0" />Examination readiness framework with 127 controls &amp; 65 procedures</li>
+                    <li className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0" />Policy templates, evidence workflows, examiner portal</li>
+                    <li className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0" />Unified evidence collection across all your compliance frameworks</li>
+                    <li className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0" />Board reporting, regulatory change alerts, and audit trail</li>
+                  </ul>
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Add-on: +$75,000/yr</span> on Business or Enterprise &nbsp;&bull;&nbsp; Charter Readiness Assessment: $45,000 one-time
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+                <div className="flex-shrink-0 flex flex-col gap-3 pt-2">
+                  <Button asChild data-testid="button-occ-addon-cta">
+                    <Link href="/consultation?tier=occ-addon">
+                      Talk to an Expert
+                      <ArrowRight className="h-4 w-4 ml-2" />
+                    </Link>
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">Requires Business or Enterprise plan</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* What's Included */}
-        {activeTrack !== "banking" && (
         <section className="mb-16">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">What's Included in All Plans</h2>
@@ -1038,7 +886,6 @@ export default function Pricing() {
             </Card>
           </div>
         </section>
-        )}
 
         {/* Startup Program */}
         <section className="mb-16">
@@ -1088,7 +935,6 @@ export default function Pricing() {
         </section>
 
         {/* Feature Comparison */}
-        {activeTrack !== "banking" && (
         <section className="mb-16">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Feature Comparison</h2>
@@ -1100,12 +946,12 @@ export default function Pricing() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[200px]">Feature</TableHead>
-                    <TableHead className="text-center">Professional<br/><span className="text-xs font-normal text-muted-foreground">$24K/yr</span></TableHead>
-                    <TableHead className="text-center">Business<br/><span className="text-xs font-normal text-muted-foreground">$48K/yr</span></TableHead>
-                    <TableHead className="text-center">Enterprise<br/><span className="text-xs font-normal text-muted-foreground">$96K/yr</span></TableHead>
-                    <TableHead className="text-center border-l">Protocol<br/><span className="text-xs font-normal text-muted-foreground">$48K/yr</span></TableHead>
-                    <TableHead className="text-center">Exchange<br/><span className="text-xs font-normal text-muted-foreground">$96K/yr</span></TableHead>
-                    <TableHead className="text-center">Global<br/><span className="text-xs font-normal text-muted-foreground">$192K/yr</span></TableHead>
+                    <TableHead className="text-center">Professional<br/><span className="text-xs font-normal text-muted-foreground">$54K/yr</span></TableHead>
+                    <TableHead className="text-center">Business<br/><span className="text-xs font-normal text-muted-foreground">$108K/yr</span></TableHead>
+                    <TableHead className="text-center">Enterprise<br/><span className="text-xs font-normal text-muted-foreground">$216K+/yr</span></TableHead>
+                    <TableHead className="text-center border-l">Protocol<br/><span className="text-xs font-normal text-muted-foreground">$75K/yr</span></TableHead>
+                    <TableHead className="text-center">Exchange<br/><span className="text-xs font-normal text-muted-foreground">$150K/yr</span></TableHead>
+                    <TableHead className="text-center">Global<br/><span className="text-xs font-normal text-muted-foreground">$300K+/yr</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1158,7 +1004,6 @@ export default function Pricing() {
             </div>
           </Card>
         </section>
-        )}
 
         {/* FAQ */}
         <section className="mb-16">
