@@ -449,7 +449,7 @@ export function registerEnterpriseRoutes(app: Express): void {
     }
   });
 
-  // --- Breach SLA Monitoring (CRITICAL FIX: GDPR Article 33 Compliance) ---
+  // --- Breach SLA Monitoring (HIPAA Breach Notification Rule — §164.404(b) 60-day deadline) ---
   app.get("/api/enterprise/breach-incidents/:id/sla-status", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { BreachSlaMonitorService } = await import("../services/breachSlaMonitorService");

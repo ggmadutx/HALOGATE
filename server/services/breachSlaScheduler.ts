@@ -1,18 +1,16 @@
 /**
  * Breach SLA Monitoring Scheduler
  *
- * Automated monitoring for HIPAA Breach Notification Rule compliance
- * (45 CFR §164.400–§164.414)
+ * Automated monitoring for breach notification SLA compliance across all regulations:
+ * - GDPR Article 33: 72-hour supervisory authority notification
+ * - HIPAA §164.404(b): 60-day individual and HHS notification
+ * - CCPA and state breach laws: jurisdiction-specific windows
  *
  * Schedules regular checks of breach notification SLAs:
- * - Every 15 minutes during business hours
- * - Every hour during off-hours
- * - Immediate alerts for breaches approaching/exceeding 60-day HIPAA deadline
+ * - Every 15 minutes (configurable via BREACH_SLA_CHECK_SCHEDULE)
+ * - Daily compliance reports at 8:00 AM
  *
- * Prevention of:
- * - OCR civil money penalties ($100–$1.9M per violation category)
- * - Regulatory enforcement actions
- * - Reputational damage from compliance failures
+ * Deadline logic is percentage-based — works correctly for any window size.
  */
 
 import { BreachSlaMonitorService } from './breachSlaMonitorService';
@@ -31,7 +29,7 @@ export async function checkBreachSlaCompliance(): Promise<void> {
     const { summary } = result;
     if (summary.exceeded > 0) {
       logger.error(
-        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded HIPAA 60-day notification deadline (§164.404(b))`
+        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded notification deadline (GDPR 72h / HIPAA 60-day / regulation-specific)`
       );
     }
 
@@ -95,7 +93,7 @@ export class BreachSlaScheduler {
       checkBreachSlaCompliance,
       {
         id: 'breach-sla-check',
-        description: 'Check breach notification SLA compliance (HIPAA §164.404(b) — 60-day deadline)',
+        description: 'Check breach notification SLA compliance (GDPR 72h / HIPAA 60-day / multi-regulation)',
         priority: 'critical',
         category: 'compliance',
         timeoutMs: 120000,

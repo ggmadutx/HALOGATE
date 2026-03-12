@@ -1,22 +1,24 @@
 /**
  * Breach SLA Monitoring Service
  *
- * Monitors breach notification SLA compliance under the HIPAA Breach Notification Rule
- * (45 CFR §164.400–§164.414)
+ * Dual-purpose: monitors breach notification SLA compliance across all regulations.
  *
- * HIPAA Breach Notification Requirements:
- * - Individual notification: within 60 days of discovery (§164.404(b))
- * - HHS notification (500+ affected): within 60 days of discovery (§164.408(b))
- * - HHS notification (<500 affected): annual log submission
- * - Media notification (500+ in a state/jurisdiction): within 60 days (§164.406(b))
- * - Failure to notify = OCR civil money penalties: $100–$1.9M per violation category
+ * Supported regulation windows:
+ * - GDPR Article 33: 72 hours to supervisory authority
+ * - HIPAA §164.404(b): 60 days (1440 hours) to individuals and HHS
+ * - CCPA: 72 hours for expedient notification
+ * - Default (unknown jurisdiction): 72 hours (most conservative)
  *
- * This service:
- * - Monitors all open breach incidents requiring authority notification
- * - Calculates days elapsed since discovery
- * - Escalates breaches approaching or exceeding the 60-day deadline
- * - Provides real-time SLA status tracking
- * - Generates alerts for compliance teams
+ * Uses per-jurisdiction deadlines stored on each breach incident when available,
+ * otherwise infers from jurisdictionsAffected. Percentage-based thresholds ensure
+ * escalation logic works correctly regardless of the window size.
+ *
+ * Thresholds (% of total window elapsed):
+ * - < 75%  → within_sla
+ * - 75–90% → approaching_deadline
+ * - 90–97% → at_risk
+ * - 97–100% → urgent
+ * - ≥ 100% → exceeded
  */
 
 import { db } from "../db";
@@ -24,18 +26,36 @@ import { breachIncidents } from "@shared/schema";
 import { eq, and, isNull, or } from "drizzle-orm";
 import { logger } from "../logger";
 
-const HIPAA_INDIVIDUAL_NOTIFICATION_DAYS = 60;   // §164.404(b) — 60 days from discovery
-const WARNING_THRESHOLD_DAYS = 45;               // First warning at 45 days (75% of deadline)
-const CRITICAL_THRESHOLD_DAYS = 54;              // Critical warning at 54 days (90% of deadline)
-const URGENT_THRESHOLD_DAYS = 58;                // Urgent warning at 58 days (97% of deadline)
+// Known regulation window sizes in hours
+const REGULATION_WINDOWS_HOURS: Record<string, number> = {
+  "GDPR":          72,
+  "EU-GDPR":       72,
+  "UK-GDPR":       72,
+  "CCPA":          72,
+  "US-HIPAA":      1440,  // 60 days × 24h
+  "US-HIPAA-BA":   1440,
+  "HIPAA":         1440,
+  "CA-CMIA":       720,   // 30 days
+  "TX-HB300":      720,   // 60 days – using 30 day conservative estimate
+  "NY-SHIELD":     240,   // 10 days to state AG
+};
+
+const DEFAULT_WINDOW_HOURS = 72; // most conservative fallback
+
+// Percentage thresholds — regulation-agnostic
+const WARNING_PCT  = 75;
+const CRITICAL_PCT = 90;
+const URGENT_PCT   = 97;
 
 export interface BreachSlaStatus {
   id: string;
   incidentNumber: string;
   incidentTitle: string;
   discoveryDate: Date;
-  daysElapsed: number;
-  daysRemaining: number;
+  hoursElapsed: number;
+  hoursRemaining: number;
+  deadlineHours: number;     // total window for this breach's regulation(s)
+  appliedRegulation: string; // which regulation's deadline is driving the status
   status: "within_sla" | "approaching_deadline" | "at_risk" | "urgent" | "exceeded";
   percentElapsed: number;
   requiresEscalation: boolean;
@@ -43,10 +63,134 @@ export interface BreachSlaStatus {
   orgProfileId: string;
 }
 
+interface StoredDeadline {
+  jurisdiction: string;
+  authorityDeadline: string;
+  individualDeadline: string;
+  status: string;
+}
+
+/**
+ * Determine effective notification deadline for a breach.
+ * Prefers stored per-jurisdiction deadlines; falls back to inferring from jurisdictionsAffected.
+ * Returns the most urgent (earliest) pending deadline.
+ */
+function getEffectiveDeadline(breach: {
+  discoveryDate: Date | string;
+  jurisdictionsAffected: string[] | null;
+  deadlines: StoredDeadline[] | null;
+}): { deadlineDate: Date; windowHours: number; regulation: string } {
+  const discovery = new Date(breach.discoveryDate);
+
+  // --- Path 1: use stored per-jurisdiction deadlines if present ---
+  const stored = (breach.deadlines || []) as StoredDeadline[];
+  const pending = stored.filter(d => d.authorityDeadline && d.status !== "completed");
+
+  if (pending.length > 0) {
+    // Find the earliest (most urgent) unmet authority deadline
+    const earliest = pending.reduce((a, b) =>
+      new Date(a.authorityDeadline) < new Date(b.authorityDeadline) ? a : b
+    );
+    const deadlineDate = new Date(earliest.authorityDeadline);
+    const windowMs = deadlineDate.getTime() - discovery.getTime();
+    const windowHours = Math.max(1, windowMs / (1000 * 60 * 60));
+    return { deadlineDate, windowHours, regulation: earliest.jurisdiction };
+  }
+
+  // --- Path 2: infer from jurisdictionsAffected ---
+  const jurisdictions = (breach.jurisdictionsAffected || []) as string[];
+
+  // Find the smallest window across all applicable regulations (most conservative)
+  let smallestWindow = DEFAULT_WINDOW_HOURS;
+  let drivingRegulation = "Default (72h)";
+
+  for (const j of jurisdictions) {
+    const known = REGULATION_WINDOWS_HOURS[j.toUpperCase()] || REGULATION_WINDOWS_HOURS[j];
+    if (known && known < smallestWindow) {
+      smallestWindow = known;
+      drivingRegulation = j;
+    }
+  }
+
+  // If no jurisdiction matched but we have some listed, use HIPAA if present
+  if (jurisdictions.length > 0 && smallestWindow === DEFAULT_WINDOW_HOURS) {
+    const hasHipaa = jurisdictions.some(j => j.toUpperCase().includes("HIPAA"));
+    if (hasHipaa) {
+      smallestWindow = 1440;
+      drivingRegulation = "HIPAA";
+    }
+  }
+
+  const deadlineDate = new Date(discovery.getTime() + smallestWindow * 60 * 60 * 1000);
+  return { deadlineDate, windowHours: smallestWindow, regulation: drivingRegulation };
+}
+
+function computeSlaStatus(
+  breach: { id: string; incidentNumber: string; incidentTitle: string; discoveryDate: Date | string; severity: string | null; orgProfileId: string | null; jurisdictionsAffected: string[] | null; deadlines: StoredDeadline[] | null }
+): BreachSlaStatus {
+  const now = new Date();
+  const discovery = new Date(breach.discoveryDate);
+  const { deadlineDate, windowHours, regulation } = getEffectiveDeadline({
+    discoveryDate: discovery,
+    jurisdictionsAffected: breach.jurisdictionsAffected,
+    deadlines: breach.deadlines,
+  });
+
+  const elapsedMs = now.getTime() - discovery.getTime();
+  const hoursElapsed = elapsedMs / (1000 * 60 * 60);
+  const hoursRemaining = deadlineDate.getTime() / (1000 * 60 * 60) - now.getTime() / (1000 * 60 * 60);
+  const percentElapsed = Math.min(200, (hoursElapsed / windowHours) * 100);
+
+  let status: BreachSlaStatus["status"];
+  let requiresEscalation = false;
+
+  if (percentElapsed >= 100) {
+    status = "exceeded";
+    requiresEscalation = true;
+  } else if (percentElapsed >= URGENT_PCT) {
+    status = "urgent";
+    requiresEscalation = true;
+  } else if (percentElapsed >= CRITICAL_PCT) {
+    status = "at_risk";
+    requiresEscalation = true;
+  } else if (percentElapsed >= WARNING_PCT) {
+    status = "approaching_deadline";
+    requiresEscalation = true;
+  } else {
+    status = "within_sla";
+    requiresEscalation = false;
+  }
+
+  return {
+    id: breach.id,
+    incidentNumber: breach.incidentNumber,
+    incidentTitle: breach.incidentTitle,
+    discoveryDate: discovery,
+    hoursElapsed: Math.round(hoursElapsed * 10) / 10,
+    hoursRemaining: Math.round(hoursRemaining * 10) / 10,
+    deadlineHours: windowHours,
+    appliedRegulation: regulation,
+    status,
+    percentElapsed: Math.round(percentElapsed * 10) / 10,
+    requiresEscalation,
+    severity: breach.severity || "unknown",
+    orgProfileId: breach.orgProfileId || "unknown",
+  };
+}
+
+function formatTimeRemaining(hoursRemaining: number, deadlineHours: number): string {
+  if (deadlineHours <= 168) {
+    // Short window (≤ 7 days): show hours
+    return `${Math.round(Math.abs(hoursRemaining))}h`;
+  }
+  // Long window (HIPAA 60-day etc): show days
+  const days = Math.round(Math.abs(hoursRemaining) / 24);
+  return `${days}d`;
+}
+
 export class BreachSlaMonitorService {
   /**
-   * Check all open breach incidents for SLA compliance
-   * Returns list of breaches requiring attention
+   * Check all open breach incidents for SLA compliance across all regulations.
    */
   static async checkSlaCompliance(): Promise<{
     withinSla: BreachSlaStatus[];
@@ -62,9 +206,8 @@ export class BreachSlaMonitorService {
     };
   }> {
     try {
-      logger.info("[BreachSLA] Starting HIPAA SLA compliance check...");
+      logger.info("[BreachSLA] Starting multi-regulation SLA compliance check...");
 
-      // Get all open breach incidents requiring authority notification that haven't been notified yet
       const openBreaches = await db
         .select()
         .from(breachIncidents)
@@ -83,132 +226,48 @@ export class BreachSlaMonitorService {
       if (openBreaches.length === 0) {
         logger.info("[BreachSLA] No open breaches requiring authority notification");
         return {
-          withinSla: [],
-          approachingDeadline: [],
-          atRisk: [],
-          urgent: [],
-          exceeded: [],
-          summary: {
-            total: 0,
-            compliant: 0,
-            needsAttention: 0,
-            exceeded: 0,
-          },
+          withinSla: [], approachingDeadline: [], atRisk: [], urgent: [], exceeded: [],
+          summary: { total: 0, compliant: 0, needsAttention: 0, exceeded: 0 },
         };
       }
 
-      logger.info(`[BreachSLA] Found ${openBreaches.length} open breach(es) requiring authority notification`);
+      logger.info(`[BreachSLA] Checking ${openBreaches.length} breach(es) across all regulations`);
 
-      // Calculate SLA status for each breach (HIPAA: 60-day window)
-      const now = new Date();
-      const breachStatuses: BreachSlaStatus[] = openBreaches.map((breach) => {
-        const discoveryDate = new Date(breach.discoveryDate);
-        const elapsedMs = now.getTime() - discoveryDate.getTime();
-        const daysElapsed = elapsedMs / (1000 * 60 * 60 * 24);
-        const daysRemaining = HIPAA_INDIVIDUAL_NOTIFICATION_DAYS - daysElapsed;
-        const percentElapsed = (daysElapsed / HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) * 100;
+      const breachStatuses = openBreaches.map(b => computeSlaStatus(b as any));
 
-        let status: BreachSlaStatus["status"];
-        let requiresEscalation = false;
+      const withinSla        = breachStatuses.filter(b => b.status === "within_sla");
+      const approachingDeadline = breachStatuses.filter(b => b.status === "approaching_deadline");
+      const atRisk           = breachStatuses.filter(b => b.status === "at_risk");
+      const urgent           = breachStatuses.filter(b => b.status === "urgent");
+      const exceeded         = breachStatuses.filter(b => b.status === "exceeded");
 
-        if (daysElapsed >= HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) {
-          status = "exceeded";
-          requiresEscalation = true;
-        } else if (daysElapsed >= URGENT_THRESHOLD_DAYS) {
-          status = "urgent";
-          requiresEscalation = true;
-        } else if (daysElapsed >= CRITICAL_THRESHOLD_DAYS) {
-          status = "at_risk";
-          requiresEscalation = true;
-        } else if (daysElapsed >= WARNING_THRESHOLD_DAYS) {
-          status = "approaching_deadline";
-          requiresEscalation = true;
-        } else {
-          status = "within_sla";
-          requiresEscalation = false;
-        }
-
-        return {
-          id: breach.id,
-          incidentNumber: breach.incidentNumber,
-          incidentTitle: breach.incidentTitle,
-          discoveryDate,
-          daysElapsed: Math.round(daysElapsed * 10) / 10,
-          daysRemaining: Math.round(daysRemaining * 10) / 10,
-          status,
-          percentElapsed: Math.round(percentElapsed * 10) / 10,
-          requiresEscalation,
-          severity: breach.severity || "unknown",
-          orgProfileId: breach.orgProfileId || "unknown",
-        };
-      });
-
-      // Categorize breaches by status
-      const withinSla = breachStatuses.filter((b) => b.status === "within_sla");
-      const approachingDeadline = breachStatuses.filter((b) => b.status === "approaching_deadline");
-      const atRisk = breachStatuses.filter((b) => b.status === "at_risk");
-      const urgent = breachStatuses.filter((b) => b.status === "urgent");
-      const exceeded = breachStatuses.filter((b) => b.status === "exceeded");
-
-      // Log alerts for breaches requiring attention
       if (exceeded.length > 0) {
-        logger.error(
-          `[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED 60-day HIPAA notification deadline! (§164.404(b))`,
-          {
-            breaches: exceeded.map((b) => ({
-              id: b.id,
-              number: b.incidentNumber,
-              title: b.incidentTitle,
-              daysOverdue: Math.round(b.daysElapsed - HIPAA_INDIVIDUAL_NOTIFICATION_DAYS),
-              severity: b.severity,
-            })),
-          }
-        );
+        logger.error(`[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED notification deadline!`, {
+          breaches: exceeded.map(b => ({
+            id: b.id,
+            number: b.incidentNumber,
+            regulation: b.appliedRegulation,
+            hoursOverdue: Math.round(b.hoursElapsed - b.deadlineHours),
+          })),
+        });
       }
 
       if (urgent.length > 0) {
-        logger.error(
-          `[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) have less than 2 days remaining to meet HIPAA 60-day deadline!`,
-          {
-            breaches: urgent.map((b) => ({
-              id: b.id,
-              number: b.incidentNumber,
-              title: b.incidentTitle,
-              daysRemaining: b.daysRemaining,
-              severity: b.severity,
-            })),
-          }
-        );
+        logger.error(`[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) — ${urgent.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`, {
+          breaches: urgent.map(b => ({ id: b.id, number: b.incidentNumber, regulation: b.appliedRegulation, hoursRemaining: b.hoursRemaining })),
+        });
       }
 
       if (atRisk.length > 0) {
-        logger.warn(
-          `[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) have less than 6 days remaining`,
-          {
-            breaches: atRisk.map((b) => ({
-              id: b.id,
-              number: b.incidentNumber,
-              daysRemaining: b.daysRemaining,
-            })),
-          }
-        );
+        logger.warn(`[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) — ${atRisk.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`);
       }
 
       if (approachingDeadline.length > 0) {
-        logger.warn(
-          `[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) have less than 15 days remaining`,
-          {
-            breaches: approachingDeadline.map((b) => ({
-              id: b.id,
-              number: b.incidentNumber,
-              daysRemaining: b.daysRemaining,
-            })),
-          }
-        );
+        logger.warn(`[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) — ${approachingDeadline.map(b => formatTimeRemaining(b.hoursRemaining, b.deadlineHours)).join(", ")} remaining`);
       }
 
       if (withinSla.length > 0) {
-        logger.info(`[BreachSLA] ✓ ${withinSla.length} breach(es) within HIPAA SLA (>15 days remaining)`);
+        logger.info(`[BreachSLA] ✓ ${withinSla.length} breach(es) within SLA`);
       }
 
       const summary = {
@@ -218,25 +277,14 @@ export class BreachSlaMonitorService {
         exceeded: exceeded.length,
       };
 
-      logger.info(`[BreachSLA] SLA check complete:`, summary);
-
-      return {
-        withinSla,
-        approachingDeadline,
-        atRisk,
-        urgent,
-        exceeded,
-        summary,
-      };
+      logger.info("[BreachSLA] SLA check complete:", summary);
+      return { withinSla, approachingDeadline, atRisk, urgent, exceeded, summary };
     } catch (error) {
       logger.error("[BreachSLA] Error checking SLA compliance:", error);
       throw error;
     }
   }
 
-  /**
-   * Get SLA status for a specific breach incident
-   */
   static async getBreachSlaStatus(breachId: string): Promise<BreachSlaStatus | null> {
     try {
       const [breach] = await db
@@ -245,74 +293,23 @@ export class BreachSlaMonitorService {
         .where(eq(breachIncidents.id, breachId))
         .limit(1);
 
-      if (!breach) {
+      if (!breach || !breach.authorityNotificationRequired || breach.authorityNotifiedAt) {
         return null;
       }
 
-      if (!breach.authorityNotificationRequired || breach.authorityNotifiedAt) {
-        return null; // Not requiring notification or already notified
-      }
-
-      const now = new Date();
-      const discoveryDate = new Date(breach.discoveryDate);
-      const elapsedMs = now.getTime() - discoveryDate.getTime();
-      const daysElapsed = elapsedMs / (1000 * 60 * 60 * 24);
-      const daysRemaining = HIPAA_INDIVIDUAL_NOTIFICATION_DAYS - daysElapsed;
-      const percentElapsed = (daysElapsed / HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) * 100;
-
-      let status: BreachSlaStatus["status"];
-      let requiresEscalation = false;
-
-      if (daysElapsed >= HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) {
-        status = "exceeded";
-        requiresEscalation = true;
-      } else if (daysElapsed >= URGENT_THRESHOLD_DAYS) {
-        status = "urgent";
-        requiresEscalation = true;
-      } else if (daysElapsed >= CRITICAL_THRESHOLD_DAYS) {
-        status = "at_risk";
-        requiresEscalation = true;
-      } else if (daysElapsed >= WARNING_THRESHOLD_DAYS) {
-        status = "approaching_deadline";
-        requiresEscalation = true;
-      } else {
-        status = "within_sla";
-        requiresEscalation = false;
-      }
-
-      return {
-        id: breach.id,
-        incidentNumber: breach.incidentNumber,
-        incidentTitle: breach.incidentTitle,
-        discoveryDate,
-        daysElapsed: Math.round(daysElapsed * 10) / 10,
-        daysRemaining: Math.round(daysRemaining * 10) / 10,
-        status,
-        percentElapsed: Math.round(percentElapsed * 10) / 10,
-        requiresEscalation,
-        severity: breach.severity || "unknown",
-        orgProfileId: breach.orgProfileId || "unknown",
-      };
+      return computeSlaStatus(breach as any);
     } catch (error) {
       logger.error(`[BreachSLA] Error getting SLA status for breach ${breachId}:`, error);
       throw error;
     }
   }
 
-  /**
-   * Generate compliance report for all organizations
-   */
   static async generateComplianceReport(): Promise<{
     timestamp: Date;
     organizations: {
       orgProfileId: string;
       breaches: BreachSlaStatus[];
-      summary: {
-        total: number;
-        withinSla: number;
-        needsAttention: number;
-        exceeded: number;
-      };
+      summary: { total: number; withinSla: number; needsAttention: number; exceeded: number };
     }[];
     globalSummary: {
       totalBreaches: number;
@@ -322,61 +319,41 @@ export class BreachSlaMonitorService {
     };
   }> {
     try {
-      logger.info("[BreachSLA] Generating HIPAA breach notification compliance report...");
+      logger.info("[BreachSLA] Generating multi-regulation compliance report...");
 
       const result = await this.checkSlaCompliance();
       const allBreaches = [
-        ...result.withinSla,
-        ...result.approachingDeadline,
-        ...result.atRisk,
-        ...result.urgent,
-        ...result.exceeded,
+        ...result.withinSla, ...result.approachingDeadline,
+        ...result.atRisk, ...result.urgent, ...result.exceeded,
       ];
 
-      // Group by organization
       const orgMap = new Map<string, BreachSlaStatus[]>();
-      allBreaches.forEach((breach) => {
-        const orgBreaches = orgMap.get(breach.orgProfileId) || [];
-        orgBreaches.push(breach);
-        orgMap.set(breach.orgProfileId, orgBreaches);
+      allBreaches.forEach(b => {
+        const list = orgMap.get(b.orgProfileId) || [];
+        list.push(b);
+        orgMap.set(b.orgProfileId, list);
       });
 
-      const organizations = Array.from(orgMap.entries()).map(([orgProfileId, breaches]) => {
-        const withinSla = breaches.filter((b) => b.status === "within_sla").length;
-        const needsAttention = breaches.filter(
-          (b) => b.status === "approaching_deadline" || b.status === "at_risk" || b.status === "urgent"
-        ).length;
-        const exceeded = breaches.filter((b) => b.status === "exceeded").length;
-
-        return {
-          orgProfileId,
-          breaches,
-          summary: {
-            total: breaches.length,
-            withinSla,
-            needsAttention,
-            exceeded,
-          },
-        };
-      });
-
-      const compliantOrgs = organizations.filter((org) => org.summary.exceeded === 0).length;
-      const orgsWithExceededSla = organizations.filter((org) => org.summary.exceeded > 0).length;
+      const organizations = Array.from(orgMap.entries()).map(([orgProfileId, breaches]) => ({
+        orgProfileId,
+        breaches,
+        summary: {
+          total: breaches.length,
+          withinSla: breaches.filter(b => b.status === "within_sla").length,
+          needsAttention: breaches.filter(b => ["approaching_deadline", "at_risk", "urgent"].includes(b.status)).length,
+          exceeded: breaches.filter(b => b.status === "exceeded").length,
+        },
+      }));
 
       const globalSummary = {
         totalBreaches: allBreaches.length,
         totalOrgs: organizations.length,
-        compliantOrgs,
-        orgsWithExceededSla,
+        compliantOrgs: organizations.filter(o => o.summary.exceeded === 0).length,
+        orgsWithExceededSla: organizations.filter(o => o.summary.exceeded > 0).length,
       };
 
       logger.info("[BreachSLA] Compliance report generated:", globalSummary);
-
-      return {
-        timestamp: new Date(),
-        organizations,
-        globalSummary,
-      };
+      return { timestamp: new Date(), organizations, globalSummary };
     } catch (error) {
       logger.error("[BreachSLA] Error generating compliance report:", error);
       throw error;

@@ -463,6 +463,21 @@ function EphiSystemsTab() {
   const [editSystem, setEditSystem] = useState<EphiSystem | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
 
+  // Tokenization state
+  const [tokenizeDialogOpen, setTokenizeDialogOpen] = useState(false);
+  const [tokenizeSystemId, setTokenizeSystemId] = useState<string>("");
+  const [deidentMethod, setDeidentMethod] = useState<"safe_harbor" | "expert_determination">("safe_harbor");
+  const [selectedIdentifiers, setSelectedIdentifiers] = useState<string[]>([]);
+  const [selectedDataType, setSelectedDataType] = useState<string>("name");
+  const [expertBasis, setExpertBasis] = useState<string>("");
+  const [tokenCount, setTokenCount] = useState<number>(1);
+  const [reidentifyDialogOpen, setReidentifyDialogOpen] = useState(false);
+  const [auditLogDialogOpen, setAuditLogDialogOpen] = useState(false);
+  const [selectedToken, setSelectedToken] = useState<PhiTokenRecord | null>(null);
+  const [reidentJustification, setReidentJustification] = useState<string>("");
+  const [showInactive, setShowInactive] = useState(false);
+  const [vaultExpanded, setVaultExpanded] = useState(false);
+
   const { data: systems = [], isLoading } = useQuery<EphiSystem[]>({
     queryKey: ["/api/healthcare-governance/ephi-systems"],
   });
@@ -508,6 +523,80 @@ function EphiSystemsTab() {
       createMutation.mutate(data);
     }
   };
+
+  // Tokenization queries & mutations
+  const { data: tokens = [], refetch: refetchTokens } = useQuery<PhiTokenRecord[]>({
+    queryKey: ["/api/healthcare-governance/phi-tokens", showInactive],
+    queryFn: () => fetch(`/api/healthcare-governance/phi-tokens?isActive=${!showInactive}`).then(r => r.json()),
+  });
+
+  const { data: coverage, refetch: refetchCoverage } = useQuery<TokenCoverage>({
+    queryKey: ["/api/healthcare-governance/phi-tokenization/coverage"],
+  });
+
+  const { data: auditLog = [] } = useQuery<ReidentificationLogEntry[]>({
+    queryKey: ["/api/healthcare-governance/phi-tokens", selectedToken?.id, "audit-log"],
+    queryFn: () => selectedToken
+      ? fetch(`/api/healthcare-governance/phi-tokens/${selectedToken.id}/audit-log`).then(r => r.json())
+      : Promise.resolve([]),
+    enabled: !!selectedToken && auditLogDialogOpen,
+  });
+
+  const tokenizeMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("POST", "/api/healthcare-governance/phi-tokenize", data),
+    onSuccess: async () => {
+      await refetchTokens();
+      await refetchCoverage();
+      setTokenizeDialogOpen(false);
+      setSelectedIdentifiers([]);
+      setExpertBasis("");
+      setTokenCount(1);
+      setVaultExpanded(true);
+      toast({ title: "PHI token generated", description: "Registered in de-identification vault. No PHI values were transmitted." });
+    },
+    onError: () => toast({ title: "Tokenization failed", variant: "destructive" }),
+  });
+
+  const reidentifyMutation = useMutation({
+    mutationFn: ({ id, justification }: { id: number; justification: string }) =>
+      apiRequest("POST", `/api/healthcare-governance/phi-tokens/${id}/reidentify`, { justification }),
+    onSuccess: async (res: any) => {
+      const data = await res.json();
+      await refetchTokens();
+      setReidentifyDialogOpen(false);
+      setReidentJustification("");
+      toast({ title: "Re-identification request logged", description: `Request ID: ${data.requestId}. Contact ${data.sourceSystemName} through authorized channels.` });
+    },
+    onError: () => toast({ title: "Re-identification failed", variant: "destructive" }),
+  });
+
+  const deactivateTokenMutation = useMutation({
+    mutationFn: (id: number) => apiRequest("DELETE", `/api/healthcare-governance/phi-tokens/${id}`),
+    onSuccess: async () => {
+      await refetchTokens();
+      await refetchCoverage();
+      toast({ title: "Token deactivated", description: "Audit trail preserved." });
+    },
+    onError: () => toast({ title: "Deactivation failed", variant: "destructive" }),
+  });
+
+  const toggleIdentifier = (id: string) =>
+    setSelectedIdentifiers(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+
+  const handleTokenize = () => {
+    if (!tokenizeSystemId) { toast({ title: "Select an ePHI system", variant: "destructive" }); return; }
+    tokenizeMutation.mutate({
+      ephiSystemId: parseInt(tokenizeSystemId),
+      originalDataType: selectedDataType,
+      deidentificationMethod: deidentMethod,
+      safeHarborIdentifiersRemoved: deidentMethod === "safe_harbor" ? selectedIdentifiers : undefined,
+      expertDeterminationBasis: deidentMethod === "expert_determination" ? expertBasis : undefined,
+      count: tokenCount,
+    });
+  };
+
+  const dataTypeLabel = (type: string) =>
+    PHI_DATA_TYPE_OPTIONS.find(o => o.value === type)?.label || type;
 
   const riskColor = (score?: number) => {
     if (!score) return "text-muted-foreground";
@@ -605,6 +694,10 @@ function EphiSystemsTab() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="sm" className="text-xs px-2" onClick={() => { setTokenizeSystemId(String(system.id)); setTokenizeDialogOpen(true); setVaultExpanded(true); }} data-testid={`button-tokenize-${system.id}`}>
+                          <Key className="h-3.5 w-3.5 mr-1 text-purple-500" />
+                          De-ID
+                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => { setEditSystem(system); setDialogOpen(true); }} data-testid={`button-edit-ephi-${system.id}`}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
@@ -637,6 +730,304 @@ function EphiSystemsTab() {
         onSave={handleSave}
         saving={createMutation.isPending || updateMutation.isPending}
       />
+
+      {/* ── PHI De-identification & Tokenization ───────────────────────── */}
+      <Card data-testid="card-phi-deident">
+        <CardHeader
+          className="cursor-pointer select-none"
+          onClick={() => setVaultExpanded(v => !v)}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Key className="h-5 w-5 text-purple-500" />
+                <CardTitle className="text-base">PHI De-identification & Token Vault</CardTitle>
+                <Badge variant="outline" className="text-[10px] font-mono">§164.514(b)</Badge>
+              </div>
+              <div className="flex items-center gap-3 ml-2">
+                {coverage && (
+                  <>
+                    <span className="text-xs text-muted-foreground">{coverage.totalActiveTokens} active tokens</span>
+                    <span className="text-xs text-muted-foreground">·</span>
+                    <span className="text-xs text-muted-foreground">{coverage.coveragePercent}% systems covered</span>
+                    <span className="text-xs text-muted-foreground">·</span>
+                    <span className="text-xs text-muted-foreground">{coverage.safeHarborCoverage.identifiersCovered.length}/18 Safe Harbor identifiers</span>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={e => { e.stopPropagation(); setTokenizeSystemId(""); setTokenizeDialogOpen(true); }} data-testid="btn-open-tokenize">
+                <Plus className="h-3.5 w-3.5 mr-1" />
+                Generate Token
+              </Button>
+              <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${vaultExpanded ? "rotate-90" : ""}`} />
+            </div>
+          </div>
+          {!vaultExpanded && (
+            <CardDescription className="mt-1">
+              Track de-identification of PHI across your ePHI systems. No PHI values are stored — tokens are opaque references only.
+            </CardDescription>
+          )}
+        </CardHeader>
+
+        {vaultExpanded && (
+          <CardContent className="space-y-5">
+            {/* Coverage summary row */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="p-3 rounded-lg border bg-muted/30 text-center">
+                <p className="text-xl font-bold">{coverage?.coveragePercent ?? 0}%</p>
+                <p className="text-xs text-muted-foreground mt-0.5">ePHI System Coverage</p>
+                <Progress value={coverage?.coveragePercent ?? 0} className="mt-2 h-1.5" />
+              </div>
+              <div className="p-3 rounded-lg border bg-muted/30 text-center">
+                <p className="text-xl font-bold">{coverage?.totalActiveTokens ?? 0}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Active Tokens</p>
+                <p className="text-xs text-muted-foreground">{coverage?.tokensByMethod.safe_harbor ?? 0} Safe Harbor · {coverage?.tokensByMethod.expert_determination ?? 0} Expert Det.</p>
+              </div>
+              <div className="p-3 rounded-lg border bg-muted/30 text-center">
+                <p className="text-xl font-bold">{coverage?.safeHarborCoverage.identifiersCovered.length ?? 0}/18</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Safe Harbor Identifiers</p>
+                <Progress value={coverage?.safeHarborCoverage.coveragePercent ?? 0} className="mt-2 h-1.5" />
+              </div>
+            </div>
+
+            {/* 18-identifier checklist */}
+            <div>
+              <p className="text-sm font-medium mb-2 flex items-center gap-1.5">
+                <ShieldOff className="h-4 w-4 text-purple-500" />
+                Safe Harbor §164.514(b)(2) — 18 Identifier Checklist
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                {SAFE_HARBOR_18_IDENTIFIERS.map((identifier, i) => {
+                  const covered = coverage?.safeHarborCoverage.identifiersCovered.includes(identifier.id) ?? false;
+                  return (
+                    <div
+                      key={identifier.id}
+                      className={`flex items-center gap-2 p-2 rounded-lg border text-sm ${covered ? "border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-900/10" : "border-muted bg-muted/20"}`}
+                      data-testid={`identifier-row-${identifier.id}`}
+                    >
+                      {covered
+                        ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+                        : <XCircle className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
+                      <span className="text-xs">{i + 1}. {identifier.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Token vault table */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium flex items-center gap-1.5">
+                  <Hash className="h-4 w-4 text-blue-500" />
+                  Token Vault
+                </p>
+                <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
+                  <input type="checkbox" checked={showInactive} onChange={e => setShowInactive(e.target.checked)} className="rounded" />
+                  Show inactive
+                </label>
+              </div>
+              {tokens.length === 0 ? (
+                <div className="text-center py-8 border-2 border-dashed rounded-lg text-muted-foreground">
+                  <Key className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">No tokens generated yet.</p>
+                  <p className="text-xs mt-1">Use "Tokenize PHI" on any ePHI system row, or click "Generate Token" above.</p>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Token</TableHead>
+                      <TableHead>Data Type</TableHead>
+                      <TableHead>ePHI System</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Accesses</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {tokens.map(token => (
+                      <TableRow key={token.id} className={!token.isActive ? "opacity-50" : ""} data-testid={`row-token-${token.id}`}>
+                        <TableCell><code className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">{token.token.substring(0, 20)}…</code></TableCell>
+                        <TableCell className="text-xs">{dataTypeLabel(token.originalDataType)}</TableCell>
+                        <TableCell className="text-xs">{token.ephiSystemName || "—"}</TableCell>
+                        <TableCell><Badge variant="outline" className="text-xs">{token.deidentificationMethod === "safe_harbor" ? "Safe Harbor" : "Expert Det."}</Badge></TableCell>
+                        <TableCell className="text-center text-sm">{token.accessCount}</TableCell>
+                        <TableCell>
+                          <Badge className={token.isActive ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" : "bg-gray-100 text-gray-600"}>
+                            {token.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => { setSelectedToken(token); setAuditLogDialogOpen(true); }}>
+                              <Eye className="h-3.5 w-3.5 mr-1" />Log
+                            </Button>
+                            {token.isActive && (
+                              <>
+                                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => { setSelectedToken(token); setReidentifyDialogOpen(true); }}>
+                                  <UserX className="h-3.5 w-3.5 mr-1" />Re-ID
+                                </Button>
+                                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-destructive hover:text-destructive" onClick={() => deactivateTokenMutation.mutate(token.id)}>
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      {/* ── Tokenize Dialog ─────────────────────────────────────────────── */}
+      <Dialog open={tokenizeDialogOpen} onOpenChange={setTokenizeDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Key className="h-5 w-5 text-blue-500" />
+              Generate PHI Token
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 rounded-lg border border-blue-200 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-900/10 text-sm text-blue-800 dark:text-blue-300 flex gap-2">
+              <Info className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>No PHI values are transmitted or stored. This records that your system has been de-identified for this identifier type.</span>
+            </div>
+            <div className="space-y-2">
+              <Label>ePHI System</Label>
+              <Select value={tokenizeSystemId} onValueChange={setTokenizeSystemId}>
+                <SelectTrigger><SelectValue placeholder="Select ePHI system..." /></SelectTrigger>
+                <SelectContent>
+                  {systems.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name} ({s.systemType})</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Identifier Type</Label>
+              <Select value={selectedDataType} onValueChange={setSelectedDataType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {PHI_DATA_TYPE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>De-identification Method</Label>
+              <div className="grid grid-cols-2 gap-3">
+                {(["safe_harbor", "expert_determination"] as const).map(m => (
+                  <button key={m} type="button"
+                    className={`p-3 rounded-lg border text-sm text-left transition-colors ${deidentMethod === m ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20" : "border-muted hover:border-muted-foreground/50"}`}
+                    onClick={() => setDeidentMethod(m)}
+                  >
+                    <p className="font-medium">{m === "safe_harbor" ? "Safe Harbor" : "Expert Determination"}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{m === "safe_harbor" ? "§164.514(b)(2) — Remove all 18 identifiers" : "§164.514(b)(1) — Statistical/scientific certification"}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {deidentMethod === "safe_harbor" && (
+              <div className="space-y-2">
+                <Label>Identifiers Removed from this System</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto border rounded-lg p-3">
+                  {SAFE_HARBOR_18_IDENTIFIERS.map(id => (
+                    <label key={id.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                      <Checkbox checked={selectedIdentifiers.includes(id.id)} onCheckedChange={() => toggleIdentifier(id.id)} />
+                      <span>{id.label}</span>
+                    </label>
+                  ))}
+                </div>
+                {selectedIdentifiers.length > 0 && <p className="text-xs text-green-600 dark:text-green-400">{selectedIdentifiers.length} of 18 selected</p>}
+              </div>
+            )}
+            {deidentMethod === "expert_determination" && (
+              <div className="space-y-2">
+                <Label>Expert Certification Basis</Label>
+                <Textarea placeholder="Describe the statistical methodology, expert qualifications, and basis for concluding re-identification risk is very small..." value={expertBasis} onChange={e => setExpertBasis(e.target.value)} rows={3} />
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Number of tokens (1–100)</Label>
+              <Input type="number" min={1} max={100} value={tokenCount} onChange={e => setTokenCount(Math.min(100, Math.max(1, parseInt(e.target.value) || 1)))} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTokenizeDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleTokenize} disabled={tokenizeMutation.isPending || !tokenizeSystemId}>
+              {tokenizeMutation.isPending ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Key className="h-4 w-4 mr-1.5" />}
+              Generate {tokenCount > 1 ? `${tokenCount} Tokens` : "Token"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Re-identification Dialog ─────────────────────────────────────── */}
+      <Dialog open={reidentifyDialogOpen} onOpenChange={setReidentifyDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><UserX className="h-5 w-5 text-orange-500" />Request Re-identification</DialogTitle>
+          </DialogHeader>
+          {selectedToken && (
+            <div className="space-y-4">
+              <div className="p-3 rounded-lg border border-orange-200 bg-orange-50/50 dark:border-orange-800 dark:bg-orange-900/10 text-sm text-orange-800 dark:text-orange-300 flex gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>Request permanently logged. You will be directed to the authorized source system — PHI is never returned through this interface.</span>
+              </div>
+              <div className="text-sm space-y-1">
+                <div className="flex gap-2"><span className="text-muted-foreground w-28">Data Type:</span>{dataTypeLabel(selectedToken.originalDataType)}</div>
+                <div className="flex gap-2"><span className="text-muted-foreground w-28">Source System:</span>{selectedToken.ephiSystemName || "—"}</div>
+              </div>
+              <div className="space-y-2">
+                <Label>Business Justification <span className="text-destructive">*</span></Label>
+                <Textarea placeholder="Describe the authorized business purpose requiring access to the original PHI (minimum 10 characters)..." value={reidentJustification} onChange={e => setReidentJustification(e.target.value)} rows={3} />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReidentifyDialogOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={() => selectedToken && reidentifyMutation.mutate({ id: selectedToken.id, justification: reidentJustification })} disabled={reidentifyMutation.isPending || reidentJustification.length < 10}>
+              {reidentifyMutation.isPending ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <UserX className="h-4 w-4 mr-1.5" />}
+              Submit Request
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Audit Log Dialog ─────────────────────────────────────────────── */}
+      <Dialog open={auditLogDialogOpen} onOpenChange={setAuditLogDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Eye className="h-5 w-5" />Re-identification Audit Log</DialogTitle>
+          </DialogHeader>
+          {selectedToken && (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground"><code className="font-mono bg-muted px-1.5 py-0.5 rounded">{selectedToken.token.substring(0, 28)}…</code> · {dataTypeLabel(selectedToken.originalDataType)} · {selectedToken.ephiSystemName}</p>
+              {auditLog.length === 0 ? (
+                <div className="text-center py-8 border-2 border-dashed rounded-lg text-muted-foreground">
+                  <Eye className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm">No re-identification requests on record.</p>
+                </div>
+              ) : auditLog.map((entry, i) => (
+                <div key={i} className="p-3 rounded-lg border bg-muted/30 space-y-1.5 text-sm">
+                  <div className="flex justify-between"><code className="text-xs font-mono text-muted-foreground">{entry.requestId}</code><span className="text-xs text-muted-foreground">{new Date(entry.requestedAt).toLocaleString()}</span></div>
+                  <div><span className="text-muted-foreground">Requested by:</span> {entry.requestedBy}</div>
+                  <div><span className="text-muted-foreground">Justification:</span> {entry.justification}</div>
+                  <div className="text-xs text-muted-foreground border-t pt-1.5">{entry.sourceSystemReference}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          <DialogFooter><Button variant="outline" onClick={() => setAuditLogDialogOpen(false)}>Close</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -1739,7 +2130,6 @@ function BreachNotificationsTab({ breachRules }: { breachRules: BreachNotificati
     </div>
   );
 }
-
 export default function HealthcareGovernance() {
   const [activeTab, setActiveTab] = useState("officer-dashboard");
 
@@ -2280,6 +2670,7 @@ export default function HealthcareGovernance() {
             </CardContent>
           </Card>
         </TabsContent>
+
       </Tabs>
     </div>
   );
