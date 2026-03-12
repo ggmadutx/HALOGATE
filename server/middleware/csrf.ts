@@ -1,3 +1,19 @@
+/**
+ * CSRF Protection Middleware
+ *
+ * Current defense strategy (defense-in-depth):
+ *   1. Primary: Session cookies are set with `sameSite: 'lax'` (see replitAuth.ts),
+ *      which prevents cookies from being sent on cross-origin POST/PUT/DELETE requests
+ *      initiated by third-party sites. This alone stops the most common CSRF vectors.
+ *   2. Secondary: This module provides token-based CSRF validation for cases where
+ *      SameSite alone is insufficient (e.g., sub-domain trust boundaries, legacy browsers).
+ *
+ * To enable token-based enforcement globally, mount `validateCsrfToken()` after the
+ * session middleware in server/index.ts and have the client fetch a token from
+ * GET /api/csrf-token (guarded by `csrfTokenEndpoint()`) before each mutation.
+ *
+ * Routes exempt from token validation are listed in `safeRoutes` below.
+ */
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import crypto from "crypto";
 import { logger } from "../lib/logger";

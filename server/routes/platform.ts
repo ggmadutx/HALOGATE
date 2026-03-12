@@ -729,7 +729,7 @@ export function registerPlatformRoutes(app: Express): void {
             errors.push(`Control ${update.controlId} not found`);
           }
         } catch (err) {
-          errors.push(`Failed to update ${update.controlId}: ${err}`);
+          errors.push(`Failed to update control ${update.controlId}`);
         }
       }
       
@@ -819,7 +819,7 @@ export function registerPlatformRoutes(app: Express): void {
             errors.push(`Policy ${policyId} not found`);
           }
         } catch (err) {
-          errors.push(`Failed to archive ${policyId}: ${err}`);
+          errors.push(`Failed to archive policy ${policyId}`);
         }
       }
       

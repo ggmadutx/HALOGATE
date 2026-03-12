@@ -16,6 +16,7 @@ import {
   type InsertEvidenceItem,
   type InsertCertification,
 } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { addDays, subDays, addMonths, subMonths } from "date-fns";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
@@ -781,55 +782,14 @@ export async function seedAuditCenterData() {
     for (const finding of sampleAuditFindings) {
       const findingNumber = generateFindingNumber(findingIndex++);
       try {
-        // Check if finding with this number already exists
-        const existing = await db.execute(
-          `SELECT id FROM audit_findings WHERE finding_number = '${findingNumber}'`
-        );
-        if (existing.rows && existing.rows.length > 0) {
-          continue; // Skip if already exists
-        }
-        
-        // Insert using explicit columns that exist in the database
-        await db.execute(`
-          INSERT INTO audit_findings (
-            id, finding_number, title, description, severity, source,
-            audit_name, audit_date, category, affected_controls, affected_systems,
-            compliance_framework, risk_rating, business_impact, root_cause,
-            corrective_action, preventive_action, remediation_plan, remediation_steps,
-            target_remediation_date, status, progress_percent, created_at, updated_at
-          ) VALUES (
-            gen_random_uuid(),
-            '${findingNumber}',
-            '${(finding.title || '').replace(/'/g, "''")}',
-            '${(finding.description || '').replace(/'/g, "''")}',
-            '${finding.severity}',
-            '${finding.source}',
-            ${finding.auditName ? `'${finding.auditName.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.auditDate ? `'${finding.auditDate.toISOString()}'` : 'NULL'},
-            ${finding.category ? `'${finding.category}'` : 'NULL'},
-            ${finding.affectedControls ? `ARRAY[${finding.affectedControls.map(c => `'${c}'`).join(',')}]` : 'NULL'},
-            ${finding.affectedSystems ? `ARRAY[${finding.affectedSystems.map(s => `'${s}'`).join(',')}]` : 'NULL'},
-            ${finding.complianceFramework ? `'${finding.complianceFramework}'` : 'NULL'},
-            ${finding.riskRating ?? 'NULL'},
-            ${finding.businessImpact ? `'${finding.businessImpact.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.rootCause ? `'${finding.rootCause.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.correctiveAction ? `'${finding.correctiveAction.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.preventiveAction ? `'${finding.preventiveAction.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.remediationPlan ? `'${finding.remediationPlan.replace(/'/g, "''")}'` : 'NULL'},
-            ${finding.remediationSteps ? `'${JSON.stringify(finding.remediationSteps).replace(/'/g, "''")}'::jsonb` : 'NULL'},
-            ${finding.targetRemediationDate ? `'${finding.targetRemediationDate.toISOString()}'` : 'NULL'},
-            ${finding.status ? `'${finding.status}'` : "'identified'"},
-            ${finding.progressPercent ?? 0},
-            NOW(),
-            NOW()
-          )
-        `);
-        insertedFindings++;
+        const [inserted] = await db
+          .insert(auditFindings)
+          .values({ findingNumber, ...finding })
+          .onConflictDoNothing()
+          .returning({ id: auditFindings.id });
+        if (inserted) insertedFindings++;
       } catch (err: any) {
-        // Skip on conflict (unique constraint violation)
-        if (!err.message?.includes('duplicate key')) {
-          logger.warn(`    ⚠️ Skipped finding ${findingNumber}: ${err.message}`);
-        }
+        logger.warn(`    ⚠️ Skipped finding ${findingNumber}: seed insert failed`);
       }
     }
     logger.info(`  ✅ Seeded ${insertedFindings} audit findings`);

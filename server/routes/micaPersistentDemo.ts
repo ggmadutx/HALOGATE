@@ -2732,7 +2732,7 @@ QUIZ TOPICS:
 
           updated++;
         } catch (err) {
-          errors.push(`Failed to update ${policy.title}: ${err}`);
+          errors.push(`Failed to update policy: ${policy.title}`);
         }
       }
 

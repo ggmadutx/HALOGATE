@@ -388,9 +388,9 @@ const handlePdfUpload = (req: Request, res: Response, next: NextFunction) => {
       if (err.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).json({ error: "File too large. Maximum size is 10MB." });
       }
-      return res.status(400).json({ error: `Upload error: ${err.message}` });
+      return res.status(400).json({ error: "File upload failed. Please check the file and try again." });
     } else if (err) {
-      return res.status(400).json({ error: err.message || "File upload failed" });
+      return res.status(400).json({ error: "File upload failed" });
     }
     next();
   });
@@ -422,9 +422,9 @@ const handleAuditFileUpload = (req: Request, res: Response, next: NextFunction) 
       if (err.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).json({ error: "File too large. Maximum size is 15MB." });
       }
-      return res.status(400).json({ error: `Upload error: ${err.message}` });
+      return res.status(400).json({ error: "File upload failed. Please check the file and try again." });
     } else if (err) {
-      return res.status(400).json({ error: err.message || "File upload failed" });
+      return res.status(400).json({ error: "File upload failed" });
     }
     next();
   });
