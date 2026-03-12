@@ -448,96 +448,10 @@ export default function ExecutiveDashboard() {
     },
   });
 
-  const mockMetrics: ExecutiveMetrics = {
-    totalDsars: 47,
-    totalDsarsPrevious: 42,
-    openIncidents: 3,
-    openIncidentsPrevious: 5,
-    policiesActive: 17,
-    policiesActivePrevious: 15,
-    trainingCompletion: 82,
-    trainingCompletionPrevious: 75,
-    vendorsPendingReview: 8,
-    vendorsPendingReviewPrevious: 12,
-    aiSystemsActive: 5,
-    aiSystemsActivePrevious: 4,
-  };
-
-  const mockComplianceScores: ComplianceScore[] = [
-    {
-      framework: "GDPR",
-      score: 85,
-      categories: [
-        { name: "Data Processing", score: 90, status: "compliant" },
-        { name: "Subject Rights", score: 82, status: "compliant" },
-        { name: "Data Transfers", score: 78, status: "partial" },
-        { name: "Documentation", score: 88, status: "compliant" },
-      ],
-    },
-    {
-      framework: "MiCA",
-      score: 72,
-      categories: [
-        { name: "Asset Classification", score: 80, status: "compliant" },
-        { name: "White Paper", score: 65, status: "partial" },
-        { name: "Reserve Assets", score: 70, status: "partial" },
-        { name: "Governance", score: 75, status: "partial" },
-      ],
-    },
-    {
-      framework: "DORA",
-      score: 68,
-      categories: [
-        { name: "ICT Risk Management", score: 72, status: "partial" },
-        { name: "Incident Reporting", score: 65, status: "partial" },
-        { name: "Digital Resilience", score: 60, status: "partial" },
-        { name: "Third-Party Risk", score: 75, status: "partial" },
-      ],
-    },
-    {
-      framework: "CCPA",
-      score: 91,
-      categories: [
-        { name: "Consumer Rights", score: 95, status: "compliant" },
-        { name: "Opt-Out Mechanisms", score: 88, status: "compliant" },
-        { name: "Data Inventory", score: 90, status: "compliant" },
-        { name: "Vendor Contracts", score: 92, status: "compliant" },
-      ],
-    },
-    {
-      framework: "SOC 2",
-      score: 78,
-      categories: [
-        { name: "Security", score: 82, status: "compliant" },
-        { name: "Availability", score: 75, status: "partial" },
-        { name: "Processing Integrity", score: 80, status: "compliant" },
-        { name: "Confidentiality", score: 78, status: "partial" },
-        { name: "Privacy", score: 76, status: "partial" },
-      ],
-    },
-  ];
-
-  const mockRiskAreas: RiskArea[] = [
-    { area: "Data Privacy", level: "medium", score: 45, description: "Minor gaps in cross-border data transfer documentation" },
-    { area: "Vendor Risk", level: "high", score: 65, description: "8 vendors pending security review, 3 high-priority" },
-    { area: "AI Risk", level: "low", score: 25, description: "AI governance framework implemented with ongoing monitoring" },
-    { area: "Blockchain Ops", level: "medium", score: 50, description: "Smart contract audit recommendations pending implementation" },
-    { area: "Incident Response", level: "low", score: 20, description: "Response procedures tested and documented" },
-  ];
-
-  const mockTrendData: TrendDataPoint[] = [
-    { month: "Jul", gdpr: 72, mica: 58, dora: 52, ccpa: 78, soc2: 65 },
-    { month: "Aug", gdpr: 75, mica: 62, dora: 55, ccpa: 82, soc2: 68 },
-    { month: "Sep", gdpr: 78, mica: 65, dora: 60, ccpa: 85, soc2: 72 },
-    { month: "Oct", gdpr: 80, mica: 68, dora: 62, ccpa: 88, soc2: 74 },
-    { month: "Nov", gdpr: 82, mica: 70, dora: 65, ccpa: 90, soc2: 76 },
-    { month: "Dec", gdpr: 85, mica: 72, dora: 68, ccpa: 91, soc2: 78 },
-  ];
-
-  const displayMetrics = metrics || mockMetrics;
-  const displayScores = complianceScores || mockComplianceScores;
-  const displayRisks = riskAreas || mockRiskAreas;
-  const displayTrends = trendData || mockTrendData;
+  const displayMetrics = metrics ?? { totalDsars: 0, totalDsarsPrevious: 0, openIncidents: 0, openIncidentsPrevious: 0, policiesActive: 0, policiesActivePrevious: 0, trainingCompletion: 0, trainingCompletionPrevious: 0, vendorsPendingReview: 0, vendorsPendingReviewPrevious: 0, aiSystemsActive: 0, aiSystemsActivePrevious: 0 };
+  const displayScores = complianceScores ?? [];
+  const displayRisks = riskAreas ?? [];
+  const displayTrends = trendData ?? [];
 
   const handleViewBreakdown = (score: ComplianceScore) => {
     setSelectedFramework(score);

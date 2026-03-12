@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -167,10 +168,38 @@ const roiCalculation = {
 
 export default function SalesBattlecard() {
   const { toast } = useToast();
+  const [isExporting, setIsExporting] = useState(false);
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Copied", description: "Text copied to clipboard" });
+  };
+
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    try {
+      const response = await fetch("/api/partner/battlecard/export-pdf", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "halogate-sales-battlecard.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast({ title: "Download Ready", description: "Sales battlecard PDF has been downloaded." });
+    } catch (err) {
+      toast({ title: "Export Failed", description: "Could not generate the PDF. Please try again.", variant: "destructive" });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -191,13 +220,14 @@ export default function SalesBattlecard() {
             </p>
           </div>
         </div>
-        <Button 
-          variant="outline" 
-          onClick={() => toast({ title: "Export Started", description: "Generating PDF battlecard for download..." })}
+        <Button
+          variant="outline"
+          onClick={handleExportPdf}
+          disabled={isExporting}
           data-testid="button-download-pdf"
         >
           <Download className="h-4 w-4 mr-2" />
-          Export as PDF
+          {isExporting ? "Exporting..." : "Export as PDF"}
         </Button>
       </div>
 

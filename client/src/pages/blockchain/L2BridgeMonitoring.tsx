@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation } from "wouter";
 import { L2ControlsTab } from "./L2Controls";
 import { BridgeRiskTab } from "./BridgeRiskSuite";
@@ -66,107 +68,6 @@ interface ComplianceAlert {
   status: "open" | "investigating" | "resolved";
 }
 
-const bridgeStatusData: BridgeStatus[] = [
-  {
-    id: "bridge-1",
-    name: "Ethereum-Arbitrum Bridge",
-    sourceChain: "Ethereum",
-    targetChain: "Arbitrum One",
-    status: "healthy",
-    securityScore: 92,
-    lastAudit: "2024-11-15",
-    tvl: "$245.8M",
-    dailyVolume: "$12.4M",
-    complianceStatus: { aml: true, sanctions: true, travelRule: true },
-    riskLevel: "low",
-    alerts: 0
-  },
-  {
-    id: "bridge-2",
-    name: "Ethereum-Optimism Bridge",
-    sourceChain: "Ethereum",
-    targetChain: "Optimism",
-    status: "healthy",
-    securityScore: 89,
-    lastAudit: "2024-10-28",
-    tvl: "$189.2M",
-    dailyVolume: "$8.7M",
-    complianceStatus: { aml: true, sanctions: true, travelRule: false },
-    riskLevel: "medium",
-    alerts: 1
-  },
-  {
-    id: "bridge-3",
-    name: "Polygon Bridge",
-    sourceChain: "Ethereum",
-    targetChain: "Polygon",
-    status: "warning",
-    securityScore: 78,
-    lastAudit: "2024-09-10",
-    tvl: "$156.4M",
-    dailyVolume: "$6.2M",
-    complianceStatus: { aml: true, sanctions: false, travelRule: false },
-    riskLevel: "high",
-    alerts: 3
-  },
-  {
-    id: "bridge-4",
-    name: "Base Bridge",
-    sourceChain: "Ethereum",
-    targetChain: "Base",
-    status: "healthy",
-    securityScore: 95,
-    lastAudit: "2024-12-01",
-    tvl: "$312.1M",
-    dailyVolume: "$18.9M",
-    complianceStatus: { aml: true, sanctions: true, travelRule: true },
-    riskLevel: "low",
-    alerts: 0
-  },
-  {
-    id: "bridge-5",
-    name: "zkSync Bridge",
-    sourceChain: "Ethereum",
-    targetChain: "zkSync Era",
-    status: "maintenance",
-    securityScore: 85,
-    lastAudit: "2024-11-20",
-    tvl: "$98.7M",
-    dailyVolume: "$0",
-    complianceStatus: { aml: true, sanctions: true, travelRule: true },
-    riskLevel: "low",
-    alerts: 0
-  }
-];
-
-const crossChainFlows: CrossChainFlow[] = [
-  { id: "flow-1", timestamp: "2024-12-29 14:32:15", sourceChain: "Ethereum", targetChain: "Arbitrum", asset: "USDC", amount: "$125,000", status: "completed", riskScore: 12, jurisdiction: "US" },
-  { id: "flow-2", timestamp: "2024-12-29 14:28:42", sourceChain: "Ethereum", targetChain: "Optimism", asset: "ETH", amount: "$89,500", status: "completed", riskScore: 8, jurisdiction: "EU" },
-  { id: "flow-3", timestamp: "2024-12-29 14:25:18", sourceChain: "Polygon", targetChain: "Ethereum", asset: "MATIC", amount: "$45,200", status: "flagged", riskScore: 67, jurisdiction: "Unknown" },
-  { id: "flow-4", timestamp: "2024-12-29 14:22:05", sourceChain: "Ethereum", targetChain: "Base", asset: "USDT", amount: "$234,800", status: "completed", riskScore: 15, jurisdiction: "JP" },
-  { id: "flow-5", timestamp: "2024-12-29 14:18:33", sourceChain: "Arbitrum", targetChain: "Ethereum", asset: "ARB", amount: "$67,300", status: "pending", riskScore: 22, jurisdiction: "CA" },
-  { id: "flow-6", timestamp: "2024-12-29 14:15:21", sourceChain: "Ethereum", targetChain: "Polygon", asset: "WBTC", amount: "$890,000", status: "blocked", riskScore: 94, jurisdiction: "Sanctioned" },
-  { id: "flow-7", timestamp: "2024-12-29 14:12:08", sourceChain: "Optimism", targetChain: "Base", asset: "OP", amount: "$23,400", status: "completed", riskScore: 5, jurisdiction: "EU" },
-  { id: "flow-8", timestamp: "2024-12-29 14:08:55", sourceChain: "Ethereum", targetChain: "zkSync", asset: "DAI", amount: "$156,700", status: "pending", riskScore: 18, jurisdiction: "UK" }
-];
-
-const complianceAlerts: ComplianceAlert[] = [
-  { id: "alert-1", severity: "critical", type: "Sanctions Match", bridge: "Polygon Bridge", message: "Transaction from sanctioned wallet detected - automatic block applied", timestamp: "2024-12-29 14:15:21", status: "investigating" },
-  { id: "alert-2", severity: "high", type: "Travel Rule Violation", bridge: "Ethereum-Optimism Bridge", message: "Missing originator information for transaction >$3,000", timestamp: "2024-12-29 13:45:12", status: "open" },
-  { id: "alert-3", severity: "high", type: "AML Threshold", bridge: "Polygon Bridge", message: "Unusual transaction pattern detected - velocity check failed", timestamp: "2024-12-29 12:22:08", status: "investigating" },
-  { id: "alert-4", severity: "medium", type: "Audit Overdue", bridge: "Polygon Bridge", message: "Security audit more than 90 days old - schedule review", timestamp: "2024-12-29 09:00:00", status: "open" },
-  { id: "alert-5", severity: "low", type: "Volume Spike", bridge: "Base Bridge", message: "Daily volume 45% above average - monitoring", timestamp: "2024-12-29 08:30:00", status: "resolved" }
-];
-
-const jurisdictionRequirements = [
-  { jurisdiction: "Canada", framework: "PIPEDA / OSC", travelRuleThreshold: "$1,000 CAD", amlRequired: true, status: "compliant" },
-  { jurisdiction: "EU", framework: "MiCA / DORA", travelRuleThreshold: "EUR 1,000", amlRequired: true, status: "compliant" },
-  { jurisdiction: "Japan", framework: "JFSA / FIEA", travelRuleThreshold: "JPY 100,000", amlRequired: true, status: "partial" },
-  { jurisdiction: "US", framework: "FinCEN / SEC", travelRuleThreshold: "$3,000", amlRequired: true, status: "compliant" },
-  { jurisdiction: "UK", framework: "FCA", travelRuleThreshold: "GBP 1,000", amlRequired: true, status: "compliant" },
-  { jurisdiction: "Singapore", framework: "MAS", travelRuleThreshold: "SGD 1,500", amlRequired: true, status: "pending" }
-];
-
 export default function L2BridgeMonitoring() {
   const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
@@ -175,6 +76,18 @@ export default function L2BridgeMonitoring() {
     setLocation(value === "overview" ? "/l2-bridge-monitoring" : `/l2-bridge-monitoring?tab=${value}`);
   };
   const [selectedBridge, setSelectedBridge] = useState<string | null>(null);
+
+  const { data: monitoringData, isLoading, refetch } = useQuery<{
+    bridges: BridgeStatus[];
+    flows: CrossChainFlow[];
+    alerts: ComplianceAlert[];
+    jurisdictions: Array<{ jurisdiction: string; framework: string; travelRuleThreshold: string; amlRequired: boolean; status: string }>;
+  }>({ queryKey: ["/api/blockchain/l2-bridge-monitoring"] });
+
+  const bridges = monitoringData?.bridges ?? [];
+  const flows = monitoringData?.flows ?? [];
+  const alerts = monitoringData?.alerts ?? [];
+  const jurisdictions = monitoringData?.jurisdictions ?? [];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -206,9 +119,18 @@ export default function L2BridgeMonitoring() {
     }
   };
 
-  const healthyBridges = bridgeStatusData.filter(b => b.status === "healthy").length;
-  const totalAlerts = complianceAlerts.filter(a => a.status !== "resolved").length;
-  const avgSecurityScore = Math.round(bridgeStatusData.reduce((sum, b) => sum + b.securityScore, 0) / bridgeStatusData.length);
+  const healthyBridges = bridges.filter(b => b.status === "healthy").length;
+  const totalAlerts = alerts.filter(a => a.status !== "resolved").length;
+  const avgSecurityScore = bridges.length > 0 ? Math.round(bridges.reduce((sum, b) => sum + b.securityScore, 0) / bridges.length) : 0;
+
+  if (isLoading) {
+    return (
+      <div className="p-6 space-y-6">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -225,7 +147,7 @@ export default function L2BridgeMonitoring() {
             <Clock className="h-3 w-3" />
             Last updated: 2 min ago
           </Badge>
-          <Button variant="outline" size="sm" data-testid="button-refresh">
+          <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
@@ -243,7 +165,7 @@ export default function L2BridgeMonitoring() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Bridge Health</p>
-                <p className="text-2xl font-bold" data-testid="text-bridge-health">{healthyBridges}/{bridgeStatusData.length}</p>
+                <p className="text-2xl font-bold" data-testid="text-bridge-health">{healthyBridges}/{bridges.length}</p>
               </div>
               <div className="h-12 w-12 rounded-full bg-green-500/20 flex items-center justify-center">
                 <Shield className="h-6 w-6 text-green-400" />
@@ -311,7 +233,7 @@ export default function L2BridgeMonitoring() {
 
         <TabsContent value="overview" className="mt-6 space-y-4">
           <div className="grid gap-4">
-            {bridgeStatusData.map((bridge) => (
+            {bridges.map((bridge) => (
               <Card key={bridge.id} className="hover-elevate" data-testid={`card-bridge-${bridge.id}`}>
                 <CardContent className="pt-6">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -406,7 +328,7 @@ export default function L2BridgeMonitoring() {
                 </div>
               </div>
               <div className="space-y-3">
-                {crossChainFlows.map((flow) => (
+                {flows.map((flow) => (
                   <div key={flow.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover-elevate" data-testid={`row-flow-${flow.id}`}>
                     <div className="flex items-center gap-4">
                       <div className="text-xs text-muted-foreground w-32">{flow.timestamp}</div>
@@ -448,7 +370,7 @@ export default function L2BridgeMonitoring() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {complianceAlerts.map((alert) => (
+                {alerts.map((alert) => (
                   <div key={alert.id} className="flex items-center justify-between p-4 rounded-lg border bg-card" data-testid={`row-alert-${alert.id}`}>
                     <div className="flex items-center gap-4">
                       <Badge className={getSeverityColor(alert.severity)}>
@@ -490,7 +412,7 @@ export default function L2BridgeMonitoring() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-4">
-                {jurisdictionRequirements.map((jur) => (
+                {jurisdictions.map((jur) => (
                   <div key={jur.jurisdiction} className="flex items-center justify-between p-4 rounded-lg bg-muted/30" data-testid={`row-jurisdiction-${jur.jurisdiction.toLowerCase()}`}>
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">

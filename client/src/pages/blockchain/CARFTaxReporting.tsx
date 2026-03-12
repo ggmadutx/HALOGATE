@@ -1,5 +1,7 @@
 import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -73,47 +75,6 @@ interface DataCollectionItem {
   priority: "high" | "medium" | "low";
 }
 
-const SEED_TRANSACTIONS: AggregatedTransaction[] = [
-  { id: "1", userId: "USR-001", userCountry: "DE", userTIN: "DE123456789", totalProceeds: 125000, totalCostBasis: 98000, transactionCount: 45, assetTypes: ["BTC", "ETH"], reportingYear: 2026, status: "ready" },
-  { id: "2", userId: "USR-002", userCountry: "FR", userTIN: "FR987654321", totalProceeds: 89000, totalCostBasis: 72000, transactionCount: 32, assetTypes: ["BTC", "SOL"], reportingYear: 2026, status: "ready" },
-  { id: "3", userId: "USR-003", userCountry: "NL", userTIN: "NL456789123", totalProceeds: 234000, totalCostBasis: 180000, transactionCount: 78, assetTypes: ["ETH", "USDC"], reportingYear: 2026, status: "complete" },
-  { id: "4", userId: "USR-004", userCountry: "DE", userTIN: "", totalProceeds: 56000, totalCostBasis: 48000, transactionCount: 23, assetTypes: ["BTC"], reportingYear: 2026, status: "pending_tin" },
-  { id: "5", userId: "USR-005", userCountry: "IT", userTIN: "IT789123456", totalProceeds: 178000, totalCostBasis: 145000, transactionCount: 56, assetTypes: ["BTC", "ETH", "XRP"], reportingYear: 2026, status: "ready" },
-  { id: "6", userId: "USR-006", userCountry: "ES", userTIN: "ES321654987", totalProceeds: 67000, totalCostBasis: 58000, transactionCount: 19, assetTypes: ["ETH"], reportingYear: 2026, status: "ready" },
-  { id: "7", userId: "USR-007", userCountry: "AT", userTIN: "", totalProceeds: 145000, totalCostBasis: 112000, transactionCount: 41, assetTypes: ["BTC", "DOT"], reportingYear: 2026, status: "pending_tin" },
-  { id: "8", userId: "USR-008", userCountry: "BE", userTIN: "BE654987321", totalProceeds: 92000, totalCostBasis: 78000, transactionCount: 28, assetTypes: ["ETH", "MATIC"], reportingYear: 2026, status: "complete" },
-  { id: "9", userId: "USR-009", userCountry: "PT", userTIN: "PT147258369", totalProceeds: 43000, totalCostBasis: 38000, transactionCount: 15, assetTypes: ["BTC"], reportingYear: 2026, status: "ready" },
-  { id: "10", userId: "USR-010", userCountry: "IE", userTIN: "", totalProceeds: 312000, totalCostBasis: 256000, transactionCount: 94, assetTypes: ["BTC", "ETH", "SOL"], reportingYear: 2026, status: "pending_residency" },
-];
-
-const JURISDICTIONS: JurisdictionData[] = [
-  { code: "DE", name: "Germany", usersCount: 1245, transactionsCount: 45678, totalVolume: 12500000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
-  { code: "FR", name: "France", usersCount: 892, transactionsCount: 32456, totalVolume: 8900000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
-  { code: "NL", name: "Netherlands", usersCount: 567, transactionsCount: 21345, totalVolume: 5670000, templateStatus: "ready", submissionDeadline: "2026-02-28" },
-  { code: "IT", name: "Italy", usersCount: 734, transactionsCount: 28901, totalVolume: 7340000, templateStatus: "pending", submissionDeadline: "2026-04-30" },
-  { code: "ES", name: "Spain", usersCount: 456, transactionsCount: 17823, totalVolume: 4560000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
-  { code: "AT", name: "Austria", usersCount: 234, transactionsCount: 9123, totalVolume: 2340000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
-  { code: "BE", name: "Belgium", usersCount: 189, transactionsCount: 7456, totalVolume: 1890000, templateStatus: "pending", submissionDeadline: "2026-03-31" },
-  { code: "PT", name: "Portugal", usersCount: 145, transactionsCount: 5678, totalVolume: 1450000, templateStatus: "ready", submissionDeadline: "2026-04-30" },
-  { code: "IE", name: "Ireland", usersCount: 312, transactionsCount: 12345, totalVolume: 3120000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
-  { code: "PL", name: "Poland", usersCount: 278, transactionsCount: 10987, totalVolume: 2780000, templateStatus: "pending", submissionDeadline: "2026-04-30" },
-];
-
-const DATA_COLLECTION_ITEMS: DataCollectionItem[] = [
-  { id: "1", category: "User Identification", item: "Tax Identification Numbers (TINs)", status: "partial", coverage: 78, priority: "high" },
-  { id: "2", category: "User Identification", item: "Legal Names", status: "complete", coverage: 100, priority: "high" },
-  { id: "3", category: "User Identification", item: "Date of Birth", status: "complete", coverage: 98, priority: "medium" },
-  { id: "4", category: "Residency", item: "Tax Residency Country", status: "partial", coverage: 85, priority: "high" },
-  { id: "5", category: "Residency", item: "Residential Address", status: "partial", coverage: 82, priority: "medium" },
-  { id: "6", category: "Residency", item: "Dual Residency Declarations", status: "missing", coverage: 23, priority: "low" },
-  { id: "7", category: "Transaction History", item: "Acquisition Transactions", status: "complete", coverage: 100, priority: "high" },
-  { id: "8", category: "Transaction History", item: "Disposal Transactions", status: "complete", coverage: 100, priority: "high" },
-  { id: "9", category: "Transaction History", item: "Cost Basis Records", status: "partial", coverage: 91, priority: "high" },
-  { id: "10", category: "Transaction History", item: "Fair Market Values", status: "complete", coverage: 100, priority: "medium" },
-  { id: "11", category: "Asset Classification", item: "Crypto Asset Types", status: "complete", coverage: 100, priority: "medium" },
-  { id: "12", category: "Asset Classification", item: "Wallet Addresses", status: "complete", coverage: 100, priority: "low" },
-];
-
 const CARF_REQUIREMENTS = [
   { title: "Reportable Crypto-Assets", description: "Cryptocurrencies, stablecoins, and certain NFTs used as payment or investment" },
   { title: "Reportable Persons", description: "Individuals and entities with tax residency in participating jurisdictions" },
@@ -170,37 +131,58 @@ export default function CARFTaxReporting() {
   const [selectedYear, setSelectedYear] = useState("2026");
   const [activeTab, setActiveTab] = useState("overview");
 
+  const { data: carfData, isLoading } = useQuery<{
+    transactions: AggregatedTransaction[];
+    jurisdictions: JurisdictionData[];
+    dataCollectionItems: DataCollectionItem[];
+  }>({ queryKey: ["/api/blockchain/carf-reporting"] });
+
+  const transactions = carfData?.transactions ?? [];
+  const jurisdictions = carfData?.jurisdictions ?? [];
+  const dataCollectionItems = carfData?.dataCollectionItems ?? [];
+
   const daysUntilDeadline = useMemo(() => {
     return differenceInDays(CARF_DEADLINE, new Date());
   }, []);
 
   const deadlineUrgency = daysUntilDeadline <= 30 ? "critical" : daysUntilDeadline <= 90 ? "warning" : "normal";
 
-  const totalUsers = JURISDICTIONS.reduce((sum, j) => sum + j.usersCount, 0);
-  const totalTransactions = JURISDICTIONS.reduce((sum, j) => sum + j.transactionsCount, 0);
-  const totalVolume = JURISDICTIONS.reduce((sum, j) => sum + j.totalVolume, 0);
-  const jurisdictionsCount = JURISDICTIONS.length;
+  const totalUsers = jurisdictions.reduce((sum, j) => sum + j.usersCount, 0);
+  const totalTransactions = jurisdictions.reduce((sum, j) => sum + j.transactionsCount, 0);
+  const totalVolume = jurisdictions.reduce((sum, j) => sum + j.totalVolume, 0);
+  const jurisdictionsCount = jurisdictions.length;
 
-  const readyReports = SEED_TRANSACTIONS.filter(t => t.status === "ready" || t.status === "complete").length;
-  const pendingReports = SEED_TRANSACTIONS.filter(t => t.status === "pending_tin" || t.status === "pending_residency").length;
+  const readyReports = transactions.filter(t => t.status === "ready" || t.status === "complete").length;
+  const pendingReports = transactions.filter(t => t.status === "pending_tin" || t.status === "pending_residency").length;
 
   const dataCollectionScore = useMemo(() => {
-    const totalWeight = DATA_COLLECTION_ITEMS.reduce((sum, item) => {
+    if (dataCollectionItems.length === 0) return 0;
+    const totalWeight = dataCollectionItems.reduce((sum, item) => {
       const weight = item.priority === "high" ? 3 : item.priority === "medium" ? 2 : 1;
       return sum + weight;
     }, 0);
-    const weightedScore = DATA_COLLECTION_ITEMS.reduce((sum, item) => {
+    const weightedScore = dataCollectionItems.reduce((sum, item) => {
       const weight = item.priority === "high" ? 3 : item.priority === "medium" ? 2 : 1;
       return sum + (item.coverage / 100) * weight;
     }, 0);
     return Math.round((weightedScore / totalWeight) * 100);
-  }, []);
+  }, [dataCollectionItems]);
 
   const complianceReadinessScore = useMemo(() => {
-    const templateReadiness = (JURISDICTIONS.filter(j => j.templateStatus === "ready").length / JURISDICTIONS.length) * 100;
-    const userDataReadiness = (readyReports / SEED_TRANSACTIONS.length) * 100;
+    if (jurisdictions.length === 0 || transactions.length === 0) return 0;
+    const templateReadiness = (jurisdictions.filter(j => j.templateStatus === "ready").length / jurisdictions.length) * 100;
+    const userDataReadiness = (readyReports / transactions.length) * 100;
     return Math.round((templateReadiness + userDataReadiness + dataCollectionScore) / 3);
-  }, [readyReports, dataCollectionScore]);
+  }, [jurisdictions, transactions, readyReports, dataCollectionScore]);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -373,9 +355,9 @@ export default function CARFTaxReporting() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-sm">
                     <span>Overall Progress</span>
-                    <span className="font-medium">{Math.round((readyReports / SEED_TRANSACTIONS.length) * 100)}%</span>
+                    <span className="font-medium">{transactions.length > 0 ? Math.round((readyReports / transactions.length) * 100) : 0}%</span>
                   </div>
-                  <Progress value={(readyReports / SEED_TRANSACTIONS.length) * 100} className="h-2" />
+                  <Progress value={transactions.length > 0 ? (readyReports / transactions.length) * 100 : 0} className="h-2" />
                 </div>
 
                 <div className="flex gap-2">
@@ -445,7 +427,7 @@ export default function CARFTaxReporting() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {SEED_TRANSACTIONS.map((tx) => (
+                  {transactions.map((tx) => (
                     <TableRow key={tx.id} data-testid={`row-transaction-${tx.id}`}>
                       <TableCell className="font-medium">{tx.userId}</TableCell>
                       <TableCell>
@@ -505,7 +487,7 @@ export default function CARFTaxReporting() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {JURISDICTIONS.map((jurisdiction) => (
+                  {jurisdictions.map((jurisdiction) => (
                     <TableRow key={jurisdiction.code} data-testid={`row-jurisdiction-${jurisdiction.code}`}>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -557,7 +539,7 @@ export default function CARFTaxReporting() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {DATA_COLLECTION_ITEMS.map((item) => (
+                  {dataCollectionItems.map((item) => (
                     <TableRow key={item.id} data-testid={`row-data-item-${item.id}`}>
                       <TableCell className="text-muted-foreground">{item.category}</TableCell>
                       <TableCell className="font-medium">{item.item}</TableCell>

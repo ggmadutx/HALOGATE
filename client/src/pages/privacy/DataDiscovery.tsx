@@ -535,31 +535,9 @@ export default function DataDiscovery() {
     },
   });
 
-  const mockDataSources: DataSource[] = dataSources || [
-    { id: "1", name: "Production PostgreSQL", type: "database", connectionStatus: "connected", lastScanned: "2024-12-20", findingsCount: 12 },
-    { id: "2", name: "AWS S3 Bucket", type: "cloud_storage", connectionStatus: "connected", lastScanned: "2024-12-19", findingsCount: 5 },
-    { id: "3", name: "Customer API", type: "api", connectionStatus: "error", lastScanned: "2024-12-15", findingsCount: 0 },
-    { id: "4", name: "Salesforce CRM", type: "saas", connectionStatus: "connected", lastScanned: "2024-12-18", findingsCount: 8 },
-  ];
-
-  const mockScans: Scan[] = scans || [
-    { id: "1", dataSourceId: "1", dataSourceName: "Production PostgreSQL", status: "completed", startedAt: "2024-12-20T10:00:00", completedAt: "2024-12-20T10:45:00", findingsCount: 12 },
-    { id: "2", dataSourceId: "2", dataSourceName: "AWS S3 Bucket", status: "running", startedAt: "2024-12-21T09:00:00", findingsCount: 3, progress: 65 },
-    { id: "3", dataSourceId: "4", dataSourceName: "Salesforce CRM", status: "completed", startedAt: "2024-12-18T14:00:00", completedAt: "2024-12-18T15:30:00", findingsCount: 8 },
-    { id: "4", dataSourceId: "1", dataSourceName: "Production PostgreSQL", status: "queued", startedAt: "2024-12-21T11:00:00", findingsCount: 0 },
-  ];
-
-  const mockFindings: Finding[] = findings || [
-    { id: "1", scanId: "1", dataSourceName: "Production PostgreSQL", dataType: "Email", location: "users.email", severity: "high", status: "open", classification: "confidential", description: "Unencrypted email addresses found in users table", discoveredAt: "2024-12-20" },
-    { id: "2", scanId: "1", dataSourceName: "Production PostgreSQL", dataType: "SSN", location: "customers.tax_id", severity: "critical", status: "assigned", classification: "secret", assignedTo: "John Doe", description: "Social Security Numbers stored in plaintext", discoveredAt: "2024-12-20" },
-    { id: "3", scanId: "2", dataSourceName: "AWS S3 Bucket", dataType: "Credit Card", location: "exports/payments.csv", severity: "critical", status: "open", classification: "secret", description: "Credit card numbers in exported payment file", discoveredAt: "2024-12-19" },
-    { id: "4", scanId: "3", dataSourceName: "Salesforce CRM", dataType: "Phone", location: "Contact.Phone", severity: "medium", status: "remediated", classification: "internal", description: "Phone numbers without proper access controls", discoveredAt: "2024-12-18" },
-    { id: "5", scanId: "1", dataSourceName: "Production PostgreSQL", dataType: "IP Address", location: "logs.client_ip", severity: "low", status: "accepted", classification: "public", description: "IP addresses logged in access table", discoveredAt: "2024-12-20" },
-    { id: "6", scanId: "1", dataSourceName: "Production PostgreSQL", dataType: "Name", location: "customers.full_name", severity: "medium", status: "open", classification: "confidential", description: "Customer names without encryption at rest", discoveredAt: "2024-12-20" },
-    { id: "7", scanId: "2", dataSourceName: "AWS S3 Bucket", dataType: "Address", location: "exports/shipping.json", severity: "high", status: "open", classification: "confidential", description: "Physical addresses in shipping export files", discoveredAt: "2024-12-19" },
-    { id: "8", scanId: "3", dataSourceName: "Salesforce CRM", dataType: "Health Records", location: "CustomObject.medical_info", severity: "critical", status: "assigned", classification: "secret", assignedTo: "Jane Smith", description: "HIPAA-protected health information found", discoveredAt: "2024-12-18" },
-    { id: "9", scanId: "3", dataSourceName: "Salesforce CRM", dataType: "Financial Data", location: "Account.annual_revenue", severity: "high", status: "open", classification: "confidential", description: "Financial data accessible to unauthorized roles", discoveredAt: "2024-12-18" },
-  ];
+  const mockDataSources: DataSource[] = dataSources || [];
+  const mockScans: Scan[] = scans || [];
+  const mockFindings: Finding[] = findings || [];
 
   const classificationStats = {
     public: mockFindings.filter(f => f.classification === "public").length,

@@ -727,6 +727,158 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
+  // GET /api/blockchain/l2-bridge-monitoring - Returns L2 bridge monitoring data
+  app.get("/api/blockchain/l2-bridge-monitoring", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const bridges = [
+      {
+        id: "bridge-1",
+        name: "Ethereum-Arbitrum Bridge",
+        sourceChain: "Ethereum",
+        targetChain: "Arbitrum One",
+        status: "healthy",
+        securityScore: 92,
+        lastAudit: "2024-11-15",
+        tvl: "$245.8M",
+        dailyVolume: "$12.4M",
+        complianceStatus: { aml: true, sanctions: true, travelRule: true },
+        riskLevel: "low",
+        alerts: 0
+      },
+      {
+        id: "bridge-2",
+        name: "Ethereum-Optimism Bridge",
+        sourceChain: "Ethereum",
+        targetChain: "Optimism",
+        status: "healthy",
+        securityScore: 89,
+        lastAudit: "2024-10-28",
+        tvl: "$189.2M",
+        dailyVolume: "$8.7M",
+        complianceStatus: { aml: true, sanctions: true, travelRule: false },
+        riskLevel: "medium",
+        alerts: 1
+      },
+      {
+        id: "bridge-3",
+        name: "Polygon Bridge",
+        sourceChain: "Ethereum",
+        targetChain: "Polygon",
+        status: "warning",
+        securityScore: 78,
+        lastAudit: "2024-09-10",
+        tvl: "$156.4M",
+        dailyVolume: "$6.2M",
+        complianceStatus: { aml: true, sanctions: false, travelRule: false },
+        riskLevel: "high",
+        alerts: 3
+      },
+      {
+        id: "bridge-4",
+        name: "Base Bridge",
+        sourceChain: "Ethereum",
+        targetChain: "Base",
+        status: "healthy",
+        securityScore: 95,
+        lastAudit: "2024-12-01",
+        tvl: "$312.1M",
+        dailyVolume: "$18.9M",
+        complianceStatus: { aml: true, sanctions: true, travelRule: true },
+        riskLevel: "low",
+        alerts: 0
+      },
+      {
+        id: "bridge-5",
+        name: "zkSync Bridge",
+        sourceChain: "Ethereum",
+        targetChain: "zkSync Era",
+        status: "maintenance",
+        securityScore: 85,
+        lastAudit: "2024-11-20",
+        tvl: "$98.7M",
+        dailyVolume: "$0",
+        complianceStatus: { aml: true, sanctions: true, travelRule: true },
+        riskLevel: "low",
+        alerts: 0
+      }
+    ];
+
+    const flows = [
+      { id: "flow-1", timestamp: "2024-12-29 14:32:15", sourceChain: "Ethereum", targetChain: "Arbitrum", asset: "USDC", amount: "$125,000", status: "completed", riskScore: 12, jurisdiction: "US" },
+      { id: "flow-2", timestamp: "2024-12-29 14:28:42", sourceChain: "Ethereum", targetChain: "Optimism", asset: "ETH", amount: "$89,500", status: "completed", riskScore: 8, jurisdiction: "EU" },
+      { id: "flow-3", timestamp: "2024-12-29 14:25:18", sourceChain: "Polygon", targetChain: "Ethereum", asset: "MATIC", amount: "$45,200", status: "flagged", riskScore: 67, jurisdiction: "Unknown" },
+      { id: "flow-4", timestamp: "2024-12-29 14:22:05", sourceChain: "Ethereum", targetChain: "Base", asset: "USDT", amount: "$234,800", status: "completed", riskScore: 15, jurisdiction: "JP" },
+      { id: "flow-5", timestamp: "2024-12-29 14:18:33", sourceChain: "Arbitrum", targetChain: "Ethereum", asset: "ARB", amount: "$67,300", status: "pending", riskScore: 22, jurisdiction: "CA" },
+      { id: "flow-6", timestamp: "2024-12-29 14:15:21", sourceChain: "Ethereum", targetChain: "Polygon", asset: "WBTC", amount: "$890,000", status: "blocked", riskScore: 94, jurisdiction: "Sanctioned" },
+      { id: "flow-7", timestamp: "2024-12-29 14:12:08", sourceChain: "Optimism", targetChain: "Base", asset: "OP", amount: "$23,400", status: "completed", riskScore: 5, jurisdiction: "EU" },
+      { id: "flow-8", timestamp: "2024-12-29 14:08:55", sourceChain: "Ethereum", targetChain: "zkSync", asset: "DAI", amount: "$156,700", status: "pending", riskScore: 18, jurisdiction: "UK" }
+    ];
+
+    const alerts = [
+      { id: "alert-1", severity: "critical", type: "Sanctions Match", bridge: "Polygon Bridge", message: "Transaction from sanctioned wallet detected - automatic block applied", timestamp: "2024-12-29 14:15:21", status: "investigating" },
+      { id: "alert-2", severity: "high", type: "Travel Rule Violation", bridge: "Ethereum-Optimism Bridge", message: "Missing originator information for transaction >$3,000", timestamp: "2024-12-29 13:45:12", status: "open" },
+      { id: "alert-3", severity: "high", type: "AML Threshold", bridge: "Polygon Bridge", message: "Unusual transaction pattern detected - velocity check failed", timestamp: "2024-12-29 12:22:08", status: "investigating" },
+      { id: "alert-4", severity: "medium", type: "Audit Overdue", bridge: "Polygon Bridge", message: "Security audit more than 90 days old - schedule review", timestamp: "2024-12-29 09:00:00", status: "open" },
+      { id: "alert-5", severity: "low", type: "Volume Spike", bridge: "Base Bridge", message: "Daily volume 45% above average - monitoring", timestamp: "2024-12-29 08:30:00", status: "resolved" }
+    ];
+
+    const jurisdictions = [
+      { jurisdiction: "Canada", framework: "PIPEDA / OSC", travelRuleThreshold: "$1,000 CAD", amlRequired: true, status: "compliant" },
+      { jurisdiction: "EU", framework: "MiCA / DORA", travelRuleThreshold: "EUR 1,000", amlRequired: true, status: "compliant" },
+      { jurisdiction: "Japan", framework: "JFSA / FIEA", travelRuleThreshold: "JPY 100,000", amlRequired: true, status: "partial" },
+      { jurisdiction: "US", framework: "FinCEN / SEC", travelRuleThreshold: "$3,000", amlRequired: true, status: "compliant" },
+      { jurisdiction: "UK", framework: "FCA", travelRuleThreshold: "GBP 1,000", amlRequired: true, status: "compliant" },
+      { jurisdiction: "Singapore", framework: "MAS", travelRuleThreshold: "SGD 1,500", amlRequired: true, status: "pending" }
+    ];
+
+    res.json({ bridges, flows, alerts, jurisdictions });
+  }));
+
+  // GET /api/blockchain/carf-reporting - Returns CARF tax reporting data
+  app.get("/api/blockchain/carf-reporting", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const transactions = [
+      { id: "1", userId: "USR-001", userCountry: "DE", userTIN: "DE123456789", totalProceeds: 125000, totalCostBasis: 98000, transactionCount: 45, assetTypes: ["BTC", "ETH"], reportingYear: 2026, status: "ready" },
+      { id: "2", userId: "USR-002", userCountry: "FR", userTIN: "FR987654321", totalProceeds: 89000, totalCostBasis: 72000, transactionCount: 32, assetTypes: ["BTC", "SOL"], reportingYear: 2026, status: "ready" },
+      { id: "3", userId: "USR-003", userCountry: "NL", userTIN: "NL456789123", totalProceeds: 234000, totalCostBasis: 180000, transactionCount: 78, assetTypes: ["ETH", "USDC"], reportingYear: 2026, status: "complete" },
+      { id: "4", userId: "USR-004", userCountry: "DE", userTIN: "", totalProceeds: 56000, totalCostBasis: 48000, transactionCount: 23, assetTypes: ["BTC"], reportingYear: 2026, status: "pending_tin" },
+      { id: "5", userId: "USR-005", userCountry: "IT", userTIN: "IT789123456", totalProceeds: 178000, totalCostBasis: 145000, transactionCount: 56, assetTypes: ["BTC", "ETH", "XRP"], reportingYear: 2026, status: "ready" },
+      { id: "6", userId: "USR-006", userCountry: "ES", userTIN: "ES321654987", totalProceeds: 67000, totalCostBasis: 58000, transactionCount: 19, assetTypes: ["ETH"], reportingYear: 2026, status: "ready" },
+      { id: "7", userId: "USR-007", userCountry: "AT", userTIN: "", totalProceeds: 145000, totalCostBasis: 112000, transactionCount: 41, assetTypes: ["BTC", "DOT"], reportingYear: 2026, status: "pending_tin" },
+      { id: "8", userId: "USR-008", userCountry: "BE", userTIN: "BE654987321", totalProceeds: 92000, totalCostBasis: 78000, transactionCount: 28, assetTypes: ["ETH", "MATIC"], reportingYear: 2026, status: "complete" },
+      { id: "9", userId: "USR-009", userCountry: "PT", userTIN: "PT147258369", totalProceeds: 43000, totalCostBasis: 38000, transactionCount: 15, assetTypes: ["BTC"], reportingYear: 2026, status: "ready" },
+      { id: "10", userId: "USR-010", userCountry: "IE", userTIN: "", totalProceeds: 312000, totalCostBasis: 256000, transactionCount: 94, assetTypes: ["BTC", "ETH", "SOL"], reportingYear: 2026, status: "pending_residency" },
+    ];
+
+    const jurisdictions = [
+      { code: "DE", name: "Germany", usersCount: 1245, transactionsCount: 45678, totalVolume: 12500000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
+      { code: "FR", name: "France", usersCount: 892, transactionsCount: 32456, totalVolume: 8900000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
+      { code: "NL", name: "Netherlands", usersCount: 567, transactionsCount: 21345, totalVolume: 5670000, templateStatus: "ready", submissionDeadline: "2026-02-28" },
+      { code: "IT", name: "Italy", usersCount: 734, transactionsCount: 28901, totalVolume: 7340000, templateStatus: "pending", submissionDeadline: "2026-04-30" },
+      { code: "ES", name: "Spain", usersCount: 456, transactionsCount: 17823, totalVolume: 4560000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
+      { code: "AT", name: "Austria", usersCount: 234, transactionsCount: 9123, totalVolume: 2340000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
+      { code: "BE", name: "Belgium", usersCount: 189, transactionsCount: 7456, totalVolume: 1890000, templateStatus: "pending", submissionDeadline: "2026-03-31" },
+      { code: "PT", name: "Portugal", usersCount: 145, transactionsCount: 5678, totalVolume: 1450000, templateStatus: "ready", submissionDeadline: "2026-04-30" },
+      { code: "IE", name: "Ireland", usersCount: 312, transactionsCount: 12345, totalVolume: 3120000, templateStatus: "ready", submissionDeadline: "2026-03-31" },
+      { code: "PL", name: "Poland", usersCount: 278, transactionsCount: 10987, totalVolume: 2780000, templateStatus: "pending", submissionDeadline: "2026-04-30" },
+    ];
+
+    const dataCollectionItems = [
+      { id: "1", category: "User Identification", item: "Tax Identification Numbers (TINs)", status: "partial", coverage: 78, priority: "high" },
+      { id: "2", category: "User Identification", item: "Legal Names", status: "complete", coverage: 100, priority: "high" },
+      { id: "3", category: "User Identification", item: "Date of Birth", status: "complete", coverage: 98, priority: "medium" },
+      { id: "4", category: "Residency", item: "Tax Residency Country", status: "partial", coverage: 85, priority: "high" },
+      { id: "5", category: "Residency", item: "Residential Address", status: "partial", coverage: 82, priority: "medium" },
+      { id: "6", category: "Residency", item: "Dual Residency Declarations", status: "missing", coverage: 23, priority: "low" },
+      { id: "7", category: "Transaction History", item: "Acquisition Transactions", status: "complete", coverage: 100, priority: "high" },
+      { id: "8", category: "Transaction History", item: "Disposal Transactions", status: "complete", coverage: 100, priority: "high" },
+      { id: "9", category: "Transaction History", item: "Cost Basis Records", status: "partial", coverage: 91, priority: "high" },
+      { id: "10", category: "Transaction History", item: "Fair Market Values", status: "complete", coverage: 100, priority: "medium" },
+      { id: "11", category: "Asset Classification", item: "Crypto Asset Types", status: "complete", coverage: 100, priority: "medium" },
+      { id: "12", category: "Asset Classification", item: "Wallet Addresses", status: "complete", coverage: 100, priority: "low" },
+    ];
+
+    res.json({ transactions, jurisdictions, dataCollectionItems });
+  }));
+
   // GET /api/l2-controls - Returns L2 controls data
   app.get("/api/l2-controls", isAuthenticated, async (req: Request, res: Response) => {
     try {
