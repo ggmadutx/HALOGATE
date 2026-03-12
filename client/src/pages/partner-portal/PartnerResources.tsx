@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
 import {
   FileText,
   Presentation,
@@ -323,6 +324,7 @@ const coMarketingPrograms: ResourceItem[] = [
 
 function ResourceCard({ item }: { item: ResourceItem }) {
   const Icon = item.icon;
+  const { toast } = useToast();
 
   const renderAction = () => {
     if (item.actionType === "link" && item.href) {
@@ -338,7 +340,11 @@ function ResourceCard({ item }: { item: ResourceItem }) {
 
     if (item.actionType === "download") {
       return (
-        <Button size="sm" data-testid={`button-download-${item.id}`}>
+        <Button
+          size="sm"
+          onClick={() => toast({ title: `Requesting: ${item.title}`, description: "Email resources@halogate.io or ask your account manager to receive this asset." })}
+          data-testid={`button-download-${item.id}`}
+        >
           <Download className="mr-1 h-3 w-3" />
           {item.actionLabel}
         </Button>
@@ -347,7 +353,12 @@ function ResourceCard({ item }: { item: ResourceItem }) {
 
     if (item.actionType === "request") {
       return (
-        <Button size="sm" variant="secondary" data-testid={`button-request-${item.id}`}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => toast({ title: `Demo Access Request`, description: "Contact your Halogate account manager at partners@halogate.io to arrange a demo environment." })}
+          data-testid={`button-request-${item.id}`}
+        >
           {item.actionLabel}
           <ArrowRight className="ml-1 h-3 w-3" />
         </Button>
@@ -356,7 +367,11 @@ function ResourceCard({ item }: { item: ResourceItem }) {
 
     if (item.actionType === "apply") {
       return (
-        <Button size="sm" data-testid={`button-apply-${item.id}`}>
+        <Button
+          size="sm"
+          onClick={() => toast({ title: `Co-Marketing Application`, description: `Email partners@halogate.io with subject "${item.title}" to start the application process.` })}
+          data-testid={`button-apply-${item.id}`}
+        >
           {item.actionLabel}
           <ArrowRight className="ml-1 h-3 w-3" />
         </Button>

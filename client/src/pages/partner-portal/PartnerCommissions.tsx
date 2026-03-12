@@ -81,6 +81,30 @@ function formatCurrency(cents: number): string {
   }).format(cents / 100);
 }
 
+function downloadCSV(data: Commission[]) {
+  const headers = ["Client", "Type", "Period Start", "Period End", "Status", "Amount", "Invoice", "Paid At"];
+  const rows = data.map((c) => [
+    c.clientName,
+    c.commissionType,
+    c.periodStart.toISOString().slice(0, 10),
+    c.periodEnd.toISOString().slice(0, 10),
+    c.status,
+    (c.amount / 100).toFixed(2),
+    c.invoiceNumber || "",
+    c.paidAt ? c.paidAt.toISOString().slice(0, 10) : "",
+  ]);
+  const csv = [headers, ...rows].map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `commission-statements-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export default function PartnerCommissions() {
   const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -159,9 +183,12 @@ export default function PartnerCommissions() {
             Track your earnings and payment history
           </p>
         </div>
-        <Button 
-          variant="outline" 
-          onClick={() => toast({ title: "Export Started", description: "Generating commission statements for download..." })}
+        <Button
+          variant="outline"
+          onClick={() => {
+            downloadCSV(commissions);
+            toast({ title: "Downloaded", description: "Commission statements saved to your downloads folder." });
+          }}
           data-testid="button-download-statements"
         >
           <Download className="h-4 w-4 mr-2" />
@@ -295,7 +322,12 @@ export default function PartnerCommissions() {
               </div>
             </div>
 
-            <Button variant="outline" className="w-full" data-testid="button-update-payment">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => toast({ title: "Update Payment Info", description: "Contact your Halogate account manager at support@halogate.io to update your ACH or wire transfer details." })}
+              data-testid="button-update-payment"
+            >
               <Wallet className="h-4 w-4 mr-2" />
               Update Payment Info
             </Button>
@@ -372,7 +404,12 @@ export default function PartnerCommissions() {
                   </TableCell>
                   <TableCell>
                     {commission.invoiceNumber ? (
-                      <Button variant="ghost" size="sm" data-testid={`button-invoice-${commission.id}`}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => window.open(`/api/invoices/${commission.invoiceNumber}/pdf`, "_blank")}
+                        data-testid={`button-invoice-${commission.id}`}
+                      >
                         <FileText className="h-4 w-4 mr-1" />
                         {commission.invoiceNumber}
                       </Button>

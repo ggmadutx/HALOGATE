@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -236,6 +237,7 @@ const bestPractices = [
 ];
 
 export default function PartnerDocs() {
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading] = useState(false);
 
@@ -489,7 +491,12 @@ export default function PartnerDocs() {
                           <Clock className="h-3 w-3 mr-1" />
                           {practice.readTime}
                         </Badge>
-                        <Button variant="ghost" size="sm" data-testid={`button-read-${practice.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toast({ title: practice.title, description: "Full article content is available in the Halogate Partner Knowledge Base. Email partners@halogate.io for access." })}
+                          data-testid={`button-read-${practice.id}`}
+                        >
                           Read Article
                           <ArrowRight className="h-4 w-4 ml-1" />
                         </Button>
@@ -523,8 +530,13 @@ export default function PartnerDocs() {
                   Contact Support
                 </Link>
               </Button>
-              <Button data-testid="button-ask-question">
-                Ask a Question
+              <Button
+                asChild
+                data-testid="button-ask-question"
+              >
+                <Link href="/partners/escalations">
+                  Ask a Question
+                </Link>
               </Button>
             </div>
           </div>

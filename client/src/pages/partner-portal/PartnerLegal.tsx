@@ -6,6 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+import {
   FileText,
   Shield,
   Lock,
@@ -303,7 +312,10 @@ function formatDate(dateString: string): string {
 }
 
 export default function PartnerLegal() {
+  const { toast } = useToast();
   const [selectedDoc, setSelectedDoc] = useState<LegalDocument | null>(null);
+  const [viewDocOpen, setViewDocOpen] = useState(false);
+  const [viewingDoc, setViewingDoc] = useState<LegalDocument | null>(null);
   const [esignModalOpen, setEsignModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("documents");
 
@@ -317,6 +329,32 @@ export default function PartnerLegal() {
   const handleSignDocument = (doc: LegalDocument) => {
     setSelectedDoc(doc);
     setEsignModalOpen(true);
+  };
+
+  const handleViewDocument = (doc: LegalDocument) => {
+    setViewingDoc(doc);
+    setViewDocOpen(true);
+  };
+
+  const handleDownloadDocument = (doc: LegalDocument) => {
+    const content = doc.documentContent || `${doc.title}\nVersion: ${doc.version}\nLast Updated: ${doc.lastUpdated}\n\n${doc.description}`;
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${doc.id}-${doc.version}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({ title: "Downloading", description: `${doc.title} saved to your downloads folder.` });
+  };
+
+  const handleViewEsignHistory = (request: EsignRequest) => {
+    toast({
+      title: "E-Signature Record",
+      description: `${request.documentName} — Status: ${esignStatusLabels[request.status] || request.status}. Contact your account manager for a certified copy.`,
+    });
   };
 
   return (
@@ -471,17 +509,19 @@ export default function PartnerLegal() {
                               Sign Now
                             </Button>
                           )}
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
+                            onClick={() => handleViewDocument(doc)}
                             data-testid={`button-view-${doc.id}`}
                           >
                             <Eye className="h-4 w-4 mr-2" />
                             View
                           </Button>
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             size="sm"
+                            onClick={() => handleDownloadDocument(doc)}
                             data-testid={`button-download-${doc.id}`}
                           >
                             <Download className="h-4 w-4 mr-2" />
@@ -552,7 +592,12 @@ export default function PartnerLegal() {
                         >
                           {esignStatusLabels[request.status] || formatStatus(request.status)}
                         </Badge>
-                        <Button variant="ghost" size="icon" data-testid={`button-view-history-${request.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleViewEsignHistory(request)}
+                          data-testid={`button-view-history-${request.id}`}
+                        >
                           <ExternalLink className="h-4 w-4" />
                         </Button>
                       </div>
@@ -598,6 +643,31 @@ export default function PartnerLegal() {
           documentTemplateId={selectedDoc.id}
         />
       )}
+
+      <Dialog open={viewDocOpen} onOpenChange={setViewDocOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{viewingDoc?.title}</DialogTitle>
+            <DialogDescription>
+              {viewingDoc?.version} — Last updated {viewingDoc?.lastUpdated}
+            </DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="h-[60vh] rounded-md border p-4">
+            <pre className="text-sm whitespace-pre-wrap font-mono text-muted-foreground">
+              {viewingDoc?.documentContent || viewingDoc?.description}
+            </pre>
+          </ScrollArea>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => viewingDoc && handleDownloadDocument(viewingDoc)}>
+              <Download className="h-4 w-4 mr-2" />
+              Download
+            </Button>
+            <Button variant="outline" onClick={() => setViewDocOpen(false)}>
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

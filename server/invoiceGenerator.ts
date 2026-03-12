@@ -63,17 +63,21 @@ const COLORS = {
 const TIER_NAMES: Record<string, string> = {
   // Traditional Track
   essentials: 'Essentials',
+  professional: 'Professional',
+  business: 'Business',
+  enterprise: 'Enterprise',
+  // Blockchain Track
+  protocol: 'Protocol',
+  exchange: 'Exchange',
+  global: 'Global',
+  // Legacy — kept for existing contracts
   diy: 'DIY',
   starter: 'Starter',
-  professional: 'Professional',
-  enterprise: 'Enterprise',
   enterprise_plus: 'Enterprise Plus',
-  // Web3 Track
   web3_professional: 'Web3 Professional',
   web3_enterprise: 'Web3 Enterprise',
   web3_enterprise_plus: 'Web3 Enterprise Plus',
   web3_ultimate: 'Web3 Ultimate',
-  // Legacy
   custom: 'Custom',
 };
 

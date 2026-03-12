@@ -215,9 +215,44 @@ export default function PartnerClientHealth() {
       .filter(([_, selected]) => selected)
       .map(([section]) => section);
 
+    if (healthData && selectedClient) {
+      const lines = [
+        `Client Health Report — ${new Date().toLocaleDateString()}`,
+        `Client: ${selectedClient}`,
+        `Overall Score: ${healthData.overallScore}%`,
+        `Last Updated: ${new Date(healthData.lastUpdated).toLocaleString()}`,
+        "",
+      ];
+      if (selectedSections.includes("overview")) {
+        lines.push("--- Overview ---");
+        lines.push(`Controls: ${healthData.controlsImplemented}/${healthData.controlsTotal}`);
+        lines.push(`Findings: Critical ${healthData.findings.critical}, High ${healthData.findings.high}, Medium ${healthData.findings.medium}, Low ${healthData.findings.low}`);
+        lines.push("");
+      }
+      if (selectedSections.includes("frameworks")) {
+        lines.push("--- Frameworks ---");
+        healthData.frameworks.forEach((f) => lines.push(`${f.name}: ${f.score}%`));
+        lines.push("");
+      }
+      if (selectedSections.includes("policies")) {
+        lines.push("--- Policies ---");
+        lines.push(`Active: ${healthData.policiesActive}, Expired: ${healthData.policiesExpired}, Draft: ${healthData.policiesDraft}`);
+        lines.push("");
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `client-health-${selectedClient}-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     toast({
-      title: "Report Generated",
-      description: `${exportFormat.toUpperCase()} report with ${selectedSections.length} sections is ready for download.`,
+      title: "Report Downloaded",
+      description: `${exportFormat.toUpperCase()} report with ${selectedSections.length} sections saved to downloads.`,
     });
     setExportModalOpen(false);
   };

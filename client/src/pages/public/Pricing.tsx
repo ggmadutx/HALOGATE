@@ -41,7 +41,7 @@ import {
   Link2,
   Database,
 } from "lucide-react";
-import { SiBitcoin, SiEthereum } from "react-icons/si";
+import { SiBitcoin } from "react-icons/si";
 
 interface PricingTier {
   id: string;

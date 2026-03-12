@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -245,9 +246,11 @@ export default function PartnerQBR() {
                 Required: Gold
               </Badge>
             </div>
-            <Button className="mt-4" data-testid="button-view-tier-progress">
-              <Crown className="h-4 w-4 mr-2" />
-              View Tier Progress
+            <Button className="mt-4" asChild data-testid="button-view-tier-progress">
+              <Link href="/partners/tier-progress">
+                <Crown className="h-4 w-4 mr-2" />
+                View Tier Progress
+              </Link>
             </Button>
           </CardContent>
         </Card>

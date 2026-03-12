@@ -177,8 +177,8 @@ export async function createSubscriptionInvoice(
     throw new Error("Billing account not found. Please set up billing first.");
   }
 
-  const tier = org.subscriptionTier || "starter";
-  const pricing = TIER_PRICING[tier] || TIER_PRICING.starter;
+  const tier = org.subscriptionTier || "essentials";
+  const pricing = TIER_PRICING[tier] || TIER_PRICING.essentials;
   const isAnnual = billingAccount.billingCycleFrequency === "annual";
   const basePrice = isAnnual ? pricing.annual : pricing.monthly;
 
@@ -889,8 +889,8 @@ export async function convertTrialToPaid(
   }
 ): Promise<{ success: boolean; billingAccount: any; firstInvoice: Invoice }> {
   // Validate tier
-  const tier = selectedTier || "starter";
-  const pricing = TIER_PRICING[tier] || TIER_PRICING.starter;
+  const tier = selectedTier || "essentials";
+  const pricing = TIER_PRICING[tier] || TIER_PRICING.essentials;
 
   // Create or update billing account
   const [billingAccount] = await db

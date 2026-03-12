@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
+import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -197,6 +198,7 @@ function getPhaseIcon(phaseId: string) {
 
 export default function PartnerOnboardingChecklist() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [selectedClient, setSelectedClient] = useState<string>("");
   const [expandedPhases, setExpandedPhases] = useState<string[]>(["phase-1"]);
 
@@ -660,33 +662,37 @@ export default function PartnerOnboardingChecklist() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="justify-start"
+              onClick={() => navigate("/compliance/entity")}
               data-testid="button-quick-entity-setup"
             >
               <Building2 className="h-4 w-4 mr-2" />
               Entity Setup
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="justify-start"
+              onClick={() => navigate("/compliance/risk")}
               data-testid="button-quick-risk-config"
             >
               <Shield className="h-4 w-4 mr-2" />
               Risk Config
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="justify-start"
+              onClick={() => navigate("/settings/alerts")}
               data-testid="button-quick-alert-rules"
             >
               <AlertTriangle className="h-4 w-4 mr-2" />
               Alert Rules
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="justify-start"
+              onClick={() => navigate("/compliance/gap-analysis")}
               data-testid="button-quick-gap-report"
             >
               <FileText className="h-4 w-4 mr-2" />

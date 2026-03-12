@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -164,9 +165,11 @@ function TierUpgradeMessage() {
             <ArrowUp className="h-4 w-4" />
             <span>Upgrade to Gold tier to unlock MDF benefits</span>
           </div>
-          <Button variant="default" data-testid="button-view-tier-progress">
-            <TrendingUp className="h-4 w-4 mr-2" />
-            View Tier Progress
+          <Button variant="default" asChild data-testid="button-view-tier-progress">
+            <Link href="/partners/tier-progress">
+              <TrendingUp className="h-4 w-4 mr-2" />
+              View Tier Progress
+            </Link>
           </Button>
         </div>
       </CardContent>
@@ -692,7 +695,12 @@ export default function PartnerMDF() {
                           Submitted
                         </Badge>
                       ) : request.status === "approved" ? (
-                        <Button variant="outline" size="sm" data-testid={`button-submit-receipts-${request.id}`}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => toast({ title: "Submit Receipts", description: `Email your receipts for ${request.title} to mdf@halogate.io with case reference ${request.id.toUpperCase()}.` })}
+                          data-testid={`button-submit-receipts-${request.id}`}
+                        >
                           <Receipt className="h-3 w-3 mr-1" />
                           Submit
                         </Button>

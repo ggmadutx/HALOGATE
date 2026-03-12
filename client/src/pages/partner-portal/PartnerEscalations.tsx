@@ -259,6 +259,8 @@ function getSLAStatus(deadline: Date, status: string) {
 
 export default function PartnerEscalations() {
   const [escalations] = useState<Escalation[]>(mockEscalations);
+  const [viewingEscalation, setViewingEscalation] = useState<Escalation | null>(null);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [checkedItems, setCheckedItems] = useState<string[]>([]);
   const [selectedSeverity, setSelectedSeverity] = useState<string>("");
@@ -664,6 +666,7 @@ export default function PartnerEscalations() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        onClick={() => { setViewingEscalation(escalation); setViewDialogOpen(true); }}
                         data-testid={`button-view-${escalation.id}`}
                       >
                         <Eye className="h-4 w-4" />
@@ -723,6 +726,62 @@ export default function PartnerEscalations() {
           <EscalationPerformanceMetrics />
         </TabsContent>
       </Tabs>
+
+      <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{viewingEscalation?.caseNumber} — {viewingEscalation?.subject}</DialogTitle>
+            <DialogDescription>Escalation details and current status</DialogDescription>
+          </DialogHeader>
+          {viewingEscalation && (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-muted-foreground">Client</p>
+                  <p className="font-medium">{viewingEscalation.clientName}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Routed To</p>
+                  <p className="font-medium">{viewingEscalation.routedTo}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Severity</p>
+                  <Badge variant={getEscalationSeverityBadgeVariant(viewingEscalation.severity)}>
+                    {getEscalationSeverityLabel(viewingEscalation.severity)}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Status</p>
+                  <Badge variant={getEscalationBadgeVariant(viewingEscalation.status)}>
+                    {getEscalationLabel(viewingEscalation.status)}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Created</p>
+                  <p className="font-medium">{format(viewingEscalation.createdAt, "MMM d, yyyy h:mm a")}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">SLA Deadline</p>
+                  <p className="font-medium">{format(viewingEscalation.slaDeadline, "MMM d, yyyy h:mm a")}</p>
+                </div>
+              </div>
+              <div>
+                <p className="text-muted-foreground mb-1">Error / Description</p>
+                <p className="p-3 rounded-md bg-muted font-mono text-xs">{viewingEscalation.errorMessage}</p>
+              </div>
+              {viewingEscalation.resolvedAt && (
+                <div>
+                  <p className="text-muted-foreground">Resolved</p>
+                  <p className="font-medium">{format(viewingEscalation.resolvedAt, "MMM d, yyyy h:mm a")}</p>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setViewDialogOpen(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

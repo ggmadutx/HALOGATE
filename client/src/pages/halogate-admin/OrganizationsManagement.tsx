@@ -127,11 +127,11 @@ export default function OrganizationsManagement() {
     industry: "",
     size: "",
     headquarters: "",
-    subscriptionTier: "starter",
+    subscriptionTier: "essentials",
     description: "",
   });
 
-  const { 
+  const {
     data: organizationsResponse, 
     isLoading, 
     isError, 
@@ -174,7 +174,7 @@ export default function OrganizationsManagement() {
         industry: "",
         size: "",
         headquarters: "",
-        subscriptionTier: "starter",
+        subscriptionTier: "essentials",
         description: "",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/platform/tenants"] });
@@ -220,9 +220,9 @@ export default function OrganizationsManagement() {
       enterprise_plus: "bg-orange-500/20 text-orange-400 border-orange-500/30",
       custom: "bg-rose-500/20 text-rose-400 border-rose-500/30",
     };
-    const displayName = tier === "enterprise_plus" ? "Enterprise+" : (tier || "starter").charAt(0).toUpperCase() + (tier || "starter").slice(1);
+    const displayName = tier === "enterprise_plus" ? "Enterprise+" : (tier || "essentials").charAt(0).toUpperCase() + (tier || "essentials").slice(1);
     return (
-      <Badge className={tierColors[tier || "starter"] || tierColors.starter} data-testid={`tier-badge-${tier || "starter"}`}>
+      <Badge className={tierColors[tier || "essentials"] || tierColors.essentials} data-testid={`tier-badge-${tier || "essentials"}`}>
         {displayName}
       </Badge>
     );

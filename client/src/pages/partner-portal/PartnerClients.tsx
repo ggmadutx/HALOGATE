@@ -1,9 +1,18 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -106,7 +115,10 @@ function getHealthColor(score: number) {
 }
 
 export default function PartnerClients() {
+  const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const { data: apiClients = [], isLoading, isError } = useQuery<ApiClient[]>({
     queryKey: ["/api/my-partner/clients"],
@@ -337,11 +349,17 @@ export default function PartnerClients() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem data-testid={`menu-view-${client.id}`}>
+                          <DropdownMenuItem
+                            onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
+                            data-testid={`menu-view-${client.id}`}
+                          >
                             <Eye className="h-4 w-4 mr-2" />
                             View Details
                           </DropdownMenuItem>
-                          <DropdownMenuItem data-testid={`menu-support-${client.id}`}>
+                          <DropdownMenuItem
+                            onClick={() => navigate("/partners/support")}
+                            data-testid={`menu-support-${client.id}`}
+                          >
                             <Headphones className="h-4 w-4 mr-2" />
                             Support Request
                           </DropdownMenuItem>
@@ -414,6 +432,70 @@ export default function PartnerClients() {
           </div>
         </CardContent>
       </Card>
+
+      <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
+        <SheetContent className="w-full sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>{selectedClient?.companyName}</SheetTitle>
+            <SheetDescription>Client details and account summary</SheetDescription>
+          </SheetHeader>
+          {selectedClient && (
+            <div className="mt-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-muted-foreground">Status</p>
+                  <Badge className={statusColors[selectedClient.status]}>
+                    {statusLabels[selectedClient.status]}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Tier</p>
+                  <Badge className={tierColors[selectedClient.tier]}>
+                    {selectedClient.tier.charAt(0).toUpperCase() + selectedClient.tier.slice(1)}
+                  </Badge>
+                </div>
+              </div>
+              <Separator />
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">MRR</span>
+                  <span className="font-medium">{formatCurrency(selectedClient.mrr)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Health Score</span>
+                  <span className={`font-medium ${getHealthColor(selectedClient.healthScore)}`}>
+                    {selectedClient.healthScore}%
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Contract Start</span>
+                  <span className="font-medium">{format(selectedClient.contractStart, "MMM d, yyyy")}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Renewal Date</span>
+                  <span className="font-medium">{format(selectedClient.renewalDate, "MMM d, yyyy")}</span>
+                </div>
+              </div>
+              <Separator />
+              <div className="space-y-2 text-sm">
+                <p className="font-medium">Primary Contact</p>
+                <p>{selectedClient.primaryContact}</p>
+                <p className="text-muted-foreground">{selectedClient.primaryEmail}</p>
+              </div>
+              <div className="pt-4">
+                <Button
+                  className="w-full"
+                  variant="outline"
+                  onClick={() => { setDetailOpen(false); navigate("/partners/support"); }}
+                >
+                  <Headphones className="h-4 w-4 mr-2" />
+                  Open Support Request
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
