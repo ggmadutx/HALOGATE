@@ -5,12 +5,12 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { seedMicaCompletionData } from "../seeds/micaCompletionSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   micaUtilityTokenRequirements,
   micaAssetReferencedTokenObligations,
   micaEmoneyTokenObligations,
   micaCaspOperatingConditions,
 } from "@shared/schema-mica-completion";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

@@ -8,7 +8,6 @@ import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { db } from "../db";
 import {
-import { asyncHandler } from "../asyncHandler";
   subProcessors,
   getActiveSubProcessors,
   getSubProcessorsByCategory,
@@ -17,6 +16,7 @@ import { asyncHandler } from "../asyncHandler";
   type SubProcessor,
   type SubProcessorChange
 } from "../subprocessor-registry";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 

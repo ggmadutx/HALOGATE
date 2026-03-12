@@ -5,12 +5,12 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { seedDoraCompletionData } from "../seeds/doraCompletionSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   doraIctRiskManagement,
   doraIncidentManagement,
   doraOversightRequirements,
   doraInformationSharing,
 } from "@shared/schema-dora-completion";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

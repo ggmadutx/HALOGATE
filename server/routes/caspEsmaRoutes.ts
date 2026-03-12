@@ -4,12 +4,12 @@ import { eq, and, asc } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedCaspEsmaData } from "../seeds/caspEsmaSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   caspAuthorizationRequirements,
   esmaRegisterEntries,
   travelRuleComplianceRecords,
   caspTransitionalDeadlines,
 } from "@shared/schema-casp-esma";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

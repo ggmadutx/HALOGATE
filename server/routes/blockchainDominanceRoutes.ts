@@ -44,10 +44,10 @@ import {
 } from "@shared/schema";
 import { travelRuleService } from "../services/travelRuleService";
 import {
-import { asyncHandler } from "../asyncHandler";
   paginateArray,
   createPaginatedResponse,
 } from "../inputValidation";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerBlockchainDominanceRoutes(app: Express): void {
   logger.info("[Routes] Registering blockchain dominance routes");

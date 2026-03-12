@@ -5,7 +5,6 @@ import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, logAuditEvent } from "./helpers";
 import {
-import { asyncHandler } from "../asyncHandler";
   partnerCommissions,
   mdfRequests,
   resellerPartners,
@@ -13,6 +12,7 @@ import { asyncHandler } from "../asyncHandler";
   demoRequests,
   auditLogs,
 } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAdminQuickActionsRoutes(app: Express): void {
   logger.info("[Routes] Registering Admin Quick Actions routes");

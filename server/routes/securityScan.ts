@@ -13,7 +13,6 @@ import { db } from "../db";
 import { securityScanResults } from "@shared/schema";
 import { logger } from "../logger";
 import { 
-import { asyncHandler } from "../asyncHandler";
   runAllScans, 
   runDependencyScan,
   runHeadersScan,
@@ -24,6 +23,7 @@ import { asyncHandler } from "../asyncHandler";
   initializeScanSchedules,
   ScanResult
 } from "../services/securityScanService";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 

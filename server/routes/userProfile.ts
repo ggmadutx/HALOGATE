@@ -391,9 +391,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error generating privacy program:", error);
       res.status(500).json({ error: "Failed to generate privacy program" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/org-profiles/:id/program-blueprint", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles/:id/program-blueprint", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const profile = await storage.getOrgProfile(req.params.id);
       if (!profile) {
@@ -446,9 +446,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error fetching program blueprint:", error);
       res.status(500).json({ error: "Failed to fetch program blueprint" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/one-click-provision", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/one-click-provision", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { provisionOneClick } = await import("../oneClickProvisioning");
 
@@ -485,9 +485,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error in one-click provisioning:", error);
       res.status(500).json({ error: "Failed to provision privacy program" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/org-profiles/:id/provisioning-status", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles/:id/provisioning-status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getProvisioningStatus } = await import("../oneClickProvisioning");
       const status = await getProvisioningStatus(req.params.id);
@@ -496,5 +496,5 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error fetching provisioning status:", error);
       res.status(500).json({ error: "Failed to fetch provisioning status" });
     }
-  });
+  }));
 }

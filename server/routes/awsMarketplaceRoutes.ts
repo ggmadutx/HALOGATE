@@ -16,7 +16,6 @@ import { nanoid } from "nanoid";
 import { logger } from "../lib/logger";
 import MessageValidator from "sns-validator";
 import {
-import { asyncHandler } from "../asyncHandler";
   resolveCustomer,
   hasActiveSubscription,
   reportPIIScanUsage,
@@ -25,6 +24,7 @@ import { asyncHandler } from "../asyncHandler";
   getMarketplaceStatus,
   type MarketplaceSubscriptionNotification,
 } from "../services/awsMarketplaceService";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 

@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedOccAuditEvidenceData } from "../seeds/occAuditEvidenceSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   occExaminationEvidence,
   occSupervisoryActions,
   occInterpretiveLetterCompliance,
@@ -12,6 +11,7 @@ import { asyncHandler } from "../asyncHandler";
   insertOccSupervisoryActionsSchema,
   insertOccInterpretiveLetterComplianceSchema,
 } from "@shared/schema-occ-evidence";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

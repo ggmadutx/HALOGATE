@@ -76,7 +76,7 @@ export function registerWorkflowEngineRoutes(app: Express): void {
   });
 
   // GET /api/workflows/definitions - List workflow definitions for org (requires auth)
-  app.get("/api/workflows/definitions", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/definitions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -113,10 +113,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow definitions:", error);
       res.status(500).json({ error: "Failed to fetch workflow definitions" });
     }
-  });
+  }));
 
   // POST /api/workflows/definitions - Create workflow definition (requires auth)
-  app.post("/api/workflows/definitions", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/definitions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -161,10 +161,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error creating workflow definition:", error);
       res.status(500).json({ error: "Failed to create workflow definition" });
     }
-  });
+  }));
 
   // GET /api/workflows/definitions/:id - Get single definition (requires auth)
-  app.get("/api/workflows/definitions/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/definitions/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const definitionId = parseInt(id, 10);
@@ -187,10 +187,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow definition:", error);
       res.status(500).json({ error: "Failed to fetch workflow definition" });
     }
-  });
+  }));
 
   // PATCH /api/workflows/definitions/:id - Update definition (requires auth)
-  app.patch("/api/workflows/definitions/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/workflows/definitions/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const definitionId = parseInt(id, 10);
@@ -237,10 +237,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error updating workflow definition:", error);
       res.status(500).json({ error: "Failed to update workflow definition" });
     }
-  });
+  }));
 
   // DELETE /api/workflows/definitions/:id - Soft delete definition (requires auth)
-  app.delete("/api/workflows/definitions/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/workflows/definitions/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const definitionId = parseInt(id, 10);
@@ -277,11 +277,11 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error deleting workflow definition:", error);
       res.status(500).json({ error: "Failed to delete workflow definition" });
     }
-  });
+  }));
 
   // GET /api/workflows/instances - List workflow instances for org (requires auth)
   // Sprint 3.3: Optimized to eliminate N+1 query pattern (was 1+N queries, now 1 query with aggregation)
-  app.get("/api/workflows/instances", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/instances", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -350,10 +350,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow instances:", error);
       res.status(500).json({ error: "Failed to fetch workflow instances" });
     }
-  });
+  }));
 
   // POST /api/workflows/instances - Start new workflow instance (requires auth)
-  app.post("/api/workflows/instances", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/instances", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -419,10 +419,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error creating workflow instance:", error);
       res.status(500).json({ error: "Failed to create workflow instance" });
     }
-  });
+  }));
 
   // GET /api/workflows/instances/:id - Get instance with step details (requires auth)
-  app.get("/api/workflows/instances/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/instances/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const instanceId = parseInt(id, 10);
@@ -462,10 +462,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow instance:", error);
       res.status(500).json({ error: "Failed to fetch workflow instance" });
     }
-  });
+  }));
 
   // POST /api/workflows/instances/:id/advance - Advance to next step (requires auth)
-  app.post("/api/workflows/instances/:id/advance", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/instances/:id/advance", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const instanceId = parseInt(id, 10);
@@ -598,10 +598,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error advancing workflow:", error);
       res.status(500).json({ error: "Failed to advance workflow" });
     }
-  });
+  }));
 
   // POST /api/workflows/instances/:id/cancel - Cancel workflow (requires auth)
-  app.post("/api/workflows/instances/:id/cancel", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/instances/:id/cancel", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const instanceId = parseInt(id, 10);
@@ -649,10 +649,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error cancelling workflow:", error);
       res.status(500).json({ error: "Failed to cancel workflow" });
     }
-  });
+  }));
 
   // GET /api/workflows/analytics - Get workflow analytics (requires auth)
-  app.get("/api/workflows/analytics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/analytics", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -740,13 +740,13 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow analytics:", error);
       res.status(500).json({ error: "Failed to fetch workflow analytics" });
     }
-  });
+  }));
 
 
   // ==================== WORKFLOW ASSIGNMENTS API ====================
   
   // GET /api/workflows/assignments - List assignments for user or instance
-  app.get("/api/workflows/assignments", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/assignments", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -790,10 +790,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow assignments:", error);
       res.status(500).json({ error: "Failed to fetch workflow assignments" });
     }
-  });
+  }));
 
   // POST /api/workflows/assignments - Create assignment
-  app.post("/api/workflows/assignments", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/assignments", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const assignedBy = user?.claims?.sub;
@@ -814,10 +814,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error creating workflow assignment:", error);
       res.status(500).json({ error: "Failed to create workflow assignment" });
     }
-  });
+  }));
 
   // PATCH /api/workflows/assignments/:id - Update assignment status
-  app.patch("/api/workflows/assignments/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/workflows/assignments/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { status, notes, dueDate } = req.body;
@@ -845,10 +845,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error updating workflow assignment:", error);
       res.status(500).json({ error: "Failed to update workflow assignment" });
     }
-  });
+  }));
 
   // POST /api/workflows/assignments/:id/accept - Accept assignment
-  app.post("/api/workflows/assignments/:id/accept", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/assignments/:id/accept", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const assignmentId = parseInt(id, 10);
@@ -869,10 +869,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error accepting workflow assignment:", error);
       res.status(500).json({ error: "Failed to accept workflow assignment" });
     }
-  });
+  }));
 
   // POST /api/workflows/assignments/:id/complete - Complete assignment
-  app.post("/api/workflows/assignments/:id/complete", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/assignments/:id/complete", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { notes } = req.body;
@@ -894,12 +894,12 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error completing workflow assignment:", error);
       res.status(500).json({ error: "Failed to complete workflow assignment" });
     }
-  });
+  }));
 
   // ==================== WORKFLOW NOTIFICATIONS API ====================
   
   // GET /api/workflows/notifications - Get user's notifications
-  app.get("/api/workflows/notifications", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/notifications", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -941,10 +941,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow notifications:", error);
       res.status(500).json({ error: "Failed to fetch workflow notifications" });
     }
-  });
+  }));
 
   // POST /api/workflows/notifications/:id/read - Mark as read
-  app.post("/api/workflows/notifications/:id/read", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/notifications/:id/read", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const notificationId = parseInt(id, 10);
@@ -965,10 +965,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error marking notification as read:", error);
       res.status(500).json({ error: "Failed to mark notification as read" });
     }
-  });
+  }));
 
   // POST /api/workflows/notifications/read-all - Mark all as read
-  app.post("/api/workflows/notifications/read-all", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/notifications/read-all", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -985,12 +985,12 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error marking all notifications as read:", error);
       res.status(500).json({ error: "Failed to mark all notifications as read" });
     }
-  });
+  }));
 
   // ==================== WORKFLOW TRIGGERS API ====================
   
   // GET /api/workflows/triggers - List triggers for definition
-  app.get("/api/workflows/triggers", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/triggers", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1038,10 +1038,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow triggers:", error);
       res.status(500).json({ error: "Failed to fetch workflow triggers" });
     }
-  });
+  }));
 
   // POST /api/workflows/triggers - Create trigger
-  app.post("/api/workflows/triggers", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/triggers", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1066,10 +1066,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error creating workflow trigger:", error);
       res.status(500).json({ error: "Failed to create workflow trigger" });
     }
-  });
+  }));
 
   // PATCH /api/workflows/triggers/:id - Update trigger
-  app.patch("/api/workflows/triggers/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/workflows/triggers/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1101,10 +1101,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error updating workflow trigger:", error);
       res.status(500).json({ error: "Failed to update workflow trigger" });
     }
-  });
+  }));
 
   // DELETE /api/workflows/triggers/:id - Delete trigger
-  app.delete("/api/workflows/triggers/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/workflows/triggers/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1128,10 +1128,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error deleting workflow trigger:", error);
       res.status(500).json({ error: "Failed to delete workflow trigger" });
     }
-  });
+  }));
 
   // POST /api/workflows/triggers/:id/test - Test trigger
-  app.post("/api/workflows/triggers/:id/test", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/triggers/:id/test", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1165,12 +1165,12 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error testing workflow trigger:", error);
       res.status(500).json({ error: "Failed to test workflow trigger" });
     }
-  });
+  }));
 
   // ==================== WORKFLOW AUDIT LOGS API ====================
   
   // GET /api/workflows/audit-logs - Get audit logs with filters
-  app.get("/api/workflows/audit-logs", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/audit-logs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1226,10 +1226,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow audit logs:", error);
       res.status(500).json({ error: "Failed to fetch workflow audit logs" });
     }
-  });
+  }));
 
   // GET /api/workflows/audit-logs/export - Export as CSV
-  app.get("/api/workflows/audit-logs/export", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/audit-logs/export", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -1291,12 +1291,12 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error exporting workflow audit logs:", error);
       res.status(500).json({ error: "Failed to export workflow audit logs" });
     }
-  });
+  }));
 
   // ==================== WORKFLOW SLA RULES API ====================
   
   // GET /api/workflows/sla-rules - Get SLA rules for definition
-  app.get("/api/workflows/sla-rules", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/workflows/sla-rules", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { workflowDefinitionId, stepId } = req.query;
       
@@ -1324,10 +1324,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error fetching workflow SLA rules:", error);
       res.status(500).json({ error: "Failed to fetch workflow SLA rules" });
     }
-  });
+  }));
 
   // POST /api/workflows/sla-rules - Create SLA rule
-  app.post("/api/workflows/sla-rules", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/workflows/sla-rules", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { workflowDefinitionId, stepId, warningHours, breachHours, escalationEmail, autoEscalate } = req.body;
       
@@ -1346,10 +1346,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error creating workflow SLA rule:", error);
       res.status(500).json({ error: "Failed to create workflow SLA rule" });
     }
-  });
+  }));
 
   // PATCH /api/workflows/sla-rules/:id - Update rule
-  app.patch("/api/workflows/sla-rules/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/workflows/sla-rules/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { warningHours, breachHours, escalationEmail, autoEscalate } = req.body;
@@ -1374,10 +1374,10 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error updating workflow SLA rule:", error);
       res.status(500).json({ error: "Failed to update workflow SLA rule" });
     }
-  });
+  }));
 
   // DELETE /api/workflows/sla-rules/:id - Delete rule
-  app.delete("/api/workflows/sla-rules/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/workflows/sla-rules/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const ruleId = parseInt(id, 10);
@@ -1395,6 +1395,6 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       logger.error("Error deleting workflow SLA rule:", error);
       res.status(500).json({ error: "Failed to delete workflow SLA rule" });
     }
-  });
+  }));
 
 }

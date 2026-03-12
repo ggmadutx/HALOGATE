@@ -24,7 +24,6 @@ import {
   TOTAL_TEMPLATES as TOTAL_ASSESSMENT_TEMPLATES
 } from "../templateLibrary/assessmentTemplates";
 import {
-import { asyncHandler } from "../asyncHandler";
   policyTemplates,
   getTemplatesByCategory as getPoliciesByCategory,
   getTemplatesBySubcategory as getPoliciesBySubcategory,
@@ -40,6 +39,7 @@ import { asyncHandler } from "../asyncHandler";
   getSubcategoryStats as getPolicySubcategoryStats,
   FINAL_POLICY_TEMPLATE_COUNT
 } from "../templateLibrary/policyTemplates";
+import { asyncHandler } from "../asyncHandler";
 export function registerTemplateLibraryRoutes(app: Express): void {
   logger.info("[Routes] Registering template library routes");
 

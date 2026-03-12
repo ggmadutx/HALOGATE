@@ -24,11 +24,11 @@ import * as automationEnhancements from '../automationEnhancements';
 import multer from "multer";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import {
-import { asyncHandler } from "../asyncHandler";
   bridgeProtocols, bridgeIncidents, bridgeRiskAssessments,
   auditUploads, parsedFindings, smartPathPlans, smartPathItems,
   travelRuleTransfers, insertTravelRuleTransferSchema,
 } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 const handleAuditFileUpload = multer({ storage: multer.memoryStorage() }).single("file");
 

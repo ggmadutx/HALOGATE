@@ -10,10 +10,10 @@ import {
   auditorExportJobs,
 } from "@shared/schema-audit-phase2";
 import {
-import { asyncHandler } from "../asyncHandler";
   statementOfApplicability, soaControlEntries, evidenceSnapshots,
   controlEffectivenessTests, capaRegister, assetRegister, managementReviews,
 } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

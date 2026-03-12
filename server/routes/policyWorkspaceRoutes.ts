@@ -25,12 +25,12 @@ import {
   insertPolicyDraftSchema, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema,
 } from "@shared/schema";
 import {
-import { asyncHandler } from "../asyncHandler";
   linkPolicyToControl,
   unlinkPolicyFromControl,
   getPolicyControls,
   getControlPolicies,
 } from "../storage/complianceStorage";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerPolicyWorkspaceRoutes(app: Express): void {
   logger.info("[Routes] Registering policy workspace routes");

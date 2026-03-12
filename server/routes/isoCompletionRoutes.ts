@@ -4,11 +4,11 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedIsoCompletionData } from "../seeds/isoCompletionSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   isoSecurityObjectives,
   isoCommunicationRecords,
   isoContinualImprovement,
 } from "@shared/schema-iso-completion";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

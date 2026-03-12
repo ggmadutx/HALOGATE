@@ -4,11 +4,11 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedDoraModulesData } from "../seeds/doraModulesSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   doraIctThirdPartyRegister,
   doraIctIncidentReports,
   doraResilienceTestResults,
 } from "@shared/schema-dora-modules";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

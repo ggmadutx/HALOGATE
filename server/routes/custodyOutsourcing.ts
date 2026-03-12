@@ -6,7 +6,6 @@ import { createValidateBody as validateBody } from "../inputValidation";
 import { db } from "../db";
 import { storage } from "../storage";
 import {
-import { asyncHandler } from "../asyncHandler";
   custodyArrangements,
   insertCustodyArrangementSchema,
   outsourcingRegister,
@@ -20,6 +19,7 @@ import { asyncHandler } from "../asyncHandler";
   contractTemplates,
   insertContractTemplateSchema,
 } from "@shared/schema-custody";
+import { asyncHandler } from "../asyncHandler";
 
 async function logAuditEvent(
   req: Request,

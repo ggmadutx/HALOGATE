@@ -4,12 +4,12 @@ import { eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedMicaModulesData } from "../seeds/micaModulesSeed";
 import {
-import { asyncHandler } from "../asyncHandler";
   micaWhitepaperRecords,
   micaReserveAssets,
   micaClientFunds,
   micaMarketAbuseMonitoring,
 } from "@shared/schema-mica-modules";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;

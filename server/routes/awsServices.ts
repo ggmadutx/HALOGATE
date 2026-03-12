@@ -6,12 +6,12 @@ import { awsS3Service } from "../services/awsS3Service";
 import { awsSESService } from "../services/awsSESService";
 import { logger } from "../logger";
 import {
-import { asyncHandler } from "../asyncHandler";
   getSecurityEvents,
   getSecurityAlerts,
   acknowledgeAlert,
   getSecurityStats
 } from "../securityMonitoring";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAwsServiceRoutes(app: Express): void {
   // ============= Cloud KMS Management Routes =============
