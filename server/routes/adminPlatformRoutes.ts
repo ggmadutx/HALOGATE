@@ -433,84 +433,6 @@ export function registerAdminPlatformRoutes(app: Express): void {
       res.status(500).json({ error: "Failed to seed billing data" });
     }
   });
-
-  // GET /api/admin/billing/overview - Get billing overview stats (auto-seeds if empty)
-  app.get("/api/admin/billing/overview", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-    try {
-      let totalInvoices = await db.select({ count: drizzleSql<number>`count(*)` }).from(invoices);
-      
-      if (Number(totalInvoices[0]?.count || 0) === 0) {
-        const seedResult = await seedBillingData();
-        if (seedResult.success) {
-          totalInvoices = await db.select({ count: drizzleSql<number>`count(*)` }).from(invoices);
-        }
-      }
-      
-      const pendingInvoices = await db.select({ count: drizzleSql<number>`count(*)` }).from(invoices).where(eq(invoices.status, "pending"));
-      const overdueInvoices = await db.select({ count: drizzleSql<number>`count(*)` }).from(invoices).where(eq(invoices.status, "overdue"));
-      const paidInvoices = await db.select({ count: drizzleSql<number>`count(*)` }).from(invoices).where(eq(invoices.status, "paid"));
-      
-      const totalRevenue = await db.select({ sum: drizzleSql<string>`COALESCE(SUM("amount_paid"), 0)` }).from(invoices);
-      const outstandingAmount = await db.select({ sum: drizzleSql<string>`COALESCE(SUM("amount_due"), 0)` }).from(invoices).where(inArray(invoices.status, ["pending", "overdue"]));
-      
-      const recentPayments = await db.select().from(payments).orderBy(desc(payments.createdAt)).limit(5);
-      
-      res.json({
-        stats: {
-          totalInvoices: Number(totalInvoices[0]?.count || 0),
-          pendingInvoices: Number(pendingInvoices[0]?.count || 0),
-          overdueInvoices: Number(overdueInvoices[0]?.count || 0),
-          paidInvoices: Number(paidInvoices[0]?.count || 0),
-          totalRevenue: Number(totalRevenue[0]?.sum || 0),
-          outstandingAmount: Number(outstandingAmount[0]?.sum || 0),
-        },
-        recentPayments,
-      });
-    } catch (error) {
-      logger.error("Error fetching billing overview:", error);
-      res.status(500).json({ error: "Failed to fetch billing overview" });
-    }
-  });
-
-
-  // GET /api/admin/billing/accounts - Get all billing accounts
-  app.get("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-    try {
-      const page = Math.max(1, parseInt(req.query.page as string) || 1);
-      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 50));
-      
-      const accounts = await db.select({
-        billingAccount: billingAccounts,
-        organization: orgProfiles,
-      })
-      .from(billingAccounts)
-      .leftJoin(orgProfiles, eq(billingAccounts.orgProfileId, orgProfiles.id))
-      .orderBy(desc(billingAccounts.createdAt));
-      
-      const flatAccounts = accounts.map((a) => ({
-        id: a.billingAccount.id,
-        orgProfileId: a.billingAccount.orgProfileId,
-        orgName: a.organization?.company || "Unknown Organization",
-        billingEmail: a.billingAccount.billingEmail,
-        billingAddress: a.billingAccount.billingAddress,
-        paymentTerms: a.billingAccount.paymentTerms,
-        currency: a.billingAccount.currency,
-        taxId: a.billingAccount.taxId,
-        status: a.billingAccount.status,
-        creditLimit: a.billingAccount.creditLimit,
-        currentBalance: a.billingAccount.currentBalance,
-        createdAt: a.billingAccount.createdAt,
-        updatedAt: a.billingAccount.updatedAt,
-      }));
-      
-      const { paginatedItems, totalCount } = paginateArray(flatAccounts, page, limit);
-      res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-    } catch (error) {
-      logger.error("Error fetching billing accounts:", error);
-      res.status(500).json({ error: "Failed to fetch billing accounts" });
-    }
-  });
-
   // POST /api/admin/billing/accounts - Create billing account for an org
   app.post("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
     try {
@@ -562,52 +484,6 @@ export function registerAdminPlatformRoutes(app: Express): void {
       res.status(500).json({ error: "Failed to create billing account" });
     }
   });
-
-  // GET /api/admin/billing/invoices - Get all invoices with filters
-  app.get("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-    try {
-      const page = Math.max(1, parseInt(req.query.page as string) || 1);
-      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 50));
-      const { status, orgId } = req.query;
-      let conditions: any[] = [];
-      if (status && typeof status === 'string') conditions.push(eq(invoices.status, status as any));
-      if (orgId && typeof orgId === 'string') conditions.push(eq(invoices.orgProfileId, orgId));
-      
-      const allInvoices = await db.select({ invoice: invoices, organization: orgProfiles, billingAccount: billingAccounts })
-        .from(invoices)
-        .leftJoin(orgProfiles, eq(invoices.orgProfileId, orgProfiles.id))
-        .leftJoin(billingAccounts, eq(invoices.billingAccountId, billingAccounts.id))
-        .where(conditions.length > 0 ? and(...conditions) : undefined)
-        .orderBy(desc(invoices.createdAt));
-      
-      const flatInvoices = allInvoices.map((i) => ({
-        id: i.invoice.id,
-        invoiceNumber: i.invoice.invoiceNumber,
-        orgProfileId: i.invoice.orgProfileId,
-        orgName: i.organization?.company || "Unknown Organization",
-        billingAccountId: i.invoice.billingAccountId,
-        status: i.invoice.status,
-        issueDate: i.invoice.issueDate,
-        dueDate: i.invoice.dueDate,
-        subtotal: i.invoice.subtotal,
-        taxAmount: i.invoice.taxAmount,
-        discountAmount: i.invoice.discountAmount,
-        totalAmount: i.invoice.totalAmount,
-        amountPaid: i.invoice.amountPaid,
-        amountDue: i.invoice.amountDue,
-        currency: i.invoice.currency,
-        notes: i.invoice.notes,
-        createdAt: i.invoice.createdAt,
-        paymentTerms: i.billingAccount?.paymentTerms,
-      }));
-      
-      const { paginatedItems, totalCount } = paginateArray(flatInvoices, page, limit);
-      res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-    } catch (error) {
-      logger.error("Error fetching invoices:", error);
-      res.status(500).json({ error: "Failed to fetch invoices" });
-    }
-  });
   // GET /api/admin/billing/invoices/:id - Get single invoice with line items
   app.get("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
     try {
@@ -628,43 +504,6 @@ export function registerAdminPlatformRoutes(app: Express): void {
       res.status(500).json({ error: "Failed to fetch invoice" });
     }
   });
-
-  // POST /api/admin/billing/invoices - Create new invoice
-  app.post("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-    try {
-      const { lineItems: items, ...rawInvoiceData } = req.body;
-      const invoiceData = insertInvoiceSchema.omit({ invoiceNumber: true, subtotal: true, totalAmount: true, amountDue: true, createdBy: true }).parse(rawInvoiceData);
-      const user = req.user as any;
-      const { generateInvoiceNumber } = await import("../invoiceGenerator");
-      const invoiceNumber = generateInvoiceNumber();
-      
-      const subtotal = items?.reduce((sum: number, item: any) => sum + Number(item.amount), 0) || 0;
-      const taxAmount = Number(invoiceData.taxAmount) || 0;
-      const discountAmount = Number(invoiceData.discountAmount) || 0;
-      const totalAmount = subtotal + taxAmount - discountAmount;
-      
-      const [newInvoice] = await db.insert(invoices).values({
-        ...invoiceData,
-        invoiceNumber,
-        subtotal: subtotal.toString(),
-        taxAmount: taxAmount.toString(),
-        discountAmount: discountAmount.toString(),
-        totalAmount: totalAmount.toString(),
-        amountDue: totalAmount.toString(),
-        createdBy: user?.id,
-      }).returning()
-      
-      if (items && items.length > 0) {
-        await db.insert(invoiceLineItems).values(items.map((item: any, index: number) => ({ invoiceId: newInvoice.id, ...item, sortOrder: index })));
-      }
-      
-      res.status(201).json(newInvoice);
-    } catch (error) {
-      logger.error("Error creating invoice:", error);
-      res.status(500).json({ error: "Failed to create invoice" });
-    }
-  });
-
   // PATCH /api/admin/billing/invoices/:id - Update invoice
   app.patch("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
     try {
@@ -860,49 +699,6 @@ export function registerAdminPlatformRoutes(app: Express): void {
       res.status(500).json({ error: "Failed to export invoices" });
     }
   });
-
-  // GET /api/admin/billing/payments - Get all payments
-  app.get("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-    try {
-      const page = Math.max(1, parseInt(req.query.page as string) || 1);
-      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 50));
-      const { status } = req.query;
-      let conditions: any[] = [];
-      if (status && typeof status === 'string') conditions.push(eq(payments.status, status as any));
-      
-      const allPayments = await db.select({ payment: payments, invoice: invoices, billingAccount: billingAccounts, organization: orgProfiles })
-        .from(payments)
-        .leftJoin(invoices, eq(payments.invoiceId, invoices.id))
-        .leftJoin(billingAccounts, eq(payments.billingAccountId, billingAccounts.id))
-        .leftJoin(orgProfiles, eq(invoices.orgProfileId, orgProfiles.id))
-        .where(conditions.length > 0 ? and(...conditions) : undefined)
-        .orderBy(desc(payments.createdAt));
-      
-      const flatPayments = allPayments.map((p) => ({
-        id: p.payment.id,
-        receiptNumber: p.payment.receiptNumber,
-        invoiceId: p.payment.invoiceId,
-        invoiceNumber: p.invoice?.invoiceNumber,
-        orgName: p.organization?.company || "Unknown Organization",
-        billingAccountId: p.payment.billingAccountId,
-        amount: p.payment.amount,
-        currency: p.payment.currency,
-        paymentMethod: p.payment.paymentMethod,
-        status: p.payment.status,
-        paymentDate: p.payment.paymentDate,
-        transactionId: p.payment.transactionId,
-        notes: p.payment.notes,
-        createdAt: p.payment.createdAt,
-      }));
-      
-      const { paginatedItems, totalCount } = paginateArray(flatPayments, page, limit);
-      res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-    } catch (error) {
-      logger.error("Error fetching payments:", error);
-      res.status(500).json({ error: "Failed to fetch payments" });
-    }
-  });
-
   // POST /api/admin/billing/payments - Record a payment
   app.post("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
     try {

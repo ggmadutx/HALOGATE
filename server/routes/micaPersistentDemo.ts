@@ -858,18 +858,6 @@ QUIZ TOPICS:
       res.status(500).json({ error: "Failed to seed training modules" });
     }
   });
-
-  // Training Assignment Routes
-  app.get("/api/training/assignments", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
-    try {
-      const assignments = await storage.getTrainingAssignments();
-      res.json(assignments);
-    } catch (error) {
-      logger.error("Error fetching training assignments:", error);
-      res.status(500).json({ error: "Failed to fetch training assignments" });
-    }
-  });
-
   app.get("/api/training/assignments/user", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
@@ -2899,25 +2887,6 @@ QUIZ TOPICS:
     actor: z.string().min(1),
     details: z.string().optional(),
   });
-
-  app.post("/api/incidents/:id/timeline", isAuthenticated, validateBody(incidentTimelineSchema), async (req: Request, res: Response) => {
-    try {
-      const { id } = req.params;
-      const user = req.user as any;
-      const entry = await storage.createIncidentTimelineEntry({
-        ...req.body,
-        incidentId: id,
-        actor: req.body.actor || user?.claims?.name || user?.claims?.sub,
-        timestamp: req.body.timestamp || new Date().toISOString(),
-      });
-      await logAuditEvent(req, 'create', 'incident_timeline', entry.id, `Timeline entry: ${entry.action}`, { incidentId: id });
-      res.json(entry);
-    } catch (error) {
-      logger.error("Error creating timeline entry:", error);
-      res.status(500).json({ error: "Failed to create timeline entry" });
-    }
-  });
-
   // Incident Evidence
   const incidentEvidenceSchema = z.object({
     incidentId: z.string(),
@@ -2926,24 +2895,6 @@ QUIZ TOPICS:
     filePath: z.string().optional(),
     metadata: z.any().optional(),
   });
-
-  app.post("/api/incidents/:id/evidence", isAuthenticated, validateBody(incidentEvidenceSchema), async (req: Request, res: Response) => {
-    try {
-      const { id } = req.params;
-      const user = req.user as any;
-      const evidence = await storage.createIncidentEvidence({
-        ...req.body,
-        incidentId: id,
-        uploadedBy: user?.claims?.sub,
-      });
-      await logAuditEvent(req, 'create', 'incident_evidence', evidence.id, `Evidence: ${evidence.evidenceType}`, { incidentId: id });
-      res.json(evidence);
-    } catch (error) {
-      logger.error("Error creating incident evidence:", error);
-      res.status(500).json({ error: "Failed to create incident evidence" });
-    }
-  });
-
   // Breach Incidents
   const breachIncidentInputSchema = z.object({
     title: z.string().min(1),

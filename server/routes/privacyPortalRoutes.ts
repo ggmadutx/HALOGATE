@@ -91,7 +91,7 @@ app.get("/api/regulatory-intelligence/history", isAuthenticated, requireRole("ad
 // POST /api/regulatory-intelligence/seed - Seed sample regulatory alerts for demo/testing
 app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
   try {
-    const { seedRegulatoryAlerts } = await import("./seeds/regulatoryAlertsSeed");
+    const { seedRegulatoryAlerts } = await import("../seeds/regulatoryAlertsSeed");
     const result = await seedRegulatoryAlerts();
     await logAuditEvent(req, "CREATE", "regulatory_intelligence", "seed", `Seeded ${result.seeded} regulatory alerts`);
     res.json(result);
@@ -105,7 +105,7 @@ app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admi
 // POST /api/mica-dora/incidents/seed - Seed sample MiCA/DORA incidents for demo/testing
 app.post("/api/mica-dora/incidents/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
   try {
-    const { seedMicaDoraIncidents } = await import("./seeds/micaDoraIncidentsSeed");
+    const { seedMicaDoraIncidents } = await import("../seeds/micaDoraIncidentsSeed");
     const result = await seedMicaDoraIncidents();
     await logAuditEvent(req, "CREATE", "mica_dora_incidents", "seed", `Seeded ${result.incidents} incidents, ${result.timeline} timeline entries, ${result.evidence} evidence items, ${result.notifications} NCA notifications`);
     res.json(result);
@@ -740,16 +740,4 @@ app.get("/api/regulatory-intelligence/impact-analyses", isAuthenticated, async (
     res.status(500).json({ error: "Failed to fetch impact analyses" });
   }
 });
-
-// POST /api/regulatory-intelligence/seed - Seed initial regulatory updates (admin only)
-app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    await storage.seedRegulatoryUpdates();
-    res.json({ message: "Regulatory updates seeded successfully" });
-  } catch (error) {
-    logger.error("Error seeding regulatory updates:", error);
-    res.status(500).json({ error: "Failed to seed regulatory updates" });
-  }
-});
-
 }

@@ -45,48 +45,6 @@ export function registerBcdrRoutes(app: Express): void {
   logger.info("[Routes] Registering BCDR routes");
 
   const authMiddleware = [isAuthenticated, requireRole(...ALLOWED_ROLES)];
-
-  app.get("/api/bcdr/plans", ...authMiddleware, async (req: Request, res: Response) => {
-    try {
-      const orgProfileId = getOrgProfileId(req);
-      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
-
-      const plans = await db
-        .select()
-        .from(bcdrPlans)
-        .where(eq(bcdrPlans.orgProfileId, orgProfileId))
-        .orderBy(desc(bcdrPlans.createdAt));
-
-      return sendSuccess(res, plans);
-    } catch (error: any) {
-      logger.error("[BCDR] Failed to list plans:", error);
-      return sendError(res, "Failed to retrieve BCDR plans");
-    }
-  });
-
-  app.post("/api/bcdr/plans", ...authMiddleware, async (req: Request, res: Response) => {
-    try {
-      const orgProfileId = getOrgProfileId(req);
-      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
-
-      const parsed = insertBcdrPlanSchema.safeParse({ ...req.body, orgProfileId });
-      if (!parsed.success) {
-        return sendBadRequest(res, `Validation error: ${parsed.error.issues.map(i => i.message).join(", ")}`);
-      }
-
-      const [created] = await db.insert(bcdrPlans).values(parsed.data).returning();
-
-      await logAuditEvent(req, "create", "bcdr_plan", created.id, created.planName, {
-        planType: created.planType,
-      });
-
-      return sendCreated(res, created, "BCDR plan created successfully");
-    } catch (error: any) {
-      logger.error("[BCDR] Failed to create plan:", error);
-      return sendError(res, "Failed to create BCDR plan");
-    }
-  });
-
   app.get("/api/bcdr/plans/:id", ...authMiddleware, async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
@@ -148,65 +106,6 @@ export function registerBcdrRoutes(app: Express): void {
       return sendError(res, "Failed to update BCDR plan");
     }
   });
-
-  app.get("/api/bcdr/tests", ...authMiddleware, async (req: Request, res: Response) => {
-    try {
-      const orgProfileId = getOrgProfileId(req);
-      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
-
-      const planId = req.query.planId as string | undefined;
-
-      let query = db
-        .select()
-        .from(bcdrTests)
-        .where(
-          planId
-            ? and(eq(bcdrTests.orgProfileId, orgProfileId), eq(bcdrTests.planId, planId))
-            : eq(bcdrTests.orgProfileId, orgProfileId)
-        )
-        .orderBy(desc(bcdrTests.testDate));
-
-      const tests = await query;
-
-      return sendSuccess(res, tests);
-    } catch (error: any) {
-      logger.error("[BCDR] Failed to list tests:", error);
-      return sendError(res, "Failed to retrieve BCDR tests");
-    }
-  });
-
-  app.post("/api/bcdr/tests", ...authMiddleware, async (req: Request, res: Response) => {
-    try {
-      const orgProfileId = getOrgProfileId(req);
-      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
-
-      const [plan] = await db
-        .select()
-        .from(bcdrPlans)
-        .where(and(eq(bcdrPlans.id, req.body.planId), eq(bcdrPlans.orgProfileId, orgProfileId)));
-
-      if (!plan) return sendBadRequest(res, "Referenced BCDR plan not found or does not belong to this organization");
-
-      const parsed = insertBcdrTestSchema.safeParse({ ...req.body, orgProfileId });
-      if (!parsed.success) {
-        return sendBadRequest(res, `Validation error: ${parsed.error.issues.map(i => i.message).join(", ")}`);
-      }
-
-      const [created] = await db.insert(bcdrTests).values(parsed.data).returning();
-
-      await logAuditEvent(req, "create", "bcdr_test", created.id, created.testName, {
-        planId: created.planId,
-        testType: created.testType,
-        testDate: created.testDate,
-      });
-
-      return sendCreated(res, created, "BCDR test scheduled successfully");
-    } catch (error: any) {
-      logger.error("[BCDR] Failed to create test:", error);
-      return sendError(res, "Failed to create BCDR test");
-    }
-  });
-
   app.patch("/api/bcdr/tests/:id", ...authMiddleware, async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);

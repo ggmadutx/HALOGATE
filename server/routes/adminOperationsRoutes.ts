@@ -1169,4 +1169,41 @@ app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "comp
   }
 });
 
+  app.get("/api/admin/backup-verification/latest", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+    try {
+      const { getLatestVerificationResult } = await import("../services/backupVerificationService");
+      const result = await getLatestVerificationResult();
+      if (!result) {
+        return res.json({ data: null, message: "No verification checks have been run yet" });
+      }
+      res.json({ data: result });
+    } catch (error) {
+      logger.error("Error fetching latest backup verification:", error);
+      res.status(500).json({ error: "Failed to fetch backup verification" });
+    }
+  });
+
+  app.get("/api/admin/backup-verification/history", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+    try {
+      const { getVerificationHistory } = await import("../services/backupVerificationService");
+      const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
+      const results = await getVerificationHistory(limit);
+      res.json({ data: results });
+    } catch (error) {
+      logger.error("Error fetching backup verification history:", error);
+      res.status(500).json({ error: "Failed to fetch backup verification history" });
+    }
+  });
+
+  app.post("/api/admin/backup-verification/run", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+    try {
+      const { runBackupVerificationCheck } = await import("../services/backupVerificationService");
+      const result = await runBackupVerificationCheck("manual");
+      res.json({ data: result });
+    } catch (error) {
+      logger.error("Error running backup verification:", error);
+      res.status(500).json({ error: "Failed to run backup verification" });
+    }
+  });
+
 }

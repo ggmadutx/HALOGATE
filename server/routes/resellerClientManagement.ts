@@ -25,17 +25,6 @@ export function registerResellerClientManagementRoutes(app: Express): void {
     const clients = await storage.getResellerManagedClients(resellerId);
     res.json(clients);
   }));
-
-  app.post("/api/reseller/clients", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
-    const parsed = insertResellerManagedClientSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: "Invalid request", details: parsed.error.errors });
-      return;
-    }
-    const client = await storage.createResellerManagedClient(parsed.data);
-    res.status(201).json(client);
-  }));
-
   app.get("/api/reseller/clients/:id", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const client = await storage.getResellerManagedClient(id);

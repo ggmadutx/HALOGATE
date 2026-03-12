@@ -17,42 +17,6 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { nanoid } from "nanoid";
 
 export function registerInterconnectednessRoutes(app: Express) {
-
-  app.get("/api/activity-feed", async (req, res) => {
-    try {
-      const { portal, portalSource, severity, limit = "50", offset = "0", startDate, endDate } = req.query;
-      const portalFilter = (portalSource || portal) as string | undefined;
-      const limitNum = Math.min(parseInt(limit as string) || 50, 200);
-      const offsetNum = parseInt(offset as string) || 0;
-
-      const conditions: any[] = [];
-      if (portalFilter) conditions.push(eq(crossPortalActivityFeed.portalSource, portalFilter as any));
-      if (severity) conditions.push(eq(crossPortalActivityFeed.severity, severity as any));
-      if (startDate) conditions.push(gte(crossPortalActivityFeed.createdAt, new Date(startDate as string)));
-      if (endDate) conditions.push(lte(crossPortalActivityFeed.createdAt, new Date(endDate as string)));
-
-      const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-
-      const [entries, totalResult] = await Promise.all([
-        db.select().from(crossPortalActivityFeed)
-          .where(whereClause)
-          .orderBy(desc(crossPortalActivityFeed.createdAt))
-          .limit(limitNum)
-          .offset(offsetNum),
-        db.select({ count: count() }).from(crossPortalActivityFeed).where(whereClause),
-      ]);
-
-      const mapped = entries.map(e => ({
-        ...e,
-        targetEntity: e.targetEntityName || e.targetEntityType || "",
-      }));
-      res.json(mapped);
-    } catch (error) {
-      logger.error("[Interconnectedness] Error fetching activity feed:", error);
-      res.status(500).json({ error: "Failed to fetch activity feed" });
-    }
-  });
-
   app.get("/api/activity-feed/stream", (req, res) => {
     try {
       res.setHeader("Content-Type", "text/event-stream");
@@ -72,22 +36,6 @@ export function registerInterconnectednessRoutes(app: Express) {
       res.status(500).json({ error: "Failed to set up stream" });
     }
   });
-
-  app.patch("/api/activity-feed/:id/read", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const [updated] = await db.update(crossPortalActivityFeed)
-        .set({ isRead: true })
-        .where(eq(crossPortalActivityFeed.id, id))
-        .returning();
-      if (!updated) return res.status(404).json({ error: "Entry not found" });
-      res.json(updated);
-    } catch (error) {
-      logger.error("[Interconnectedness] Error marking entry as read:", error);
-      res.status(500).json({ error: "Failed to update entry" });
-    }
-  });
-
   app.post("/api/activity-feed/seed", async (_req, res) => {
     try {
       const now = new Date();

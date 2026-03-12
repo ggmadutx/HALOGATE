@@ -343,65 +343,6 @@ app.patch("/api/blockchain/risk-events/:id/acknowledge", isAuthenticated, requir
     res.status(500).json({ error: "Failed to acknowledge risk event" });
   }
 });
-
-// ============================================
-// MODULE 4: VENDOR RISK MANAGEMENT ROUTES
-// ============================================
-
-// GET /api/vendors - List vendors
-app.get("/api/vendors", isAuthenticated, async (req: Request, res: Response) => {
-  try {
-    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
-    if (!orgProfileId) {
-      return res.status(403).json({ error: "Organization context required" });
-    }
-
-    const cacheKey = `vendors:list:${orgProfileId}`;
-    const cached = await cache.get<any>(cacheKey);
-
-    function withVendorMetrics(vendors: any[]) {
-      const now = new Date();
-      return vendors.map(v => {
-        const next = v.nextAssessmentDate ? new Date(v.nextAssessmentDate) : null;
-        return {
-          ...v,
-          isAssessmentOverdue: next != null && next < now,
-          daysUntilNextAssessment: next != null
-            ? Math.ceil((next.getTime() - now.getTime()) / 86_400_000)
-            : null,
-        };
-      });
-    }
-
-    if (cached) {
-      const vendors = withVendorMetrics(cached as any[]);
-      if (req.query.page !== undefined) {
-        const page = Math.max(1, parseInt(req.query.page as string) || 1);
-        const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-        const { paginatedItems, totalCount } = paginateArray(vendors, page, limit);
-        return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-      }
-      return res.json(vendors);
-    }
-
-    const rawVendors = await storage.getModuleVendors(orgProfileId);
-    await cache.set(cacheKey, rawVendors, { ttl: 600 });
-    const vendors = withVendorMetrics(rawVendors);
-
-    if (req.query.page !== undefined) {
-      const page = Math.max(1, parseInt(req.query.page as string) || 1);
-      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-      const { paginatedItems, totalCount } = paginateArray(vendors, page, limit);
-      return res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-    }
-
-    res.json(vendors);
-  } catch (error) {
-    logger.error("Error fetching vendors:", error);
-    res.status(500).json({ error: "Failed to fetch vendors" });
-  }
-});
-
 // GET /api/vendors/:id - Get vendor
 app.get("/api/vendors/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -424,36 +365,6 @@ app.get("/api/vendors/:id", isAuthenticated, async (req: Request, res: Response)
     res.status(500).json({ error: "Failed to fetch vendor" });
   }
 });
-
-// POST /api/vendors - Create vendor
-app.post("/api/vendors", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.VENDORS), validateBody(insertModuleVendorSchema), async (req: Request, res: Response) => {
-  try {
-    const vendor = await storage.createModuleVendor(req.body);
-
-    // Phase 2 Automation: Auto-generate DPA for processor/sub-processor vendors
-    try {
-      const dpa = await phase2AutomationService.generateDpaForVendor(vendor);
-      if (dpa) {
-        logger.info(`[AutomationSuccess] Generated DPA draft for vendor: ${vendor.name}`);
-      }
-    } catch (automationError) {
-      logger.error("[AutomationError] Failed to generate DPA:", automationError);
-      // Don't fail the vendor creation if automation fails
-    }
-
-    // Cache invalidation (Sprint 3.2 Day 4): Clear vendor and dashboard caches
-    if (vendor.orgProfileId) {
-      const { invalidateVendorCaches } = await import("./lib/cache-invalidation");
-      await invalidateVendorCaches(vendor.orgProfileId);
-    }
-
-    res.status(201).json(vendor);
-  } catch (error) {
-    logger.error("Error creating vendor:", error);
-    res.status(500).json({ error: "Failed to create vendor" });
-  }
-});
-
 // PATCH /api/vendors/:id - Update vendor
 app.patch("/api/vendors/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
   try {
@@ -1258,26 +1169,6 @@ app.get("/api/executive-dashboard/trends", isAuthenticated, async (req: Request,
     res.status(500).json({ error: "Failed to fetch compliance trends" });
   }
 });
-
-// ============================================
-// MODULE 7: AI GOVERNANCE ROUTES
-// ============================================
-
-// GET /api/ai-governance/systems - List AI systems
-app.get("/api/ai-governance/systems", isAuthenticated, async (req: Request, res: Response) => {
-  try {
-    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
-    if (!orgProfileId) {
-      return res.status(403).json({ error: "Organization context required" });
-    }
-    const systems = await storage.getAiSystems(orgProfileId);
-    res.json(systems);
-  } catch (error) {
-    logger.error("Error fetching AI systems:", error);
-    res.status(500).json({ error: "Failed to fetch AI systems" });
-  }
-});
-
 // GET /api/ai-governance/systems/:id - Get AI system
 app.get("/api/ai-governance/systems/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -1292,18 +1183,6 @@ app.get("/api/ai-governance/systems/:id", isAuthenticated, async (req: Request, 
     res.status(500).json({ error: "Failed to fetch AI system" });
   }
 });
-
-// POST /api/ai-governance/systems - Create AI system
-app.post("/api/ai-governance/systems", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertAiSystemSchema), async (req: Request, res: Response) => {
-  try {
-    const system = await storage.createAiSystem(req.body);
-    res.status(201).json(system);
-  } catch (error) {
-    logger.error("Error creating AI system:", error);
-    res.status(500).json({ error: "Failed to create AI system" });
-  }
-});
-
 // PATCH /api/ai-governance/systems/:id - Update AI system
 app.patch("/api/ai-governance/systems/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
   try {
