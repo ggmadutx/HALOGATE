@@ -127,7 +127,7 @@ export async function getDsarRequests(orgProfileId?: string): Promise<DsarReques
 
   // If no orgProfileId provided, this should only be used by platform admins
   logger.debug('[Security] getDsarRequests() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt)).limit(500);
+  return db.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt)).limit(200);
 }
 
 export async function getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined> {
@@ -236,7 +236,7 @@ export async function getDataInventory(orgProfileId?: string): Promise<DataInven
       .where(eq(dataInventory.orgProfileId, orgProfileId))
       .orderBy(dataInventory.category);
   }
-  return db.select().from(dataInventory).orderBy(dataInventory.category).limit(500);
+  return db.select().from(dataInventory).orderBy(dataInventory.category).limit(200);
 }
 
 export async function getDataInventoryItem(id: string): Promise<DataInventoryItem | undefined> {
@@ -340,7 +340,7 @@ export async function getPrivacyControls(orgProfileId?: string): Promise<Privacy
       .where(eq(privacyControls.orgProfileId, orgProfileId))
       .orderBy(desc(privacyControls.createdAt));
   }
-  return db.select().from(privacyControls).orderBy(desc(privacyControls.createdAt)).limit(500);
+  return db.select().from(privacyControls).orderBy(desc(privacyControls.createdAt)).limit(200);
 }
 
 export async function getPrivacyControl(id: string): Promise<PrivacyControl | undefined> {
@@ -777,7 +777,7 @@ export async function getPrivacyRisks(orgProfileId?: string): Promise<PrivacyRis
 
   // Platform admin: no filter
   logger.debug('[Security] getPrivacyRisks() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(privacyRiskRegister).orderBy(desc(privacyRiskRegister.createdAt)).limit(500);
+  return db.select().from(privacyRiskRegister).orderBy(desc(privacyRiskRegister.createdAt)).limit(200);
 }
 
 export async function getPrivacyRisk(id: string): Promise<PrivacyRiskRegisterEntry | undefined> {

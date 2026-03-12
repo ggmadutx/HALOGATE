@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import { z } from "zod";
 import { logger } from "../logger";
 import { clientOnboardingChecklistService } from "../services/clientOnboardingService";
 
@@ -57,7 +58,14 @@ export function registerClientOnboardingRoutes(app: Express): void {
     if (!orgProfileId) return;
     try {
       const { stepId } = req.params;
-      const { metadata } = req.body || {};
+      const stepSchema = z.object({
+        metadata: z.record(z.unknown()).optional(),
+      });
+      const parsed = stepSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid request", details: parsed.error.errors });
+      }
+      const { metadata } = parsed.data;
       const user = req.user as any;
       const result = await clientOnboardingChecklistService.completeStep(
         orgProfileId,

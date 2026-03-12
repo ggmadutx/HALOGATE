@@ -273,7 +273,6 @@ app.patch("/api/blockchain/wallets/:id", isAuthenticated, requireRole("admin", "
   }
 });
 
-// POST /api/blockchain/wallets/:id/scan - Trigger risk scan (mock response)
 app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -281,21 +280,12 @@ app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requireRole("admin
     if (!wallet) {
       return res.status(404).json({ error: "Wallet profile not found" });
     }
-    const mockScanResult = {
+    res.status(501).json({
+      error: "AML provider not configured",
       walletId: id,
       walletAddress: wallet.walletAddress,
-      scannedAt: new Date().toISOString(),
-      riskScore: 50,
-      riskLevel: "medium",
-      flags: [],
-      sanctionsHit: false,
-      message: "Risk scan completed successfully (mock — no AML provider configured)",
-    };
-    await storage.updateWalletProfile(id, {
-      lastScannedAt: new Date(),
-      riskScore: mockScanResult.riskScore,
+      message: "Wallet risk scanning requires an AML/KYT provider integration (e.g. Chainalysis, Elliptic, Merkle Science). Configure a provider in Admin > Integrations to enable live scanning.",
     });
-    res.json(mockScanResult);
   } catch (error) {
     logger.error("Error scanning wallet:", error);
     res.status(500).json({ error: "Failed to scan wallet" });

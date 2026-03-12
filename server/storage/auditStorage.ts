@@ -81,6 +81,7 @@ export async function getAuditLogsWithFilters(filters: {
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
+  const { count: countFn } = await import("drizzle-orm");
   const [logs, countResult] = await Promise.all([
     db
       .select()
@@ -90,12 +91,12 @@ export async function getAuditLogsWithFilters(filters: {
       .limit(limit)
       .offset(offset),
     db
-      .select({ count: auditLogs.id })
+      .select({ total: countFn() })
       .from(auditLogs)
       .where(whereClause),
   ]);
 
-  return { logs, total: countResult.length };
+  return { logs, total: countResult[0]?.total ?? 0 };
 }
 
 export async function createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
@@ -112,7 +113,7 @@ export async function getMaturityAssessments(orgProfileId?: string): Promise<Mat
 
   // Platform admin: no filter
   logger.debug('[Security] getMaturityAssessments() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(maturityAssessments).orderBy(desc(maturityAssessments.createdAt)).limit(500);
+  return db.select().from(maturityAssessments).orderBy(desc(maturityAssessments.createdAt)).limit(200);
 }
 
 export async function getMaturityAssessment(id: string): Promise<MaturityAssessment | undefined> {
@@ -223,8 +224,9 @@ export async function updateAuditFinding(id: string, data: Partial<AuditFinding>
 }
 
 export async function getAuditFindingsCount(): Promise<number> {
-  const result = await db.select().from(auditFindings);
-  return result.length;
+  const { count } = await import("drizzle-orm");
+  const result = await db.select({ total: count() }).from(auditFindings);
+  return result[0]?.total ?? 0;
 }
 
 export async function getKpiMetrics(): Promise<KpiMetric[]> {

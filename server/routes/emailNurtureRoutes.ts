@@ -8,6 +8,16 @@ import { Router, Request, Response } from "express";
 import { z } from "zod";
 import { subscribeToNurture, unsubscribeFromNurture, type LeadMagnetType } from "../services/emailNurtureService";
 import { logger } from "../lib/logger";
+import { rateLimit } from "./shared/middleware";
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 const router = Router();
 
@@ -17,7 +27,7 @@ const router = Router();
  * Subscribe a contact to an email nurture sequence
  * (Public endpoint - no auth required)
  */
-router.post("/subscribe", async (req: Request, res: Response) => {
+router.post("/subscribe", rateLimit(10), async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       email: z.string().email(),
@@ -60,7 +70,7 @@ router.post("/subscribe", async (req: Request, res: Response) => {
  * Unsubscribe from email nurture sequences
  * (Public endpoint - no auth required)
  */
-router.post("/unsubscribe", async (req: Request, res: Response) => {
+router.post("/unsubscribe", rateLimit(10), async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       email: z.string().email(),
@@ -95,9 +105,15 @@ router.post("/unsubscribe", async (req: Request, res: Response) => {
  *
  * Unsubscribe page (for email links)
  */
-router.get("/unsubscribe", (req: Request, res: Response) => {
-  const email = req.query.email as string;
-  const leadMagnet = req.query.leadMagnet as string;
+router.get("/unsubscribe", rateLimit(20), (req: Request, res: Response) => {
+  const rawEmail = req.query.email as string;
+  const rawLeadMagnet = req.query.leadMagnet as string;
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const validLeadMagnets = ["gdpr-checklist", "crypto-shredding", "mica-tool", "soc2-prep"];
+
+  const email = rawEmail && emailRegex.test(rawEmail) ? escapeHtml(rawEmail) : null;
+  const leadMagnet = rawLeadMagnet && validLeadMagnets.includes(rawLeadMagnet) ? rawLeadMagnet : null;
 
   res.send(`
     <!DOCTYPE html>
@@ -141,7 +157,7 @@ router.get("/unsubscribe", (req: Request, res: Response) => {
         ${email ? `
           <p class="message">Email: <strong>${email}</strong></p>
           <p class="message">We're sorry to see you go! Click the button below to unsubscribe from all future emails.</p>
-          <button class="btn" onclick="unsubscribe()">Unsubscribe</button>
+          <button class="btn" id="unsubBtn">Unsubscribe</button>
           <p id="result" class="message"></p>
         ` : `
           <p class="message">Invalid unsubscribe link. Please use the link from your email.</p>
@@ -149,30 +165,34 @@ router.get("/unsubscribe", (req: Request, res: Response) => {
       </div>
 
       <script>
-        async function unsubscribe() {
-          try {
-            const response = await fetch('/api/nurture/unsubscribe', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                email: '${email}',
-                ${leadMagnet ? `leadMagnet: '${leadMagnet}',` : ''}
-              })
-            });
-
-            const data = await response.json();
-
-            if (data.success) {
-              document.getElementById('result').innerHTML = '<span class="success">✓ Successfully unsubscribed. You will not receive any more emails.</span>';
-              document.querySelector('.btn').disabled = true;
-              document.querySelector('.btn').style.opacity = '0.5';
-            } else {
-              document.getElementById('result').innerHTML = '<span style="color: #dc2626;">Failed to unsubscribe. Please try again.</span>';
+        (function() {
+          var btn = document.getElementById('unsubBtn');
+          if (!btn) return;
+          btn.addEventListener('click', async function() {
+            try {
+              var payload = { email: ${email ? JSON.stringify(email) : 'null'} };
+              ${leadMagnet ? `payload.leadMagnet = ${JSON.stringify(leadMagnet)};` : ''}
+              var response = await fetch('/api/nurture/unsubscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              var data = await response.json();
+              if (data.success) {
+                document.getElementById('result').textContent = 'Successfully unsubscribed. You will not receive any more emails.';
+                document.getElementById('result').className = 'message success';
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+              } else {
+                document.getElementById('result').textContent = 'Failed to unsubscribe. Please try again.';
+                document.getElementById('result').style.color = '#dc2626';
+              }
+            } catch (error) {
+              document.getElementById('result').textContent = 'An error occurred. Please try again.';
+              document.getElementById('result').style.color = '#dc2626';
             }
-          } catch (error) {
-            document.getElementById('result').innerHTML = '<span style="color: #dc2626;">An error occurred. Please try again.</span>';
-          }
-        }
+          });
+        })();
       </script>
     </body>
     </html>

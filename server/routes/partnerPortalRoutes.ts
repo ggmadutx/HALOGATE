@@ -60,40 +60,6 @@ app.get("/api/my-partner/profile", isAuthenticated, requireRole("reseller", "hal
       return res.status(404).json({ error: "Partner profile not found" });
     }
     
-    // Auto-seed demo data for partners with no deals/commissions on first portal access
-    try {
-      const existingDeals = await storage.getPartnerDealsByPartner(partner.id);
-      if (existingDeals.length === 0) {
-        const demoCompanies = [
-          { name: "Acme Healthcare", contact: "Sarah Chen", email: "sarah@acmehealthcare.com", value: 4999900, product: "Professional", daysAgo: 30, status: "won" as const },
-          { name: "TechForward Inc", contact: "Mark Rodriguez", email: "mark@techforward.io", value: 2999900, product: "Business", daysAgo: 45, status: "approved" as const },
-          { name: "DataGuard Solutions", contact: "Emily Watson", email: "emily@dataguard.co", value: 6999900, product: "Enterprise", daysAgo: 15, status: "pending" as const },
-        ];
-        for (const company of demoCompanies) {
-          const registeredAt = new Date(Date.now() - company.daysAgo * 24 * 60 * 60 * 1000);
-          const protectionExpiry = new Date(registeredAt);
-          protectionExpiry.setDate(protectionExpiry.getDate() + 180);
-          await storage.createPartnerDeal({
-            partnerId: partner.id,
-            partnerCode: partner.partnerCode,
-            companyName: company.name,
-            contactName: company.contact,
-            contactEmail: company.email,
-            estimatedValue: company.value,
-            expectedCloseDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
-            productsInterested: [company.product],
-            notes: null,
-            status: company.status,
-            registeredAt,
-            protectionExpiry,
-          });
-        }
-        logger.info(`[Partner Auto-Seed] Created demo deals for partner ${partner.partnerCode}`);
-      }
-    } catch (seedError) {
-      logger.warn("[Partner Auto-Seed] Non-critical: Failed to seed demo data", seedError);
-    }
-    
     res.json(partner);
   } catch (error) {
     logger.error("Error fetching partner profile:", error);

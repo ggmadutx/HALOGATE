@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { db } from "../db";
 import { logger } from "../logger";
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { MandatoryRulesChecker } from "../services/mandatoryRulesChecker";
 import { isAuthenticated } from "./shared/middleware";
 
@@ -110,7 +111,7 @@ export function registerMandatoryRulesRoutes(app: Express): void {
   // GET /api/mandatory-rules/latest - Get the most recent run result
   // ============================================================================
 
-  app.get("/api/mandatory-rules/latest", async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/latest", isAuthenticated, async (req: Request, res: Response) => {
     try {
       logger.info("[Mandatory Rules] Fetching latest check result");
 
@@ -186,8 +187,14 @@ export function registerMandatoryRulesRoutes(app: Express): void {
 
   app.post("/api/mandatory-rules/check", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { triggeredBy } = req.body;
-      const trigger = triggeredBy || "api";
+      const schema = z.object({
+        triggeredBy: z.string().max(100).optional(),
+      });
+      const parsed = schema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid request", details: parsed.error.errors });
+      }
+      const trigger = parsed.data.triggeredBy || "api";
 
       logger.info("[Mandatory Rules] Running all checks via POST", { triggeredBy: trigger });
       const startTime = Date.now();

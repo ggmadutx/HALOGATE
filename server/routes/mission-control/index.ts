@@ -67,163 +67,74 @@ export function registerMissionControlRoutes(app: Express) {
       const in48Hours = new Date(now.getTime() + 48 * 60 * 60 * 1000);
       const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
-      // Aggregate metrics from real data
-      const metrics: Record<string, { count: number; trend?: 'up' | 'down' | 'stable' }> = {};
+      const safeCount = async (queryFn: () => Promise<{ count: number }[]>): Promise<number> => {
+        try {
+          const result = await queryFn();
+          return result[0]?.count ?? 0;
+        } catch {
+          return 0;
+        }
+      };
 
-      try {
-        // DSARs due within 48 hours (pending/in_progress with deadline approaching)
-        const dsarsDue = await db
-          .select({ count: count() })
-          .from(dsarRequests)
-          .where(
-            and(
-              eq(dsarRequests.orgProfileId, orgId),
-              or(eq(dsarRequests.status, "pending"), eq(dsarRequests.status, "in_progress")),
-              lte(dsarRequests.deadlineDate, in48Hours)
-            )
-          );
-        metrics.dsars_due = { count: dsarsDue[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.dsars_due = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Open incidents
-        const openIncidents = await db
-          .select({ count: count() })
-          .from(incidents)
-          .where(
-            and(
-              eq(incidents.orgProfileId, orgId),
-              eq(incidents.status, "open")
-            )
-          );
-        metrics.incidents_open = { count: openIncidents[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.incidents_open = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Controls not yet started or in-progress (per org RCSA customization)
-        const controlsPending = await db
-          .select({ count: count() })
-          .from(organizationRcsaControls)
-          .where(
-            and(
-              eq(organizationRcsaControls.orgProfileId, String(orgId)),
-              or(
-                eq(organizationRcsaControls.implementationStatus, "not_started"),
-                eq(organizationRcsaControls.implementationStatus, "in_progress")
-              )
-            )
-          );
-        metrics.controls_pending = { count: controlsPending[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.controls_pending = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Policies due for review (next_review_date within 7 days or past)
-        const policiesReview = await db
-          .select({ count: count() })
-          .from(policies)
-          .where(
-            and(
-              eq(policies.orgProfileId, orgId),
-              ne(policies.status, "archived"),
-              lte(policies.nextReviewDate, in7Days)
-            )
-          );
-        metrics.policies_review = { count: policiesReview[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.policies_review = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Active training assignments past due date
-        const trainingIncomplete = await db
-          .select({ count: count() })
-          .from(trainingAssignments)
-          .where(
-            and(
-              eq(trainingAssignments.orgProfileId, String(orgId)),
-              eq(trainingAssignments.isActive, true),
-              lte(trainingAssignments.dueDate, now)
-            )
-          );
-        metrics.training_incomplete = { count: trainingIncomplete[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.training_incomplete = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Open audit findings (not closed or risk accepted)
-        const openFindings = await db
-          .select({ count: count() })
-          .from(auditFindings)
-          .where(
-            and(
-              eq(auditFindings.orgProfileId, String(orgId)),
-              ne(auditFindings.status, "verified_closed"),
-              ne(auditFindings.status, "risk_accepted")
-            )
-          );
-        metrics.audit_findings = { count: openFindings[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.audit_findings = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Evidence items that have expired
-        const evidenceMissing = await db
-          .select({ count: count() })
-          .from(evidenceItems)
-          .where(and(eq(evidenceItems.orgProfileId, String(orgId)), eq(evidenceItems.status, "expired")));
-        metrics.evidence_missing = { count: evidenceMissing[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.evidence_missing = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Access review campaigns currently in progress
-        const activeReviews = await db
-          .select({ count: count() })
-          .from(accessReviewCampaigns)
-          .where(and(eq(accessReviewCampaigns.orgProfileId, String(orgId)), eq(accessReviewCampaigns.status, "in_progress")));
-        metrics.access_reviews = { count: activeReviews[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.access_reviews = { count: 0, trend: 'stable' };
-      }
-
-      try {
-        // Vendor assessments in draft (pending completion), joined via vendor org
-        const pendingVendorAssessments = await db
-          .select({ count: count() })
-          .from(vendorAssessments)
+      const [
+        dsarsDueCount,
+        incidentsOpenCount,
+        controlsPendingCount,
+        policiesReviewCount,
+        trainingIncompleteCount,
+        auditFindingsCount,
+        evidenceMissingCount,
+        accessReviewsCount,
+        vendorAssessmentsCount,
+        dpiasPendingCount,
+      ] = await Promise.all([
+        safeCount(() => db.select({ count: count() }).from(dsarRequests).where(
+          and(eq(dsarRequests.orgProfileId, orgId), or(eq(dsarRequests.status, "pending"), eq(dsarRequests.status, "in_progress")), lte(dsarRequests.deadlineDate, in48Hours))
+        )),
+        safeCount(() => db.select({ count: count() }).from(incidents).where(
+          and(eq(incidents.orgProfileId, orgId), eq(incidents.status, "open"))
+        )),
+        safeCount(() => db.select({ count: count() }).from(organizationRcsaControls).where(
+          and(eq(organizationRcsaControls.orgProfileId, String(orgId)), or(eq(organizationRcsaControls.implementationStatus, "not_started"), eq(organizationRcsaControls.implementationStatus, "in_progress")))
+        )),
+        safeCount(() => db.select({ count: count() }).from(policies).where(
+          and(eq(policies.orgProfileId, orgId), ne(policies.status, "archived"), lte(policies.nextReviewDate, in7Days))
+        )),
+        safeCount(() => db.select({ count: count() }).from(trainingAssignments).where(
+          and(eq(trainingAssignments.orgProfileId, String(orgId)), eq(trainingAssignments.isActive, true), lte(trainingAssignments.dueDate, now))
+        )),
+        safeCount(() => db.select({ count: count() }).from(auditFindings).where(
+          and(eq(auditFindings.orgProfileId, String(orgId)), ne(auditFindings.status, "verified_closed"), ne(auditFindings.status, "risk_accepted"))
+        )),
+        safeCount(() => db.select({ count: count() }).from(evidenceItems).where(
+          and(eq(evidenceItems.orgProfileId, String(orgId)), eq(evidenceItems.status, "expired"))
+        )),
+        safeCount(() => db.select({ count: count() }).from(accessReviewCampaigns).where(
+          and(eq(accessReviewCampaigns.orgProfileId, String(orgId)), eq(accessReviewCampaigns.status, "in_progress"))
+        )),
+        safeCount(() => db.select({ count: count() }).from(vendorAssessments)
           .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
-          .where(and(eq(thirdPartyVendors.orgProfileId, String(orgId)), eq(vendorAssessments.status, "draft")));
-        metrics.vendor_assessments = { count: pendingVendorAssessments[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.vendor_assessments = { count: 0, trend: 'stable' };
-      }
+          .where(and(eq(thirdPartyVendors.orgProfileId, String(orgId)), eq(vendorAssessments.status, "draft")))
+        ),
+        safeCount(() => db.select({ count: count() }).from(privacyImpactAssessments).where(
+          and(eq(privacyImpactAssessments.orgProfileId, String(orgId)), or(eq(privacyImpactAssessments.status, "draft"), eq(privacyImpactAssessments.status, "in_review")))
+        )),
+      ]);
 
-      metrics.consent_rates = { count: 12, trend: 'stable' }; // Percentage decline rate
-
-      try {
-        // PIAs pending approval (draft or in_review)
-        const dpiasPending = await db
-          .select({ count: count() })
-          .from(privacyImpactAssessments)
-          .where(and(
-            eq(privacyImpactAssessments.orgProfileId, String(orgId)),
-            or(eq(privacyImpactAssessments.status, "draft"), eq(privacyImpactAssessments.status, "in_review"))
-          ));
-        metrics.dpias_pending = { count: dpiasPending[0]?.count ?? 0, trend: 'stable' };
-      } catch {
-        metrics.dpias_pending = { count: 0, trend: 'stable' };
-      }
-
-      metrics.calendar_deadlines = { count: 2, trend: 'stable' };
+      const metrics: Record<string, { count: number; trend?: 'up' | 'down' | 'stable' }> = {
+        dsars_due: { count: dsarsDueCount, trend: 'stable' },
+        incidents_open: { count: incidentsOpenCount, trend: 'stable' },
+        controls_pending: { count: controlsPendingCount, trend: 'stable' },
+        policies_review: { count: policiesReviewCount, trend: 'stable' },
+        training_incomplete: { count: trainingIncompleteCount, trend: 'stable' },
+        audit_findings: { count: auditFindingsCount, trend: 'stable' },
+        evidence_missing: { count: evidenceMissingCount, trend: 'stable' },
+        access_reviews: { count: accessReviewsCount, trend: 'stable' },
+        vendor_assessments: { count: vendorAssessmentsCount, trend: 'stable' },
+        consent_rates: { count: 12, trend: 'stable' },
+        dpias_pending: { count: dpiasPendingCount, trend: 'stable' },
+        calendar_deadlines: { count: 2, trend: 'stable' },
+      };
 
       res.json({ metrics });
     } catch (error) {

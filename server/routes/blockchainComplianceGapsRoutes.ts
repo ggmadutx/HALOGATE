@@ -4,6 +4,8 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { automationLogs } from "@shared/schema";
 import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
+import { isAuthenticated } from "./shared/middleware";
+import { z } from "zod";
 import crypto from "crypto";
 
 function getOrgProfileId(req: Request): string | null {
@@ -147,7 +149,7 @@ let incidentCounter = 0;
 export function registerBlockchainComplianceGapsRoutes(app: Express): void {
   logger.info("[Routes] Registering Blockchain Compliance Gaps routes");
 
-  app.get("/api/blockchain/compliance-gaps", async (req: Request, res: Response) => {
+  app.get("/api/blockchain/compliance-gaps", isAuthenticated, async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -169,26 +171,27 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain/compliance-gaps/:gapId/remediate", async (req: Request, res: Response) => {
+  app.post("/api/blockchain/compliance-gaps/:gapId/remediate", isAuthenticated, async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
       const { gapId } = req.params;
-      const { action, assignee, priority, notes } = req.body;
+
+      const remediateSchema = z.object({
+        action: z.enum(["create_task", "create_incident", "navigate"]),
+        assignee: z.string().max(200).optional(),
+        priority: z.enum(["high", "medium", "low"]).optional(),
+        notes: z.string().max(2000).optional(),
+      });
+      const parsed = remediateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return apiError(res, 400, `Invalid request: ${parsed.error.errors.map(e => e.message).join(", ")}`);
+      }
+      const { action, assignee, priority, notes } = parsed.data;
 
       const gap = COMPLIANCE_GAPS.find(g => g.id === gapId);
       if (!gap) {
         return apiError(res, 404, `Compliance gap '${gapId}' not found`);
-      }
-
-      const validActions = ["create_task", "create_incident", "navigate"];
-      if (!action || !validActions.includes(action)) {
-        return apiError(res, 400, `Invalid action. Must be one of: ${validActions.join(", ")}`);
-      }
-
-      const validPriorities = ["high", "medium", "low"];
-      if (priority && !validPriorities.includes(priority)) {
-        return apiError(res, 400, `Invalid priority. Must be one of: ${validPriorities.join(", ")}`);
       }
 
       const taskId = `TASK-${Date.now().toString(36).toUpperCase()}`;
@@ -263,25 +266,22 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/incidents/from-onchain-alert", async (req: Request, res: Response) => {
+  app.post("/api/incidents/from-onchain-alert", isAuthenticated, async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
-      const { alertType, chainNetwork, severity, description, alertData } = req.body;
-
-      const validAlertTypes = ["suspicious_transaction", "smart_contract_vulnerability", "compliance_breach", "network_anomaly"];
-      if (!alertType || !validAlertTypes.includes(alertType)) {
-        return apiError(res, 400, `Invalid alertType. Must be one of: ${validAlertTypes.join(", ")}`);
+      const alertSchema = z.object({
+        alertType: z.enum(["suspicious_transaction", "smart_contract_vulnerability", "compliance_breach", "network_anomaly"]),
+        chainNetwork: z.string().max(100).optional(),
+        severity: z.enum(["critical", "high", "medium", "low"]),
+        description: z.string().min(1).max(5000),
+        alertData: z.record(z.unknown()).optional(),
+      });
+      const parsed = alertSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return apiError(res, 400, `Invalid request: ${parsed.error.errors.map(e => e.message).join(", ")}`);
       }
-
-      const validSeverities = ["critical", "high", "medium", "low"];
-      if (!severity || !validSeverities.includes(severity)) {
-        return apiError(res, 400, `Invalid severity. Must be one of: ${validSeverities.join(", ")}`);
-      }
-
-      if (!description) {
-        return apiError(res, 400, "Description is required");
-      }
+      const { alertType, chainNetwork, severity, description, alertData } = parsed.data;
 
       const result = await createIncidentFromBlockchainAlert(
         orgProfileId,
