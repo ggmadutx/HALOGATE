@@ -1,16 +1,20 @@
 /**
  * Breach SLA Monitoring Service
  *
- * CRITICAL FIX: Monitors breach notification SLA compliance to prevent GDPR violations
+ * Monitors breach notification SLA compliance under the HIPAA Breach Notification Rule
+ * (45 CFR §164.400–§164.414)
  *
- * GDPR Article 33 Requirements:
- * - Data breach must be notified to supervisory authority within 72 hours of discovery
- * - Failure to notify = fines up to €10M or 2% of global turnover (Article 83)
+ * HIPAA Breach Notification Requirements:
+ * - Individual notification: within 60 days of discovery (§164.404(b))
+ * - HHS notification (500+ affected): within 60 days of discovery (§164.408(b))
+ * - HHS notification (<500 affected): annual log submission
+ * - Media notification (500+ in a state/jurisdiction): within 60 days (§164.406(b))
+ * - Failure to notify = OCR civil money penalties: $100–$1.9M per violation category
  *
  * This service:
  * - Monitors all open breach incidents requiring authority notification
- * - Calculates time elapsed since discovery
- * - Escalates breaches approaching or exceeding 72-hour deadline
+ * - Calculates days elapsed since discovery
+ * - Escalates breaches approaching or exceeding the 60-day deadline
  * - Provides real-time SLA status tracking
  * - Generates alerts for compliance teams
  */
@@ -20,18 +24,18 @@ import { breachIncidents } from "@shared/schema";
 import { eq, and, isNull, or } from "drizzle-orm";
 import { logger } from "../logger";
 
-const GDPR_NOTIFICATION_DEADLINE_HOURS = 72;
-const WARNING_THRESHOLD_HOURS = 48; // First warning at 48 hours (66% of deadline)
-const CRITICAL_THRESHOLD_HOURS = 60; // Critical warning at 60 hours (83% of deadline)
-const URGENT_THRESHOLD_HOURS = 68; // Urgent warning at 68 hours (94% of deadline)
+const HIPAA_INDIVIDUAL_NOTIFICATION_DAYS = 60;   // §164.404(b) — 60 days from discovery
+const WARNING_THRESHOLD_DAYS = 45;               // First warning at 45 days (75% of deadline)
+const CRITICAL_THRESHOLD_DAYS = 54;              // Critical warning at 54 days (90% of deadline)
+const URGENT_THRESHOLD_DAYS = 58;                // Urgent warning at 58 days (97% of deadline)
 
 export interface BreachSlaStatus {
   id: string;
   incidentNumber: string;
   incidentTitle: string;
   discoveryDate: Date;
-  hoursElapsed: number;
-  hoursRemaining: number;
+  daysElapsed: number;
+  daysRemaining: number;
   status: "within_sla" | "approaching_deadline" | "at_risk" | "urgent" | "exceeded";
   percentElapsed: number;
   requiresEscalation: boolean;
@@ -58,7 +62,7 @@ export class BreachSlaMonitorService {
     };
   }> {
     try {
-      logger.info("[BreachSLA] Starting SLA compliance check...");
+      logger.info("[BreachSLA] Starting HIPAA SLA compliance check...");
 
       // Get all open breach incidents requiring authority notification that haven't been notified yet
       const openBreaches = await db
@@ -95,28 +99,28 @@ export class BreachSlaMonitorService {
 
       logger.info(`[BreachSLA] Found ${openBreaches.length} open breach(es) requiring authority notification`);
 
-      // Calculate SLA status for each breach
+      // Calculate SLA status for each breach (HIPAA: 60-day window)
       const now = new Date();
       const breachStatuses: BreachSlaStatus[] = openBreaches.map((breach) => {
         const discoveryDate = new Date(breach.discoveryDate);
         const elapsedMs = now.getTime() - discoveryDate.getTime();
-        const hoursElapsed = elapsedMs / (1000 * 60 * 60);
-        const hoursRemaining = GDPR_NOTIFICATION_DEADLINE_HOURS - hoursElapsed;
-        const percentElapsed = (hoursElapsed / GDPR_NOTIFICATION_DEADLINE_HOURS) * 100;
+        const daysElapsed = elapsedMs / (1000 * 60 * 60 * 24);
+        const daysRemaining = HIPAA_INDIVIDUAL_NOTIFICATION_DAYS - daysElapsed;
+        const percentElapsed = (daysElapsed / HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) * 100;
 
         let status: BreachSlaStatus["status"];
         let requiresEscalation = false;
 
-        if (hoursElapsed >= GDPR_NOTIFICATION_DEADLINE_HOURS) {
+        if (daysElapsed >= HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) {
           status = "exceeded";
           requiresEscalation = true;
-        } else if (hoursElapsed >= URGENT_THRESHOLD_HOURS) {
+        } else if (daysElapsed >= URGENT_THRESHOLD_DAYS) {
           status = "urgent";
           requiresEscalation = true;
-        } else if (hoursElapsed >= CRITICAL_THRESHOLD_HOURS) {
+        } else if (daysElapsed >= CRITICAL_THRESHOLD_DAYS) {
           status = "at_risk";
           requiresEscalation = true;
-        } else if (hoursElapsed >= WARNING_THRESHOLD_HOURS) {
+        } else if (daysElapsed >= WARNING_THRESHOLD_DAYS) {
           status = "approaching_deadline";
           requiresEscalation = true;
         } else {
@@ -129,8 +133,8 @@ export class BreachSlaMonitorService {
           incidentNumber: breach.incidentNumber,
           incidentTitle: breach.incidentTitle,
           discoveryDate,
-          hoursElapsed: Math.round(hoursElapsed * 10) / 10,
-          hoursRemaining: Math.round(hoursRemaining * 10) / 10,
+          daysElapsed: Math.round(daysElapsed * 10) / 10,
+          daysRemaining: Math.round(daysRemaining * 10) / 10,
           status,
           percentElapsed: Math.round(percentElapsed * 10) / 10,
           requiresEscalation,
@@ -149,13 +153,13 @@ export class BreachSlaMonitorService {
       // Log alerts for breaches requiring attention
       if (exceeded.length > 0) {
         logger.error(
-          `[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED 72-hour GDPR notification deadline!`,
+          `[BreachSLA] 🚨 CRITICAL: ${exceeded.length} breach(es) EXCEEDED 60-day HIPAA notification deadline! (§164.404(b))`,
           {
             breaches: exceeded.map((b) => ({
               id: b.id,
               number: b.incidentNumber,
               title: b.incidentTitle,
-              hoursOverdue: b.hoursElapsed - GDPR_NOTIFICATION_DEADLINE_HOURS,
+              daysOverdue: Math.round(b.daysElapsed - HIPAA_INDIVIDUAL_NOTIFICATION_DAYS),
               severity: b.severity,
             })),
           }
@@ -164,13 +168,13 @@ export class BreachSlaMonitorService {
 
       if (urgent.length > 0) {
         logger.error(
-          `[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) have less than 4 hours remaining!`,
+          `[BreachSLA] ⚠️  URGENT: ${urgent.length} breach(es) have less than 2 days remaining to meet HIPAA 60-day deadline!`,
           {
             breaches: urgent.map((b) => ({
               id: b.id,
               number: b.incidentNumber,
               title: b.incidentTitle,
-              hoursRemaining: b.hoursRemaining,
+              daysRemaining: b.daysRemaining,
               severity: b.severity,
             })),
           }
@@ -179,12 +183,12 @@ export class BreachSlaMonitorService {
 
       if (atRisk.length > 0) {
         logger.warn(
-          `[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) have less than 12 hours remaining`,
+          `[BreachSLA] 🔶 AT RISK: ${atRisk.length} breach(es) have less than 6 days remaining`,
           {
             breaches: atRisk.map((b) => ({
               id: b.id,
               number: b.incidentNumber,
-              hoursRemaining: b.hoursRemaining,
+              daysRemaining: b.daysRemaining,
             })),
           }
         );
@@ -192,19 +196,19 @@ export class BreachSlaMonitorService {
 
       if (approachingDeadline.length > 0) {
         logger.warn(
-          `[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) have less than 24 hours remaining`,
+          `[BreachSLA] ⚡ APPROACHING: ${approachingDeadline.length} breach(es) have less than 15 days remaining`,
           {
             breaches: approachingDeadline.map((b) => ({
               id: b.id,
               number: b.incidentNumber,
-              hoursRemaining: b.hoursRemaining,
+              daysRemaining: b.daysRemaining,
             })),
           }
         );
       }
 
       if (withinSla.length > 0) {
-        logger.info(`[BreachSLA] ✓ ${withinSla.length} breach(es) within SLA (>24 hours remaining)`);
+        logger.info(`[BreachSLA] ✓ ${withinSla.length} breach(es) within HIPAA SLA (>15 days remaining)`);
       }
 
       const summary = {
@@ -252,23 +256,23 @@ export class BreachSlaMonitorService {
       const now = new Date();
       const discoveryDate = new Date(breach.discoveryDate);
       const elapsedMs = now.getTime() - discoveryDate.getTime();
-      const hoursElapsed = elapsedMs / (1000 * 60 * 60);
-      const hoursRemaining = GDPR_NOTIFICATION_DEADLINE_HOURS - hoursElapsed;
-      const percentElapsed = (hoursElapsed / GDPR_NOTIFICATION_DEADLINE_HOURS) * 100;
+      const daysElapsed = elapsedMs / (1000 * 60 * 60 * 24);
+      const daysRemaining = HIPAA_INDIVIDUAL_NOTIFICATION_DAYS - daysElapsed;
+      const percentElapsed = (daysElapsed / HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) * 100;
 
       let status: BreachSlaStatus["status"];
       let requiresEscalation = false;
 
-      if (hoursElapsed >= GDPR_NOTIFICATION_DEADLINE_HOURS) {
+      if (daysElapsed >= HIPAA_INDIVIDUAL_NOTIFICATION_DAYS) {
         status = "exceeded";
         requiresEscalation = true;
-      } else if (hoursElapsed >= URGENT_THRESHOLD_HOURS) {
+      } else if (daysElapsed >= URGENT_THRESHOLD_DAYS) {
         status = "urgent";
         requiresEscalation = true;
-      } else if (hoursElapsed >= CRITICAL_THRESHOLD_HOURS) {
+      } else if (daysElapsed >= CRITICAL_THRESHOLD_DAYS) {
         status = "at_risk";
         requiresEscalation = true;
-      } else if (hoursElapsed >= WARNING_THRESHOLD_HOURS) {
+      } else if (daysElapsed >= WARNING_THRESHOLD_DAYS) {
         status = "approaching_deadline";
         requiresEscalation = true;
       } else {
@@ -281,8 +285,8 @@ export class BreachSlaMonitorService {
         incidentNumber: breach.incidentNumber,
         incidentTitle: breach.incidentTitle,
         discoveryDate,
-        hoursElapsed: Math.round(hoursElapsed * 10) / 10,
-        hoursRemaining: Math.round(hoursRemaining * 10) / 10,
+        daysElapsed: Math.round(daysElapsed * 10) / 10,
+        daysRemaining: Math.round(daysRemaining * 10) / 10,
         status,
         percentElapsed: Math.round(percentElapsed * 10) / 10,
         requiresEscalation,
@@ -318,7 +322,7 @@ export class BreachSlaMonitorService {
     };
   }> {
     try {
-      logger.info("[BreachSLA] Generating compliance report...");
+      logger.info("[BreachSLA] Generating HIPAA breach notification compliance report...");
 
       const result = await this.checkSlaCompliance();
       const allBreaches = [

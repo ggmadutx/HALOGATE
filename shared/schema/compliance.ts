@@ -2243,3 +2243,58 @@ export const coveredEntityOnboarding = pgTable("covered_entity_onboarding", {
 export const insertCoveredEntityOnboardingSchema = createInsertSchema(coveredEntityOnboarding).omit({ id: true, createdAt: true, updatedAt: true, completedAt: true });
 export type CoveredEntityOnboarding = typeof coveredEntityOnboarding.$inferSelect;
 export type InsertCoveredEntityOnboarding = z.infer<typeof insertCoveredEntityOnboardingSchema>;
+
+// PHI Token Vault — de-identification tracking under §164.514(b) Safe Harbor / Expert Determination
+// NOTE: This table never stores actual PHI values. It stores metadata about what was tokenized.
+export const phiTokenVault = pgTable("phi_token_vault", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+
+  // The opaque token — NOT the original PHI value
+  // Format: phi_<dataType>_<nanoid(32)>
+  token: text("token").notNull().unique(),
+
+  // Which of the 18 Safe Harbor identifiers (or custom) this token represents
+  originalDataType: text("original_data_type").notNull(),
+
+  // Which ePHI system this token was generated for (source system reference)
+  ephiSystemId: integer("ephi_system_id").references(() => ephiSystems.id),
+  ephiSystemName: text("ephi_system_name"),
+
+  // De-identification method: Safe Harbor (§164.514(b)(2)) or Expert Determination (§164.514(b)(1))
+  deidentificationMethod: text("deidentification_method").notNull().default("safe_harbor"),
+
+  // For Safe Harbor: which of the 18 identifiers were present and removed
+  safeHarborIdentifiersRemoved: text("safe_harbor_identifiers_removed").array().default(sql`ARRAY[]::text[]`),
+
+  // For Expert Determination: statistical justification / expert certification basis
+  expertDeterminationBasis: text("expert_determination_basis"),
+
+  // Who generated the token
+  createdBy: text("created_by").notNull().default("system"),
+
+  // Auditable re-identification request log (never stores actual PHI)
+  // Each entry: requestId, requestedBy, requestedAt, justification, sourceSystemReference
+  reidentificationLog: jsonb("reidentification_log").default(sql`'[]'::jsonb`),
+
+  lastAccessedAt: timestamp("last_accessed_at"),
+  accessCount: integer("access_count").default(0),
+  isActive: boolean("is_active").default(true),
+
+  // HIPAA control linkage
+  hipaaControlRef: text("hipaa_control_ref").default("HIPAA-164.502.6"),
+
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("phi_token_vault_org_idx").on(table.orgProfileId),
+  tokenIdx: index("phi_token_vault_token_idx").on(table.token),
+  ephiSystemIdx: index("phi_token_vault_ephi_system_idx").on(table.ephiSystemId),
+  orgActiveIdx: index("phi_token_vault_org_active_idx").on(table.orgProfileId, table.isActive),
+}));
+
+export const insertPhiTokenSchema = createInsertSchema(phiTokenVault).omit({
+  id: true, createdAt: true, updatedAt: true, accessCount: true, lastAccessedAt: true,
+});
+export type PhiToken = typeof phiTokenVault.$inferSelect;
+export type InsertPhiToken = z.infer<typeof insertPhiTokenSchema>;

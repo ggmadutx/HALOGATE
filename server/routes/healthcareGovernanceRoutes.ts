@@ -1,7 +1,9 @@
 import { Router, Request, Response } from "express";
 import { db } from "../db";
-import { ephiSystems, ocrAuditFindings, coveredEntityOnboarding, breachIncidents } from "@shared/schema";
+import { ephiSystems, ocrAuditFindings, coveredEntityOnboarding, breachIncidents, phiTokenVault } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { HIPAA_CONTROLS } from "../compliance-controls/hipaa";
+import { PhiTokenizationService } from "../services/phiTokenizationService";
 import { nanoid } from "nanoid";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { z } from "zod";
@@ -19,16 +21,36 @@ function calculateRiskScore(system: {
 }): number {
   let score = 100;
 
+  // Encryption penalty
   if (system.encryptionStatus === "unencrypted") score -= 30;
   else if (system.encryptionStatus === "partial") score -= 15;
 
+  // Access control penalty
   if (system.accessControlLevel === "minimal") score -= 25;
   else if (system.accessControlLevel === "moderate") score -= 10;
 
-  const sensitiveCategories = ["SSN", "Diagnoses", "Medications", "Lab Results", "Genetic Data", "Mental Health", "Substance Abuse", "HIV/AIDS"];
-  const sensitiveCount = system.dataCategories.filter(c => sensitiveCategories.includes(c)).length;
-  score -= Math.min(15, sensitiveCount * 5);
+  // Tiered data sensitivity penalties
+  // Tier 1: Specially protected under HIPAA and additional federal/state law
+  // Includes: HIV/AIDS (§164.530(c)), Substance Abuse (42 CFR Part 2),
+  //           Mental Health records, Genetic Data (GINA)
+  const tier1Categories = ["HIV/AIDS", "Substance Abuse", "Mental Health", "Genetic Data"];
 
+  // Tier 2: Core clinical data with high re-identification risk
+  const tier2Categories = ["SSN", "Diagnoses", "Lab Results", "Medications"];
+
+  const tier1Count = system.dataCategories.filter(c => tier1Categories.includes(c)).length;
+  const tier2Count = system.dataCategories.filter(c => tier2Categories.includes(c)).length;
+
+  // Tier 1: -10 per category, capped at -25 (three or more = full cap)
+  const tier1Penalty = Math.min(25, tier1Count * 10);
+  // Tier 2: -5 per category, capped at -15
+  const tier2Penalty = Math.min(15, tier2Count * 5);
+  score -= (tier1Penalty + tier2Penalty);
+
+  // Compound penalty: tier-1 data present AND unencrypted — double exposure
+  if (tier1Count > 0 && system.encryptionStatus === "unencrypted") score -= 10;
+
+  // Operational control penalties
   if (!system.auditLoggingEnabled) score -= 10;
   if (!system.minimumNecessaryPolicy) score -= 10;
   if (!system.disasterRecoveryTested) score -= 5;
@@ -305,7 +327,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: "No ePHI Systems Documented",
         findingDescription: "The organization has not documented any systems that create, receive, maintain, or transmit ePHI. An accurate ePHI inventory is the foundation of the HIPAA Security Rule risk analysis.",
         severity: "critical",
-        cfrReference: "164.308(a)(1)(ii)(A)",
+        cfrReference: "HIPAA-164.308.2 (Risk Analysis) — §164.308(a)(1)(ii)(A)",
         currentState: "No ePHI systems in inventory",
         requiredAction: "Document all systems that handle ePHI including EHR, billing, patient portals, mobile apps, and analytics platforms",
         remediationSteps: "1. Identify all departments that handle ePHI\n2. Inventory every system, application, and device\n3. Document data categories and data flows for each\n4. Classify by sensitivity and access requirements",
@@ -324,7 +346,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: `${unencrypted.length} ePHI System(s) Not Fully Encrypted`,
         findingDescription: `Systems without encryption at rest and in transit: ${unencrypted.map(s => s.name).join(", ")}. While encryption is addressable under HIPAA, failure to encrypt without documented justification creates significant exposure.`,
         severity: "high",
-        cfrReference: "164.312(a)(2)(iv) & 164.312(e)(2)(ii)",
+        cfrReference: "HIPAA-164.312.4 (Encryption and Decryption) — §164.312(a)(2)(iv); HIPAA-164.312.10 (Transmission Security) — §164.312(e)(2)(ii)",
         currentState: `${encryptedCount}/${ephiCount} systems encrypted`,
         requiredAction: "Implement encryption or document equivalent alternative measures for all ePHI systems",
         remediationSteps: "1. Assess each unencrypted system for encryption feasibility\n2. Implement AES-256 encryption at rest and TLS 1.2+ in transit\n3. If encryption is not reasonable, document alternative safeguards\n4. Update risk analysis to reflect encryption decisions",
@@ -342,7 +364,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: `Audit Logging Not Enabled on ${ephiCount - auditLogCount} System(s)`,
         findingDescription: "Systems without audit logging cannot provide records of ePHI access, modification, or deletion. This directly impairs the ability to detect unauthorized access or breaches.",
         severity: ephiCount - auditLogCount > ephiCount / 2 ? "critical" : "high",
-        cfrReference: "164.312(b) & 164.308(a)(1)(ii)(D)",
+        cfrReference: "HIPAA-164.312.5 (Audit Controls) — §164.312(b); HIPAA-164.308.5 (Information System Activity Review) — §164.308(a)(1)(ii)(D)",
         currentState: `${auditLogCount}/${ephiCount} systems have audit logging enabled`,
         requiredAction: "Enable comprehensive audit logging on all ePHI systems and establish a log review process",
         remediationSteps: "1. Enable audit logging on all identified systems\n2. Configure logs to capture: user ID, date/time, action, affected data\n3. Establish a regular log review schedule (weekly minimum)\n4. Implement automated anomaly detection where feasible",
@@ -360,7 +382,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: `Minimum Necessary Policy Not Applied to ${ephiCount - minNecCount} System(s)`,
         findingDescription: "The Minimum Necessary standard requires covered entities to make reasonable efforts to limit ePHI access to the minimum amount needed for the intended purpose.",
         severity: "high",
-        cfrReference: "164.502(b) & 164.514(d)",
+        cfrReference: "HIPAA-164.308.14 (Information Access Management) — §164.308(a)(4); HIPAA-164.502.4 (Minimum Necessary Standard) — §164.502(b); §164.514(d)",
         currentState: `${minNecCount}/${ephiCount} systems enforce minimum necessary access`,
         requiredAction: "Implement role-based access controls that enforce minimum necessary access for all ePHI systems",
         remediationSteps: "1. Define roles and the ePHI access required for each role\n2. Configure system access controls to match role definitions\n3. Document minimum necessary determinations for routine disclosures\n4. Train workforce on minimum necessary requirements",
@@ -378,7 +400,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: "Majority of ePHI Systems Lack Strict Access Controls",
         findingDescription: `Only ${strictAccessCount} of ${ephiCount} systems have strict access controls. Systems containing sensitive health data should implement multi-factor authentication, session timeouts, and automatic logoff.`,
         severity: "medium",
-        cfrReference: "164.312(d) & 164.312(a)(2)(iii)",
+        cfrReference: "HIPAA-164.312.1 (Unique User ID) — §164.312(a)(2)(i); HIPAA-164.312.3 (Automatic Logoff) — §164.312(a)(2)(iii)",
         currentState: `${strictAccessCount}/${ephiCount} systems with strict access controls`,
         requiredAction: "Upgrade access controls to strict level on high-sensitivity systems at minimum",
         remediationSteps: "1. Prioritize systems with sensitive ePHI categories\n2. Implement MFA for ePHI system access\n3. Configure automatic session timeouts (15 min inactivity)\n4. Implement unique user identification for all users",
@@ -396,7 +418,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: "Disaster Recovery Not Tested for Majority of ePHI Systems",
         findingDescription: `Only ${drTestedCount} of ${ephiCount} systems have documented disaster recovery testing. The Security Rule requires testing and revision of contingency plans.`,
         severity: "medium",
-        cfrReference: "164.308(a)(7)(ii)(D)",
+        cfrReference: "HIPAA-164.308.25 (Testing and Revision Procedures) — §164.308(a)(7)(ii)(D); HIPAA-164.308.23 (Disaster Recovery Plan) — §164.308(a)(7)(ii)(B)",
         currentState: `${drTestedCount}/${ephiCount} systems with tested DR plans`,
         requiredAction: "Test disaster recovery procedures for all ePHI systems and document results",
         remediationSteps: "1. Develop DR test scenarios for each ePHI system\n2. Conduct tabletop exercises at minimum, full failover tests where feasible\n3. Document test results including RTO/RPO achievement\n4. Update plans based on test findings",
@@ -420,7 +442,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: `${noRecentAssessment.length} System(s) Missing Current Risk Assessment`,
         findingDescription: `Systems without a risk assessment in the past 12 months: ${noRecentAssessment.map(s => s.name).join(", ")}. OCR expects risk assessments to be current and comprehensive.`,
         severity: "high",
-        cfrReference: "164.308(a)(8)",
+        cfrReference: "HIPAA-164.308.27 (Evaluation) — §164.308(a)(8); HIPAA-164.308.2 (Risk Analysis) — §164.308(a)(1)(ii)(A)",
         currentState: `${noRecentAssessment.length} systems without current risk assessment`,
         requiredAction: "Conduct risk assessments on all systems that lack current assessments",
         remediationSteps: "1. Schedule risk assessments for each system\n2. Use a consistent methodology (e.g., NIST SP 800-30)\n3. Document threats, vulnerabilities, likelihood, and impact\n4. Prioritize identified risks for remediation",
@@ -438,7 +460,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         findingTitle: "No Critical Gaps Identified",
         findingDescription: "The OCR audit simulation found no critical or high-severity gaps based on current ePHI system configurations. Continue maintaining your compliance posture and conduct periodic reviews.",
         severity: "info",
-        cfrReference: "164.308(a)(8)",
+        cfrReference: "HIPAA-164.308.27 (Evaluation) — §164.308(a)(8)",
         currentState: "All checked areas passed",
         requiredAction: "Continue periodic evaluations and maintain documentation",
         remediationSteps: "1. Schedule next comprehensive evaluation\n2. Continue monitoring controls effectiveness\n3. Update risk analysis when changes occur",
@@ -464,6 +486,27 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
       };
     });
 
+    // Cross-reference findings against HIPAA controls library for coverage analysis
+    const implicatedControlIds = new Set<string>();
+    inserted.forEach(f => {
+      const matches = (f.cfrReference || "").match(/HIPAA-[\d.]+/g) || [];
+      matches.forEach(id => implicatedControlIds.add(id));
+    });
+
+    const domainBreakdown = HIPAA_CONTROLS.reduce((acc, ctrl) => {
+      if (!acc[ctrl.domain]) acc[ctrl.domain] = { total: 0, withFindings: 0 };
+      acc[ctrl.domain].total++;
+      if (implicatedControlIds.has(ctrl.id)) acc[ctrl.domain].withFindings++;
+      return acc;
+    }, {} as Record<string, { total: number; withFindings: number }>);
+
+    const controlCoverage = {
+      totalControls: HIPAA_CONTROLS.length,
+      controlsWithFindings: implicatedControlIds.size,
+      implicatedControlIds: Array.from(implicatedControlIds),
+      domainBreakdown,
+    };
+
     res.json({
       simulationRunId,
       runDate: now.toISOString(),
@@ -478,6 +521,7 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
         systemsAnalyzed: ephiCount,
       },
       protocolResults,
+      controlCoverage,
     });
   } catch (error: any) {
     console.error("[OCR Audit Sim] Error:", error);
@@ -582,13 +626,34 @@ router.post("/covered-entity-onboarding", async (req: Request, res: Response) =>
   }
 });
 
+const onboardingUpdateSchema = z.object({
+  currentStep: z.number().int().min(1).max(7).optional(),
+  stepData: z.object({
+    steps: z.record(z.string(), z.unknown()).optional(),
+  }).optional(),
+  riskAssessmentScore: z.number().int().min(0).max(100).optional(),
+  gapAnalysisResults: z.record(z.string(), z.unknown()).optional(),
+  implementationPlan: z.object({
+    generatedDate: z.string().optional(),
+    entityType: z.string().optional(),
+    riskLevel: z.enum(["low", "medium", "high"]).optional(),
+    phases: z.array(z.unknown()).optional(),
+    totalTasks: z.number().optional(),
+    criticalTasks: z.number().optional(),
+    estimatedCompletionDate: z.string().optional(),
+  }).optional(),
+  status: z.enum(["in_progress", "completed", "abandoned", "plan_generated"]).optional(),
+});
+
 router.patch("/covered-entity-onboarding/:id", async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
 
     const id = parseInt(req.params.id);
-    const { currentStep, stepData, riskAssessmentScore, gapAnalysisResults, implementationPlan, status } = req.body;
+    const parsed = onboardingUpdateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
+    const { currentStep, stepData, riskAssessmentScore, gapAnalysisResults, implementationPlan, status } = parsed.data;
 
     const existing = await db.select().from(coveredEntityOnboarding)
       .where(and(eq(coveredEntityOnboarding.id, id), eq(coveredEntityOnboarding.orgProfileId, orgProfileId)));
@@ -934,6 +999,152 @@ router.delete("/breach-incidents/:id", async (req: Request, res: Response) => {
     res.json({ success: true });
   } catch (error: any) {
     res.status(500).json({ error: "Failed to delete breach incident" });
+  }
+});
+
+// ─── PHI Tokenization ───────────────────────────────────────────────────────
+// Implements de-identification tracking under HIPAA §164.514(b)
+// Safe Harbor (remove all 18 identifiers) and Expert Determination methods.
+// No actual PHI values are transmitted or stored through these routes.
+
+const phiTokenizeSchema = z.object({
+  ephiSystemId: z.number().int().positive("ePHI system ID is required"),
+  originalDataType: z.enum([
+    "name", "geographic_subdivision", "dates_except_year", "phone", "fax",
+    "email", "ssn", "mrn", "health_plan_id", "account_number",
+    "certificate_license", "device_id", "url", "ip_address",
+    "biometric", "full_face_photo", "date_of_birth", "unique_identifier", "custom",
+  ]),
+  deidentificationMethod: z.enum(["safe_harbor", "expert_determination"]),
+  safeHarborIdentifiersRemoved: z.array(z.string()).optional(),
+  expertDeterminationBasis: z.string().optional(),
+  count: z.number().int().min(1).max(100).default(1),
+});
+
+router.post("/phi-tokenize", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const parsed = phiTokenizeSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
+
+    const { ephiSystemId, originalDataType, deidentificationMethod, safeHarborIdentifiersRemoved, expertDeterminationBasis, count } = parsed.data;
+
+    if (deidentificationMethod === "safe_harbor" && (!safeHarborIdentifiersRemoved || safeHarborIdentifiersRemoved.length === 0)) {
+      return res.status(400).json({ error: "Safe Harbor requires specifying which identifiers were removed" });
+    }
+    if (deidentificationMethod === "expert_determination" && !expertDeterminationBasis) {
+      return res.status(400).json({ error: "Expert Determination requires a statistical basis / expert certification statement" });
+    }
+
+    const createdBy = (req as any).user?.id || (req as any).user?.email || "system";
+
+    const tokens = await PhiTokenizationService.generateTokenBatch({
+      orgProfileId,
+      ephiSystemId,
+      originalDataType,
+      deidentificationMethod,
+      safeHarborIdentifiersRemoved,
+      expertDeterminationBasis,
+      createdBy,
+      count,
+    });
+
+    res.status(201).json({ tokens, count: tokens.length });
+  } catch (error: any) {
+    if (error.message === "ePHI system not found or access denied") {
+      return res.status(404).json({ error: error.message });
+    }
+    res.status(500).json({ error: "Failed to generate PHI token" });
+  }
+});
+
+router.get("/phi-tokens", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const ephiSystemId = req.query.ephiSystemId ? parseInt(req.query.ephiSystemId as string) : undefined;
+    const dataType = req.query.dataType as string | undefined;
+    const isActive = req.query.isActive !== undefined ? req.query.isActive !== "false" : true;
+
+    const tokens = await PhiTokenizationService.listTokens(orgProfileId, { ephiSystemId, dataType, isActive });
+    res.json(tokens);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to fetch PHI tokens" });
+  }
+});
+
+router.get("/phi-tokenization/coverage", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const stats = await PhiTokenizationService.getCoverageStats(orgProfileId);
+    res.json(stats);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to fetch tokenization coverage" });
+  }
+});
+
+const reidentifySchema = z.object({
+  justification: z.string().min(10, "Please provide a meaningful justification (min 10 characters)"),
+});
+
+router.post("/phi-tokens/:id/reidentify", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const parsed = reidentifySchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
+
+    const tokenId = parseInt(req.params.id);
+    const requestedBy = (req as any).user?.id || (req as any).user?.email || "unknown";
+
+    const result = await PhiTokenizationService.requestReidentification({
+      tokenId,
+      orgProfileId,
+      requestedBy,
+      justification: parsed.data.justification,
+    });
+
+    res.json(result);
+  } catch (error: any) {
+    if (error.message === "Token not found or access denied") return res.status(404).json({ error: error.message });
+    if (error.message === "Token is inactive and no longer valid") return res.status(400).json({ error: error.message });
+    res.status(500).json({ error: "Failed to process re-identification request" });
+  }
+});
+
+router.get("/phi-tokens/:id/audit-log", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const tokenId = parseInt(req.params.id);
+    const log = await PhiTokenizationService.getTokenAuditLog(tokenId, orgProfileId);
+    res.json(log);
+  } catch (error: any) {
+    if (error.message === "Token not found or access denied") return res.status(404).json({ error: error.message });
+    res.status(500).json({ error: "Failed to fetch audit log" });
+  }
+});
+
+router.delete("/phi-tokens/:id", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const tokenId = parseInt(req.params.id);
+    const requestedBy = (req as any).user?.id || (req as any).user?.email || "unknown";
+
+    await PhiTokenizationService.deactivateToken(tokenId, orgProfileId, requestedBy);
+    res.json({ success: true });
+  } catch (error: any) {
+    if (error.message === "Token not found or access denied") return res.status(404).json({ error: error.message });
+    res.status(500).json({ error: "Failed to deactivate token" });
   }
 });
 

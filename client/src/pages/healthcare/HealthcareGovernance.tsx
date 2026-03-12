@@ -51,6 +51,10 @@ import {
   ChevronRight,
   Loader2,
   Info,
+  Key,
+  Hash,
+  UserX,
+  ShieldOff,
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -142,6 +146,46 @@ interface OnboardingRecord {
   status: string;
 }
 
+interface ReidentificationLogEntry {
+  requestId: string;
+  requestedBy: string;
+  requestedAt: string;
+  justification: string;
+  sourceSystemReference: string;
+}
+
+interface PhiTokenRecord {
+  id: number;
+  token: string;
+  originalDataType: string;
+  ephiSystemId: number | null;
+  ephiSystemName: string | null;
+  deidentificationMethod: string;
+  safeHarborIdentifiersRemoved: string[];
+  expertDeterminationBasis?: string;
+  createdBy: string;
+  reidentificationLog: ReidentificationLogEntry[];
+  lastAccessedAt?: string;
+  accessCount: number;
+  isActive: boolean;
+  hipaaControlRef: string;
+  createdAt: string;
+}
+
+interface TokenCoverage {
+  totalEphiSystems: number;
+  systemsWithTokens: number;
+  coveragePercent: number;
+  totalActiveTokens: number;
+  tokensByDataType: Record<string, number>;
+  tokensByMethod: { safe_harbor: number; expert_determination: number };
+  safeHarborCoverage: {
+    identifiersCovered: string[];
+    identifiersMissing: string[];
+    coveragePercent: number;
+  };
+}
+
 function StatusBadge({ status }: { status: string }) {
   const variants: Record<string, { className: string; label: string }> = {
     implemented: { className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300", label: "Implemented" },
@@ -206,6 +250,49 @@ const ONBOARDING_STEPS = [
   { step: 5, title: "Risk Assessment", description: "Complete security risk questionnaire" },
   { step: 6, title: "Policy Gap Analysis", description: "Identify policy and procedure gaps" },
   { step: 7, title: "Implementation Plan", description: "Generate your 90-day action plan" },
+];
+
+const SAFE_HARBOR_18_IDENTIFIERS = [
+  { id: "name", label: "Names", description: "Full name or any part of a name" },
+  { id: "geographic_subdivision", label: "Geographic subdivisions", description: "Smaller than a state (address, city, county, zip code, etc.)" },
+  { id: "dates_except_year", label: "Dates (except year)", description: "Admission, discharge, death dates; dates of service" },
+  { id: "phone", label: "Telephone numbers", description: "All telephone numbers" },
+  { id: "fax", label: "Fax numbers", description: "All fax numbers" },
+  { id: "email", label: "Email addresses", description: "Electronic mail addresses" },
+  { id: "ssn", label: "Social security numbers", description: "Full or partial SSNs" },
+  { id: "mrn", label: "Medical record numbers", description: "All medical record numbers" },
+  { id: "health_plan_id", label: "Health plan beneficiary numbers", description: "Insurance member IDs and beneficiary numbers" },
+  { id: "account_number", label: "Account numbers", description: "Financial and bank account numbers" },
+  { id: "certificate_license", label: "Certificate/license numbers", description: "Professional licenses, certificates" },
+  { id: "device_id", label: "Vehicle/device identifiers", description: "VINs, device serial numbers, IMEIs" },
+  { id: "url", label: "Web URLs", description: "Web Universal Resource Locators" },
+  { id: "ip_address", label: "IP addresses", description: "Internet Protocol addresses" },
+  { id: "biometric", label: "Biometric identifiers", description: "Fingerprints, voiceprints, retinal scans" },
+  { id: "full_face_photo", label: "Full-face photos", description: "Full-face photographs and comparable images" },
+  { id: "date_of_birth", label: "Date of birth", description: "Birth dates including year if age ≥ 90" },
+  { id: "unique_identifier", label: "Other unique identifiers", description: "Any other unique identifying numbers, codes, or characteristics" },
+] as const;
+
+const PHI_DATA_TYPE_OPTIONS = [
+  { value: "name", label: "Names" },
+  { value: "geographic_subdivision", label: "Geographic Subdivisions" },
+  { value: "dates_except_year", label: "Dates (except year)" },
+  { value: "phone", label: "Telephone Numbers" },
+  { value: "fax", label: "Fax Numbers" },
+  { value: "email", label: "Email Addresses" },
+  { value: "ssn", label: "Social Security Numbers" },
+  { value: "mrn", label: "Medical Record Numbers" },
+  { value: "health_plan_id", label: "Health Plan Beneficiary Numbers" },
+  { value: "account_number", label: "Account Numbers" },
+  { value: "certificate_license", label: "Certificate/License Numbers" },
+  { value: "device_id", label: "Vehicle/Device Identifiers" },
+  { value: "url", label: "Web URLs" },
+  { value: "ip_address", label: "IP Addresses" },
+  { value: "biometric", label: "Biometric Identifiers" },
+  { value: "full_face_photo", label: "Full-Face Photographs" },
+  { value: "date_of_birth", label: "Date of Birth" },
+  { value: "unique_identifier", label: "Other Unique Identifiers" },
+  { value: "custom", label: "Custom Identifier" },
 ];
 
 function getInitialForm(editSystem: EphiSystem | null) {

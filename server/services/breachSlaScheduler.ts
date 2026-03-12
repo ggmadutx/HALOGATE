@@ -1,15 +1,16 @@
 /**
  * Breach SLA Monitoring Scheduler
  *
- * CRITICAL FIX: Automated monitoring for GDPR Article 33 compliance
+ * Automated monitoring for HIPAA Breach Notification Rule compliance
+ * (45 CFR §164.400–§164.414)
  *
  * Schedules regular checks of breach notification SLAs:
  * - Every 15 minutes during business hours
  * - Every hour during off-hours
- * - Immediate alerts for breaches approaching/exceeding 72-hour deadline
+ * - Immediate alerts for breaches approaching/exceeding 60-day HIPAA deadline
  *
  * Prevention of:
- * - GDPR Article 83 fines (up to €10M or 2% global turnover)
+ * - OCR civil money penalties ($100–$1.9M per violation category)
  * - Regulatory enforcement actions
  * - Reputational damage from compliance failures
  */
@@ -30,7 +31,7 @@ export async function checkBreachSlaCompliance(): Promise<void> {
     const { summary } = result;
     if (summary.exceeded > 0) {
       logger.error(
-        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded GDPR 72-hour deadline`
+        `[BreachSLA] COMPLIANCE FAILURE: ${summary.exceeded} breach(es) exceeded HIPAA 60-day notification deadline (§164.404(b))`
       );
     }
 
@@ -94,7 +95,7 @@ export class BreachSlaScheduler {
       checkBreachSlaCompliance,
       {
         id: 'breach-sla-check',
-        description: 'Check breach notification SLA compliance (GDPR Article 33)',
+        description: 'Check breach notification SLA compliance (HIPAA §164.404(b) — 60-day deadline)',
         priority: 'critical',
         category: 'compliance',
         timeoutMs: 120000,
