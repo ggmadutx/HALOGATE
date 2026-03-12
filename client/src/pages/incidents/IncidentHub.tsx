@@ -10,10 +10,18 @@ import { IncidentCommandContent } from "./IncidentCommand";
 import { BreachManagementContent } from "./BreachManagement";
 import { LawEnforcementContent } from "./LawEnforcement";
 
+const VALID_TABS = ["dashboard", "response", "command", "breach", "law-enforcement"] as const;
+type TabValue = typeof VALID_TABS[number];
+
+function getValidTab(raw: string | null): TabValue {
+  if (raw && VALID_TABS.includes(raw as TabValue)) return raw as TabValue;
+  return "dashboard";
+}
+
 export default function IncidentHub() {
   const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "dashboard";
+  const activeTab = getValidTab(searchParams.get("tab"));
   const handleTabChange = (value: string) => {
     setLocation(value === "dashboard" ? "/incident-hub" : `/incident-hub?tab=${value}`);
   };
