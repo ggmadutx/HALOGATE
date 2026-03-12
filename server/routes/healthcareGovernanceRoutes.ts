@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import { db } from "../db";
-import { ephiSystems, ocrAuditFindings, coveredEntityOnboarding } from "@shared/schema";
+import { ephiSystems, ocrAuditFindings, coveredEntityOnboarding, breachIncidents } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
@@ -695,6 +695,245 @@ router.post("/covered-entity-onboarding/:id/generate-plan", async (req: Request,
     res.json(updated);
   } catch (error: any) {
     res.status(500).json({ error: "Failed to generate implementation plan" });
+  }
+});
+
+const breachCreateSchema = z.object({
+  incidentTitle: z.string().min(1, "Incident title is required"),
+  incidentDescription: z.string().optional(),
+  discoveryDate: z.string().min(1, "Discovery date is required"),
+  occurrenceDate: z.string().optional(),
+  incidentType: z.enum(["unauthorized_access", "accidental_disclosure", "ransomware", "lost_device", "improper_disposal", "hacking", "insider_threat", "other"]),
+  severity: z.enum(["low", "medium", "high", "critical"]),
+  dataCategories: z.array(z.string()).default([]),
+  dataSubjectsAffected: z.number().int().min(0).optional(),
+  containmentActions: z.string().optional(),
+  riskFactorNature: z.enum(["low", "medium", "high"]).optional(),
+  riskFactorUnauthorizedPerson: z.enum(["low", "medium", "high"]).optional(),
+  riskFactorAcquired: z.enum(["yes", "no", "unknown"]).optional(),
+  riskFactorMitigated: z.enum(["low", "medium", "high"]).optional(),
+});
+
+function calculateBreachRiskLevel(factors: {
+  riskFactorNature?: string;
+  riskFactorUnauthorizedPerson?: string;
+  riskFactorAcquired?: string;
+  riskFactorMitigated?: string;
+}): { riskLevel: string; notificationRequired: boolean; reasoning: string } {
+  const scores: Record<string, number> = { low: 1, medium: 2, high: 3 };
+  let total = 0;
+  let count = 0;
+  const reasons: string[] = [];
+
+  if (factors.riskFactorNature) {
+    const s = scores[factors.riskFactorNature] || 2;
+    total += s;
+    count++;
+    if (s >= 3) reasons.push("PHI includes sensitive data types (diagnoses, SSN, financial)");
+  }
+  if (factors.riskFactorUnauthorizedPerson) {
+    const s = scores[factors.riskFactorUnauthorizedPerson] || 2;
+    total += s;
+    count++;
+    if (s >= 3) reasons.push("Unauthorized recipient has ability/motivation to misuse data");
+  }
+  if (factors.riskFactorAcquired === "yes") {
+    total += 3; count++;
+    reasons.push("PHI was actually acquired or viewed by unauthorized person");
+  } else if (factors.riskFactorAcquired === "no") {
+    total += 1; count++;
+  } else if (factors.riskFactorAcquired === "unknown") {
+    total += 2; count++;
+  }
+  if (factors.riskFactorMitigated) {
+    const s = 4 - (scores[factors.riskFactorMitigated] || 2);
+    total += s;
+    count++;
+    if (scores[factors.riskFactorMitigated]! >= 3) reasons.push("Strong mitigation measures applied (data returned/destroyed)");
+  }
+
+  if (count === 0) return { riskLevel: "unknown", notificationRequired: true, reasoning: "Risk assessment incomplete - notification required by default per 45 CFR 164.402" };
+
+  if (count < 4) {
+    const avg = total / count;
+    if (avg <= 1.5) return { riskLevel: "low", notificationRequired: true, reasoning: "Assessment incomplete (" + count + "/4 factors evaluated) - notification required until all factors assessed. " + (reasons.length ? reasons.join(". ") : "") };
+    return { riskLevel: avg <= 2.2 ? "medium" : "high", notificationRequired: true, reasoning: "Assessment incomplete (" + count + "/4 factors evaluated). " + reasons.join(". ") };
+  }
+
+  const avg = total / count;
+  if (avg <= 1.5) return { riskLevel: "low", notificationRequired: false, reasoning: "Low probability PHI was compromised based on all 4 factors. " + (reasons.length ? reasons.join(". ") : "All risk factors indicate low risk.") };
+  if (avg <= 2.2) return { riskLevel: "medium", notificationRequired: true, reasoning: "Moderate risk of PHI compromise - notification recommended. " + reasons.join(". ") };
+  return { riskLevel: "high", notificationRequired: true, reasoning: "High probability of PHI compromise - notification required. " + reasons.join(". ") };
+}
+
+router.get("/breach-incidents", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const incidents = await db.select().from(breachIncidents)
+      .where(eq(breachIncidents.orgProfileId, orgProfileId))
+      .orderBy(desc(breachIncidents.createdAt));
+
+    res.json(incidents);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to fetch breach incidents" });
+  }
+});
+
+router.post("/breach-incidents", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const parsed = breachCreateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
+
+    const data = parsed.data;
+    const riskAssessment = calculateBreachRiskLevel({
+      riskFactorNature: data.riskFactorNature,
+      riskFactorUnauthorizedPerson: data.riskFactorUnauthorizedPerson,
+      riskFactorAcquired: data.riskFactorAcquired,
+      riskFactorMitigated: data.riskFactorMitigated,
+    });
+
+    const discovery = new Date(data.discoveryDate);
+    const deadlines = [
+      {
+        jurisdiction: "Federal (HIPAA)",
+        authorityDeadline: new Date(discovery.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+        individualDeadline: new Date(discovery.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+        status: "pending",
+      },
+    ];
+
+    if ((data.dataSubjectsAffected || 0) >= 500) {
+      deadlines.push({
+        jurisdiction: "Federal (HIPAA) - Media",
+        authorityDeadline: new Date(discovery.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+        individualDeadline: new Date(discovery.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+        status: "pending",
+      });
+    }
+
+    const incidentNumber = `BRN-${new Date().getFullYear()}-${nanoid(6).toUpperCase()}`;
+
+    const [created] = await db.insert(breachIncidents).values({
+      orgProfileId,
+      incidentNumber,
+      incidentTitle: data.incidentTitle,
+      incidentDescription: data.incidentDescription || null,
+      discoveryDate: discovery,
+      occurrenceDate: data.occurrenceDate ? new Date(data.occurrenceDate) : null,
+      incidentType: data.incidentType,
+      severity: data.severity,
+      dataCategories: data.dataCategories,
+      dataSubjectsAffected: data.dataSubjectsAffected || 0,
+      riskToRights: riskAssessment.riskLevel,
+      riskAssessmentNotes: riskAssessment.reasoning + ` [Factors] Nature: ${data.riskFactorNature || "unset"}, Person: ${data.riskFactorUnauthorizedPerson || "unset"}, Acquired: ${data.riskFactorAcquired || "unset"}, Mitigation: ${data.riskFactorMitigated || "unset"}`,
+      authorityNotificationRequired: riskAssessment.notificationRequired,
+      individualNotificationRequired: riskAssessment.notificationRequired,
+      containmentActions: data.containmentActions || null,
+      deadlines,
+      status: "open",
+    }).returning();
+
+    res.json(created);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to create breach incident" });
+  }
+});
+
+const breachUpdateSchema = z.object({
+  status: z.enum(["open", "investigating", "contained", "resolved", "closed"]).optional(),
+  containmentActions: z.string().optional(),
+  remediationActions: z.string().optional(),
+  preventionMeasures: z.string().optional(),
+  authorityNotifiedAt: z.string().optional(),
+  individualsNotifiedAt: z.string().optional(),
+  notificationMethod: z.string().optional(),
+  riskFactorNature: z.enum(["low", "medium", "high"]).optional(),
+  riskFactorUnauthorizedPerson: z.enum(["low", "medium", "high"]).optional(),
+  riskFactorAcquired: z.enum(["yes", "no", "unknown"]).optional(),
+  riskFactorMitigated: z.enum(["low", "medium", "high"]).optional(),
+});
+
+router.patch("/breach-incidents/:id", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const parsed = breachUpdateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Validation failed", details: parsed.error.flatten() });
+
+    const id = req.params.id;
+    const data = parsed.data;
+    const updates: any = { updatedAt: new Date() };
+
+    if (data.status) {
+      updates.status = data.status;
+      if (data.status === "resolved" || data.status === "closed") updates.resolvedAt = new Date();
+    }
+    if (data.containmentActions !== undefined) updates.containmentActions = data.containmentActions;
+    if (data.remediationActions !== undefined) updates.remediationActions = data.remediationActions;
+    if (data.preventionMeasures !== undefined) updates.preventionMeasures = data.preventionMeasures;
+    if (data.authorityNotifiedAt) updates.authorityNotifiedAt = new Date(data.authorityNotifiedAt);
+    if (data.individualsNotifiedAt) updates.individualsNotifiedAt = new Date(data.individualsNotifiedAt);
+    if (data.notificationMethod) updates.notificationMethod = data.notificationMethod;
+
+    if (data.riskFactorNature || data.riskFactorUnauthorizedPerson || data.riskFactorAcquired || data.riskFactorMitigated) {
+      const [existing] = await db.select().from(breachIncidents)
+        .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, orgProfileId)));
+      if (!existing) return res.status(404).json({ error: "Incident not found" });
+
+      const storedNotes = existing.riskAssessmentNotes || "";
+      const storedFactors = {
+        riskFactorNature: storedNotes.match(/Nature:\s*(\w+)/)?.[1],
+        riskFactorUnauthorizedPerson: storedNotes.match(/Person:\s*(\w+)/)?.[1],
+        riskFactorAcquired: storedNotes.match(/Acquired:\s*(\w+)/)?.[1],
+        riskFactorMitigated: storedNotes.match(/Mitigation:\s*(\w+)/)?.[1],
+      };
+
+      const mergedFactors = {
+        riskFactorNature: data.riskFactorNature || storedFactors.riskFactorNature,
+        riskFactorUnauthorizedPerson: data.riskFactorUnauthorizedPerson || storedFactors.riskFactorUnauthorizedPerson,
+        riskFactorAcquired: data.riskFactorAcquired || storedFactors.riskFactorAcquired,
+        riskFactorMitigated: data.riskFactorMitigated || storedFactors.riskFactorMitigated,
+      };
+
+      const riskAssessment = calculateBreachRiskLevel(mergedFactors);
+      const factorLog = `[Factors] Nature: ${mergedFactors.riskFactorNature || "unset"}, Person: ${mergedFactors.riskFactorUnauthorizedPerson || "unset"}, Acquired: ${mergedFactors.riskFactorAcquired || "unset"}, Mitigation: ${mergedFactors.riskFactorMitigated || "unset"}`;
+      updates.riskToRights = riskAssessment.riskLevel;
+      updates.riskAssessmentNotes = riskAssessment.reasoning + " " + factorLog;
+      updates.authorityNotificationRequired = riskAssessment.notificationRequired;
+      updates.individualNotificationRequired = riskAssessment.notificationRequired;
+    }
+
+    const [updated] = await db.update(breachIncidents)
+      .set(updates)
+      .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, orgProfileId)))
+      .returning();
+
+    if (!updated) return res.status(404).json({ error: "Incident not found" });
+    res.json(updated);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to update breach incident" });
+  }
+});
+
+router.delete("/breach-incidents/:id", async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
+
+    const [deleted] = await db.delete(breachIncidents)
+      .where(and(eq(breachIncidents.id, req.params.id), eq(breachIncidents.orgProfileId, orgProfileId)))
+      .returning();
+
+    if (!deleted) return res.status(404).json({ error: "Incident not found" });
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to delete breach incident" });
   }
 });
 

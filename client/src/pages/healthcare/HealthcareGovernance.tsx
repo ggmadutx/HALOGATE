@@ -157,6 +157,9 @@ function StatusBadge({ status }: { status: string }) {
     in_progress: { className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300", label: "In Progress" },
     resolved: { className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300", label: "Resolved" },
     remediated: { className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300", label: "Remediated" },
+    investigating: { className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300", label: "Investigating" },
+    contained: { className: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300", label: "Contained" },
+    closed: { className: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300", label: "Closed" },
     plan_generated: { className: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300", label: "Plan Ready" },
     completed: { className: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300", label: "Completed" },
   };
@@ -1148,6 +1151,508 @@ function CoveredEntityOnboardingTab() {
   );
 }
 
+interface BreachIncident {
+  id: string;
+  incidentNumber: string;
+  incidentTitle: string;
+  incidentDescription?: string;
+  discoveryDate: string;
+  occurrenceDate?: string;
+  incidentType: string;
+  severity: string;
+  dataCategories: string[];
+  dataSubjectsAffected?: number;
+  riskToRights?: string;
+  riskAssessmentNotes?: string;
+  authorityNotificationRequired?: boolean;
+  authorityNotifiedAt?: string;
+  individualNotificationRequired?: boolean;
+  individualsNotifiedAt?: string;
+  notificationMethod?: string;
+  containmentActions?: string;
+  remediationActions?: string;
+  preventionMeasures?: string;
+  deadlines?: { jurisdiction: string; authorityDeadline: string; individualDeadline: string; status: string }[];
+  status: string;
+  resolvedAt?: string;
+  createdAt: string;
+}
+
+function BreachNotificationsTab({ breachRules }: { breachRules: BreachNotificationRule[] }) {
+  const { toast } = useToast();
+  const [showForm, setShowForm] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showPlaybook, setShowPlaybook] = useState(false);
+
+  const { data: incidents = [], isLoading } = useQuery<BreachIncident[]>({
+    queryKey: ["/api/healthcare-governance/breach-incidents"],
+  });
+
+  const [form, setForm] = useState({
+    incidentTitle: "",
+    incidentDescription: "",
+    discoveryDate: new Date().toISOString().split("T")[0],
+    occurrenceDate: "",
+    incidentType: "unauthorized_access" as string,
+    severity: "medium" as string,
+    dataCategories: [] as string[],
+    dataSubjectsAffected: 0,
+    containmentActions: "",
+    riskFactorNature: "" as string,
+    riskFactorUnauthorizedPerson: "" as string,
+    riskFactorAcquired: "" as string,
+    riskFactorMitigated: "" as string,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: typeof form) => apiRequest("POST", "/api/healthcare-governance/breach-incidents", {
+      ...data,
+      dataSubjectsAffected: data.dataSubjectsAffected || undefined,
+      riskFactorNature: data.riskFactorNature || undefined,
+      riskFactorUnauthorizedPerson: data.riskFactorUnauthorizedPerson || undefined,
+      riskFactorAcquired: data.riskFactorAcquired || undefined,
+      riskFactorMitigated: data.riskFactorMitigated || undefined,
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/healthcare-governance/breach-incidents"] });
+      toast({ title: "Breach incident reported" });
+      setShowForm(false);
+      setForm({ incidentTitle: "", incidentDescription: "", discoveryDate: new Date().toISOString().split("T")[0], occurrenceDate: "", incidentType: "unauthorized_access", severity: "medium", dataCategories: [], dataSubjectsAffected: 0, containmentActions: "", riskFactorNature: "", riskFactorUnauthorizedPerson: "", riskFactorAcquired: "", riskFactorMitigated: "" });
+    },
+    onError: () => toast({ title: "Failed to report incident", variant: "destructive" }),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => apiRequest("PATCH", `/api/healthcare-governance/breach-incidents/${id}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/healthcare-governance/breach-incidents"] });
+      toast({ title: "Incident updated" });
+    },
+    onError: () => toast({ title: "Failed to update incident", variant: "destructive" }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/healthcare-governance/breach-incidents/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/healthcare-governance/breach-incidents"] });
+      toast({ title: "Incident deleted" });
+    },
+    onError: () => toast({ title: "Failed to delete incident", variant: "destructive" }),
+  });
+
+  const phiCategories = ["Demographics", "Diagnoses", "Medications", "Lab Results", "SSN", "Financial", "Insurance", "Mental Health", "Substance Abuse", "HIV/AIDS", "Genetic Data", "Imaging"];
+  const incidentTypes: Record<string, string> = {
+    unauthorized_access: "Unauthorized Access",
+    accidental_disclosure: "Accidental Disclosure",
+    ransomware: "Ransomware",
+    lost_device: "Lost/Stolen Device",
+    improper_disposal: "Improper Disposal",
+    hacking: "Hacking/IT Incident",
+    insider_threat: "Insider Threat",
+    other: "Other",
+  };
+
+  function daysUntil(dateStr: string): number {
+    return Math.ceil((new Date(dateStr).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  }
+
+  const openIncidents = incidents.filter(i => i.status !== "closed" && i.status !== "resolved");
+  const needsNotification = openIncidents.filter(i => i.authorityNotificationRequired && !i.authorityNotifiedAt);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <Card className="p-3">
+          <div className="flex items-center gap-2 text-sm font-medium"><AlertTriangle className="h-4 w-4 text-red-500" /> Open Incidents</div>
+          <p className="text-2xl font-bold mt-1" data-testid="text-open-incidents">{openIncidents.length}</p>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2 text-sm font-medium"><Bell className="h-4 w-4 text-orange-500" /> Pending Notifications</div>
+          <p className="text-2xl font-bold mt-1" data-testid="text-pending-notifications">{needsNotification.length}</p>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4 text-green-500" /> Resolved</div>
+          <p className="text-2xl font-bold mt-1">{incidents.filter(i => i.status === "resolved" || i.status === "closed").length}</p>
+        </Card>
+        <Card className="p-3">
+          <div className="flex items-center gap-2 text-sm font-medium"><Globe className="h-4 w-4 text-blue-500" /> Notification Rules</div>
+          <p className="text-2xl font-bold mt-1" data-testid="text-breach-rules-count">{breachRules.length}</p>
+        </Card>
+      </div>
+
+      <Card data-testid="card-breach-incidents">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-red-500" />
+                Breach Incident Management
+              </CardTitle>
+              <CardDescription>Report, assess, and track HIPAA breach notifications per 45 CFR 164.400-414</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setShowPlaybook(!showPlaybook)} data-testid="button-toggle-playbook">
+                <FileText className="h-4 w-4 mr-1" /> {showPlaybook ? "Hide" : "Show"} Playbook
+              </Button>
+              <Button size="sm" onClick={() => setShowForm(true)} data-testid="button-report-breach">
+                <Plus className="h-4 w-4 mr-1" /> Report Incident
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="space-y-3">{[1, 2].map(i => <Skeleton key={i} className="h-24" />)}</div>
+          ) : incidents.length === 0 && !showForm ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Shield className="h-8 w-8 mx-auto mb-2 opacity-50" />
+              <p>No breach incidents reported.</p>
+              <Button size="sm" className="mt-4" onClick={() => setShowForm(true)} data-testid="button-report-first-breach">
+                <Plus className="h-4 w-4 mr-1" /> Report First Incident
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {incidents.map(incident => {
+                const isExpanded = expandedId === incident.id;
+                const sevColor = incident.severity === "critical" ? "text-red-600 dark:text-red-400" : incident.severity === "high" ? "text-orange-600 dark:text-orange-400" : incident.severity === "medium" ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400";
+                const nearestDeadline = incident.deadlines?.filter(d => d.status === "pending").sort((a, b) => new Date(a.authorityDeadline).getTime() - new Date(b.authorityDeadline).getTime())[0];
+                const daysLeft = nearestDeadline ? daysUntil(nearestDeadline.authorityDeadline) : null;
+
+                return (
+                  <div key={incident.id} className={`border rounded-lg transition-colors ${incident.severity === "critical" ? "border-red-200 dark:border-red-800" : ""}`} data-testid={`card-breach-${incident.id}`}>
+                    <div className="p-4 cursor-pointer" onClick={() => setExpandedId(isExpanded ? null : incident.id)}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Badge variant="outline" className="font-mono text-[10px]">{incident.incidentNumber}</Badge>
+                          <span className="font-medium text-sm">{incident.incidentTitle}</span>
+                          <Badge className={`${incident.severity === "critical" ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" : incident.severity === "high" ? "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"}`}>{incident.severity}</Badge>
+                          <StatusBadge status={incident.status} />
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          {incident.authorityNotificationRequired && !incident.authorityNotifiedAt && daysLeft !== null && (
+                            <Badge variant={daysLeft <= 10 ? "destructive" : "outline"} className="text-[10px]" data-testid={`badge-deadline-${incident.id}`}>
+                              {daysLeft <= 0 ? "OVERDUE" : `${daysLeft}d to notify`}
+                            </Badge>
+                          )}
+                          {incident.authorityNotifiedAt && <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-[10px]">HHS Notified</Badge>}
+                          {incident.dataSubjectsAffected ? <span>{incident.dataSubjectsAffected.toLocaleString()} affected</span> : null}
+                          <ChevronRight className={`h-4 w-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="border-t px-4 pb-4 pt-3 space-y-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                          <div><span className="text-muted-foreground text-xs block">Type</span>{incidentTypes[incident.incidentType] || incident.incidentType}</div>
+                          <div><span className="text-muted-foreground text-xs block">Discovery Date</span>{new Date(incident.discoveryDate).toLocaleDateString()}</div>
+                          <div><span className="text-muted-foreground text-xs block">Records Affected</span>{incident.dataSubjectsAffected?.toLocaleString() || "Unknown"}</div>
+                          <div>
+                            <span className="text-muted-foreground text-xs block">Risk Assessment</span>
+                            <span className={`font-semibold ${incident.riskToRights === "high" ? "text-red-600" : incident.riskToRights === "medium" ? "text-yellow-600" : incident.riskToRights === "low" ? "text-green-600" : ""}`}>
+                              {incident.riskToRights ? incident.riskToRights.charAt(0).toUpperCase() + incident.riskToRights.slice(1) : "Pending"}
+                            </span>
+                          </div>
+                        </div>
+
+                        {incident.riskAssessmentNotes && (
+                          <div className="bg-muted/50 rounded p-3 text-sm">
+                            <span className="font-medium text-xs block mb-1">4-Factor Risk Assessment (45 CFR 164.402)</span>
+                            {incident.riskAssessmentNotes}
+                          </div>
+                        )}
+
+                        {incident.dataCategories.length > 0 && (
+                          <div>
+                            <span className="text-xs text-muted-foreground block mb-1">PHI Categories Involved</span>
+                            <div className="flex flex-wrap gap-1">
+                              {incident.dataCategories.map(c => <Badge key={c} variant="outline" className="text-[10px]">{c}</Badge>)}
+                            </div>
+                          </div>
+                        )}
+
+                        {incident.deadlines && incident.deadlines.length > 0 && (
+                          <div>
+                            <span className="text-xs font-medium block mb-2">Notification Deadlines</span>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {incident.deadlines.map((dl, i) => {
+                                const days = daysUntil(dl.authorityDeadline);
+                                return (
+                                  <div key={i} className="border rounded p-2 text-sm flex items-center justify-between">
+                                    <div>
+                                      <span className="font-medium">{dl.jurisdiction}</span>
+                                      <span className="text-xs text-muted-foreground block">Due: {new Date(dl.authorityDeadline).toLocaleDateString()}</span>
+                                    </div>
+                                    <Badge variant={days <= 0 ? "destructive" : days <= 10 ? "outline" : "secondary"} className="text-[10px]">
+                                      {days <= 0 ? "OVERDUE" : `${days} days`}
+                                    </Badge>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <div>
+                            <Label className="text-xs">Status</Label>
+                            <Select value={incident.status} onValueChange={v => updateMutation.mutate({ id: incident.id, data: { status: v } })}>
+                              <SelectTrigger className="h-8 text-xs" data-testid={`select-breach-status-${incident.id}`}><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="open">Open</SelectItem>
+                                <SelectItem value="investigating">Investigating</SelectItem>
+                                <SelectItem value="contained">Contained</SelectItem>
+                                <SelectItem value="resolved">Resolved</SelectItem>
+                                <SelectItem value="closed">Closed</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          {incident.authorityNotificationRequired && !incident.authorityNotifiedAt && (
+                            <div>
+                              <Label className="text-xs">Mark HHS Notified</Label>
+                              <Button size="sm" variant="outline" className="w-full h-8 text-xs" onClick={() => updateMutation.mutate({ id: incident.id, data: { authorityNotifiedAt: new Date().toISOString() } })} data-testid={`button-notify-hhs-${incident.id}`}>
+                                <Bell className="h-3 w-3 mr-1" /> Record HHS Notification
+                              </Button>
+                            </div>
+                          )}
+                          {incident.individualNotificationRequired && !incident.individualsNotifiedAt && (
+                            <div>
+                              <Label className="text-xs">Mark Individuals Notified</Label>
+                              <Button size="sm" variant="outline" className="w-full h-8 text-xs" onClick={() => updateMutation.mutate({ id: incident.id, data: { individualsNotifiedAt: new Date().toISOString(), notificationMethod: "written_notice" } })} data-testid={`button-notify-individuals-${incident.id}`}>
+                                <Users className="h-3 w-3 mr-1" /> Record Individual Notices
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+
+                        {incident.incidentDescription && (
+                          <div className="text-sm"><span className="text-xs text-muted-foreground block mb-1">Description</span>{incident.incidentDescription}</div>
+                        )}
+                        {incident.containmentActions && (
+                          <div className="text-sm"><span className="text-xs text-muted-foreground block mb-1">Containment Actions</span>{incident.containmentActions}</div>
+                        )}
+
+                        <div className="flex justify-end">
+                          <Button variant="ghost" size="sm" className="text-xs text-destructive" onClick={() => deleteMutation.mutate(incident.id)} data-testid={`button-delete-breach-${incident.id}`}>
+                            <Trash2 className="h-3 w-3 mr-1" /> Delete
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle data-testid="dialog-title-breach">Report Breach Incident</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Incident Title *</Label>
+                <Input value={form.incidentTitle} onChange={e => setForm(p => ({ ...p, incidentTitle: e.target.value }))} placeholder="e.g. Unauthorized EHR access by former employee" data-testid="input-breach-title" />
+              </div>
+              <div>
+                <Label className="text-xs">Incident Type *</Label>
+                <Select value={form.incidentType} onValueChange={v => setForm(p => ({ ...p, incidentType: v }))}>
+                  <SelectTrigger data-testid="select-breach-type"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(incidentTypes).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs">Description</Label>
+              <Textarea value={form.incidentDescription} onChange={e => setForm(p => ({ ...p, incidentDescription: e.target.value }))} placeholder="Describe what happened, how it was discovered, and initial response" data-testid="input-breach-description" />
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <Label className="text-xs">Discovery Date *</Label>
+                <Input type="date" value={form.discoveryDate} onChange={e => setForm(p => ({ ...p, discoveryDate: e.target.value }))} data-testid="input-breach-discovery" />
+              </div>
+              <div>
+                <Label className="text-xs">Occurrence Date</Label>
+                <Input type="date" value={form.occurrenceDate} onChange={e => setForm(p => ({ ...p, occurrenceDate: e.target.value }))} data-testid="input-breach-occurrence" />
+              </div>
+              <div>
+                <Label className="text-xs">Severity *</Label>
+                <Select value={form.severity} onValueChange={v => setForm(p => ({ ...p, severity: v }))}>
+                  <SelectTrigger data-testid="select-breach-severity"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="critical">Critical</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Individuals Affected</Label>
+                <Input type="number" min={0} value={form.dataSubjectsAffected || ""} onChange={e => setForm(p => ({ ...p, dataSubjectsAffected: parseInt(e.target.value) || 0 }))} placeholder="Number of affected individuals" data-testid="input-breach-affected" />
+              </div>
+              <div>
+                <Label className="text-xs">Containment Actions Taken</Label>
+                <Input value={form.containmentActions} onChange={e => setForm(p => ({ ...p, containmentActions: e.target.value }))} placeholder="e.g. Account disabled, device recovered" data-testid="input-breach-containment" />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs mb-1 block">PHI Categories Involved</Label>
+              <div className="flex flex-wrap gap-1">
+                {phiCategories.map(cat => (
+                  <Badge key={cat} variant={form.dataCategories.includes(cat) ? "default" : "outline"} className="cursor-pointer select-none text-[10px]" onClick={() => setForm(p => ({ ...p, dataCategories: p.dataCategories.includes(cat) ? p.dataCategories.filter(c => c !== cat) : [...p.dataCategories, cat] }))} data-testid={`toggle-phi-${cat.toLowerCase().replace(/[\s/]/g, '-')}`}>
+                    {cat}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div className="border rounded-lg p-3 space-y-3 bg-muted/30">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <Shield className="h-4 w-4" />
+                4-Factor Risk Assessment (45 CFR 164.402)
+              </div>
+              <p className="text-xs text-muted-foreground">HIPAA requires evaluation of these four factors to determine if notification is required.</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">1. Nature & Extent of PHI</Label>
+                  <Select value={form.riskFactorNature} onValueChange={v => setForm(p => ({ ...p, riskFactorNature: v }))}>
+                    <SelectTrigger data-testid="select-risk-nature"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low - No direct identifiers</SelectItem>
+                      <SelectItem value="medium">Medium - Some identifiers present</SelectItem>
+                      <SelectItem value="high">High - SSN, financial, clinical data</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">2. Unauthorized Person</Label>
+                  <Select value={form.riskFactorUnauthorizedPerson} onValueChange={v => setForm(p => ({ ...p, riskFactorUnauthorizedPerson: v }))}>
+                    <SelectTrigger data-testid="select-risk-person"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low - Another covered entity</SelectItem>
+                      <SelectItem value="medium">Medium - Known third party</SelectItem>
+                      <SelectItem value="high">High - Unknown/malicious actor</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">3. PHI Actually Acquired/Viewed?</Label>
+                  <Select value={form.riskFactorAcquired} onValueChange={v => setForm(p => ({ ...p, riskFactorAcquired: v }))}>
+                    <SelectTrigger data-testid="select-risk-acquired"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="no">No - Data not accessed</SelectItem>
+                      <SelectItem value="unknown">Unknown - Cannot confirm</SelectItem>
+                      <SelectItem value="yes">Yes - Confirmed access/viewing</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">4. Mitigation Extent</Label>
+                  <Select value={form.riskFactorMitigated} onValueChange={v => setForm(p => ({ ...p, riskFactorMitigated: v }))}>
+                    <SelectTrigger data-testid="select-risk-mitigation"><SelectValue placeholder="Select..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="high">High - Data returned/destroyed</SelectItem>
+                      <SelectItem value="medium">Medium - Partial mitigation</SelectItem>
+                      <SelectItem value="low">Low - No mitigation possible</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowForm(false)} data-testid="button-cancel-breach">Cancel</Button>
+            <Button onClick={() => createMutation.mutate(form)} disabled={createMutation.isPending || !form.incidentTitle || !form.discoveryDate} data-testid="button-submit-breach">
+              {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <AlertTriangle className="h-4 w-4 mr-1" />}
+              Report Incident
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {showPlaybook && (
+        <Card data-testid="card-breach-playbook">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Clock className="h-5 w-5 text-red-500" />
+              Breach Notification Playbook
+            </CardTitle>
+            <CardDescription>
+              Jurisdictional notification requirements under HIPAA and applicable state laws. All timelines begin from date of breach discovery per 164.404(a)(2).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {breachRules.map((rule) => (
+                <div key={rule.id} className="border rounded-lg p-3 space-y-2" data-testid={`card-breach-rule-${rule.jurisdiction}`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Globe className="h-4 w-4 text-muted-foreground" />
+                      <span className="font-semibold text-sm">{rule.regulation}</span>
+                      <Badge variant="outline" className="text-[10px]">{rule.jurisdiction}</Badge>
+                    </div>
+                    {rule.isActive ? (
+                      <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-[10px]">Active</Badge>
+                    ) : (
+                      <Badge variant="secondary" className="text-[10px]">Inactive</Badge>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <div className="text-center p-2 rounded bg-muted/50">
+                      <p className="text-base font-bold text-red-600 dark:text-red-400">
+                        {rule.authorityNotificationHours ? `${Math.round(rule.authorityNotificationHours / 24)}d` : "N/A"}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">Authority Notice</p>
+                    </div>
+                    <div className="text-center p-2 rounded bg-muted/50">
+                      <p className="text-base font-bold text-orange-600 dark:text-orange-400">
+                        {rule.individualNotificationHours ? `${Math.round(rule.individualNotificationHours / 24)}d` : "N/A"}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">Individual Notice</p>
+                    </div>
+                    <div className="text-center p-2 rounded bg-muted/50">
+                      <p className="text-base font-bold">
+                        {rule.mediaNotificationRequired ? <span className="text-red-600 dark:text-red-400">Required</span> : <span className="text-muted-foreground">No</span>}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">Media Notice</p>
+                    </div>
+                    <div className="text-center p-2 rounded bg-muted/50">
+                      <p className="text-base font-bold text-blue-600 dark:text-blue-400">
+                        {rule.thresholdRecords ? `${rule.thresholdRecords}+` : "Any"}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">Record Threshold</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>Authority: {rule.authorityName}</span>
+                    <span className="font-mono">{rule.regulatoryReference}</span>
+                  </div>
+                </div>
+              ))}
+              {breachRules.length === 0 && (
+                <div className="text-center py-6 text-muted-foreground text-sm">
+                  <AlertTriangle className="h-6 w-6 mx-auto mb-2 opacity-50" />
+                  <p>No breach notification rules configured yet.</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
 export default function HealthcareGovernance() {
   const [activeTab, setActiveTab] = useState("officer-dashboard");
 
@@ -1307,7 +1812,7 @@ export default function HealthcareGovernance() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Breach Readiness</p>
-                <p className="text-2xl font-bold" data-testid="text-breach-rules-count">{breachRules.length}</p>
+                <p className="text-2xl font-bold" data-testid="text-dashboard-breach-rules">{breachRules.length}</p>
                 <p className="text-xs text-muted-foreground">Notification rules active</p>
               </div>
             </div>
@@ -1632,79 +2137,7 @@ export default function HealthcareGovernance() {
         </TabsContent>
 
         <TabsContent value="breach" className="space-y-4 mt-4">
-          <Card data-testid="card-breach-timeline">
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Clock className="h-5 w-5 text-red-500" />
-                Breach Notification Playbook
-              </CardTitle>
-              <CardDescription>
-                Your jurisdictional notification requirements under HIPAA and applicable state laws. All timelines begin from date of breach discovery per 164.404(a)(2).
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {breachRules.map((rule) => (
-                  <div key={rule.id} className="border rounded-lg p-4 space-y-3" data-testid={`card-breach-rule-${rule.jurisdiction}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Globe className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-semibold text-sm">{rule.regulation}</span>
-                        <Badge variant="outline" className="text-[10px]">{rule.jurisdiction}</Badge>
-                      </div>
-                      {rule.isActive ? (
-                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">Active</Badge>
-                      ) : (
-                        <Badge variant="secondary">Inactive</Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{rule.description}</p>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      <div className="text-center p-2 rounded bg-muted/50">
-                        <p className="text-lg font-bold text-red-600 dark:text-red-400">
-                          {rule.authorityNotificationHours ? `${Math.round(rule.authorityNotificationHours / 24)}d` : "N/A"}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">Authority Notice</p>
-                      </div>
-                      <div className="text-center p-2 rounded bg-muted/50">
-                        <p className="text-lg font-bold text-orange-600 dark:text-orange-400">
-                          {rule.individualNotificationHours ? `${Math.round(rule.individualNotificationHours / 24)}d` : "N/A"}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">Individual Notice</p>
-                      </div>
-                      <div className="text-center p-2 rounded bg-muted/50">
-                        <p className="text-lg font-bold">
-                          {rule.mediaNotificationRequired ? (
-                            <span className="text-red-600 dark:text-red-400">Required</span>
-                          ) : (
-                            <span className="text-muted-foreground">Not Required</span>
-                          )}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">Media Notice</p>
-                      </div>
-                      <div className="text-center p-2 rounded bg-muted/50">
-                        <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                          {rule.thresholdRecords ? `${rule.thresholdRecords}+` : "Any"}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">Record Threshold</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>Authority: {rule.authorityName}</span>
-                      <span className="font-mono">{rule.regulatoryReference}</span>
-                    </div>
-                  </div>
-                ))}
-                {breachRules.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <AlertTriangle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                    <p>No breach notification rules configured yet.</p>
-                    <p className="text-xs mt-1">Run seed data to populate HIPAA and state-specific notification requirements.</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <BreachNotificationsTab breachRules={breachRules} />
         </TabsContent>
 
         <TabsContent value="crossmap" className="space-y-4 mt-4">
