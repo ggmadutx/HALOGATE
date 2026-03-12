@@ -6,7 +6,7 @@ import crypto from "crypto";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
 import { DOCUMENT_DRAFTS } from "../governance/documentDrafts";
-import { generateGovernanceDocumentPDF } from "../lib/pdfGenerator";
+import { generateGovernanceDocumentPDF, type DocumentClassification } from "../lib/pdfGenerator";
 
 const router = Router();
 
@@ -500,11 +500,33 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
     const signerRole = signoff?.signerRole || doc.requiredRole;
     const signerTitle = ROLE_TO_TITLE[signerRole] || signerRole;
 
+    // Derive classification from document type:
+    // - RESTRICTED: risk assessments, encryption/key management, fraud risk, background checks
+    // - INTERNAL: monthly records and policy review attestations
+    // - CONFIDENTIAL: everything else (default for governance/compliance docs)
+    let classificationLevel: DocumentClassification = 'confidential';
+    if (
+      type.includes('risk-assessment') ||
+      type.includes('encryption') ||
+      type.includes('fraud-risk') ||
+      type.includes('background-check') ||
+      type.includes('sod-risk')
+    ) {
+      classificationLevel = 'restricted';
+    } else if (
+      type.startsWith('monthly-') ||
+      type.startsWith('gov-00') ||
+      type.startsWith('gov-026')
+    ) {
+      classificationLevel = 'internal';
+    }
+
     const pdfBuffer = await generateGovernanceDocumentPDF({
       documentType: type,
       documentTitle: doc.documentTitle,
       documentCategory: doc.documentCategory,
       content: preprocessContent(content, signoff, orgName, signerName, signerTitle),
+      classificationLevel,
       signoff,
     });
 

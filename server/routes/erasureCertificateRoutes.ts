@@ -29,6 +29,7 @@ export function registerErasureCertificateRoutes(app: Express) {
         return res.status(403).json({ error: "Tenant isolation: could not resolve organization context" });
       }
       body.orgProfileId = resolvedOrgProfileId || (isDemoMode ? 'demo' : undefined);
+      body.classificationLevel = body.classificationLevel ?? 'restricted';
 
       const validTypes = ['ledger_address', 'db_record', 'file_record'];
       if (body.dataAssetType && !validTypes.includes(body.dataAssetType)) {
@@ -103,6 +104,7 @@ export function registerErasureCertificateRoutes(app: Express) {
         verificationMethod: `Post-destruction decryption test (${proofBundle.postDestructionTest.errorCode})`,
         proofHash: proofBundle.certificateHash,
         orgProfileId: orgProfileId || (isDemoMode ? 'demo' : undefined),
+        classificationLevel: 'restricted',
       };
 
       logger.info(`[ErasureCertificate] Generating from shredding proof HG-REMEDIATE-${certificateId} for tenant ${orgProfileId}`);
@@ -157,6 +159,7 @@ export function registerErasureCertificateRoutes(app: Express) {
         preparedBy: preparedBy || 'DPO',
         dpiaDate: dpiaDate || new Date().toISOString().split('T')[0],
         orgProfileId: resolvedOrgProfileId || (isDemoMode ? 'demo' : undefined),
+        classificationLevel: 'confidential',
       };
 
       logger.info(`[DPIA] Generating DPIA template for org "${orgName}" project "${projectName}" by ${isDemoMode ? 'demo-user' : userId}`);

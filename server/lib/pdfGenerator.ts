@@ -1,6 +1,23 @@
 import PDFDocument from "pdfkit";
 import { nanoid } from "nanoid";
 
+// ---------------------------------------------------------------------------
+// Document Classification
+// ---------------------------------------------------------------------------
+
+export type DocumentClassification = 'public' | 'internal' | 'confidential' | 'restricted';
+
+const CLASSIFICATION_CONFIG: Record<DocumentClassification, {
+  label: string;
+  color: string;
+  bgColor: string;
+}> = {
+  public:       { label: 'PUBLIC',       color: '#6B7280', bgColor: '#F3F4F6' },
+  internal:     { label: 'INTERNAL',     color: '#2563EB', bgColor: '#EFF6FF' },
+  confidential: { label: 'CONFIDENTIAL', color: '#D97706', bgColor: '#FFFBEB' },
+  restricted:   { label: 'RESTRICTED',   color: '#DC2626', bgColor: '#FEF2F2' },
+};
+
 export interface ErasureCertificateData {
   certificateId: string;
   tenantName: string;
@@ -17,6 +34,7 @@ export interface ErasureCertificateData {
   verificationMethod: string;
   proofHash: string;
   orgProfileId: string;
+  classificationLevel?: DocumentClassification;
 }
 
 export interface DPIATemplateData {
@@ -25,6 +43,7 @@ export interface DPIATemplateData {
   preparedBy: string;
   dpiaDate: string;
   orgProfileId: string;
+  classificationLevel?: DocumentClassification;
 }
 
 const COLORS = {
@@ -75,20 +94,64 @@ function drawNavyHeader(doc: PDFKit.PDFDocument, title: string, reference: strin
   });
 }
 
-function drawFooter(doc: PDFKit.PDFDocument, verifyUrl: string) {
+/**
+ * Renders a classification mark: a pill-shaped badge centered in the footer.
+ * Used in both the buffered-page pass (governance / DPIA) and inline footers.
+ */
+function drawClassificationMark(
+  doc: PDFKit.PDFDocument,
+  classification: DocumentClassification,
+  leftMargin: number,
+  contentWidth: number,
+  y: number,
+): void {
+  const cfg = CLASSIFICATION_CONFIG[classification];
+  const label = `◆  ${cfg.label}  ◆`;
+  const badgeWidth = 130;
+  const badgeHeight = 13;
+  const badgeX = leftMargin + (contentWidth - badgeWidth) / 2;
+
+  // Colored pill background
+  doc.roundedRect(badgeX, y, badgeWidth, badgeHeight, 3)
+    .fill(cfg.bgColor);
+  // Colored border
+  doc.roundedRect(badgeX, y, badgeWidth, badgeHeight, 3)
+    .lineWidth(0.6)
+    .strokeColor(cfg.color)
+    .stroke();
+  // Label text
+  doc.font('Helvetica-Bold').fontSize(6.5).fillColor(cfg.color);
+  doc.text(label, badgeX, y + 3, { width: badgeWidth, align: 'center' });
+}
+
+function drawFooter(
+  doc: PDFKit.PDFDocument,
+  verifyUrl: string,
+  classification: DocumentClassification = 'restricted',
+) {
   const pageWidth = doc.page.width;
   const pageHeight = doc.page.height;
-  const footerY = pageHeight - 40;
+  const leftMargin = 50;
+  const contentWidth = pageWidth - 100;
+  const footerY = pageHeight - 52;
+
+  // Separator line
+  doc.moveTo(leftMargin, footerY - 4).lineTo(leftMargin + contentWidth, footerY - 4)
+    .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+
   doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
-  doc.text('Halogate Privacy Compliance Platform', 50, footerY);
-  doc.text(new Date().toISOString(), 50, footerY, {
-    width: pageWidth - 100,
+  doc.text('Halogate Privacy Compliance Platform', leftMargin, footerY);
+  doc.text(new Date().toISOString(), leftMargin, footerY, {
+    width: contentWidth,
     align: 'right',
   });
-  doc.text(`Verify: ${verifyUrl}`, 50, footerY + 10, {
-    width: pageWidth - 100,
+  doc.text(`Verify: ${verifyUrl}`, leftMargin, footerY + 10, {
+    width: contentWidth,
     align: 'center',
   });
+
+  // Classification mark — always last so it renders on top
+  drawClassificationMark(doc, classification, leftMargin, contentWidth, footerY + 22);
 }
 
 function drawSectionTable(doc: PDFKit.PDFDocument, rows: Array<{ label: string; value: string }>, startY: number, pageWidth: number): number {
@@ -289,11 +352,15 @@ export function generateErasureCertificatePDF(data: ErasureCertificateData): Pro
         align: 'center',
       });
 
+      // Classification mark on main certificate page
+      const classification: DocumentClassification = data.classificationLevel ?? 'restricted';
+      drawClassificationMark(doc, classification, 50, pageWidth - 100, currentY + 14);
+
       const stampCenterX = pageWidth / 2;
-      const stampCenterY = currentY + 60;
+      const stampCenterY = currentY + 75;
       drawHalogateStamp(doc, stampCenterX, stampCenterY);
 
-      drawAppendixPage(doc, data.certificateId);
+      drawAppendixPage(doc, data.certificateId, classification);
 
       doc.end();
     } catch (error) {
@@ -302,7 +369,7 @@ export function generateErasureCertificatePDF(data: ErasureCertificateData): Pro
   });
 }
 
-function drawAppendixPage(doc: PDFKit.PDFDocument, certificateId: string) {
+function drawAppendixPage(doc: PDFKit.PDFDocument, certificateId: string, classification: DocumentClassification = 'restricted') {
   doc.addPage();
   const pageWidth = doc.page.width;
   const pageHeight = doc.page.height;
@@ -391,7 +458,7 @@ function drawAppendixPage(doc: PDFKit.PDFDocument, certificateId: string) {
   );
 
   y += 30;
-  drawFooter(doc, `halogate.com/verify/HG-REMEDIATE-${certificateId}`);
+  drawFooter(doc, `halogate.com/verify/HG-REMEDIATE-${certificateId}`, classification);
 }
 
 function drawRegulatorySection(
@@ -442,6 +509,7 @@ export interface GovernanceDocPDFData {
   documentTitle: string;
   documentCategory: string;
   content: string;
+  classificationLevel?: DocumentClassification;
   signoff?: {
     signerName: string;
     signerRole: string;
@@ -836,17 +904,20 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
       }
 
       // --- FOOTER + PAGE NUMBERS (applied to every page in a single final pass) ---
+      const govClassification: DocumentClassification = data.classificationLevel ?? 'confidential';
       const totalPages = doc.bufferedPageRange().count;
       const genDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       for (let p = 0; p < totalPages; p++) {
         doc.switchToPage(p);
-        const fY = doc.page.height - 40;
+        const fY = doc.page.height - 52;
         doc.moveTo(leftMargin, fY - 8).lineTo(leftMargin + contentWidth, fY - 8)
           .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
         doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
         doc.text('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2 });
         doc.text(`Page ${p + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center' });
         doc.text(genDate, leftMargin, fY, { width: contentWidth, align: 'right' });
+        // Classification mark — second footer line
+        drawClassificationMark(doc, govClassification, leftMargin, contentWidth, fY + 12);
       }
 
       doc.flushPages();
@@ -1068,13 +1139,14 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
       );
 
       // --- FOOTER + PAGE NUMBERS (applied to every page in a final pass) ---
+      const dpiaClassification: DocumentClassification = data.classificationLevel ?? 'confidential';
       const dpiaLeftMargin = 50;
       const dpiaContentWidth = pageWidth - 100;
       const dpiaTotalPages = doc.bufferedPageRange().count;
       const dpiaGenDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       for (let p = 0; p < dpiaTotalPages; p++) {
         doc.switchToPage(p);
-        const fY = doc.page.height - 40;
+        const fY = doc.page.height - 54;
         doc.moveTo(dpiaLeftMargin, fY - 8).lineTo(dpiaLeftMargin + dpiaContentWidth, fY - 8)
           .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
         doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
@@ -1083,6 +1155,8 @@ export function generateDPIATemplatePDF(data: DPIATemplateData): Promise<Buffer>
         doc.text(dpiaGenDate, dpiaLeftMargin, fY, { width: dpiaContentWidth, align: 'right' });
         doc.font('Helvetica').fontSize(6.5).fillColor(COLORS.textMedium);
         doc.text(`Verify: ${verifyUrl}`, dpiaLeftMargin, fY + 10, { width: dpiaContentWidth, align: 'center' });
+        // Classification mark — bottom of footer
+        drawClassificationMark(doc, dpiaClassification, dpiaLeftMargin, dpiaContentWidth, fY + 22);
       }
 
       doc.flushPages();
