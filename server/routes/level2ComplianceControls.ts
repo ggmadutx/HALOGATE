@@ -13,11 +13,12 @@ import {
 import { Document, Header } from "docx";
 import crypto from "crypto";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerLevel2ComplianceControlRoutes(app: Express): void {
   // Privacy Controls Matrix (PCM) Routes
   // Sprint 3.3: Added caching for privacy controls list
-  app.get("/api/privacy-controls", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-controls", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -41,9 +42,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error fetching privacy controls:", error);
       res.status(500).json({ error: "Failed to fetch controls" });
     }
-  });
+  }));
 
-  app.get("/api/privacy-controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const control = await storage.getPrivacyControl(id);
@@ -55,9 +56,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error fetching privacy control:", error);
       res.status(500).json({ error: "Failed to fetch control" });
     }
-  });
+  }));
 
-  app.post("/api/privacy-controls", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyControlSchema), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyControlSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const control = await storage.createPrivacyControl(req.body);
 
@@ -74,9 +75,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error creating privacy control:", error);
       res.status(500).json({ error: "Failed to create control" });
     }
-  });
+  }));
 
-  app.patch("/api/privacy-controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyControlSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/privacy-controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyControlSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -102,10 +103,10 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error updating privacy control:", error);
       res.status(500).json({ error: "Failed to update control" });
     }
-  });
+  }));
 
   // Control Evidence Routes
-  app.get("/api/privacy-controls/:controlId/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-controls/:controlId/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlId } = req.params;
       const evidence = await storage.getControlEvidence(controlId);
@@ -114,9 +115,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error fetching control evidence:", error);
       res.status(500).json({ error: "Failed to fetch evidence" });
     }
-  });
+  }));
 
-  app.post("/api/privacy-controls/:controlId/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertControlEvidenceSchema.omit({ controlId: true })), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls/:controlId/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertControlEvidenceSchema.omit({ controlId: true })), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlId } = req.params;
       const user = req.user as any;
@@ -130,9 +131,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error creating control evidence:", error);
       res.status(500).json({ error: "Failed to create evidence" });
     }
-  });
+  }));
 
-  app.patch("/api/control-evidence/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.patch("/api/control-evidence/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -150,9 +151,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error updating control evidence:", error);
       res.status(500).json({ error: "Failed to update evidence" });
     }
-  });
+  }));
 
-  app.delete("/api/control-evidence/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.delete("/api/control-evidence/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const deleted = await storage.deleteControlEvidence(id);
@@ -164,10 +165,10 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error deleting control evidence:", error);
       res.status(500).json({ error: "Failed to delete evidence" });
     }
-  });
+  }));
 
   // Control Assessments Routes
-  app.get("/api/privacy-controls/:controlId/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-controls/:controlId/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlId } = req.params;
       const user = req.user as any;
@@ -179,9 +180,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error fetching control assessments:", error);
       res.status(500).json({ error: "Failed to fetch assessments" });
     }
-  });
+  }));
 
-  app.post("/api/privacy-controls/:controlId/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertControlAssessmentSchema.omit({ controlId: true })), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls/:controlId/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertControlAssessmentSchema.omit({ controlId: true })), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlId } = req.params;
       const user = req.user as any;
@@ -195,10 +196,10 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error creating control assessment:", error);
       res.status(500).json({ error: "Failed to create assessment" });
     }
-  });
+  }));
 
   // Privacy Linter Scans Routes
-  app.get("/api/privacy-linter-scans", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-linter-scans", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scans = await storage.getPrivacyLinterScans();
       res.json(scans);
@@ -206,9 +207,9 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error fetching privacy linter scans:", error);
       res.status(500).json({ error: "Failed to fetch scans" });
     }
-  });
+  }));
 
-  app.post("/api/privacy-linter-scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyLinterScanSchema), async (req: Request, res: Response) => {
+  app.post("/api/privacy-linter-scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyLinterScanSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const scan = await storage.createPrivacyLinterScan({
@@ -220,7 +221,7 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
       logger.error("Error creating privacy linter scan:", error);
       res.status(500).json({ error: "Failed to create scan" });
     }
-  });
+  }));
 
   // Privacy Linter - Run scan on code content
   app.post("/api/privacy-linter-scans/analyze", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
@@ -298,7 +299,7 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
   });
 
   // Privacy Linter - Get pre-commit hook script
-  app.get("/api/privacy-linter/pre-commit-hook", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-linter/pre-commit-hook", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     const script = `#!/bin/bash
 # Halogate P-01 Privacy-by-Design Linter
 # Control: TECH-05 Zero-Knowledge Logs
@@ -356,10 +357,10 @@ exit 0`;
 
     res.setHeader('Content-Type', 'text/plain');
     res.send(script);
-  });
+  }));
 
   // Privacy Linter - Get GitHub Actions workflow
-  app.get("/api/privacy-linter/github-action", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-linter/github-action", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     const workflow = `name: Halogate Privacy Audit
 
 on:
@@ -409,10 +410,10 @@ jobs:
 
     res.setHeader('Content-Type', 'text/plain');
     res.send(workflow);
-  });
+  }));
 
   // Seed default privacy controls if none exist
-  app.post("/api/privacy-controls/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -613,10 +614,10 @@ jobs:
       logger.error("Error seeding privacy controls:", error);
       res.status(500).json({ error: "Failed to seed controls" });
     }
-  });
+  }));
 
   // Seed comprehensive industry-standard privacy controls (NIST, ISO 27701, SOC 2, Big 4)
-  app.post("/api/privacy-controls/seed/comprehensive", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls/seed/comprehensive", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -655,7 +656,7 @@ jobs:
       logger.error("Error seeding comprehensive privacy controls:", error);
       res.status(500).json({ error: "Failed to seed comprehensive controls" });
     }
-  });
+  }));
 
   // Get privacy controls statistics
   app.get("/api/privacy-controls/stats", isAuthenticated, async (req: Request, res: Response) => {
@@ -696,7 +697,7 @@ jobs:
   });
 
   // Seed CIS Controls v8.1 - Control 3: Data Protection
-  app.post("/api/privacy-controls/seed/cis-v8", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/privacy-controls/seed/cis-v8", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // CIS Critical Security Controls v8.1 - Control 3: Data Protection
       // Based on Data Management Policy Template v8.1
@@ -876,6 +877,6 @@ jobs:
       logger.error("Error seeding CIS controls:", error);
       res.status(500).json({ error: "Failed to seed CIS controls" });
     }
-  });
+  }));
 
 }

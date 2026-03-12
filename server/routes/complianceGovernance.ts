@@ -10,6 +10,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { AuditLogService } from "../services/auditLogService";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest, DATA_CLASSIFICATION_LEVELS, maskPII } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -114,7 +115,7 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
   // DEPENDENCY INVENTORY (Rule 7: Third-Party & Dependency Risk)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  app.get("/api/compliance-governance/dependencies/risk-summary", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/dependencies/risk-summary", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -152,9 +153,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to get dependency risk summary:", error);
       return sendError(res, "Failed to retrieve risk summary");
     }
-  });
+  }));
 
-  app.get("/api/compliance-governance/dependencies", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/dependencies", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -176,9 +177,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to list dependencies:", error);
       return sendError(res, "Failed to retrieve dependencies");
     }
-  });
+  }));
 
-  app.post("/api/compliance-governance/dependencies", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/compliance-governance/dependencies", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -205,9 +206,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to create dependency:", error);
       return sendError(res, "Failed to create dependency");
     }
-  });
+  }));
 
-  app.patch("/api/compliance-governance/dependencies/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/compliance-governance/dependencies/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -248,9 +249,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to update dependency:", error);
       return sendError(res, "Failed to update dependency");
     }
-  });
+  }));
 
-  app.delete("/api/compliance-governance/dependencies/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.delete("/api/compliance-governance/dependencies/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -285,13 +286,13 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to deactivate dependency:", error);
       return sendError(res, "Failed to deactivate dependency");
     }
-  });
+  }));
 
   // ═══════════════════════════════════════════════════════════════════════════
   // BUSINESS CONTINUITY TARGETS (Rule 10: Business Continuity & Data Recovery)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  app.get("/api/compliance-governance/continuity/status", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/continuity/status", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -336,9 +337,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to get BC status:", error);
       return sendError(res, "Failed to retrieve business continuity status");
     }
-  });
+  }));
 
-  app.get("/api/compliance-governance/continuity/targets", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/continuity/targets", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -354,9 +355,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to list BC targets:", error);
       return sendError(res, "Failed to retrieve business continuity targets");
     }
-  });
+  }));
 
-  app.post("/api/compliance-governance/continuity/targets", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/compliance-governance/continuity/targets", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -383,9 +384,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to create BC target:", error);
       return sendError(res, "Failed to create business continuity target");
     }
-  });
+  }));
 
-  app.patch("/api/compliance-governance/continuity/targets/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/compliance-governance/continuity/targets/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -426,13 +427,13 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to update BC target:", error);
       return sendError(res, "Failed to update business continuity target");
     }
-  });
+  }));
 
   // ═══════════════════════════════════════════════════════════════════════════
   // AUDIT LOG INTEGRITY (Rule 1: Immutable Audit Logging)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  app.get("/api/compliance-governance/audit/integrity", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/audit/integrity", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -456,9 +457,9 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to verify audit integrity:", error);
       return sendError(res, "Failed to verify audit log integrity");
     }
-  });
+  }));
 
-  app.get("/api/compliance-governance/audit/retention-stats", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/compliance-governance/audit/retention-stats", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -531,13 +532,13 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to get retention stats:", error);
       return sendError(res, "Failed to retrieve retention statistics");
     }
-  });
+  }));
 
   // ═══════════════════════════════════════════════════════════════════════════
   // DATA CLASSIFICATION REGISTRY (Rule 4: Data Classification & Handling)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  app.get("/api/compliance-governance/classification/registry", ...authMiddleware, async (_req: Request, res: Response) => {
+  app.get("/api/compliance-governance/classification/registry", ...authMiddleware, asyncHandler(async (_req: Request, res: Response) => {
     try {
       return sendSuccess(res, {
         levels: DATA_CLASSIFICATION_REGISTRY,
@@ -548,5 +549,5 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
       logger.error("[ComplianceGovernance] Failed to get classification registry:", error);
       return sendError(res, "Failed to retrieve classification registry");
     }
-  });
+  }));
 }

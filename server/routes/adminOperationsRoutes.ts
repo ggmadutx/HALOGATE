@@ -13,6 +13,7 @@ import { FileEncryptionRotationScheduler } from "../services/fileEncryptionRotat
 import { BackupScheduler } from "../services/backupScheduler";
 import { autoThrottleService } from "../autoThrottle";
 import { strictRateLimiter } from "../middleware/security";
+import { asyncHandler } from "../asyncHandler";
 
 const auditFileUpload = multer({
   storage: multer.memoryStorage(),
@@ -263,7 +264,7 @@ app.get("/api/files/storage/stats", isAuthenticated, async (req: Request, res: R
 // FILE ENCRYPTION KEY ROTATION API
 // ============================================================================
 
-app.post("/api/admin/file-encryption/rotate/initiate", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/admin/file-encryption/rotate/initiate", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id || user?.claims?.sub || 'unknown';
@@ -295,9 +296,9 @@ app.post("/api/admin/file-encryption/rotate/initiate", isAuthenticated, requireR
       error: error instanceof Error ? error.message : "Failed to initiate key rotation"
     });
   }
-});
+}));
 
-app.post("/api/admin/file-encryption/rotate/:rotationId/execute", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/admin/file-encryption/rotate/:rotationId/execute", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { rotationId } = req.params;
 
@@ -316,9 +317,9 @@ app.post("/api/admin/file-encryption/rotate/:rotationId/execute", isAuthenticate
       error: error instanceof Error ? error.message : "Failed to execute key rotation"
     });
   }
-});
+}));
 
-app.get("/api/admin/file-encryption/rotate/status/:rotationId", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/file-encryption/rotate/status/:rotationId", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { rotationId } = req.params;
 
@@ -335,9 +336,9 @@ app.get("/api/admin/file-encryption/rotate/status/:rotationId", isAuthenticated,
       error: error instanceof Error ? error.message : "Failed to fetch rotation status"
     });
   }
-});
+}));
 
-app.get("/api/admin/file-encryption/rotate/history", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/file-encryption/rotate/history", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 50;
 
@@ -354,9 +355,9 @@ app.get("/api/admin/file-encryption/rotate/history", isAuthenticated, requireRol
       error: "Failed to fetch rotation history"
     });
   }
-});
+}));
 
-app.get("/api/admin/file-encryption/rotate/stats", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/file-encryption/rotate/stats", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const stats = await FileEncryptionKeyRotationService.getRotationStats();
 
@@ -371,9 +372,9 @@ app.get("/api/admin/file-encryption/rotate/stats", isAuthenticated, requireRole(
       error: "Failed to fetch rotation statistics"
     });
   }
-});
+}));
 
-app.post("/api/admin/file-encryption/rotate/:rotationId/rollback", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/admin/file-encryption/rotate/:rotationId/rollback", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { rotationId } = req.params;
 
@@ -392,9 +393,9 @@ app.post("/api/admin/file-encryption/rotate/:rotationId/rollback", isAuthenticat
       error: error instanceof Error ? error.message : "Failed to rollback key rotation"
     });
   }
-});
+}));
 
-app.get("/api/admin/file-encryption/scheduler/status", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/file-encryption/scheduler/status", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const status = FileEncryptionRotationScheduler.getStatus();
     const nextScheduled = FileEncryptionRotationScheduler.getNextScheduledRotation();
@@ -413,7 +414,7 @@ app.get("/api/admin/file-encryption/scheduler/status", isAuthenticated, requireR
       error: "Failed to fetch scheduler status"
     });
   }
-});
+}));
 
 // ============================================================================
 // BACKUP & RECOVERY API
@@ -633,7 +634,7 @@ app.post("/api/malware/update-definitions", isAuthenticated, async (req: Request
 // AUTO-THROTTLE MANAGEMENT API
 // ============================================
 
-app.get("/api/platform/throttle/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.get("/api/platform/throttle/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const stats = autoThrottleService.getStats();
     res.json(stats);
@@ -641,9 +642,9 @@ app.get("/api/platform/throttle/stats", isAuthenticated, requirePlatformRole(), 
     logger.error("Error fetching throttle stats:", error);
     res.status(500).json({ error: "Failed to fetch throttle stats" });
   }
-});
+}));
 
-app.get("/api/platform/throttle/tenants", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.get("/api/platform/throttle/tenants", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const tenants = autoThrottleService.getAllTenantStats();
     res.json(tenants);
@@ -651,9 +652,9 @@ app.get("/api/platform/throttle/tenants", isAuthenticated, requirePlatformRole()
     logger.error("Error fetching tenant throttle states:", error);
     res.status(500).json({ error: "Failed to fetch tenant states" });
   }
-});
+}));
 
-app.get("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.get("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { tenantId } = req.params;
     const state = autoThrottleService.getTenantStats(tenantId);
@@ -665,9 +666,9 @@ app.get("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requirePlat
     logger.error("Error fetching tenant throttle state:", error);
     res.status(500).json({ error: "Failed to fetch tenant state" });
   }
-});
+}));
 
-app.get("/api/platform/throttle/events", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.get("/api/platform/throttle/events", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 100;
     const tenantId = req.query.tenantId as string | undefined;
@@ -677,9 +678,9 @@ app.get("/api/platform/throttle/events", isAuthenticated, requirePlatformRole(),
     logger.error("Error fetching throttle events:", error);
     res.status(500).json({ error: "Failed to fetch throttle events" });
   }
-});
+}));
 
-app.get("/api/platform/throttle/alert-summary", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.get("/api/platform/throttle/alert-summary", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const summary = autoThrottleService.getAlertSummary();
     res.json(summary);
@@ -687,9 +688,9 @@ app.get("/api/platform/throttle/alert-summary", isAuthenticated, requirePlatform
     logger.error("Error fetching throttle alert summary:", error);
     res.status(500).json({ error: "Failed to fetch alert summary" });
   }
-});
+}));
 
-app.patch("/api/platform/throttle/enabled", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.patch("/api/platform/throttle/enabled", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { enabled } = req.body;
     autoThrottleService.setEnabled(enabled);
@@ -698,9 +699,9 @@ app.patch("/api/platform/throttle/enabled", isAuthenticated, requirePlatformRole
     logger.error("Error updating throttle enabled state:", error);
     res.status(500).json({ error: "Failed to update throttle state" });
   }
-});
+}));
 
-app.patch("/api/platform/throttle/global-override", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.patch("/api/platform/throttle/global-override", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { override } = req.body;
     autoThrottleService.setGlobalOverride(override);
@@ -709,9 +710,9 @@ app.patch("/api/platform/throttle/global-override", isAuthenticated, requirePlat
     logger.error("Error updating global throttle override:", error);
     res.status(500).json({ error: "Failed to update global override" });
   }
-});
+}));
 
-app.patch("/api/platform/throttle/tiers/:tier", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.patch("/api/platform/throttle/tiers/:tier", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { tier } = req.params;
     const updates = req.body;
@@ -724,9 +725,9 @@ app.patch("/api/platform/throttle/tiers/:tier", isAuthenticated, requirePlatform
     logger.error("Error updating tier limits:", error);
     res.status(500).json({ error: "Failed to update tier limits" });
   }
-});
+}));
 
-app.delete("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+app.delete("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { tenantId } = req.params;
     const success = autoThrottleService.resetTenantState(tenantId);
@@ -735,13 +736,13 @@ app.delete("/api/platform/throttle/tenants/:tenantId", isAuthenticated, requireP
     logger.error("Error resetting tenant state:", error);
     res.status(500).json({ error: "Failed to reset tenant state" });
   }
-});
+}));
 
 // ============================================================================
 // TEST EMAIL
 // ============================================================================
 
-app.post("/api/admin/test-email", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/admin/test-email", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { to, subject, message } = req.body;
     
@@ -806,7 +807,7 @@ app.post("/api/admin/test-email", isAuthenticated, requireRole("admin", "halogat
     logger.error("Error sending test email:", error);
     res.status(500).json({ error: errMsg || "Failed to send test email" });
   }
-});
+}));
 
 // ============================================================================
 // BULK IMPORT API
@@ -1012,7 +1013,7 @@ app.post("/api/import/evidence", isAuthenticated, async (req: Request, res: Resp
 // Policy Approval Workflow Endpoints
 // ============================================================
 
-app.post("/api/policies/:id/submit-for-review", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), async (req: Request, res: Response) => {
+app.post("/api/policies/:id/submit-for-review", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     if (!user?.orgProfileId) {
@@ -1038,9 +1039,9 @@ app.post("/api/policies/:id/submit-for-review", isAuthenticated, requireRole("ad
     logger.error("Error submitting policy for review:", error);
     res.status(500).json({ error: "Failed to submit policy for review" });
   }
-});
+}));
 
-app.post("/api/policies/:id/approve", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "executive_sponsor"), async (req: Request, res: Response) => {
+app.post("/api/policies/:id/approve", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "executive_sponsor"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     if (!user?.orgProfileId) {
@@ -1068,9 +1069,9 @@ app.post("/api/policies/:id/approve", isAuthenticated, requireRole("admin", "com
     logger.error("Error approving policy:", error);
     res.status(500).json({ error: "Failed to approve policy" });
   }
-});
+}));
 
-app.post("/api/policies/:id/reject", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "executive_sponsor"), validateBody(rejectPolicySchema), async (req: Request, res: Response) => {
+app.post("/api/policies/:id/reject", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "executive_sponsor"), validateBody(rejectPolicySchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     if (!user?.orgProfileId) {
@@ -1098,9 +1099,9 @@ app.post("/api/policies/:id/reject", isAuthenticated, requireRole("admin", "comp
     logger.error("Error rejecting policy:", error);
     res.status(500).json({ error: "Failed to reject policy" });
   }
-});
+}));
 
-app.post("/api/policies/:id/publish", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+app.post("/api/policies/:id/publish", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     if (!user?.orgProfileId) {
@@ -1139,9 +1140,9 @@ app.post("/api/policies/:id/publish", isAuthenticated, requireRole("admin", "com
     logger.error("Error publishing policy:", error);
     res.status(500).json({ error: "Failed to publish policy" });
   }
-});
+}));
 
-app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     if (!user?.orgProfileId) {
@@ -1167,9 +1168,9 @@ app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "comp
     logger.error("Error retiring policy:", error);
     res.status(500).json({ error: "Failed to retire policy" });
   }
-});
+}));
 
-  app.get("/api/admin/backup-verification/latest", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/backup-verification/latest", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getLatestVerificationResult } = await import("../services/backupVerificationService");
       const result = await getLatestVerificationResult();
@@ -1181,9 +1182,9 @@ app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "comp
       logger.error("Error fetching latest backup verification:", error);
       res.status(500).json({ error: "Failed to fetch backup verification" });
     }
-  });
+  }));
 
-  app.get("/api/admin/backup-verification/history", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/backup-verification/history", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getVerificationHistory } = await import("../services/backupVerificationService");
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 30));
@@ -1193,9 +1194,9 @@ app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "comp
       logger.error("Error fetching backup verification history:", error);
       res.status(500).json({ error: "Failed to fetch backup verification history" });
     }
-  });
+  }));
 
-  app.post("/api/admin/backup-verification/run", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/backup-verification/run", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { runBackupVerificationCheck } = await import("../services/backupVerificationService");
       const result = await runBackupVerificationCheck("manual");
@@ -1204,6 +1205,6 @@ app.post("/api/policies/:id/retire", isAuthenticated, requireRole("admin", "comp
       logger.error("Error running backup verification:", error);
       res.status(500).json({ error: "Failed to run backup verification" });
     }
-  });
+  }));
 
 }

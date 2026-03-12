@@ -4,6 +4,7 @@ import { eq, and, asc } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedCaspEsmaData } from "../seeds/caspEsmaSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   caspAuthorizationRequirements,
   esmaRegisterEntries,
   travelRuleComplianceRecords,
@@ -40,7 +41,7 @@ export function registerCaspEsmaRoutes(app: Express): void {
   // CASP Authorization Requirements
   // ============================================================================
 
-  app.get("/api/casp-esma/authorization-requirements", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/authorization-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -51,9 +52,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch CASP authorization requirements", { error });
       res.status(500).json({ error: "Failed to fetch CASP authorization requirements" });
     }
-  });
+  }));
 
-  app.get("/api/casp-esma/authorization-requirements/stats", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/authorization-requirements/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -71,9 +72,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch CASP authorization requirement stats", { error });
       res.status(500).json({ error: "Failed to fetch CASP authorization requirement stats" });
     }
-  });
+  }));
 
-  app.post("/api/casp-esma/authorization-requirements", async (req: Request, res: Response) => {
+  app.post("/api/casp-esma/authorization-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -87,9 +88,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to create CASP authorization requirement", { error });
       res.status(500).json({ error: "Failed to create CASP authorization requirement" });
     }
-  });
+  }));
 
-  app.patch("/api/casp-esma/authorization-requirements/:id", async (req: Request, res: Response) => {
+  app.patch("/api/casp-esma/authorization-requirements/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -112,13 +113,13 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to update CASP authorization requirement", { error });
       res.status(500).json({ error: "Failed to update CASP authorization requirement" });
     }
-  });
+  }));
 
   // ============================================================================
   // ESMA Register
   // ============================================================================
 
-  app.get("/api/casp-esma/esma-register", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/esma-register", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -129,9 +130,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch ESMA register entries", { error });
       res.status(500).json({ error: "Failed to fetch ESMA register entries" });
     }
-  });
+  }));
 
-  app.get("/api/casp-esma/esma-register/stats", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/esma-register/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -152,9 +153,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch ESMA register stats", { error });
       res.status(500).json({ error: "Failed to fetch ESMA register stats" });
     }
-  });
+  }));
 
-  app.post("/api/casp-esma/esma-register", async (req: Request, res: Response) => {
+  app.post("/api/casp-esma/esma-register", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -168,9 +169,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to create ESMA register entry", { error });
       res.status(500).json({ error: "Failed to create ESMA register entry" });
     }
-  });
+  }));
 
-  app.patch("/api/casp-esma/esma-register/:id", async (req: Request, res: Response) => {
+  app.patch("/api/casp-esma/esma-register/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -193,13 +194,13 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to update ESMA register entry", { error });
       res.status(500).json({ error: "Failed to update ESMA register entry" });
     }
-  });
+  }));
 
   // ============================================================================
   // Travel Rule Compliance
   // ============================================================================
 
-  app.get("/api/casp-esma/travel-rule", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/travel-rule", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -210,9 +211,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch travel rule compliance records", { error });
       res.status(500).json({ error: "Failed to fetch travel rule compliance records" });
     }
-  });
+  }));
 
-  app.get("/api/casp-esma/travel-rule/stats", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/travel-rule/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -231,9 +232,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch travel rule stats", { error });
       res.status(500).json({ error: "Failed to fetch travel rule stats" });
     }
-  });
+  }));
 
-  app.post("/api/casp-esma/travel-rule", async (req: Request, res: Response) => {
+  app.post("/api/casp-esma/travel-rule", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -247,9 +248,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to create travel rule compliance record", { error });
       res.status(500).json({ error: "Failed to create travel rule compliance record" });
     }
-  });
+  }));
 
-  app.patch("/api/casp-esma/travel-rule/:id", async (req: Request, res: Response) => {
+  app.patch("/api/casp-esma/travel-rule/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -272,13 +273,13 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to update travel rule compliance record", { error });
       res.status(500).json({ error: "Failed to update travel rule compliance record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Transitional Deadlines
   // ============================================================================
 
-  app.get("/api/casp-esma/transitional-deadlines", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/transitional-deadlines", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -290,9 +291,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch CASP transitional deadlines", { error });
       res.status(500).json({ error: "Failed to fetch CASP transitional deadlines" });
     }
-  });
+  }));
 
-  app.get("/api/casp-esma/transitional-deadlines/stats", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/transitional-deadlines/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -317,9 +318,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch CASP transitional deadline stats", { error });
       res.status(500).json({ error: "Failed to fetch CASP transitional deadline stats" });
     }
-  });
+  }));
 
-  app.post("/api/casp-esma/transitional-deadlines", async (req: Request, res: Response) => {
+  app.post("/api/casp-esma/transitional-deadlines", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -333,9 +334,9 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to create CASP transitional deadline", { error });
       res.status(500).json({ error: "Failed to create CASP transitional deadline" });
     }
-  });
+  }));
 
-  app.patch("/api/casp-esma/transitional-deadlines/:id", async (req: Request, res: Response) => {
+  app.patch("/api/casp-esma/transitional-deadlines/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -358,13 +359,13 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to update CASP transitional deadline", { error });
       res.status(500).json({ error: "Failed to update CASP transitional deadline" });
     }
-  });
+  }));
 
   // ============================================================================
   // Combined CASP/ESMA Readiness
   // ============================================================================
 
-  app.get("/api/casp-esma/readiness", async (req: Request, res: Response) => {
+  app.get("/api/casp-esma/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -405,7 +406,7 @@ export function registerCaspEsmaRoutes(app: Express): void {
       logger.error("Failed to fetch CASP/ESMA readiness", { error });
       res.status(500).json({ error: "Failed to fetch CASP/ESMA readiness" });
     }
-  });
+  }));
 
   const effectiveOrgId = "1";
   seedCaspEsmaData(effectiveOrgId).catch(err => {

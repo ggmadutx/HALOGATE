@@ -7,6 +7,7 @@ import { createIncidentFromBlockchainAlert } from "../services/blockchainInciden
 import { isAuthenticated } from "./shared/middleware";
 import { z } from "zod";
 import crypto from "crypto";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -149,7 +150,7 @@ let incidentCounter = 0;
 export function registerBlockchainComplianceGapsRoutes(app: Express): void {
   logger.info("[Routes] Registering Blockchain Compliance Gaps routes");
 
-  app.get("/api/blockchain/compliance-gaps", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain/compliance-gaps", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -169,9 +170,9 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
       logger.error("Failed to fetch blockchain compliance gaps", { error });
       apiError(res, 500, "Failed to fetch blockchain compliance gaps");
     }
-  });
+  }));
 
-  app.post("/api/blockchain/compliance-gaps/:gapId/remediate", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/blockchain/compliance-gaps/:gapId/remediate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -264,9 +265,9 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
       logger.error("Failed to create remediation for compliance gap", { error });
       apiError(res, 500, "Failed to create remediation for compliance gap");
     }
-  });
+  }));
 
-  app.post("/api/incidents/from-onchain-alert", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/incidents/from-onchain-alert", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -305,5 +306,5 @@ export function registerBlockchainComplianceGapsRoutes(app: Express): void {
       logger.error("Failed to create incident from on-chain alert", { error });
       apiError(res, 500, "Failed to create incident from on-chain alert");
     }
-  });
+  }));
 }

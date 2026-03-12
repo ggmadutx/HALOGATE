@@ -6,6 +6,7 @@ import { aggregateOrgData, generateExportPackage } from "../services/tenantDataP
 import { logger } from "../logger";
 import * as fs from "fs";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -50,7 +51,7 @@ async function logAuditEvent(
   }
 }
 
-router.post("/", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { orgProfileId, categories } = req.body;
 
@@ -121,9 +122,9 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[TenantDataExports] Error creating export:", error);
     res.status(500).json({ error: "Failed to create export request" });
   }
-});
+}));
 
-router.get("/", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { orgProfileId, all } = req.query;
     const userInfo = getUserOrgAndRole(req);
@@ -158,9 +159,9 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[TenantDataExports] Error listing exports:", error);
     res.status(500).json({ error: "Failed to list exports" });
   }
-});
+}));
 
-router.get("/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 

@@ -12,12 +12,13 @@ import {
 import { operationsManualService, operationsManualRouter } from "../operationsManual";
 import { morningPulseService } from "../morningPulse";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerPlatformOperationsRoutes(app: Express): void {
 
   // ==================== CAPACITY DASHBOARD API ROUTES ====================
   
-  app.get("/api/capacity/metrics", async (req: Request, res: Response) => {
+  app.get("/api/capacity/metrics", asyncHandler(async (req: Request, res: Response) => {
     try {
       const metrics = capacityService.getMetrics();
       res.json(metrics);
@@ -25,9 +26,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error getting capacity metrics:", error);
       res.status(500).json({ error: "Failed to get capacity metrics" });
     }
-  });
+  }));
 
-  app.get("/api/capacity/circuit-breakers", async (req: Request, res: Response) => {
+  app.get("/api/capacity/circuit-breakers", asyncHandler(async (req: Request, res: Response) => {
     try {
       const breakers = capacityService.getCircuitBreakerStates();
       res.json(breakers);
@@ -35,9 +36,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error getting circuit breaker states:", error);
       res.status(500).json({ error: "Failed to get circuit breaker states" });
     }
-  });
+  }));
 
-  app.get("/api/capacity/tenant-isolation", async (req: Request, res: Response) => {
+  app.get("/api/capacity/tenant-isolation", asyncHandler(async (req: Request, res: Response) => {
     try {
       const isolation = capacityService.getTenantIsolation();
       res.json(isolation);
@@ -45,9 +46,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error getting tenant isolation status:", error);
       res.status(500).json({ error: "Failed to get tenant isolation status" });
     }
-  });
+  }));
 
-  app.get("/api/capacity/sla-compliance", async (req: Request, res: Response) => {
+  app.get("/api/capacity/sla-compliance", asyncHandler(async (req: Request, res: Response) => {
     try {
       const sla = capacityService.getSlaCompliance();
       res.json(sla);
@@ -55,9 +56,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error getting SLA compliance:", error);
       res.status(500).json({ error: "Failed to get SLA compliance" });
     }
-  });
+  }));
 
-  app.get("/api/capacity/load-tests", async (req: Request, res: Response) => {
+  app.get("/api/capacity/load-tests", asyncHandler(async (req: Request, res: Response) => {
     try {
       const loadTests = capacityService.getLoadTestResults();
       res.json(loadTests);
@@ -65,19 +66,19 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error getting load test results:", error);
       res.status(500).json({ error: "Failed to get load test results" });
     }
-  });
+  }));
 
   // ==================== DAY 2 OPERATIONS API ====================
 
-  app.get("/api/platform/version", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/version", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     res.json({
       currentVersion: API_VERSION,
       minCompatibleVersion: MIN_COMPATIBLE_VERSION,
       deploymentTime: new Date().toISOString(),
     });
-  });
+  }));
 
-  app.get("/api/platform/database/health", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/database/health", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const tableMetrics = DatabaseHygieneService.getTableHealthMetrics();
       const indexMetrics = DatabaseHygieneService.getIndexHealthMetrics();
@@ -109,9 +110,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching database health:", error);
       res.status(500).json({ error: "Failed to fetch database health metrics" });
     }
-  });
+  }));
 
-  app.get("/api/platform/database/maintenance-script", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/platform/database/maintenance-script", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const script = DatabaseHygieneService.generateMaintenanceScript();
       res.json({
@@ -123,9 +124,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error generating maintenance script:", error);
       res.status(500).json({ error: "Failed to generate maintenance script" });
     }
-  });
+  }));
 
-  app.get("/api/platform/sla/status", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/sla/status", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const tenantStatus = await SLABreachService.getTenantSLAStatus();
       const incidents = SLABreachService.getAllIncidents();
@@ -148,9 +149,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching SLA status:", error);
       res.status(500).json({ error: "Failed to fetch SLA status" });
     }
-  });
+  }));
 
-  app.post("/api/platform/sla/calculate-impact", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/sla/calculate-impact", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { startTime, endTime, errorRateThreshold } = req.body;
       
@@ -170,9 +171,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error calculating SLA impact:", error);
       res.status(500).json({ error: "Failed to calculate SLA impact" });
     }
-  });
+  }));
 
-  app.get("/api/platform/deployment/state", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/deployment/state", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const state = RollForwardService.getDeploymentState();
       const criteria = RollForwardService.getRollbackCriteria();
@@ -188,9 +189,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching deployment state:", error);
       res.status(500).json({ error: "Failed to fetch deployment state" });
     }
-  });
+  }));
 
-  app.post("/api/platform/deployment/hotfix", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/platform/deployment/hotfix", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const { reason } = req.body;
@@ -213,9 +214,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error initiating hotfix:", error);
       res.status(500).json({ error: "Failed to initiate hotfix" });
     }
-  });
+  }));
 
-  app.get("/api/platform/incident/templates", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/incident/templates", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const templates = BlackSwanCommunicationService.getTemplates();
       res.json({
@@ -226,9 +227,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching incident templates:", error);
       res.status(500).json({ error: "Failed to fetch incident templates" });
     }
-  });
+  }));
 
-  app.post("/api/platform/incident/templates/:templateId/render", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/incident/templates/:templateId/render", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const { variables } = req.body;
@@ -244,11 +245,11 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error rendering template:", error);
       res.status(500).json({ error: "Failed to render template" });
     }
-  });
+  }));
 
   // ==================== OPERATIONS MANUAL ENDPOINTS ====================
 
-  app.get("/api/platform/ops-manual/team", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/team", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         roster: operationsManualService.getTeamRoster(),
@@ -259,9 +260,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching team info:", error);
       res.status(500).json({ error: "Failed to fetch team info" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/golden-rules", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/golden-rules", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         rules: operationsManualService.getGoldenRules(),
@@ -270,9 +271,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching golden rules:", error);
       res.status(500).json({ error: "Failed to fetch golden rules" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/checklist/:date", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/checklist/:date", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { date } = req.params;
       const checklist = operationsManualService.getDailyChecklist(date);
@@ -281,9 +282,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching daily checklist:", error);
       res.status(500).json({ error: "Failed to fetch daily checklist" });
     }
-  });
+  }));
 
-  app.post("/api/platform/ops-manual/checklist/:date/complete", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/ops-manual/checklist/:date/complete", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { date } = req.params;
       const { itemId } = req.body;
@@ -296,9 +297,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error completing checklist item:", error);
       res.status(500).json({ error: "Failed to complete checklist item" });
     }
-  });
+  }));
 
-  app.post("/api/platform/ops-manual/checklist/:date/uncomplete", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/ops-manual/checklist/:date/uncomplete", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { date } = req.params;
       const { itemId } = req.body;
@@ -309,9 +310,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error uncompleting checklist item:", error);
       res.status(500).json({ error: "Failed to uncomplete checklist item" });
     }
-  });
+  }));
 
-  app.post("/api/platform/ops-manual/handoff", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/ops-manual/handoff", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { date, message, systemStatus, knownIssues } = req.body;
       const user = req.user as any;
@@ -332,9 +333,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error posting handoff:", error);
       res.status(500).json({ error: "Failed to post handoff" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/handoffs", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/handoffs", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const limit = parseInt(req.query.limit as string) || 7;
       res.json({
@@ -344,9 +345,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching handoff history:", error);
       res.status(500).json({ error: "Failed to fetch handoff history" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/day1-checklist", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/day1-checklist", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         items: operationsManualService.getDay1Checklist(),
@@ -355,9 +356,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching Day 1 checklist:", error);
       res.status(500).json({ error: "Failed to fetch Day 1 checklist" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/weekly-audit", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/weekly-audit", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         template: operationsManualService.getWeeklyAuditTemplate(),
@@ -367,9 +368,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching weekly audit:", error);
       res.status(500).json({ error: "Failed to fetch weekly audit" });
     }
-  });
+  }));
 
-  app.post("/api/platform/ops-manual/weekly-audit", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/ops-manual/weekly-audit", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const audit = req.body;
       const user = req.user as any;
@@ -384,9 +385,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error submitting weekly audit:", error);
       res.status(500).json({ error: "Failed to submit weekly audit" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/fire-drills", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/fire-drills", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         scenarios: operationsManualService.getFireDrillScenarios(),
@@ -396,9 +397,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching fire drills:", error);
       res.status(500).json({ error: "Failed to fetch fire drills" });
     }
-  });
+  }));
 
-  app.post("/api/platform/ops-manual/fire-drills", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/ops-manual/fire-drills", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { scenarioId, scenarioName, participants, passed, notes, improvements } = req.body;
       const user = req.user as any;
@@ -421,22 +422,22 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error recording fire drill:", error);
       res.status(500).json({ error: "Failed to record fire drill" });
     }
-  });
+  }));
 
-  app.get("/api/platform/ops-manual/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/ops-manual/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json(operationsManualService.getOperationsStats());
     } catch (error) {
       logger.error("Error fetching ops stats:", error);
       res.status(500).json({ error: "Failed to fetch ops stats" });
     }
-  });
+  }));
 
   app.use("/api/platform/ops-manual/pdf", isAuthenticated, requirePlatformRole(), operationsManualRouter);
 
   // ==================== MORNING PULSE AUTOMATION ====================
 
-  app.get("/api/platform/pulse/latest", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/latest", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const report = morningPulseService.getLatestReport();
       res.json(report);
@@ -444,9 +445,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching pulse report:", error);
       res.status(500).json({ error: "Failed to fetch pulse report" });
     }
-  });
+  }));
 
-  app.get("/api/platform/pulse/history", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/history", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const days = parseInt(req.query.days as string) || 7;
       const reports = morningPulseService.getReportHistory(days);
@@ -455,9 +456,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching pulse history:", error);
       res.status(500).json({ error: "Failed to fetch pulse history" });
     }
-  });
+  }));
 
-  app.post("/api/platform/pulse/trigger", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/pulse/trigger", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userEmail = user?.claims?.email || "support@halogate.io";
@@ -467,9 +468,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error triggering pulse:", error);
       res.status(500).json({ error: "Failed to trigger pulse check" });
     }
-  });
+  }));
 
-  app.get("/api/platform/pulse/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const stats = morningPulseService.getStats();
       res.json(stats);
@@ -477,9 +478,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching pulse stats:", error);
       res.status(500).json({ error: "Failed to fetch pulse stats" });
     }
-  });
+  }));
 
-  app.get("/api/platform/pulse/config", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/config", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const config = morningPulseService.getConfiguration();
       res.json(config);
@@ -487,9 +488,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching pulse config:", error);
       res.status(500).json({ error: "Failed to fetch pulse config" });
     }
-  });
+  }));
 
-  app.patch("/api/platform/pulse/config", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.patch("/api/platform/pulse/config", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const updates = req.body;
       const config = morningPulseService.updateConfiguration(updates);
@@ -498,9 +499,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error updating pulse config:", error);
       res.status(500).json({ error: "Failed to update pulse config" });
     }
-  });
+  }));
 
-  app.get("/api/platform/pulse/alerts", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/alerts", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const alerts = morningPulseService.getActiveAlerts();
       res.json(alerts);
@@ -508,9 +509,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error fetching alerts:", error);
       res.status(500).json({ error: "Failed to fetch alerts" });
     }
-  });
+  }));
 
-  app.post("/api/platform/pulse/alerts/:alertId/acknowledge", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/pulse/alerts/:alertId/acknowledge", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { alertId } = req.params;
       const user = req.user as any;
@@ -524,9 +525,9 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error acknowledging alert:", error);
       res.status(500).json({ error: "Failed to acknowledge alert" });
     }
-  });
+  }));
 
-  app.get("/api/platform/pulse/slack-preview", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/pulse/slack-preview", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const report = morningPulseService.getLatestReport();
       if (!report) {
@@ -538,5 +539,5 @@ export function registerPlatformOperationsRoutes(app: Express): void {
       logger.error("Error generating slack preview:", error);
       res.status(500).json({ error: "Failed to generate slack preview" });
     }
-  });
+  }));
 }

@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { automationRules, automationLogs } from "@shared/schema";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -14,7 +15,7 @@ function getOrgProfileId(req: Request): string | null {
 export function registerAutomationImpactRoutes(app: Express): void {
   logger.info("[Routes] Registering Automation Impact routes");
 
-  app.get("/api/automation/impact-summary", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/automation/impact-summary", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) {
@@ -132,9 +133,9 @@ export function registerAutomationImpactRoutes(app: Express): void {
       logger.error("Failed to fetch automation impact summary", { error });
       apiError(res, 500, "Failed to fetch automation impact summary");
     }
-  });
+  }));
 
-  app.post("/api/automation/actions/execute", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/automation/actions/execute", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) {
       return apiError(res, 403, "No organization profile found");
@@ -209,9 +210,9 @@ export function registerAutomationImpactRoutes(app: Express): void {
       logger.error("Failed to execute automation action", { error });
       apiError(res, 500, "Failed to execute automation action");
     }
-  });
+  }));
 
-  app.post("/api/automation/rules/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/automation/rules/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) {
       return apiError(res, 403, "No organization profile found");
@@ -344,5 +345,5 @@ export function registerAutomationImpactRoutes(app: Express): void {
       logger.error("Failed to seed automation rules", { error });
       apiError(res, 500, "Failed to seed automation rules");
     }
-  });
+  }));
 }

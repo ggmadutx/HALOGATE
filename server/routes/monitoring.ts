@@ -24,12 +24,13 @@ function requireRole(...allowedRoles: string[]) {
 }
 
 import { isAuthenticated } from "../replit_integrations/auth";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerMonitoringRoutes(app: Express): void {
   logger.info("[Routes] Registering monitoring routes");
 
   // GET /api/monitoring/synthetic - Get synthetic transaction health
-  app.get("/api/monitoring/synthetic", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/monitoring/synthetic", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { syntheticMonitor } = await import("../monitoring/synthetic-transactions.js");
       const health = syntheticMonitor.getHealthSummary();
@@ -44,10 +45,10 @@ export function registerMonitoringRoutes(app: Express): void {
       logger.error("Error getting synthetic transaction health:", error);
       res.status(500).json({ error: "Failed to get synthetic transaction health" });
     }
-  });
+  }));
 
   // GET /api/monitoring/circuit-breakers - Get circuit breaker status
-  app.get("/api/monitoring/circuit-breakers", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/monitoring/circuit-breakers", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { circuitBreakerRegistry } = await import("../monitoring/circuit-breaker.js");
       const metrics = circuitBreakerRegistry.getAllMetrics();
@@ -60,10 +61,10 @@ export function registerMonitoringRoutes(app: Express): void {
       logger.error("Error getting circuit breaker status:", error);
       res.status(500).json({ error: "Failed to get circuit breaker status" });
     }
-  });
+  }));
 
   // GET /api/monitoring/ab-tests - Get all active A/B tests
-  app.get("/api/monitoring/ab-tests", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/monitoring/ab-tests", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { aiPromptTemplates } = await import("../../shared/schema.js");
       const { eq, inArray } = await import("drizzle-orm");
@@ -114,7 +115,7 @@ export function registerMonitoringRoutes(app: Express): void {
       logger.error("Error getting A/B test status:", error);
       res.status(500).json({ error: "Failed to get A/B test status" });
     }
-  });
+  }));
 
   // Continuous Monitoring - Run compliance check
   app.post("/api/monitoring/compliance-check/:orgId", isAuthenticated, async (req: Request, res: Response) => {

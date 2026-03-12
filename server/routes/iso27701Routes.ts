@@ -4,6 +4,7 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { db } from "../db";
 import { complianceControls, evidenceItems, evidenceControlLinks } from "@shared/schema";
 import { eq, and, sql, inArray } from "drizzle-orm";
+import { asyncHandler } from "../asyncHandler";
 
 interface ISOControl {
   id: string;
@@ -244,7 +245,7 @@ function groupByCategory(controls: ISOControl[]) {
 export function registerIso27701Routes(app: Express): void {
   logger.info("[Routes] Registering ISO 27701 privacy gap analysis routes");
 
-  app.get("/api/iso-27701/controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-27701/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       const controls = await fetchDynamicControls(orgProfileId);
@@ -253,9 +254,9 @@ export function registerIso27701Routes(app: Express): void {
       logger.error("[ISO27701] Failed to get controls:", error);
       res.status(500).json({ error: "Failed to retrieve ISO 27701 controls" });
     }
-  });
+  }));
 
-  app.get("/api/iso-27701/summary", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-27701/summary", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       const controls = await fetchDynamicControls(orgProfileId);
@@ -265,9 +266,9 @@ export function registerIso27701Routes(app: Express): void {
       logger.error("[ISO27701] Failed to get summary:", error);
       res.status(500).json({ error: "Failed to retrieve ISO 27701 summary" });
     }
-  });
+  }));
 
-  app.get("/api/iso-27701/categories", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-27701/categories", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       const controls = await fetchDynamicControls(orgProfileId);
@@ -277,9 +278,9 @@ export function registerIso27701Routes(app: Express): void {
       logger.error("[ISO27701] Failed to get categories:", error);
       res.status(500).json({ error: "Failed to retrieve ISO 27701 categories" });
     }
-  });
+  }));
 
-  app.patch("/api/iso-27701/controls/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/iso-27701/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -325,5 +326,5 @@ export function registerIso27701Routes(app: Express): void {
       logger.error("[ISO27701] Failed to update control status:", error);
       res.status(500).json({ error: "Failed to update control status" });
     }
-  });
+  }));
 }

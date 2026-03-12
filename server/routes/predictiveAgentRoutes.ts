@@ -8,6 +8,7 @@
 import { Router } from "express";
 import { predictiveComplianceAgent } from "../services/predictiveComplianceAgent";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 // Note: isAuthenticated is applied by the parent app.use() in routes.ts
@@ -28,7 +29,7 @@ function getUserId(req: any): string | undefined {
  * GET /api/predictive-agent/alerts
  * Get all predictive alerts for the authenticated org
  */
-router.get("/alerts", async (req, res) => {
+router.get("/alerts", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -40,13 +41,13 @@ router.get("/alerts", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error fetching alerts:", error);
     res.status(500).json({ error: "Failed to fetch alerts" });
   }
-});
+}));
 
 /**
  * GET /api/predictive-agent/alerts/:id
  * Get a single alert by ID (org-scoped)
  */
-router.get("/alerts/:id", async (req, res) => {
+router.get("/alerts/:id", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -62,13 +63,13 @@ router.get("/alerts/:id", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error fetching alert:", error);
     res.status(500).json({ error: "Failed to fetch alert" });
   }
-});
+}));
 
 /**
  * POST /api/predictive-agent/alerts/:id/acknowledge
  * Acknowledge an alert
  */
-router.post("/alerts/:id/acknowledge", async (req, res) => {
+router.post("/alerts/:id/acknowledge", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -85,7 +86,7 @@ router.post("/alerts/:id/acknowledge", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error acknowledging alert:", error);
     res.status(500).json({ error: "Failed to acknowledge alert" });
   }
-});
+}));
 
 /**
  * POST /api/predictive-agent/alerts/:id/resolve
@@ -95,7 +96,7 @@ router.post("/alerts/:id/acknowledge", async (req, res) => {
  *   wasCorrect=false → prediction was inaccurate → increments totalPredictions only
  *   wasCorrect=undefined → no feedback recorded (backward-compatible)
  */
-router.post("/alerts/:id/resolve", async (req, res) => {
+router.post("/alerts/:id/resolve", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -114,13 +115,13 @@ router.post("/alerts/:id/resolve", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error resolving alert:", error);
     res.status(500).json({ error: "Failed to resolve alert" });
   }
-});
+}));
 
 /**
  * GET /api/predictive-agent/models
  * List all prediction models with real accuracy stats
  */
-router.get("/models", async (req, res) => {
+router.get("/models", asyncHandler(async (req, res) => {
   try {
     const models = await predictiveComplianceAgent.getModels();
     res.json(models);
@@ -128,14 +129,14 @@ router.get("/models", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error fetching models:", error);
     res.status(500).json({ error: "Failed to fetch models" });
   }
-});
+}));
 
 /**
  * POST /api/predictive-agent/analyze
  * Trigger a full analysis pass for the authenticated org.
  * Queries real data, calls AI, deduplicates, returns new alerts.
  */
-router.post("/analyze", async (req, res) => {
+router.post("/analyze", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -155,13 +156,13 @@ router.post("/analyze", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error running analysis:", error);
     res.status(500).json({ error: "Failed to run analysis" });
   }
-});
+}));
 
 /**
  * GET /api/predictive-agent/stats
  * Get prediction statistics for the authenticated org
  */
-router.get("/stats", async (req, res) => {
+router.get("/stats", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) {
@@ -173,13 +174,13 @@ router.get("/stats", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error fetching stats:", error);
     res.status(500).json({ error: "Failed to fetch stats" });
   }
-});
+}));
 
 /**
  * GET /api/predictive-agent/status
  * Get agent execution status (is it currently running, when last ran)
  */
-router.get("/status", async (req, res) => {
+router.get("/status", asyncHandler(async (req, res) => {
   try {
     const status = predictiveComplianceAgent.getStatus();
     res.json(status);
@@ -187,14 +188,14 @@ router.get("/status", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error fetching status:", error);
     res.status(500).json({ error: "Failed to fetch status" });
   }
-});
+}));
 
 /**
  * POST /api/predictive-agent/seed
  * Initialize prediction models and run first analysis for the org.
  * Safe to call multiple times — idempotent.
  */
-router.post("/seed", async (req, res) => {
+router.post("/seed", asyncHandler(async (req, res) => {
   try {
     const orgId = getOrgId(req);
     await predictiveComplianceAgent.seedSampleData(orgId || undefined);
@@ -206,6 +207,6 @@ router.post("/seed", async (req, res) => {
     logger.error("[PredictiveAgentRoutes] Error seeding data:", error);
     res.status(500).json({ error: "Failed to seed data" });
   }
-});
+}));
 
 export default router;

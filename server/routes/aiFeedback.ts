@@ -9,13 +9,14 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { aiFeedbackService } from "../services/aiFeedbackService";
 import type { User } from "@shared/schema";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAiFeedbackRoutes(app: Express) {
   /**
    * POST /api/ai-feedback
    * Submit feedback for AI-generated content
    */
-  app.post("/api/ai-feedback", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/ai-feedback", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -83,13 +84,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error submitting AI feedback:", error);
       res.status(500).json({ error: "Failed to submit feedback" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/content/:contentId
    * Get feedback for a specific content item
    */
-  app.get("/api/ai-feedback/content/:contentId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/content/:contentId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -110,13 +111,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching content feedback:", error);
       res.status(500).json({ error: "Failed to fetch feedback" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/recent
    * Get recent feedback for the organization
    */
-  app.get("/api/ai-feedback/recent", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/recent", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -136,13 +137,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching recent feedback:", error);
       res.status(500).json({ error: "Failed to fetch recent feedback" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/analytics
    * Get feedback analytics for the organization
    */
-  app.get("/api/ai-feedback/analytics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/analytics", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -164,13 +165,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching feedback analytics:", error);
       res.status(500).json({ error: "Failed to fetch analytics" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/platform-analytics (Admin only)
    * Get platform-wide feedback analytics
    */
-  app.get("/api/ai-feedback/platform-analytics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/platform-analytics", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
 
@@ -190,13 +191,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching platform analytics:", error);
       res.status(500).json({ error: "Failed to fetch platform analytics" });
     }
-  });
+  }));
 
   /**
    * PATCH /api/ai-feedback/:id/review (Admin only)
    * Update feedback status (admin review)
    */
-  app.patch("/api/ai-feedback/:id/review", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/ai-feedback/:id/review", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const feedbackId = parseInt(req.params.id);
@@ -231,14 +232,14 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error updating feedback status:", error);
       res.status(500).json({ error: "Failed to update feedback status" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/satisfaction-trend
    * Weekly satisfaction trend over N weeks.
    * Addresses NIST AI 800-4 human factors gap (feedback loop measurement).
    */
-  app.get("/api/ai-feedback/satisfaction-trend", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/satisfaction-trend", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -252,14 +253,14 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching satisfaction trend:", error);
       res.status(500).json({ error: "Failed to fetch satisfaction trend" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/loop-effectiveness (Admin only)
    * Feedback loop closure rate — measures whether negative feedback gets actioned.
    * Addresses NIST AI 800-4 human factors gap (feedback loop measurement).
    */
-  app.get("/api/ai-feedback/loop-effectiveness", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/loop-effectiveness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
@@ -271,13 +272,13 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching loop effectiveness:", error);
       res.status(500).json({ error: "Failed to fetch feedback loop effectiveness" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-feedback/pending (Admin only)
    * Get pending feedback for review
    */
-  app.get("/api/ai-feedback/pending", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-feedback/pending", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
 
@@ -297,5 +298,5 @@ export function registerAiFeedbackRoutes(app: Express) {
       logger.error("Error fetching pending feedback:", error);
       res.status(500).json({ error: "Failed to fetch pending feedback" });
     }
-  });
+  }));
 }

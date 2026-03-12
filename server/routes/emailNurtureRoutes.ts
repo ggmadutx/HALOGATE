@@ -9,6 +9,7 @@ import { z } from "zod";
 import { subscribeToNurture, unsubscribeFromNurture, type LeadMagnetType } from "../services/emailNurtureService";
 import { logger } from "../lib/logger";
 import { rateLimit } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 function escapeHtml(str: string): string {
   return str
@@ -27,7 +28,7 @@ const router = Router();
  * Subscribe a contact to an email nurture sequence
  * (Public endpoint - no auth required)
  */
-router.post("/subscribe", rateLimit(10), async (req: Request, res: Response) => {
+router.post("/subscribe", rateLimit(10), asyncHandler(async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       email: z.string().email(),
@@ -62,7 +63,7 @@ router.post("/subscribe", rateLimit(10), async (req: Request, res: Response) => 
       error: "Failed to subscribe to nurture sequence",
     });
   }
-});
+}));
 
 /**
  * POST /api/nurture/unsubscribe
@@ -70,7 +71,7 @@ router.post("/subscribe", rateLimit(10), async (req: Request, res: Response) => 
  * Unsubscribe from email nurture sequences
  * (Public endpoint - no auth required)
  */
-router.post("/unsubscribe", rateLimit(10), async (req: Request, res: Response) => {
+router.post("/unsubscribe", rateLimit(10), asyncHandler(async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       email: z.string().email(),
@@ -98,7 +99,7 @@ router.post("/unsubscribe", rateLimit(10), async (req: Request, res: Response) =
       error: "Failed to unsubscribe",
     });
   }
-});
+}));
 
 /**
  * GET /api/nurture/unsubscribe

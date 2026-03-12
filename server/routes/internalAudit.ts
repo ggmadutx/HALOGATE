@@ -5,6 +5,7 @@ import { eq, desc, and, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -17,7 +18,7 @@ export function registerInternalAuditRoutes(app: Express): void {
 
   const authMiddleware = [isAuthenticated, requireRole(...ALLOWED_ROLES)];
 
-  app.get("/api/internal-audit/summary", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit/summary", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -58,9 +59,9 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to get audit summary:", error);
       return sendError(res, "Failed to retrieve audit summary");
     }
-  });
+  }));
 
-  app.get("/api/internal-audit/schedule", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit/schedule", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -89,9 +90,9 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to get audit schedule:", error);
       return sendError(res, "Failed to retrieve audit schedule");
     }
-  });
+  }));
 
-  app.get("/api/internal-audit/audits", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit/audits", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -107,9 +108,9 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to list audits:", error);
       return sendError(res, "Failed to retrieve audits");
     }
-  });
+  }));
 
-  app.get("/api/internal-audit/audits/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit/audits/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -127,9 +128,9 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to get audit:", error);
       return sendError(res, "Failed to retrieve audit");
     }
-  });
+  }));
 
-  app.post("/api/internal-audit/audits", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/internal-audit/audits", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -146,9 +147,9 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to create audit:", error);
       return sendError(res, "Failed to create audit");
     }
-  });
+  }));
 
-  app.patch("/api/internal-audit/audits/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audit/audits/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -178,5 +179,5 @@ export function registerInternalAuditRoutes(app: Express): void {
       logger.error("[InternalAudit] Failed to update audit:", error);
       return sendError(res, "Failed to update audit");
     }
-  });
+  }));
 }

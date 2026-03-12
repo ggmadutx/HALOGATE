@@ -6,10 +6,11 @@ import { db } from "../db";
 import { demoAccessLinks } from "@shared/schema";
 import { and, eq, isNull, gt } from "drizzle-orm";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
-router.post("/enter/:token", async (req, res) => {
+router.post("/enter/:token", asyncHandler(async (req, res) => {
   try {
     const { token } = req.params;
     const link = await demoAccessService.validateDemoToken(token);
@@ -46,9 +47,9 @@ router.post("/enter/:token", async (req, res) => {
     logger.error("Demo access error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/validate/:token", async (req, res) => {
+router.get("/validate/:token", asyncHandler(async (req, res) => {
   try {
     const { token } = req.params;
     const links = await db
@@ -78,11 +79,11 @@ router.get("/validate/:token", async (req, res) => {
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 router.use("/admin", isAuthenticated);
 
-router.post("/admin/links", async (req, res) => {
+router.post("/admin/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["admin", "halogate_admin"].includes(user?.role)) {
@@ -110,9 +111,9 @@ router.post("/admin/links", async (req, res) => {
     logger.error("Create demo link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/admin/links", async (req, res) => {
+router.get("/admin/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["admin", "halogate_admin"].includes(user?.role)) {
@@ -125,9 +126,9 @@ router.get("/admin/links", async (req, res) => {
     logger.error("List demo links error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.delete("/admin/links/:id", async (req, res) => {
+router.delete("/admin/links/:id", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["admin", "halogate_admin"].includes(user?.role)) {
@@ -140,9 +141,9 @@ router.delete("/admin/links/:id", async (req, res) => {
     logger.error("Revoke demo link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/admin/links/:id/stats", async (req, res) => {
+router.get("/admin/links/:id/stats", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["admin", "halogate_admin"].includes(user?.role)) {
@@ -155,11 +156,11 @@ router.get("/admin/links/:id/stats", async (req, res) => {
     logger.error("Demo link stats error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 router.use("/partner", isAuthenticated);
 
-router.post("/partner/links", async (req, res) => {
+router.post("/partner/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["partner"].includes(user?.role)) {
@@ -187,9 +188,9 @@ router.post("/partner/links", async (req, res) => {
     logger.error("Create demo link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/partner/links", async (req, res) => {
+router.get("/partner/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["partner"].includes(user?.role)) {
@@ -202,9 +203,9 @@ router.get("/partner/links", async (req, res) => {
     logger.error("List demo links error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.delete("/partner/links/:id", async (req, res) => {
+router.delete("/partner/links/:id", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["partner"].includes(user?.role)) {
@@ -231,9 +232,9 @@ router.delete("/partner/links/:id", async (req, res) => {
     logger.error("Revoke demo link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/partner/links/:id/stats", async (req, res) => {
+router.get("/partner/links/:id/stats", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     if (!["partner"].includes(user?.role)) {
@@ -260,11 +261,11 @@ router.get("/partner/links/:id/stats", async (req, res) => {
     logger.error("Demo link stats error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 router.use("/share", isAuthenticated);
 
-router.post("/share/links", async (req, res) => {
+router.post("/share/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     const { colleagueName, colleagueEmail, scenario } = req.body;
@@ -298,9 +299,9 @@ router.post("/share/links", async (req, res) => {
     logger.error("Create share link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.get("/share/links", async (req, res) => {
+router.get("/share/links", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
     const links = await demoAccessService.listDemoLinks(user.claims.sub);
@@ -309,9 +310,9 @@ router.get("/share/links", async (req, res) => {
     logger.error("List share links error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
-router.delete("/share/links/:id", async (req, res) => {
+router.delete("/share/links/:id", asyncHandler(async (req, res) => {
   try {
     const user = req.user as any;
 
@@ -335,6 +336,6 @@ router.delete("/share/links/:id", async (req, res) => {
     logger.error("Revoke share link error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 export default router;

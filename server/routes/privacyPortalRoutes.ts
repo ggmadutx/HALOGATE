@@ -9,12 +9,13 @@ import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { regulatoryIntelligenceService } from "../services/regulatoryIntelligenceService";
 import { insertIntegrationSchema, insertThirdPartyVendorSchema, insertVendorAssessmentSchema, insertVendorQuestionnaireSchema } from "@shared/schema";
 import { nanoid } from "nanoid";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerPrivacyPortalRoutes(app: Express) {
 // ===== Regulatory Intelligence Monitoring Endpoints =====
 
 // GET /api/regulatory-intelligence/status - Get monitoring status
-app.get("/api/regulatory-intelligence/status", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/regulatory-intelligence/status", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const status = regulatoryIntelligenceService.getMonitoringStatus();
     const lastFetch = regulatoryIntelligenceService.getLastFetchTime();
@@ -28,10 +29,10 @@ app.get("/api/regulatory-intelligence/status", isAuthenticated, requireRole("adm
     logger.error("Error getting regulatory intelligence status:", error);
     res.status(500).json({ error: "Failed to get regulatory intelligence status" });
   }
-});
+}));
 
 // POST /api/regulatory-intelligence/start - Start monitoring
-app.post("/api/regulatory-intelligence/start", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/start", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     regulatoryIntelligenceService.startMonitoring();
     await logAuditEvent(req, "UPDATE", "regulatory_intelligence", "monitoring", "Started regulatory intelligence monitoring");
@@ -40,10 +41,10 @@ app.post("/api/regulatory-intelligence/start", isAuthenticated, requireRole("adm
     logger.error("Error starting regulatory intelligence monitoring:", error);
     res.status(500).json({ error: "Failed to start monitoring" });
   }
-});
+}));
 
 // POST /api/regulatory-intelligence/stop - Stop monitoring
-app.post("/api/regulatory-intelligence/stop", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/stop", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     regulatoryIntelligenceService.stopMonitoring();
     await logAuditEvent(req, "UPDATE", "regulatory_intelligence", "monitoring", "Stopped regulatory intelligence monitoring");
@@ -52,10 +53,10 @@ app.post("/api/regulatory-intelligence/stop", isAuthenticated, requireRole("admi
     logger.error("Error stopping regulatory intelligence monitoring:", error);
     res.status(500).json({ error: "Failed to stop monitoring" });
   }
-});
+}));
 
 // POST /api/regulatory-intelligence/fetch - Trigger manual fetch
-app.post("/api/regulatory-intelligence/fetch", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/fetch", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const result = await regulatoryIntelligenceService.triggerManualFetch();
     await logAuditEvent(req, "CREATE", "regulatory_intelligence", "manual_fetch", `Manual fetch: ${result.itemsSaved} new alerts`);
@@ -64,10 +65,10 @@ app.post("/api/regulatory-intelligence/fetch", isAuthenticated, requireRole("adm
     logger.error("Error triggering manual regulatory fetch:", error);
     res.status(500).json({ error: "Failed to trigger manual fetch" });
   }
-});
+}));
 
 // GET /api/regulatory-intelligence/sources - Get configured sources
-app.get("/api/regulatory-intelligence/sources", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/regulatory-intelligence/sources", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const sources = regulatoryIntelligenceService.getSources();
     res.json(sources);
@@ -75,10 +76,10 @@ app.get("/api/regulatory-intelligence/sources", isAuthenticated, requireRole("ad
     logger.error("Error getting regulatory intelligence sources:", error);
     res.status(500).json({ error: "Failed to get sources" });
   }
-});
+}));
 
 // GET /api/regulatory-intelligence/history - Get fetch history
-app.get("/api/regulatory-intelligence/history", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/regulatory-intelligence/history", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const history = regulatoryIntelligenceService.getFetchHistory();
     res.json(history);
@@ -86,10 +87,10 @@ app.get("/api/regulatory-intelligence/history", isAuthenticated, requireRole("ad
     logger.error("Error getting regulatory intelligence history:", error);
     res.status(500).json({ error: "Failed to get fetch history" });
   }
-});
+}));
 
 // POST /api/regulatory-intelligence/seed - Seed sample regulatory alerts for demo/testing
-app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { seedRegulatoryAlerts } = await import("../seeds/regulatoryAlertsSeed");
     const result = await seedRegulatoryAlerts();
@@ -99,11 +100,11 @@ app.post("/api/regulatory-intelligence/seed", isAuthenticated, requireRole("admi
     logger.error("Error seeding regulatory alerts:", error);
     res.status(500).json({ error: "Failed to seed regulatory alerts" });
   }
-});
+}));
 
 
 // POST /api/mica-dora/incidents/seed - Seed sample MiCA/DORA incidents for demo/testing
-app.post("/api/mica-dora/incidents/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/mica-dora/incidents/seed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { seedMicaDoraIncidents } = await import("../seeds/micaDoraIncidentsSeed");
     const result = await seedMicaDoraIncidents();
@@ -113,7 +114,7 @@ app.post("/api/mica-dora/incidents/seed", isAuthenticated, requireRole("admin", 
     logger.error("Error seeding MiCA/DORA incidents:", error);
     res.status(500).json({ error: "Failed to seed MiCA/DORA incidents" });
   }
-});
+}));
 // ===== Integrations Endpoints =====
 
 // GET /api/integrations - List all integrations
@@ -142,7 +143,7 @@ app.get("/api/integrations/:id", isAuthenticated, async (req: Request, res: Resp
 });
 
 // POST /api/integrations - Add integration
-app.post("/api/integrations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertIntegrationSchema), async (req: Request, res: Response) => {
+app.post("/api/integrations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertIntegrationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const integration = await storage.createIntegration(req.body);
     await logAuditEvent(req, "CREATE", "integration", integration.id, integration.name);
@@ -151,10 +152,10 @@ app.post("/api/integrations", isAuthenticated, requireRole("admin", "compliance_
     logger.error("Error creating integration:", error);
     res.status(500).json({ error: "Failed to create integration" });
   }
-});
+}));
 
 // PATCH /api/integrations/:id - Update config
-app.patch("/api/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const integration = await storage.updateIntegration(req.params.id, req.body);
     if (!integration) {
@@ -166,10 +167,10 @@ app.patch("/api/integrations/:id", isAuthenticated, requireRole("admin", "haloga
     logger.error("Error updating integration:", error);
     res.status(500).json({ error: "Failed to update integration" });
   }
-});
+}));
 
 // DELETE /api/integrations/:id - Remove integration
-app.delete("/api/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const integration = await storage.getIntegration(req.params.id);
     if (!integration) {
@@ -182,7 +183,7 @@ app.delete("/api/integrations/:id", isAuthenticated, requireRole("admin", "halog
     logger.error("Error deleting integration:", error);
     res.status(500).json({ error: "Failed to delete integration" });
   }
-});
+}));
 
 // POST /api/integrations/:id/test - Test connection
 app.post("/api/integrations/:id/test", isAuthenticated, async (req: Request, res: Response) => {
@@ -267,7 +268,7 @@ app.get("/api/third-party/vendors", isAuthenticated, async (req: Request, res: R
 });
 
 // POST /api/third-party/vendors - Create new vendor
-app.post("/api/third-party/vendors", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertThirdPartyVendorSchema), async (req: Request, res: Response) => {
+app.post("/api/third-party/vendors", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertThirdPartyVendorSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -281,7 +282,7 @@ app.post("/api/third-party/vendors", isAuthenticated, requireRole("admin", "comp
     logger.error("Error creating third-party vendor:", error);
     res.status(500).json({ error: "Failed to create vendor" });
   }
-});
+}));
 
 // GET /api/third-party/vendors/:id - Get vendor by ID
 app.get("/api/third-party/vendors/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -298,7 +299,7 @@ app.get("/api/third-party/vendors/:id", isAuthenticated, async (req: Request, re
 });
 
 // PATCH /api/third-party/vendors/:id - Update vendor
-app.patch("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.patch("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const vendor = await storage.updateThirdPartyVendor(req.params.id, req.body);
     if (!vendor) {
@@ -310,10 +311,10 @@ app.patch("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin", 
     logger.error("Error updating third-party vendor:", error);
     res.status(500).json({ error: "Failed to update vendor" });
   }
-});
+}));
 
 // DELETE /api/third-party/vendors/:id - Delete vendor
-app.delete("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.delete("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const vendor = await storage.getThirdPartyVendor(req.params.id);
     if (!vendor) {
@@ -326,7 +327,7 @@ app.delete("/api/third-party/vendors/:id", isAuthenticated, requireRole("admin",
     logger.error("Error deleting third-party vendor:", error);
     res.status(500).json({ error: "Failed to delete vendor" });
   }
-});
+}));
 
 // GET /api/third-party/vendors/:id/assessments - List assessments for vendor
 app.get("/api/third-party/vendors/:id/assessments", isAuthenticated, async (req: Request, res: Response) => {
@@ -340,7 +341,7 @@ app.get("/api/third-party/vendors/:id/assessments", isAuthenticated, async (req:
 });
 
 // POST /api/third-party/vendors/:id/assessments - Create assessment for vendor
-app.post("/api/third-party/vendors/:id/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertVendorAssessmentSchema), async (req: Request, res: Response) => {
+app.post("/api/third-party/vendors/:id/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertVendorAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const assessment = await storage.createVendorAssessment({
@@ -354,7 +355,7 @@ app.post("/api/third-party/vendors/:id/assessments", isAuthenticated, requireRol
     logger.error("Error creating vendor assessment:", error);
     res.status(500).json({ error: "Failed to create assessment" });
   }
-});
+}));
 
 // GET /api/third-party/vendors/:id/questionnaires - List questionnaires for vendor
 app.get("/api/third-party/vendors/:id/questionnaires", isAuthenticated, async (req: Request, res: Response) => {
@@ -368,7 +369,7 @@ app.get("/api/third-party/vendors/:id/questionnaires", isAuthenticated, async (r
 });
 
 // POST /api/third-party/vendors/:id/questionnaires - Create questionnaire for vendor
-app.post("/api/third-party/vendors/:id/questionnaires", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertVendorQuestionnaireSchema), async (req: Request, res: Response) => {
+app.post("/api/third-party/vendors/:id/questionnaires", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertVendorQuestionnaireSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const questionnaire = await storage.createVendorQuestionnaire({
       ...req.body,
@@ -380,14 +381,14 @@ app.post("/api/third-party/vendors/:id/questionnaires", isAuthenticated, require
     logger.error("Error creating vendor questionnaire:", error);
     res.status(500).json({ error: "Failed to create questionnaire" });
   }
-});
+}));
 
 // ===== Enhanced Privacy Portal (Public DSAR Portal) =====
 
 // PUBLIC ENDPOINTS (no auth required)
 
 // GET /api/privacy-portal/:orgSlug/config - Get portal config for public display
-app.get("/api/privacy-portal/:orgSlug/config", async (req: Request, res: Response) => {
+app.get("/api/privacy-portal/:orgSlug/config", asyncHandler(async (req: Request, res: Response) => {
   try {
     const config = await storage.getPrivacyPortalConfigByOrgSlug(req.params.orgSlug);
     if (!config || !config.portalEnabled) {
@@ -407,11 +408,11 @@ app.get("/api/privacy-portal/:orgSlug/config", async (req: Request, res: Respons
     logger.error("Error fetching privacy portal config:", error);
     res.status(500).json({ error: "Failed to fetch portal configuration" });
   }
-});
+}));
 
 // POST /api/privacy-portal/:orgSlug/submit - Submit DSAR request (returns tracking code)
 // Rate limited: 5 requests per IP per hour to prevent abuse
-app.post("/api/privacy-portal/:orgSlug/submit", async (req: Request, res: Response) => {
+app.post("/api/privacy-portal/:orgSlug/submit", asyncHandler(async (req: Request, res: Response) => {
   try {
     // Rate limiting check
     const clientIp = req.ip || req.socket.remoteAddress || "unknown";
@@ -468,10 +469,10 @@ app.post("/api/privacy-portal/:orgSlug/submit", async (req: Request, res: Respon
     logger.error("Error submitting DSAR request:", error);
     res.status(500).json({ error: "Failed to submit request" });
   }
-});
+}));
 
 // GET /api/privacy-portal/status/:trackingCode - Check request status by tracking code
-app.get("/api/privacy-portal/status/:trackingCode", async (req: Request, res: Response) => {
+app.get("/api/privacy-portal/status/:trackingCode", asyncHandler(async (req: Request, res: Response) => {
   try {
     const request = await storage.getPublicDsarRequestByTrackingCode(req.params.trackingCode);
     if (!request) {
@@ -488,7 +489,7 @@ app.get("/api/privacy-portal/status/:trackingCode", async (req: Request, res: Re
     logger.error("Error fetching request status:", error);
     res.status(500).json({ error: "Failed to fetch request status" });
   }
-});
+}));
 
 // AUTHENTICATED ADMIN ENDPOINTS
 
@@ -515,7 +516,7 @@ app.get("/api/privacy-portal/config", isAuthenticated, async (req: Request, res:
 });
 
 // PUT /api/privacy-portal/config - Update portal config
-app.put("/api/privacy-portal/config", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.put("/api/privacy-portal/config", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -539,7 +540,7 @@ app.put("/api/privacy-portal/config", isAuthenticated, requireRole("admin", "com
     logger.error("Error updating portal config:", error);
     res.status(500).json({ error: "Failed to update portal configuration" });
   }
-});
+}));
 
 // GET /api/privacy-portal/requests - List all public submissions for org
 app.get("/api/privacy-portal/requests", isAuthenticated, async (req: Request, res: Response) => {
@@ -558,7 +559,7 @@ app.get("/api/privacy-portal/requests", isAuthenticated, async (req: Request, re
 });
 
 // PATCH /api/privacy-portal/requests/:id - Update request status
-app.patch("/api/privacy-portal/requests/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.patch("/api/privacy-portal/requests/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const request = await storage.getPublicDsarRequest(req.params.id);
     if (!request) {
@@ -578,7 +579,7 @@ app.patch("/api/privacy-portal/requests/:id", isAuthenticated, requireRole("admi
     logger.error("Error updating public DSAR request:", error);
     res.status(500).json({ error: "Failed to update request" });
   }
-});
+}));
 
 // ===== Regulatory Intelligence Updates =====
 
@@ -594,7 +595,7 @@ app.get("/api/regulatory-intelligence/updates", isAuthenticated, async (req: Req
 });
 
 // POST /api/regulatory-intelligence/updates - Create a regulatory update
-app.post("/api/regulatory-intelligence/updates", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/updates", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const update = await storage.createRegulatoryUpdate(req.body);
     await logAuditEvent(req, "CREATE", "regulatory_update", update.id, `Created: ${update.title}`);
@@ -606,7 +607,7 @@ app.post("/api/regulatory-intelligence/updates", isAuthenticated, requireRole("a
     logger.error("Error creating regulatory update:", error);
     res.status(500).json({ error: "Failed to create regulatory update" });
   }
-});
+}));
 
 // GET /api/regulatory-intelligence/updates/:id - Get a specific regulatory update
 app.get("/api/regulatory-intelligence/updates/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -661,7 +662,7 @@ app.get("/api/regulatory-intelligence/subscriptions", isAuthenticated, async (re
 });
 
 // PUT /api/regulatory-intelligence/subscriptions - Update or create subscription
-app.put("/api/regulatory-intelligence/subscriptions", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.put("/api/regulatory-intelligence/subscriptions", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -678,7 +679,7 @@ app.put("/api/regulatory-intelligence/subscriptions", isAuthenticated, requireRo
     logger.error("Error updating regulatory subscription:", error);
     res.status(500).json({ error: "Failed to update subscription" });
   }
-});
+}));
 
 // GET /api/regulatory-intelligence/updates/:id/impact-analysis - Get impact analyses for an update
 app.get("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthenticated, async (req: Request, res: Response) => {
@@ -692,7 +693,7 @@ app.get("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthentica
 });
 
 // POST /api/regulatory-intelligence/updates/:id/impact-analysis - Create impact analysis
-app.post("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const update = await storage.getRegulatoryUpdate(req.params.id);
     if (!update) {
@@ -712,10 +713,10 @@ app.post("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthentic
     logger.error("Error creating impact analysis:", error);
     res.status(500).json({ error: "Failed to create impact analysis" });
   }
-});
+}));
 
 // PATCH /api/regulatory-intelligence/impact-analysis/:id - Update impact analysis
-app.patch("/api/regulatory-intelligence/impact-analysis/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+app.patch("/api/regulatory-intelligence/impact-analysis/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getRegulatoryImpactAnalysis(req.params.id);
     if (!existing) {
@@ -728,7 +729,7 @@ app.patch("/api/regulatory-intelligence/impact-analysis/:id", isAuthenticated, r
     logger.error("Error updating impact analysis:", error);
     res.status(500).json({ error: "Failed to update impact analysis" });
   }
-});
+}));
 
 // GET /api/regulatory-intelligence/impact-analyses - Get all impact analyses for org
 app.get("/api/regulatory-intelligence/impact-analyses", isAuthenticated, async (req: Request, res: Response) => {

@@ -12,6 +12,7 @@ import { logger } from "../logger";
 import { db } from '../db';
 import { policies } from '@shared/schema';
 import { eq, sql } from 'drizzle-orm';
+import { asyncHandler } from "../asyncHandler";
 
 interface GovernanceAnchorResult {
   merkleRoot: string;
@@ -39,7 +40,7 @@ function computeMerkleRoot(hashes: string[]): string {
 }
 
 export function registerTestnetAnchorRoutes(app: Express) {
-  app.get('/api/testnet-anchor/status', async (_req: Request, res: Response) => {
+  app.get('/api/testnet-anchor/status', asyncHandler(async (_req: Request, res: Response) => {
     try {
       const isLive = testnetAnchorService.isReady();
       const isSimulation = testnetAnchorService.isSimulationMode();
@@ -67,9 +68,9 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Status error:', error.message);
       res.status(500).json({ error: 'Failed to get anchor status' });
     }
-  });
+  }));
 
-  app.get('/api/testnet-anchor/evidence', async (req: Request, res: Response) => {
+  app.get('/api/testnet-anchor/evidence', asyncHandler(async (req: Request, res: Response) => {
     try {
       const limit = parseInt(req.query.limit as string) || 20;
       const type = req.query.type as string;
@@ -92,9 +93,9 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Evidence fetch error:', error.message);
       res.status(500).json({ error: 'Failed to fetch evidence' });
     }
-  });
+  }));
 
-  app.get('/api/testnet-anchor/evidence/:id', async (req: Request, res: Response) => {
+  app.get('/api/testnet-anchor/evidence/:id', asyncHandler(async (req: Request, res: Response) => {
     try {
       const evidence = testnetAnchorService.getAnchoredEvidence(req.params.id);
       
@@ -107,7 +108,7 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Evidence lookup error:', error.message);
       res.status(500).json({ error: 'Failed to fetch evidence' });
     }
-  });
+  }));
 
   app.post('/api/testnet-anchor/travel-rule', isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -296,7 +297,7 @@ export function registerTestnetAnchorRoutes(app: Express) {
     }
   });
 
-  app.get('/api/testnet-anchor/stats', async (_req: Request, res: Response) => {
+  app.get('/api/testnet-anchor/stats', asyncHandler(async (_req: Request, res: Response) => {
     try {
       const dbStats = await testnetAnchorService.getDbStats();
       res.json(dbStats);
@@ -304,7 +305,7 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Stats error:', error.message);
       res.status(500).json({ error: 'Failed to get stats' });
     }
-  });
+  }));
 
   app.post('/api/testnet-anchor/governance-batch', isAuthenticated, async (_req: Request, res: Response) => {
     try {
@@ -377,7 +378,7 @@ export function registerTestnetAnchorRoutes(app: Express) {
     }
   });
 
-  app.get('/api/testnet-anchor/governance-status', async (_req: Request, res: Response) => {
+  app.get('/api/testnet-anchor/governance-status', asyncHandler(async (_req: Request, res: Response) => {
     try {
       const result = await db.execute(sql`SELECT * FROM audit_trail_anchors WHERE anchor_type = 'governance_framework' ORDER BY anchor_date DESC LIMIT 1`);
       const rows = result.rows || result;
@@ -422,10 +423,10 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Governance status error:', error.message);
       res.status(500).json({ error: 'Failed to get governance status' });
     }
-  });
+  }));
 
   // Public demo endpoint for live blockchain anchoring demonstration
-  app.post('/api/testnet-anchor/demo', async (req: Request, res: Response) => {
+  app.post('/api/testnet-anchor/demo', asyncHandler(async (req: Request, res: Response) => {
     try {
       const { evidenceType, network } = req.body;
       const targetNetwork = network || 'ethereum-sepolia';
@@ -494,5 +495,5 @@ export function registerTestnetAnchorRoutes(app: Express) {
       logger.error('[TestnetAnchor] Demo anchor error:', error.message);
       res.status(500).json({ error: 'Failed to anchor demo evidence: ' + error.message });
     }
-  });
+  }));
 }

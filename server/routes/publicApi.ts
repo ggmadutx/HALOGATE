@@ -6,6 +6,7 @@ import { createRateLimit, RateLimitPresets } from "../middleware/rateLimit";
 import { awsSESService as AWSSESServiceInstance } from "../aws/awsSESService";
 import { db } from "../db";
 import { pageViews } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 const demoRequestSchema = z.object({
   companyName: z.string().min(1).max(500),
@@ -307,7 +308,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
 
   const { getDuskNetworkStatus, getAllDuskNetworkStatus } = await import("../services/duskNetwork");
   
-  app.get("/api/public/dusk/status/:network", async (req: Request, res: Response) => {
+  app.get("/api/public/dusk/status/:network", asyncHandler(async (req: Request, res: Response) => {
     try {
       const network = req.params.network as "mainnet" | "testnet";
       if (network !== "mainnet" && network !== "testnet") {
@@ -319,9 +320,9 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching Dusk network status:", error);
       res.status(500).json({ error: error.message || "Failed to fetch Dusk network status" });
     }
-  });
+  }));
   
-  app.get("/api/public/dusk/status", async (req: Request, res: Response) => {
+  app.get("/api/public/dusk/status", asyncHandler(async (req: Request, res: Response) => {
     try {
       const status = await getAllDuskNetworkStatus();
       res.json(status);
@@ -329,11 +330,11 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching Dusk network status:", error);
       res.status(500).json({ error: error.message || "Failed to fetch Dusk network status" });
     }
-  });
+  }));
 
   const { getAllChainStatuses, getChainStatus, getChainStatusesByCategory, getAvailableChains, getChainCount } = await import("../services/multiChainNetwork");
   
-  app.get("/api/public/chains", async (req: Request, res: Response) => {
+  app.get("/api/public/chains", asyncHandler(async (req: Request, res: Response) => {
     try {
       const chains = getAvailableChains();
       const count = getChainCount();
@@ -342,9 +343,9 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching available chains:", error);
       res.status(500).json({ error: error.message || "Failed to fetch chains" });
     }
-  });
+  }));
 
-  app.get("/api/public/chains/status", async (req: Request, res: Response) => {
+  app.get("/api/public/chains/status", asyncHandler(async (req: Request, res: Response) => {
     try {
       const statuses = await getAllChainStatuses();
       const connected = statuses.filter((s: any) => s.status === 'connected').length;
@@ -357,9 +358,9 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching chain statuses:", error);
       res.status(500).json({ error: error.message || "Failed to fetch chain statuses" });
     }
-  });
+  }));
 
-  app.get("/api/public/chains/status/:chainId", async (req: Request, res: Response) => {
+  app.get("/api/public/chains/status/:chainId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const status = await getChainStatus(req.params.chainId);
       if (!status) {
@@ -370,9 +371,9 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching chain status:", error);
       res.status(500).json({ error: error.message || "Failed to fetch chain status" });
     }
-  });
+  }));
 
-  app.get("/api/public/chains/category/:category", async (req: Request, res: Response) => {
+  app.get("/api/public/chains/category/:category", asyncHandler(async (req: Request, res: Response) => {
     try {
       const statuses = await getChainStatusesByCategory(req.params.category);
       res.json({ category: req.params.category, statuses });
@@ -380,7 +381,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.error("Error fetching chain statuses by category:", error);
       res.status(500).json({ error: error.message || "Failed to fetch chain statuses" });
     }
-  });
+  }));
 
   app.post("/api/public/compliance-calculator", complianceCalculatorRateLimit, async (req: Request, res: Response) => {
     try {

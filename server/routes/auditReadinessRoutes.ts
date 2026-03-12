@@ -10,6 +10,7 @@ import {
 } from "@shared/schema-audit-readiness";
 import { eq, and, desc } from "drizzle-orm";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   return (req as any).user?.claims?.metadata?.orgProfileId || null;
@@ -19,7 +20,7 @@ export const ismsRoleDescriptionsRouter = Router();
 export const orgChartArtifactsRouter = Router();
 export const backgroundChecksRouter = Router();
 
-ismsRoleDescriptionsRouter.get("/", async (req: Request, res: Response) => {
+ismsRoleDescriptionsRouter.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -35,9 +36,9 @@ ismsRoleDescriptionsRouter.get("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to list ISMS role descriptions:", error);
     return res.status(500).json({ error: "Failed to retrieve ISMS role descriptions" });
   }
-});
+}));
 
-ismsRoleDescriptionsRouter.get("/:id", async (req: Request, res: Response) => {
+ismsRoleDescriptionsRouter.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -55,9 +56,9 @@ ismsRoleDescriptionsRouter.get("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to get ISMS role description:", error);
     return res.status(500).json({ error: "Failed to retrieve ISMS role description" });
   }
-});
+}));
 
-ismsRoleDescriptionsRouter.post("/", async (req: Request, res: Response) => {
+ismsRoleDescriptionsRouter.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -74,9 +75,9 @@ ismsRoleDescriptionsRouter.post("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to create ISMS role description:", error);
     return res.status(500).json({ error: "Failed to create ISMS role description" });
   }
-});
+}));
 
-ismsRoleDescriptionsRouter.put("/:id", async (req: Request, res: Response) => {
+ismsRoleDescriptionsRouter.put("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -106,9 +107,9 @@ ismsRoleDescriptionsRouter.put("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to update ISMS role description:", error);
     return res.status(500).json({ error: "Failed to update ISMS role description" });
   }
-});
+}));
 
-ismsRoleDescriptionsRouter.delete("/:id", async (req: Request, res: Response) => {
+ismsRoleDescriptionsRouter.delete("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -130,9 +131,9 @@ ismsRoleDescriptionsRouter.delete("/:id", async (req: Request, res: Response) =>
     logger.error("[AuditReadiness] Failed to delete ISMS role description:", error);
     return res.status(500).json({ error: "Failed to delete ISMS role description" });
   }
-});
+}));
 
-orgChartArtifactsRouter.get("/", async (req: Request, res: Response) => {
+orgChartArtifactsRouter.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -148,9 +149,9 @@ orgChartArtifactsRouter.get("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to list org chart artifacts:", error);
     return res.status(500).json({ error: "Failed to retrieve org chart artifacts" });
   }
-});
+}));
 
-orgChartArtifactsRouter.get("/:id", async (req: Request, res: Response) => {
+orgChartArtifactsRouter.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -168,9 +169,9 @@ orgChartArtifactsRouter.get("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to get org chart artifact:", error);
     return res.status(500).json({ error: "Failed to retrieve org chart artifact" });
   }
-});
+}));
 
-orgChartArtifactsRouter.post("/", async (req: Request, res: Response) => {
+orgChartArtifactsRouter.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -187,9 +188,9 @@ orgChartArtifactsRouter.post("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to create org chart artifact:", error);
     return res.status(500).json({ error: "Failed to create org chart artifact" });
   }
-});
+}));
 
-orgChartArtifactsRouter.put("/:id", async (req: Request, res: Response) => {
+orgChartArtifactsRouter.put("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -219,9 +220,9 @@ orgChartArtifactsRouter.put("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to update org chart artifact:", error);
     return res.status(500).json({ error: "Failed to update org chart artifact" });
   }
-});
+}));
 
-backgroundChecksRouter.get("/", async (req: Request, res: Response) => {
+backgroundChecksRouter.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -237,9 +238,9 @@ backgroundChecksRouter.get("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to list background checks:", error);
     return res.status(500).json({ error: "Failed to retrieve background checks" });
   }
-});
+}));
 
-backgroundChecksRouter.get("/:id", async (req: Request, res: Response) => {
+backgroundChecksRouter.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -257,9 +258,9 @@ backgroundChecksRouter.get("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to get background check:", error);
     return res.status(500).json({ error: "Failed to retrieve background check" });
   }
-});
+}));
 
-backgroundChecksRouter.post("/", async (req: Request, res: Response) => {
+backgroundChecksRouter.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -276,9 +277,9 @@ backgroundChecksRouter.post("/", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to create background check:", error);
     return res.status(500).json({ error: "Failed to create background check" });
   }
-});
+}));
 
-backgroundChecksRouter.put("/:id", async (req: Request, res: Response) => {
+backgroundChecksRouter.put("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) return res.status(400).json({ error: "Organization profile ID required" });
@@ -308,4 +309,4 @@ backgroundChecksRouter.put("/:id", async (req: Request, res: Response) => {
     logger.error("[AuditReadiness] Failed to update background check:", error);
     return res.status(500).json({ error: "Failed to update background check" });
   }
-});
+}));

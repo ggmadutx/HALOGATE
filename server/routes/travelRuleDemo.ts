@@ -2,12 +2,13 @@ import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { travelRuleService } from "../services/travelRuleService";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
 
   // ===== TRAVEL RULE DEMO ROUTES (WITH DATABASE PERSISTENCE) =====
   // POST /api/demos/travel-rule/session - Create new transaction session
-  app.post("/api/demos/travel-rule/session", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/session", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { originatorName, originatorWallet, originatorCountry, beneficiaryName, beneficiaryWallet, beneficiaryCountry, amount, assetType, counterpartyVasp } = req.body;
 
@@ -57,10 +58,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Travel Rule session creation error:", error);
       res.status(500).json({ error: "Failed to create Travel Rule session" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/discover-vasp - VASP discovery lookup
-  app.post("/api/demos/travel-rule/discover-vasp", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/discover-vasp", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, vaspId } = req.body;
 
@@ -87,10 +88,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("VASP discovery error:", error);
       res.status(500).json({ error: "Failed to discover VASP" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/select-protocol - Protocol selection
-  app.post("/api/demos/travel-rule/select-protocol", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/select-protocol", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, protocol } = req.body;
 
@@ -111,10 +112,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Protocol selection error:", error);
       res.status(500).json({ error: "Failed to select protocol" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/generate-message - Generate IVMS101 message
-  app.post("/api/demos/travel-rule/generate-message", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/generate-message", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -135,10 +136,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("IVMS101 message generation error:", error);
       res.status(500).json({ error: "Failed to generate IVMS101 message" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/send - Simulate protocol transmission
-  app.post("/api/demos/travel-rule/send", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/send", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -158,10 +159,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Travel Rule transmission error:", error);
       res.status(500).json({ error: "Failed to transmit Travel Rule message" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/confirm - Get confirmation
-  app.post("/api/demos/travel-rule/confirm", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/confirm", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -181,10 +182,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Travel Rule confirmation error:", error);
       res.status(500).json({ error: "Failed to confirm Travel Rule receipt" });
     }
-  });
+  }));
 
   // GET /api/demos/travel-rule/proof/:sessionId - Export compliance proof
-  app.get("/api/demos/travel-rule/proof/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/demos/travel-rule/proof/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const { format } = req.query;
@@ -219,10 +220,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Compliance proof export error:", error);
       res.status(500).json({ error: "Failed to export compliance proof" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/compliance-proof - Generate compliance proof (legacy endpoint)
-  app.post("/api/demos/travel-rule/compliance-proof", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/compliance-proof", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -240,13 +241,13 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Compliance proof generation error:", error);
       res.status(500).json({ error: "Failed to generate compliance proof" });
     }
-  });
+  }));
 
 
 
 
   // POST /api/demos/travel-rule/originator - Set originator VASP and customer details
-  app.post("/api/demos/travel-rule/originator", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/originator", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, originator } = req.body;
 
@@ -274,10 +275,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Originator update error:", error);
       res.status(500).json({ error: "Failed to update originator details" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/beneficiary - Set beneficiary VASP and customer details
-  app.post("/api/demos/travel-rule/beneficiary", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/beneficiary", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, beneficiary } = req.body;
 
@@ -302,10 +303,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Beneficiary update error:", error);
       res.status(500).json({ error: "Failed to update beneficiary details" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/protocol-handshake - Simulate TRISA/Notabene handshake
-  app.post("/api/demos/travel-rule/protocol-handshake", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/protocol-handshake", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -325,10 +326,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Protocol handshake error:", error);
       res.status(500).json({ error: "Failed to perform protocol handshake" });
     }
-  });
+  }));
 
   // POST /api/demos/travel-rule/transmit - Transmit message (simulation)
-  app.post("/api/demos/travel-rule/transmit", async (req: Request, res: Response) => {
+  app.post("/api/demos/travel-rule/transmit", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
 
@@ -354,10 +355,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Message transmission error:", error);
       res.status(500).json({ error: "Failed to transmit message" });
     }
-  });
+  }));
 
   // GET /api/demos/travel-rule/compliance-proof/:sessionId/download - Download compliance proof package
-  app.get("/api/demos/travel-rule/compliance-proof/:sessionId/download", async (req: Request, res: Response) => {
+  app.get("/api/demos/travel-rule/compliance-proof/:sessionId/download", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
 
@@ -412,10 +413,10 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("Compliance proof download error:", error);
       res.status(500).json({ error: "Failed to generate compliance proof package" });
     }
-  });
+  }));
 
   // GET /api/demos/travel-rule/validate/:sessionId - Validate IVMS101 message
-  app.get("/api/demos/travel-rule/validate/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/demos/travel-rule/validate/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
 
@@ -440,5 +441,5 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       logger.error("IVMS101 validation error:", error);
       res.status(500).json({ error: "Failed to validate IVMS101 message" });
     }
-  });
+  }));
 }

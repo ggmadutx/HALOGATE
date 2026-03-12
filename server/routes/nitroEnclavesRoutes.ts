@@ -9,6 +9,7 @@ import { Router, Request, Response } from "express";
 import { awsNitroEnclavesService } from "../aws";
 import { isAuthenticated } from "./shared/middleware";
 import { z } from "zod";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -37,7 +38,7 @@ const deriveKeySchema = z.object({
  * GET /api/nitro-enclaves/health
  * Check Nitro Enclaves service health
  */
-router.get("/health", async (req: Request, res: Response) => {
+router.get("/health", asyncHandler(async (req: Request, res: Response) => {
   try {
     const health = await awsNitroEnclavesService.healthCheck();
     res.json({
@@ -50,7 +51,7 @@ router.get("/health", async (req: Request, res: Response) => {
       error: error instanceof Error ? error.message : "Health check failed",
     });
   }
-});
+}));
 
 /**
  * POST /api/nitro-enclaves/enclaves

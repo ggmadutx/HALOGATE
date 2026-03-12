@@ -10,6 +10,7 @@ import { nanoid } from "nanoid";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { createBillingAccountForOrg } from "../services/billingAccountService";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { asyncHandler } from "../asyncHandler";
 
 let platformSettingsBootstrapped = false;
 async function ensurePlatformSettings(): Promise<void> {
@@ -130,7 +131,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   });
 
   // POST /api/admin/subscriptions/:orgId/upgrade - Upgrade organization tier (admin only)
-  app.post("/api/admin/subscriptions/:orgId/upgrade", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/subscriptions/:orgId/upgrade", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgId } = req.params;
       const { tier, reason } = req.body;
@@ -163,7 +164,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error upgrading subscription:", error);
       res.status(500).json({ error: "Failed to upgrade subscription" });
     }
-  });
+  }));
 
 
 
@@ -420,7 +421,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   }
 
   // GET /api/admin/billing/seed - Trigger billing data seeding
-  app.get("/api/admin/billing/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/seed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await seedBillingData();
       if (result.success) {
@@ -432,9 +433,9 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error in billing seed endpoint:", error);
       res.status(500).json({ error: "Failed to seed billing data" });
     }
-  });
+  }));
   // POST /api/admin/billing/accounts - Create billing account for an org
-  app.post("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const accountData = insertBillingAccountSchema.parse(req.body);
       const [newAccount] = await db.insert(billingAccounts).values(accountData).returning()
@@ -443,10 +444,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error creating billing account:", error);
       res.status(500).json({ error: "Failed to create billing account" });
     }
-  });
+  }));
 
   // PATCH /api/admin/billing/accounts/:id - Update billing account
-  app.patch("/api/admin/billing/accounts/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/admin/billing/accounts/:id", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -457,11 +458,11 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error updating billing account:", error);
       res.status(500).json({ error: "Failed to update billing account" });
     }
-  });
+  }));
 
 
   // POST /api/admin/billing/accounts/create-for-org/:orgId - Create billing account for existing org (idempotent)
-  app.post("/api/admin/billing/accounts/create-for-org/:orgId", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/accounts/create-for-org/:orgId", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgId } = req.params;
       
@@ -483,9 +484,9 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error creating billing account for org:", error);
       res.status(500).json({ error: "Failed to create billing account" });
     }
-  });
+  }));
   // GET /api/admin/billing/invoices/:id - Get single invoice with line items
-  app.get("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const invoice = await db.select({ invoice: invoices, organization: orgProfiles, billingAccount: billingAccounts })
@@ -503,9 +504,9 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error fetching invoice:", error);
       res.status(500).json({ error: "Failed to fetch invoice" });
     }
-  });
+  }));
   // PATCH /api/admin/billing/invoices/:id - Update invoice
-  app.patch("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/admin/billing/invoices/:id", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -516,10 +517,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error updating invoice:", error);
       res.status(500).json({ error: "Failed to update invoice" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/invoices/:id/send - Mark invoice as sent
-  app.post("/api/admin/billing/invoices/:id/send", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/:id/send", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const [updated] = await db.update(invoices).set({ status: "pending", sentAt: new Date(), updatedAt: new Date() }).where(eq(invoices.id, id))
@@ -529,10 +530,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error sending invoice:", error);
       res.status(500).json({ error: "Failed to send invoice" });
     }
-  });
+  }));
 
   // PATCH /api/admin/billing/invoices/:id/void - Mark invoice as cancelled/void
-  app.patch("/api/admin/billing/invoices/:id/void", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/admin/billing/invoices/:id/void", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
@@ -549,10 +550,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error voiding invoice:", error);
       res.status(500).json({ error: "Failed to void invoice" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/invoices/:id/pdf - Generate invoice PDF
-  app.get("/api/admin/billing/invoices/:id/pdf", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/invoices/:id/pdf", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const invoiceResult = await db.select({ invoice: invoices, billingAccount: billingAccounts, organization: orgProfiles })
@@ -580,10 +581,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error generating invoice PDF:", error);
       res.status(500).json({ error: "Failed to generate invoice PDF" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/invoices/batch/send - Batch send invoices
-  app.post("/api/admin/billing/invoices/batch/send", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/batch/send", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { invoiceIds } = req.body;
       if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
@@ -614,10 +615,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error batch sending invoices:", error);
       res.status(500).json({ error: "Failed to batch send invoices" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/invoices/batch/mark-paid - Batch mark invoices as paid
-  app.post("/api/admin/billing/invoices/batch/mark-paid", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/batch/mark-paid", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { invoiceIds } = req.body;
       if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
@@ -652,10 +653,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error batch marking invoices as paid:", error);
       res.status(500).json({ error: "Failed to batch mark invoices as paid" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/invoices/batch/export - Export selected invoices as CSV
-  app.post("/api/admin/billing/invoices/batch/export", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/batch/export", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { invoiceIds } = req.body;
       if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
@@ -698,9 +699,9 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error exporting invoices:", error);
       res.status(500).json({ error: "Failed to export invoices" });
     }
-  });
+  }));
   // POST /api/admin/billing/payments - Record a payment
-  app.post("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const paymentData = insertPaymentSchema.parse(req.body);
       const receiptNumber = "RCP-" + Date.now().toString(36).toUpperCase();
@@ -735,10 +736,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error recording payment:", error);
       res.status(500).json({ error: "Failed to record payment" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/payments/:id/receipt - Generate receipt PDF
-  app.get("/api/admin/billing/payments/:id/receipt", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/payments/:id/receipt", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const paymentResult = await db.select({ payment: payments, invoice: invoices, billingAccount: billingAccounts, organization: orgProfiles })
@@ -766,10 +767,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error generating receipt PDF:", error);
       res.status(500).json({ error: "Failed to generate receipt PDF" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/aging-report - Get aging report
-  app.get("/api/admin/billing/aging-report", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/aging-report", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const now = new Date();
       const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
@@ -812,12 +813,12 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error fetching aging report:", error);
       res.status(500).json({ error: "Failed to fetch aging report" });
     }
-  });
+  }));
 
 
 
   // GET /api/admin/billing/analytics/monthly-revenue - Get monthly revenue for last 6 months
-  app.get("/api/admin/billing/analytics/monthly-revenue", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/analytics/monthly-revenue", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const now = new Date();
       const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
@@ -860,10 +861,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error fetching monthly revenue:", error);
       res.status(500).json({ error: "Failed to fetch monthly revenue" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/analytics/payment-methods - Get payment method distribution
-  app.get("/api/admin/billing/analytics/payment-methods", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/analytics/payment-methods", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const allPayments = await db.select({
         paymentMethod: payments.paymentMethod,
@@ -894,7 +895,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error fetching payment methods:", error);
       res.status(500).json({ error: "Failed to fetch payment methods" });
     }
-  });
+  }));
 
 
 
@@ -951,7 +952,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   };
 
   // GET /api/admin/platform-staff - List all platform staff
-  app.get("/api/admin/platform-staff", isAuthenticated, isPlatformStaff, requiresPermission("canViewHealthDashboard"), async (req: Request, res: Response) => {
+  app.get("/api/admin/platform-staff", isAuthenticated, isPlatformStaff, requiresPermission("canViewHealthDashboard"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const staff = await storage.getPlatformStaff();
       res.json(staff);
@@ -959,7 +960,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error fetching platform staff:", error);
       res.status(500).json({ error: "Failed to fetch platform staff" });
     }
-  });
+  }));
 
   // GET /api/admin/platform-staff/me - Get current staff member info
   app.get("/api/admin/platform-staff/me", isAuthenticated, isPlatformStaff, async (req: Request, res: Response) => {
@@ -1050,7 +1051,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
     }
   });
   // POST /api/admin/platform-staff - Create new platform staff member
-  app.post("/api/admin/platform-staff", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), async (req: Request, res: Response) => {
+  app.post("/api/admin/platform-staff", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const currentStaff = (req as any).platformStaff;
       const { email, firstName, lastName, role } = req.body;
@@ -1095,10 +1096,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error creating platform staff:", error);
       res.status(500).json({ error: "Failed to create platform staff" });
     }
-  });
+  }));
 
   // PATCH /api/admin/platform-staff/:id - Update platform staff member
-  app.patch("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), async (req: Request, res: Response) => {
+  app.patch("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const currentStaff = (req as any).platformStaff;
@@ -1140,10 +1141,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error updating platform staff:", error);
       res.status(500).json({ error: "Failed to update platform staff" });
     }
-  });
+  }));
 
   // DELETE /api/admin/platform-staff/:id - Deactivate platform staff member
-  app.delete("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), async (req: Request, res: Response) => {
+  app.delete("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const currentStaff = (req as any).platformStaff;
@@ -1170,10 +1171,10 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error deactivating platform staff:", error);
       res.status(500).json({ error: "Failed to deactivate platform staff" });
     }
-  });
+  }));
 
   // POST /api/admin/platform-staff/:id/reactivate - Reactivate platform staff member
-  app.post("/api/admin/platform-staff/:id/reactivate", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), async (req: Request, res: Response) => {
+  app.post("/api/admin/platform-staff/:id/reactivate", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const currentStaff = (req as any).platformStaff;
@@ -1195,7 +1196,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       logger.error("Error reactivating platform staff:", error);
       res.status(500).json({ error: "Failed to reactivate platform staff" });
     }
-  });
+  }));
 
   // ============================================
   // SANCTIONS SCREENING API

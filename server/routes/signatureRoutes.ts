@@ -1,8 +1,8 @@
 import { Router, Request, Response } from "express";
 import { db } from "../db";
-import { 
-  digitalSignatures, 
-  attestationRequests, 
+import {
+  digitalSignatures,
+  attestationRequests,
   signatureAuditLog,
   InsertDigitalSignature,
   InsertAttestationRequest,
@@ -14,6 +14,8 @@ import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import { isAuthenticated } from "../replit_integrations/auth/replitAuth";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
+import { z } from "zod";
 
 const router = Router();
 
@@ -56,7 +58,7 @@ async function logSignatureEvent(
   });
 }
 
-router.get("/api/signatures", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/signatures", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
@@ -78,9 +80,9 @@ router.get("/api/signatures", isAuthenticated, async (req: Request, res: Respons
     logger.error("Error fetching signatures:", error);
     res.status(500).json({ error: "Failed to fetch signatures" });
   }
-});
+}));
 
-router.get("/api/signatures/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/signatures/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -105,42 +107,55 @@ router.get("/api/signatures/:id", isAuthenticated, async (req: Request, res: Res
     logger.error("Error fetching signature:", error);
     res.status(500).json({ error: "Failed to fetch signature" });
   }
-});
+}));
 
-router.post("/api/signatures", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/api/signatures", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
     if (!orgId) {
       return res.status(403).json({ error: "Tenant context required" });
     }
+
+    const createSignatureSchema = z.object({
+      signatureData: z.string().min(1, "signatureData is required"),
+      signatureType: z.string().min(1, "signatureType is required"),
+      typedName: z.string().optional(),
+      geoLocation: z.unknown().optional(),
+    });
+    const parseResult = createSignatureSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+    }
+    const body = parseResult.data;
+
     const ipAddress = req.ip || req.connection.remoteAddress || "";
     const userAgent = req.headers["user-agent"] || "";
-    
+
     const signedAt = new Date();
     const verificationHash = generateVerificationHash(
-      req.body.signatureData,
+      body.signatureData,
       user.id,
       signedAt
     );
-    
+
     const signatureData: InsertDigitalSignature = {
       orgId,
       userId: user.id,
-      signatureType: req.body.signatureType,
-      signatureData: req.body.signatureData,
-      typedName: req.body.typedName,
+      signatureType: body.signatureType,
+      signatureData: body.signatureData,
+      typedName: body.typedName,
       ipAddress,
       userAgent,
-      geoLocation: req.body.geoLocation,
+      geoLocation: body.geoLocation,
       verificationHash,
       isActive: true,
     };
-    
+
     const [signature] = await db.insert(digitalSignatures)
       .values(signatureData)
       .returning();
-    
+
     await logSignatureEvent(orgId, "signature_created", "Digital signature captured", {
       signatureId: signature.id,
       actorUserId: user.id,
@@ -148,17 +163,17 @@ router.post("/api/signatures", isAuthenticated, async (req: Request, res: Respon
       actorEmail: user.email,
       ipAddress,
       userAgent,
-      metadata: { signatureType: req.body.signatureType },
+      metadata: { signatureType: body.signatureType },
     });
-    
+
     res.status(201).json(signature);
   } catch (error) {
     logger.error("Error creating signature:", error);
     res.status(500).json({ error: "Failed to create signature" });
   }
-});
+}));
 
-router.get("/api/attestations", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/attestations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
@@ -188,9 +203,9 @@ router.get("/api/attestations", isAuthenticated, async (req: Request, res: Respo
     logger.error("Error fetching attestations:", error);
     res.status(500).json({ error: "Failed to fetch attestations" });
   }
-});
+}));
 
-router.get("/api/attestations/pending", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/attestations/pending", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
@@ -212,9 +227,9 @@ router.get("/api/attestations/pending", isAuthenticated, async (req: Request, re
     logger.error("Error fetching pending attestations:", error);
     res.status(500).json({ error: "Failed to fetch pending attestations" });
   }
-});
+}));
 
-router.get("/api/attestations/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/attestations/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -249,59 +264,79 @@ router.get("/api/attestations/:id", isAuthenticated, async (req: Request, res: R
     logger.error("Error fetching attestation:", error);
     res.status(500).json({ error: "Failed to fetch attestation" });
   }
-});
+}));
 
-router.post("/api/attestations", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/api/attestations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
     if (!orgId) {
       return res.status(403).json({ error: "Tenant context required" });
     }
+
+    const createAttestationSchema = z.object({
+      documentId: z.string().min(1, "documentId is required"),
+      documentTitle: z.string().min(1, "documentTitle is required"),
+      documentType: z.string().min(1, "documentType is required"),
+      documentVersion: z.string().optional(),
+      documentContent: z.string().optional(),
+      documentUrl: z.string().optional(),
+      assignedToUserId: z.string().min(1, "assignedToUserId is required"),
+      dueDate: z.string().optional(),
+      attestationStatement: z.string().optional(),
+      requiresComment: z.boolean().optional(),
+      priority: z.string().optional(),
+    });
+    const parseResult = createAttestationSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+    }
+    const body = parseResult.data;
+
     const ipAddress = req.ip || req.connection.remoteAddress || "";
     const userAgent = req.headers["user-agent"] || "";
-    
+
     const attestationData: InsertAttestationRequest = {
       orgId,
-      documentType: req.body.documentType,
-      documentId: req.body.documentId,
-      documentTitle: req.body.documentTitle,
-      documentVersion: req.body.documentVersion,
-      documentContent: req.body.documentContent,
-      documentUrl: req.body.documentUrl,
+      documentType: body.documentType,
+      documentId: body.documentId,
+      documentTitle: body.documentTitle,
+      documentVersion: body.documentVersion,
+      documentContent: body.documentContent,
+      documentUrl: body.documentUrl,
       requestedByUserId: user.id,
-      assignedToUserId: req.body.assignedToUserId,
+      assignedToUserId: body.assignedToUserId,
       status: "pending",
-      dueDate: req.body.dueDate ? new Date(req.body.dueDate) : undefined,
-      attestationStatement: req.body.attestationStatement || "I have read, understand, and agree to comply with this document.",
-      requiresComment: req.body.requiresComment || false,
-      priority: req.body.priority || "normal",
+      dueDate: body.dueDate ? new Date(body.dueDate) : undefined,
+      attestationStatement: body.attestationStatement || "I have read, understand, and agree to comply with this document.",
+      requiresComment: body.requiresComment || false,
+      priority: body.priority || "normal",
     };
-    
+
     const [attestation] = await db.insert(attestationRequests)
       .values(attestationData)
       .returning();
-    
-    await logSignatureEvent(orgId, "attestation_created", `Attestation request created: ${req.body.documentTitle}`, {
+
+    await logSignatureEvent(orgId, "attestation_created", `Attestation request created: ${body.documentTitle}`, {
       attestationId: attestation.id,
       actorUserId: user.id,
       actorEmail: user.email,
       ipAddress,
       userAgent,
-      metadata: { 
-        documentType: req.body.documentType,
-        assignedTo: req.body.assignedToUserId,
+      metadata: {
+        documentType: body.documentType,
+        assignedTo: body.assignedToUserId,
       },
     });
-    
+
     res.status(201).json(attestation);
   } catch (error) {
     logger.error("Error creating attestation:", error);
     res.status(500).json({ error: "Failed to create attestation" });
   }
-});
+}));
 
-router.post("/api/attestations/:id/sign", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/api/attestations/:id/sign", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -385,9 +420,9 @@ router.post("/api/attestations/:id/sign", isAuthenticated, async (req: Request, 
     logger.error("Error signing attestation:", error);
     res.status(500).json({ error: "Failed to sign attestation" });
   }
-});
+}));
 
-router.post("/api/attestations/:id/decline", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/api/attestations/:id/decline", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -440,9 +475,9 @@ router.post("/api/attestations/:id/decline", isAuthenticated, async (req: Reques
     logger.error("Error declining attestation:", error);
     res.status(500).json({ error: "Failed to decline attestation" });
   }
-});
+}));
 
-router.post("/api/attestations/:id/cancel", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/api/attestations/:id/cancel", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -493,9 +528,9 @@ router.post("/api/attestations/:id/cancel", isAuthenticated, async (req: Request
     logger.error("Error cancelling attestation:", error);
     res.status(500).json({ error: "Failed to cancel attestation" });
   }
-});
+}));
 
-router.get("/api/signatures/audit-log", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/signatures/audit-log", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
@@ -525,9 +560,9 @@ router.get("/api/signatures/audit-log", isAuthenticated, async (req: Request, re
     logger.error("Error fetching audit log:", error);
     res.status(500).json({ error: "Failed to fetch audit log" });
   }
-});
+}));
 
-router.get("/api/signatures/verify/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/signatures/verify/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -578,9 +613,9 @@ router.get("/api/signatures/verify/:id", isAuthenticated, async (req: Request, r
     logger.error("Error verifying signature:", error);
     res.status(500).json({ error: "Failed to verify signature" });
   }
-});
+}));
 
-router.get("/api/attestations/stats", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/api/attestations/stats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = getOrgId(req);
@@ -625,6 +660,6 @@ router.get("/api/attestations/stats", isAuthenticated, async (req: Request, res:
     logger.error("Error fetching attestation stats:", error);
     res.status(500).json({ error: "Failed to fetch attestation stats" });
   }
-});
+}));
 
 export default router;

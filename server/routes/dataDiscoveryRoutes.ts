@@ -7,6 +7,7 @@ import { db } from "../db";
 import { eq, count } from "drizzle-orm";
 import * as crypto from "crypto";
 import { dataDiscoveryFindings, insertDataInventorySchema, insertDataDiscoveryScanSchema, insertDataDiscoveryRemediationSchema, insertPrivacyDesignProjectSchema, insertPrivacyDesignChecklistSchema, insertPrivacyDesignApprovalSchema, insertRedactionProfileSchema, insertRedactionRuleSchema } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerDataDiscoveryRoutes(app: Express) {
 
@@ -25,7 +26,7 @@ app.get("/api/data-sources", isAuthenticated, async (req: Request, res: Response
   }
 });
 
-app.post("/api/data-sources", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataInventorySchema), async (req: Request, res: Response) => {
+app.post("/api/data-sources", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataInventorySchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const dataSource = await storage.createDataInventoryItem(req.body);
     await logAuditEvent(req, "CREATE", "data_source", dataSource.id, `Created: ${dataSource.dataType}`);
@@ -34,7 +35,7 @@ app.post("/api/data-sources", isAuthenticated, requireRole("admin", "compliance_
     logger.error("Error creating data source:", error);
     res.status(500).json({ error: "Failed to create data source" });
   }
-});
+}));
 
 app.get("/api/data-sources/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
@@ -49,7 +50,7 @@ app.get("/api/data-sources/:id", isAuthenticated, async (req: Request, res: Resp
   }
 });
 
-app.patch("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getDataInventoryItem(req.params.id);
     if (!existing) {
@@ -62,9 +63,9 @@ app.patch("/api/data-sources/:id", isAuthenticated, requireRole("admin", "haloga
     logger.error("Error updating data source:", error);
     res.status(500).json({ error: "Failed to update data source" });
   }
-});
+}));
 
-app.delete("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getDataInventoryItem(req.params.id);
     if (!existing) {
@@ -77,7 +78,7 @@ app.delete("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halog
     logger.error("Error deleting data source:", error);
     res.status(500).json({ error: "Failed to delete data source" });
   }
-});
+}));
 
 // =====================================================
 // DATA DISCOVERY SOURCES
@@ -125,7 +126,7 @@ app.get("/api/data-discovery/sources", isAuthenticated, async (req: Request, res
 });
 
 // POST /api/data-discovery/sources - Create data source
-app.post("/api/data-discovery/sources", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), async (req: Request, res: Response) => {
+app.post("/api/data-discovery/sources", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -160,10 +161,10 @@ app.post("/api/data-discovery/sources", isAuthenticated, requireRole("admin", "c
     logger.error("Error creating data source:", error);
     res.status(500).json({ error: "Failed to create data source" });
   }
-});
+}));
 
 // POST /api/data-discovery/sources/:id/scan - Trigger scan for a data source
-app.post("/api/data-discovery/sources/:id/scan", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), async (req: Request, res: Response) => {
+app.post("/api/data-discovery/sources/:id/scan", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -200,7 +201,7 @@ app.post("/api/data-discovery/sources/:id/scan", isAuthenticated, requireRole("a
     logger.error("Error triggering scan:", error);
     res.status(500).json({ error: "Failed to trigger scan" });
   }
-});
+}));
 
 // =====================================================
 // DATA DISCOVERY SCANS
@@ -224,7 +225,7 @@ app.get("/api/data-discovery/scans", isAuthenticated, async (req: Request, res: 
 });
 
 // POST /api/data-discovery/scans - Create scan
-app.post("/api/data-discovery/scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataDiscoveryScanSchema), async (req: Request, res: Response) => {
+app.post("/api/data-discovery/scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataDiscoveryScanSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -243,10 +244,10 @@ app.post("/api/data-discovery/scans", isAuthenticated, requireRole("admin", "com
     logger.error("Error creating data discovery scan:", error);
     res.status(500).json({ error: "Failed to create scan" });
   }
-});
+}));
 
 // PATCH /api/data-discovery/scans/:id - Update scan
-app.patch("/api/data-discovery/scans/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/data-discovery/scans/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const scan = await storage.updateDataDiscoveryScan(req.params.id, req.body);
     if (!scan) {
@@ -258,7 +259,7 @@ app.patch("/api/data-discovery/scans/:id", isAuthenticated, requireRole("admin",
     logger.error("Error updating data discovery scan:", error);
     res.status(500).json({ error: "Failed to update scan" });
   }
-});
+}));
 
 // GET /api/data-discovery/findings - List findings with filters
 app.get("/api/data-discovery/findings", isAuthenticated, async (req: Request, res: Response) => {
@@ -284,7 +285,7 @@ app.get("/api/data-discovery/findings", isAuthenticated, async (req: Request, re
 });
 
 // PATCH /api/data-discovery/findings/:id - Update finding
-app.patch("/api/data-discovery/findings/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/data-discovery/findings/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const finding = await storage.updateDataDiscoveryFinding(req.params.id, req.body);
     if (!finding) {
@@ -296,10 +297,10 @@ app.patch("/api/data-discovery/findings/:id", isAuthenticated, requireRole("admi
     logger.error("Error updating data discovery finding:", error);
     res.status(500).json({ error: "Failed to update finding" });
   }
-});
+}));
 
 // POST /api/data-discovery/remediations - Create remediation
-app.post("/api/data-discovery/remediations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataDiscoveryRemediationSchema), async (req: Request, res: Response) => {
+app.post("/api/data-discovery/remediations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataDiscoveryRemediationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const remediation = await storage.createDataDiscoveryRemediation({ 
@@ -312,10 +313,10 @@ app.post("/api/data-discovery/remediations", isAuthenticated, requireRole("admin
     logger.error("Error creating data discovery remediation:", error);
     res.status(500).json({ error: "Failed to create remediation" });
   }
-});
+}));
 
 // PATCH /api/data-discovery/remediations/:id - Update remediation
-app.patch("/api/data-discovery/remediations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/data-discovery/remediations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const remediation = await storage.updateDataDiscoveryRemediation(req.params.id, req.body);
     if (!remediation) {
@@ -327,10 +328,10 @@ app.patch("/api/data-discovery/remediations/:id", isAuthenticated, requireRole("
     logger.error("Error updating data discovery remediation:", error);
     res.status(500).json({ error: "Failed to update remediation" });
   }
-});
+}));
 
 // POST /api/data-discovery/sync-inventory - Sync findings to Data Inventory
-app.post("/api/data-discovery/sync-inventory", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.post("/api/data-discovery/sync-inventory", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const findings = await storage.getDataDiscoveryFindings();
     const syncedCount = findings?.length || 0;
@@ -348,7 +349,7 @@ app.post("/api/data-discovery/sync-inventory", isAuthenticated, requireRole("adm
     logger.error("Error syncing to data inventory:", error);
     res.status(500).json({ error: "Failed to sync to Data Inventory" });
   }
-});
+}));
 
 // GET /api/data-discovery/sync-status - Get last sync status
 app.get("/api/data-discovery/sync-status", isAuthenticated, async (req: Request, res: Response) => {
@@ -396,7 +397,7 @@ app.get("/api/privacy-design/projects/:id", isAuthenticated, async (req: Request
   }
 });
 
-app.post("/api/privacy-design/projects", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignProjectSchema), async (req: Request, res: Response) => {
+app.post("/api/privacy-design/projects", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignProjectSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -415,9 +416,9 @@ app.post("/api/privacy-design/projects", isAuthenticated, requireRole("admin", "
     logger.error("Error creating privacy design project:", error);
     res.status(500).json({ error: "Failed to create project" });
   }
-});
+}));
 
-app.patch("/api/privacy-design/projects/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/privacy-design/projects/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getPrivacyDesignProject(req.params.id);
     if (!existing) {
@@ -430,9 +431,9 @@ app.patch("/api/privacy-design/projects/:id", isAuthenticated, requireRole("admi
     logger.error("Error updating privacy design project:", error);
     res.status(500).json({ error: "Failed to update project" });
   }
-});
+}));
 
-app.delete("/api/privacy-design/projects/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/privacy-design/projects/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getPrivacyDesignProject(req.params.id);
     if (!existing) {
@@ -445,7 +446,7 @@ app.delete("/api/privacy-design/projects/:id", isAuthenticated, requireRole("adm
     logger.error("Error deleting privacy design project:", error);
     res.status(500).json({ error: "Failed to delete project" });
   }
-});
+}));
 
 // GET /api/privacy-design/checklists - Get checklists
 app.get("/api/privacy-design/checklists", isAuthenticated, async (req: Request, res: Response) => {
@@ -465,7 +466,7 @@ app.get("/api/privacy-design/checklists", isAuthenticated, async (req: Request, 
 });
 
 // POST /api/privacy-design/checklists - Add checklist item
-app.post("/api/privacy-design/checklists", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignChecklistSchema), async (req: Request, res: Response) => {
+app.post("/api/privacy-design/checklists", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignChecklistSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -480,7 +481,7 @@ app.post("/api/privacy-design/checklists", isAuthenticated, requireRole("admin",
     logger.error("Error creating privacy design checklist:", error);
     res.status(500).json({ error: "Failed to create checklist item" });
   }
-});
+}));
 
 // GET /api/privacy-design/projects/:id/checks - Get project checks
 app.get("/api/privacy-design/projects/:id/checks", isAuthenticated, async (req: Request, res: Response) => {
@@ -498,7 +499,7 @@ app.get("/api/privacy-design/projects/:id/checks", isAuthenticated, async (req: 
 });
 
 // PATCH /api/privacy-design/checks/:id - Update check
-app.patch("/api/privacy-design/checks/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/privacy-design/checks/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const check = await storage.updatePrivacyDesignProjectCheck(req.params.id, {
@@ -515,10 +516,10 @@ app.patch("/api/privacy-design/checks/:id", isAuthenticated, requireRole("admin"
     logger.error("Error updating privacy design check:", error);
     res.status(500).json({ error: "Failed to update check" });
   }
-});
+}));
 
 // POST /api/privacy-design/projects/:id/approvals - Add approval
-app.post("/api/privacy-design/projects/:id/approvals", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignApprovalSchema), async (req: Request, res: Response) => {
+app.post("/api/privacy-design/projects/:id/approvals", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyDesignApprovalSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const project = await storage.getPrivacyDesignProject(req.params.id);
     if (!project) {
@@ -536,7 +537,7 @@ app.post("/api/privacy-design/projects/:id/approvals", isAuthenticated, requireR
     logger.error("Error creating privacy design approval:", error);
     res.status(500).json({ error: "Failed to create approval" });
   }
-});
+}));
 
 // =====================================================
 // ENTERPRISE PRIVACY FEATURES - DATA REDACTION
@@ -572,7 +573,7 @@ app.get("/api/redaction/profiles/:id", isAuthenticated, async (req: Request, res
   }
 });
 
-app.post("/api/redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRedactionProfileSchema), async (req: Request, res: Response) => {
+app.post("/api/redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRedactionProfileSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -591,9 +592,9 @@ app.post("/api/redaction/profiles", isAuthenticated, requireRole("admin", "compl
     logger.error("Error creating redaction profile:", error);
     res.status(500).json({ error: "Failed to create profile" });
   }
-});
+}));
 
-app.patch("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getRedactionProfile(req.params.id);
     if (!existing) {
@@ -606,9 +607,9 @@ app.patch("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", "
     logger.error("Error updating redaction profile:", error);
     res.status(500).json({ error: "Failed to update profile" });
   }
-});
+}));
 
-app.delete("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getRedactionProfile(req.params.id);
     if (!existing) {
@@ -621,7 +622,7 @@ app.delete("/api/redaction/profiles/:id", isAuthenticated, requireRole("admin", 
     logger.error("Error deleting redaction profile:", error);
     res.status(500).json({ error: "Failed to delete profile" });
   }
-});
+}));
 
 // CRUD for /api/redaction/rules (scoped to profile)
 app.get("/api/redaction/profiles/:profileId/rules", isAuthenticated, async (req: Request, res: Response) => {
@@ -638,7 +639,7 @@ app.get("/api/redaction/profiles/:profileId/rules", isAuthenticated, async (req:
   }
 });
 
-app.post("/api/redaction/profiles/:profileId/rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRedactionRuleSchema), async (req: Request, res: Response) => {
+app.post("/api/redaction/profiles/:profileId/rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRedactionRuleSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const profile = await storage.getRedactionProfile(req.params.profileId);
     if (!profile) {
@@ -651,9 +652,9 @@ app.post("/api/redaction/profiles/:profileId/rules", isAuthenticated, requireRol
     logger.error("Error creating redaction rule:", error);
     res.status(500).json({ error: "Failed to create rule" });
   }
-});
+}));
 
-app.patch("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const rule = await storage.updateRedactionRule(req.params.id, req.body);
     if (!rule) {
@@ -665,9 +666,9 @@ app.patch("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "hal
     logger.error("Error updating redaction rule:", error);
     res.status(500).json({ error: "Failed to update rule" });
   }
-});
+}));
 
-app.delete("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteRedactionRule(req.params.id);
     await logAuditEvent(req, "DELETE", "redaction_rule", req.params.id, "Deleted rule");
@@ -676,7 +677,7 @@ app.delete("/api/redaction/rules/:id", isAuthenticated, requireRole("admin", "ha
     logger.error("Error deleting redaction rule:", error);
     res.status(500).json({ error: "Failed to delete rule" });
   }
-});
+}));
 
 // GET /api/redaction/logs - Get logs
 app.get("/api/redaction/logs", isAuthenticated, async (req: Request, res: Response) => {
@@ -701,7 +702,7 @@ app.get("/api/redaction/logs", isAuthenticated, async (req: Request, res: Respon
 });
 
 // POST /api/redaction/execute - Execute redaction on document
-app.post("/api/redaction/execute", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.post("/api/redaction/execute", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { profileId, documentContent, documentName } = req.body;
     
@@ -779,6 +780,6 @@ app.post("/api/redaction/execute", isAuthenticated, requireRole("admin", "haloga
     logger.error("Error executing redaction:", error);
     res.status(500).json({ error: "Failed to execute redaction" });
   }
-});
+}));
 
 }

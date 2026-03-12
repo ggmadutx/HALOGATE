@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedMicaGovernanceData } from "../seeds/micaGovernanceSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   micaComplaintsHandling,
   micaGovernanceContinuity,
 } from "@shared/schema-mica-governance";
@@ -34,7 +35,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerMicaGovernanceRoutes(app: Express): void {
   logger.info("[Routes] Registering MiCA Governance & Complaints routes");
 
-  app.get("/api/mica/complaints-handling", async (req: Request, res: Response) => {
+  app.get("/api/mica/complaints-handling", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -45,9 +46,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA complaints handling", { error });
       res.status(500).json({ error: "Failed to fetch MiCA complaints handling" });
     }
-  });
+  }));
 
-  app.get("/api/mica/complaints-handling/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/complaints-handling/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -69,9 +70,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA complaints handling stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA complaints handling stats" });
     }
-  });
+  }));
 
-  app.get("/api/mica/complaints-handling/:id", async (req: Request, res: Response) => {
+  app.get("/api/mica/complaints-handling/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -86,9 +87,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA complaints handling record", { error });
       res.status(500).json({ error: "Failed to fetch MiCA complaints handling record" });
     }
-  });
+  }));
 
-  app.post("/api/mica/complaints-handling", async (req: Request, res: Response) => {
+  app.post("/api/mica/complaints-handling", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -102,9 +103,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to create MiCA complaints handling record", { error });
       res.status(500).json({ error: "Failed to create MiCA complaints handling record" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/complaints-handling/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/complaints-handling/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -124,9 +125,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to update MiCA complaints handling record", { error });
       res.status(500).json({ error: "Failed to update MiCA complaints handling record" });
     }
-  });
+  }));
 
-  app.get("/api/mica/governance-continuity", async (req: Request, res: Response) => {
+  app.get("/api/mica/governance-continuity", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -137,9 +138,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA governance continuity", { error });
       res.status(500).json({ error: "Failed to fetch MiCA governance continuity" });
     }
-  });
+  }));
 
-  app.get("/api/mica/governance-continuity/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/governance-continuity/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -165,9 +166,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA governance continuity stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA governance continuity stats" });
     }
-  });
+  }));
 
-  app.get("/api/mica/governance-continuity/:id", async (req: Request, res: Response) => {
+  app.get("/api/mica/governance-continuity/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -182,9 +183,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA governance continuity record", { error });
       res.status(500).json({ error: "Failed to fetch MiCA governance continuity record" });
     }
-  });
+  }));
 
-  app.post("/api/mica/governance-continuity", async (req: Request, res: Response) => {
+  app.post("/api/mica/governance-continuity", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -198,9 +199,9 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to create MiCA governance continuity record", { error });
       res.status(500).json({ error: "Failed to create MiCA governance continuity record" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/governance-continuity/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/governance-continuity/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -220,7 +221,7 @@ export function registerMicaGovernanceRoutes(app: Express): void {
       logger.error("Failed to update MiCA governance continuity record", { error });
       res.status(500).json({ error: "Failed to update MiCA governance continuity record" });
     }
-  });
+  }));
 
   seedMicaGovernanceData().catch(err => {
     logger.error("[MiCA Governance] Seed failed:", err);

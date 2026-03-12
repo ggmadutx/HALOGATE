@@ -10,13 +10,14 @@ import { aiTemplateService } from "../services/aiTemplateService";
 import { aiQualityMonitor } from "../services/aiQualityMonitor";
 import type { User } from "@shared/schema";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAiTemplateRoutes(app: Express) {
   /**
    * POST /api/ai-templates
    * Create a new prompt template
    */
-  app.post("/api/ai-templates", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/ai-templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
 
@@ -68,13 +69,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error creating template:", error);
       res.status(500).json({ error: "Failed to create template" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-templates/:templateName
    * Get all versions of a template
    */
-  app.get("/api/ai-templates/:templateName", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-templates/:templateName", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const { templateName } = req.params;
@@ -95,13 +96,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error fetching template versions:", error);
       res.status(500).json({ error: "Failed to fetch template versions" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-templates/:templateName/active
    * Get active template for production use
    */
-  app.get("/api/ai-templates/:templateName/active", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-templates/:templateName/active", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateName } = req.params;
       const { orgId } = req.query;
@@ -125,13 +126,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error fetching active template:", error);
       res.status(500).json({ error: "Failed to fetch active template" });
     }
-  });
+  }));
 
   /**
    * PATCH /api/ai-templates/:id/status
    * Update template status (draft → testing → active)
    */
-  app.patch("/api/ai-templates/:id/status", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/ai-templates/:id/status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const templateId = parseInt(req.params.id);
@@ -173,13 +174,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error updating template status:", error);
       res.status(500).json({ error: "Failed to update template status" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-templates/:templateName/performance
    * Get template performance metrics for all versions
    */
-  app.get("/api/ai-templates/:templateName/performance", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-templates/:templateName/performance", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const { templateName } = req.params;
@@ -200,13 +201,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error fetching template performance:", error);
       res.status(500).json({ error: "Failed to fetch template performance" });
     }
-  });
+  }));
 
   /**
    * POST /api/ai-templates/:templateName/compare
    * Compare two template versions (A/B test results)
    */
-  app.post("/api/ai-templates/:templateName/compare", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/ai-templates/:templateName/compare", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const { templateName } = req.params;
@@ -239,13 +240,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error comparing template versions:", error);
       res.status(500).json({ error: "Failed to compare template versions" });
     }
-  });
+  }));
 
   /**
    * POST /api/ai-templates/generation-history
    * Record AI generation in history (called by AI services)
    */
-  app.post("/api/ai-templates/generation-history", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/ai-templates/generation-history", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgId = user?.orgProfileId;
@@ -305,13 +306,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error recording generation history:", error);
       res.status(500).json({ error: "Failed to record generation history" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-templates/:id/variables
    * Get template variable definitions
    */
-  app.get("/api/ai-templates/:id/variables", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-templates/:id/variables", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const templateId = parseInt(req.params.id);
       const variables = await aiTemplateService.getTemplateVariables(templateId);
@@ -324,13 +325,13 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error fetching template variables:", error);
       res.status(500).json({ error: "Failed to fetch template variables" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai/quality-dashboard
    * Return quality metrics and alerts for all active templates
    */
-  app.get("/api/ai/quality-dashboard", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai/quality-dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       if (!["halogate_admin", "admin"].includes(user.role)) {
@@ -348,5 +349,5 @@ export function registerAiTemplateRoutes(app: Express) {
       logger.error("Error fetching AI quality dashboard:", error);
       res.status(500).json({ error: "Failed to fetch AI quality dashboard" });
     }
-  });
+  }));
 }

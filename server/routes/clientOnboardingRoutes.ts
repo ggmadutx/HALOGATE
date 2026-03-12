@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { logger } from "../logger";
 import { clientOnboardingChecklistService } from "../services/clientOnboardingService";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -29,7 +30,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerClientOnboardingRoutes(app: Express): void {
   logger.info("[Routes] Registering Client Onboarding Checklist routes");
 
-  app.get("/api/client-onboarding/checklist", async (req: Request, res: Response) => {
+  app.get("/api/client-onboarding/checklist", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -39,9 +40,9 @@ export function registerClientOnboardingRoutes(app: Express): void {
       logger.error("[ClientOnboarding] Error getting checklist", { error });
       res.status(500).json({ error: "Failed to get onboarding checklist" });
     }
-  });
+  }));
 
-  app.post("/api/client-onboarding/initialize", async (req: Request, res: Response) => {
+  app.post("/api/client-onboarding/initialize", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -51,9 +52,9 @@ export function registerClientOnboardingRoutes(app: Express): void {
       logger.error("[ClientOnboarding] Error initializing onboarding", { error });
       res.status(500).json({ error: "Failed to initialize onboarding" });
     }
-  });
+  }));
 
-  app.post("/api/client-onboarding/steps/:stepId/complete", async (req: Request, res: Response) => {
+  app.post("/api/client-onboarding/steps/:stepId/complete", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -78,9 +79,9 @@ export function registerClientOnboardingRoutes(app: Express): void {
       logger.error("[ClientOnboarding] Error completing step", { error });
       res.status(500).json({ error: "Failed to complete step" });
     }
-  });
+  }));
 
-  app.post("/api/client-onboarding/steps/:stepId/skip", async (req: Request, res: Response) => {
+  app.post("/api/client-onboarding/steps/:stepId/skip", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -91,9 +92,9 @@ export function registerClientOnboardingRoutes(app: Express): void {
       logger.error("[ClientOnboarding] Error skipping step", { error });
       res.status(500).json({ error: "Failed to skip step" });
     }
-  });
+  }));
 
-  app.get("/api/client-onboarding/summary", async (req: Request, res: Response) => {
+  app.get("/api/client-onboarding/summary", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -103,5 +104,5 @@ export function registerClientOnboardingRoutes(app: Express): void {
       logger.error("[ClientOnboarding] Error getting summary", { error });
       res.status(500).json({ error: "Failed to get onboarding summary" });
     }
-  });
+  }));
 }

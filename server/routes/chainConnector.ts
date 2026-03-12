@@ -19,6 +19,7 @@ import {
 } from '../services/chainConnector';
 import { isAuthenticated } from '../replit_integrations/auth';
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export const chainConnectorRouter = Router();
 
@@ -34,7 +35,7 @@ const isValidNetwork = (network: string): network is ChainNetwork => {
   return getSupportedNetworks().includes(network as ChainNetwork);
 };
 
-chainConnectorRouter.get('/networks', async (req, res) => {
+chainConnectorRouter.get('/networks', asyncHandler(async (req, res) => {
   try {
     const supported = getSupportedNetworks();
     const active = chainConnectorService.getAvailableNetworks();
@@ -65,9 +66,9 @@ chainConnectorRouter.get('/networks', async (req, res) => {
     logger.error('[ChainConnector] Error fetching networks:', error.message);
     res.status(500).json({ error: 'Failed to fetch network list' });
   }
-});
+}));
 
-chainConnectorRouter.get('/health', async (req, res) => {
+chainConnectorRouter.get('/health', asyncHandler(async (req, res) => {
   try {
     const health = await chainConnectorService.getNetworkHealth();
     res.json(health);
@@ -75,9 +76,9 @@ chainConnectorRouter.get('/health', async (req, res) => {
     logger.error('[ChainConnector] Error fetching health:', error.message);
     res.status(500).json({ error: 'Failed to fetch network health' });
   }
-});
+}));
 
-chainConnectorRouter.get('/stats', async (req, res) => {
+chainConnectorRouter.get('/stats', asyncHandler(async (req, res) => {
   try {
     const stats = await chainConnectorService.getAllNetworkStats();
     res.json({ networks: stats });
@@ -85,9 +86,9 @@ chainConnectorRouter.get('/stats', async (req, res) => {
     logger.error('[ChainConnector] Error fetching stats:', error.message);
     res.status(500).json({ error: 'Failed to fetch network stats' });
   }
-});
+}));
 
-chainConnectorRouter.get('/balance/:network/:address', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/balance/:network/:address', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -122,9 +123,9 @@ chainConnectorRouter.get('/balance/:network/:address', isAuthenticated, async (r
     logger.error('[ChainConnector] Error fetching balance:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch balance' });
   }
-});
+}));
 
-chainConnectorRouter.get('/transaction/:network/:txHash', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/transaction/:network/:txHash', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -168,9 +169,9 @@ chainConnectorRouter.get('/transaction/:network/:txHash', isAuthenticated, async
     logger.error('[ChainConnector] Error fetching transaction:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch transaction' });
   }
-});
+}));
 
-chainConnectorRouter.get('/block/:network/:blockNumber', async (req, res) => {
+chainConnectorRouter.get('/block/:network/:blockNumber', asyncHandler(async (req, res) => {
   try {
     const { network } = req.params;
     const blockNumber = parseInt(req.params.blockNumber, 10);
@@ -193,9 +194,9 @@ chainConnectorRouter.get('/block/:network/:blockNumber', async (req, res) => {
     logger.error('[ChainConnector] Error fetching block:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch block' });
   }
-});
+}));
 
-chainConnectorRouter.get('/contract/:network/:address', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/contract/:network/:address', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -240,9 +241,9 @@ chainConnectorRouter.get('/contract/:network/:address', isAuthenticated, async (
     logger.error('[ChainConnector] Error fetching contract:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch contract info' });
   }
-});
+}));
 
-chainConnectorRouter.get('/recent-transactions/:network', async (req, res) => {
+chainConnectorRouter.get('/recent-transactions/:network', asyncHandler(async (req, res) => {
   try {
     const { network } = req.params;
     const limit = Math.min(parseInt(req.query.limit as string) || 10, 50);
@@ -274,9 +275,9 @@ chainConnectorRouter.get('/recent-transactions/:network', async (req, res) => {
     logger.error('[ChainConnector] Error fetching recent transactions:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch recent transactions' });
   }
-});
+}));
 
-chainConnectorRouter.get('/token-balance/:network/:wallet/:token', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/token-balance/:network/:wallet/:token', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -315,9 +316,9 @@ chainConnectorRouter.get('/token-balance/:network/:wallet/:token', isAuthenticat
     logger.error('[ChainConnector] Error fetching token balance:', error.message);
     res.status(500).json({ error: error.message || 'Failed to fetch token balance' });
   }
-});
+}));
 
-chainConnectorRouter.get('/evidence', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/evidence', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -351,9 +352,9 @@ chainConnectorRouter.get('/evidence', isAuthenticated, async (req: Request, res:
     logger.error('[ChainConnector] Error fetching evidence:', error.message);
     res.status(500).json({ error: 'Failed to fetch evidence records' });
   }
-});
+}));
 
-chainConnectorRouter.get('/evidence/stats', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/evidence/stats', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -409,9 +410,9 @@ chainConnectorRouter.get('/evidence/stats', isAuthenticated, async (req: Request
     logger.error('[ChainConnector] Error fetching evidence stats:', error.message);
     res.status(500).json({ error: 'Failed to fetch evidence stats' });
   }
-});
+}));
 
-chainConnectorRouter.post('/monitored-addresses', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.post('/monitored-addresses', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -460,9 +461,9 @@ chainConnectorRouter.post('/monitored-addresses', isAuthenticated, async (req: R
     logger.error('[ChainConnector] Error adding monitored address:', error.message);
     res.status(500).json({ error: 'Failed to add monitored address' });
   }
-});
+}));
 
-chainConnectorRouter.get('/monitored-addresses', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.get('/monitored-addresses', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -492,9 +493,9 @@ chainConnectorRouter.get('/monitored-addresses', isAuthenticated, async (req: Re
     logger.error('[ChainConnector] Error fetching monitored addresses:', error.message);
     res.status(500).json({ error: 'Failed to fetch monitored addresses' });
   }
-});
+}));
 
-chainConnectorRouter.post('/sync-address/:id', isAuthenticated, async (req: Request, res: Response) => {
+chainConnectorRouter.post('/sync-address/:id', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getOrgProfileId(req);
     if (!orgProfileId) {
@@ -542,6 +543,6 @@ chainConnectorRouter.post('/sync-address/:id', isAuthenticated, async (req: Requ
     logger.error('[ChainConnector] Error syncing address:', error.message);
     res.status(500).json({ error: error.message || 'Failed to sync address' });
   }
-});
+}));
 
 export default chainConnectorRouter;

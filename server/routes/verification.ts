@@ -6,6 +6,7 @@ import { bitcoinAnchoringService } from '../services/bitcoinAnchoringService';
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { requirePlatformRole } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -15,7 +16,7 @@ const router = Router();
  * Create KYC verification session
  * POST /api/verification/kyc/session
  */
-router.post('/kyc/session', async (req: Request, res: Response) => {
+router.post('/kyc/session', asyncHandler(async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       applicantId: z.string(),
@@ -55,13 +56,13 @@ router.post('/kyc/session', async (req: Request, res: Response) => {
       error: error.message || 'Failed to create KYC session'
     });
   }
-});
+}));
 
 /**
  * Check liveness verification
  * GET /api/verification/kyc/liveness/:sessionId
  */
-router.get('/kyc/liveness/:sessionId', async (req: Request, res: Response) => {
+router.get('/kyc/liveness/:sessionId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
 
@@ -87,13 +88,13 @@ router.get('/kyc/liveness/:sessionId', async (req: Request, res: Response) => {
       error: error.message || 'Failed to check liveness'
     });
   }
-});
+}));
 
 /**
  * Verify document
  * GET /api/verification/kyc/document/:sessionId
  */
-router.get('/kyc/document/:sessionId', async (req: Request, res: Response) => {
+router.get('/kyc/document/:sessionId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const { sessionId } = req.params;
 
@@ -119,13 +120,13 @@ router.get('/kyc/document/:sessionId', async (req: Request, res: Response) => {
       error: error.message || 'Failed to verify document'
     });
   }
-});
+}));
 
 /**
  * Get KYC check status
  * GET /api/verification/kyc/status/:checkId
  */
-router.get('/kyc/status/:checkId', async (req: Request, res: Response) => {
+router.get('/kyc/status/:checkId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const { checkId } = req.params;
 
@@ -151,19 +152,19 @@ router.get('/kyc/status/:checkId', async (req: Request, res: Response) => {
       error: error.message || 'Failed to get check status'
     });
   }
-});
+}));
 
 /**
  * Get KYC service info
  * GET /api/verification/kyc/info
  */
-router.get('/kyc/info', async (req: Request, res: Response) => {
+router.get('/kyc/info', asyncHandler(async (req: Request, res: Response) => {
   res.json({
     enabled: kycService.isEnabled(),
     provider: kycService.getProvider(),
     configured: kycService.isEnabled() ? `${kycService.getProvider()} configured` : 'Available in Enterprise tier'
   });
-});
+}));
 
 // ==================== PagerDuty Routes ====================
 
@@ -171,7 +172,7 @@ router.get('/kyc/info', async (req: Request, res: Response) => {
  * Trigger PagerDuty alert
  * POST /api/verification/pagerduty/alert
  */
-router.post('/pagerduty/alert', async (req: Request, res: Response) => {
+router.post('/pagerduty/alert', asyncHandler(async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       title: z.string(),
@@ -206,13 +207,13 @@ router.post('/pagerduty/alert', async (req: Request, res: Response) => {
       error: error.message || 'Failed to trigger alert'
     });
   }
-});
+}));
 
 /**
  * Test PagerDuty connection
  * POST /api/verification/pagerduty/test
  */
-router.post('/pagerduty/test', async (req: Request, res: Response) => {
+router.post('/pagerduty/test', asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!pagerDutyService.isEnabled()) {
       return res.status(503).json({
@@ -236,18 +237,18 @@ router.post('/pagerduty/test', async (req: Request, res: Response) => {
       error: error.message || 'Failed to test connection'
     });
   }
-});
+}));
 
 /**
  * Get PagerDuty service status
  * GET /api/verification/pagerduty/status
  */
-router.get('/pagerduty/status', async (req: Request, res: Response) => {
+router.get('/pagerduty/status', asyncHandler(async (req: Request, res: Response) => {
   res.json({
     enabled: pagerDutyService.isEnabled(),
     configured: pagerDutyService.isEnabled() ? 'PagerDuty configured' : 'Available in Professional tier and above'
   });
-});
+}));
 
 // ==================== Service Health Check ====================
 
@@ -255,7 +256,7 @@ router.get('/pagerduty/status', async (req: Request, res: Response) => {
  * Get all verification services status
  * GET /api/verification/health
  */
-router.get('/health', async (req: Request, res: Response) => {
+router.get('/health', asyncHandler(async (req: Request, res: Response) => {
   res.json({
     services: {
       kyc: {
@@ -269,11 +270,11 @@ router.get('/health', async (req: Request, res: Response) => {
     },
     healthy: true
   });
-});
+}));
 
 // ─── Bitcoin Anchoring Authenticated Endpoints (T004) ───────────────────────
 
-router.get('/my-anchors', async (req: Request, res: Response) => {
+router.get('/my-anchors', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const anchors = await bitcoinAnchoringService.getAnchorHistory(orgProfileId, 50);
@@ -282,9 +283,9 @@ router.get('/my-anchors', async (req: Request, res: Response) => {
     logger.error('[BitcoinAnchoring] Error fetching my anchors:', error.message);
     res.status(500).json({ error: 'Failed to fetch anchors' });
   }
-});
+}));
 
-router.get('/my-packages', async (req: Request, res: Response) => {
+router.get('/my-packages', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const packages = await bitcoinAnchoringService.getPackagesForOrg(orgProfileId);
@@ -293,9 +294,9 @@ router.get('/my-packages', async (req: Request, res: Response) => {
     logger.error('[BitcoinAnchoring] Error fetching my packages:', error.message);
     res.status(500).json({ error: 'Failed to fetch packages' });
   }
-});
+}));
 
-router.get('/my-packages/:certificateId', async (req: Request, res: Response) => {
+router.get('/my-packages/:certificateId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const { certificateId } = req.params;
@@ -310,9 +311,9 @@ router.get('/my-packages/:certificateId', async (req: Request, res: Response) =>
     logger.error('[BitcoinAnchoring] Error fetching package:', error.message);
     res.status(500).json({ error: 'Failed to fetch package' });
   }
-});
+}));
 
-router.get('/anchor-status', async (req: Request, res: Response) => {
+router.get('/anchor-status', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const status = await bitcoinAnchoringService.getAnchorStatus();
@@ -335,9 +336,9 @@ router.get('/anchor-status', async (req: Request, res: Response) => {
     logger.error('[BitcoinAnchoring] Error fetching anchor status:', error.message);
     res.status(500).json({ error: 'Failed to fetch anchor status' });
   }
-});
+}));
 
-router.post('/generate-package', async (req: Request, res: Response) => {
+router.post('/generate-package', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const { documentHash } = req.body;
@@ -357,9 +358,9 @@ router.post('/generate-package', async (req: Request, res: Response) => {
     logger.error('[BitcoinAnchoring] Error generating package:', error.message);
     res.status(500).json({ error: 'Failed to generate package' });
   }
-});
+}));
 
-router.get('/partner/anchor-summary', async (req: Request, res: Response) => {
+router.get('/partner/anchor-summary', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     const { db: database } = await import('../db');
@@ -388,9 +389,9 @@ router.get('/partner/anchor-summary', async (req: Request, res: Response) => {
     logger.error('[BitcoinAnchoring] Error fetching partner anchor summary:', error.message);
     res.status(500).json({ error: 'Failed to fetch partner anchor summary' });
   }
-});
+}));
 
-router.get('/admin/anchor-overview', requirePlatformRole('admin'), async (_req: Request, res: Response) => {
+router.get('/admin/anchor-overview', requirePlatformRole('admin'), asyncHandler(async (_req: Request, res: Response) => {
   try {
     const overview = await bitcoinAnchoringService.getPlatformAnchorOverview();
     const avgFee = overview.totalAnchors > 0 ? Math.round(overview.totalFeesSats / overview.confirmedAnchors) : 0;
@@ -413,9 +414,9 @@ router.get('/admin/anchor-overview', requirePlatformRole('admin'), async (_req: 
     logger.error('[BitcoinAnchoring] Error fetching admin overview:', error.message);
     res.status(500).json({ error: 'Failed to fetch admin overview' });
   }
-});
+}));
 
-router.post('/admin/trigger-anchor', requirePlatformRole('admin'), async (_req: Request, res: Response) => {
+router.post('/admin/trigger-anchor', requirePlatformRole('admin'), asyncHandler(async (_req: Request, res: Response) => {
   try {
     const result = await bitcoinAnchoringService.runAnchoringCycle();
 
@@ -433,6 +434,6 @@ router.post('/admin/trigger-anchor', requirePlatformRole('admin'), async (_req: 
     logger.error('[BitcoinAnchoring] Error triggering anchor:', error.message);
     res.status(500).json({ error: 'Failed to trigger anchoring cycle' });
   }
-});
+}));
 
 export default router;

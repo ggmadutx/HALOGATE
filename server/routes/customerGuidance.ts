@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerCustomerGuidanceRoutes(app: Express): void {
 
@@ -316,7 +317,7 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/guidance/health", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/guidance/health", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -332,5 +333,5 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
       logger.error("Error creating health snapshot:", error);
       res.status(500).json({ error: "Failed to create health snapshot" });
     }
-  });
+  }));
 }

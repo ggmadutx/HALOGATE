@@ -4,6 +4,7 @@ import { isAuthenticated } from "./shared/middleware";
 import { smartContractAuditService } from "../services/smartContractAuditService";
 import { cache } from "../lib/cache";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 function requirePlatformRole(...allowedRoles: string[]): RequestHandler {
   return async (req: Request, res: Response, next: any) => {
@@ -30,7 +31,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
   // ===== RESELLER PIPELINE SERVICE ROUTES =====
 
   // Convert approved reseller client to tenant organization
-  app.post("/api/platform/reseller/clients/:clientId/convert", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/platform/reseller/clients/:clientId/convert", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { clientId } = req.params;
@@ -49,10 +50,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       const message = error instanceof Error ? error.message : "Failed to convert client";
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
   // Get lifecycle state transitions
-  app.get("/api/platform/lifecycle/transitions", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/lifecycle/transitions", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { orgProfileId, limit } = req.query;
@@ -66,10 +67,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error fetching lifecycle transitions:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle transitions" });
     }
-  });
+  }));
 
   // Create new lifecycle state transition
-  app.post("/api/platform/lifecycle/transition", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/platform/lifecycle/transition", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { orgProfileId, toStage, triggerType, triggerRef, metadata } = req.body;
@@ -94,10 +95,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       const message = error instanceof Error ? error.message : "Failed to create lifecycle transition";
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
   // Assign escalation to admin
-  app.post("/api/platform/escalations/:id/assign", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/platform/escalations/:id/assign", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { id } = req.params;
@@ -124,10 +125,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       const message = error instanceof Error ? error.message : "Failed to assign escalation";
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
   // Auto-route escalation (triggered when escalation is created)
-  app.post("/api/platform/escalations/:id/auto-route", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/platform/escalations/:id/auto-route", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { id } = req.params;
@@ -147,10 +148,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       const message = error instanceof Error ? error.message : "Failed to auto-route escalation";
       res.status(400).json({ error: message });
     }
-  });
+  }));
 
   // Get admin escalation queue
-  app.get("/api/platform/escalations/queue", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/escalations/queue", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { queue, assignedTo } = req.query;
@@ -165,10 +166,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error fetching escalation queue:", error);
       res.status(500).json({ error: "Failed to fetch escalation queue" });
     }
-  });
+  }));
 
   // Get platform events for a specific org or topic
-  app.get("/api/platform/lifecycle/events", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/lifecycle/events", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { resellerPipelineService } = await import("../resellerPipelineService");
       const { topic, orgProfileId, limit } = req.query;
@@ -184,7 +185,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error fetching platform events:", error);
       res.status(500).json({ error: "Failed to fetch platform events" });
     }
-  });
+  }));
 
   // Dashboard stats
   app.get("/api/dashboard/stats", isAuthenticated, async (req: Request, res: Response) => {
@@ -311,7 +312,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
 
 
   // Smart Contract Audit Demo Routes - Using Service Layer
-  app.post("/api/smart-contract-audit-demo/submit", async (req: Request, res: Response) => {
+  app.post("/api/smart-contract-audit-demo/submit", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { contractName, language, contractCode } = req.body;
       if (!contractName || !contractCode) {
@@ -335,7 +336,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error submitting contract:", error);
       res.status(500).json({ error: "Failed to submit contract" });
     }
-  });
+  }));
 
   app.post("/api/smart-contract-audit-demo/static-analysis", async (req: Request, res: Response) => {
     try {
@@ -397,7 +398,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/smart-contract-audit-demo/privacy-impact", async (req: Request, res: Response) => {
+  app.post("/api/smart-contract-audit-demo/privacy-impact", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, contractCode } = req.body;
       // Demo mode - inline privacy impact scan
@@ -450,8 +451,8 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error running privacy impact scan:", error);
       res.status(500).json({ error: "Failed to run privacy impact scan" });
     }
-  });
-  app.post("/api/smart-contract-audit-demo/vulnerability-classification", async (req: Request, res: Response) => {
+  }));
+  app.post("/api/smart-contract-audit-demo/vulnerability-classification", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, staticAnalysis, privacyRisk } = req.body;
 
@@ -531,9 +532,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error running compliance mapping:", error);
       res.status(500).json({ error: "Failed to run compliance mapping" });
     }
-  });
+  }));
 
-  app.post("/api/smart-contract-audit-demo/remediation-roadmap", async (req: Request, res: Response) => {
+  app.post("/api/smart-contract-audit-demo/remediation-roadmap", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, contractName, staticAnalysis, privacyRisk, complianceMapping } = req.body;
 
@@ -613,9 +614,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error generating audit pack:", error);
       res.status(500).json({ error: "Failed to generate audit pack" });
     }
-  });
+  }));
 
-  app.post("/api/smart-contract-audit-demo/audit-pack", async (req: Request, res: Response) => {
+  app.post("/api/smart-contract-audit-demo/audit-pack", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, contractName, language, staticAnalysis, privacyImpact, vulnerabilityClassification, remediationRoadmap } = req.body;
 
@@ -683,12 +684,12 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Error generating certificate:", error);
       res.status(500).json({ error: "Failed to generate certificate" });
     }
-  });
+  }));
 
 
   // MiCA Readiness Demo Routes
 
-  app.post("/api/mica-readiness-demo/start", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/start", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
       const sessionId = `mica-demo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -727,9 +728,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("MiCA demo start error:", error);
       res.status(500).json({ error: "Failed to start MiCA demo" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/eligibility", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/eligibility", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
 
@@ -770,9 +771,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Eligibility assessment error:", error);
       res.status(500).json({ error: "Failed to run eligibility assessment" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/gap-analysis", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/gap-analysis", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
 
@@ -847,9 +848,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Gap analysis error:", error);
       res.status(500).json({ error: "Failed to run gap analysis" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/generate-documents", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/generate-documents", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
 
@@ -943,9 +944,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Document generation error:", error);
       res.status(500).json({ error: "Failed to generate documents" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/capital-adequacy", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/capital-adequacy", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
 
@@ -1002,9 +1003,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Capital adequacy error:", error);
       res.status(500).json({ error: "Failed to calculate capital adequacy" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/custody-controls", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/custody-controls", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
 
@@ -1085,9 +1086,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Custody controls error:", error);
       res.status(500).json({ error: "Failed to assess custody controls" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/submission-package", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/submission-package", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType, eligibility, gapAnalysis, documents, capitalCheck, custodyAssessment } = req.body;
 
@@ -1143,9 +1144,9 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Submission package error:", error);
       res.status(500).json({ error: "Failed to generate submission package" });
     }
-  });
+  }));
 
-  app.post("/api/mica-readiness-demo/generate-certificate", async (req: Request, res: Response) => {
+  app.post("/api/mica-readiness-demo/generate-certificate", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType, eligibility, gapAnalysis, capitalCheck, custodyAssessment, submissionPackage } = req.body;
 
@@ -1198,7 +1199,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
       logger.error("Certificate generation error:", error);
       res.status(500).json({ error: "Failed to generate certificate" });
     }
-  });
+  }));
 
 
 }

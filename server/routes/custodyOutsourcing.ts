@@ -6,6 +6,7 @@ import { createValidateBody as validateBody } from "../inputValidation";
 import { db } from "../db";
 import { storage } from "../storage";
 import {
+import { asyncHandler } from "../asyncHandler";
   custodyArrangements,
   insertCustodyArrangementSchema,
   outsourcingRegister,
@@ -60,7 +61,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
   logger.info("[Routes] Registering custody & outsourcing routes");
 
   // GET /api/admin/custody-overview - Admin view of all custody data across tenants
-  app.get("/api/admin/custody-overview", isAuthenticated, requireRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/custody-overview", isAuthenticated, requireRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const arrangements = await db.select({
         id: custodyArrangements.id,
@@ -108,7 +109,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error fetching admin custody overview:", error);
       res.status(500).json({ error: "Failed to fetch custody overview" });
     }
-  });
+  }));
 
   // GET /api/custody-arrangements - List all custody arrangements for org
   app.get("/api/custody-arrangements", isAuthenticated, async (req: Request, res: Response) => {
@@ -145,7 +146,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
   });
 
   // POST /api/custody-arrangements - Create new custody arrangement
-  app.post("/api/custody-arrangements", isAuthenticated, validateBody(insertCustodyArrangementSchema), async (req: Request, res: Response) => {
+  app.post("/api/custody-arrangements", isAuthenticated, validateBody(insertCustodyArrangementSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -158,10 +159,10 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating custody arrangement:", error);
       res.status(500).json({ error: "Failed to create custody arrangement" });
     }
-  });
+  }));
 
   // PATCH /api/custody-arrangements/:id - Update custody arrangement
-  app.patch("/api/custody-arrangements/:id", isAuthenticated, validateBody(insertCustodyArrangementSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/custody-arrangements/:id", isAuthenticated, validateBody(insertCustodyArrangementSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -179,7 +180,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating custody arrangement:", error);
       res.status(500).json({ error: "Failed to update custody arrangement" });
     }
-  });
+  }));
 
   // DELETE /api/custody-arrangements/:id - Delete custody arrangement
   app.delete("/api/custody-arrangements/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -237,7 +238,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
   });
 
   // POST /api/outsourcing-register - Create new outsourcing register entry
-  app.post("/api/outsourcing-register", isAuthenticated, validateBody(insertOutsourcingRegisterSchema), async (req: Request, res: Response) => {
+  app.post("/api/outsourcing-register", isAuthenticated, validateBody(insertOutsourcingRegisterSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -250,10 +251,10 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating outsourcing register entry:", error);
       res.status(500).json({ error: "Failed to create outsourcing register entry" });
     }
-  });
+  }));
 
   // PATCH /api/outsourcing-register/:id - Update outsourcing register entry
-  app.patch("/api/outsourcing-register/:id", isAuthenticated, validateBody(insertOutsourcingRegisterSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/outsourcing-register/:id", isAuthenticated, validateBody(insertOutsourcingRegisterSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -271,7 +272,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating outsourcing register entry:", error);
       res.status(500).json({ error: "Failed to update outsourcing register entry" });
     }
-  });
+  }));
 
   // DELETE /api/outsourcing-register/:id - Delete outsourcing register entry
   app.delete("/api/outsourcing-register/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -310,7 +311,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
   });
 
   // POST /api/concentration-risk-assessments - Create new concentration risk assessment
-  app.post("/api/concentration-risk-assessments", isAuthenticated, validateBody(insertConcentrationRiskAssessmentSchema), async (req: Request, res: Response) => {
+  app.post("/api/concentration-risk-assessments", isAuthenticated, validateBody(insertConcentrationRiskAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -323,10 +324,10 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating concentration risk assessment:", error);
       res.status(500).json({ error: "Failed to create concentration risk assessment" });
     }
-  });
+  }));
 
   // PATCH /api/concentration-risk-assessments/:id - Update concentration risk assessment
-  app.patch("/api/concentration-risk-assessments/:id", isAuthenticated, validateBody(insertConcentrationRiskAssessmentSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/concentration-risk-assessments/:id", isAuthenticated, validateBody(insertConcentrationRiskAssessmentSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -344,7 +345,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating concentration risk assessment:", error);
       res.status(500).json({ error: "Failed to update concentration risk assessment" });
     }
-  });
+  }));
 
   // DELETE /api/concentration-risk-assessments/:id - Delete concentration risk assessment
   app.delete("/api/concentration-risk-assessments/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -402,7 +403,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/responsibility-matrices", isAuthenticated, validateBody(insertResponsibilityMatrixSchema), async (req: Request, res: Response) => {
+  app.post("/api/responsibility-matrices", isAuthenticated, validateBody(insertResponsibilityMatrixSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -415,9 +416,9 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating responsibility matrix:", error);
       res.status(500).json({ error: "Failed to create responsibility matrix" });
     }
-  });
+  }));
 
-  app.patch("/api/responsibility-matrices/:id", isAuthenticated, validateBody(insertResponsibilityMatrixSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/responsibility-matrices/:id", isAuthenticated, validateBody(insertResponsibilityMatrixSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -435,7 +436,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating responsibility matrix:", error);
       res.status(500).json({ error: "Failed to update responsibility matrix" });
     }
-  });
+  }));
 
   app.delete("/api/responsibility-matrices/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -472,7 +473,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/responsibility-matrices/:matrixId/entries", isAuthenticated, validateBody(insertResponsibilityMatrixEntrySchema), async (req: Request, res: Response) => {
+  app.post("/api/responsibility-matrices/:matrixId/entries", isAuthenticated, validateBody(insertResponsibilityMatrixEntrySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -486,9 +487,9 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating responsibility matrix entry:", error);
       res.status(500).json({ error: "Failed to create responsibility matrix entry" });
     }
-  });
+  }));
 
-  app.patch("/api/responsibility-matrix-entries/:id", isAuthenticated, validateBody(insertResponsibilityMatrixEntrySchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/responsibility-matrix-entries/:id", isAuthenticated, validateBody(insertResponsibilityMatrixEntrySchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -506,7 +507,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating responsibility matrix entry:", error);
       res.status(500).json({ error: "Failed to update responsibility matrix entry" });
     }
-  });
+  }));
 
   app.delete("/api/responsibility-matrix-entries/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -567,7 +568,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/contract-templates", isAuthenticated, validateBody(insertContractTemplateSchema), async (req: Request, res: Response) => {
+  app.post("/api/contract-templates", isAuthenticated, validateBody(insertContractTemplateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -580,9 +581,9 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error creating contract template:", error);
       res.status(500).json({ error: "Failed to create contract template" });
     }
-  });
+  }));
 
-  app.patch("/api/contract-templates/:id", isAuthenticated, validateBody(insertContractTemplateSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/contract-templates/:id", isAuthenticated, validateBody(insertContractTemplateSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -600,7 +601,7 @@ export function registerCustodyOutsourcingRoutes(app: Express): void {
       logger.error("Error updating contract template:", error);
       res.status(500).json({ error: "Failed to update contract template" });
     }
-  });
+  }));
 
   app.delete("/api/contract-templates/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {

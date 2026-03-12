@@ -8,6 +8,7 @@ import { eq, desc, and, sql, count } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -18,7 +19,7 @@ function getOrgProfileId(req: Request): string | null {
 export function registerSecurityTrainingRoutes(app: Express): void {
   logger.info("[Routes] Registering security training routes");
 
-  app.get("/api/security-training/programs", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.get("/api/security-training/programs", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -34,9 +35,9 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       logger.error("[SecurityTraining] Failed to list programs:", error);
       return sendError(res, "Failed to retrieve training programs");
     }
-  });
+  }));
 
-  app.post("/api/security-training/programs", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.post("/api/security-training/programs", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -52,9 +53,9 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       logger.error("[SecurityTraining] Failed to create program:", error);
       return sendError(res, "Failed to create training program");
     }
-  });
+  }));
 
-  app.get("/api/security-training/completions", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.get("/api/security-training/completions", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -75,9 +76,9 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       logger.error("[SecurityTraining] Failed to list completions:", error);
       return sendError(res, "Failed to retrieve training completions");
     }
-  });
+  }));
 
-  app.post("/api/security-training/completions", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.post("/api/security-training/completions", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -93,9 +94,9 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       logger.error("[SecurityTraining] Failed to record completion:", error);
       return sendError(res, "Failed to record training completion");
     }
-  });
+  }));
 
-  app.get("/api/security-training/summary", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.get("/api/security-training/summary", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -145,5 +146,5 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       logger.error("[SecurityTraining] Failed to get summary:", error);
       return sendError(res, "Failed to retrieve training summary");
     }
-  });
+  }));
 }

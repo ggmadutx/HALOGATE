@@ -126,10 +126,12 @@ import { nanoid } from "nanoid";
 import { addDays } from "date-fns";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
+import { createRateLimit } from "../middleware/rateLimit";
 import { dsarRequests, dsarResponseTemplates, insertDsarRequestSchema, insertDsarResponseTemplateSchema, auditLogs } from "@shared/schema";
 import { db } from "../db";
 import { logger } from "../logger";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { asyncHandler } from "../asyncHandler";
 
 // Local audit logging helper
 async function logAuditEvent(
@@ -160,6 +162,13 @@ async function logAuditEvent(
 
 const router = Router();
 
+// Rate limiting: 5 public DSAR submissions per IP per hour
+const publicDsarRateLimit = createRateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  message: "Too many DSAR submission attempts from this IP. Please try again later.",
+});
+
 // ============================================================================
 // PUBLIC DSAR SUBMISSION PORTAL (Unauthenticated)
 // ============================================================================
@@ -177,7 +186,7 @@ const publicDsarSchema = z.object({
   blockchainDisclosure: z.boolean().default(false),
 });
 
-router.post("/public", validateBody(publicDsarSchema), async (req: Request, res: Response) => {
+router.post("/public", publicDsarRateLimit, validateBody(publicDsarSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const data = req.body;
 
@@ -233,17 +242,16 @@ router.post("/public", validateBody(publicDsarSchema), async (req: Request, res:
   } catch (error) {
     logger.error("Error creating public DSAR request:", error);
     res.status(500).json({
-      error: "Failed to submit request",
-      message: "An error occurred while processing your request. Please try again.",
+      error: "An error occurred while processing your request. Please try again.",
     });
   }
-});
+}));
 
 /**
  * GET /api/dsar/public/track/:ticketNumber
  * Track DSAR request status (unauthenticated)
  */
-router.get("/public/track/:ticketNumber", async (req: Request, res: Response) => {
+router.get("/public/track/:ticketNumber", asyncHandler(async (req: Request, res: Response) => {
   try {
     const { ticketNumber } = req.params;
 
@@ -252,8 +260,7 @@ router.get("/public/track/:ticketNumber", async (req: Request, res: Response) =>
 
     if (!request) {
       return res.status(404).json({
-        error: "Request not found",
-        message: "No DSAR request found with this ticket number",
+        error: "No DSAR request found with this ticket number",
       });
     }
 
@@ -270,7 +277,7 @@ router.get("/public/track/:ticketNumber", async (req: Request, res: Response) =>
     logger.error("Error tracking DSAR request:", error);
     res.status(500).json({ error: "Failed to track request" });
   }
-});
+}));
 
 // ============================================================================
 // INTERNAL DSAR MANAGEMENT (Authenticated)
@@ -280,7 +287,7 @@ router.get("/public/track/:ticketNumber", async (req: Request, res: Response) =>
  * GET /api/dsar
  * Get all DSAR requests (with multi-tenant filtering)
  */
-router.get("/", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, requireRole("admin", "dpo", "compliance_officer", "owner"), async (req: Request, res: Response) => {
   try {
     // SECURITY FIX: Add multi-tenant filtering based on user's organization
     const user = req.user as any;

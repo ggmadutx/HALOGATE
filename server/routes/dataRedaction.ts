@@ -6,6 +6,7 @@ import { logger } from "../logger";
 import { db } from "../db";
 import { eq } from "drizzle-orm";
 import { dataRedactionProfiles, dataRedactionLogs } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 async function logAuditEvent(
   req: Request,
@@ -56,7 +57,7 @@ export function registerDataRedactionRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/data-redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), async (req: Request, res: Response) => {
+  app.post("/api/data-redaction/profiles", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "Tenant context required" });
@@ -72,7 +73,7 @@ export function registerDataRedactionRoutes(app: Express): void {
       logger.error("Error creating redaction profile:", error);
       res.status(500).json({ error: "Failed to create redaction profile" });
     }
-  });
+  }));
 
   app.get("/api/data-redaction/logs", isAuthenticated, async (req: Request, res: Response) => {
     try {

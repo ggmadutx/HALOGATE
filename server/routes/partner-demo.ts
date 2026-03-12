@@ -7,6 +7,7 @@ import demoEnvironmentService from "../services/demoEnvironmentService";
 import type { DemoScenario } from "../services/demoEnvironmentService";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -18,7 +19,7 @@ const router = Router();
  * GET /api/partner-demo/access/:accessToken
  * Access demo environment via prospect share link
  */
-router.get("/access/:accessToken", async (req, res) => {
+router.get("/access/:accessToken", asyncHandler(async (req, res) => {
   try {
     const { accessToken } = req.params;
 
@@ -36,7 +37,7 @@ router.get("/access/:accessToken", async (req, res) => {
     logger.error("Demo access error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 // ============================================================================
 // AUTHENTICATED ROUTES
@@ -52,7 +53,7 @@ router.use(isAuthenticated);
  * GET /api/partner-demo/environments
  * Get all demo environments for current partner
  */
-router.get("/environments", async (req, res) => {
+router.get("/environments", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -67,13 +68,13 @@ router.get("/environments", async (req, res) => {
     logger.error("Get demo environments error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments
  * Create new demo environment
  */
-router.post("/environments", async (req, res) => {
+router.post("/environments", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
     const partnerCode = req.user?.partnerCode;
@@ -122,13 +123,13 @@ router.post("/environments", async (req, res) => {
     logger.error("Create demo environment error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments/:demoId/reset
  * Reset demo environment to fresh state
  */
-router.post("/environments/:demoId/reset", async (req, res) => {
+router.post("/environments/:demoId/reset", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
 
@@ -139,13 +140,13 @@ router.post("/environments/:demoId/reset", async (req, res) => {
     logger.error("Reset demo environment error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments/:demoId/extend
  * Extend demo environment expiration
  */
-router.post("/environments/:demoId/extend", async (req, res) => {
+router.post("/environments/:demoId/extend", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
     const { additionalDays } = req.body;
@@ -164,13 +165,13 @@ router.post("/environments/:demoId/extend", async (req, res) => {
     logger.error("Extend demo expiration error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * GET /api/partner-demo/environments/:demoId/analytics
  * Get demo analytics
  */
-router.get("/environments/:demoId/analytics", async (req, res) => {
+router.get("/environments/:demoId/analytics", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
 
@@ -181,13 +182,13 @@ router.get("/environments/:demoId/analytics", async (req, res) => {
     logger.error("Get demo analytics error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments/:demoId/share
  * Share demo with prospect
  */
-router.post("/environments/:demoId/share", async (req, res) => {
+router.post("/environments/:demoId/share", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -225,13 +226,13 @@ router.post("/environments/:demoId/share", async (req, res) => {
     logger.error("Share demo error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * GET /api/partner-demo/environments/:demoId/shares
  * Get all shares for a demo environment
  */
-router.get("/environments/:demoId/shares", async (req, res) => {
+router.get("/environments/:demoId/shares", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
 
@@ -242,13 +243,13 @@ router.get("/environments/:demoId/shares", async (req, res) => {
     logger.error("Get demo shares error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * DELETE /api/partner-demo/shares/:shareId
  * Revoke demo access for a share
  */
-router.delete("/shares/:shareId", async (req, res) => {
+router.delete("/shares/:shareId", asyncHandler(async (req, res) => {
   try {
     const { shareId } = req.params;
 
@@ -259,13 +260,13 @@ router.delete("/shares/:shareId", async (req, res) => {
     logger.error("Revoke demo access error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments/:demoId/track-access
  * Track demo environment access (for analytics)
  */
-router.post("/environments/:demoId/track-access", async (req, res) => {
+router.post("/environments/:demoId/track-access", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
     const { accessToken } = req.body;
@@ -277,13 +278,13 @@ router.post("/environments/:demoId/track-access", async (req, res) => {
     logger.error("Track demo access error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-demo/environments/:demoId/track-feature
  * Track feature access within demo (for analytics)
  */
-router.post("/environments/:demoId/track-feature", async (req, res) => {
+router.post("/environments/:demoId/track-feature", asyncHandler(async (req, res) => {
   try {
     const { demoId } = req.params;
     const { feature, accessToken } = req.body;
@@ -299,13 +300,13 @@ router.post("/environments/:demoId/track-feature", async (req, res) => {
     logger.error("Track feature access error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * GET /api/partner-demo/scenarios
  * Get available demo scenario templates
  */
-router.get("/scenarios", async (req, res) => {
+router.get("/scenarios", asyncHandler(async (req, res) => {
   try {
     const scenarios = demoEnvironmentService.SCENARIO_TEMPLATES;
 
@@ -314,7 +315,7 @@ router.get("/scenarios", async (req, res) => {
     logger.error("Get demo scenarios error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 // ============================================================================
 // ADMIN ROUTES
@@ -324,7 +325,7 @@ router.get("/scenarios", async (req, res) => {
  * POST /api/partner-demo/admin/cleanup-expired
  * Delete all expired demo environments (admin only, typically cron job)
  */
-router.post("/admin/cleanup-expired", async (req, res) => {
+router.post("/admin/cleanup-expired", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -341,6 +342,6 @@ router.post("/admin/cleanup-expired", async (req, res) => {
     logger.error("Cleanup expired demos error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 export default router;

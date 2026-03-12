@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedIsoCompletionData } from "../seeds/isoCompletionSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   isoSecurityObjectives,
   isoCommunicationRecords,
   isoContinualImprovement,
@@ -35,7 +36,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerIsoCompletionRoutes(app: Express): void {
   logger.info("[Routes] Registering ISO Completion routes");
 
-  app.get("/api/iso/security-objectives", async (req: Request, res: Response) => {
+  app.get("/api/iso/security-objectives", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -46,9 +47,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO security objectives", { error });
       res.status(500).json({ error: "Failed to fetch ISO security objectives" });
     }
-  });
+  }));
 
-  app.get("/api/iso/security-objectives/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/security-objectives/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -67,9 +68,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO security objectives stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO security objectives stats" });
     }
-  });
+  }));
 
-  app.get("/api/iso/security-objectives/:id", async (req: Request, res: Response) => {
+  app.get("/api/iso/security-objectives/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -84,9 +85,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO security objective", { error });
       res.status(500).json({ error: "Failed to fetch ISO security objective" });
     }
-  });
+  }));
 
-  app.post("/api/iso/security-objectives", async (req: Request, res: Response) => {
+  app.post("/api/iso/security-objectives", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -100,9 +101,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO security objective", { error });
       res.status(500).json({ error: "Failed to create ISO security objective" });
     }
-  });
+  }));
 
-  app.patch("/api/iso/security-objectives/:id", async (req: Request, res: Response) => {
+  app.patch("/api/iso/security-objectives/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -119,9 +120,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to update ISO security objective", { error });
       res.status(500).json({ error: "Failed to update ISO security objective" });
     }
-  });
+  }));
 
-  app.get("/api/iso/communication-records", async (req: Request, res: Response) => {
+  app.get("/api/iso/communication-records", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -132,9 +133,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO communication records", { error });
       res.status(500).json({ error: "Failed to fetch ISO communication records" });
     }
-  });
+  }));
 
-  app.get("/api/iso/communication-records/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/communication-records/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -165,9 +166,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO communication records stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO communication records stats" });
     }
-  });
+  }));
 
-  app.get("/api/iso/communication-records/:id", async (req: Request, res: Response) => {
+  app.get("/api/iso/communication-records/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -182,9 +183,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO communication record", { error });
       res.status(500).json({ error: "Failed to fetch ISO communication record" });
     }
-  });
+  }));
 
-  app.post("/api/iso/communication-records", async (req: Request, res: Response) => {
+  app.post("/api/iso/communication-records", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -198,9 +199,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO communication record", { error });
       res.status(500).json({ error: "Failed to create ISO communication record" });
     }
-  });
+  }));
 
-  app.patch("/api/iso/communication-records/:id", async (req: Request, res: Response) => {
+  app.patch("/api/iso/communication-records/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -217,9 +218,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to update ISO communication record", { error });
       res.status(500).json({ error: "Failed to update ISO communication record" });
     }
-  });
+  }));
 
-  app.get("/api/iso/continual-improvement", async (req: Request, res: Response) => {
+  app.get("/api/iso/continual-improvement", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -230,9 +231,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO continual improvement records", { error });
       res.status(500).json({ error: "Failed to fetch ISO continual improvement records" });
     }
-  });
+  }));
 
-  app.get("/api/iso/continual-improvement/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/continual-improvement/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -267,9 +268,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO continual improvement stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO continual improvement stats" });
     }
-  });
+  }));
 
-  app.get("/api/iso/continual-improvement/:id", async (req: Request, res: Response) => {
+  app.get("/api/iso/continual-improvement/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -284,9 +285,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO continual improvement record", { error });
       res.status(500).json({ error: "Failed to fetch ISO continual improvement record" });
     }
-  });
+  }));
 
-  app.post("/api/iso/continual-improvement", async (req: Request, res: Response) => {
+  app.post("/api/iso/continual-improvement", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -300,9 +301,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO continual improvement record", { error });
       res.status(500).json({ error: "Failed to create ISO continual improvement record" });
     }
-  });
+  }));
 
-  app.patch("/api/iso/continual-improvement/:id", async (req: Request, res: Response) => {
+  app.patch("/api/iso/continual-improvement/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -319,9 +320,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to update ISO continual improvement record", { error });
       res.status(500).json({ error: "Failed to update ISO continual improvement record" });
     }
-  });
+  }));
 
-  app.post("/api/iso/completion/seed", async (req: Request, res: Response) => {
+  app.post("/api/iso/completion/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -331,9 +332,9 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to seed ISO completion data", { error });
       res.status(500).json({ error: "Failed to seed ISO completion data" });
     }
-  });
+  }));
 
-  app.get("/api/iso/completion/readiness", async (req: Request, res: Response) => {
+  app.get("/api/iso/completion/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -381,7 +382,7 @@ export function registerIsoCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO completion readiness", { error });
       res.status(500).json({ error: "Failed to fetch ISO completion readiness" });
     }
-  });
+  }));
 
   seedIsoCompletionData("1").catch(err => {
     logger.error("[ISO Completion] Seed failed:", err);

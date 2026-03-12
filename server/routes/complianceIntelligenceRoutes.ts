@@ -15,6 +15,7 @@ import { regulatoryChangeFeedService } from '../services/regulatoryChangeFeedSer
 import { getAnchorWsStats } from '../services/anchorWebSocketServer';
 import { requirePlatformRole } from './shared/middleware';
 import { logger } from '../logger';
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -26,7 +27,7 @@ function getOrgId(req: Request): string | null {
 
 // ─── Benchmarking ─────────────────────────────────────────────────────────────
 
-router.get('/benchmark', async (req: Request, res: Response) => {
+router.get('/benchmark', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) return res.status(400).json({ error: 'Organisation profile ID required' });
@@ -37,9 +38,9 @@ router.get('/benchmark', async (req: Request, res: Response) => {
     logger.error('[ComplianceIntel] Benchmark error:', error.message);
     res.status(500).json({ error: 'Failed to fetch benchmark data' });
   }
-});
+}));
 
-router.get('/benchmarks/platform', requirePlatformRole('admin'), async (_req: Request, res: Response) => {
+router.get('/benchmarks/platform', requirePlatformRole('admin'), asyncHandler(async (_req: Request, res: Response) => {
   try {
     const result = await benchmarkingService.getPlatformBenchmarks();
     res.json(result);
@@ -47,11 +48,11 @@ router.get('/benchmarks/platform', requirePlatformRole('admin'), async (_req: Re
     logger.error('[ComplianceIntel] Platform benchmark error:', error.message);
     res.status(500).json({ error: 'Failed to fetch platform benchmarks' });
   }
-});
+}));
 
 // ─── Regulatory change feed ───────────────────────────────────────────────────
 
-router.get('/regulatory-changes', async (req: Request, res: Response) => {
+router.get('/regulatory-changes', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) return res.status(400).json({ error: 'Organisation profile ID required' });
@@ -62,9 +63,9 @@ router.get('/regulatory-changes', async (req: Request, res: Response) => {
     logger.error('[ComplianceIntel] Regulatory changes error:', error.message);
     res.status(500).json({ error: 'Failed to fetch regulatory changes' });
   }
-});
+}));
 
-router.get('/regulatory-changes/upcoming', async (req: Request, res: Response) => {
+router.get('/regulatory-changes/upcoming', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) return res.status(400).json({ error: 'Organisation profile ID required' });
@@ -76,9 +77,9 @@ router.get('/regulatory-changes/upcoming', async (req: Request, res: Response) =
     logger.error('[ComplianceIntel] Upcoming changes error:', error.message);
     res.status(500).json({ error: 'Failed to fetch upcoming changes' });
   }
-});
+}));
 
-router.get('/regulatory-changes/summary', async (req: Request, res: Response) => {
+router.get('/regulatory-changes/summary', asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgId = getOrgId(req);
     if (!orgId) return res.status(400).json({ error: 'Organisation profile ID required' });
@@ -89,7 +90,7 @@ router.get('/regulatory-changes/summary', async (req: Request, res: Response) =>
     logger.error('[ComplianceIntel] Change summary error:', error.message);
     res.status(500).json({ error: 'Failed to fetch change summary' });
   }
-});
+}));
 
 router.get('/regulatory-changes/all', requirePlatformRole('admin'), (_req: Request, res: Response) => {
   const changes = regulatoryChangeFeedService.getAllChanges();

@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { db } from "../db";
 import {
+import { asyncHandler } from "../asyncHandler";
   subProcessors,
   getActiveSubProcessors,
   getSubProcessorsByCategory,
@@ -118,7 +119,7 @@ router.get("/subprocessors/changes", (req, res) => {
  * POST /api/legal/subprocessors/subscribe
  * Subscribe to sub-processor change notifications
  */
-router.post("/subprocessors/subscribe", async (req, res) => {
+router.post("/subprocessors/subscribe", asyncHandler(async (req, res) => {
   try {
     const { email, organizationId } = req.body;
 
@@ -143,13 +144,13 @@ router.post("/subprocessors/subscribe", async (req, res) => {
     logger.error("[Sub-Processor Registry] Error subscribing:", error);
     res.status(500).json({ error: "Failed to subscribe to notifications" });
   }
-});
+}));
 
 /**
  * POST /api/legal/subprocessors/object
  * Submit objection to new sub-processor
  */
-router.post("/subprocessors/object", async (req, res) => {
+router.post("/subprocessors/object", asyncHandler(async (req, res) => {
   try {
     const { organizationId, subProcessorId, objectionReason, contactEmail } = req.body;
 
@@ -178,6 +179,6 @@ router.post("/subprocessors/object", async (req, res) => {
     logger.error("[Sub-Processor Registry] Error submitting objection:", error);
     res.status(500).json({ error: "Failed to submit objection" });
   }
-});
+}));
 
 export default router;

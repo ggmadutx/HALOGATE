@@ -6,6 +6,7 @@ import { Router } from "express";
 import partnerOnboardingService from "../services/partnerOnboardingService";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -20,7 +21,7 @@ router.use(isAuthenticated);
  * GET /api/partner-onboarding/status
  * Get onboarding status for current partner
  */
-router.get("/status", async (req, res) => {
+router.get("/status", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -39,13 +40,13 @@ router.get("/status", async (req, res) => {
     logger.error("Get onboarding status error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * GET /api/partner-onboarding/tasks
  * Get onboarding checklist tasks for current partner
  */
-router.get("/tasks", async (req, res) => {
+router.get("/tasks", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -60,13 +61,13 @@ router.get("/tasks", async (req, res) => {
     logger.error("Get onboarding tasks error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-onboarding/tasks/:taskId/complete
  * Mark onboarding task as completed
  */
-router.post("/tasks/:taskId/complete", async (req, res) => {
+router.post("/tasks/:taskId/complete", asyncHandler(async (req, res) => {
   try {
     const { taskId } = req.params;
 
@@ -77,13 +78,13 @@ router.post("/tasks/:taskId/complete", async (req, res) => {
     logger.error("Complete onboarding task error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * PATCH /api/partner-onboarding/status
  * Update onboarding progress flags
  */
-router.patch("/status", async (req, res) => {
+router.patch("/status", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -120,7 +121,7 @@ router.patch("/status", async (req, res) => {
     logger.error("Update onboarding status error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 // ============================================================================
 // ADMIN ROUTES
@@ -130,7 +131,7 @@ router.patch("/status", async (req, res) => {
  * POST /api/partner-onboarding/admin/trigger/:partnerId
  * Manually trigger onboarding automation for a partner (admin only)
  */
-router.post("/admin/trigger/:partnerId", async (req, res) => {
+router.post("/admin/trigger/:partnerId", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -157,13 +158,13 @@ router.post("/admin/trigger/:partnerId", async (req, res) => {
     logger.error("Trigger onboarding error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * PATCH /api/partner-onboarding/admin/status/:partnerId
  * Update any onboarding status field (admin only)
  */
-router.patch("/admin/status/:partnerId", async (req, res) => {
+router.patch("/admin/status/:partnerId", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -182,13 +183,13 @@ router.patch("/admin/status/:partnerId", async (req, res) => {
     logger.error("Admin update onboarding status error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-onboarding/admin/generate-code
  * Generate partner code from company name (admin utility)
  */
-router.post("/admin/generate-code", async (req, res) => {
+router.post("/admin/generate-code", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -207,6 +208,6 @@ router.post("/admin/generate-code", async (req, res) => {
     logger.error("Generate partner code error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 export default router;

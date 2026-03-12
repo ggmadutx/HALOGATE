@@ -11,6 +11,7 @@ import { partnerCoachSessions, resellerPartners, resellerClientSubmissions, poli
 import { eq, and, isNull, desc, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 function isPartner(req: any): boolean {
   const user = req.user;
@@ -46,7 +47,7 @@ export function registerPartnerCoachRoutes(app: Express) {
    * GET /api/partner/coach/clients
    * Get list of clients the partner can shadow
    */
-  app.get("/api/partner/coach/clients", requirePartner, async (req: Request, res: Response) => {
+  app.get("/api/partner/coach/clients", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -83,13 +84,13 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error fetching partner clients:", error);
       res.status(500).json({ error: "Failed to fetch clients" });
     }
-  });
+  }));
 
   /**
    * POST /api/partner/coach/start-session
    * Start a new coaching/shadow session
    */
-  app.post("/api/partner/coach/start-session", requirePartner, async (req: Request, res: Response) => {
+  app.post("/api/partner/coach/start-session", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -161,13 +162,13 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error starting coach session:", error);
       res.status(500).json({ error: "Failed to start session" });
     }
-  });
+  }));
 
   /**
    * POST /api/partner/coach/end-session
    * End an active coaching session
    */
-  app.post("/api/partner/coach/end-session", requirePartner, async (req: Request, res: Response) => {
+  app.post("/api/partner/coach/end-session", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -215,13 +216,13 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error ending coach session:", error);
       res.status(500).json({ error: "Failed to end session" });
     }
-  });
+  }));
 
   /**
    * GET /api/partner/coach/sessions
    * Get session history for the partner
    */
-  app.get("/api/partner/coach/sessions", requirePartner, async (req: Request, res: Response) => {
+  app.get("/api/partner/coach/sessions", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -269,13 +270,13 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error fetching coach sessions:", error);
       res.status(500).json({ error: "Failed to fetch sessions" });
     }
-  });
+  }));
 
   /**
    * GET /api/partner/coach/active-session
    * Get the currently active session if any
    */
-  app.get("/api/partner/coach/active-session", requirePartner, async (req: Request, res: Response) => {
+  app.get("/api/partner/coach/active-session", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -319,13 +320,13 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error fetching active session:", error);
       res.status(500).json({ error: "Failed to fetch active session" });
     }
-  });
+  }));
 
   /**
    * GET /api/partner/coach/client/:clientId/dashboard
    * Get client's dashboard data (read-only view)
    */
-  app.get("/api/partner/coach/client/:clientId/dashboard", requirePartner, async (req: Request, res: Response) => {
+  app.get("/api/partner/coach/client/:clientId/dashboard", requirePartner, asyncHandler(async (req: Request, res: Response) => {
     try {
       const partnerId = getPartnerId(req);
       if (!partnerId) {
@@ -486,5 +487,5 @@ export function registerPartnerCoachRoutes(app: Express) {
       logger.error("Error fetching client dashboard:", error);
       res.status(500).json({ error: "Failed to fetch dashboard data" });
     }
-  });
+  }));
 }

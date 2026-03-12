@@ -6,6 +6,7 @@ import { generateExportPackage } from "../services/tenantDataPortability";
 import { logger } from "../logger";
 import * as fs from "fs";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -45,7 +46,7 @@ async function logAuditEvent(
   }
 }
 
-router.get("/clients", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/clients", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const userId = getUserIdFromRequest(req);
 
@@ -75,9 +76,9 @@ router.get("/clients", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[PartnerExportRoutes] Error listing clients:", error);
     res.status(500).json({ error: "Failed to list clients" });
   }
-});
+}));
 
-router.post("/", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { clientId, serviceType, categories } = req.body;
 
@@ -176,9 +177,9 @@ router.post("/", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[PartnerExportRoutes] Error creating export:", error);
     res.status(500).json({ error: "Failed to create export request" });
   }
-});
+}));
 
-router.get("/", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const userId = getUserIdFromRequest(req);
 
@@ -204,9 +205,9 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[PartnerExportRoutes] Error listing exports:", error);
     res.status(500).json({ error: "Failed to list exports" });
   }
-});
+}));
 
-router.get("/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const userId = getUserIdFromRequest(req);
@@ -240,9 +241,9 @@ router.get("/:id", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[PartnerExportRoutes] Error fetching export:", error);
     res.status(500).json({ error: "Failed to fetch export" });
   }
-});
+}));
 
-router.get("/:id/download", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/:id/download", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const userId = getUserIdFromRequest(req);
@@ -313,6 +314,6 @@ router.get("/:id/download", isAuthenticated, async (req: Request, res: Response)
     logger.error("[PartnerExportRoutes] Error downloading export:", error);
     res.status(500).json({ error: "Failed to download export" });
   }
-});
+}));
 
 export default router;

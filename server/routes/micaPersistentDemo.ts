@@ -14,6 +14,7 @@ import { getPrefilledPolicyContent } from "../programGenerator";
 import { policyTemplates as policyTemplatesTable, trainingProgress as trainingProgressTable, users as usersTable, customerPolicyDeployments } from "@shared/schema";
 import { logger } from "../logger";
 import { validateAIInput } from "../services/aiOutputValidationService";
+import { asyncHandler } from "../asyncHandler";
 
 async function logAuditEvent(
   req: Request,
@@ -52,7 +53,7 @@ async function logAuditEvent(
 export function registerMicaPersistentDemoRoutes(app: Express): void {
   // ===== MiCA PERSISTENT DEMO API ROUTES =====
   // POST /api/demos/mica/session - Create a new MiCA assessment session
-  app.post("/api/demos/mica/session", async (req: Request, res: Response) => {
+  app.post("/api/demos/mica/session", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType, entityName } = req.body;
       if (!entityType) {
@@ -79,10 +80,10 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("MiCA session creation error:", error);
       res.status(500).json({ error: "Failed to create MiCA assessment session" });
     }
-  });
+  }));
 
   // GET /api/demos/mica/session/:sessionId - Get session state
-  app.get("/api/demos/mica/session/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/demos/mica/session/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const session = await micaComplianceService.getSession(sessionId);
@@ -124,10 +125,10 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("MiCA session retrieval error:", error);
       res.status(500).json({ error: "Failed to retrieve MiCA session" });
     }
-  });
+  }));
 
   // POST /api/demos/mica/step/:stepId - Complete a step and persist results
-  app.post("/api/demos/mica/step/:stepId", async (req: Request, res: Response) => {
+  app.post("/api/demos/mica/step/:stepId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const stepId = parseInt(req.params.stepId, 10);
       const { sessionId, entityType } = req.body;
@@ -197,10 +198,10 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("MiCA step completion error:", error);
       res.status(500).json({ error: "Failed to complete MiCA step" });
     }
-  });
+  }));
 
   // POST /api/demos/mica/export - Generate and return signed compliance package
-  app.post("/api/demos/mica/export", async (req: Request, res: Response) => {
+  app.post("/api/demos/mica/export", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, format } = req.body;
 
@@ -250,7 +251,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("MiCA export error:", error);
       res.status(500).json({ error: "Failed to generate MiCA export package" });
     }
-  });
+  }));
 
 
 
@@ -262,7 +263,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
     { id: "vasp-4", name: "BitGo Trust", lei: "549300ZPFR8KTQEEGW44", country: "US", protocol: "OpenVASP" },
   ];
 
-  app.post("/api/travel-rule-demo/configure-transfer", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/configure-transfer", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { amount, currency, originatorName, originatorWallet, beneficiaryName, beneficiaryWallet, counterpartyVasp } = req.body;
       const sessionId = `tr-demo-\${Date.now()}-\${Math.random().toString(36).slice(2, 8)}`;
@@ -276,9 +277,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error configuring transfer:", error);
       res.status(500).json({ error: "Failed to configure transfer" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/select-protocol", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/select-protocol", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, protocol } = req.body;
       const protocolDetails: Record<string, any> = {
@@ -292,9 +293,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error selecting protocol:", error);
       res.status(500).json({ error: "Failed to select protocol" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/collect-originator-data", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/collect-originator-data", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, transferConfig } = req.body;
 
@@ -345,9 +346,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error collecting originator data:", error);
       res.status(500).json({ error: "Failed to collect originator data" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/request-beneficiary-data", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/request-beneficiary-data", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, protocol, counterpartyVasp } = req.body;
       const vasp = SAMPLE_VASPS.find(v => v.id === counterpartyVasp);
@@ -362,9 +363,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error requesting beneficiary data:", error);
       res.status(500).json({ error: "Failed to request beneficiary data" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/threshold-check", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/threshold-check", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, amount, currency } = req.body;
       const numAmount = parseFloat(amount) || 0;
@@ -381,9 +382,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error checking threshold:", error);
       res.status(500).json({ error: "Failed to check threshold" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/message-exchange", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/message-exchange", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, protocol, originatorData, beneficiaryData } = req.body;
       await new Promise(resolve => setTimeout(resolve, 2000));
@@ -401,9 +402,9 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error in message exchange:", error);
       res.status(500).json({ error: "Failed to execute message exchange" });
     }
-  });
+  }));
 
-  app.post("/api/travel-rule-demo/generate-compliance-record", async (req: Request, res: Response) => {
+  app.post("/api/travel-rule-demo/generate-compliance-record", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, transferConfig, protocol, originatorData, beneficiaryData, thresholdResult, messageExchange } = req.body;
       const recordId = `TR-RECORD-\${Date.now()}-\${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -429,7 +430,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error generating compliance record:", error);
       res.status(500).json({ error: "Failed to generate compliance record" });
     }
-  });
+  }));
 
   // Training Routes
   app.get("/api/training/modules", isAuthenticated, async (req: Request, res: Response) => {
@@ -477,7 +478,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
     status: z.enum(["not_started", "in_progress", "completed"]).optional(),
   });
 
-  app.post("/api/training/progress", isAuthenticated, validateBody(trainingProgressInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/training/progress", isAuthenticated, validateBody(trainingProgressInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -513,14 +514,14 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error creating training progress:", error);
       res.status(500).json({ error: "Failed to create training progress" });
     }
-  });
+  }));
 
   const trainingProgressUpdateSchema = z.object({
     status: z.enum(["not_started", "in_progress", "completed"]).optional(),
     score: z.number().optional(),
   });
 
-  app.patch("/api/training/progress/:moduleId", isAuthenticated, validateBody(trainingProgressUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/training/progress/:moduleId", isAuthenticated, validateBody(trainingProgressUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -569,10 +570,10 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       logger.error("Error updating training progress:", error);
       res.status(500).json({ error: "Failed to update training progress" });
     }
-  });
+  }));
 
   // Training Modules Seeding Endpoint
-  app.post("/api/training/modules/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/training/modules/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existingModules = await storage.getTrainingModules();
       if (existingModules.length > 0) {
@@ -857,7 +858,7 @@ QUIZ TOPICS:
       logger.error("Error seeding training modules:", error);
       res.status(500).json({ error: "Failed to seed training modules" });
     }
-  });
+  }));
   app.get("/api/training/assignments/user", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
@@ -878,7 +879,7 @@ QUIZ TOPICS:
     }
   });
 
-  app.get("/api/training/progress/all", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/training/progress/all", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // Optimized: Added database-level pagination for large organizations
       // Previous: Fetch all training progress → return all (70-85% unnecessary for large orgs)
@@ -920,7 +921,7 @@ QUIZ TOPICS:
       logger.error("Error fetching all training progress:", error);
       res.status(500).json({ error: "Failed to fetch training progress" });
     }
-  });
+  }));
 
   const trainingAssignmentInputSchema = z.object({
     moduleId: z.string().min(1, "Module ID is required"),
@@ -931,7 +932,7 @@ QUIZ TOPICS:
     notes: z.string().optional().nullable(),
   });
 
-  app.post("/api/training/assignments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.TRAINING_ASSIGNMENTS), validateBody(trainingAssignmentInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/training/assignments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.TRAINING_ASSIGNMENTS), validateBody(trainingAssignmentInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const assignedBy = user?.claims?.sub;
@@ -995,9 +996,9 @@ QUIZ TOPICS:
       logger.error("Error creating training assignment:", error);
       res.status(500).json({ error: "Failed to create training assignment" });
     }
-  });
+  }));
 
-  app.patch("/api/training/assignments/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/training/assignments/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updated = await storage.updateTrainingAssignment(id, req.body);
@@ -1009,9 +1010,9 @@ QUIZ TOPICS:
       logger.error("Error updating training assignment:", error);
       res.status(500).json({ error: "Failed to update training assignment" });
     }
-  });
+  }));
 
-  app.delete("/api/training/assignments/:id", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.delete("/api/training/assignments/:id", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       await storage.deleteTrainingAssignment(id);
@@ -1020,10 +1021,10 @@ QUIZ TOPICS:
       logger.error("Error deleting training assignment:", error);
       res.status(500).json({ error: "Failed to delete training assignment" });
     }
-  });
+  }));
 
   // Training completion dashboard stats
-  app.get("/api/training/stats", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/training/stats", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // SECURITY FIX: Filter by user's organization
       const user = req.user as any;
@@ -1090,7 +1091,7 @@ QUIZ TOPICS:
       logger.error("Error fetching training stats:", error);
       res.status(500).json({ error: "Failed to fetch training stats" });
     }
-  });
+  }));
 
   // Audit Log Routes
 
@@ -1410,7 +1411,7 @@ QUIZ TOPICS:
     }
   });
 
-  app.get("/api/audit-log", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/audit-log", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { page, limit, action, resourceType, userId, startDate, endDate } = req.query;
       
@@ -1429,9 +1430,9 @@ QUIZ TOPICS:
       logger.error("Error fetching audit logs:", error);
       res.status(500).json({ error: "Failed to fetch audit logs" });
     }
-  });
+  }));
 
-  app.get("/api/audit-log/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/audit-log/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { action, resourceType, userId, startDate, endDate } = req.query;
       
@@ -1472,7 +1473,7 @@ QUIZ TOPICS:
       logger.error("Error exporting audit logs:", error);
       res.status(500).json({ error: "Failed to export audit logs" });
     }
-  });
+  }));
 
   // Session Management Routes
   app.get("/api/sessions", isAuthenticated, async (req: Request, res: Response) => {
@@ -1640,7 +1641,7 @@ QUIZ TOPICS:
     frameworks: z.array(z.string()).nullable().optional(),
   });
 
-  app.post("/api/policies", isAuthenticated, strictRateLimiter, auditLog('create_policy'), requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.POLICIES), validateBody(policyInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/policies", isAuthenticated, strictRateLimiter, auditLog('create_policy'), requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.POLICIES), validateBody(policyInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const policy = await storage.createPolicy({
@@ -1655,7 +1656,7 @@ QUIZ TOPICS:
       logger.error("Error creating policy:", error);
       res.status(500).json({ error: "Failed to create policy" });
     }
-  });
+  }));
 
   const policyUpdateSchema = z.object({
     title: z.string().min(1).optional(),
@@ -1708,7 +1709,7 @@ QUIZ TOPICS:
     }
   });
 
-  app.patch("/api/policies/:id", isAuthenticated, strictRateLimiter, auditLog('update_policy'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), validateBody(policyUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/policies/:id", isAuthenticated, strictRateLimiter, auditLog('update_policy'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), validateBody(policyUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -1772,7 +1773,7 @@ QUIZ TOPICS:
       logger.error("Error updating policy:", error);
       res.status(500).json({ error: "Failed to update policy" });
     }
-  });
+  }));
 
   // Policy Review Status - Get policies grouped by review status
   app.get("/api/policies/review-status", isAuthenticated, async (req: Request, res: Response) => {
@@ -1834,7 +1835,7 @@ QUIZ TOPICS:
   });
 
   // Mark policy as reviewed
-  app.post("/api/policies/:id/mark-reviewed", isAuthenticated, standardRateLimiter, auditLog('mark_policy_reviewed'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/policies/:id/mark-reviewed", isAuthenticated, standardRateLimiter, auditLog('mark_policy_reviewed'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -1881,10 +1882,10 @@ QUIZ TOPICS:
       logger.error("Error marking policy as reviewed:", error);
       res.status(500).json({ error: "Failed to mark policy as reviewed" });
     }
-  });
+  }));
 
   // Update policy review settings
-  app.patch("/api/policies/:id/review-settings", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/policies/:id/review-settings", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { reviewFrequencyMonths, nextReviewDate } = req.body;
@@ -1918,10 +1919,10 @@ QUIZ TOPICS:
       logger.error("Error updating policy review settings:", error);
       res.status(500).json({ error: "Failed to update policy review settings" });
     }
-  });
+  }));
 
   // Bulk Policy Operations
-  app.post("/api/policies/bulk-action", isAuthenticated, standardRateLimiter, auditLog('bulk_policy_operation'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/policies/bulk-action", isAuthenticated, standardRateLimiter, auditLog('bulk_policy_operation'), requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { policyIds, action } = req.body;
       const user = req.user as any;
@@ -2020,10 +2021,10 @@ QUIZ TOPICS:
       logger.error("Error performing bulk policy operation:", error);
       res.status(500).json({ error: "Failed to perform bulk operation" });
     }
-  });
+  }));
 
   // Policy Export to DOCX
-  app.get("/api/policies/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/policies/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const policy = await storage.getPolicy(id);
@@ -2323,10 +2324,10 @@ QUIZ TOPICS:
       logger.error("Error exporting policy:", error);
       res.status(500).json({ error: "Failed to export policy" });
     }
-  });
+  }));
 
   // Bulk Policy Export to ZIP
-  app.get("/api/policies/export-all", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/policies/export-all", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const policies = await storage.getPolicies();
       
@@ -2687,10 +2688,10 @@ QUIZ TOPICS:
         res.status(500).json({ error: "Failed to export policies" });
       }
     }
-  });
+  }));
 
   // Admin: Regenerate placeholder policies with proper content
-  app.post("/api/policies/regenerate-placeholders", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/policies/regenerate-placeholders", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // Get all policies that have placeholder content
       const allPolicies = await storage.getPolicies();
@@ -2745,7 +2746,7 @@ QUIZ TOPICS:
       logger.error("Error regenerating policies:", error);
       res.status(500).json({ error: "Failed to regenerate policies" });
     }
-  });
+  }));
 
   // Audit Logs Routes
   app.get("/api/audit-logs", isAuthenticated, async (req: Request, res: Response) => {
@@ -2780,7 +2781,7 @@ QUIZ TOPICS:
     notes: z.string().optional(),
   });
 
-  app.patch("/api/roadmap/:id", isAuthenticated, validateBody(roadmapUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/roadmap/:id", isAuthenticated, validateBody(roadmapUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updateData = req.body;
@@ -2796,7 +2797,7 @@ QUIZ TOPICS:
       logger.error("Error updating roadmap task:", error);
       res.status(500).json({ error: "Failed to update roadmap task" });
     }
-  });
+  }));
 
   // Incident Routes
   app.get("/api/incidents", isAuthenticated, async (req: Request, res: Response) => {
@@ -2823,7 +2824,7 @@ QUIZ TOPICS:
     affectedSystems: z.string().optional(),
   });
 
-  app.post("/api/incidents", isAuthenticated, validateBody(incidentInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/incidents", isAuthenticated, validateBody(incidentInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const incident = await storage.createIncident({
@@ -2842,7 +2843,7 @@ QUIZ TOPICS:
       logger.error("Error creating incident:", error);
       res.status(500).json({ error: "Failed to create incident" });
     }
-  });
+  }));
 
   const incidentUpdateSchema = z.object({
     title: z.string().min(1).optional(),
@@ -2853,7 +2854,7 @@ QUIZ TOPICS:
     resolution: z.string().optional(),
   });
 
-  app.patch("/api/incidents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(incidentUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/incidents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(incidentUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -2877,7 +2878,7 @@ QUIZ TOPICS:
       logger.error("Error updating incident:", error);
       res.status(500).json({ error: "Failed to update incident" });
     }
-  });
+  }));
 
   // Incident Timeline Entries
   const incidentTimelineSchema = z.object({
@@ -2909,7 +2910,7 @@ QUIZ TOPICS:
     orgProfileId: z.number().optional(),
   });
 
-  app.post("/api/breach-incidents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), validateBody(breachIncidentInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/breach-incidents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), validateBody(breachIncidentInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -2955,7 +2956,7 @@ QUIZ TOPICS:
       logger.error("Error creating breach incident:", error);
       res.status(500).json({ error: "Failed to create breach incident" });
     }
-  });
+  }));
 
   const breachIncidentUpdateSchema = z.object({
     title: z.string().min(1).optional(),
@@ -2972,7 +2973,7 @@ QUIZ TOPICS:
     remediationSteps: z.string().optional(),
   });
 
-  app.patch("/api/breach-incidents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), validateBody(breachIncidentUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/breach-incidents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), validateBody(breachIncidentUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -3018,7 +3019,7 @@ QUIZ TOPICS:
       logger.error("Error updating breach incident:", error);
       res.status(500).json({ error: "Failed to update breach incident" });
     }
-  });
+  }));
 
   // Users Routes
   app.get("/api/users", isAuthenticated, async (req: Request, res: Response) => {
@@ -3098,7 +3099,7 @@ QUIZ TOPICS:
     language: z.string().min(1),
   });
 
-  app.post("/api/smart-contract-audits", isAuthenticated, validateBody(smartContractAuditInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/smart-contract-audits", isAuthenticated, validateBody(smartContractAuditInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { contractName, contractCode, language } = req.body;
       
@@ -3173,6 +3174,6 @@ QUIZ TOPICS:
       logger.error("Error creating audit:", error);
       res.status(500).json({ error: "Failed to create audit" });
     }
-  });
+  }));
 
 }

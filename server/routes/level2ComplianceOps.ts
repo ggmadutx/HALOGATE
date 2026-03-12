@@ -12,10 +12,11 @@ import {
 import { Document, Table } from "docx";
 import crypto from "crypto";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerLevel2ComplianceOpsRoutes(app: Express): void {
   // Privacy Ops - Data Labels Routes
-  app.get("/api/data-labels", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/data-labels", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const labels = await storage.getDataLabels();
       res.json(labels);
@@ -23,9 +24,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching data labels:", error);
       res.status(500).json({ error: "Failed to fetch data labels" });
     }
-  });
+  }));
 
-  app.post("/api/data-labels", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataLabelSchema), async (req: Request, res: Response) => {
+  app.post("/api/data-labels", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataLabelSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const label = await storage.createDataLabel(req.body);
       res.status(201).json(label);
@@ -33,9 +34,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error creating data label:", error);
       res.status(500).json({ error: "Failed to create data label" });
     }
-  });
+  }));
 
-  app.patch("/api/data-labels/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataLabelSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/data-labels/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDataLabelSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -52,10 +53,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error updating data label:", error);
       res.status(500).json({ error: "Failed to update data label" });
     }
-  });
+  }));
 
   // Privacy Ops - Permission Audits Routes
-  app.get("/api/permission-audits", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/permission-audits", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const audits = await storage.getPermissionAudits();
       res.json(audits);
@@ -63,9 +64,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching permission audits:", error);
       res.status(500).json({ error: "Failed to fetch permission audits" });
     }
-  });
+  }));
 
-  app.get("/api/permission-audits/violations", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/permission-audits/violations", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const violations = await storage.getPermissionAuditViolations();
       res.json(violations);
@@ -73,9 +74,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching permission violations:", error);
       res.status(500).json({ error: "Failed to fetch violations" });
     }
-  });
+  }));
 
-  app.post("/api/permission-audits", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPermissionAuditSchema), async (req: Request, res: Response) => {
+  app.post("/api/permission-audits", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPermissionAuditSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const audit = await storage.createPermissionAudit(req.body);
       res.status(201).json(audit);
@@ -83,9 +84,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error creating permission audit:", error);
       res.status(500).json({ error: "Failed to create permission audit" });
     }
-  });
+  }));
 
-  app.patch("/api/permission-audits/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/permission-audits/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -102,10 +103,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error updating permission audit:", error);
       res.status(500).json({ error: "Failed to update permission audit" });
     }
-  });
+  }));
 
   // Run Permission Audit - Check for PII table access violations
-  app.post("/api/permission-audits/run", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/permission-audits/run", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // Simulated audit - in production this would query information_schema
       const ALLOWED_ROLES = ["compliance_admin", "dpo_service_account", "admin"];
@@ -135,10 +136,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error running permission audit:", error);
       res.status(500).json({ error: "Failed to run permission audit" });
     }
-  });
+  }));
 
   // Privacy Ops - Privacy Architecture Routes
-  app.get("/api/privacy-architecture", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-architecture", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const components = await storage.getPrivacyArchitectureComponents();
       res.json(components);
@@ -146,9 +147,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching privacy architecture:", error);
       res.status(500).json({ error: "Failed to fetch privacy architecture" });
     }
-  });
+  }));
 
-  app.post("/api/privacy-architecture", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyArchitectureSchema), async (req: Request, res: Response) => {
+  app.post("/api/privacy-architecture", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyArchitectureSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const component = await storage.createPrivacyArchitectureComponent(req.body);
       res.status(201).json(component);
@@ -156,9 +157,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error creating privacy architecture component:", error);
       res.status(500).json({ error: "Failed to create component" });
     }
-  });
+  }));
 
-  app.patch("/api/privacy-architecture/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyArchitectureSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/privacy-architecture/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyArchitectureSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updated = await storage.updatePrivacyArchitectureComponent(id, req.body);
@@ -170,10 +171,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error updating privacy architecture component:", error);
       res.status(500).json({ error: "Failed to update component" });
     }
-  });
+  }));
 
   // Seed default privacy architecture components
-  app.post("/api/privacy-architecture/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/privacy-architecture/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existing = await storage.getPrivacyArchitectureComponents();
       if (existing.length > 0) {
@@ -230,10 +231,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error seeding privacy architecture:", error);
       res.status(500).json({ error: "Failed to seed architecture" });
     }
-  });
+  }));
 
   // Folder 13: Regulatory Documents Routes
-  app.get("/api/regulatory-documents", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/regulatory-documents", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const docs = await storage.getRegulatoryDocuments();
       res.json(docs);
@@ -241,9 +242,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching regulatory documents:", error);
       res.status(500).json({ error: "Failed to fetch documents" });
     }
-  });
+  }));
 
-  app.post("/api/regulatory-documents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRegulatoryDocumentSchema), async (req: Request, res: Response) => {
+  app.post("/api/regulatory-documents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRegulatoryDocumentSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const doc = await storage.createRegulatoryDocument({
@@ -255,9 +256,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error creating regulatory document:", error);
       res.status(500).json({ error: "Failed to create document" });
     }
-  });
+  }));
 
-  app.patch("/api/regulatory-documents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRegulatoryDocumentSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/regulatory-documents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRegulatoryDocumentSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updated = await storage.updateRegulatoryDocument(id, req.body);
@@ -269,7 +270,7 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error updating regulatory document:", error);
       res.status(500).json({ error: "Failed to update document" });
     }
-  });
+  }));
 
 
   // Regulatory Update Notification System Routes
@@ -339,7 +340,7 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
     }
   });
   // PII Leak Scanner Routes
-  app.get("/api/pii-leak-scans", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/pii-leak-scans", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scans = await storage.getPiiLeakScans();
       res.json(scans);
@@ -347,9 +348,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching PII leak scans:", error);
       res.status(500).json({ error: "Failed to fetch scans" });
     }
-  });
+  }));
 
-  app.get("/api/pii-leak-scans/unresolved", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/pii-leak-scans/unresolved", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const leaks = await storage.getUnresolvedPiiLeaks();
       res.json(leaks);
@@ -357,10 +358,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching unresolved leaks:", error);
       res.status(500).json({ error: "Failed to fetch unresolved leaks" });
     }
-  });
+  }));
 
   // Run PII Leak Scan - Simulates scanning tables for accidental PII
-  app.post("/api/pii-leak-scans/run", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/pii-leak-scans/run", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const PII_PATTERNS = [
@@ -398,9 +399,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error running PII leak scan:", error);
       res.status(500).json({ error: "Failed to run scan" });
     }
-  });
+  }));
 
-  app.patch("/api/pii-leak-scans/:id/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/pii-leak-scans/:id/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -418,10 +419,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error resolving PII leak:", error);
       res.status(500).json({ error: "Failed to resolve leak" });
     }
-  });
+  }));
 
   // Folder 16: Implementation Milestones Routes
-  app.get("/api/implementation-milestones", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/implementation-milestones", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const milestones = await storage.getImplementationMilestones();
       res.json(milestones);
@@ -429,9 +430,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error fetching milestones:", error);
       res.status(500).json({ error: "Failed to fetch milestones" });
     }
-  });
+  }));
 
-  app.post("/api/implementation-milestones", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertImplementationMilestoneSchema), async (req: Request, res: Response) => {
+  app.post("/api/implementation-milestones", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertImplementationMilestoneSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const milestone = await storage.createImplementationMilestone(req.body);
       res.status(201).json(milestone);
@@ -439,9 +440,9 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error creating milestone:", error);
       res.status(500).json({ error: "Failed to create milestone" });
     }
-  });
+  }));
 
-  app.patch("/api/implementation-milestones/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertImplementationMilestoneSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/implementation-milestones/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertImplementationMilestoneSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updated = await storage.updateImplementationMilestone(id, req.body);
@@ -453,10 +454,10 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error updating milestone:", error);
       res.status(500).json({ error: "Failed to update milestone" });
     }
-  });
+  }));
 
   // Seed default implementation milestones (Month 4-6 roadmap)
-  app.post("/api/implementation-milestones/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/implementation-milestones/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existing = await storage.getImplementationMilestones();
       if (existing.length > 0) {
@@ -529,6 +530,6 @@ export function registerLevel2ComplianceOpsRoutes(app: Express): void {
       logger.error("Error seeding milestones:", error);
       res.status(500).json({ error: "Failed to seed milestones" });
     }
-  });
+  }));
 
 }

@@ -13,6 +13,7 @@ import { db } from "../db";
 import { securityScanResults } from "@shared/schema";
 import { logger } from "../logger";
 import { 
+import { asyncHandler } from "../asyncHandler";
   runAllScans, 
   runDependencyScan,
   runHeadersScan,
@@ -44,7 +45,7 @@ async function persistScanResult(result: ScanResult, triggeredBy: string = "manu
  * POST /api/security/scan
  * Trigger a security scan manually
  */
-router.post("/scan", async (req, res) => {
+router.post("/scan", asyncHandler(async (req, res) => {
   try {
     const { scanType } = req.body;
     
@@ -75,13 +76,13 @@ router.post("/scan", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 /**
  * GET /api/security/scans
  * Get scan history
  */
-router.get("/scans", async (req, res) => {
+router.get("/scans", asyncHandler(async (req, res) => {
   try {
     const limit = parseInt(req.query.limit as string) || 20;
     const scanType = req.query.type as string;
@@ -105,13 +106,13 @@ router.get("/scans", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 /**
  * GET /api/security/schedules
  * Get all scan schedules
  */
-router.get("/schedules", async (req, res) => {
+router.get("/schedules", asyncHandler(async (req, res) => {
   try {
     const schedules = await getScanSchedules();
     res.json({ 
@@ -125,14 +126,14 @@ router.get("/schedules", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 /**
  * POST /api/security/scheduler/check
  * Check and run any due scheduled scans
  * This endpoint should be called by a cron job or external scheduler
  */
-router.post("/scheduler/check", async (req, res) => {
+router.post("/scheduler/check", asyncHandler(async (req, res) => {
   try {
     // Initialize schedules if they don't exist
     await initializeScanSchedules();
@@ -154,13 +155,13 @@ router.post("/scheduler/check", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 /**
  * POST /api/security/initialize
  * Initialize scan schedules (run once on startup)
  */
-router.post("/initialize", async (req, res) => {
+router.post("/initialize", asyncHandler(async (req, res) => {
   try {
     await initializeScanSchedules();
     const schedules = await getScanSchedules();
@@ -177,13 +178,13 @@ router.post("/initialize", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 /**
  * GET /api/security/status
  * Get overall security status summary
  */
-router.get("/status", async (req, res) => {
+router.get("/status", asyncHandler(async (req, res) => {
   try {
     const latestScans = await getLatestScanResults(10);
     const schedules = await getScanSchedules();
@@ -220,6 +221,6 @@ router.get("/status", async (req, res) => {
       error: error.message 
     });
   }
-});
+}));
 
 export default router;

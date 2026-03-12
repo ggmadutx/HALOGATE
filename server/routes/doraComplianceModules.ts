@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedDoraModulesData } from "../seeds/doraModulesSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   doraIctThirdPartyRegister,
   doraIctIncidentReports,
   doraResilienceTestResults,
@@ -39,7 +40,7 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
   // Module 1: ICT Third-Party Service Provider Register (DORA Article 28)
   // ============================================================================
 
-  app.get("/api/dora/third-party", async (req: Request, res: Response) => {
+  app.get("/api/dora/third-party", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -50,9 +51,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA third-party register", { error });
       res.status(500).json({ error: "Failed to fetch DORA third-party register" });
     }
-  });
+  }));
 
-  app.get("/api/dora/third-party/stats", async (req: Request, res: Response) => {
+  app.get("/api/dora/third-party/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -81,9 +82,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA third-party stats", { error });
       res.status(500).json({ error: "Failed to fetch DORA third-party stats" });
     }
-  });
+  }));
 
-  app.post("/api/dora/third-party", async (req: Request, res: Response) => {
+  app.post("/api/dora/third-party", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -97,13 +98,13 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create DORA third-party provider", { error });
       res.status(500).json({ error: "Failed to create DORA third-party provider" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 2: ICT Incident Reporting (DORA Articles 17-18)
   // ============================================================================
 
-  app.get("/api/dora/incidents", async (req: Request, res: Response) => {
+  app.get("/api/dora/incidents", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -114,9 +115,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA incident reports", { error });
       res.status(500).json({ error: "Failed to fetch DORA incident reports" });
     }
-  });
+  }));
 
-  app.get("/api/dora/incidents/stats", async (req: Request, res: Response) => {
+  app.get("/api/dora/incidents/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -144,9 +145,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA incident stats", { error });
       res.status(500).json({ error: "Failed to fetch DORA incident stats" });
     }
-  });
+  }));
 
-  app.post("/api/dora/incidents", async (req: Request, res: Response) => {
+  app.post("/api/dora/incidents", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -160,13 +161,13 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create DORA incident report", { error });
       res.status(500).json({ error: "Failed to create DORA incident report" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 3: Digital Operational Resilience Testing (DORA Articles 24-27)
   // ============================================================================
 
-  app.get("/api/dora/resilience-tests", async (req: Request, res: Response) => {
+  app.get("/api/dora/resilience-tests", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -177,9 +178,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA resilience test results", { error });
       res.status(500).json({ error: "Failed to fetch DORA resilience test results" });
     }
-  });
+  }));
 
-  app.get("/api/dora/resilience-tests/stats", async (req: Request, res: Response) => {
+  app.get("/api/dora/resilience-tests/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -205,9 +206,9 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA resilience test stats", { error });
       res.status(500).json({ error: "Failed to fetch DORA resilience test stats" });
     }
-  });
+  }));
 
-  app.post("/api/dora/resilience-tests", async (req: Request, res: Response) => {
+  app.post("/api/dora/resilience-tests", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -221,13 +222,13 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create DORA resilience test result", { error });
       res.status(500).json({ error: "Failed to create DORA resilience test result" });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint
   // ============================================================================
 
-  app.post("/api/dora/modules/seed", async (req: Request, res: Response) => {
+  app.post("/api/dora/modules/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -237,13 +238,13 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to seed DORA modules data", { error });
       res.status(500).json({ error: "Failed to seed DORA modules data" });
     }
-  });
+  }));
 
   // ============================================================================
   // Combined DORA Readiness Stats
   // ============================================================================
 
-  app.get("/api/dora/modules/readiness", async (req: Request, res: Response) => {
+  app.get("/api/dora/modules/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -279,5 +280,5 @@ export function registerDoraComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA readiness stats", { error });
       res.status(500).json({ error: "Failed to fetch DORA readiness stats" });
     }
-  });
+  }));
 }

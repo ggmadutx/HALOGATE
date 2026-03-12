@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedOccAuditEvidenceData } from "../seeds/occAuditEvidenceSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   occExaminationEvidence,
   occSupervisoryActions,
   occInterpretiveLetterCompliance,
@@ -42,7 +43,7 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
   // Examination Evidence (OCC Examination Cycles)
   // ============================================================================
 
-  app.get("/api/occ/examination-evidence", async (req: Request, res: Response) => {
+  app.get("/api/occ/examination-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -53,9 +54,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC examination evidence", { error });
       res.status(500).json({ error: "Failed to fetch OCC examination evidence" });
     }
-  });
+  }));
 
-  app.get("/api/occ/examination-evidence/stats", async (req: Request, res: Response) => {
+  app.get("/api/occ/examination-evidence/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -98,9 +99,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC examination evidence stats", { error });
       res.status(500).json({ error: "Failed to fetch OCC examination evidence stats" });
     }
-  });
+  }));
 
-  app.post("/api/occ/examination-evidence", async (req: Request, res: Response) => {
+  app.post("/api/occ/examination-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -115,13 +116,13 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to create OCC examination evidence", { error });
       res.status(500).json({ error: "Failed to create OCC examination evidence" });
     }
-  });
+  }));
 
   // ============================================================================
   // Supervisory Actions (MRAs, MRIAs, Consent Orders, etc.)
   // ============================================================================
 
-  app.get("/api/occ/supervisory-actions", async (req: Request, res: Response) => {
+  app.get("/api/occ/supervisory-actions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -132,9 +133,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC supervisory actions", { error });
       res.status(500).json({ error: "Failed to fetch OCC supervisory actions" });
     }
-  });
+  }));
 
-  app.get("/api/occ/supervisory-actions/stats", async (req: Request, res: Response) => {
+  app.get("/api/occ/supervisory-actions/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -174,9 +175,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC supervisory actions stats", { error });
       res.status(500).json({ error: "Failed to fetch OCC supervisory actions stats" });
     }
-  });
+  }));
 
-  app.post("/api/occ/supervisory-actions", async (req: Request, res: Response) => {
+  app.post("/api/occ/supervisory-actions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -191,13 +192,13 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to create OCC supervisory action", { error });
       res.status(500).json({ error: "Failed to create OCC supervisory action" });
     }
-  });
+  }));
 
   // ============================================================================
   // Interpretive Letter Compliance (OCC IL Activities)
   // ============================================================================
 
-  app.get("/api/occ/il-compliance", async (req: Request, res: Response) => {
+  app.get("/api/occ/il-compliance", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -208,9 +209,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC IL compliance", { error });
       res.status(500).json({ error: "Failed to fetch OCC IL compliance" });
     }
-  });
+  }));
 
-  app.get("/api/occ/il-compliance/stats", async (req: Request, res: Response) => {
+  app.get("/api/occ/il-compliance/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -239,9 +240,9 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC IL compliance stats", { error });
       res.status(500).json({ error: "Failed to fetch OCC IL compliance stats" });
     }
-  });
+  }));
 
-  app.post("/api/occ/il-compliance", async (req: Request, res: Response) => {
+  app.post("/api/occ/il-compliance", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -256,13 +257,13 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to create OCC IL compliance record", { error });
       res.status(500).json({ error: "Failed to create OCC IL compliance record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint
   // ============================================================================
 
-  app.post("/api/occ/evidence/seed", async (req: Request, res: Response) => {
+  app.post("/api/occ/evidence/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -272,13 +273,13 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to seed OCC audit evidence data", { error });
       res.status(500).json({ error: "Failed to seed OCC audit evidence data" });
     }
-  });
+  }));
 
   // ============================================================================
   // Overall OCC Readiness
   // ============================================================================
 
-  app.get("/api/occ/readiness", async (req: Request, res: Response) => {
+  app.get("/api/occ/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -329,5 +330,5 @@ export function registerOccAuditEvidenceRoutes(app: Express): void {
       logger.error("Failed to fetch OCC readiness", { error });
       res.status(500).json({ error: "Failed to fetch OCC readiness" });
     }
-  });
+  }));
 }

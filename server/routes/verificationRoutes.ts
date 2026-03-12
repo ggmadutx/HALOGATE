@@ -6,6 +6,7 @@ import { eq, sql, desc, and } from 'drizzle-orm';
 import { merkleTreeService } from '../services/merkleTreeService';
 import { bitcoinAnchoringService } from '../services/bitcoinAnchoringService';
 import { logger } from '../logger';
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -290,7 +291,7 @@ router.post('/verify/proof', verifyRateLimit, async (req: Request, res: Response
   }
 });
 
-router.get('/trees', async (req: Request, res: Response) => {
+router.get('/trees', asyncHandler(async (req: Request, res: Response) => {
   try {
     const typeFilter = req.query.type as string | undefined;
 
@@ -317,9 +318,9 @@ router.get('/trees', async (req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error fetching trees:', error.message);
     res.status(500).json({ error: 'Failed to fetch merkle trees' });
   }
-});
+}));
 
-router.get('/trees/:treeId', async (req: Request, res: Response) => {
+router.get('/trees/:treeId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const treeId = parseInt(req.params.treeId, 10);
     if (isNaN(treeId)) {
@@ -338,9 +339,9 @@ router.get('/trees/:treeId', async (req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error fetching tree details:', error.message);
     res.status(500).json({ error: 'Failed to fetch tree details' });
   }
-});
+}));
 
-router.get('/trees/:treeId/proofs/:leafIndex', async (req: Request, res: Response) => {
+router.get('/trees/:treeId/proofs/:leafIndex', asyncHandler(async (req: Request, res: Response) => {
   try {
     const treeId = parseInt(req.params.treeId, 10);
     const leafIndex = parseInt(req.params.leafIndex, 10);
@@ -363,9 +364,9 @@ router.get('/trees/:treeId/proofs/:leafIndex', async (req: Request, res: Respons
     logger.error('[VerificationAPI] Error fetching proof:', error.message);
     res.status(500).json({ error: 'Failed to fetch proof' });
   }
-});
+}));
 
-router.get('/certificates', async (req: Request, res: Response) => {
+router.get('/certificates', asyncHandler(async (req: Request, res: Response) => {
   try {
     const treeIdFilter = req.query.treeId as string | undefined;
 
@@ -388,9 +389,9 @@ router.get('/certificates', async (req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error fetching certificates:', error.message);
     res.status(500).json({ error: 'Failed to fetch certificates' });
   }
-});
+}));
 
-router.post('/certificates/generate', async (req: Request, res: Response) => {
+router.post('/certificates/generate', asyncHandler(async (req: Request, res: Response) => {
   try {
     const { proofId } = req.body;
 
@@ -414,9 +415,9 @@ router.post('/certificates/generate', async (req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error generating certificate:', error.message);
     res.status(500).json({ error: 'Failed to generate certificate' });
   }
-});
+}));
 
-router.get('/anchors', async (_req: Request, res: Response) => {
+router.get('/anchors', asyncHandler(async (_req: Request, res: Response) => {
   try {
     const result = await db.execute(sql`SELECT * FROM audit_trail_anchors ORDER BY id`);
     const rows = (result.rows || result) as any[];
@@ -433,9 +434,9 @@ router.get('/anchors', async (_req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error fetching anchors:', error.message);
     res.status(500).json({ error: 'Failed to fetch anchors' });
   }
-});
+}));
 
-router.get('/stats', async (_req: Request, res: Response) => {
+router.get('/stats', asyncHandler(async (_req: Request, res: Response) => {
   try {
     const [treeCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleTrees);
     const [proofCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleProofs);
@@ -460,7 +461,7 @@ router.get('/stats', async (_req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error fetching stats:', error.message);
     res.status(500).json({ error: 'Failed to fetch stats' });
   }
-});
+}));
 
 router.post('/verify/recompute', verifyRateLimit, async (req: Request, res: Response) => {
   try {
@@ -552,7 +553,7 @@ router.post('/verify/recompute', verifyRateLimit, async (req: Request, res: Resp
   }
 });
 
-router.get('/chain/integrity/:orgId', async (req: Request, res: Response) => {
+router.get('/chain/integrity/:orgId', asyncHandler(async (req: Request, res: Response) => {
   try {
     const { orgId } = req.params;
 
@@ -601,9 +602,9 @@ router.get('/chain/integrity/:orgId', async (req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error checking chain integrity:', error.message);
     res.status(500).json({ error: 'Failed to verify chain integrity' });
   }
-});
+}));
 
-router.post('/seed', async (_req: Request, res: Response) => {
+router.post('/seed', asyncHandler(async (_req: Request, res: Response) => {
   try {
     await merkleTreeService.seedFromExistingAnchors();
     const [treeCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleTrees);
@@ -617,7 +618,7 @@ router.post('/seed', async (_req: Request, res: Response) => {
     logger.error('[VerificationAPI] Error seeding:', error.message);
     res.status(500).json({ error: 'Failed to seed: ' + error.message });
   }
-});
+}));
 
 // ─── Bitcoin Anchoring Public Endpoints (T003) ─────────────────────────────
 

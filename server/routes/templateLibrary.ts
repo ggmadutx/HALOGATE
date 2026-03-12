@@ -24,6 +24,7 @@ import {
   TOTAL_TEMPLATES as TOTAL_ASSESSMENT_TEMPLATES
 } from "../templateLibrary/assessmentTemplates";
 import {
+import { asyncHandler } from "../asyncHandler";
   policyTemplates,
   getTemplatesByCategory as getPoliciesByCategory,
   getTemplatesBySubcategory as getPoliciesBySubcategory,
@@ -83,7 +84,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
   });
 
   // GET /api/controls-library/stats - Controls library stats for admin portal
-  app.get("/api/controls-library/stats", async (_req: Request, res: Response) => {
+  app.get("/api/controls-library/stats", asyncHandler(async (_req: Request, res: Response) => {
     try {
       const { getAllControlsFlat, ALL_CONTROLS, FRAMEWORKS } = await import("../compliance-controls/index.js");
       const allControls = getAllControlsFlat();
@@ -116,7 +117,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
       logger.error("Error getting controls library stats:", error);
       res.status(500).json({ error: "Failed to get controls library stats" });
     }
-  });
+  }));
 
   // ============================================================================
   // ASSESSMENT TEMPLATES ENDPOINTS

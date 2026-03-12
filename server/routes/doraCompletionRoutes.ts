@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { seedDoraCompletionData } from "../seeds/doraCompletionSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   doraIctRiskManagement,
   doraIncidentManagement,
   doraOversightRequirements,
@@ -37,7 +38,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerDoraCompletionRoutes(app: Express): void {
   logger.info("[Routes] Registering DORA Completion routes (ICT Risk, Incident, Oversight, Info Sharing)");
 
-  app.get("/api/dora/ict-risk-management", async (req: Request, res: Response) => {
+  app.get("/api/dora/ict-risk-management", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -48,9 +49,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch DORA ICT risk management records", { error });
       apiError(res, 500, "Failed to fetch DORA ICT risk management records");
     }
-  });
+  }));
 
-  app.post("/api/dora/ict-risk-management", async (req: Request, res: Response) => {
+  app.post("/api/dora/ict-risk-management", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -64,9 +65,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to create DORA ICT risk management record", { error });
       apiError(res, 500, "Failed to create DORA ICT risk management record");
     }
-  });
+  }));
 
-  app.get("/api/dora/incident-management", async (req: Request, res: Response) => {
+  app.get("/api/dora/incident-management", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -77,9 +78,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch DORA incident management records", { error });
       apiError(res, 500, "Failed to fetch DORA incident management records");
     }
-  });
+  }));
 
-  app.post("/api/dora/incident-management", async (req: Request, res: Response) => {
+  app.post("/api/dora/incident-management", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -93,9 +94,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to create DORA incident management record", { error });
       apiError(res, 500, "Failed to create DORA incident management record");
     }
-  });
+  }));
 
-  app.get("/api/dora/oversight-requirements", async (req: Request, res: Response) => {
+  app.get("/api/dora/oversight-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -106,9 +107,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch DORA oversight requirements", { error });
       apiError(res, 500, "Failed to fetch DORA oversight requirements");
     }
-  });
+  }));
 
-  app.post("/api/dora/oversight-requirements", async (req: Request, res: Response) => {
+  app.post("/api/dora/oversight-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -122,9 +123,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to create DORA oversight requirement", { error });
       apiError(res, 500, "Failed to create DORA oversight requirement");
     }
-  });
+  }));
 
-  app.get("/api/dora/information-sharing", async (req: Request, res: Response) => {
+  app.get("/api/dora/information-sharing", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -135,9 +136,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch DORA information sharing arrangements", { error });
       apiError(res, 500, "Failed to fetch DORA information sharing arrangements");
     }
-  });
+  }));
 
-  app.post("/api/dora/information-sharing", async (req: Request, res: Response) => {
+  app.post("/api/dora/information-sharing", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -151,9 +152,9 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to create DORA information sharing arrangement", { error });
       apiError(res, 500, "Failed to create DORA information sharing arrangement");
     }
-  });
+  }));
 
-  app.post("/api/dora/completion/seed", async (req: Request, res: Response) => {
+  app.post("/api/dora/completion/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -163,5 +164,5 @@ export function registerDoraCompletionRoutes(app: Express): void {
       logger.error("Failed to seed DORA completion data", { error });
       apiError(res, 500, "Failed to seed DORA completion data");
     }
-  });
+  }));
 }

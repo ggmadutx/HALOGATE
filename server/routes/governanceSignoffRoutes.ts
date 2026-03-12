@@ -7,6 +7,7 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
 import { DOCUMENT_DRAFTS } from "../governance/documentDrafts";
 import { generateGovernanceDocumentPDF, type DocumentClassification } from "../lib/pdfGenerator";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -150,7 +151,7 @@ function getSignoffStatus(signoff: any, renewalMonths: number): string {
   return "signed";
 }
 
-router.get("/required", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/required", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgProfileId = user?.orgId || user?.orgProfileId;
@@ -189,9 +190,9 @@ router.get("/required", isAuthenticated, async (req: Request, res: Response) => 
     logger.error("[Governance Signoffs] Failed to fetch required documents", { error });
     res.status(500).json({ error: "Failed to fetch required documents" });
   }
-});
+}));
 
-router.post("/sign", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/sign", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgProfileId = user?.orgId || user?.orgProfileId;
@@ -292,9 +293,9 @@ router.post("/sign", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[Governance Signoffs] Failed to sign document", { error });
     res.status(500).json({ error: "Failed to sign document" });
   }
-});
+}));
 
-router.get("/verify/:id", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/verify/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgProfileId = user?.orgId || user?.orgProfileId;
@@ -344,9 +345,9 @@ router.get("/verify/:id", isAuthenticated, async (req: Request, res: Response) =
     logger.error("[Governance Signoffs] Failed to verify signoff", { error });
     res.status(500).json({ error: "Failed to verify signoff" });
   }
-});
+}));
 
-router.get("/history", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/history", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgProfileId = user?.orgId || user?.orgProfileId;
@@ -365,9 +366,9 @@ router.get("/history", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[Governance Signoffs] Failed to fetch history", { error });
     res.status(500).json({ error: "Failed to fetch sign-off history" });
   }
-});
+}));
 
-router.get("/summary", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/summary", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgProfileId = user?.orgId || user?.orgProfileId;
@@ -435,13 +436,13 @@ router.get("/summary", isAuthenticated, async (req: Request, res: Response) => {
     logger.error("[Governance Signoffs] Failed to fetch summary", { error });
     res.status(500).json({ error: "Failed to fetch summary" });
   }
-});
+}));
 
 /**
  * GET /api/governance-signoffs/documents/:type/pdf
  * Generate and return a professional PDF of the document, including signature block if signed.
  */
-router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/documents/:type/pdf", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { type } = req.params;
     const user = req.user as any;
@@ -539,13 +540,13 @@ router.get("/documents/:type/pdf", isAuthenticated, async (req: Request, res: Re
     logger.error("[Governance Signoffs] Failed to generate PDF", { error });
     res.status(500).json({ error: "Failed to generate PDF" });
   }
-});
+}));
 
 /**
  * GET /api/governance-signoffs/documents/:type/draft
  * Return the pre-drafted content for a given document type.
  */
-router.get("/documents/:type/draft", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/documents/:type/draft", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { type } = req.params;
     const doc = REQUIRED_DOCUMENTS.find(d => d.documentType === type);
@@ -566,6 +567,6 @@ router.get("/documents/:type/draft", isAuthenticated, async (req: Request, res: 
     logger.error("[Governance Signoffs] Failed to fetch document draft", { error });
     res.status(500).json({ error: "Failed to fetch document draft" });
   }
-});
+}));
 
 export default router;

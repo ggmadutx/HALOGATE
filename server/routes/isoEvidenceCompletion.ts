@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedIsoEvidenceData } from "../seeds/isoEvidenceSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   isoInternalAuditEvidence,
   isoRiskTreatmentEvidence,
   isoPerformanceEvaluation,
@@ -39,7 +40,7 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
   // Internal Audit Evidence (ISO 27001 Clause 9.2)
   // ============================================================================
 
-  app.get("/api/iso/audit-evidence", async (req: Request, res: Response) => {
+  app.get("/api/iso/audit-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -50,9 +51,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO audit evidence", { error });
       res.status(500).json({ error: "Failed to fetch ISO audit evidence" });
     }
-  });
+  }));
 
-  app.get("/api/iso/audit-evidence/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/audit-evidence/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -75,9 +76,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO audit evidence stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO audit evidence stats" });
     }
-  });
+  }));
 
-  app.post("/api/iso/audit-evidence", async (req: Request, res: Response) => {
+  app.post("/api/iso/audit-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -91,13 +92,13 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO audit evidence", { error });
       res.status(500).json({ error: "Failed to create ISO audit evidence" });
     }
-  });
+  }));
 
   // ============================================================================
   // Risk Treatment Evidence (ISO 27001 Clause 6.1.3)
   // ============================================================================
 
-  app.get("/api/iso/risk-treatment-evidence", async (req: Request, res: Response) => {
+  app.get("/api/iso/risk-treatment-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -108,9 +109,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO risk treatment evidence", { error });
       res.status(500).json({ error: "Failed to fetch ISO risk treatment evidence" });
     }
-  });
+  }));
 
-  app.get("/api/iso/risk-treatment-evidence/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/risk-treatment-evidence/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -146,9 +147,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO risk treatment stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO risk treatment stats" });
     }
-  });
+  }));
 
-  app.post("/api/iso/risk-treatment-evidence", async (req: Request, res: Response) => {
+  app.post("/api/iso/risk-treatment-evidence", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -162,13 +163,13 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO risk treatment evidence", { error });
       res.status(500).json({ error: "Failed to create ISO risk treatment evidence" });
     }
-  });
+  }));
 
   // ============================================================================
   // Performance Evaluation (ISO 27001 Clause 9.1)
   // ============================================================================
 
-  app.get("/api/iso/performance-evaluation", async (req: Request, res: Response) => {
+  app.get("/api/iso/performance-evaluation", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -179,9 +180,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO performance evaluation", { error });
       res.status(500).json({ error: "Failed to fetch ISO performance evaluation" });
     }
-  });
+  }));
 
-  app.get("/api/iso/performance-evaluation/stats", async (req: Request, res: Response) => {
+  app.get("/api/iso/performance-evaluation/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -209,9 +210,9 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO performance evaluation stats", { error });
       res.status(500).json({ error: "Failed to fetch ISO performance evaluation stats" });
     }
-  });
+  }));
 
-  app.post("/api/iso/performance-evaluation", async (req: Request, res: Response) => {
+  app.post("/api/iso/performance-evaluation", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -225,13 +226,13 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to create ISO performance evaluation", { error });
       res.status(500).json({ error: "Failed to create ISO performance evaluation" });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint
   // ============================================================================
 
-  app.post("/api/iso/evidence/seed", async (req: Request, res: Response) => {
+  app.post("/api/iso/evidence/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -241,13 +242,13 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to seed ISO evidence data", { error });
       res.status(500).json({ error: "Failed to seed ISO evidence data" });
     }
-  });
+  }));
 
   // ============================================================================
   // Overall ISO Evidence Readiness
   // ============================================================================
 
-  app.get("/api/iso/evidence/readiness", async (req: Request, res: Response) => {
+  app.get("/api/iso/evidence/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -295,7 +296,7 @@ export function registerIsoEvidenceCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch ISO evidence readiness", { error });
       res.status(500).json({ error: "Failed to fetch ISO evidence readiness" });
     }
-  });
+  }));
 
   seedIsoEvidenceData("1").catch(err => {
     logger.error("[ISO Evidence] Seed failed:", err);

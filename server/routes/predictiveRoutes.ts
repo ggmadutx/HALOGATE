@@ -15,6 +15,7 @@ import { logger } from "../logger";
 import {
   runPredictiveAnalyticsForOrg,
 } from "../services/predictiveAnalyticsService";
+import { asyncHandler } from "../asyncHandler";
 
 const READ_ROLES = [
   "admin",
@@ -43,7 +44,7 @@ export function registerPredictiveRoutes(app: Express): void {
     "/api/predictive/insights",
     isAuthenticated,
     requireRole(...READ_ROLES),
-    async (req: Request, res: Response) => {
+    asyncHandler(async (req: Request, res: Response) => {
       try {
         const orgProfileId = getOrgProfileId(req);
         if (!orgProfileId) {
@@ -91,7 +92,7 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Failed to fetch insights:", error);
         return sendError(res, "Failed to retrieve predictive insights");
       }
-    }
+    })
   );
 
   /**
@@ -103,7 +104,7 @@ export function registerPredictiveRoutes(app: Express): void {
     "/api/predictive/run",
     isAuthenticated,
     requireRole(...RUN_ROLES),
-    async (req: Request, res: Response) => {
+    asyncHandler(async (req: Request, res: Response) => {
       try {
         const orgProfileId = getOrgProfileId(req);
         if (!orgProfileId) {
@@ -131,6 +132,6 @@ export function registerPredictiveRoutes(app: Express): void {
         logger.error("[PredictiveRoutes] Manual run failed:", error);
         return sendError(res, "Failed to run predictive analytics");
       }
-    }
+    })
   );
 }

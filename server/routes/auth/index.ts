@@ -7,6 +7,15 @@
 
 import type { Express, Request, Response } from "express";
 import { logger, logAuth } from "../../lib/logger";
+import { createRateLimit } from "../../middleware/rateLimit";
+import { asyncHandler } from "../../asyncHandler";
+
+// Rate limiting: max 10 login attempts per 15 minutes per IP
+const authRateLimit = createRateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  message: "Too many login attempts from this IP. Please try again later.",
+});
 
 /**
  * Register authentication routes
@@ -18,7 +27,7 @@ export function registerAuthRoutes(app: Express) {
    * Get current authenticated user
    * Returns user profile with organization and role information
    */
-  app.get("/api/auth/user", async (req: Request, res: Response) => {
+  app.get("/api/auth/user", asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!req.isAuthenticated || !req.isAuthenticated()) {
         return res.status(401).json({ error: "Not authenticated" });
@@ -43,13 +52,13 @@ export function registerAuthRoutes(app: Express) {
       logger.error("Failed to get user info", { error });
       res.status(500).json({ error: "Failed to retrieve user information" });
     }
-  });
+  }));
 
   /**
    * Login endpoint
    * Initiates authentication flow (OpenID Connect)
    */
-  app.get("/api/login", (req: Request, res: Response) => {
+  app.get("/api/login", authRateLimit, (req: Request, res: Response) => {
     const returnUrl = (req.query.returnUrl as string) || "/dashboard";
 
     logAuth("login_initiated", undefined, {

@@ -7,6 +7,7 @@ import { crossPortalEventService } from "../services/crossPortalEventService";
 import { insertSlaPolicySchema, insertCannedResponseSchema, insertClientInvitationSchema, insertSupportTicketSchema, insertTicketCommentSchema, TIER_SEAT_CONFIG, ROLE_METADATA, isRoleAvailableForTier } from "@shared/schema";
 import type { SubscriptionTier, UserRole } from "@shared/schema";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerHelpdeskRoutes(app: Express): void {
   // ===== HELPDESK / SUPPORT TICKET SYSTEM =====
@@ -115,7 +116,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/tickets - Create new ticket
-  app.post("/api/support/tickets", isAuthenticated, validateBody(insertSupportTicketSchema.partial({ orgProfileId: true })), async (req: Request, res: Response) => {
+  app.post("/api/support/tickets", isAuthenticated, validateBody(insertSupportTicketSchema.partial({ orgProfileId: true })), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const ticketData = req.body;
@@ -203,7 +204,7 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error creating ticket:", error);
       res.status(500).json({ error: "Failed to create ticket" });
     }
-  });
+  }));
   
   // PATCH /api/support/tickets/:id - Update ticket (status, priority, assignment)
   app.patch("/api/support/tickets/:id", isAuthenticated, async (req: Request, res: Response) => {
@@ -345,7 +346,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/tickets/:id/comments - Add comment to ticket
-  app.post("/api/support/tickets/:id/comments", isAuthenticated, validateBody(insertTicketCommentSchema.partial({ ticketId: true, authorUserId: true })), async (req: Request, res: Response) => {
+  app.post("/api/support/tickets/:id/comments", isAuthenticated, validateBody(insertTicketCommentSchema.partial({ ticketId: true, authorUserId: true })), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const ticket = await storage.getSupportTicket(req.params.id);
@@ -408,10 +409,10 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error adding comment:", error);
       res.status(500).json({ error: "Failed to add comment" });
     }
-  });
+  }));
   
   // GET /api/support/sla-policies - List SLA policies (admin only)
-  app.get("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const policies = await storage.getSlaPolicies();
       res.json(policies);
@@ -419,10 +420,10 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error fetching SLA policies:", error);
       res.status(500).json({ error: "Failed to fetch SLA policies" });
     }
-  });
+  }));
   
   // POST /api/support/sla-policies - Create SLA policy (admin only)
-  app.post("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), validateBody(insertSlaPolicySchema), async (req: Request, res: Response) => {
+  app.post("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), validateBody(insertSlaPolicySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const policy = await storage.createSlaPolicy(req.body);
       res.status(201).json(policy);
@@ -430,7 +431,7 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error creating SLA policy:", error);
       res.status(500).json({ error: "Failed to create SLA policy" });
     }
-  });
+  }));
   
   // GET /api/support/canned-responses - List canned responses
   app.get("/api/support/canned-responses", isAuthenticated, async (req: Request, res: Response) => {
@@ -452,7 +453,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/canned-responses - Create canned response (admin only)
-  app.post("/api/support/canned-responses", isAuthenticated, requirePlatformRole(), validateBody(insertCannedResponseSchema), async (req: Request, res: Response) => {
+  app.post("/api/support/canned-responses", isAuthenticated, requirePlatformRole(), validateBody(insertCannedResponseSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const responseData = { ...req.body, createdByUserId: user.id };
@@ -462,10 +463,10 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error creating canned response:", error);
       res.status(500).json({ error: "Failed to create canned response" });
     }
-  });
+  }));
   
   // PATCH /api/support/canned-responses/:id - Update canned response (admin only)
-  app.patch("/api/support/canned-responses/:id", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.patch("/api/support/canned-responses/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const response = await storage.updateCannedResponse(req.params.id, req.body);
       if (!response) {
@@ -476,7 +477,7 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error updating canned response:", error);
       res.status(500).json({ error: "Failed to update canned response" });
     }
-  });
+  }));
   
   // POST /api/support/canned-responses/:id/use - Increment usage counter
   app.post("/api/support/canned-responses/:id/use", isAuthenticated, async (req: Request, res: Response) => {
@@ -600,7 +601,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
 
   // GET /api/invitations/validate/:token - Validate invitation token (public)
-  app.get("/api/invitations/validate/:token", async (req: Request, res: Response) => {
+  app.get("/api/invitations/validate/:token", asyncHandler(async (req: Request, res: Response) => {
     try {
       const invitation = await storage.getClientInvitationByToken(req.params.token);
       
@@ -641,7 +642,7 @@ export function registerHelpdeskRoutes(app: Express): void {
       logger.error("Error validating invitation:", error);
       res.status(500).json({ error: "Failed to validate invitation" });
     }
-  });
+  }));
 
   // POST /api/invitations/accept/:token - Accept invitation (authenticated user)
   app.post("/api/invitations/accept/:token", isAuthenticated, async (req: Request, res: Response) => {

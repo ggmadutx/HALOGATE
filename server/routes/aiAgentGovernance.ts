@@ -5,6 +5,7 @@ import { aiAgents, aiAgentControlMappings, aiAgentAuditEvents, insertAiAgentSche
 import { eq, and, desc, count, sql, gte } from "drizzle-orm";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAiAgentGovernanceRoutes(app: Express): void {
   logger.info("[Routes] Registering AI Agent Governance routes");
@@ -45,7 +46,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/agents", isAuthenticated, validateBody(insertAiAgentSchema), async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/agents", isAuthenticated, validateBody(insertAiAgentSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -58,7 +59,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       logger.error("Error creating AI agent:", error);
       res.status(500).json({ error: "Failed to create AI agent" });
     }
-  });
+  }));
 
   app.patch("/api/ai-agent-governance/agents/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -120,7 +121,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/control-mappings", isAuthenticated, validateBody(insertAiAgentControlMappingSchema), async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/control-mappings", isAuthenticated, validateBody(insertAiAgentControlMappingSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -133,7 +134,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       logger.error("Error creating control mapping:", error);
       res.status(500).json({ error: "Failed to create control mapping" });
     }
-  });
+  }));
 
   app.patch("/api/ai-agent-governance/control-mappings/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -177,7 +178,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/audit-events", isAuthenticated, validateBody(insertAiAgentAuditEventSchema), async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/audit-events", isAuthenticated, validateBody(insertAiAgentAuditEventSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -190,7 +191,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       logger.error("Error creating audit event:", error);
       res.status(500).json({ error: "Failed to create audit event" });
     }
-  });
+  }));
 
   app.patch("/api/ai-agent-governance/audit-events/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -1239,7 +1240,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/ai-agent-governance/trust-dashboard/global", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/trust-dashboard/global", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const allAgents = await db.select().from(aiAgents);
       const allMappings = await db.select().from(aiAgentControlMappings);
@@ -1314,9 +1315,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       logger.error("Error fetching global trust dashboard:", error);
       res.status(500).json({ error: "Failed to fetch global trust dashboard data" });
     }
-  });
+  }));
 
-  app.get("/api/ai-agent-governance/trust-dashboard/partner", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/trust-dashboard/partner", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -1398,5 +1399,5 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       logger.error("Error fetching partner trust dashboard:", error);
       res.status(500).json({ error: "Failed to fetch partner trust dashboard data" });
     }
-  });
+  }));
 }

@@ -4,6 +4,7 @@ import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 async function logAuditEvent(
   req: Request,
@@ -29,7 +30,7 @@ async function logAuditEvent(
 
 export function registerLevel2ComplianceConsentRoutes(app: Express): void {
   // Law Enforcement Requests Routes
-  app.get("/api/law-enforcement", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/law-enforcement", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const requests = await storage.getLawEnforcementRequests();
       res.json(requests);
@@ -37,9 +38,9 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error fetching law enforcement requests:", error);
       res.status(500).json({ error: "Failed to fetch requests" });
     }
-  });
+  }));
 
-  app.get("/api/law-enforcement/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/law-enforcement/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const request = await storage.getLawEnforcementRequest(id);
@@ -51,7 +52,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error fetching law enforcement request:", error);
       res.status(500).json({ error: "Failed to fetch request" });
     }
-  });
+  }));
 
   const lawEnforcementInputSchema = z.object({
     requestType: z.enum(["subpoena", "court_order", "warrant", "informal_request", "nsl"]),
@@ -68,7 +69,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
     expiresAt: z.string().optional(),
   });
 
-  app.post("/api/law-enforcement", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(lawEnforcementInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/law-enforcement", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(lawEnforcementInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const caseNumber = `LE-${Date.now()}-${(await import("crypto")).randomBytes(3).toString("hex").toUpperCase()}`;
       const request = await storage.createLawEnforcementRequest({
@@ -92,7 +93,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error creating law enforcement request:", error);
       res.status(500).json({ error: "Failed to create request" });
     }
-  });
+  }));
 
   const lawEnforcementUpdateSchema = z.object({
     status: z.enum(["received", "under_review", "approved", "rejected", "fulfilled", "appealed"]).optional(),
@@ -100,7 +101,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
     responseData: z.string().optional(),
   });
 
-  app.patch("/api/law-enforcement/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(lawEnforcementUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/law-enforcement/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(lawEnforcementUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -130,10 +131,10 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error updating law enforcement request:", error);
       res.status(500).json({ error: "Failed to update request" });
     }
-  });
+  }));
 
   // Biometric Consent Routes (BIPA)
-  app.get("/api/biometric-consents", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/biometric-consents", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const consents = await storage.getBiometricConsents();
       res.json(consents);
@@ -141,7 +142,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error fetching biometric consents:", error);
       res.status(500).json({ error: "Failed to fetch consents" });
     }
-  });
+  }));
 
   const biometricConsentInputSchema = z.object({
     email: z.string().email("Valid email is required"),
@@ -154,7 +155,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
     consentGiven: z.boolean(),
   });
 
-  app.post("/api/biometric-consents", validateBody(biometricConsentInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/biometric-consents", validateBody(biometricConsentInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const consent = await storage.createBiometricConsent({
@@ -169,7 +170,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error creating biometric consent:", error);
       res.status(500).json({ error: "Failed to create consent" });
     }
-  });
+  }));
 
   app.post("/api/biometric-consents/withdraw", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -207,7 +208,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
   });
 
   // Cookie & Profiling Consent Routes
-  app.get("/api/cookie-consents", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/cookie-consents", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const consents = await storage.getCookieConsents();
       res.json(consents);
@@ -215,7 +216,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error fetching cookie consents:", error);
       res.status(500).json({ error: "Failed to fetch consents" });
     }
-  });
+  }));
 
   const cookieConsentInputSchema = z.object({
     sessionId: z.string().optional(),
@@ -227,7 +228,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
     crossBorderTransfer: z.boolean().default(false),
   });
 
-  app.post("/api/cookie-consents", validateBody(cookieConsentInputSchema), async (req: Request, res: Response) => {
+  app.post("/api/cookie-consents", validateBody(cookieConsentInputSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const expiresAt = new Date();
@@ -247,9 +248,9 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error creating cookie consent:", error);
       res.status(500).json({ error: "Failed to create consent" });
     }
-  });
+  }));
 
-  app.patch("/api/cookie-consents/:id", isAuthenticated, validateBody(cookieConsentInputSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/cookie-consents/:id", isAuthenticated, validateBody(cookieConsentInputSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const updated = await storage.updateCookieConsent(id, {
@@ -264,7 +265,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error updating cookie consent:", error);
       res.status(500).json({ error: "Failed to update consent" });
     }
-  });
+  }));
 
 
   // Klaro Consent SDK Sync Endpoint
@@ -283,7 +284,7 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
     timestamp: z.string(),
   });
 
-  app.post("/api/cookie-consents/klaro-sync", validateBody(klaroSyncSchema), async (req: Request, res: Response) => {
+  app.post("/api/cookie-consents/klaro-sync", validateBody(klaroSyncSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, consentState, gpcSignalReceived, gpcHonored, complianceMode, userAgent } = req.body;
       const user = req.user as any;
@@ -332,5 +333,5 @@ export function registerLevel2ComplianceConsentRoutes(app: Express): void {
       logger.error("Error syncing Klaro consent:", error);
       res.status(500).json({ error: "Failed to sync consent" });
     }
-  });
+  }));
 }

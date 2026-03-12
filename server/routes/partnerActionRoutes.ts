@@ -7,11 +7,12 @@ import { resellerPartners, partnerDeals, partnerCommissions, mdfRequests, resell
 import { isAuthenticated } from "./shared/middleware";
 import { requireRole } from "./shared/middleware";
 import { storage } from "../storage";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerPartnerActionRoutes(app: Express): void {
   logger.info("[Routes] Registering Partner Action routes");
 
-  app.get("/api/partner/action-status", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/partner/action-status", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const dbUser = (req as any).dbUser;
       if (!dbUser) {
@@ -147,9 +148,9 @@ export function registerPartnerActionRoutes(app: Express): void {
       logger.error("Failed to fetch partner action status", { error });
       apiError(res, 500, "Failed to fetch partner action status");
     }
-  });
+  }));
 
-  app.post("/api/partner/actions/execute", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/partner/actions/execute", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const dbUser = (req as any).dbUser;
       if (!dbUser) {
@@ -276,9 +277,9 @@ export function registerPartnerActionRoutes(app: Express): void {
       logger.error("Failed to execute partner action", { error });
       apiError(res, 500, "Failed to execute partner action");
     }
-  });
+  }));
 
-  app.get("/api/partner/dashboard-metrics", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/partner/dashboard-metrics", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const dbUser = (req as any).dbUser;
       if (!dbUser) {
@@ -383,5 +384,5 @@ export function registerPartnerActionRoutes(app: Express): void {
       logger.error("Failed to fetch partner dashboard metrics", { error });
       apiError(res, 500, "Failed to fetch partner dashboard metrics");
     }
-  });
+  }));
 }

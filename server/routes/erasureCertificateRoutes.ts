@@ -4,9 +4,10 @@ import type { DestructionProofBundle } from "../services/cryptoShreddingService"
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerErasureCertificateRoutes(app: Express) {
-  app.post("/api/erasure-certificates/generate", isAuthenticated as RequestHandler, async (req: Request, res: Response) => {
+  app.post("/api/erasure-certificates/generate", isAuthenticated as RequestHandler, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = req.headers['x-replit-user-id'] as string;
       const sessionOrgId = (req as any).user?.orgProfileId;
@@ -56,9 +57,9 @@ export function registerErasureCertificateRoutes(app: Express) {
       logger.error("[ErasureCertificate] Generate error:", error.message);
       res.status(500).json({ error: "Failed to generate erasure certificate" });
     }
-  });
+  }));
 
-  app.post("/api/erasure-certificates/generate-from-shredding", isAuthenticated as RequestHandler, async (req: Request, res: Response) => {
+  app.post("/api/erasure-certificates/generate-from-shredding", isAuthenticated as RequestHandler, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = req.headers['x-replit-user-id'] as string;
       const sessionOrgId = (req as any).user?.orgProfileId;
@@ -122,9 +123,9 @@ export function registerErasureCertificateRoutes(app: Express) {
       logger.error("[ErasureCertificate] Generate from shredding error:", error.message);
       res.status(500).json({ error: "Failed to generate erasure certificate from shredding proof" });
     }
-  });
+  }));
 
-  app.post("/api/dpia/generate-template", isAuthenticated as RequestHandler, async (req: Request, res: Response) => {
+  app.post("/api/dpia/generate-template", isAuthenticated as RequestHandler, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = req.headers['x-replit-user-id'] as string;
       const sessionOrgId = (req as any).user?.orgProfileId;
@@ -178,9 +179,9 @@ export function registerErasureCertificateRoutes(app: Express) {
       logger.error("[DPIA] Generate template error:", error.message);
       res.status(500).json({ error: "Failed to generate DPIA template" });
     }
-  });
+  }));
 
-  app.get("/api/erasure-certificates/preview/:certificateId", isAuthenticated as RequestHandler, async (req: Request, res: Response) => {
+  app.get("/api/erasure-certificates/preview/:certificateId", isAuthenticated as RequestHandler, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { certificateId } = req.params;
       const sessionOrgId = (req as any).user?.orgProfileId;
@@ -230,5 +231,5 @@ export function registerErasureCertificateRoutes(app: Express) {
       logger.error("[ErasureCertificate] Preview error:", error.message);
       res.status(500).json({ error: "Failed to generate certificate preview" });
     }
-  });
+  }));
 }

@@ -29,6 +29,7 @@ import { z } from 'zod';
 import { getSamlService, IdPType } from '../auth/samlService';
 import { isAuthenticated } from '../auth/cognitoMiddleware';
 import { logger } from '../logger';
+import { asyncHandler } from '../asyncHandler';
 
 const router = Router();
 const samlService = getSamlService();
@@ -85,7 +86,7 @@ function requireAdminRole(req: Request, res: Response, next: Function) {
  * GET /api/sso/config
  * Get SSO configuration for current organization
  */
-router.get('/config', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/config', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -133,13 +134,13 @@ router.get('/config', isAuthenticated, requireAdminRole, async (req: Request, re
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * POST /api/sso/config
  * Create or update SSO configuration
  */
-router.post('/config', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.post('/config', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -214,13 +215,13 @@ router.post('/config', isAuthenticated, requireAdminRole, async (req: Request, r
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * DELETE /api/sso/config
  * Delete SSO configuration
  */
-router.delete('/config', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.delete('/config', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -261,13 +262,13 @@ router.delete('/config', isAuthenticated, requireAdminRole, async (req: Request,
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * POST /api/sso/config/metadata
  * Parse IdP metadata XML and extract configuration
  */
-router.post('/config/metadata', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.post('/config/metadata', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = parseMetadataSchema.safeParse(req.body);
 
@@ -308,13 +309,13 @@ router.post('/config/metadata', isAuthenticated, requireAdminRole, async (req: R
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * POST /api/sso/config/test
  * Test SSO configuration
  */
-router.post('/config/test', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.post('/config/test', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -360,13 +361,13 @@ router.post('/config/test', isAuthenticated, requireAdminRole, async (req: Reque
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/sso/config/sp-metadata
  * Download SP metadata XML for IdP configuration
  */
-router.get('/config/sp-metadata', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/config/sp-metadata', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -405,13 +406,13 @@ router.get('/config/sp-metadata', isAuthenticated, requireAdminRole, async (req:
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * PUT /api/sso/config/toggle
  * Enable or disable SSO
  */
-router.put('/config/toggle', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.put('/config/toggle', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
     const { enabled } = req.body;
@@ -462,6 +463,6 @@ router.put('/config/toggle', isAuthenticated, requireAdminRole, async (req: Requ
       message: error.message,
     });
   }
-});
+}));
 
 export default router;

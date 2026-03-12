@@ -44,6 +44,7 @@ import {
 } from "@shared/schema";
 import { travelRuleService } from "../services/travelRuleService";
 import {
+import { asyncHandler } from "../asyncHandler";
   paginateArray,
   createPaginatedResponse,
 } from "../inputValidation";
@@ -1354,7 +1355,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/training/completion-report - Audit-ready training completion report
-  app.get("/api/training/completion-report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.get("/api/training/completion-report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -1456,7 +1457,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       logger.error("Error generating training completion report:", error);
       res.status(500).json({ error: "Failed to generate training completion report" });
     }
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // TIER 5: Regulatory Liaison

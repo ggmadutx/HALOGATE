@@ -24,6 +24,7 @@ import * as automationEnhancements from '../automationEnhancements';
 import multer from "multer";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import {
+import { asyncHandler } from "../asyncHandler";
   bridgeProtocols, bridgeIncidents, bridgeRiskAssessments,
   auditUploads, parsedFindings, smartPathPlans, smartPathItems,
   travelRuleTransfers, insertTravelRuleTransferSchema,
@@ -503,7 +504,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   });
 
   // Apply a remediation action
-  app.post("/api/smart-automation/remediation/apply", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/smart-automation/remediation/apply", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const smartAutomation = await import("../smartAutomation");
       const action = req.body as any;
@@ -525,7 +526,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
-  });
+  }));
 
   // Sync cross-path progress
   app.post("/api/smart-automation/cross-path-sync", isAuthenticated, async (req: Request, res: Response) => {
@@ -581,7 +582,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   });
 
   // Check and escalate overdue processes
-  app.post("/api/smart-automation/escalate-overdue", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/smart-automation/escalate-overdue", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const smartAutomation = await import("../smartAutomation");
       const { processes } = req.body;
@@ -595,7 +596,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
-  });
+  }));
 
   // Generate intelligent next actions
   app.post("/api/smart-automation/next-actions", isAuthenticated, async (req: Request, res: Response) => {
@@ -1663,7 +1664,7 @@ Return a JSON object with prioritizedItems array containing:
   });
 
   // Get activity summary for an organization
-  app.get("/api/customer-success/activity/:orgId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/customer-success/activity/:orgId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       const summary = await customerSuccessService.getActivitySummary(req.params.orgId);
@@ -1672,10 +1673,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting activity summary:", error);
       res.status(500).json({ error: error.message || "Failed to get activity summary" });
     }
-  });
+  }));
 
   // Calculate churn risk for an organization
-  app.post("/api/customer-success/churn-risk/:orgId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/customer-success/churn-risk/:orgId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       const score = await customerSuccessService.calculateChurnRisk(req.params.orgId);
@@ -1684,7 +1685,7 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error calculating churn risk:", error);
       res.status(500).json({ error: error.message || "Failed to calculate churn risk" });
     }
-  });
+  }));
 
   // Get churn risk score for an organization
   app.get("/api/customer-success/churn-risk/:orgId", isAuthenticated, async (req: Request, res: Response) => {
@@ -1699,7 +1700,7 @@ Return a JSON object with prioritizedItems array containing:
   });
 
   // Get all churn risk scores (admin)
-  app.get("/api/customer-success/churn-risks", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/customer-success/churn-risks", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       const scores = await customerSuccessService.getAllChurnRiskScores();
@@ -1708,10 +1709,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting all churn risks:", error);
       res.status(500).json({ error: error.message || "Failed to get churn risks" });
     }
-  });
+  }));
 
   // Get customer alerts (admin)
-  app.get("/api/customer-success/alerts", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/customer-success/alerts", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       const status = req.query.status as string | undefined;
@@ -1721,10 +1722,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting alerts:", error);
       res.status(500).json({ error: error.message || "Failed to get alerts" });
     }
-  });
+  }));
 
   // Acknowledge an alert
-  app.post("/api/customer-success/alerts/:alertId/acknowledge", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/customer-success/alerts/:alertId/acknowledge", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const { customerSuccessService } = await import("../services/customerSuccessService");
@@ -1737,10 +1738,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error acknowledging alert:", error);
       res.status(500).json({ error: error.message || "Failed to acknowledge alert" });
     }
-  });
+  }));
 
   // Resolve an alert
-  app.post("/api/customer-success/alerts/:alertId/resolve", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/customer-success/alerts/:alertId/resolve", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const { customerSuccessService } = await import("../services/customerSuccessService");
@@ -1754,7 +1755,7 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error resolving alert:", error);
       res.status(500).json({ error: error.message || "Failed to resolve alert" });
     }
-  });
+  }));
 
   // Get First 30 Days playbook for authenticated user's organization
   app.get("/api/customer-success/my-playbook", isAuthenticated, async (req: Request, res: Response) => {
@@ -1847,7 +1848,7 @@ Return a JSON object with prioritizedItems array containing:
   });
 
   // Get admin dashboard stats
-  app.get("/api/customer-success/admin/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/customer-success/admin/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       const stats = await customerSuccessService.getAdminDashboardStats();
@@ -1856,10 +1857,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting admin stats:", error);
       res.status(500).json({ error: error.message || "Failed to get admin stats" });
     }
-  });
+  }));
 
   // Run churn risk calculation for all organizations (admin)
-  app.post("/api/customer-success/admin/calculate-all-risks", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/customer-success/admin/calculate-all-risks", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { customerSuccessService } = await import("../services/customerSuccessService");
       await customerSuccessService.runDailyChurnRiskCalculation();
@@ -1868,7 +1869,7 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error calculating all risks:", error);
       res.status(500).json({ error: error.message || "Failed to calculate risks" });
     }
-  });
+  }));
 
 
 
@@ -2392,7 +2393,7 @@ Return a JSON object with prioritizedItems array containing:
   // ========================
 
   // POST /api/crypto-shredding/session - Create new crypto-shredding session
-  app.post("/api/crypto-shredding/session", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/session", asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await cryptoShreddingService.createSession();
       res.json(result);
@@ -2400,10 +2401,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error creating crypto-shredding session:", error);
       res.status(500).json({ error: error.message || "Failed to create session" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/generate-dek - Generate real DEK with metadata
-  app.post("/api/crypto-shredding/generate-dek", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/generate-dek", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       if (!sessionId) {
@@ -2415,10 +2416,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error generating DEK:", error);
       res.status(500).json({ error: error.message || "Failed to generate DEK" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/encrypt-pii - Encrypt sample data with DEK
-  app.post("/api/crypto-shredding/encrypt-pii", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/encrypt-pii", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, pii } = req.body;
       if (!sessionId || !pii) {
@@ -2430,10 +2431,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error encrypting PII:", error);
       res.status(500).json({ error: error.message || "Failed to encrypt PII" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/verify-decryption - Verify data is accessible before destruction
-  app.post("/api/crypto-shredding/verify-decryption", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/verify-decryption", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, encrypted } = req.body;
       if (!sessionId || !encrypted) {
@@ -2445,10 +2446,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error verifying decryption:", error);
       res.status(500).json({ error: error.message || "Failed to verify decryption" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/destroy-key - Simulate HSM key destruction
-  app.post("/api/crypto-shredding/destroy-key", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/destroy-key", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       if (!sessionId) {
@@ -2460,10 +2461,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error destroying key:", error);
       res.status(500).json({ error: error.message || "Failed to destroy key" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/verify-destruction - Attempt recovery (should fail)
-  app.post("/api/crypto-shredding/verify-destruction", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/verify-destruction", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, encrypted } = req.body;
       if (!sessionId || !encrypted) {
@@ -2475,10 +2476,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error verifying destruction:", error);
       res.status(500).json({ error: error.message || "Failed to verify destruction" });
     }
-  });
+  }));
 
   // POST /api/crypto-shredding/generate-certificate - Generate destruction certificate
-  app.post("/api/crypto-shredding/generate-certificate", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding/generate-certificate", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, demoUser, preSnapshot, hsmReceipt, postTest } = req.body;
       if (!sessionId || !demoUser) {
@@ -2496,10 +2497,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error generating certificate:", error);
       res.status(500).json({ error: error.message || "Failed to generate certificate" });
     }
-  });
+  }));
 
   // GET /api/crypto-shredding/certificate/:sessionId - Get destruction certificate
-  app.get("/api/crypto-shredding/certificate/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/crypto-shredding/certificate/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const session = await cryptoShreddingService.getSession(sessionId);
@@ -2517,10 +2518,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting certificate:", error);
       res.status(500).json({ error: error.message || "Failed to get certificate" });
     }
-  });
+  }));
 
   // GET /api/crypto-shredding/merkle-proof/:sessionId - Get Merkle proof of destruction
-  app.get("/api/crypto-shredding/merkle-proof/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/crypto-shredding/merkle-proof/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const merkleProof = await cryptoShreddingService.getMerkleProof(sessionId);
@@ -2529,10 +2530,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting Merkle proof:", error);
       res.status(500).json({ error: error.message || "Failed to get Merkle proof" });
     }
-  });
+  }));
 
   // GET /api/crypto-shredding/session/:sessionId - Get session details
-  app.get("/api/crypto-shredding/session/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/crypto-shredding/session/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const session = await cryptoShreddingService.getSession(sessionId);
@@ -2544,10 +2545,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting session:", error);
       res.status(500).json({ error: error.message || "Failed to get session" });
     }
-  });
+  }));
 
   // GET /api/crypto-shredding/audit-log/:sessionId - Get audit log for session
-  app.get("/api/crypto-shredding/audit-log/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/crypto-shredding/audit-log/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const auditLog = await cryptoShreddingService.getAuditLog(sessionId);
@@ -2556,10 +2557,10 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error getting audit log:", error);
       res.status(500).json({ error: error.message || "Failed to get audit log" });
     }
-  });
+  }));
 
   // Legacy demo routes (maintaining backward compatibility)
-  app.post("/api/crypto-shredding-demo/start", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/start", asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await cryptoShreddingService.createSession();
       res.json(result);
@@ -2567,9 +2568,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error starting demo:", error);
       res.status(500).json({ error: error.message || "Failed to start demo" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/create-key", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/create-key", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       const result = await cryptoShreddingService.generateDEK(sessionId);
@@ -2578,9 +2579,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error creating key:", error);
       res.status(500).json({ error: error.message || "Failed to create key" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/encrypt", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/encrypt", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, pii } = req.body;
       const result = await cryptoShreddingService.encryptPII(sessionId, pii);
@@ -2589,9 +2590,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error encrypting:", error);
       res.status(500).json({ error: error.message || "Failed to encrypt" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/verify-decrypt", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/verify-decrypt", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, encrypted } = req.body;
       const result = await cryptoShreddingService.verifyDecryption(sessionId, encrypted);
@@ -2600,9 +2601,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error verifying decryption:", error);
       res.status(500).json({ error: error.message || "Failed to verify decryption" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/shred", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/shred", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       const result = await cryptoShreddingService.destroyKey(sessionId);
@@ -2611,9 +2612,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error shredding:", error);
       res.status(500).json({ error: error.message || "Failed to shred key" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/prove-unrecoverable", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/prove-unrecoverable", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, encrypted } = req.body;
       const result = await cryptoShreddingService.attemptRecovery(sessionId, encrypted);
@@ -2622,9 +2623,9 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error proving unrecoverable:", error);
       res.status(500).json({ error: error.message || "Failed to prove unrecoverable" });
     }
-  });
+  }));
 
-  app.post("/api/crypto-shredding-demo/generate-certificate", async (req: Request, res: Response) => {
+  app.post("/api/crypto-shredding-demo/generate-certificate", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, demoUser, preSnapshot, hsmReceipt, postTest } = req.body;
       const result = await cryptoShreddingService.generateCertificate(
@@ -2639,7 +2640,7 @@ Return a JSON object with prioritizedItems array containing:
       logger.error("Error generating certificate:", error);
       res.status(500).json({ error: error.message || "Failed to generate certificate" });
     }
-  });
+  }));
   
 
 }

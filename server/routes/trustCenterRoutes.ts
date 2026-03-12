@@ -7,6 +7,7 @@ import { z } from "zod";
 import { trustCenterService } from "../services/trustCenterService";
 import { insertTrustCenterSectionSchema, insertTrustCenterCertificationSchema, insertTrustCenterDocumentSchema, insertTrustCenterFaqSchema } from "@shared/schema";
 import { createRateLimit } from "../inputValidation";
+import { asyncHandler } from "../asyncHandler";
 
 const publicRateLimit = createRateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
 
@@ -65,7 +66,7 @@ app.get("/api/trust-center-admin", isAuthenticated, async (req: Request, res: Re
 });
 
 // PUT /api/trust-center-admin/section - Update trust center config
-app.put("/api/trust-center-admin/section", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterSectionSchema), async (req: Request, res: Response) => {
+app.put("/api/trust-center-admin/section", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterSectionSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -80,7 +81,7 @@ app.put("/api/trust-center-admin/section", isAuthenticated, requireRole("admin",
     logger.error("Error updating trust center section:", error);
     res.status(500).json({ error: "Failed to update trust center section" });
   }
-});
+}));
 
 // CRUD for /api/trust-center-admin/certifications
 app.get("/api/trust-center-admin/certifications", isAuthenticated, async (req: Request, res: Response) => {
@@ -99,7 +100,7 @@ app.get("/api/trust-center-admin/certifications", isAuthenticated, async (req: R
   }
 });
 
-app.post("/api/trust-center-admin/certifications", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterCertificationSchema), async (req: Request, res: Response) => {
+app.post("/api/trust-center-admin/certifications", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterCertificationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -114,9 +115,9 @@ app.post("/api/trust-center-admin/certifications", isAuthenticated, requireRole(
     logger.error("Error creating trust center certification:", error);
     res.status(500).json({ error: "Failed to create certification" });
   }
-});
+}));
 
-app.put("/api/trust-center-admin/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.put("/api/trust-center-admin/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -140,9 +141,9 @@ app.put("/api/trust-center-admin/certifications/:id", isAuthenticated, requireRo
     logger.error("Error updating trust center certification:", error);
     res.status(500).json({ error: "Failed to update certification" });
   }
-});
+}));
 
-app.delete("/api/trust-center-admin/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/trust-center-admin/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteTrustCenterCertification(req.params.id);
     await logAuditEvent(req, "DELETE", "trust_center_certification", req.params.id, "Deleted certification");
@@ -151,7 +152,7 @@ app.delete("/api/trust-center-admin/certifications/:id", isAuthenticated, requir
     logger.error("Error deleting trust center certification:", error);
     res.status(500).json({ error: "Failed to delete certification" });
   }
-});
+}));
 
 // CRUD for /api/trust-center-admin/documents
 app.get("/api/trust-center-admin/documents", isAuthenticated, async (req: Request, res: Response) => {
@@ -170,7 +171,7 @@ app.get("/api/trust-center-admin/documents", isAuthenticated, async (req: Reques
   }
 });
 
-app.post("/api/trust-center-admin/documents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterDocumentSchema), async (req: Request, res: Response) => {
+app.post("/api/trust-center-admin/documents", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterDocumentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -185,9 +186,9 @@ app.post("/api/trust-center-admin/documents", isAuthenticated, requireRole("admi
     logger.error("Error creating trust center document:", error);
     res.status(500).json({ error: "Failed to create document" });
   }
-});
+}));
 
-app.put("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.put("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const document = await storage.updateTrustCenterDocument(req.params.id, req.body);
     if (!document) {
@@ -199,9 +200,9 @@ app.put("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole("a
     logger.error("Error updating trust center document:", error);
     res.status(500).json({ error: "Failed to update document" });
   }
-});
+}));
 
-app.delete("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteTrustCenterDocument(req.params.id);
     await logAuditEvent(req, "DELETE", "trust_center_document", req.params.id, "Deleted document");
@@ -210,7 +211,7 @@ app.delete("/api/trust-center-admin/documents/:id", isAuthenticated, requireRole
     logger.error("Error deleting trust center document:", error);
     res.status(500).json({ error: "Failed to delete document" });
   }
-});
+}));
 
 // CRUD for /api/trust-center-admin/faqs
 app.get("/api/trust-center-admin/faqs", isAuthenticated, async (req: Request, res: Response) => {
@@ -229,7 +230,7 @@ app.get("/api/trust-center-admin/faqs", isAuthenticated, async (req: Request, re
   }
 });
 
-app.post("/api/trust-center-admin/faqs", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterFaqSchema), async (req: Request, res: Response) => {
+app.post("/api/trust-center-admin/faqs", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTrustCenterFaqSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -244,9 +245,9 @@ app.post("/api/trust-center-admin/faqs", isAuthenticated, requireRole("admin", "
     logger.error("Error creating trust center FAQ:", error);
     res.status(500).json({ error: "Failed to create FAQ" });
   }
-});
+}));
 
-app.put("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.put("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const faq = await storage.updateTrustCenterFaq(req.params.id, req.body);
     if (!faq) {
@@ -258,9 +259,9 @@ app.put("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("admin"
     logger.error("Error updating trust center FAQ:", error);
     res.status(500).json({ error: "Failed to update FAQ" });
   }
-});
+}));
 
-app.delete("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteTrustCenterFaq(req.params.id);
     await logAuditEvent(req, "DELETE", "trust_center_faq", req.params.id, "Deleted FAQ");
@@ -269,7 +270,7 @@ app.delete("/api/trust-center-admin/faqs/:id", isAuthenticated, requireRole("adm
     logger.error("Error deleting trust center FAQ:", error);
     res.status(500).json({ error: "Failed to delete FAQ" });
   }
-});
+}));
 
 // =====================================================
 // TRUST CENTER LIVE PUBLISHING SYSTEM
@@ -323,7 +324,7 @@ app.get("/api/trust-center/config", isAuthenticated, async (req: Request, res: R
 });
 
 // PUT /api/trust-center/config - Update trust center config
-app.put("/api/trust-center/config", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.put("/api/trust-center/config", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const parseResult = trustCenterConfigSchema.safeParse(req.body);
     if (!parseResult.success) {
@@ -359,10 +360,10 @@ app.put("/api/trust-center/config", isAuthenticated, requireRole("admin", "halog
     logger.error("Error updating trust center config:", error);
     res.status(500).json({ error: "Failed to update trust center config" });
   }
-});
+}));
 
 // POST /api/trust-center/publish - Publish trust center (creates publication snapshot)
-app.post("/api/trust-center/publish", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.post("/api/trust-center/publish", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -383,7 +384,7 @@ app.post("/api/trust-center/publish", isAuthenticated, requireRole("admin", "hal
     logger.error("Error publishing trust center:", error);
     res.status(500).json({ error: errMsg || "Failed to publish trust center" });
   }
-});
+}));
 
 // GET /api/trust-center/publications - List publication history
 app.get("/api/trust-center/publications", isAuthenticated, async (req: Request, res: Response) => {

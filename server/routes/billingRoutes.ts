@@ -2,6 +2,7 @@ import { Express, Request, Response } from "express";
 import * as billingService from "../services/billingService";
 import { logger } from "../logger";
 import { requireRole } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   app.post("/api/billing/paddle-portal", isAuthenticated, async (req: Request, res: Response) => {
@@ -99,7 +100,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   });
 
   // ADMIN: Get all invoices across all organizations
-  app.get("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { status, limit, offset, page } = req.query;
       const result = await billingService.getAllInvoicesAdmin({
@@ -113,10 +114,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error getting invoices:", error);
       res.status(500).json({ error: error.message || "Failed to get invoices" });
     }
-  });
+  }));
 
   // ADMIN: Create invoice for an organization
-  app.post("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, periodStart, periodEnd, additionalLineItems } = req.body;
       if (!orgProfileId) {
@@ -132,10 +133,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error creating invoice:", error);
       res.status(500).json({ error: error.message || "Failed to create invoice" });
     }
-  });
+  }));
 
   // ADMIN: Finalize (send) an invoice
-  app.post("/api/admin/billing/invoices/:id/finalize", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/:id/finalize", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const invoice = await billingService.finalizeInvoice(id);
@@ -144,10 +145,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error finalizing invoice:", error);
       res.status(500).json({ error: error.message || "Failed to finalize invoice" });
     }
-  });
+  }));
 
   // ADMIN: Record a payment
-  app.post("/api/admin/billing/invoices/:id/payments", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/:id/payments", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { amount, paymentMethod, transactionId, achTraceNumber, notes, processedAt } = req.body;
@@ -172,10 +173,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error recording payment:", error);
       res.status(500).json({ error: error.message || "Failed to record payment" });
     }
-  });
+  }));
 
   // ADMIN: Void an invoice
-  app.post("/api/admin/billing/invoices/:id/void", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/invoices/:id/void", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { reason } = req.body;
@@ -185,10 +186,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error voiding invoice:", error);
       res.status(500).json({ error: error.message || "Failed to void invoice" });
     }
-  });
+  }));
 
   // ADMIN: Check and mark overdue invoices
-  app.post("/api/admin/billing/check-overdue", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/check-overdue", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const count = await billingService.checkOverdueInvoices();
       res.json({ overdueCount: count, message: `Marked ${count} invoices as overdue` });
@@ -196,10 +197,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error checking overdue:", error);
       res.status(500).json({ error: error.message || "Failed to check overdue invoices" });
     }
-  });
+  }));
 
   // ADMIN: Get all billing accounts
-  app.get("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/accounts", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await billingService.getAllBillingAccountsAdmin();
       res.json(result);
@@ -207,10 +208,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error getting accounts:", error);
       res.status(500).json({ error: error.message || "Failed to get billing accounts" });
     }
-  });
+  }));
 
   // ADMIN: Get billing overview/summary
-  app.get("/api/admin/billing/overview", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/overview", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await billingService.getBillingOverviewAdmin();
       res.json(result);
@@ -218,10 +219,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error getting overview:", error);
       res.status(500).json({ error: error.message || "Failed to get billing overview" });
     }
-  });
+  }));
 
   // ADMIN: Get all payments
-  app.get("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/payments", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = await billingService.getAllPaymentsAdmin();
       res.json(result);
@@ -229,10 +230,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error getting payments:", error);
       res.status(500).json({ error: error.message || "Failed to get payments" });
     }
-  });
+  }));
 
   // ADMIN: Generate onboarding invoice (triggered at workflow completion)
-  app.post("/api/admin/billing/generate-onboarding-invoice", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/generate-onboarding-invoice", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { clientId, clientName, orgProfileId } = req.body;
       if (!clientId && !orgProfileId) {
@@ -290,7 +291,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error generating onboarding invoice:", error);
       res.status(500).json({ error: error.message || "Failed to generate onboarding invoice" });
     }
-  });
+  }));
 
   // CRITICAL FIX (BUG-003): Trial-to-Paid Conversion Endpoint
   app.post("/api/billing/convert-trial", isAuthenticated, async (req: Request, res: Response) => {
@@ -322,7 +323,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   });
 
   // CRITICAL FIX (BUG-004): Refund Processing Endpoint
-  app.post("/api/admin/billing/payments/:paymentId/refund", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/payments/:paymentId/refund", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { paymentId } = req.params;
       const { amount, reason, refundMethod } = req.body;
@@ -337,7 +338,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error processing refund:", error);
       res.status(500).json({ error: error.message || "Failed to process refund" });
     }
-  });
+  }));
 
   // CRITICAL FIX (BUG-004): Subscription Cancellation Endpoint
   app.post("/api/billing/cancel-subscription", isAuthenticated, async (req: Request, res: Response) => {
@@ -368,7 +369,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   });
 
   // CRITICAL FIX (BUG-006): Proration Calculation Endpoint
-  app.post("/api/admin/billing/calculate-proration", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/calculate-proration", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, oldTier, newTier, changeDate } = req.body;
 
@@ -388,10 +389,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error calculating proration:", error);
       res.status(500).json({ error: error.message || "Failed to calculate proration" });
     }
-  });
+  }));
 
   // CRITICAL FIX (BUG-006): Apply Proration to Invoice Endpoint
-  app.post("/api/admin/billing/apply-proration", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/apply-proration", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, oldTier, newTier } = req.body;
 
@@ -405,7 +406,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error applying proration:", error);
       res.status(500).json({ error: error.message || "Failed to apply proration" });
     }
-  });
+  }));
 
   // CRITICAL FIX (BUG-005): Seat Overage Calculation Endpoint
   app.get("/api/billing/seat-overages", isAuthenticated, async (req: Request, res: Response) => {
@@ -424,7 +425,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   });
 
   // CRITICAL FIX (BUG-005): Add Seat Overages to Invoice Endpoint
-  app.post("/api/admin/billing/add-seat-overages", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/add-seat-overages", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, invoiceId } = req.body;
 
@@ -438,7 +439,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       logger.error("[Billing Admin] Error adding seat overages:", error);
       res.status(500).json({ error: error.message || "Failed to add seat overages" });
     }
-  });
+  }));
 
   logger.info("[BillingRoutes] Billing API routes registered (including trial conversion, refunds, cancellation, proration, seat-based billing)");
 }

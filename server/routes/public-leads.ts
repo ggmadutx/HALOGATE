@@ -4,6 +4,7 @@ import { leads, scorecardAssessments } from "@shared/schema";
 import { logger } from "../logger";
 import { sendEmail } from "../services/emailService";
 import { z } from "zod";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -34,7 +35,7 @@ const leadSchema = z.object({
  * POST /api/leads/scorecard
  * Capture compliance scorecard lead
  */
-router.post("/scorecard", async (req, res) => {
+router.post("/scorecard", asyncHandler(async (req, res) => {
   try {
     const parsed = leadSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -179,13 +180,13 @@ router.post("/scorecard", async (req, res) => {
     logger.error("Error saving scorecard lead:", error);
     res.status(500).json({ error: "Failed to save assessment" });
   }
-});
+}));
 
 /**
  * GET /api/leads/scorecard/stats
  * Get aggregate scorecard statistics (for internal analytics)
  */
-router.get("/scorecard/stats", async (req, res) => {
+router.get("/scorecard/stats", asyncHandler(async (req, res) => {
   try {
     const assessments = await db.select().from(scorecardAssessments);
 
@@ -235,6 +236,6 @@ router.get("/scorecard/stats", async (req, res) => {
     logger.error("Error fetching scorecard stats:", error);
     res.status(500).json({ error: "Failed to fetch statistics" });
   }
-});
+}));
 
 export default router;

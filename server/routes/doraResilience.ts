@@ -3,12 +3,13 @@ import { doraResilienceService } from "../services/doraResilienceService";
 import { vaspLicensingService } from "../services/vaspLicensingService";
 import { isAuthenticated } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerDoraResilienceDemoRoutes(app: Express): void {
   // ===== DORA RESILIENCE DEMO ROUTES (with database persistence) =====
 
   // Step 1: Entity Classification - Create session
-  app.post("/api/dora-resilience-demo/classify-entity", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/classify-entity", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType, entityName } = req.body;
       if (!entityType) {
@@ -28,10 +29,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA classify entity error:", error);
       res.status(500).json({ error: "Failed to classify entity" });
     }
-  });
+  }));
 
   // Step 2: ICT Risk Assessment
-  app.post("/api/dora-resilience-demo/ict-risk-assessment", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/ict-risk-assessment", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, entityType } = req.body;
       if (!sessionId) {
@@ -44,10 +45,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA ICT risk assessment error:", error);
       res.status(500).json({ error: "Failed to assess ICT risk" });
     }
-  });
+  }));
 
   // Step 3: Third-Party Dependency Map
-  app.post("/api/dora-resilience-demo/third-party-map", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/third-party-map", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, entityType } = req.body;
       if (!sessionId) {
@@ -60,10 +61,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA third-party map error:", error);
       res.status(500).json({ error: "Failed to map third-party dependencies" });
     }
-  });
+  }));
 
   // Step 4: Incident Response Readiness
-  app.post("/api/dora-resilience-demo/incident-readiness", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/incident-readiness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, entityType } = req.body;
       if (!sessionId) {
@@ -76,10 +77,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA incident readiness error:", error);
       res.status(500).json({ error: "Failed to assess incident readiness" });
     }
-  });
+  }));
 
   // Step 5: Business Continuity Test (BC/DR)
-  app.post("/api/dora-resilience-demo/business-continuity", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/business-continuity", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, entityType } = req.body;
       if (!sessionId) {
@@ -92,10 +93,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA business continuity error:", error);
       res.status(500).json({ error: "Failed to test business continuity" });
     }
-  });
+  }));
 
   // Step 6: Penetration Test / Stress Test Results
-  app.post("/api/dora-resilience-demo/penetration-test", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/penetration-test", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, entityType } = req.body;
       if (!sessionId) {
@@ -108,10 +109,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA penetration test error:", error);
       res.status(500).json({ error: "Failed to execute stress test" });
     }
-  });
+  }));
 
   // Step 7: Generate Resilience Certificate
-  app.post("/api/dora-resilience-demo/generate-certificate", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dora-resilience-demo/generate-certificate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       if (!sessionId) {
@@ -124,10 +125,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA certificate generation error:", error);
       res.status(500).json({ error: "Failed to generate certificate" });
     }
-  });
+  }));
 
   // GET: Retrieve session and certificate by ID
-  app.get("/api/dora-resilience-demo/session/:sessionId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/dora-resilience-demo/session/:sessionId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const session = await doraResilienceService.getSession(sessionId);
@@ -139,10 +140,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("DORA get session error:", error);
       res.status(500).json({ error: "Failed to get session" });
     }
-  });
+  }));
 
   // VASP Licensing Demo Routes - Service-based implementation
-  app.post("/api/demos/vasp/session", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/demos/vasp/session", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { jurisdictions, entityName, entityType } = req.body;
       if (!jurisdictions || !Array.isArray(jurisdictions) || jurisdictions.length === 0) {
@@ -158,9 +159,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP session creation error:", error);
       res.status(500).json({ error: "Failed to create VASP licensing session" });
     }
-  });
+  }));
 
-  app.post("/api/demos/vasp/jurisdiction", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/demos/vasp/jurisdiction", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       if (!sessionId) {
@@ -177,9 +178,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP jurisdiction update error:", error);
       res.status(500).json({ error: "Failed to update jurisdictions" });
     }
-  });
+  }));
 
-  app.post("/api/demos/vasp/aml-assessment", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/demos/vasp/aml-assessment", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       if (!sessionId) {
@@ -196,9 +197,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP AML assessment error:", error);
       res.status(500).json({ error: "Failed to generate AML assessment" });
     }
-  });
+  }));
 
-  app.post("/api/demos/vasp/document-checklist", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/demos/vasp/document-checklist", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       if (!sessionId) {
@@ -215,9 +216,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP document checklist error:", error);
       res.status(500).json({ error: "Failed to generate document checklist" });
     }
-  });
+  }));
 
-  app.post("/api/demos/vasp/fit-proper", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/demos/vasp/fit-proper", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       if (!sessionId) {
@@ -234,9 +235,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP fit & proper error:", error);
       res.status(500).json({ error: "Failed to generate fit & proper assessment" });
     }
-  });
+  }));
 
-  app.get("/api/demos/vasp/readiness/:sessionId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/demos/vasp/readiness/:sessionId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const report = await vaspLicensingService.generateReadinessReport(sessionId);
@@ -245,10 +246,10 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP readiness report error:", error);
       res.status(500).json({ error: "Failed to generate readiness report" });
     }
-  });
+  }));
 
   // Legacy routes for backward compatibility with existing frontend
-  app.post("/api/vasp-licensing-demo/start", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/start", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { jurisdictions, entityName, entityType } = req.body;
       if (!jurisdictions || !Array.isArray(jurisdictions) || jurisdictions.length === 0) {
@@ -264,9 +265,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP demo start error:", error);
       res.status(500).json({ error: "Failed to start VASP licensing demo" });
     }
-  });
+  }));
 
-  app.post("/api/vasp-licensing-demo/service-mapping", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/service-mapping", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       const serviceMapping = vaspLicensingService.generateServiceMapping(jurisdictions);
@@ -278,9 +279,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP service mapping error:", error);
       res.status(500).json({ error: "Failed to generate service mapping" });
     }
-  });
+  }));
 
-  app.post("/api/vasp-licensing-demo/aml-assessment", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/aml-assessment", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       const amlProgram = vaspLicensingService.generateAmlAssessment(jurisdictions);
@@ -292,9 +293,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP AML assessment error:", error);
       res.status(500).json({ error: "Failed to generate AML assessment" });
     }
-  });
+  }));
 
-  app.post("/api/vasp-licensing-demo/capital-requirements", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/capital-requirements", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       const capitalRequirements = vaspLicensingService.generateCapitalRequirements(jurisdictions);
@@ -306,9 +307,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP capital requirements error:", error);
       res.status(500).json({ error: "Failed to generate capital requirements" });
     }
-  });
+  }));
 
-  app.post("/api/vasp-licensing-demo/documentation-checklist", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/documentation-checklist", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       const documentChecklist = vaspLicensingService.generateDocumentChecklist(jurisdictions);
@@ -320,9 +321,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP documentation checklist error:", error);
       res.status(500).json({ error: "Failed to generate documentation checklist" });
     }
-  });
+  }));
 
-  app.post("/api/vasp-licensing-demo/readiness-score", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/vasp-licensing-demo/readiness-score", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, jurisdictions } = req.body;
       if (sessionId) {
@@ -360,9 +361,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("VASP readiness score error:", error);
       res.status(500).json({ error: "Failed to generate readiness score" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/configure-token", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/configure-token", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { tokenType, symbol, supply } = req.body;
       const sessionId = `stablecoin-demo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -389,9 +390,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error configuring token:", error);
       res.status(500).json({ error: "Failed to configure token" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/import-reserves", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/import-reserves", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, tokenType, totalSupply } = req.body;
       const reserveMultiplier = tokenType === "ART" ? 1.02 : 1.00;
@@ -422,9 +423,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error importing reserves:", error);
       res.status(500).json({ error: "Failed to import reserve data" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/chain-verification", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/chain-verification", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, totalSupply, totalReserves, contractAddress } = req.body;
 
@@ -455,9 +456,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error verifying chain:", error);
       res.status(500).json({ error: "Failed to verify on-chain data" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/reserve-composition", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/reserve-composition", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { totalReserves, tokenType } = req.body;
 
@@ -492,9 +493,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error analyzing composition:", error);
       res.status(500).json({ error: "Failed to analyze reserve composition" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/stress-test", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/stress-test", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { totalReserves, composition } = req.body;
 
@@ -550,9 +551,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error running stress test:", error);
       res.status(500).json({ error: "Failed to run stress test" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/generate-attestation", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/generate-attestation", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, tokenConfig, reserves, verification, composition, stressTest } = req.body;
 
@@ -614,9 +615,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error generating attestation:", error);
       res.status(500).json({ error: "Failed to generate attestation" });
     }
-  });
+  }));
 
-  app.post("/api/stablecoin-reserve-demo/publish-onchain", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/stablecoin-reserve-demo/publish-onchain", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { attestation, tokenConfig } = req.body;
 
@@ -672,5 +673,5 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       logger.error("Error publishing on-chain:", error);
       res.status(500).json({ error: "Failed to publish attestation on-chain" });
     }
-  });
+  }));
 }

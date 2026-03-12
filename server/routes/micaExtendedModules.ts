@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedMicaExtendedModulesData } from "../seeds/micaExtendedModulesSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   micaConsumerProtection,
   micaFinancialPromotions,
   micaRegistrationRequirements,
@@ -39,7 +40,7 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
   // Module 5: Consumer Protection Requirements (MiCA Articles 66-73)
   // ============================================================================
 
-  app.get("/api/mica/consumer-protection", async (req: Request, res: Response) => {
+  app.get("/api/mica/consumer-protection", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -50,9 +51,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA consumer protection records", { error });
       res.status(500).json({ error: "Failed to fetch MiCA consumer protection records" });
     }
-  });
+  }));
 
-  app.get("/api/mica/consumer-protection/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/consumer-protection/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -77,9 +78,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA consumer protection stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA consumer protection stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/consumer-protection", async (req: Request, res: Response) => {
+  app.post("/api/mica/consumer-protection", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -93,13 +94,13 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA consumer protection record", { error });
       res.status(500).json({ error: "Failed to create MiCA consumer protection record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 6: Financial Promotions & Marketing (MiCA Articles 53-58)
   // ============================================================================
 
-  app.get("/api/mica/financial-promotions", async (req: Request, res: Response) => {
+  app.get("/api/mica/financial-promotions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -110,9 +111,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA financial promotions", { error });
       res.status(500).json({ error: "Failed to fetch MiCA financial promotions" });
     }
-  });
+  }));
 
-  app.get("/api/mica/financial-promotions/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/financial-promotions/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -139,9 +140,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA financial promotions stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA financial promotions stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/financial-promotions", async (req: Request, res: Response) => {
+  app.post("/api/mica/financial-promotions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -155,13 +156,13 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA financial promotion", { error });
       res.status(500).json({ error: "Failed to create MiCA financial promotion" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 7: CASP Registration Requirements (MiCA Articles 59-65)
   // ============================================================================
 
-  app.get("/api/mica/registration", async (req: Request, res: Response) => {
+  app.get("/api/mica/registration", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -172,9 +173,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA registration requirements", { error });
       res.status(500).json({ error: "Failed to fetch MiCA registration requirements" });
     }
-  });
+  }));
 
-  app.get("/api/mica/registration/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/registration/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -199,9 +200,9 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA registration requirement stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA registration requirement stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/registration", async (req: Request, res: Response) => {
+  app.post("/api/mica/registration", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -215,13 +216,13 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA registration requirement", { error });
       res.status(500).json({ error: "Failed to create MiCA registration requirement" });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint
   // ============================================================================
 
-  app.post("/api/mica/extended/seed", async (req: Request, res: Response) => {
+  app.post("/api/mica/extended/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -231,13 +232,13 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to seed MiCA extended modules data", { error });
       res.status(500).json({ error: "Failed to seed MiCA extended modules data" });
     }
-  });
+  }));
 
   // ============================================================================
   // Combined MiCA Extended Readiness Stats
   // ============================================================================
 
-  app.get("/api/mica/extended/readiness", async (req: Request, res: Response) => {
+  app.get("/api/mica/extended/readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -273,5 +274,5 @@ export function registerMicaExtendedModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA extended readiness stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA extended readiness stats" });
     }
-  });
+  }));
 }

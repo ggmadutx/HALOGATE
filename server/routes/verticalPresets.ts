@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerVerticalPresetRoutes(app: Express): void {
 

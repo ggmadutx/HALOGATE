@@ -8,6 +8,7 @@
 import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerAuditPreparationRoutes(app: Express): void {
   logger.info("[Routes] Registering audit preparation routes");
@@ -329,7 +330,7 @@ export function registerAuditPreparationRoutes(app: Express): void {
   };
 
   // GET /api/audit-prep/readiness - Get readiness data for audit type
-  app.get("/api/audit-prep/readiness", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-prep/readiness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const auditType = (req.query.type as string) || "soc2";
       const data = auditReadinessData[auditType] || auditReadinessData.custom;
@@ -342,10 +343,10 @@ export function registerAuditPreparationRoutes(app: Express): void {
       logger.error("Error fetching audit readiness:", error);
       res.status(500).json({ error: "Failed to fetch audit readiness data" });
     }
-  });
+  }));
 
   // POST /api/audit-prep/package - Create evidence package
-  app.post("/api/audit-prep/package", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-prep/package", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { auditType, evidenceIds } = req.body;
       
@@ -366,10 +367,10 @@ export function registerAuditPreparationRoutes(app: Express): void {
       logger.error("Error creating evidence package:", error);
       res.status(500).json({ error: "Failed to create evidence package" });
     }
-  });
+  }));
 
   // POST /api/audit-prep/schedule - Save audit schedule
-  app.post("/api/audit-prep/schedule", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-prep/schedule", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { auditType, evidenceIds, schedule } = req.body;
       
@@ -394,5 +395,5 @@ export function registerAuditPreparationRoutes(app: Express): void {
       logger.error("Error scheduling audit:", error);
       res.status(500).json({ error: "Failed to schedule audit" });
     }
-  });
+  }));
 }

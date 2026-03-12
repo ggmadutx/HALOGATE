@@ -8,6 +8,8 @@ import PDFDocument from "pdfkit";
 import multer from "multer";
 import * as fs from "fs";
 import * as path from "path";
+import { asyncHandler } from "../asyncHandler";
+import { z } from "zod";
 
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
@@ -75,7 +77,7 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
   logger.info("[Routes] Registering security questionnaire routes");
 
   // GET /api/security-questionnaires - List all questionnaires
-  app.get("/api/security-questionnaires", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/security-questionnaires", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const questionnaires = await storage.getSecurityQuestionnaires();
       res.json(questionnaires);
@@ -83,7 +85,7 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
       logger.error("Error fetching security questionnaires:", error);
       res.status(500).json({ error: "Failed to fetch security questionnaires" });
     }
-  });
+  }));
 
   // GET /api/security-questionnaires/questions - Get questionnaire questions
   app.get("/api/security-questionnaires/questions", isAuthenticated, async (req: Request, res: Response) => {
@@ -134,14 +136,28 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
   app.post("/api/security-questionnaires", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
+
+      const createQuestionnaireSchema = z.object({
+        companyName: z.string().min(1, "companyName is required").optional(),
+        industry: z.string().optional(),
+        employeeCount: z.union([z.string(), z.number()]).optional(),
+        isBlockchainFocused: z.boolean().optional(),
+        responses: z.record(z.unknown()).optional(),
+      });
+      const parseResult = createQuestionnaireSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+      }
+      const body = parseResult.data;
+
       const questionnaire = await storage.createSecurityQuestionnaire({
         submittedBy: user.claims.sub,
         status: "in_progress",
-        companyName: req.body.companyName,
-        industry: req.body.industry,
-        employeeCount: req.body.employeeCount,
-        isBlockchainFocused: req.body.isBlockchainFocused || false,
-        responses: req.body.responses || {},
+        companyName: body.companyName,
+        industry: body.industry,
+        employeeCount: body.employeeCount,
+        isBlockchainFocused: body.isBlockchainFocused || false,
+        responses: body.responses || {},
       });
       await logAuditEvent(req, "CREATE", "security_questionnaire", questionnaire.id.toString(), questionnaire.companyName || "New Questionnaire");
       res.status(201).json(questionnaire);
@@ -159,7 +175,20 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
         return res.status(400).json({ error: "Invalid questionnaire ID" });
       }
 
-      const updateData = { ...req.body };
+      const updateQuestionnaireSchema = z.object({
+        companyName: z.string().optional(),
+        industry: z.string().optional(),
+        employeeCount: z.union([z.string(), z.number()]).optional(),
+        isBlockchainFocused: z.boolean().optional(),
+        responses: z.record(z.unknown()).optional(),
+        status: z.string().optional(),
+      }).passthrough();
+      const parseResult = updateQuestionnaireSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+      }
+
+      const updateData = { ...parseResult.data };
 
       // MEDIUM FIX #5: Maturity Score Auto-Calculation
       // Auto-calculate scores when responses are updated (provides real-time feedback)
@@ -1040,7 +1069,7 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
   });
 
   // DELETE /api/security-questionnaires/:id - Delete questionnaire
-  app.delete("/api/security-questionnaires/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.delete("/api/security-questionnaires/:id", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -1059,7 +1088,7 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
       logger.error("Error deleting questionnaire:", error);
       res.status(500).json({ error: "Failed to delete questionnaire" });
     }
-  });
+  }));
 
   logger.info("[Routes] Security questionnaire routes registered");
 }

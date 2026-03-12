@@ -1,11 +1,12 @@
 import type { Express, Request, Response } from "express";
 import { stablecoinReserveService } from "../services/stablecoinReserveService";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerStablecoinReserveRoutes(app: Express): void {
 
   // POST /api/demos/stablecoin/session - Create reserve attestation session
-  app.post("/api/demos/stablecoin/session", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/session", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { stablecoinName, stablecoinSymbol, tokenType, totalSupply, issuer } = req.body;
       
@@ -30,10 +31,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error creating stablecoin session:", error);
       res.status(500).json({ error: "Failed to create session" });
     }
-  });
+  }));
 
   // POST /api/demos/stablecoin/reserve-snapshot - Capture current reserves
-  app.post("/api/demos/stablecoin/reserve-snapshot", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/reserve-snapshot", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       
@@ -52,10 +53,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error capturing reserve snapshot:", error);
       res.status(500).json({ error: error.message || "Failed to capture snapshot" });
     }
-  });
+  }));
 
   // POST /api/demos/stablecoin/generate-merkle-tree - Build Merkle tree from reserves
-  app.post("/api/demos/stablecoin/generate-merkle-tree", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/generate-merkle-tree", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       
@@ -74,10 +75,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error generating Merkle tree:", error);
       res.status(500).json({ error: error.message || "Failed to generate Merkle tree" });
     }
-  });
+  }));
 
   // POST /api/demos/stablecoin/publish-hash - Simulate on-chain hash publishing
-  app.post("/api/demos/stablecoin/publish-hash", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/publish-hash", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       
@@ -99,10 +100,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error publishing hash:", error);
       res.status(500).json({ error: error.message || "Failed to publish hash" });
     }
-  });
+  }));
 
   // POST /api/demos/stablecoin/auditor-sign - Simulate third-party auditor signature
-  app.post("/api/demos/stablecoin/auditor-sign", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/auditor-sign", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, auditorName } = req.body;
       
@@ -121,10 +122,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error signing with auditor:", error);
       res.status(500).json({ error: error.message || "Failed to sign attestation" });
     }
-  });
+  }));
 
   // GET /api/demos/stablecoin/attestation/:sessionId - Get full attestation report
-  app.get("/api/demos/stablecoin/attestation/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/demos/stablecoin/attestation/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       
@@ -143,10 +144,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error getting attestation report:", error);
       res.status(500).json({ error: error.message || "Failed to get attestation report" });
     }
-  });
+  }));
 
   // GET /api/demos/stablecoin/merkle-proof/:sessionId - Get user-specific Merkle proof
-  app.get("/api/demos/stablecoin/merkle-proof/:sessionId", async (req: Request, res: Response) => {
+  app.get("/api/demos/stablecoin/merkle-proof/:sessionId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
       const assetIndex = parseInt(req.query.assetIndex as string) || 0;
@@ -166,10 +167,10 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error getting Merkle proof:", error);
       res.status(500).json({ error: error.message || "Failed to get Merkle proof" });
     }
-  });
+  }));
 
   // POST /api/demos/stablecoin/verify-proof - Verify a Merkle proof
-  app.post("/api/demos/stablecoin/verify-proof", async (req: Request, res: Response) => {
+  app.post("/api/demos/stablecoin/verify-proof", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { proof } = req.body;
       
@@ -188,5 +189,5 @@ export function registerStablecoinReserveRoutes(app: Express): void {
       logger.error("Error verifying proof:", error);
       res.status(500).json({ error: error.message || "Failed to verify proof" });
     }
-  });
+  }));
 }

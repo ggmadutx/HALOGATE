@@ -6,6 +6,7 @@ import { Router } from "express";
 import partnerMdfService from "../services/partnerMdfService";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -20,7 +21,7 @@ router.use(isAuthenticated);
  * GET /api/partner-mdf/budget
  * Get MDF budget for current partner
  */
-router.get("/budget", async (req, res) => {
+router.get("/budget", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -35,13 +36,13 @@ router.get("/budget", async (req, res) => {
     logger.error("Get MDF budget error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-mdf/requests
  * Create new MDF request
  */
-router.post("/requests", async (req, res) => {
+router.post("/requests", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -83,13 +84,13 @@ router.post("/requests", async (req, res) => {
     logger.error("Create MDF request error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * GET /api/partner-mdf/requests
  * Get all MDF requests for current partner
  */
-router.get("/requests", async (req, res) => {
+router.get("/requests", asyncHandler(async (req, res) => {
   try {
     const partnerId = req.user?.partnerId;
 
@@ -104,13 +105,13 @@ router.get("/requests", async (req, res) => {
     logger.error("Get MDF requests error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-mdf/requests/:requestId/complete
  * Submit proof of completion for MDF activity
  */
-router.post("/requests/:requestId/complete", async (req, res) => {
+router.post("/requests/:requestId/complete", asyncHandler(async (req, res) => {
   try {
     const { requestId } = req.params;
     const { proofOfCompletion, resultsDocumentation } = req.body;
@@ -132,7 +133,7 @@ router.post("/requests/:requestId/complete", async (req, res) => {
     logger.error("Complete MDF request error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 // ============================================================================
 // ADMIN ROUTES
@@ -142,7 +143,7 @@ router.post("/requests/:requestId/complete", async (req, res) => {
  * GET /api/partner-mdf/admin/requests
  * Get all MDF requests (admin only)
  */
-router.get("/admin/requests", async (req, res) => {
+router.get("/admin/requests", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -160,13 +161,13 @@ router.get("/admin/requests", async (req, res) => {
     logger.error("Get all MDF requests error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-mdf/admin/requests/:requestId/approve
  * Approve MDF request (admin only)
  */
-router.post("/admin/requests/:requestId/approve", async (req, res) => {
+router.post("/admin/requests/:requestId/approve", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -186,13 +187,13 @@ router.post("/admin/requests/:requestId/approve", async (req, res) => {
     logger.error("Approve MDF request error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-mdf/admin/requests/:requestId/reject
  * Reject MDF request (admin only)
  */
-router.post("/admin/requests/:requestId/reject", async (req, res) => {
+router.post("/admin/requests/:requestId/reject", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -216,13 +217,13 @@ router.post("/admin/requests/:requestId/reject", async (req, res) => {
     logger.error("Reject MDF request error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 /**
  * POST /api/partner-mdf/admin/requests/:requestId/reimburse
  * Process reimbursement for completed MDF activity (admin only)
  */
-router.post("/admin/requests/:requestId/reimburse", async (req, res) => {
+router.post("/admin/requests/:requestId/reimburse", asyncHandler(async (req, res) => {
   try {
     if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Admin access required" });
@@ -249,6 +250,6 @@ router.post("/admin/requests/:requestId/reimburse", async (req, res) => {
     logger.error("Reimburse MDF request error:", error);
     res.status(500).json({ error: error.message });
   }
-});
+}));
 
 export default router;

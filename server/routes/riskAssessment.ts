@@ -5,6 +5,7 @@ import { eq, desc, and, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -17,7 +18,7 @@ export function registerRiskAssessmentRoutes(app: Express): void {
 
   const authMiddleware = [isAuthenticated, requireRole(...ALLOWED_ROLES)];
 
-  app.get("/api/risk-assessment/risks", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/risk-assessment/risks", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -33,9 +34,9 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to list risks:", error);
       return sendError(res, "Failed to retrieve risks");
     }
-  });
+  }));
 
-  app.get("/api/risk-assessment/risks/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/risk-assessment/risks/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -53,9 +54,9 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to get risk:", error);
       return sendError(res, "Failed to retrieve risk");
     }
-  });
+  }));
 
-  app.post("/api/risk-assessment/risks", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/risk-assessment/risks", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -72,9 +73,9 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to create risk:", error);
       return sendError(res, "Failed to create risk");
     }
-  });
+  }));
 
-  app.patch("/api/risk-assessment/risks/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/risk-assessment/risks/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -104,9 +105,9 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to update risk:", error);
       return sendError(res, "Failed to update risk");
     }
-  });
+  }));
 
-  app.get("/api/risk-assessment/summary", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/risk-assessment/summary", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -160,9 +161,9 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to get risk summary:", error);
       return sendError(res, "Failed to retrieve risk summary");
     }
-  });
+  }));
 
-  app.get("/api/risk-assessment/matrix", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/risk-assessment/matrix", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -201,5 +202,5 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       logger.error("[RiskAssessment] Failed to get risk matrix:", error);
       return sendError(res, "Failed to retrieve risk matrix");
     }
-  });
+  }));
 }

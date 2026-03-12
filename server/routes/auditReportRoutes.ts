@@ -7,6 +7,7 @@ import { reports } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -71,7 +72,7 @@ async function saveReportRecord(orgProfileId: number, reportData: AuditReportDat
 export function registerAuditReportRoutes(app: Express): void {
   logger.info("[Routes] Registering Audit Report Builder routes");
 
-  app.post("/api/reports/generate/iso-soa", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/reports/generate/iso-soa", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -88,9 +89,9 @@ export function registerAuditReportRoutes(app: Express): void {
       logger.error(`[AuditReport] ISO SoA generation error: ${error.message}`);
       return apiError(res, 500, "Failed to generate ISO 27001 SoA report", error.message);
     }
-  });
+  }));
 
-  app.post("/api/reports/generate/dora-summary", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/reports/generate/dora-summary", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -107,9 +108,9 @@ export function registerAuditReportRoutes(app: Express): void {
       logger.error(`[AuditReport] DORA summary generation error: ${error.message}`);
       return apiError(res, 500, "Failed to generate DORA compliance summary report", error.message);
     }
-  });
+  }));
 
-  app.post("/api/reports/generate/mica-readiness", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/reports/generate/mica-readiness", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -126,9 +127,9 @@ export function registerAuditReportRoutes(app: Express): void {
       logger.error(`[AuditReport] MiCA readiness generation error: ${error.message}`);
       return apiError(res, 500, "Failed to generate MiCA readiness assessment report", error.message);
     }
-  });
+  }));
 
-  app.post("/api/reports/generate/executive-posture", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/reports/generate/executive-posture", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -145,9 +146,9 @@ export function registerAuditReportRoutes(app: Express): void {
       logger.error(`[AuditReport] Executive posture generation error: ${error.message}`);
       return apiError(res, 500, "Failed to generate executive compliance posture report", error.message);
     }
-  });
+  }));
 
-  app.post("/api/reports/generate/attestation-certificate", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/reports/generate/attestation-certificate", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -164,5 +165,5 @@ export function registerAuditReportRoutes(app: Express): void {
       logger.error(`[AuditReport] Attestation certificate generation error: ${error.message}`);
       return apiError(res, 500, "Failed to generate blockchain attestation certificate report", error.message);
     }
-  });
+  }));
 }

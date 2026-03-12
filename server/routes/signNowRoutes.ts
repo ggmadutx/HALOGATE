@@ -10,6 +10,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { isAuthenticated } from "../replit_integrations/auth/replitAuth";
 import { signNowService } from "../services/signNowService";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -247,7 +248,7 @@ router.get("/api/esign/signnow/requests/:requestId/status", isAuthenticated, asy
   }
 });
 
-router.post("/api/esign/signnow/webhook", async (req: Request, res: Response) => {
+router.post("/api/esign/signnow/webhook", asyncHandler(async (req: Request, res: Response) => {
   try {
     const payload = req.body;
     const verification = signNowService.verifyWebhookPayload(payload);
@@ -328,7 +329,7 @@ router.post("/api/esign/signnow/webhook", async (req: Request, res: Response) =>
     logger.error("[SignNow Webhook] Error processing webhook:", error);
     res.status(500).json({ error: "Webhook processing failed" });
   }
-});
+}));
 
 router.get("/api/esign/signnow/mode", isAuthenticated, async (_req: Request, res: Response) => {
   res.json({

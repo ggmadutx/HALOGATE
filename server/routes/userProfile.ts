@@ -3,6 +3,8 @@ import { isAuthenticated } from "./shared/middleware";
 import { storage } from "../storage";
 import { generatePrivacyProgram } from "../programGenerator";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
+import { z } from "zod";
 
 export function registerUserProfileRoutes(app: Express): void {
 
@@ -109,10 +111,17 @@ export function registerUserProfileRoutes(app: Express): void {
   app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
-      const { nudgeId } = req.body;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
+      const dismissNudgeSchema = z.object({
+        nudgeId: z.string().min(1, "nudgeId must be a non-empty string"),
+      });
+      const parseResult = dismissNudgeSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+      }
+      const { nudgeId } = parseResult.data;
       const profile = await storage.getOrgProfileByUser(userId);
       if (!profile) {
         return res.status(404).json({ error: "No org profile found" });
@@ -241,12 +250,19 @@ export function registerUserProfileRoutes(app: Express): void {
   app.post("/api/collisions/analyze", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { collisionResolver } = await import("../collisionResolver");
-      const { userRegion, userCitizenship, dataLocations, processingPurposes } = req.body;
-      
-      if (!userRegion) {
-        return res.status(400).json({ error: "userRegion is required" });
+
+      const collisionAnalyzeSchema = z.object({
+        userRegion: z.string().min(1, "userRegion is required"),
+        userCitizenship: z.string().optional(),
+        dataLocations: z.array(z.string()).optional(),
+        processingPurposes: z.array(z.string()).optional(),
+      });
+      const parseResult = collisionAnalyzeSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
       }
-      
+      const { userRegion, userCitizenship, dataLocations, processingPurposes } = parseResult.data;
+
       const result = collisionResolver.analyzeCollision({
         userRegion,
         userCitizenship,
@@ -435,22 +451,33 @@ export function registerUserProfileRoutes(app: Express): void {
   app.post("/api/lifecycle/one-click-provision", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { provisionOneClick } = await import("../oneClickProvisioning");
-      
+
+      const provisionSchema = z.object({
+        companyName: z.string().min(1, "companyName is required"),
+        industry: z.string().optional(),
+        companySize: z.string().optional(),
+        companyType: z.string().optional(),
+        regulations: z.array(z.string()).optional(),
+        dataCategories: z.array(z.string()).optional(),
+        priorityAreas: z.array(z.string()).optional(),
+        riskTolerance: z.string().optional(),
+      });
+      const parseResult = provisionSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ error: parseResult.error.errors[0]?.message || "Invalid request body" });
+      }
+
       const input = {
-        companyName: req.body.companyName,
-        industry: req.body.industry || "general",
-        companySize: req.body.companySize || "medium",
-        companyType: req.body.companyType,
-        regulations: req.body.regulations || ["GDPR"],
-        dataCategories: req.body.dataCategories,
-        priorityAreas: req.body.priorityAreas,
-        riskTolerance: req.body.riskTolerance || "moderate",
+        companyName: parseResult.data.companyName,
+        industry: parseResult.data.industry || "general",
+        companySize: parseResult.data.companySize || "medium",
+        companyType: parseResult.data.companyType,
+        regulations: parseResult.data.regulations || ["GDPR"],
+        dataCategories: parseResult.data.dataCategories,
+        priorityAreas: parseResult.data.priorityAreas,
+        riskTolerance: parseResult.data.riskTolerance || "moderate",
         userId: (req as any).user?.id,
       };
-
-      if (!input.companyName) {
-        return res.status(400).json({ error: "companyName is required" });
-      }
 
       const result = await provisionOneClick(input);
       res.json(result);

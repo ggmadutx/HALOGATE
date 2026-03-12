@@ -15,6 +15,7 @@ import { eq, desc, and, gte, lte, sql, asc, count } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { nanoid } from "nanoid";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerInterconnectednessRoutes(app: Express) {
   app.get("/api/activity-feed/stream", (req, res) => {
@@ -36,7 +37,7 @@ export function registerInterconnectednessRoutes(app: Express) {
       res.status(500).json({ error: "Failed to set up stream" });
     }
   });
-  app.post("/api/activity-feed/seed", async (_req, res) => {
+  app.post("/api/activity-feed/seed", asyncHandler(async (_req, res) => {
     try {
       const now = new Date();
       const entries = [
@@ -63,9 +64,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error seeding activity feed:", error);
       res.status(500).json({ error: "Failed to seed activity feed" });
     }
-  });
+  }));
 
-  app.get("/api/cascade-workflows", async (_req, res) => {
+  app.get("/api/cascade-workflows", asyncHandler(async (_req, res) => {
     try {
       const workflows = await db.select().from(cascadeWorkflowDefinitions)
         .orderBy(desc(cascadeWorkflowDefinitions.createdAt));
@@ -74,9 +75,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching cascade workflows:", error);
       res.status(500).json({ error: "Failed to fetch cascade workflows" });
     }
-  });
+  }));
 
-  app.post("/api/cascade-workflows", async (req, res) => {
+  app.post("/api/cascade-workflows", asyncHandler(async (req, res) => {
     try {
       const [workflow] = await db.insert(cascadeWorkflowDefinitions)
         .values(req.body)
@@ -86,9 +87,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error creating cascade workflow:", error);
       res.status(500).json({ error: "Failed to create cascade workflow" });
     }
-  });
+  }));
 
-  app.get("/api/cascade-workflows/:id", async (req, res) => {
+  app.get("/api/cascade-workflows/:id", asyncHandler(async (req, res) => {
     try {
       const [workflow] = await db.select().from(cascadeWorkflowDefinitions)
         .where(eq(cascadeWorkflowDefinitions.id, req.params.id));
@@ -98,9 +99,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching cascade workflow:", error);
       res.status(500).json({ error: "Failed to fetch cascade workflow" });
     }
-  });
+  }));
 
-  app.patch("/api/cascade-workflows/:id/toggle", async (req, res) => {
+  app.patch("/api/cascade-workflows/:id/toggle", asyncHandler(async (req, res) => {
     try {
       const [existing] = await db.select().from(cascadeWorkflowDefinitions)
         .where(eq(cascadeWorkflowDefinitions.id, req.params.id));
@@ -115,9 +116,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error toggling cascade workflow:", error);
       res.status(500).json({ error: "Failed to toggle cascade workflow" });
     }
-  });
+  }));
 
-  app.get("/api/cascade-workflows/executions", async (_req, res) => {
+  app.get("/api/cascade-workflows/executions", asyncHandler(async (_req, res) => {
     try {
       const executions = await db.select().from(cascadeWorkflowExecutions)
         .orderBy(desc(cascadeWorkflowExecutions.startedAt))
@@ -144,9 +145,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching all executions:", error);
       res.status(500).json({ error: "Failed to fetch executions" });
     }
-  });
+  }));
 
-  app.get("/api/cascade-workflows/:id/executions", async (req, res) => {
+  app.get("/api/cascade-workflows/:id/executions", asyncHandler(async (req, res) => {
     try {
       const executions = await db.select().from(cascadeWorkflowExecutions)
         .where(eq(cascadeWorkflowExecutions.definitionId, req.params.id))
@@ -156,9 +157,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching executions:", error);
       res.status(500).json({ error: "Failed to fetch executions" });
     }
-  });
+  }));
 
-  app.post("/api/cascade-workflows/seed", async (_req, res) => {
+  app.post("/api/cascade-workflows/seed", asyncHandler(async (_req, res) => {
     try {
       const definitions = [
         {
@@ -234,7 +235,7 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error seeding cascade workflows:", error);
       res.status(500).json({ error: "Failed to seed cascade workflows" });
     }
-  });
+  }));
 
   const categoryDisplayMap: Record<string, string> = {
     database: "Database",
@@ -247,7 +248,7 @@ export function registerInterconnectednessRoutes(app: Express) {
     identity: "Identity",
   };
 
-  app.get("/api/integration-health", async (_req, res) => {
+  app.get("/api/integration-health", asyncHandler(async (_req, res) => {
     try {
       const checks = await db.select().from(integrationHealthChecks)
         .orderBy(asc(integrationHealthChecks.serviceName));
@@ -260,9 +261,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching integration health:", error);
       res.status(500).json({ error: "Failed to fetch integration health" });
     }
-  });
+  }));
 
-  app.get("/api/integration-health/summary", async (_req, res) => {
+  app.get("/api/integration-health/summary", asyncHandler(async (_req, res) => {
     try {
       const checks = await db.select().from(integrationHealthChecks);
       const totalServices = checks.length;
@@ -276,9 +277,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching health summary:", error);
       res.status(500).json({ error: "Failed to fetch health summary" });
     }
-  });
+  }));
 
-  app.post("/api/integration-health/check", async (_req, res) => {
+  app.post("/api/integration-health/check", asyncHandler(async (_req, res) => {
     try {
       const services = await db.select().from(integrationHealthChecks);
       const updated = [];
@@ -302,9 +303,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error running health check:", error);
       res.status(500).json({ error: "Failed to run health check" });
     }
-  });
+  }));
 
-  app.get("/api/integration-health/:serviceName", async (req, res) => {
+  app.get("/api/integration-health/:serviceName", asyncHandler(async (req, res) => {
     try {
       const [check] = await db.select().from(integrationHealthChecks)
         .where(eq(integrationHealthChecks.serviceName, req.params.serviceName));
@@ -314,9 +315,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching service health:", error);
       res.status(500).json({ error: "Failed to fetch service health" });
     }
-  });
+  }));
 
-  app.post("/api/integration-health/seed", async (_req, res) => {
+  app.post("/api/integration-health/seed", asyncHandler(async (_req, res) => {
     try {
       const now = new Date();
       const services = [
@@ -338,9 +339,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error seeding integration health:", error);
       res.status(500).json({ error: "Failed to seed integration health" });
     }
-  });
+  }));
 
-  app.get("/api/workflow-orchestrations", async (_req, res) => {
+  app.get("/api/workflow-orchestrations", asyncHandler(async (_req, res) => {
     try {
       const orchestrations = await db.select().from(workflowOrchestrations)
         .orderBy(desc(workflowOrchestrations.createdAt));
@@ -349,9 +350,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching orchestrations:", error);
       res.status(500).json({ error: "Failed to fetch orchestrations" });
     }
-  });
+  }));
 
-  app.post("/api/workflow-orchestrations", async (req, res) => {
+  app.post("/api/workflow-orchestrations", asyncHandler(async (req, res) => {
     try {
       const { steps, ...orchestrationData } = req.body;
       const [orchestration] = await db.insert(workflowOrchestrations)
@@ -376,9 +377,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error creating orchestration:", error);
       res.status(500).json({ error: "Failed to create orchestration" });
     }
-  });
+  }));
 
-  app.get("/api/workflow-orchestrations/:id", async (req, res) => {
+  app.get("/api/workflow-orchestrations/:id", asyncHandler(async (req, res) => {
     try {
       const [orchestration] = await db.select().from(workflowOrchestrations)
         .where(eq(workflowOrchestrations.id, req.params.id));
@@ -393,9 +394,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching orchestration:", error);
       res.status(500).json({ error: "Failed to fetch orchestration" });
     }
-  });
+  }));
 
-  app.post("/api/workflow-orchestrations/:id/run", async (req, res) => {
+  app.post("/api/workflow-orchestrations/:id/run", asyncHandler(async (req, res) => {
     try {
       const [orchestration] = await db.select().from(workflowOrchestrations)
         .where(eq(workflowOrchestrations.id, req.params.id));
@@ -429,9 +430,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error running orchestration:", error);
       res.status(500).json({ error: "Failed to run orchestration" });
     }
-  });
+  }));
 
-  app.get("/api/workflow-orchestrations/:id/runs", async (req, res) => {
+  app.get("/api/workflow-orchestrations/:id/runs", asyncHandler(async (req, res) => {
     try {
       const runs = await db.select().from(workflowOrchestrationRuns)
         .where(eq(workflowOrchestrationRuns.orchestrationId, req.params.id))
@@ -441,9 +442,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching orchestration runs:", error);
       res.status(500).json({ error: "Failed to fetch orchestration runs" });
     }
-  });
+  }));
 
-  app.get("/api/workflow-orchestration-runs/:runId", async (req, res) => {
+  app.get("/api/workflow-orchestration-runs/:runId", asyncHandler(async (req, res) => {
     try {
       const [run] = await db.select().from(workflowOrchestrationRuns)
         .where(eq(workflowOrchestrationRuns.id, req.params.runId));
@@ -453,9 +454,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching run:", error);
       res.status(500).json({ error: "Failed to fetch run" });
     }
-  });
+  }));
 
-  app.post("/api/workflow-orchestrations/seed", async (_req, res) => {
+  app.post("/api/workflow-orchestrations/seed", asyncHandler(async (_req, res) => {
     try {
       const orch1Id = nanoid();
       const orch2Id = nanoid();
@@ -494,9 +495,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error seeding orchestrations:", error);
       res.status(500).json({ error: "Failed to seed orchestrations" });
     }
-  });
+  }));
 
-  app.get("/api/smart-assignment/rules", async (_req, res) => {
+  app.get("/api/smart-assignment/rules", asyncHandler(async (_req, res) => {
     try {
       const rules = await db.select().from(smartAssignmentRules)
         .orderBy(asc(smartAssignmentRules.priority));
@@ -505,9 +506,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching assignment rules:", error);
       res.status(500).json({ error: "Failed to fetch assignment rules" });
     }
-  });
+  }));
 
-  app.post("/api/smart-assignment/rules", async (req, res) => {
+  app.post("/api/smart-assignment/rules", asyncHandler(async (req, res) => {
     try {
       const [rule] = await db.insert(smartAssignmentRules)
         .values(req.body)
@@ -517,9 +518,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error creating assignment rule:", error);
       res.status(500).json({ error: "Failed to create assignment rule" });
     }
-  });
+  }));
 
-  app.patch("/api/smart-assignment/rules/:id/toggle", async (req, res) => {
+  app.patch("/api/smart-assignment/rules/:id/toggle", asyncHandler(async (req, res) => {
     try {
       const [existing] = await db.select().from(smartAssignmentRules)
         .where(eq(smartAssignmentRules.id, req.params.id));
@@ -534,9 +535,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error toggling assignment rule:", error);
       res.status(500).json({ error: "Failed to toggle assignment rule" });
     }
-  });
+  }));
 
-  app.get("/api/smart-assignment/workload", async (_req, res) => {
+  app.get("/api/smart-assignment/workload", asyncHandler(async (_req, res) => {
     try {
       const workloads = await db.select().from(agentWorkload)
         .orderBy(asc(agentWorkload.totalWorkloadScore));
@@ -550,9 +551,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error fetching workload:", error);
       res.status(500).json({ error: "Failed to fetch workload" });
     }
-  });
+  }));
 
-  app.post("/api/smart-assignment/suggest", async (req, res) => {
+  app.post("/api/smart-assignment/suggest", asyncHandler(async (req, res) => {
     try {
       const { entityType } = req.body;
       if (!entityType) return res.status(400).json({ error: "entityType is required" });
@@ -608,9 +609,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error suggesting assignment:", error);
       res.status(500).json({ error: "Failed to suggest assignment" });
     }
-  });
+  }));
 
-  app.post("/api/smart-assignment/rebalance", async (_req, res) => {
+  app.post("/api/smart-assignment/rebalance", asyncHandler(async (_req, res) => {
     try {
       const agents = await db.select().from(agentWorkload)
         .where(eq(agentWorkload.isAvailable, true));
@@ -639,9 +640,9 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error rebalancing workload:", error);
       res.status(500).json({ error: "Failed to rebalance workload" });
     }
-  });
+  }));
 
-  app.post("/api/smart-assignment/seed", async (_req, res) => {
+  app.post("/api/smart-assignment/seed", asyncHandler(async (_req, res) => {
     try {
       const rules = [
         { id: nanoid(), name: "DSAR Assignment", description: "Auto-assign DSARs to privacy analysts based on workload", entityType: "dsar", strategy: "least_loaded" as const, conditions: { requestTypes: ["access", "deletion", "portability"] }, targetRoles: ["privacy_analyst", "dpo"], priority: 1, slaHours: 24, escalationHours: 48, isActive: true },
@@ -665,5 +666,5 @@ export function registerInterconnectednessRoutes(app: Express) {
       logger.error("[Interconnectedness] Error seeding smart assignment:", error);
       res.status(500).json({ error: "Failed to seed smart assignment" });
     }
-  });
+  }));
 }

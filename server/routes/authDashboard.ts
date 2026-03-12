@@ -32,6 +32,7 @@ import { z } from 'zod';
 import { getAuthAnalyticsService, AuthEventType, TimeRange } from '../auth/authAnalytics';
 import { isAuthenticated } from '../auth/cognitoMiddleware';
 import { logger } from '../logger';
+import { asyncHandler } from '../asyncHandler';
 
 const router = Router();
 const authAnalytics = getAuthAnalyticsService();
@@ -81,7 +82,7 @@ function requireAdminRole(req: Request, res: Response, next: Function) {
  * GET /api/admin/auth/stats
  * Get authentication statistics for time range
  */
-router.get('/stats', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/stats', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -120,13 +121,13 @@ router.get('/stats', isAuthenticated, requireAdminRole, async (req: Request, res
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/events
  * Get recent authentication events
  */
-router.get('/events', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/events', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -162,13 +163,13 @@ router.get('/events', isAuthenticated, requireAdminRole, async (req: Request, re
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/sso-adoption
  * Get SSO adoption metrics
  */
-router.get('/sso-adoption', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/sso-adoption', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -195,13 +196,13 @@ router.get('/sso-adoption', isAuthenticated, requireAdminRole, async (req: Reque
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/security-alerts
  * Get security alerts and warnings
  */
-router.get('/security-alerts', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/security-alerts', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -237,13 +238,13 @@ router.get('/security-alerts', isAuthenticated, requireAdminRole, async (req: Re
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/failure-analysis
  * Get login failure analysis
  */
-router.get('/failure-analysis', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/failure-analysis', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -276,13 +277,13 @@ router.get('/failure-analysis', isAuthenticated, requireAdminRole, async (req: R
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/sessions
  * Get active session analytics
  */
-router.get('/sessions', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/sessions', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -315,13 +316,13 @@ router.get('/sessions', isAuthenticated, requireAdminRole, async (req: Request, 
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * POST /api/admin/auth/audit-report
  * Generate compliance audit report
  */
-router.post('/audit-report', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.post('/audit-report', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -371,13 +372,13 @@ router.post('/audit-report', isAuthenticated, requireAdminRole, async (req: Requ
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * POST /api/admin/auth/acknowledge-alert
  * Acknowledge a security alert
  */
-router.post('/acknowledge-alert', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.post('/acknowledge-alert', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = acknowledgeAlertSchema.safeParse(req.body);
 
@@ -413,13 +414,13 @@ router.post('/acknowledge-alert', isAuthenticated, requireAdminRole, async (req:
       message: error.message,
     });
   }
-});
+}));
 
 /**
  * GET /api/admin/auth/health
  * Get authentication system health
  */
-router.get('/health', isAuthenticated, requireAdminRole, async (req: Request, res: Response) => {
+router.get('/health', isAuthenticated, requireAdminRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = req.user?.orgProfileId;
 
@@ -449,6 +450,6 @@ router.get('/health', isAuthenticated, requireAdminRole, async (req: Request, re
       message: error.message,
     });
   }
-});
+}));
 
 export default router;

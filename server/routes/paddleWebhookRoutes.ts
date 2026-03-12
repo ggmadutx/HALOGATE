@@ -5,6 +5,7 @@ import { billingEvents, orgSubscriptions, orgProfiles, payments, invoices, paddl
 import { verifyWebhookSignature, mapPaddlePriceIdToTier } from "../services/paddleService";
 import { logger } from "../logger";
 import { eq } from "drizzle-orm";
+import { asyncHandler } from "../asyncHandler";
 
 function mapPaddleStatusToInternal(paddleStatus: string): string {
   switch (paddleStatus) {
@@ -349,7 +350,7 @@ export function registerPaddleWebhookRoutes(app: Express) {
   app.post(
     "/api/webhooks/paddle",
     express.raw({ type: "application/json" }),
-    async (req: Request, res: Response) => {
+    asyncHandler(async (req: Request, res: Response) => {
       try {
         const rawBody = req.body instanceof Buffer ? req.body.toString("utf-8") : String(req.body);
         const signature = req.headers["paddle-signature"] as string;
@@ -432,7 +433,7 @@ export function registerPaddleWebhookRoutes(app: Express) {
         });
         return res.status(200).json({ received: true, status: "error" });
       }
-    }
+    })
   );
 
   logger.info("[PaddleWebhookRoutes] Paddle webhook route registered at POST /api/webhooks/paddle");

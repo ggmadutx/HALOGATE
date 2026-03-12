@@ -10,6 +10,7 @@ import {
   auditorExportJobs,
 } from "@shared/schema-audit-phase2";
 import {
+import { asyncHandler } from "../asyncHandler";
   statementOfApplicability, soaControlEntries, evidenceSnapshots,
   controlEffectivenessTests, capaRegister, assetRegister, managementReviews,
 } from "@shared/schema";
@@ -43,7 +44,7 @@ export function registerAuditPhase2Routes(app: Express): void {
   // Phase 2 - Control Test Scheduling
   // ============================================================================
 
-  app.get("/api/control-test-schedules", async (req: Request, res: Response) => {
+  app.get("/api/control-test-schedules", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -54,9 +55,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch control test schedules" });
     }
-  });
+  }));
 
-  app.post("/api/control-test-schedules", async (req: Request, res: Response) => {
+  app.post("/api/control-test-schedules", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -65,9 +66,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create control test schedule" });
     }
-  });
+  }));
 
-  app.patch("/api/control-test-schedules/:id", async (req: Request, res: Response) => {
+  app.patch("/api/control-test-schedules/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -80,9 +81,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update control test schedule" });
     }
-  });
+  }));
 
-  app.delete("/api/control-test-schedules/:id", async (req: Request, res: Response) => {
+  app.delete("/api/control-test-schedules/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -94,9 +95,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete control test schedule" });
     }
-  });
+  }));
 
-  app.post("/api/control-test-schedules/:id/run", async (req: Request, res: Response) => {
+  app.post("/api/control-test-schedules/:id/run", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -140,13 +141,13 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to run control test" });
     }
-  });
+  }));
 
   // ============================================================================
   // Phase 2 - Blockchain Attestations
   // ============================================================================
 
-  app.get("/api/blockchain-attestations/stats", async (req: Request, res: Response) => {
+  app.get("/api/blockchain-attestations/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -164,9 +165,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch attestation statistics" });
     }
-  });
+  }));
 
-  app.get("/api/blockchain-attestations", async (req: Request, res: Response) => {
+  app.get("/api/blockchain-attestations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -177,9 +178,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch blockchain attestations" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-attestations", async (req: Request, res: Response) => {
+  app.post("/api/blockchain-attestations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -201,9 +202,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create blockchain attestation" });
     }
-  });
+  }));
 
-  app.get("/api/blockchain-attestations/:id", async (req: Request, res: Response) => {
+  app.get("/api/blockchain-attestations/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -214,9 +215,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch blockchain attestation" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-attestations/:id/anchor", async (req: Request, res: Response) => {
+  app.post("/api/blockchain-attestations/:id/anchor", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -249,13 +250,13 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to anchor attestation" });
     }
-  });
+  }));
 
   // ============================================================================
   // Phase 3 - Gap Closure Actions
   // ============================================================================
 
-  app.get("/api/gap-closure-actions/stats", async (req: Request, res: Response) => {
+  app.get("/api/gap-closure-actions/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -274,9 +275,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch gap closure statistics" });
     }
-  });
+  }));
 
-  app.get("/api/gap-closure-actions", async (req: Request, res: Response) => {
+  app.get("/api/gap-closure-actions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -287,9 +288,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch gap closure actions" });
     }
-  });
+  }));
 
-  app.post("/api/gap-closure-actions", async (req: Request, res: Response) => {
+  app.post("/api/gap-closure-actions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -298,9 +299,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create gap closure action" });
     }
-  });
+  }));
 
-  app.patch("/api/gap-closure-actions/:id", async (req: Request, res: Response) => {
+  app.patch("/api/gap-closure-actions/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -313,9 +314,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update gap closure action" });
     }
-  });
+  }));
 
-  app.delete("/api/gap-closure-actions/:id", async (req: Request, res: Response) => {
+  app.delete("/api/gap-closure-actions/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -327,13 +328,13 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete gap closure action" });
     }
-  });
+  }));
 
   // ============================================================================
   // Phase 3 - Audit Readiness Checks
   // ============================================================================
 
-  app.get("/api/audit-readiness-checks", async (req: Request, res: Response) => {
+  app.get("/api/audit-readiness-checks", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -344,9 +345,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch audit readiness checks" });
     }
-  });
+  }));
 
-  app.post("/api/audit-readiness-checks", async (req: Request, res: Response) => {
+  app.post("/api/audit-readiness-checks", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -355,9 +356,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create audit readiness check" });
     }
-  });
+  }));
 
-  app.get("/api/audit-readiness-checks/:id", async (req: Request, res: Response) => {
+  app.get("/api/audit-readiness-checks/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -368,9 +369,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch audit readiness check" });
     }
-  });
+  }));
 
-  app.post("/api/audit-readiness-checks/run", async (req: Request, res: Response) => {
+  app.post("/api/audit-readiness-checks/run", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -466,13 +467,13 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to run audit readiness check" });
     }
-  });
+  }));
 
   // ============================================================================
   // Phase 3 - Auditor Export Jobs
   // ============================================================================
 
-  app.get("/api/auditor-export-jobs", async (req: Request, res: Response) => {
+  app.get("/api/auditor-export-jobs", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -483,9 +484,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch auditor export jobs" });
     }
-  });
+  }));
 
-  app.post("/api/auditor-export-jobs", async (req: Request, res: Response) => {
+  app.post("/api/auditor-export-jobs", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -520,9 +521,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create auditor export job" });
     }
-  });
+  }));
 
-  app.get("/api/auditor-export-jobs/:id", async (req: Request, res: Response) => {
+  app.get("/api/auditor-export-jobs/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -533,9 +534,9 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch auditor export job" });
     }
-  });
+  }));
 
-  app.delete("/api/auditor-export-jobs/:id", async (req: Request, res: Response) => {
+  app.delete("/api/auditor-export-jobs/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -547,13 +548,13 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete auditor export job" });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoints
   // ============================================================================
 
-  app.post("/api/phase2/seed", async (req: Request, res: Response) => {
+  app.post("/api/phase2/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -636,5 +637,5 @@ export function registerAuditPhase2Routes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to seed Phase 2/3 data" });
     }
-  });
+  }));
 }

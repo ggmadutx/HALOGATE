@@ -16,6 +16,7 @@ import { logger } from "../logger";
 import OpenAI from "openai";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import multer from "multer";
+import { asyncHandler } from "../asyncHandler";
 
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
@@ -111,7 +112,7 @@ async function createRegulatoryAlertNotifications(update: any) {
 
 export function registerRegulatoryIntelligenceRoutes(app: Express): void {
   logger.info("[Routes] Registering regulatory intelligence routes");
-  app.post("/api/regulatory-intelligence/seed-alerts", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/regulatory-intelligence/seed-alerts", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { seedRegulatoryAlerts } = await import("../seeds/regulatoryAlertsSeed");
       const result = await seedRegulatoryAlerts();
@@ -121,7 +122,7 @@ export function registerRegulatoryIntelligenceRoutes(app: Express): void {
       logger.error("Error seeding regulatory alerts:", error);
       res.status(500).json({ error: "Failed to seed regulatory alerts" });
     }
-  });
+  }));
   // =====================================================
   // REGULATORY INTELLIGENCE ENGINE (Regulation Analyses)
   // =====================================================
@@ -172,7 +173,7 @@ Respond in JSON format:
     }
   }
 
-  app.get("/api/regulation-analyses", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/regulation-analyses", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const analyses = await storage.getRegulationAnalyses();
       res.json(analyses);
@@ -180,9 +181,9 @@ Respond in JSON format:
       logger.error("Error fetching regulation analyses:", error);
       res.status(500).json({ error: "Failed to fetch regulation analyses" });
     }
-  });
+  }));
 
-  app.get("/api/regulation-analyses/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/regulation-analyses/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const analysis = await storage.getRegulationAnalysis(req.params.id);
       if (!analysis) {
@@ -194,9 +195,9 @@ Respond in JSON format:
       logger.error("Error fetching regulation analysis:", error);
       res.status(500).json({ error: "Failed to fetch regulation analysis" });
     }
-  });
+  }));
 
-  app.post("/api/regulation-analyses/analyze", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/regulation-analyses/analyze", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { regulatorySource, rawText, sourceUrl, sourceId } = req.body;
       
@@ -420,7 +421,7 @@ OUTPUT FORMAT (JSON):
       logger.error("Error analyzing regulatory text:", error);
       res.status(500).json({ error: "Failed to analyze regulatory text" });
     }
-  });
+  }));
 
   app.post("/api/regulation-analyses/analyze-pdf", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), handlePdfUpload, async (req: Request, res: Response) => {
     try {
@@ -579,7 +580,7 @@ OUTPUT FORMAT (JSON):
     }
   });
 
-  app.patch("/api/regulation-analyses/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/regulation-analyses/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const analysis = await storage.updateRegulationAnalysis(req.params.id, req.body);
       if (!analysis) {
@@ -590,9 +591,9 @@ OUTPUT FORMAT (JSON):
       logger.error("Error updating regulation analysis:", error);
       res.status(500).json({ error: "Failed to update regulation analysis" });
     }
-  });
+  }));
 
-  app.get("/api/generated-controls", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/generated-controls", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const controls = await storage.getAllGeneratedControls();
       res.json(controls);
@@ -600,9 +601,9 @@ OUTPUT FORMAT (JSON):
       logger.error("Error fetching generated controls:", error);
       res.status(500).json({ error: "Failed to fetch generated controls" });
     }
-  });
+  }));
 
-  app.patch("/api/generated-controls/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/generated-controls/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const control = await storage.updateGeneratedControl(req.params.id, req.body);
       if (!control) {
@@ -613,9 +614,9 @@ OUTPUT FORMAT (JSON):
       logger.error("Error updating generated control:", error);
       res.status(500).json({ error: "Failed to update generated control" });
     }
-  });
+  }));
 
-  app.post("/api/regulation-analyses/detect-conflict", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/regulation-analyses/detect-conflict", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlA, controlB } = req.body;
       
@@ -682,9 +683,9 @@ ${JSON.stringify(controlB, null, 2)}
       logger.error("Error detecting conflict:", error);
       res.status(500).json({ error: "Failed to detect conflict" });
     }
-  });
+  }));
 
-  app.post("/api/regulation-analyses/batch-conflict-check", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/regulation-analyses/batch-conflict-check", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { newControl } = req.body;
       
@@ -744,5 +745,5 @@ OUTPUT (JSON): {"isConflict": boolean, "severity": "High"|"Medium"|"Low"|"None",
       logger.error("Error in batch conflict check:", error);
       res.status(500).json({ error: "Failed to perform batch conflict check" });
     }
-  });
+  }));
 }

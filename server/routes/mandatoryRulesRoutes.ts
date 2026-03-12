@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { MandatoryRulesChecker } from "../services/mandatoryRulesChecker";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 
 async function runStartupCheck(): Promise<void> {
   try {
@@ -45,7 +46,7 @@ export function registerMandatoryRulesRoutes(app: Express): void {
   // GET /api/mandatory-rules/check - Run all mandatory rules checks
   // ============================================================================
 
-  app.get("/api/mandatory-rules/check", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/check", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       logger.info("[Mandatory Rules] Running all checks via GET");
       const startTime = Date.now();
@@ -74,13 +75,13 @@ export function registerMandatoryRulesRoutes(app: Express): void {
       logger.error("[Mandatory Rules] Failed to run checks", { error });
       res.status(500).json({ error: "Failed to run mandatory rules checks" });
     }
-  });
+  }));
 
   // ============================================================================
   // GET /api/mandatory-rules/history - Get last 20 runs
   // ============================================================================
 
-  app.get("/api/mandatory-rules/history", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/history", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       logger.info("[Mandatory Rules] Fetching check history");
 
@@ -105,13 +106,13 @@ export function registerMandatoryRulesRoutes(app: Express): void {
       logger.error("[Mandatory Rules] Failed to fetch history", { error });
       res.status(500).json({ error: "Failed to fetch mandatory rules history" });
     }
-  });
+  }));
 
   // ============================================================================
   // GET /api/mandatory-rules/latest - Get the most recent run result
   // ============================================================================
 
-  app.get("/api/mandatory-rules/latest", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/latest", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       logger.info("[Mandatory Rules] Fetching latest check result");
 
@@ -179,13 +180,13 @@ export function registerMandatoryRulesRoutes(app: Express): void {
       logger.error("[Mandatory Rules] Failed to fetch latest check", { error });
       res.status(500).json({ error: "Failed to fetch latest mandatory rules check" });
     }
-  });
+  }));
 
   // ============================================================================
   // POST /api/mandatory-rules/check - Trigger a check with custom trigger label
   // ============================================================================
 
-  app.post("/api/mandatory-rules/check", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/mandatory-rules/check", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const schema = z.object({
         triggeredBy: z.string().max(100).optional(),
@@ -223,5 +224,5 @@ export function registerMandatoryRulesRoutes(app: Express): void {
       logger.error("[Mandatory Rules] Failed to run checks", { error });
       res.status(500).json({ error: "Failed to run mandatory rules checks" });
     }
-  });
+  }));
 }

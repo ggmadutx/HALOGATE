@@ -5,6 +5,7 @@ import { db } from "../db";
 import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { apiSuccess, apiError } from "../utils/apiResponse";
+import { asyncHandler } from "../asyncHandler";
 
 let reportTablesBootstrapped = false;
 
@@ -193,7 +194,7 @@ function mapAssessment(r: any) {
 export function registerAuditReportBuilderRoutes(app: Express): void {
   logger.info("[Routes] Registering audit report builder routes");
 
-  app.get("/api/audit-reports/templates", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports/templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const { standard } = req.query;
@@ -205,9 +206,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to list templates: ${error.message}`);
       return apiError(res, 500, "Failed to list report templates", error.message);
     }
-  });
+  }));
 
-  app.get("/api/audit-reports", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -222,9 +223,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to list reports: ${error.message}`);
       return apiError(res, 500, "Failed to list audit reports", error.message);
     }
-  });
+  }));
 
-  app.post("/api/audit-reports", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-reports", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
@@ -255,9 +256,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to create report: ${error.message}`);
       return apiError(res, 500, "Failed to create audit report", error.message);
     }
-  });
+  }));
 
-  app.get("/api/audit-reports/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -274,9 +275,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to get report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to get audit report", error.message);
     }
-  });
+  }));
 
-  app.patch("/api/audit-reports/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/audit-reports/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -307,9 +308,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to update report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to update audit report", error.message);
     }
-  });
+  }));
 
-  app.delete("/api/audit-reports/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/audit-reports/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -329,9 +330,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to delete report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to delete audit report", error.message);
     }
-  });
+  }));
 
-  app.get("/api/audit-reports/:id/sections", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports/:id/sections", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -344,9 +345,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to get sections for report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to get report sections", error.message);
     }
-  });
+  }));
 
-  app.post("/api/audit-reports/:id/sections", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-reports/:id/sections", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
@@ -367,9 +368,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to add section to report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to add report section", error.message);
     }
-  });
+  }));
 
-  app.patch("/api/audit-reports/:id/sections/:sectionId", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/audit-reports/:id/sections/:sectionId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -395,9 +396,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to update section ${req.params.sectionId}: ${error.message}`);
       return apiError(res, 500, "Failed to update report section", error.message);
     }
-  });
+  }));
 
-  app.get("/api/audit-reports/:id/findings", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports/:id/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -410,9 +411,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to get findings for report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to get report findings", error.message);
     }
-  });
+  }));
 
-  app.post("/api/audit-reports/:id/findings", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-reports/:id/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
@@ -433,9 +434,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to add finding to report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to add report finding", error.message);
     }
-  });
+  }));
 
-  app.patch("/api/audit-reports/:id/findings/:findingId", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/audit-reports/:id/findings/:findingId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -465,9 +466,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to update finding ${req.params.findingId}: ${error.message}`);
       return apiError(res, 500, "Failed to update report finding", error.message);
     }
-  });
+  }));
 
-  app.get("/api/audit-reports/:id/control-assessments", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-reports/:id/control-assessments", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -480,9 +481,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to get control assessments for report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to get control assessments", error.message);
     }
-  });
+  }));
 
-  app.post("/api/audit-reports/:id/control-assessments", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-reports/:id/control-assessments", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
@@ -513,9 +514,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to add control assessment to report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to add/update control assessment", error.message);
     }
-  });
+  }));
 
-  app.post("/api/audit-reports/:id/export", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-reports/:id/export", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -562,9 +563,9 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to export report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to export audit report", error.message);
     }
-  });
+  }));
 
-  app.patch("/api/audit-reports/:id/finalize", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/audit-reports/:id/finalize", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req);
@@ -585,5 +586,5 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       logger.error(`[AuditReportBuilder] Failed to finalize report ${req.params.id}: ${error.message}`);
       return apiError(res, 500, "Failed to finalize audit report", error.message);
     }
-  });
+  }));
 }

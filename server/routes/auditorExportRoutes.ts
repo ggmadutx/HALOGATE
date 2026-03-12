@@ -9,6 +9,7 @@ import express, { Request, Response } from "express";
 import { z } from "zod";
 import { logger } from "../logger";
 import {
+import { asyncHandler } from "../asyncHandler";
   auditorExportService,
   type AuditorId,
   type DateRange,
@@ -25,7 +26,7 @@ const exportPackageSchema = z.object({
   endDate: z.string().transform(s => new Date(s)),
 });
 
-router.get("/templates", async (req: Request, res: Response) => {
+router.get("/templates", asyncHandler(async (req: Request, res: Response) => {
   try {
     const templates = auditorExportService.getExportTemplates();
     res.json({
@@ -45,9 +46,9 @@ router.get("/templates", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error fetching templates:", error);
     res.status(500).json({ success: false, error: "Failed to fetch export templates" });
   }
-});
+}));
 
-router.get("/templates/:auditorId", async (req: Request, res: Response) => {
+router.get("/templates/:auditorId", asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = auditorIdSchema.safeParse(req.params.auditorId);
     if (!validation.success) {
@@ -67,9 +68,9 @@ router.get("/templates/:auditorId", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error fetching template:", error);
     res.status(500).json({ success: false, error: "Failed to fetch template" });
   }
-});
+}));
 
-router.get("/auditors", async (req: Request, res: Response) => {
+router.get("/auditors", asyncHandler(async (req: Request, res: Response) => {
   try {
     const auditors = auditorExportService.getSupportedAuditors();
     res.json({ success: true, auditors });
@@ -77,9 +78,9 @@ router.get("/auditors", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error fetching auditors:", error);
     res.status(500).json({ success: false, error: "Failed to fetch auditors" });
   }
-});
+}));
 
-router.get("/auditors/:auditorId/requirements", async (req: Request, res: Response) => {
+router.get("/auditors/:auditorId/requirements", asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = auditorIdSchema.safeParse(req.params.auditorId);
     if (!validation.success) {
@@ -99,9 +100,9 @@ router.get("/auditors/:auditorId/requirements", async (req: Request, res: Respon
     logger.error("[AuditorExportRoutes] Error fetching requirements:", error);
     res.status(500).json({ success: false, error: "Failed to fetch requirements" });
   }
-});
+}));
 
-router.post("/package", async (req: Request, res: Response) => {
+router.post("/package", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -151,9 +152,9 @@ router.post("/package", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error initiating export:", error);
     res.status(500).json({ success: false, error: error.message || "Failed to initiate export" });
   }
-});
+}));
 
-router.get("/package/:id/status", async (req: Request, res: Response) => {
+router.get("/package/:id/status", asyncHandler(async (req: Request, res: Response) => {
   try {
     const jobId = req.params.id;
     const job = auditorExportService.getJobStatus(jobId);
@@ -183,9 +184,9 @@ router.get("/package/:id/status", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error fetching job status:", error);
     res.status(500).json({ success: false, error: "Failed to fetch job status" });
   }
-});
+}));
 
-router.get("/package/:id/download", async (req: Request, res: Response) => {
+router.get("/package/:id/download", asyncHandler(async (req: Request, res: Response) => {
   try {
     const jobId = req.params.id;
     const job = auditorExportService.getJobStatus(jobId);
@@ -233,9 +234,9 @@ router.get("/package/:id/download", async (req: Request, res: Response) => {
       res.status(500).json({ success: false, error: "Failed to download package" });
     }
   }
-});
+}));
 
-router.get("/package/:id", async (req: Request, res: Response) => {
+router.get("/package/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const jobId = req.params.id;
     const job = auditorExportService.getJobStatus(jobId);
@@ -270,6 +271,6 @@ router.get("/package/:id", async (req: Request, res: Response) => {
     logger.error("[AuditorExportRoutes] Error fetching package:", error);
     res.status(500).json({ success: false, error: "Failed to fetch package" });
   }
-});
+}));
 
 export default router;

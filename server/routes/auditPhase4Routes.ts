@@ -12,6 +12,7 @@ import {
   auditorEvidenceResponses,
 } from "@shared/schema-audit-phase4";
 import {
+import { asyncHandler } from "../asyncHandler";
   controlEffectivenessTests,
   evidenceSnapshots,
   complianceControls,
@@ -46,7 +47,7 @@ export function registerAuditPhase4Routes(app: Express): void {
   // Section 1: Evidence Chain Management
   // ============================================================================
 
-  app.get("/api/evidence-chain/chains", async (req: Request, res: Response) => {
+  app.get("/api/evidence-chain/chains", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -74,9 +75,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch evidence chains", { error });
       res.status(500).json({ error: "Failed to fetch evidence chains" });
     }
-  });
+  }));
 
-  app.get("/api/evidence-chain/verifications", async (req: Request, res: Response) => {
+  app.get("/api/evidence-chain/verifications", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -88,9 +89,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch verification history", { error });
       res.status(500).json({ error: "Failed to fetch verification history" });
     }
-  });
+  }));
 
-  app.get("/api/evidence-chain/stats", async (req: Request, res: Response) => {
+  app.get("/api/evidence-chain/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -118,9 +119,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch evidence chain stats", { error });
       res.status(500).json({ error: "Failed to fetch evidence chain stats" });
     }
-  });
+  }));
 
-  app.get("/api/evidence-chain/:chainId", async (req: Request, res: Response) => {
+  app.get("/api/evidence-chain/:chainId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -135,9 +136,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch evidence chain entries", { error });
       res.status(500).json({ error: "Failed to fetch evidence chain entries" });
     }
-  });
+  }));
 
-  app.post("/api/evidence-chain/entries", async (req: Request, res: Response) => {
+  app.post("/api/evidence-chain/entries", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -179,9 +180,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to create evidence chain entry", { error });
       res.status(500).json({ error: "Failed to create evidence chain entry" });
     }
-  });
+  }));
 
-  app.post("/api/evidence-chain/:chainId/verify", async (req: Request, res: Response) => {
+  app.post("/api/evidence-chain/:chainId/verify", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -238,9 +239,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to verify evidence chain", { error });
       res.status(500).json({ error: "Failed to verify evidence chain" });
     }
-  });
+  }));
 
-  app.post("/api/evidence-chain/:entryId/anchor", async (req: Request, res: Response) => {
+  app.post("/api/evidence-chain/:entryId/anchor", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -267,13 +268,13 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to anchor evidence chain entry", { error });
       res.status(500).json({ error: "Failed to anchor evidence chain entry" });
     }
-  });
+  }));
 
   // ============================================================================
   // Section 2: Control Operating Effectiveness Rollups
   // ============================================================================
 
-  app.get("/api/effectiveness-rollups/summary", async (req: Request, res: Response) => {
+  app.get("/api/effectiveness-rollups/summary", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -295,9 +296,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch effectiveness rollup summary", { error });
       res.status(500).json({ error: "Failed to fetch effectiveness rollup summary" });
     }
-  });
+  }));
 
-  app.get("/api/effectiveness-rollups", async (req: Request, res: Response) => {
+  app.get("/api/effectiveness-rollups", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -309,9 +310,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch effectiveness rollups", { error });
       res.status(500).json({ error: "Failed to fetch effectiveness rollups" });
     }
-  });
+  }));
 
-  app.get("/api/effectiveness-rollups/:rollupId", async (req: Request, res: Response) => {
+  app.get("/api/effectiveness-rollups/:rollupId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -326,9 +327,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch effectiveness rollup", { error });
       res.status(500).json({ error: "Failed to fetch effectiveness rollup" });
     }
-  });
+  }));
 
-  app.post("/api/effectiveness-rollups/generate", async (req: Request, res: Response) => {
+  app.post("/api/effectiveness-rollups/generate", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -383,9 +384,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to generate effectiveness rollups", { error });
       res.status(500).json({ error: "Failed to generate effectiveness rollups" });
     }
-  });
+  }));
 
-  app.patch("/api/effectiveness-rollups/:rollupId", async (req: Request, res: Response) => {
+  app.patch("/api/effectiveness-rollups/:rollupId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -417,9 +418,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to update effectiveness rollup", { error });
       res.status(500).json({ error: "Failed to update effectiveness rollup" });
     }
-  });
+  }));
 
-  app.post("/api/effectiveness-rollups/:rollupId/lock", async (req: Request, res: Response) => {
+  app.post("/api/effectiveness-rollups/:rollupId/lock", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -445,13 +446,13 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to lock effectiveness rollup", { error });
       res.status(500).json({ error: "Failed to lock effectiveness rollup" });
     }
-  });
+  }));
 
   // ============================================================================
   // Section 3: Auditor Evidence Requests
   // ============================================================================
 
-  app.get("/api/auditor-requests/stats", async (req: Request, res: Response) => {
+  app.get("/api/auditor-requests/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -493,9 +494,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch auditor request stats", { error });
       res.status(500).json({ error: "Failed to fetch auditor request stats" });
     }
-  });
+  }));
 
-  app.get("/api/auditor-requests", async (req: Request, res: Response) => {
+  app.get("/api/auditor-requests", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -519,9 +520,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch auditor requests", { error });
       res.status(500).json({ error: "Failed to fetch auditor requests" });
     }
-  });
+  }));
 
-  app.get("/api/auditor-requests/:requestId", async (req: Request, res: Response) => {
+  app.get("/api/auditor-requests/:requestId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -545,9 +546,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch auditor request", { error });
       res.status(500).json({ error: "Failed to fetch auditor request" });
     }
-  });
+  }));
 
-  app.post("/api/auditor-requests", async (req: Request, res: Response) => {
+  app.post("/api/auditor-requests", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -582,9 +583,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to create auditor evidence request", { error });
       res.status(500).json({ error: "Failed to create auditor evidence request" });
     }
-  });
+  }));
 
-  app.patch("/api/auditor-requests/:requestId", async (req: Request, res: Response) => {
+  app.patch("/api/auditor-requests/:requestId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -619,9 +620,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to update auditor evidence request", { error });
       res.status(500).json({ error: "Failed to update auditor evidence request" });
     }
-  });
+  }));
 
-  app.delete("/api/auditor-requests/:requestId", async (req: Request, res: Response) => {
+  app.delete("/api/auditor-requests/:requestId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -642,9 +643,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to delete auditor evidence request", { error });
       res.status(500).json({ error: "Failed to delete auditor evidence request" });
     }
-  });
+  }));
 
-  app.get("/api/auditor-requests/:requestId/responses", async (req: Request, res: Response) => {
+  app.get("/api/auditor-requests/:requestId/responses", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -659,9 +660,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to fetch auditor evidence responses", { error });
       res.status(500).json({ error: "Failed to fetch auditor evidence responses" });
     }
-  });
+  }));
 
-  app.post("/api/auditor-requests/:requestId/responses", async (req: Request, res: Response) => {
+  app.post("/api/auditor-requests/:requestId/responses", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -688,9 +689,9 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to submit auditor evidence response", { error });
       res.status(500).json({ error: "Failed to submit auditor evidence response" });
     }
-  });
+  }));
 
-  app.patch("/api/auditor-responses/:responseId", async (req: Request, res: Response) => {
+  app.patch("/api/auditor-responses/:responseId", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -710,13 +711,13 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to update auditor evidence response", { error });
       res.status(500).json({ error: "Failed to update auditor evidence response" });
     }
-  });
+  }));
 
   // ============================================================================
   // Section 4: Phase 4 Seed Endpoint
   // ============================================================================
 
-  app.post("/api/phase4/seed", async (req: Request, res: Response) => {
+  app.post("/api/phase4/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = req.body.orgProfileId || "test-org-phase4";
     try {
       logger.info("Seeding Phase 4 demo data", { orgProfileId });
@@ -927,7 +928,7 @@ export function registerAuditPhase4Routes(app: Express): void {
       logger.error("Failed to seed Phase 4 data", { error });
       res.status(500).json({ error: "Failed to seed Phase 4 demo data" });
     }
-  });
+  }));
 
   seedPhase4Data().catch(err => logger.error("[Phase4 Seed] Error:", err));
 }

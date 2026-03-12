@@ -37,6 +37,7 @@ import {
 } from "../rcsa-templates";
 import { drawHalogateHeader, HALOGATE_COLORS, HALOGATE_INFO } from "../pdfBranding";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -216,7 +217,7 @@ router.get("/by-regulation/:regulation", isAuthenticated, (req: Request, res: Re
 router.get(
   "/orgs/:orgProfileId/rcsa-controls",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId } = req.params;
       const { page = "1", limit = "20", status, search } = req.query;
@@ -279,13 +280,13 @@ router.get(
       logger.error("Error fetching org RCSA controls", { error });
       res.status(500).json({ error: "Failed to fetch organization RCSA controls" });
     }
-  }
+  })
 );
 
 router.get(
   "/orgs/:orgProfileId/rcsa-controls/:id",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, id } = req.params;
 
@@ -321,13 +322,13 @@ router.get(
       logger.error("Error fetching org RCSA control", { error });
       res.status(500).json({ error: "Failed to fetch organization RCSA control" });
     }
-  }
+  })
 );
 
 router.post(
   "/orgs/:orgProfileId/rcsa-controls",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId } = req.params;
       const userId = (req as any).user?.id || "system";
@@ -432,13 +433,13 @@ router.post(
       logger.error("Error creating org RCSA control", { error });
       res.status(500).json({ error: "Failed to create organization RCSA control" });
     }
-  }
+  })
 );
 
 router.patch(
   "/orgs/:orgProfileId/rcsa-controls/:id",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, id } = req.params;
       const userId = (req as any).user?.id || "system";
@@ -551,13 +552,13 @@ router.patch(
       logger.error("Error updating org RCSA control", { error });
       res.status(500).json({ error: "Failed to update organization RCSA control" });
     }
-  }
+  })
 );
 
 router.delete(
   "/orgs/:orgProfileId/rcsa-controls/:id",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, id } = req.params;
 
@@ -588,13 +589,13 @@ router.delete(
       logger.error("Error deleting org RCSA control", { error });
       res.status(500).json({ error: "Failed to delete organization RCSA control" });
     }
-  }
+  })
 );
 
 router.post(
   "/orgs/:orgProfileId/rcsa-controls/bulk-customize",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId } = req.params;
       const userId = (req as any).user?.id || "system";
@@ -695,13 +696,13 @@ router.post(
       logger.error("Error bulk customizing controls", { error });
       res.status(500).json({ error: "Failed to bulk customize controls" });
     }
-  }
+  })
 );
 
 router.post(
   "/orgs/:orgProfileId/rcsa-controls/bulk-export/download",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId } = req.params;
 
@@ -968,13 +969,13 @@ router.post(
       logger.error("Error generating bulk export", { error });
       res.status(500).json({ error: "Failed to generate bulk export" });
     }
-  }
+  })
 );
 
 router.post(
   "/orgs/:orgProfileId/rcsa-controls/bulk-export",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId } = req.params;
       const userId = (req as any).user?.id || "system";
@@ -1030,13 +1031,13 @@ router.post(
       logger.error("Error creating bulk export", { error });
       res.status(500).json({ error: "Failed to create bulk export" });
     }
-  }
+  })
 );
 
 router.get(
   "/orgs/:orgProfileId/rcsa-exports/:exportId",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, exportId } = req.params;
 
@@ -1067,7 +1068,7 @@ router.get(
       logger.error("Error fetching export status", { error });
       res.status(500).json({ error: "Failed to fetch export status" });
     }
-  }
+  })
 );
 
 async function getOrgBranding(orgProfileId: string) {
@@ -1092,7 +1093,7 @@ async function getOrgBranding(orgProfileId: string) {
 router.get(
   "/orgs/:orgProfileId/rcsa-controls/:id/export/pdf",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, id } = req.params;
 
@@ -1299,13 +1300,13 @@ router.get(
       logger.error("Error generating PDF", { error });
       res.status(500).json({ error: "Failed to generate PDF" });
     }
-  }
+  })
 );
 
 router.get(
   "/orgs/:orgProfileId/rcsa-controls/:id/export/docx",
   isAuthenticated,
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, id } = req.params;
 
@@ -1678,7 +1679,7 @@ router.get(
       logger.error("Error generating DOCX", { error });
       res.status(500).json({ error: "Failed to generate DOCX" });
     }
-  }
+  })
 );
 
 export default router;

@@ -42,6 +42,7 @@ import {
 import { registerBlockchainDominanceRoutes } from "./blockchainDominanceRoutes";
 import { registerComplianceAutomationRoutes } from "./complianceAutomationRoutes";
 import { registerPolicyWorkspaceRoutes } from "./policyWorkspaceRoutes";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerProtocolSecurityRoutes(app: Express): void {
   logger.info("[Routes] Registering protocol security routes");
@@ -51,7 +52,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // ============================================================================
 
   // GET /api/rcsa/controls - List all RCSA controls with filtering
-  app.get("/api/rcsa/controls", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/controls", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { 
         ALL_RCSA_CONTROLS, 
@@ -105,10 +106,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching RCSA controls:", error);
       res.status(500).json({ error: "Failed to fetch RCSA controls" });
     }
-  });
+  }));
 
   // GET /api/rcsa/controls/:controlId - Get single control by ID
-  app.get("/api/rcsa/controls/:controlId", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/controls/:controlId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getRCSAControlById } = await import("../rcsa-templates");
       const control = getRCSAControlById(req.params.controlId);
@@ -122,10 +123,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching RCSA control:", error);
       res.status(500).json({ error: "Failed to fetch RCSA control" });
     }
-  });
+  }));
 
   // GET /api/rcsa/stats - Get RCSA control statistics
-  app.get("/api/rcsa/stats", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/stats", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getRCSAStats, ALL_RCSA_CONTROLS } = await import("../rcsa-templates");
       const stats = getRCSAStats();
@@ -138,10 +139,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching RCSA stats:", error);
       res.status(500).json({ error: "Failed to fetch RCSA stats" });
     }
-  });
+  }));
 
   // GET /api/rcsa/frameworks - List available frameworks
-  app.get("/api/rcsa/frameworks", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/frameworks", asyncHandler(async (req: Request, res: Response) => {
     try {
       const cacheKey = 'rcsa:frameworks';
       const cached = await cache.get<any>(cacheKey);
@@ -160,10 +161,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching RCSA frameworks:", error);
       res.status(500).json({ error: "Failed to fetch RCSA frameworks" });
     }
-  });
+  }));
 
   // GET /api/rcsa/high-risk - Get controls with high residual risk
-  app.get("/api/rcsa/high-risk", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/high-risk", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getHighRiskRCSAControls } = await import("../rcsa-templates");
       const highRiskControls = getHighRiskRCSAControls();
@@ -176,10 +177,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching high-risk RCSA controls:", error);
       res.status(500).json({ error: "Failed to fetch high-risk RCSA controls" });
     }
-  });
+  }));
 
   // GET /api/rcsa/by-regulation/:regulation - Get controls mapped to a regulation
-  app.get("/api/rcsa/by-regulation/:regulation", async (req: Request, res: Response) => {
+  app.get("/api/rcsa/by-regulation/:regulation", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getRCSAControlsByRegulation } = await import("../rcsa-templates");
       const controls = getRCSAControlsByRegulation(req.params.regulation);
@@ -193,7 +194,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching RCSA controls by regulation:", error);
       res.status(500).json({ error: "Failed to fetch RCSA controls by regulation" });
     }
-  });
+  }));
 
 
 
@@ -206,7 +207,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // ---------------------------------------------------------------------------
 
   // GET /api/regulatory/events - List all regulatory events
-  app.get("/api/regulatory/events", async (req: Request, res: Response) => {
+  app.get("/api/regulatory/events", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { framework, jurisdiction, severity } = req.query;
       const events = getRegulatoryEvents({
@@ -219,10 +220,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching regulatory events:", error);
       res.status(500).json({ error: "Failed to fetch regulatory events" });
     }
-  });
+  }));
 
   // GET /api/regulatory/events/:id - Get single event
-  app.get("/api/regulatory/events/:id", async (req: Request, res: Response) => {
+  app.get("/api/regulatory/events/:id", asyncHandler(async (req: Request, res: Response) => {
     try {
       const event = getRegulatoryEventById(req.params.id);
       if (!event) {
@@ -233,10 +234,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching regulatory event:", error);
       res.status(500).json({ error: "Failed to fetch regulatory event" });
     }
-  });
+  }));
 
   // GET /api/regulatory/jurisdictions - Get jurisdiction coverage
-  app.get("/api/regulatory/jurisdictions", async (req: Request, res: Response) => {
+  app.get("/api/regulatory/jurisdictions", asyncHandler(async (req: Request, res: Response) => {
     try {
       const jurisdictions = getJurisdictionCoverage();
       res.json({ jurisdictions, total: jurisdictions.length });
@@ -244,10 +245,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching jurisdictions:", error);
       res.status(500).json({ error: "Failed to fetch jurisdictions" });
     }
-  });
+  }));
 
   // GET /api/regulatory/alerts - Get org alerts
-  app.get("/api/regulatory/alerts", async (req: Request, res: Response) => {
+  app.get("/api/regulatory/alerts", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const alerts = getRegulatoryAlerts(orgId);
@@ -256,10 +257,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching regulatory alerts:", error);
       res.status(500).json({ error: "Failed to fetch regulatory alerts" });
     }
-  });
+  }));
 
   // POST /api/regulatory/alerts/:id/read - Mark alert as read
-  app.post("/api/regulatory/alerts/:id/read", async (req: Request, res: Response) => {
+  app.post("/api/regulatory/alerts/:id/read", asyncHandler(async (req: Request, res: Response) => {
     try {
       const success = markAlertAsRead(req.params.id);
       if (!success) {
@@ -270,14 +271,14 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error marking alert as read:", error);
       res.status(500).json({ error: "Failed to mark alert as read" });
     }
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // 2. CHAIN INTEGRATIONS APIs
   // ---------------------------------------------------------------------------
 
   // GET /api/chain/connectors - List org's chain connectors
-  app.get("/api/chain/connectors", async (req: Request, res: Response) => {
+  app.get("/api/chain/connectors", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const connectors = getChainConnectors(orgId);
@@ -286,10 +287,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching chain connectors:", error);
       res.status(500).json({ error: "Failed to fetch chain connectors" });
     }
-  });
+  }));
 
   // POST /api/chain/connectors - Add new connector
-  app.post("/api/chain/connectors", async (req: Request, res: Response) => {
+  app.post("/api/chain/connectors", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const { chainName, chainType, network, rpcEndpoint, status } = req.body;
@@ -311,10 +312,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error adding chain connector:", error);
       res.status(500).json({ error: "Failed to add chain connector" });
     }
-  });
+  }));
 
   // GET /api/chain/wallet-risk - List wallet risk scores
-  app.get("/api/chain/wallet-risk", async (req: Request, res: Response) => {
+  app.get("/api/chain/wallet-risk", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const scores = getWalletRiskScores(orgId);
@@ -323,10 +324,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching wallet risk scores:", error);
       res.status(500).json({ error: "Failed to fetch wallet risk scores" });
     }
-  });
+  }));
 
   // POST /api/chain/wallet-risk/scan - Scan a wallet address
-  app.post("/api/chain/wallet-risk/scan", async (req: Request, res: Response) => {
+  app.post("/api/chain/wallet-risk/scan", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const { address, chain } = req.body;
@@ -341,10 +342,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error scanning wallet:", error);
       res.status(500).json({ error: "Failed to scan wallet" });
     }
-  });
+  }));
 
   // GET /api/chain/transactions - List monitored transactions
-  app.get("/api/chain/transactions", async (req: Request, res: Response) => {
+  app.get("/api/chain/transactions", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const transactions = getMonitoredTransactions(orgId);
@@ -353,14 +354,14 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching transactions:", error);
       res.status(500).json({ error: "Failed to fetch transactions" });
     }
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // 3. NETWORK EFFECTS APIs
   // ---------------------------------------------------------------------------
 
   // GET /api/network/vasp - List VASP network members
-  app.get("/api/network/vasp", async (req: Request, res: Response) => {
+  app.get("/api/network/vasp", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { type, jurisdiction } = req.query;
       const members = getVASPNetworkMembers({
@@ -372,10 +373,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching VASP network:", error);
       res.status(500).json({ error: "Failed to fetch VASP network" });
     }
-  });
+  }));
 
   // GET /api/network/vasp/:vaspId - Get VASP details
-  app.get("/api/network/vasp/:vaspId", async (req: Request, res: Response) => {
+  app.get("/api/network/vasp/:vaspId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const vasp = getVASPById(req.params.vaspId);
       if (!vasp) {
@@ -386,10 +387,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching VASP:", error);
       res.status(500).json({ error: "Failed to fetch VASP" });
     }
-  });
+  }));
 
   // GET /api/network/benchmarks - Get compliance benchmarks
-  app.get("/api/network/benchmarks", async (req: Request, res: Response) => {
+  app.get("/api/network/benchmarks", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { category } = req.query;
       const benchmarks = getComplianceBenchmarks(category as string);
@@ -398,10 +399,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching benchmarks:", error);
       res.status(500).json({ error: "Failed to fetch benchmarks" });
     }
-  });
+  }));
 
   // GET /api/network/threats - Get threat intelligence
-  app.get("/api/network/threats", async (req: Request, res: Response) => {
+  app.get("/api/network/threats", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { severity } = req.query;
       const threats = getThreatIntelligence(severity as string);
@@ -410,14 +411,14 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching threats:", error);
       res.status(500).json({ error: "Failed to fetch threats" });
     }
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // 4. AUDITOR TOOLS APIs
   // ---------------------------------------------------------------------------
 
   // GET /api/auditor/packages - List evidence packages
-  app.get("/api/auditor/packages", async (req: Request, res: Response) => {
+  app.get("/api/auditor/packages", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const packages = getEvidencePackages(orgId);
@@ -426,10 +427,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching evidence packages:", error);
       res.status(500).json({ error: "Failed to fetch evidence packages" });
     }
-  });
+  }));
 
   // POST /api/auditor/packages - Create new package
-  app.post("/api/auditor/packages", async (req: Request, res: Response) => {
+  app.post("/api/auditor/packages", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const { name, auditType, controlsCovered, assignedAuditor } = req.body;
@@ -451,10 +452,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error creating evidence package:", error);
       res.status(500).json({ error: "Failed to create evidence package" });
     }
-  });
+  }));
 
   // GET /api/auditor/packages/:id - Get package details
-  app.get("/api/auditor/packages/:id", async (req: Request, res: Response) => {
+  app.get("/api/auditor/packages/:id", asyncHandler(async (req: Request, res: Response) => {
     try {
       const pkg = getEvidencePackageById(req.params.id);
       if (!pkg) {
@@ -465,10 +466,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching evidence package:", error);
       res.status(500).json({ error: "Failed to fetch evidence package" });
     }
-  });
+  }));
 
   // GET /api/auditor/mappings - Get audit control mappings
-  app.get("/api/auditor/mappings", async (req: Request, res: Response) => {
+  app.get("/api/auditor/mappings", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { framework } = req.query;
       const mappings = getAuditControlMappings(framework as string);
@@ -477,10 +478,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching audit mappings:", error);
       res.status(500).json({ error: "Failed to fetch audit mappings" });
     }
-  });
+  }));
 
   // POST /api/auditor/exports - Request export
-  app.post("/api/auditor/exports", async (req: Request, res: Response) => {
+  app.post("/api/auditor/exports", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const { packageId, format } = req.body;
@@ -505,14 +506,14 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error requesting export:", error);
       res.status(500).json({ error: "Failed to request export" });
     }
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // 5. FRAMEWORK UPDATES APIs
   // ---------------------------------------------------------------------------
 
   // GET /api/frameworks/updates - List framework updates
-  app.get("/api/frameworks/updates", async (req: Request, res: Response) => {
+  app.get("/api/frameworks/updates", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { status } = req.query;
       const updates = getFrameworkUpdates(status as string);
@@ -521,10 +522,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching framework updates:", error);
       res.status(500).json({ error: "Failed to fetch framework updates" });
     }
-  });
+  }));
 
   // GET /api/frameworks/recommendations - Get control recommendations
-  app.get("/api/frameworks/recommendations", async (req: Request, res: Response) => {
+  app.get("/api/frameworks/recommendations", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).user?.orgId || "demo-org";
       const { status } = req.query;
@@ -534,10 +535,10 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error fetching recommendations:", error);
       res.status(500).json({ error: "Failed to fetch recommendations" });
     }
-  });
+  }));
 
   // POST /api/frameworks/recommendations/:id/accept - Accept recommendation
-  app.post("/api/frameworks/recommendations/:id/accept", async (req: Request, res: Response) => {
+  app.post("/api/frameworks/recommendations/:id/accept", asyncHandler(async (req: Request, res: Response) => {
     try {
       const success = acceptRecommendation(req.params.id);
       if (!success) {
@@ -548,7 +549,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       logger.error("Error accepting recommendation:", error);
       res.status(500).json({ error: "Failed to accept recommendation" });
     }
-  });
+  }));
 
   // Register sub-domain route modules
   registerBlockchainDominanceRoutes(app);

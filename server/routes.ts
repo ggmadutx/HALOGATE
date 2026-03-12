@@ -876,7 +876,7 @@ export async function registerRoutes(
   app.use("/api/security", isAuthenticated, securityScanRouter);
 
   // Enhanced Health Check Endpoint with multiple database probes
-  app.get("/api/health", async (req: Request, res: Response) => {
+  app.get("/api/health", asyncHandler(async (req: Request, res: Response) => {
     const checks: Record<string, { status: string; latencyMs?: number; error?: string }> = {};
     let overallStatus: "healthy" | "degraded" | "unhealthy" = "healthy";
 
@@ -943,7 +943,7 @@ export async function registerRoutes(
       uptime: process.uptime(),
       checks,
     });
-  });
+  }));
 
   // Monitoring routes (synthetic, circuit-breakers, ab-tests) moved to server/routes/monitoring.ts
   // HEAD method for lightweight health checks (load balancers)
@@ -978,7 +978,7 @@ export async function registerRoutes(
   // Analytics and monitoring for authentication events
   app.use('/api/admin/auth', authDashboardRoutes);
 
-  app.get("/api/healthcare-governance/dashboard", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/healthcare-governance/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { HIPAA_CONTROLS } = await import("./compliance-controls/hipaa");
       const { CROSS_MAPPINGS: CROSS_FRAMEWORK_MAPPINGS } = await import("./compliance-controls/crossMappings");
@@ -1062,9 +1062,9 @@ export async function registerRoutes(
     } catch (error: any) {
       res.status(500).json({ error: "Failed to load healthcare governance dashboard" });
     }
-  });
+  }));
 
-  app.get("/api/billing/paddle-config", async (req: Request, res: Response) => {
+  app.get("/api/billing/paddle-config", asyncHandler(async (req: Request, res: Response) => {
     const clientToken = process.env.PADDLE_CLIENT_TOKEN;
     const environment = process.env.PADDLE_ENVIRONMENT || "sandbox";
     const priceMapJson = process.env.PADDLE_PRICE_MAP;
@@ -1078,7 +1078,7 @@ export async function registerRoutes(
       environment,
       priceMap,
     });
-  });
+  }));
 
   registerPaddleWebhookRoutes(app);
 
@@ -1089,7 +1089,7 @@ export async function registerRoutes(
   app.use("/api/governance-signoffs", isAuthenticated, governanceSignoffRoutes);
   // User Preferences API
   // Sprint 3.3: Added caching for user preferences
-  app.get("/api/user/preferences", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/user/preferences", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -1117,7 +1117,7 @@ export async function registerRoutes(
       logger.error("Error fetching user preferences:", error);
       res.status(500).json({ error: "Failed to fetch user preferences" });
     }
-  });
+  }));
 
   const userPreferencesUpdateSchema = z.object({
     theme: z.enum(["light", "dark", "system"]).optional(),
@@ -1329,7 +1329,7 @@ export async function registerRoutes(
     title: z.string().max(500).optional(),
   });
 
-  app.patch("/api/user/preferences", isAuthenticated, validateBody(userPreferencesUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/user/preferences", isAuthenticated, validateBody(userPreferencesUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -1358,7 +1358,7 @@ export async function registerRoutes(
       logger.error("Error updating user preferences:", error);
       res.status(500).json({ error: "Failed to update user preferences" });
     }
-  });
+  }));
 
   // Security headers middleware - applies to all responses
   registerTravelRuleDemoRoutes(app);
@@ -1391,7 +1391,7 @@ export async function registerRoutes(
   };
 
   // Blockchain Compliance Tools Guide PDF - Public endpoint for marketing
-  app.get("/api/blockchain-compliance-tools-guide.pdf", async (req: Request, res: Response) => {
+  app.get("/api/blockchain-compliance-tools-guide.pdf", asyncHandler(async (req: Request, res: Response) => {
     try {
       const PDFDocument = (await import("pdfkit")).default;
       const { drawHalogateHeader, drawCertificateFooter, HALOGATE_COLORS } = await import("./pdfBranding");
@@ -1597,10 +1597,10 @@ export async function registerRoutes(
       logger.error("Error generating blockchain tools PDF:", error);
       res.status(500).json({ error: "Failed to generate PDF" });
     }
-  });
+  }));
 
   // DAO Governance Demo Routes - Rate limited to prevent abuse
-  app.post("/api/dao-governance-demo/configure", demoRateLimiter, validateBody(daoConfigureSchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/configure", demoRateLimiter, validateBody(daoConfigureSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { name, chain, governanceType, legalWrapper, tokenSymbol, treasuryValue, memberCount } = req.body;
       const session = await daoGovernanceService.createSession({
@@ -1621,9 +1621,9 @@ export async function registerRoutes(
       logger.error("Error configuring DAO:", error);
       res.status(500).json({ error: "Failed to configure DAO" });
     }
-  });
+  }));
 
-  app.post("/api/dao-governance-demo/analyze-proposal", demoRateLimiter, validateBody(daoSessionSchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/analyze-proposal", demoRateLimiter, validateBody(daoSessionSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, daoConfig } = req.body;
       const proposalAnalysis = await daoGovernanceService.analyzeProposal(sessionId, daoConfig);
@@ -1632,9 +1632,9 @@ export async function registerRoutes(
       logger.error("Error analyzing proposal:", error);
       res.status(500).json({ error: "Failed to analyze proposal" });
     }
-  });
+  }));
 
-  app.post("/api/dao-governance-demo/voting-compliance", demoRateLimiter, validateBody(daoSessionSchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/voting-compliance", demoRateLimiter, validateBody(daoSessionSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, daoConfig } = req.body;
       const votingCompliance = await daoGovernanceService.checkVotingCompliance(sessionId, daoConfig);
@@ -1643,9 +1643,9 @@ export async function registerRoutes(
       logger.error("Error checking voting compliance:", error);
       res.status(500).json({ error: "Failed to check voting compliance" });
     }
-  });
+  }));
 
-  app.post("/api/dao-governance-demo/legal-assessment", demoRateLimiter, validateBody(daoSessionSchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/legal-assessment", demoRateLimiter, validateBody(daoSessionSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, daoConfig } = req.body;
       const legalAssessment = await daoGovernanceService.assessLegalWrapper(sessionId, daoConfig);
@@ -1654,9 +1654,9 @@ export async function registerRoutes(
       logger.error("Error assessing legal wrapper:", error);
       res.status(500).json({ error: "Failed to assess legal wrapper" });
     }
-  });
+  }));
 
-  app.post("/api/dao-governance-demo/generate-policy", demoRateLimiter, validateBody(daoGeneratePolicySchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/generate-policy", demoRateLimiter, validateBody(daoGeneratePolicySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, daoConfig, proposalAnalysis, votingCompliance, legalAssessment } = req.body;
       const governancePolicy = await daoGovernanceService.generateGovernancePolicy(sessionId, daoConfig, proposalAnalysis, votingCompliance, legalAssessment);
@@ -1665,9 +1665,9 @@ export async function registerRoutes(
       logger.error("Error generating governance policy:", error);
       res.status(500).json({ error: "Failed to generate governance policy" });
     }
-  });
+  }));
 
-  app.post("/api/dao-governance-demo/issue-certificate", demoRateLimiter, validateBody(daoCertificateSchema), async (req: Request, res: Response) => {
+  app.post("/api/dao-governance-demo/issue-certificate", demoRateLimiter, validateBody(daoCertificateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, daoConfig, governancePolicy } = req.body;
       const certificate = await daoGovernanceService.issueCertificate(sessionId, daoConfig, governancePolicy);
@@ -1676,7 +1676,7 @@ export async function registerRoutes(
       logger.error("Error issuing certificate:", error);
       res.status(500).json({ error: "Failed to issue certificate" });
     }
-  });
+  }));
 
 
   app.use(applySecurityHeaders());
@@ -1811,7 +1811,7 @@ export async function registerRoutes(
   // ==========================================
 
   // Get all legal document templates
-  app.get("/api/platform/legal/templates", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/legal/templates", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const templates = legalDocumentsService.getTemplates();
       res.json(templates);
@@ -1819,10 +1819,10 @@ export async function registerRoutes(
       logger.error("Error fetching legal templates:", error);
       res.status(500).json({ error: "Failed to fetch legal templates" });
     }
-  });
+  }));
 
   // Get specific template by ID
-  app.get("/api/platform/legal/templates/:templateId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/legal/templates/:templateId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const template = legalDocumentsService.getTemplateById(templateId);
@@ -1834,10 +1834,10 @@ export async function registerRoutes(
       logger.error("Error fetching legal template:", error);
       res.status(500).json({ error: "Failed to fetch legal template" });
     }
-  });
+  }));
 
   // Generate document from template with customizations
-  app.post("/api/platform/legal/templates/:templateId/generate", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/legal/templates/:templateId/generate", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const { customizations } = req.body;
@@ -1848,10 +1848,10 @@ export async function registerRoutes(
       logger.error("Error generating legal document:", error);
       res.status(500).json({ error: errMsg || "Failed to generate legal document" });
     }
-  });
+  }));
 
   // Get generated documents
-  app.get("/api/platform/legal/documents", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/legal/documents", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const documents = legalDocumentsService.getGeneratedDocuments();
       res.json(documents);
@@ -1859,10 +1859,10 @@ export async function registerRoutes(
       logger.error("Error fetching generated documents:", error);
       res.status(500).json({ error: "Failed to fetch generated documents" });
     }
-  });
+  }));
 
   // Download document as HTML
-  app.post("/api/platform/legal/templates/:templateId/download/html", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/legal/templates/:templateId/download/html", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const { customizations } = req.body;
@@ -1878,10 +1878,10 @@ export async function registerRoutes(
       logger.error("Error downloading HTML:", error);
       res.status(500).json({ error: "Failed to generate HTML document" });
     }
-  });
+  }));
 
   // Download document as plain text
-  app.post("/api/platform/legal/templates/:templateId/download/txt", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/legal/templates/:templateId/download/txt", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const { customizations } = req.body;
@@ -1897,10 +1897,10 @@ export async function registerRoutes(
       logger.error("Error downloading text:", error);
       res.status(500).json({ error: "Failed to generate text document" });
     }
-  });
+  }));
 
   // Preview customized template
-  app.post("/api/platform/legal/templates/:templateId/preview", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/legal/templates/:templateId/preview", isAuthenticated, requirePlatformRole(), validateBody(legalTemplateGenerateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
       const { customizations } = req.body;
@@ -1914,7 +1914,7 @@ export async function registerRoutes(
       logger.error("Error previewing template:", error);
       res.status(500).json({ error: "Failed to preview template" });
     }
-  });
+  }));
 
   // ============================================
 
@@ -1923,7 +1923,7 @@ export async function registerRoutes(
   // ============================================
 
   // Get all e-signature requests
-  app.get("/api/esign/requests", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/esign/requests", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const requests = await esignatureService.getAllRequests();
       res.json(requests);
@@ -1931,10 +1931,10 @@ export async function registerRoutes(
       logger.error("Error fetching e-sign requests:", error);
       res.status(500).json({ error: "Failed to fetch requests" });
     }
-  });
+  }));
 
   // Get e-signature stats
-  app.get("/api/esign/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/esign/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const stats = await esignatureService.getStats();
       res.json(stats);
@@ -1942,10 +1942,10 @@ export async function registerRoutes(
       logger.error("Error fetching e-sign stats:", error);
       res.status(500).json({ error: "Failed to fetch stats" });
     }
-  });
+  }));
 
   // Get single e-signature request with signatories
-  app.get("/api/esign/requests/:requestId", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/esign/requests/:requestId", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { requestId } = req.params;
       const data = await esignatureService.getRequestWithSignatories(requestId);
@@ -1957,10 +1957,10 @@ export async function registerRoutes(
       logger.error("Error fetching e-sign request:", error);
       res.status(500).json({ error: "Failed to fetch request" });
     }
-  });
+  }));
 
   // Create e-signature request
-  app.post("/api/esign/requests", isAuthenticated, requirePlatformRole(), validateBody(esignRequestSchema), async (req: Request, res: Response) => {
+  app.post("/api/esign/requests", isAuthenticated, requirePlatformRole(), validateBody(esignRequestSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { documentType, documentTemplateId, documentName, documentContent, customizations, signatories, expiresInDays } = req.body;
 
@@ -1980,10 +1980,10 @@ export async function registerRoutes(
       logger.error("Error creating e-sign request:", error);
       res.status(500).json({ error: "Failed to create request" });
     }
-  });
+  }));
 
   // Get request by access token (for signing page)
-  app.get("/api/esign/sign/:accessToken", async (req: Request, res: Response) => {
+  app.get("/api/esign/sign/:accessToken", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { accessToken } = req.params;
       const data = await esignatureService.getSignatoryByToken(accessToken);
@@ -2022,10 +2022,10 @@ export async function registerRoutes(
       logger.error("Error fetching signing data:", error);
       res.status(500).json({ error: "Failed to fetch signing data" });
     }
-  });
+  }));
 
   // Sign document
-  app.post("/api/esign/sign/:accessToken", validateBody(esignSignSchema), async (req: Request, res: Response) => {
+  app.post("/api/esign/sign/:accessToken", validateBody(esignSignSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { accessToken } = req.params;
       const { typedName } = req.body;
@@ -2054,10 +2054,10 @@ export async function registerRoutes(
       logger.error("Error signing document:", error);
       res.status(500).json({ error: "Failed to sign document" });
     }
-  });
+  }));
 
   // Decline document
-  app.post("/api/esign/decline/:accessToken", validateBody(esignDeclineSchema), async (req: Request, res: Response) => {
+  app.post("/api/esign/decline/:accessToken", validateBody(esignDeclineSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { accessToken } = req.params;
       const { reason } = req.body;
@@ -2081,10 +2081,10 @@ export async function registerRoutes(
       logger.error("Error declining document:", error);
       res.status(500).json({ error: "Failed to decline document" });
     }
-  });
+  }));
 
   // Void request (admin only)
-  app.post("/api/esign/requests/:requestId/void", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/esign/requests/:requestId/void", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { requestId } = req.params;
       const voidedBy = (req as any).user?.email || "admin";
@@ -2100,10 +2100,10 @@ export async function registerRoutes(
       logger.error("Error voiding request:", error);
       res.status(500).json({ error: "Failed to void request" });
     }
-  });
+  }));
 
   // Get audit log for request
-  app.get("/api/esign/requests/:requestId/audit", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/esign/requests/:requestId/audit", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { requestId } = req.params;
       const auditLog = await esignatureService.getAuditLog(requestId);
@@ -2112,10 +2112,10 @@ export async function registerRoutes(
       logger.error("Error fetching audit log:", error);
       res.status(500).json({ error: "Failed to fetch audit log" });
     }
-  });
+  }));
 
   // Verify signature integrity - ESIGN/eIDAS compliance audit endpoint
-  app.get("/api/esign/signatories/:signatoryId/verify", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/esign/signatories/:signatoryId/verify", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { signatoryId } = req.params;
       const result = await esignatureService.verifySignatureIntegrity(signatoryId);
@@ -2124,12 +2124,12 @@ export async function registerRoutes(
       logger.error("Error verifying signature:", error);
       res.status(500).json({ error: "Failed to verify signature integrity" });
     }
-  });
+  }));
   // Client Onboarding Checklist Routes
   // ============================================
 
   // Get onboarding phases (template structure)
-  app.get("/api/platform/onboarding/phases", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/phases", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const phases = clientOnboardingService.getPhases();
       res.json(phases);
@@ -2137,10 +2137,10 @@ export async function registerRoutes(
       logger.error("Error fetching onboarding phases:", error);
       res.status(500).json({ error: "Failed to fetch onboarding phases" });
     }
-  });
+  }));
 
   // Get SLA tier config
-  app.get("/api/platform/onboarding/sla-tiers", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/sla-tiers", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const tiers = clientOnboardingService.getSlaTiers();
       res.json(tiers);
@@ -2148,10 +2148,10 @@ export async function registerRoutes(
       logger.error("Error fetching SLA tiers:", error);
       res.status(500).json({ error: "Failed to fetch SLA tiers" });
     }
-  });
+  }));
 
   // Get regions config
-  app.get("/api/platform/onboarding/regions", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/regions", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const regions = clientOnboardingService.getRegions();
       res.json(regions);
@@ -2159,10 +2159,10 @@ export async function registerRoutes(
       logger.error("Error fetching regions:", error);
       res.status(500).json({ error: "Failed to fetch regions" });
     }
-  });
+  }));
 
   // Get onboarding stats
-  app.get("/api/platform/onboarding/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const stats = clientOnboardingService.getStats();
       res.json(stats);
@@ -2170,10 +2170,10 @@ export async function registerRoutes(
       logger.error("Error fetching onboarding stats:", error);
       res.status(500).json({ error: "Failed to fetch onboarding stats" });
     }
-  });
+  }));
 
   // Get all onboardings
-  app.get("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const onboardings = clientOnboardingService.getAllOnboardings();
       res.json(onboardings);
@@ -2181,10 +2181,10 @@ export async function registerRoutes(
       logger.error("Error fetching onboardings:", error);
       res.status(500).json({ error: "Failed to fetch onboardings" });
     }
-  });
+  }));
 
   // Get single onboarding
-  app.get("/api/platform/onboarding/clients/:id", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/clients/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const onboarding = clientOnboardingService.getOnboarding(req.params.id);
       if (!onboarding) {
@@ -2195,10 +2195,10 @@ export async function registerRoutes(
       logger.error("Error fetching onboarding:", error);
       res.status(500).json({ error: "Failed to fetch onboarding" });
     }
-  });
+  }));
 
   // Create new onboarding
-  app.post("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), validateBody(onboardingClientSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/onboarding/clients", isAuthenticated, requirePlatformRole(), validateBody(onboardingClientSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const onboarding = clientOnboardingService.createOnboarding({
@@ -2210,10 +2210,10 @@ export async function registerRoutes(
       logger.error("Error creating onboarding:", error);
       res.status(500).json({ error: "Failed to create onboarding" });
     }
-  });
+  }));
 
   // Update task status
-  app.patch("/api/platform/onboarding/clients/:id/tasks/:taskId", isAuthenticated, requirePlatformRole(), validateBody(onboardingTaskUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/platform/onboarding/clients/:id/tasks/:taskId", isAuthenticated, requirePlatformRole(), validateBody(onboardingTaskUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { completed, notes } = req.body;
       const user = req.user as any;
@@ -2235,10 +2235,10 @@ export async function registerRoutes(
       logger.error("Error updating task:", error);
       res.status(500).json({ error: "Failed to update task" });
     }
-  });
+  }));
 
   // Run automation for a task
-  app.post("/api/platform/onboarding/clients/:id/tasks/:taskId/automate", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/onboarding/clients/:id/tasks/:taskId/automate", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const executedBy = user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Platform Admin";
@@ -2257,10 +2257,10 @@ export async function registerRoutes(
       logger.error("Error running automation:", error);
       res.status(500).json({ error: "Failed to run automation" });
     }
-  });
+  }));
 
   // Update onboarding status
-  app.patch("/api/platform/onboarding/clients/:id/status", isAuthenticated, requirePlatformRole(), validateBody(onboardingStatusSchema), async (req: Request, res: Response) => {
+  app.patch("/api/platform/onboarding/clients/:id/status", isAuthenticated, requirePlatformRole(), validateBody(onboardingStatusSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { status } = req.body;
       const onboarding = clientOnboardingService.updateOnboardingStatus(req.params.id, status);
@@ -2273,10 +2273,10 @@ export async function registerRoutes(
       logger.error("Error updating onboarding status:", error);
       res.status(500).json({ error: "Failed to update onboarding status" });
     }
-  });
+  }));
 
   // Complete post-mortem
-  app.post("/api/platform/onboarding/clients/:id/post-mortem", isAuthenticated, requirePlatformRole(), validateBody(postMortemSchema), async (req: Request, res: Response) => {
+  app.post("/api/platform/onboarding/clients/:id/post-mortem", isAuthenticated, requirePlatformRole(), validateBody(postMortemSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const onboarding = clientOnboardingService.completePostMortem(req.params.id, req.body);
       
@@ -2288,10 +2288,10 @@ export async function registerRoutes(
       logger.error("Error completing post-mortem:", error);
       res.status(500).json({ error: "Failed to complete post-mortem" });
     }
-  });
+  }));
 
   // Generate provisioning script
-  app.get("/api/platform/onboarding/clients/:id/script", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/onboarding/clients/:id/script", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const script = clientOnboardingService.generateProvisioningScript(req.params.id);
       if (!script) {
@@ -2304,7 +2304,7 @@ export async function registerRoutes(
       logger.error("Error generating script:", error);
       res.status(500).json({ error: "Failed to generate script" });
     }
-  });
+  }));
 
   // ============================
   // Reseller Support Escalation Routes
@@ -2399,7 +2399,7 @@ export async function registerRoutes(
   ];
 
   // Get all escalations
-  app.get("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { status, severity, resellerId } = req.query;
       let filtered = [...demoEscalations];
@@ -2419,10 +2419,10 @@ export async function registerRoutes(
       logger.error("Error fetching escalations:", error);
       res.status(500).json({ error: "Failed to fetch escalations" });
     }
-  });
+  }));
 
   // Get escalation stats
-  app.get("/api/platform/reseller-escalations/stats", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/reseller-escalations/stats", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         total: 47,
@@ -2436,10 +2436,10 @@ export async function registerRoutes(
       logger.error("Error fetching escalation stats:", error);
       res.status(500).json({ error: "Failed to fetch escalation stats" });
     }
-  });
+  }));
 
   // Get single escalation
-  app.get("/api/platform/reseller-escalations/:id", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/platform/reseller-escalations/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const escalation = demoEscalations.find(e => e.id === req.params.id);
       if (!escalation) {
@@ -2450,7 +2450,7 @@ export async function registerRoutes(
       logger.error("Error fetching escalation:", error);
       res.status(500).json({ error: "Failed to fetch escalation" });
     }
-  });
+  }));
 
   // Escalation validation schema - enforces Tier 1 verification requirements
   const createEscalationSchema = z.object({
@@ -2475,7 +2475,7 @@ export async function registerRoutes(
   });
 
   // Create escalation - requires Tier 1 verification
-  app.post("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/platform/reseller-escalations", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const validationResult = createEscalationSchema.safeParse(req.body);
       
@@ -2509,7 +2509,7 @@ export async function registerRoutes(
       logger.error("Error creating escalation:", error);
       res.status(500).json({ error: "Failed to create escalation" });
     }
-  });
+  }));
 
   // Escalation status update validation schema
   const updateEscalationStatusSchema = z.object({
@@ -2530,7 +2530,7 @@ export async function registerRoutes(
   );
 
   // Update escalation status
-  app.patch("/api/platform/reseller-escalations/:id/status", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/platform/reseller-escalations/:id/status", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const validationResult = updateEscalationStatusSchema.safeParse(req.body);
       
@@ -2564,7 +2564,7 @@ export async function registerRoutes(
       logger.error("Error updating escalation:", error);
       res.status(500).json({ error: "Failed to update escalation" });
     }
-  });
+  }));
 
 
   // =====================================================
@@ -2572,7 +2572,7 @@ export async function registerRoutes(
   // =====================================================
 
   // Get all playbook scenarios
-  app.get("/api/playbook/scenarios", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/scenarios", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenarios = await storage.getPlaybookScenarios();
       res.json(scenarios);
@@ -2580,10 +2580,10 @@ export async function registerRoutes(
       logger.error("Error fetching playbook scenarios:", error);
       res.status(500).json({ error: "Failed to fetch scenarios" });
     }
-  });
+  }));
 
   // Get single scenario with all phases
-  app.get("/api/playbook/scenarios/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/scenarios/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.getPlaybookScenario(req.params.id);
       if (!scenario) {
@@ -2595,10 +2595,10 @@ export async function registerRoutes(
       logger.error("Error fetching scenario:", error);
       res.status(500).json({ error: "Failed to fetch scenario" });
     }
-  });
+  }));
 
   // Get phases for a scenario
-  app.get("/api/playbook/scenarios/:scenarioId/phases", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/scenarios/:scenarioId/phases", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const phases = await storage.getPlaybookPhases(req.params.scenarioId);
       res.json(phases);
@@ -2606,10 +2606,10 @@ export async function registerRoutes(
       logger.error("Error fetching phases:", error);
       res.status(500).json({ error: "Failed to fetch phases" });
     }
-  });
+  }));
 
   // Get milestones for a phase
-  app.get("/api/playbook/phases/:phaseId/milestones", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/phases/:phaseId/milestones", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const milestones = await storage.getPlaybookMilestones(req.params.phaseId);
       res.json(milestones);
@@ -2617,10 +2617,10 @@ export async function registerRoutes(
       logger.error("Error fetching milestones:", error);
       res.status(500).json({ error: "Failed to fetch milestones" });
     }
-  });
+  }));
 
   // Get action items for a milestone
-  app.get("/api/playbook/milestones/:milestoneId/action-items", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/milestones/:milestoneId/action-items", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const actionItems = await storage.getPlaybookActionItems(req.params.milestoneId);
       res.json(actionItems);
@@ -2628,7 +2628,7 @@ export async function registerRoutes(
       logger.error("Error fetching action items:", error);
       res.status(500).json({ error: "Failed to fetch action items" });
     }
-  });
+  }));
 
   // Update action item status (with change logging)
   app.patch("/api/playbook/action-items/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), validateBody(playbackActionItemUpdateSchema), async (req: Request, res: Response) => {
@@ -2783,7 +2783,7 @@ export async function registerRoutes(
   });
 
   // Get change logs for an entity
-  app.get("/api/playbook/change-logs/:entityType/:entityId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/playbook/change-logs/:entityType/:entityId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const logs = await storage.getPlaybookChangeLogs(req.params.entityType, req.params.entityId);
       res.json(logs);
@@ -2791,10 +2791,10 @@ export async function registerRoutes(
       logger.error("Error fetching change logs:", error);
       res.status(500).json({ error: "Failed to fetch change logs" });
     }
-  });
+  }));
 
   // Seed Company DeFi scenario
-  app.post("/api/playbook/seed/chainlinkage", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/chainlinkage", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedChainLinkageScenario();
       res.json({ message: "Company DeFi scenario seeded successfully", scenario });
@@ -2802,10 +2802,10 @@ export async function registerRoutes(
       logger.error("Error seeding Company DeFi scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Consent Gate Lifecycle scenario
-  app.post("/api/playbook/seed/consent-gate", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/consent-gate", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedConsentGateScenario();
       res.json({ message: "Consent Gate Lifecycle scenario seeded successfully", scenario });
@@ -2813,10 +2813,10 @@ export async function registerRoutes(
       logger.error("Error seeding Consent Gate scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Privacy Breach Response (72-Hour War Room) scenario
-  app.post("/api/playbook/seed/breach-response", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/breach-response", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedBreachResponseScenario();
       res.json({ message: "Privacy Breach Response scenario seeded successfully", scenario });
@@ -2824,11 +2824,11 @@ export async function registerRoutes(
       logger.error("Error seeding Breach Response scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Privacy-Preserving Analytics scenario
   // Seed DSAR Automation scenario
-  app.post("/api/playbook/seed/dsar-automation", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/dsar-automation", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedDSARAutomationScenario();
       res.json({ message: "DSAR Automation scenario seeded successfully", scenario });
@@ -2836,9 +2836,9 @@ export async function registerRoutes(
       logger.error("Error seeding DSAR Automation scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
-  app.post("/api/playbook/seed/privacy-analytics", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/privacy-analytics", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedPrivacyAnalyticsScenario();
       res.json({ message: "Privacy-Preserving Analytics scenario seeded successfully", scenario });
@@ -2846,10 +2846,10 @@ export async function registerRoutes(
       logger.error("Error seeding Privacy Analytics scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed M&A Privacy Due Diligence scenario
-  app.post("/api/playbook/seed/ma-due-diligence", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/ma-due-diligence", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedMADueDiligenceScenario();
       res.json({ message: "M&A Privacy Due Diligence scenario seeded successfully", scenario });
@@ -2857,10 +2857,10 @@ export async function registerRoutes(
       logger.error("Error seeding M&A Due Diligence scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Internal Employee Privacy scenario
-  app.post("/api/playbook/seed/employee-privacy", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/employee-privacy", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedEmployeePrivacyScenario();
       res.json({ message: "Internal Employee Privacy scenario seeded successfully", scenario });
@@ -2868,10 +2868,10 @@ export async function registerRoutes(
       logger.error("Error seeding Employee Privacy scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Smart Contract Privacy-by-Design scenario
-  app.post("/api/playbook/seed/smart-contract-privacy", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/smart-contract-privacy", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedSmartContractPrivacyScenario();
       res.json({ message: "Smart Contract Privacy-by-Design scenario seeded successfully", scenario });
@@ -2879,10 +2879,10 @@ export async function registerRoutes(
       logger.error("Error seeding Smart Contract Privacy scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed DeFi Compliance Revolution scenario (UAE Federal Decree Law No. 6 of 2025)
-  app.post("/api/playbook/seed/defi-compliance", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/defi-compliance", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedDeFiComplianceScenario();
       res.json({ message: "DeFi Compliance Revolution scenario seeded successfully", scenario });
@@ -2890,10 +2890,10 @@ export async function registerRoutes(
       logger.error("Error seeding DeFi Compliance scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Post-Quantum Cryptographic Transition scenario (SEC Spring 2025 Agenda)
-  app.post("/api/playbook/seed/post-quantum", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/post-quantum", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedPostQuantumScenario();
       res.json({ message: "Post-Quantum Cryptographic Transition scenario seeded successfully", scenario });
@@ -2901,10 +2901,10 @@ export async function registerRoutes(
       logger.error("Error seeding Post-Quantum scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed Agentic AI Governance (NHI Framework) scenario
-  app.post("/api/playbook/seed/agentic-ai", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/agentic-ai", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedAgenticAIScenario();
       res.json({ message: "Agentic AI Governance (NHI Framework) scenario seeded successfully", scenario });
@@ -2912,10 +2912,10 @@ export async function registerRoutes(
       logger.error("Error seeding Agentic AI scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed TradFi Institutional On-Ramp scenario
-  app.post("/api/playbook/seed/tradfi-onramp", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/tradfi-onramp", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedTradFiOnRampScenario();
       res.json({ message: "TradFi Institutional On-Ramp scenario seeded successfully", scenario });
@@ -2923,10 +2923,10 @@ export async function registerRoutes(
       logger.error("Error seeding TradFi On-Ramp scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // Seed ZKP-KYC Compliance scenario (Privacy-Preserving Identity)
-  app.post("/api/playbook/seed/zkp-kyc", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/playbook/seed/zkp-kyc", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const scenario = await storage.seedZKPKYCScenario();
       res.json({ message: "ZKP-KYC Compliance scenario seeded successfully", scenario });
@@ -2934,14 +2934,14 @@ export async function registerRoutes(
       logger.error("Error seeding ZKP-KYC scenario:", error);
       res.status(500).json({ error: "Failed to seed scenario" });
     }
-  });
+  }));
 
   // ============================================
   // PRIVACY LIFECYCLE ORCHESTRATOR ROUTES
   // ============================================
 
   // Org Profiles
-  app.get("/api/lifecycle/org-profiles", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const profiles = await storage.getOrgProfiles();
       res.json(profiles);
@@ -2949,9 +2949,9 @@ export async function registerRoutes(
       logger.error("Error fetching org profiles:", error);
       res.status(500).json({ error: "Failed to fetch org profiles" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/org-profiles/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const profile = await storage.getOrgProfile(req.params.id);
       if (!profile) {
@@ -2967,9 +2967,9 @@ export async function registerRoutes(
       logger.error("Error fetching org profile:", error);
       res.status(500).json({ error: "Failed to fetch org profile" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/org-profiles", isAuthenticated, validateBody(orgProfileCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/org-profiles", isAuthenticated, validateBody(orgProfileCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const data = req.body;
@@ -3055,9 +3055,9 @@ export async function registerRoutes(
       logger.error("Error creating org profile:", error);
       res.status(500).json({ error: "Failed to create org profile" });
     }
-  });
+  }));
 
-  app.patch("/api/lifecycle/org-profiles/:id", isAuthenticated, validateBody(orgProfileUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/lifecycle/org-profiles/:id", isAuthenticated, validateBody(orgProfileUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const isPlatformAdmin = (req as any).user?.role === 'halogate_admin' || (req as any).user?.isPlatformAdmin;
       const userOrgId = getSecureOrgProfileId(req);
@@ -3073,9 +3073,9 @@ export async function registerRoutes(
       logger.error("Error updating org profile:", error);
       res.status(500).json({ error: "Failed to update org profile" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/org-profiles/:id/complete-onboarding", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/org-profiles/:id/complete-onboarding", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -3106,14 +3106,14 @@ export async function registerRoutes(
       logger.error("Error completing onboarding:", error);
       res.status(500).json({ error: "Failed to complete onboarding" });
     }
-  });
+  }));
 
 
 
   // Integration Hub, AI Policy Gap, Adaptive Playbooks, and Security Assessment routes moved to server/routes/regulatoryEndpoints.ts
 
   // Lifecycle Tasks
-  app.get("/api/lifecycle/tasks", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/tasks", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req) || undefined;
       const tasks = await storage.getLifecycleTasks(orgProfileId);
@@ -3122,9 +3122,9 @@ export async function registerRoutes(
       logger.error("Error fetching lifecycle tasks:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle tasks" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/tasks/stage/:stage", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/tasks/stage/:stage", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const tasks = await storage.getLifecycleTasksByStage(req.params.stage);
       res.json(tasks);
@@ -3132,9 +3132,9 @@ export async function registerRoutes(
       logger.error("Error fetching lifecycle tasks by stage:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle tasks" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/tasks/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/tasks/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const task = await storage.getLifecycleTask(req.params.id);
       if (!task) {
@@ -3149,9 +3149,9 @@ export async function registerRoutes(
       logger.error("Error fetching lifecycle task:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle task" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/tasks", isAuthenticated, validateBody(lifecycleTaskCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/tasks", isAuthenticated, validateBody(lifecycleTaskCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const task = await storage.createLifecycleTask(req.body);
       res.status(201).json(task);
@@ -3159,9 +3159,9 @@ export async function registerRoutes(
       logger.error("Error creating lifecycle task:", error);
       res.status(500).json({ error: "Failed to create lifecycle task" });
     }
-  });
+  }));
 
-  app.patch("/api/lifecycle/tasks/:id", isAuthenticated, validateBody(lifecycleTaskUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/lifecycle/tasks/:id", isAuthenticated, validateBody(lifecycleTaskUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existingTask = await storage.getLifecycleTask(req.params.id);
       const userOrgId = getSecureOrgProfileId(req);
@@ -3177,9 +3177,9 @@ export async function registerRoutes(
       logger.error("Error updating lifecycle task:", error);
       res.status(500).json({ error: "Failed to update lifecycle task" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/tasks/:id/complete", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/tasks/:id/complete", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -3194,10 +3194,10 @@ export async function registerRoutes(
       logger.error("Error completing lifecycle task:", error);
       res.status(500).json({ error: "Failed to complete lifecycle task" });
     }
-  });
+  }));
 
   // Automation Rules
-  app.get("/api/lifecycle/automation-rules", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/automation-rules", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const activeOnly = req.query.active === "true";
       const rules = activeOnly 
@@ -3208,9 +3208,9 @@ export async function registerRoutes(
       logger.error("Error fetching automation rules:", error);
       res.status(500).json({ error: "Failed to fetch automation rules" });
     }
-  });
+  }));
 
-  app.get("/api/lifecycle/automation-rules/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/automation-rules/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const rule = await storage.getAutomationRule(req.params.id);
       if (!rule) {
@@ -3225,9 +3225,9 @@ export async function registerRoutes(
       logger.error("Error fetching automation rule:", error);
       res.status(500).json({ error: "Failed to fetch automation rule" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/automation-rules", isAuthenticated, requireRole("admin"), validateBody(automationRuleCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/automation-rules", isAuthenticated, requireRole("admin"), validateBody(automationRuleCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const rule = await storage.createAutomationRule({ ...req.body, createdBy: userId });
@@ -3236,9 +3236,9 @@ export async function registerRoutes(
       logger.error("Error creating automation rule:", error);
       res.status(500).json({ error: "Failed to create automation rule" });
     }
-  });
+  }));
 
-  app.patch("/api/lifecycle/automation-rules/:id", isAuthenticated, requireRole("admin"), validateBody(automationRuleUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/lifecycle/automation-rules/:id", isAuthenticated, requireRole("admin"), validateBody(automationRuleUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existingRule = await storage.getAutomationRule(req.params.id);
       const userOrgId = getSecureOrgProfileId(req);
@@ -3254,9 +3254,9 @@ export async function registerRoutes(
       logger.error("Error updating automation rule:", error);
       res.status(500).json({ error: "Failed to update automation rule" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/automation-rules/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/automation-rules/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const rules = await storage.seedDefaultAutomationRules();
       res.json({ message: "Default automation rules seeded successfully", count: rules.length, rules });
@@ -3264,10 +3264,10 @@ export async function registerRoutes(
       logger.error("Error seeding automation rules:", error);
       res.status(500).json({ error: "Failed to seed automation rules" });
     }
-  });
+  }));
 
   // Lifecycle Checkpoints
-  app.get("/api/lifecycle/checkpoints/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/checkpoints/:orgProfileId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userOrgId = getSecureOrgProfileId(req);
       if (userOrgId && req.params.orgProfileId !== userOrgId) {
@@ -3279,9 +3279,9 @@ export async function registerRoutes(
       logger.error("Error fetching lifecycle checkpoints:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle checkpoints" });
     }
-  });
+  }));
 
-  app.patch("/api/lifecycle/checkpoints/:id", isAuthenticated, validateBody(lifecycleCheckpointUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/lifecycle/checkpoints/:id", isAuthenticated, validateBody(lifecycleCheckpointUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const checkpoint = await storage.updateLifecycleCheckpoint(req.params.id, req.body);
       if (!checkpoint) {
@@ -3292,10 +3292,10 @@ export async function registerRoutes(
       logger.error("Error updating lifecycle checkpoint:", error);
       res.status(500).json({ error: "Failed to update lifecycle checkpoint" });
     }
-  });
+  }));
 
   // Lifecycle Dashboard
-  app.get("/api/lifecycle/dashboard/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/dashboard/:orgProfileId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const dashboard = await storage.getLifecycleDashboard(req.params.orgProfileId);
       res.json(dashboard);
@@ -3303,7 +3303,7 @@ export async function registerRoutes(
       logger.error("Error fetching lifecycle dashboard:", error);
       res.status(500).json({ error: "Failed to fetch lifecycle dashboard" });
     }
-  });
+  }));
 
   // Security Baseline Assessment routes moved to server/routes/regulatoryEndpoints.ts
 
@@ -3312,7 +3312,7 @@ export async function registerRoutes(
   // ============================================
 
   // Consent Records
-  app.get("/api/consent-records", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/consent-records", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const records = await storage.getConsentRecords();
       if (req.query.page !== undefined) {
@@ -3326,9 +3326,9 @@ export async function registerRoutes(
       logger.error("Error fetching consent records:", error);
       res.status(500).json({ error: "Failed to fetch consent records" });
     }
-  });
+  }));
 
-  app.get("/api/consent-records/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/consent-records/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const record = await storage.getConsentRecord(req.params.id);
       if (!record) {
@@ -3343,9 +3343,9 @@ export async function registerRoutes(
       logger.error("Error fetching consent record:", error);
       res.status(500).json({ error: "Failed to fetch consent record" });
     }
-  });
+  }));
 
-  app.post("/api/consent-records", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertConsentRecordSchema), async (req: Request, res: Response) => {
+  app.post("/api/consent-records", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertConsentRecordSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const record = await storage.createConsentRecord(req.body);
@@ -3355,9 +3355,9 @@ export async function registerRoutes(
       logger.error("Error creating consent record:", error);
       res.status(500).json({ error: "Failed to create consent record" });
     }
-  });
+  }));
 
-  app.patch("/api/consent-records/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/consent-records/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const existingRecord = await storage.getConsentRecord(req.params.id);
@@ -3377,8 +3377,8 @@ export async function registerRoutes(
       logger.error("Error updating consent record:", error);
       res.status(500).json({ error: "Failed to update consent record" });
     }
-  });
-  app.get("/api/consent-hub/cookie-scans", isAuthenticated, async (req: Request, res: Response) => {
+  }));
+  app.get("/api/consent-hub/cookie-scans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = user.orgProfileId || "";
@@ -3388,9 +3388,9 @@ export async function registerRoutes(
       logger.error("Error fetching cookie scans:", error);
       res.status(500).json({ error: "Failed to fetch cookie scans" });
     }
-  });
+  }));
 
-  app.post("/api/consent-hub/cookie-scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScanCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/consent-hub/cookie-scans", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScanCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const scan = await storage.createCookieScan({ ...req.body, orgProfileId: user.orgProfileId });
@@ -3399,10 +3399,10 @@ export async function registerRoutes(
       logger.error("Error creating cookie scan:", error);
       res.status(500).json({ error: "Failed to create cookie scan" });
     }
-  });
+  }));
 
   // Consent Integrations
-  app.get("/api/consent-hub/integrations", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/consent-hub/integrations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = user.orgProfileId || "";
@@ -3412,9 +3412,9 @@ export async function registerRoutes(
       logger.error("Error fetching consent integrations:", error);
       res.status(500).json({ error: "Failed to fetch consent integrations" });
     }
-  });
+  }));
 
-  app.post("/api/consent-hub/integrations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(consentIntegrationCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/consent-hub/integrations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(consentIntegrationCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const integration = await storage.createConsentIntegration({ ...req.body, orgProfileId: user.orgProfileId });
@@ -3423,10 +3423,10 @@ export async function registerRoutes(
       logger.error("Error creating consent integration:", error);
       res.status(500).json({ error: "Failed to create consent integration" });
     }
-  });
+  }));
 
   // Consent Activity Log
-  app.get("/api/consent-hub/activity", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/consent-hub/activity", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = user.orgProfileId || "";
@@ -3437,9 +3437,9 @@ export async function registerRoutes(
       logger.error("Error fetching consent activity:", error);
       res.status(500).json({ error: "Failed to fetch consent activity" });
     }
-  });
+  }));
 
-  app.post("/api/consent-hub/activity", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(consentActivityCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/consent-hub/activity", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(consentActivityCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const activity = await storage.createConsentActivityLog({ ...req.body, orgProfileId: user.orgProfileId });
@@ -3448,10 +3448,10 @@ export async function registerRoutes(
       logger.error("Error creating consent activity:", error);
       res.status(500).json({ error: "Failed to create consent activity" });
     }
-  });
+  }));
 
   // Consent Preferences (for Consent Hub)
-  app.get("/api/consent-hub/preferences", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/consent-hub/preferences", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = user.orgProfileId || "";
@@ -3461,10 +3461,10 @@ export async function registerRoutes(
       logger.error("Error fetching consent preferences:", error);
       res.status(500).json({ error: "Failed to fetch consent preferences" });
     }
-  });
+  }));
 
   // Seed Consent Hub Data
-  app.post("/api/consent-hub/seed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/consent-hub/seed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = user.orgProfileId || "";
@@ -3474,10 +3474,10 @@ export async function registerRoutes(
       logger.error("Error seeding consent hub data:", error);
       res.status(500).json({ error: "Failed to seed consent hub data" });
     }
-  });
+  }));
 
   // Cookie Categories
-  app.get("/api/cookie-categories", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/cookie-categories", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const categories = await storage.getCookieCategories();
       res.json(categories);
@@ -3485,9 +3485,9 @@ export async function registerRoutes(
       logger.error("Error fetching cookie categories:", error);
       res.status(500).json({ error: "Failed to fetch cookie categories" });
     }
-  });
+  }));
 
-  app.post("/api/cookie-categories", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCookieCategorySchema), async (req: Request, res: Response) => {
+  app.post("/api/cookie-categories", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCookieCategorySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const category = await storage.createCookieCategory(req.body);
       res.status(201).json(category);
@@ -3495,9 +3495,9 @@ export async function registerRoutes(
       logger.error("Error creating cookie category:", error);
       res.status(500).json({ error: "Failed to create cookie category" });
     }
-  });
+  }));
 
-  app.patch("/api/cookie-categories/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/cookie-categories/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -3512,9 +3512,9 @@ export async function registerRoutes(
       logger.error("Error updating cookie category:", error);
       res.status(500).json({ error: "Failed to update cookie category" });
     }
-  });
+  }));
 
-  app.delete("/api/cookie-categories/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.delete("/api/cookie-categories/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -3529,10 +3529,10 @@ export async function registerRoutes(
       logger.error("Error deleting cookie category:", error);
       res.status(500).json({ error: "Failed to delete cookie category" });
     }
-  });
+  }));
 
   // Data Processing Agreements (DPAs)
-  app.get("/api/dpas", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/dpas", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const dpas = await storage.getDpas();
       res.json(dpas);
@@ -3540,9 +3540,9 @@ export async function registerRoutes(
       logger.error("Error fetching DPAs:", error);
       res.status(500).json({ error: "Failed to fetch DPAs" });
     }
-  });
+  }));
 
-  app.get("/api/dpas/vendor/:vendorId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/dpas/vendor/:vendorId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const dpas = await storage.getDpasByVendor(req.params.vendorId);
       res.json(dpas);
@@ -3550,7 +3550,7 @@ export async function registerRoutes(
       logger.error("Error fetching DPAs by vendor:", error);
       res.status(500).json({ error: "Failed to fetch DPAs" });
     }
-  });
+  }));
 
   app.post("/api/dpas", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.DPAS), validateBody(insertDataProcessingAgreementSchema), async (req: Request, res: Response) => {
     try {
@@ -3562,7 +3562,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/dpas/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/dpas/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const dpa = await storage.updateDpa(req.params.id, req.body);
       if (!dpa) {
@@ -3573,7 +3573,7 @@ export async function registerRoutes(
       logger.error("Error updating DPA:", error);
       res.status(500).json({ error: "Failed to update DPA" });
     }
-  });
+  }));
 
 
   // ============================================================================
@@ -3664,7 +3664,7 @@ export async function registerRoutes(
   // HALOGATE ADMIN - DEMO REQUEST MANAGEMENT
   // ============================================
 
-  app.get("/api/halogate-admin/demo-requests", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/halogate-admin/demo-requests", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { demoRequests, demoRequestFollowUps } = await import("@shared/schema");
       const results = await db.select().from(demoRequests).orderBy(desc(demoRequests.createdAt));
@@ -3673,9 +3673,9 @@ export async function registerRoutes(
       logger.error("Error fetching demo requests:", error);
       res.status(500).json({ error: "Failed to fetch demo requests" });
     }
-  });
+  }));
 
-  app.patch("/api/halogate-admin/demo-requests/:id/status", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.patch("/api/halogate-admin/demo-requests/:id/status", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -3703,9 +3703,9 @@ export async function registerRoutes(
       logger.error("Error updating demo request status:", error);
       res.status(500).json({ error: "Failed to update demo request status" });
     }
-  });
+  }));
 
-  app.post("/api/halogate-admin/demo-requests/:id/follow-up", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.post("/api/halogate-admin/demo-requests/:id/follow-up", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { action, notes } = req.body;
@@ -3763,9 +3763,9 @@ export async function registerRoutes(
       logger.error("Error recording follow-up:", error);
       res.status(500).json({ error: "Failed to record follow-up" });
     }
-  });
+  }));
 
-  app.get("/api/halogate-admin/demo-requests/:id/follow-ups", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/halogate-admin/demo-requests/:id/follow-ups", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { demoRequestFollowUps } = await import("@shared/schema");
@@ -3777,7 +3777,7 @@ export async function registerRoutes(
       logger.error("Error fetching follow-ups:", error);
       res.status(500).json({ error: "Failed to fetch follow-ups" });
     }
-  });
+  }));
 
   // Seed admin platform diagrams on startup
   const PLATFORM_ORG_ID = "halogate-platform";
@@ -4317,7 +4317,7 @@ export async function registerRoutes(
   registerInternalAuditManagementRoutes(app);
 
   // POST /api/custody-doctrine/seed - Seed all custody & outsourcing data for the org
-  app.post("/api/custody-doctrine/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/custody-doctrine/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -4751,9 +4751,9 @@ export async function registerRoutes(
       logger.error("Error seeding custody doctrine data:", error);
       res.status(500).json({ error: "Failed to seed custody doctrine data" });
     }
-  });
+  }));
 
-  app.post("/api/responsibility-allocation/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/responsibility-allocation/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req.user as any)?.claims?.metadata?.orgProfileId;
       if (!orgProfileId) {
@@ -4923,7 +4923,7 @@ export async function registerRoutes(
       logger.error("Error seeding responsibility allocation data:", error);
       res.status(500).json({ error: "Failed to seed responsibility allocation data" });
     }
-  });
+  }));
 
   seedCarfDataOnStartup().catch(err => logger.error("Error seeding CARF data:", err));
   seedAccessReviewDataOnStartup().catch(err => logger.error("Error seeding access review data:", err));

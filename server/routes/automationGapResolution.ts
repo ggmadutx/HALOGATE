@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "./shared/middleware";
+import { asyncHandler } from "../asyncHandler";
 import {
   getRegulatorProfiles,
   getResponseTemplates,
@@ -40,7 +41,7 @@ import {
 
 export function registerAutomationGapResolutionRoutes(app: Express): void {
 
-  app.get("/api/automation/metrics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/automation/metrics", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const correspondenceMetrics = getCorrespondenceAutomationMetrics();
       const signoffMetrics = getSignoffAutomationMetrics();
@@ -120,27 +121,27 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
       logger.error("Error fetching automation metrics:", error);
       res.status(500).json({ error: "Failed to fetch automation metrics" });
     }
-  });
+  }));
   
-  app.get("/api/regulator-correspondence/profiles", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/regulator-correspondence/profiles", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const profiles = getRegulatorProfiles();
       res.json(profiles);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch regulator profiles" });
     }
-  });
+  }));
   
-  app.get("/api/regulator-correspondence/templates", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/regulator-correspondence/templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const templates = getResponseTemplates();
       res.json(templates);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch response templates" });
     }
-  });
+  }));
   
-  app.get("/api/regulator-correspondence", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/regulator-correspondence", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -151,9 +152,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch correspondence" });
     }
-  });
+  }));
   
-  app.post("/api/regulator-correspondence/draft", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/regulator-correspondence/draft", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -173,9 +174,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create draft" });
     }
-  });
+  }));
   
-  app.get("/api/regulator-correspondence/deadlines", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/regulator-correspondence/deadlines", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -187,9 +188,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch deadlines" });
     }
-  });
+  }));
   
-  app.post("/api/regulator-correspondence/suggest", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/regulator-correspondence/suggest", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { regulatorId, correspondenceType, orgData } = req.body;
       const suggestions = suggestResponse(regulatorId, correspondenceType, orgData || {});
@@ -197,18 +198,18 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to generate suggestions" });
     }
-  });
+  }));
   
-  app.get("/api/legal-signoffs/rules", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/legal-signoffs/rules", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const rules = getApprovalRules();
       res.json(rules);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch approval rules" });
     }
-  });
+  }));
   
-  app.get("/api/legal-signoffs", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/legal-signoffs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -219,9 +220,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch signoffs" });
     }
-  });
+  }));
   
-  app.get("/api/legal-signoffs/pending", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/legal-signoffs/pending", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -233,9 +234,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch pending signoffs" });
     }
-  });
+  }));
   
-  app.post("/api/legal-signoffs", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/legal-signoffs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -256,9 +257,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create signoff request" });
     }
-  });
+  }));
   
-  app.post("/api/legal-signoffs/:id/approve", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/legal-signoffs/:id/approve", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       const { approverRole, decision, comments } = req.body;
@@ -277,9 +278,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to record approval" });
     }
-  });
+  }));
   
-  app.get("/api/financial-connectors", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/financial-connectors", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const type = req.query.type as any;
       const connectors = type ? getConnectorsByType(type) : getFinancialConnectors();
@@ -287,9 +288,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch financial connectors" });
     }
-  });
+  }));
   
-  app.get("/api/financial-connectors/instances", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/financial-connectors/instances", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -300,9 +301,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch connector instances" });
     }
-  });
+  }));
   
-  app.post("/api/financial-connectors/instances", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/financial-connectors/instances", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -317,9 +318,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create connector instance" });
     }
-  });
+  }));
   
-  app.post("/api/financial-connectors/instances/:id/activate", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/financial-connectors/instances/:id/activate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const instance = activateConnector(req.params.id);
       if (!instance) {
@@ -329,27 +330,27 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to activate connector" });
     }
-  });
+  }));
   
-  app.post("/api/financial-connectors/instances/:id/sync", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/financial-connectors/instances/:id/sync", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const result = syncConnector(req.params.id);
       res.json(result);
     } catch (error) {
       res.status(500).json({ error: "Failed to sync connector" });
     }
-  });
+  }));
   
-  app.get("/api/evidence-packages/templates", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence-packages/templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const templates = getPackageTemplates();
       res.json(templates);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch package templates" });
     }
-  });
+  }));
   
-  app.get("/api/evidence-packages", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence-packages", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -360,9 +361,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch evidence packages" });
     }
-  });
+  }));
   
-  app.post("/api/evidence-packages", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence-packages", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -382,9 +383,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create evidence package" });
     }
-  });
+  }));
   
-  app.post("/api/evidence-packages/:id/auto-assemble", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence-packages/:id/auto-assemble", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       if (!user?.orgProfileId) {
@@ -398,9 +399,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to auto-assemble package" });
     }
-  });
+  }));
   
-  app.post("/api/evidence-packages/:id/approve", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence-packages/:id/approve", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as Express.User;
       const pkg = approvePackage(req.params.id, user?.id || "unknown");
@@ -411,9 +412,9 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to approve package" });
     }
-  });
+  }));
   
-  app.post("/api/evidence-packages/:id/submit", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence-packages/:id/submit", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { format } = req.body;
       const pkg = submitPackage(req.params.id, format || "pdf");
@@ -424,5 +425,5 @@ export function registerAutomationGapResolutionRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to submit package" });
     }
-  });
+  }));
 }

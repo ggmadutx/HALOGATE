@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { auditPackageExporter, type AuditPackageOptions } from "../services/auditPackageExporter";
 import { z } from "zod";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ const exportPackageSchema = z.object({
  * POST /api/audit-package/export
  * Generate and download comprehensive audit package
  */
-router.post("/export", async (req: Request, res: Response) => {
+router.post("/export", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -76,13 +77,13 @@ router.post("/export", async (req: Request, res: Response) => {
       res.status(500).json({ error: "Failed to export audit package" });
     }
   }
-});
+}));
 
 /**
  * GET /api/audit-package/preview
  * Get preview of what would be included in the audit package
  */
-router.get("/preview", async (req: Request, res: Response) => {
+router.get("/preview", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -107,6 +108,6 @@ router.get("/preview", async (req: Request, res: Response) => {
     logger.error("[AuditPackage] Preview error:", error);
     res.status(500).json({ error: "Failed to generate preview" });
   }
-});
+}));
 
 export default router;

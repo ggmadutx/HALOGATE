@@ -9,6 +9,7 @@ import { Router } from "express";
 import { autonomousChainAgents, type AgentType } from "../services/autonomousChainAgents";
 import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -16,7 +17,7 @@ const router = Router();
  * GET /api/chain-agents/status
  * Get current status of all autonomous agents
  */
-router.get("/status", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.get("/status", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const status = await autonomousChainAgents.getAgentStatus();
     res.json(status);
@@ -27,13 +28,13 @@ router.get("/status", isAuthenticated, requirePlatformRole(), async (req, res) =
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * POST /api/chain-agents/start
  * Start all autonomous agents
  */
-router.post("/start", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.post("/start", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     await autonomousChainAgents.startAgents();
     res.json({ 
@@ -47,13 +48,13 @@ router.post("/start", isAuthenticated, requirePlatformRole(), async (req, res) =
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * POST /api/chain-agents/stop
  * Stop all autonomous agents
  */
-router.post("/stop", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.post("/stop", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     await autonomousChainAgents.stopAgents();
     res.json({ 
@@ -67,13 +68,13 @@ router.post("/stop", isAuthenticated, requirePlatformRole(), async (req, res) =>
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * POST /api/chain-agents/trigger/:agentType
  * Manually trigger a specific agent
  */
-router.post("/trigger/:agentType", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.post("/trigger/:agentType", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const { agentType } = req.params;
     const validTypes: AgentType[] = ["breach_sentinel", "risk_assessment", "control_drift"];
@@ -94,13 +95,13 @@ router.post("/trigger/:agentType", isAuthenticated, requirePlatformRole(), async
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * POST /api/chain-agents/run-all
  * Manually trigger all agents
  */
-router.post("/run-all", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.post("/run-all", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const results = await autonomousChainAgents.runAllAgents();
     res.json({ 
@@ -114,13 +115,13 @@ router.post("/run-all", isAuthenticated, requirePlatformRole(), async (req, res)
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * GET /api/chain-agents/thresholds
  * Get current detection thresholds
  */
-router.get("/thresholds", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.get("/thresholds", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const thresholds = autonomousChainAgents.getThresholds();
     res.json(thresholds);
@@ -131,13 +132,13 @@ router.get("/thresholds", isAuthenticated, requirePlatformRole(), async (req, re
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * PATCH /api/chain-agents/thresholds
  * Update detection thresholds (partial update)
  */
-router.patch("/thresholds", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.patch("/thresholds", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const updates = req.body;
     const updated = autonomousChainAgents.updateThresholds(updates);
@@ -152,13 +153,13 @@ router.patch("/thresholds", isAuthenticated, requirePlatformRole(), async (req, 
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 /**
  * POST /api/chain-agents/thresholds/reset
  * Reset thresholds to defaults
  */
-router.post("/thresholds/reset", isAuthenticated, requirePlatformRole(), async (req, res) => {
+router.post("/thresholds/reset", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
   try {
     const defaults = autonomousChainAgents.resetThresholds();
     res.json({ 
@@ -172,6 +173,6 @@ router.post("/thresholds/reset", isAuthenticated, requirePlatformRole(), async (
       message: error instanceof Error ? error.message : "Unknown error"
     });
   }
-});
+}));
 
 export default router;

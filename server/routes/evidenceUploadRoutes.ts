@@ -10,6 +10,7 @@ import { evidenceItems, evidenceControlLinks, users } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 async function getOrgProfileId(req: Request): Promise<string | null> {
   const user = (req as any).user;
@@ -36,7 +37,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 export function registerEvidenceUploadRoutes(app: Express): void {
   // Generate pre-signed upload URL
-  app.post("/api/evidence/upload/request-url", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence/upload/request-url", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -97,10 +98,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       logger.error("Error generating evidence upload URL:", error);
       res.status(500).json({ error: "Failed to generate upload URL" });
     }
-  });
+  }));
 
   // Complete upload and save metadata
-  app.post("/api/evidence/upload/complete", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence/upload/complete", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = (req as any).user;
       const orgProfileId = await getOrgProfileId(req);
@@ -161,10 +162,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       logger.error("Error completing evidence upload:", error);
       res.status(500).json({ error: "Failed to save evidence metadata" });
     }
-  });
+  }));
 
   // Download evidence file
-  app.get("/api/evidence/download/:evidenceId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence/download/:evidenceId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { evidenceId } = req.params;
       const orgProfileId = await getOrgProfileId(req);
@@ -224,10 +225,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       logger.error("Error downloading evidence:", error);
       res.status(500).json({ error: "Failed to download evidence" });
     }
-  });
+  }));
 
   // Get supported file formats
-  app.get("/api/evidence/supported-formats", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence/supported-formats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     res.json({
       formats: [
         { extension: "pdf", description: "PDF Documents", category: "document" },
@@ -245,10 +246,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       maxFileSizeFormatted: "50MB",
       storageProvider: "AWS S3",
     });
-  });
+  }));
 
   // Bulk upload - generate multiple pre-signed URLs
-  app.post("/api/evidence/bulk-upload/request-urls", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence/bulk-upload/request-urls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -297,10 +298,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       logger.error("Error generating bulk upload URLs:", error);
       res.status(500).json({ error: "Failed to generate upload URLs" });
     }
-  });
+  }));
 
   // Extract metadata from file name
-  app.post("/api/evidence/extract-metadata", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence/extract-metadata", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { fileName, contentType } = req.body;
 
@@ -349,10 +350,10 @@ export function registerEvidenceUploadRoutes(app: Express): void {
       logger.error("Error extracting metadata:", error);
       res.status(500).json({ error: "Failed to extract metadata" });
     }
-  });
+  }));
 
   // Check storage service status
-  app.get("/api/evidence/storage-status", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence/storage-status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     res.json({
       available: awsS3Service.isInitialized(),
       provider: "AWS S3",
@@ -363,5 +364,5 @@ export function registerEvidenceUploadRoutes(app: Express): void {
         "Server-side encryption",
       ],
     });
-  });
+  }));
 }

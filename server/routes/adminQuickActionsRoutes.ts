@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, logAuditEvent } from "./helpers";
 import {
+import { asyncHandler } from "../asyncHandler";
   partnerCommissions,
   mdfRequests,
   resellerPartners,
@@ -16,7 +17,7 @@ import {
 export function registerAdminQuickActionsRoutes(app: Express): void {
   logger.info("[Routes] Registering Admin Quick Actions routes");
 
-  app.get("/api/admin/quick-actions/summary", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/quick-actions/summary", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       let pendingPartnerApplications = 0;
       try {
@@ -76,9 +77,9 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
       logger.error("Failed to fetch quick actions summary", { error });
       res.status(500).json({ success: false, error: "Failed to fetch quick actions summary" });
     }
-  });
+  }));
 
-  app.post("/api/admin/quick-actions/execute", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/quick-actions/execute", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { actionType, targetId, metadata } = req.body;
 
@@ -183,9 +184,9 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
       logger.error("Failed to execute quick action", { error });
       res.status(500).json({ success: false, error: "Failed to execute quick action" });
     }
-  });
+  }));
 
-  app.get("/api/admin/partner-pipeline/health", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/partner-pipeline/health", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       let totalPartners = 0;
       let activePartners = 0;
@@ -259,5 +260,5 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
       logger.error("Failed to fetch partner pipeline health", { error });
       res.status(500).json({ success: false, error: "Failed to fetch partner pipeline health" });
     }
-  });
+  }));
 }

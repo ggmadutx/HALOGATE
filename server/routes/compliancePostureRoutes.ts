@@ -1,9 +1,10 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerCompliancePostureRoutes(app: Express) {
-  app.get("/api/compliance-posture/score", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/compliance-posture/score", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         overallScore: 72,
@@ -50,9 +51,9 @@ export function registerCompliancePostureRoutes(app: Express) {
       logger.error("Error fetching compliance posture score:", error);
       res.status(500).json({ error: "Failed to fetch compliance posture score" });
     }
-  });
+  }));
 
-  app.get("/api/compliance-posture/control-effectiveness", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/compliance-posture/control-effectiveness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         totalControls: 266,
@@ -92,9 +93,9 @@ export function registerCompliancePostureRoutes(app: Express) {
       logger.error("Error fetching control effectiveness:", error);
       res.status(500).json({ error: "Failed to fetch control effectiveness" });
     }
-  });
+  }));
 
-  app.get("/api/compliance-posture/risk-heatmap", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/compliance-posture/risk-heatmap", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const cells: { likelihood: number; impact: number; count: number; risks: { id: string; title: string; category: string }[] }[] = [];
 
@@ -151,9 +152,9 @@ export function registerCompliancePostureRoutes(app: Express) {
       logger.error("Error fetching risk heatmap:", error);
       res.status(500).json({ error: "Failed to fetch risk heatmap" });
     }
-  });
+  }));
 
-  app.get("/api/compliance-posture/audit-readiness", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/compliance-posture/audit-readiness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       res.json({
         overallReadiness: "nearly_ready",
@@ -179,5 +180,5 @@ export function registerCompliancePostureRoutes(app: Express) {
       logger.error("Error fetching audit readiness:", error);
       res.status(500).json({ error: "Failed to fetch audit readiness" });
     }
-  });
+  }));
 }

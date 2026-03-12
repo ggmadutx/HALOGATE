@@ -8,6 +8,7 @@ import { evidenceChainEntries } from "@shared/schema-audit-phase4";
 import { merkleTreeService } from "../services/merkleTreeService";
 import crypto from "crypto";
 import { ethers } from "ethers";
+import { asyncHandler } from "../asyncHandler";
 
 // ── EVM Anchoring config ──────────────────────────────────────────────────────
 // Set these env vars to enable real on-chain anchoring:
@@ -122,7 +123,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerBlockchainAttestationRoutes(app: Express): void {
   logger.info("[Routes] Registering Blockchain Attestation routes");
 
-  app.get("/api/blockchain/attestation/status", async (req: Request, res: Response) => {
+  app.get("/api/blockchain/attestation/status", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -179,9 +180,9 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       logger.error("Failed to fetch attestation pipeline status", { error });
       apiError(res, 500, "Failed to fetch attestation pipeline status");
     }
-  });
+  }));
 
-  app.post("/api/blockchain/attestation/verify", async (req: Request, res: Response) => {
+  app.post("/api/blockchain/attestation/verify", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -248,9 +249,9 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       logger.error("Failed to verify attestation proof", { error });
       apiError(res, 500, "Failed to verify attestation proof");
     }
-  });
+  }));
 
-  app.get("/api/blockchain/attestation/trees", async (req: Request, res: Response) => {
+  app.get("/api/blockchain/attestation/trees", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -263,9 +264,9 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       logger.error("Failed to fetch Merkle trees", { error });
       apiError(res, 500, "Failed to fetch Merkle trees");
     }
-  });
+  }));
 
-  app.get("/api/blockchain/attestation/certificates", async (req: Request, res: Response) => {
+  app.get("/api/blockchain/attestation/certificates", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -278,9 +279,9 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       logger.error("Failed to fetch anchoring certificates", { error });
       apiError(res, 500, "Failed to fetch anchoring certificates");
     }
-  });
+  }));
 
-  app.post("/api/blockchain/attestation/create-tree", async (req: Request, res: Response) => {
+  app.post("/api/blockchain/attestation/create-tree", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -339,5 +340,5 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       logger.error("Failed to create Merkle tree from evidence", { error });
       apiError(res, 500, "Failed to create Merkle tree from evidence");
     }
-  });
+  }));
 }

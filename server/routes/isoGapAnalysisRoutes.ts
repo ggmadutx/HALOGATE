@@ -4,6 +4,7 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { db } from "../db";
 import { complianceControls, evidenceItems, evidenceControlLinks } from "@shared/schema";
 import { eq, and, sql, inArray } from "drizzle-orm";
+import { asyncHandler } from "../asyncHandler";
 
 interface ISOControl {
   id: string;
@@ -272,7 +273,7 @@ function groupByCategory(controls: ISOControl[]) {
 export function registerIsoGapAnalysisRoutes(app: Express): void {
   logger.info("[Routes] Registering ISO 27001 gap analysis routes");
 
-  app.get("/api/iso-gap-analysis/summary", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-gap-analysis/summary", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       const controls = await fetchDynamicControls(orgProfileId);
@@ -282,9 +283,9 @@ export function registerIsoGapAnalysisRoutes(app: Express): void {
       logger.error("[ISOGapAnalysis] Failed to get summary:", error);
       res.status(500).json({ error: "Failed to retrieve ISO gap analysis summary" });
     }
-  });
+  }));
 
-  app.get("/api/iso-gap-analysis/controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-gap-analysis/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       const controls = await fetchDynamicControls(orgProfileId);
@@ -294,9 +295,9 @@ export function registerIsoGapAnalysisRoutes(app: Express): void {
       logger.error("[ISOGapAnalysis] Failed to get controls:", error);
       res.status(500).json({ error: "Failed to retrieve ISO gap analysis controls" });
     }
-  });
+  }));
 
-  app.patch("/api/iso-gap-analysis/controls/:controlId/status", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/iso-gap-analysis/controls/:controlId/status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { controlId } = req.params;
       const { status } = req.body;
@@ -342,5 +343,5 @@ export function registerIsoGapAnalysisRoutes(app: Express): void {
       logger.error("[ISOGapAnalysis] Failed to update control status:", error);
       res.status(500).json({ error: "Failed to update control status" });
     }
-  });
+  }));
 }

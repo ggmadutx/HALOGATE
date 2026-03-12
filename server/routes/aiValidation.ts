@@ -6,6 +6,7 @@
 
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
+import { asyncHandler } from "../asyncHandler";
 import {
   getValidationStats,
   getValidationById,
@@ -24,7 +25,7 @@ export function registerAiValidationRoutes(app: Express) {
    * GET /api/ai-validations/stats
    * Get validation statistics with optional filters
    */
-  app.get("/api/ai-validations/stats", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/stats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const { aiService, since } = req.query;
@@ -40,13 +41,13 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error fetching stats:", error);
       res.status(500).json({ error: "Failed to fetch validation statistics" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/recent
    * Get recent validation records with pagination
    */
-  app.get("/api/ai-validations/recent", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/recent", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const limit = Math.min(parseInt(req.query.limit as string) || 50, 200);
@@ -90,13 +91,13 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error fetching recent validations:", error);
       res.status(500).json({ error: "Failed to fetch validation records" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/:id
    * Get a specific validation record
    */
-  app.get("/api/ai-validations/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -113,13 +114,13 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error fetching validation:", error);
       res.status(500).json({ error: "Failed to fetch validation record" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/export/audit
    * Export validation records for audit evidence (ISO 27001 / SOC 2)
    */
-  app.get("/api/ai-validations/export/audit", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/export/audit", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const since = req.query.since
@@ -183,13 +184,13 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error exporting audit data:", error);
       res.status(500).json({ error: "Failed to export audit evidence" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/services
    * Get list of AI services with validation counts
    */
-  app.get("/api/ai-validations/services", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/services", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const serviceStats = await db
         .select({
@@ -208,14 +209,14 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error fetching service stats:", error);
       res.status(500).json({ error: "Failed to fetch service statistics" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/red-team
    * Run guardrail coverage check against the built-in adversarial probe catalog.
    * Addresses NIST AI 800-4 security monitoring gap.
    */
-  app.get("/api/ai-validations/red-team", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/red-team", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
@@ -227,14 +228,14 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error running red-team probes:", error);
       res.status(500).json({ error: "Failed to run red-team probes" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/societal-impact
    * Aggregated bias and societal impact metrics from validation history.
    * Addresses NIST AI 800-4 large-scale impacts gap.
    */
-  app.get("/api/ai-validations/societal-impact", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/societal-impact", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const since = req.query.since ? new Date(req.query.since as string) : undefined;
@@ -247,14 +248,14 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error fetching societal impact metrics:", error);
       res.status(500).json({ error: "Failed to fetch societal impact metrics" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/output-drift
    * Detect output quality drift for a given AI service.
    * Addresses NIST AI 800-4 operational monitoring gap (model drift).
    */
-  app.get("/api/ai-validations/output-drift", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/output-drift", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
@@ -268,14 +269,14 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error detecting output drift:", error);
       res.status(500).json({ error: "Failed to detect output drift" });
     }
-  });
+  }));
 
   /**
    * GET /api/ai-validations/compliance-freshness
    * Check whether compliance-critical AI services have had recent validation activity.
    * Addresses NIST AI 800-4 compliance monitoring gap.
    */
-  app.get("/api/ai-validations/compliance-freshness", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-validations/compliance-freshness", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       if (!["halogate_admin", "admin", "compliance_officer"].includes(user.role ?? "")) {
@@ -288,7 +289,7 @@ export function registerAiValidationRoutes(app: Express) {
       logger.error("[AIValidationRoutes] Error checking compliance freshness:", error);
       res.status(500).json({ error: "Failed to check compliance service freshness" });
     }
-  });
+  }));
 }
 
 function groupBy(records: any[], key: string): Record<string, number> {

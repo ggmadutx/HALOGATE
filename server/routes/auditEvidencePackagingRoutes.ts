@@ -3,6 +3,7 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { auditEvidencePackagingService } from "../services/auditEvidencePackagingService";
 import { seedAuditEvidencePackageData } from "../seeds/auditEvidencePackagingSeed";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -30,7 +31,7 @@ async function getOrgId(req: Request, res: Response): Promise<number | null> {
 export function registerAuditEvidencePackagingRoutes(app: Express): void {
   logger.info("[Routes] Registering Audit Evidence Packaging routes");
 
-  app.post("/api/audit-evidence/generate", async (req: Request, res: Response) => {
+  app.post("/api/audit-evidence/generate", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -50,9 +51,9 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       logger.error(`[AuditEvidencePackaging] Generate error: ${error.message}`);
       res.status(500).json(apiError("Failed to generate evidence package", error.message));
     }
-  });
+  }));
 
-  app.get("/api/audit-evidence/packages", async (req: Request, res: Response) => {
+  app.get("/api/audit-evidence/packages", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -63,9 +64,9 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       logger.error(`[AuditEvidencePackaging] List error: ${error.message}`);
       res.status(500).json(apiError("Failed to list evidence packages", error.message));
     }
-  });
+  }));
 
-  app.get("/api/audit-evidence/packages/:id", async (req: Request, res: Response) => {
+  app.get("/api/audit-evidence/packages/:id", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -80,9 +81,9 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       logger.error(`[AuditEvidencePackaging] Get package error: ${error.message}`);
       res.status(500).json(apiError("Failed to get evidence package", error.message));
     }
-  });
+  }));
 
-  app.get("/api/audit-evidence/packages/:id/download", async (req: Request, res: Response) => {
+  app.get("/api/audit-evidence/packages/:id/download", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -99,9 +100,9 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       logger.error(`[AuditEvidencePackaging] Download error: ${error.message}`);
       res.status(500).json(apiError("Failed to download evidence package", error.message));
     }
-  });
+  }));
 
-  app.get("/api/audit-evidence/latest", async (req: Request, res: Response) => {
+  app.get("/api/audit-evidence/latest", asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgId(req, res);
       if (orgProfileId === null) return;
@@ -116,7 +117,7 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       logger.error(`[AuditEvidencePackaging] Latest error: ${error.message}`);
       res.status(500).json(apiError("Failed to get latest evidence package", error.message));
     }
-  });
+  }));
 
   seedAuditEvidencePackageData().catch((err: any) => {
     logger.warn(`[AuditEvidencePackaging] Seed failed: ${err.message}`);

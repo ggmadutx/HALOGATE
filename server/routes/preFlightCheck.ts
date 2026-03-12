@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { db } from "../db";
 import { eq, desc } from "drizzle-orm";
 import { preFlightCheckResults } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ const runCheckSchema = z.object({
  * POST /api/pre-flight-check/run
  * Run comprehensive pre-flight audit check
  */
-router.post("/run", async (req: Request, res: Response) => {
+router.post("/run", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -68,13 +69,13 @@ router.post("/run", async (req: Request, res: Response) => {
     logger.error("[PreFlight] Error running check:", error);
     res.status(500).json({ error: "Failed to run pre-flight check" });
   }
-});
+}));
 
 /**
  * GET /api/pre-flight-check/history
  * Get historical pre-flight check results
  */
-router.get("/history", async (req: Request, res: Response) => {
+router.get("/history", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -91,6 +92,6 @@ router.get("/history", async (req: Request, res: Response) => {
     logger.error("[PreFlight] Error fetching history:", error);
     res.status(500).json({ error: "Failed to fetch check history" });
   }
-});
+}));
 
 export default router;

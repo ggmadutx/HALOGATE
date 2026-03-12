@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedDoraResilienceData } from "../seeds/doraResilienceSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   doraResilienceTestingProgram,
   doraThirdPartyExitStrategies,
 } from "@shared/schema-dora-resilience";
@@ -34,7 +35,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerDoraResilienceModuleRoutes(app: Express): void {
   logger.info("[Routes] Registering DORA Resilience & Exit Strategy routes");
 
-  app.get("/api/dora/resilience-program", async (req: Request, res: Response) => {
+  app.get("/api/dora/resilience-program", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -45,9 +46,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA resilience testing programs", { error });
       res.status(500).json({ error: "Failed to fetch DORA resilience testing programs" });
     }
-  });
+  }));
 
-  app.get("/api/dora/resilience-program/:id", async (req: Request, res: Response) => {
+  app.get("/api/dora/resilience-program/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -67,9 +68,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA resilience testing program", { error });
       res.status(500).json({ error: "Failed to fetch DORA resilience testing program" });
     }
-  });
+  }));
 
-  app.post("/api/dora/resilience-program", async (req: Request, res: Response) => {
+  app.post("/api/dora/resilience-program", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -83,9 +84,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to create DORA resilience testing program", { error });
       res.status(500).json({ error: "Failed to create DORA resilience testing program" });
     }
-  });
+  }));
 
-  app.patch("/api/dora/resilience-program/:id", async (req: Request, res: Response) => {
+  app.patch("/api/dora/resilience-program/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -108,9 +109,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to update DORA resilience testing program", { error });
       res.status(500).json({ error: "Failed to update DORA resilience testing program" });
     }
-  });
+  }));
 
-  app.get("/api/dora/exit-strategies", async (req: Request, res: Response) => {
+  app.get("/api/dora/exit-strategies", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -121,9 +122,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA exit strategies", { error });
       res.status(500).json({ error: "Failed to fetch DORA exit strategies" });
     }
-  });
+  }));
 
-  app.get("/api/dora/exit-strategies/:id", async (req: Request, res: Response) => {
+  app.get("/api/dora/exit-strategies/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -143,9 +144,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch DORA exit strategy", { error });
       res.status(500).json({ error: "Failed to fetch DORA exit strategy" });
     }
-  });
+  }));
 
-  app.post("/api/dora/exit-strategies", async (req: Request, res: Response) => {
+  app.post("/api/dora/exit-strategies", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -159,9 +160,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to create DORA exit strategy", { error });
       res.status(500).json({ error: "Failed to create DORA exit strategy" });
     }
-  });
+  }));
 
-  app.patch("/api/dora/exit-strategies/:id", async (req: Request, res: Response) => {
+  app.patch("/api/dora/exit-strategies/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -184,9 +185,9 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to update DORA exit strategy", { error });
       res.status(500).json({ error: "Failed to update DORA exit strategy" });
     }
-  });
+  }));
 
-  app.post("/api/dora/resilience/seed", async (req: Request, res: Response) => {
+  app.post("/api/dora/resilience/seed", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -196,5 +197,5 @@ export function registerDoraResilienceModuleRoutes(app: Express): void {
       logger.error("Failed to seed DORA resilience data", { error });
       res.status(500).json({ error: "Failed to seed DORA resilience data" });
     }
-  });
+  }));
 }

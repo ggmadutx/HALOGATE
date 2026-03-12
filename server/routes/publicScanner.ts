@@ -14,6 +14,7 @@ import { detectPII, parseCSV, extractDomain } from "../services/piiDetectionServ
 import { subscribeToNurture } from "../services/emailNurtureService";
 import { logger } from "../lib/logger";
 import multer from "multer";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -60,7 +61,7 @@ function checkRateLimit(ip: string): boolean {
  * POST /api/public/scan
  * Scan uploaded file or text for PII
  */
-router.post("/scan", upload.single('file'), async (req: Request, res: Response) => {
+router.post("/scan", upload.single('file'), asyncHandler(async (req: Request, res: Response) => {
   try {
     const clientIp = req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
     
@@ -187,13 +188,13 @@ router.post("/scan", upload.single('file'), async (req: Request, res: Response) 
     logger.error("[PublicScanner] Scan failed", { error });
     res.status(500).json({ error: "Scan failed. Please try again." });
   }
-});
+}));
 
 /**
  * GET /api/public/scan/:scanId
  * Scan results are not stored (privacy by design)
  */
-router.get("/scan/:scanId", async (req: Request, res: Response) => {
+router.get("/scan/:scanId", asyncHandler(async (req: Request, res: Response) => {
   // Privacy by design: We don't store individual scan results
   // Only aggregate metrics are tracked
   res.status(410).json({ 
@@ -201,13 +202,13 @@ router.get("/scan/:scanId", async (req: Request, res: Response) => {
     message: "For privacy, scan results are only shown immediately after scanning. Your data is never stored on our servers.",
     action: "Please run a new scan to see results."
   });
-});
+}));
 
 /**
  * GET /api/public/scanner-metrics
  * Get aggregate scanner metrics (for VC dashboard)
  */
-router.get("/scanner-metrics", async (req: Request, res: Response) => {
+router.get("/scanner-metrics", asyncHandler(async (req: Request, res: Response) => {
   try {
     // Get all-time totals
     const totals = await db.execute(sql`
@@ -250,7 +251,7 @@ router.get("/scanner-metrics", async (req: Request, res: Response) => {
     logger.error("[PublicScanner] Failed to get metrics", { error });
     res.status(500).json({ error: "Failed to retrieve metrics" });
   }
-});
+}));
 
 function getRecommendations(findings: { toxicDataFound: boolean; ssn: number; creditCards: number; emails: number; riskLevel: string }): string[] {
   const recs: string[] = [];

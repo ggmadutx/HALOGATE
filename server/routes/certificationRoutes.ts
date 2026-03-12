@@ -4,6 +4,7 @@ import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { insertCertificationSchema, insertCertificationEvidenceSchema } from "@shared/schema";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerCertificationRoutes(app: Express) {
 
@@ -57,7 +58,7 @@ app.get("/api/certifications/:id", isAuthenticated, async (req: Request, res: Re
 });
 
 // POST /api/certifications - Create certification
-app.post("/api/certifications", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCertificationSchema), async (req: Request, res: Response) => {
+app.post("/api/certifications", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCertificationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -72,10 +73,10 @@ app.post("/api/certifications", isAuthenticated, requireRole("admin", "complianc
     logger.error("Error creating certification:", error);
     res.status(500).json({ error: "Failed to create certification" });
   }
-});
+}));
 
 // PATCH /api/certifications/:id - Update certification
-app.patch("/api/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getCertification(req.params.id);
     if (!existing) {
@@ -88,10 +89,10 @@ app.patch("/api/certifications/:id", isAuthenticated, requireRole("admin", "halo
     logger.error("Error updating certification:", error);
     res.status(500).json({ error: "Failed to update certification" });
   }
-});
+}));
 
 // DELETE /api/certifications/:id - Delete certification
-app.delete("/api/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const existing = await storage.getCertification(req.params.id);
     if (!existing) {
@@ -104,7 +105,7 @@ app.delete("/api/certifications/:id", isAuthenticated, requireRole("admin", "hal
     logger.error("Error deleting certification:", error);
     res.status(500).json({ error: "Failed to delete certification" });
   }
-});
+}));
 
 // GET /api/certifications/:id/evidence - Get evidence
 app.get("/api/certifications/:id/evidence", isAuthenticated, async (req: Request, res: Response) => {
@@ -122,7 +123,7 @@ app.get("/api/certifications/:id/evidence", isAuthenticated, async (req: Request
 });
 
 // POST /api/certifications/:id/evidence - Add evidence
-app.post("/api/certifications/:id/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCertificationEvidenceSchema), async (req: Request, res: Response) => {
+app.post("/api/certifications/:id/evidence", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCertificationEvidenceSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const certification = await storage.getCertification(req.params.id);
     if (!certification) {
@@ -140,10 +141,10 @@ app.post("/api/certifications/:id/evidence", isAuthenticated, requireRole("admin
     logger.error("Error creating certification evidence:", error);
     res.status(500).json({ error: "Failed to create evidence" });
   }
-});
+}));
 
 // DELETE /api/certifications/evidence/:id - Delete evidence
-app.delete("/api/certifications/evidence/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.delete("/api/certifications/evidence/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteCertificationEvidence(req.params.id);
     await logAuditEvent(req, "DELETE", "certification_evidence", req.params.id, "Deleted evidence");
@@ -152,6 +153,6 @@ app.delete("/api/certifications/evidence/:id", isAuthenticated, requireRole("adm
     logger.error("Error deleting certification evidence:", error);
     res.status(500).json({ error: "Failed to delete evidence" });
   }
-});
+}));
 
 }

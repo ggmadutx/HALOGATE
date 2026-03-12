@@ -6,6 +6,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { phase2AutomationService } from "../services/phase2AutomationService";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -45,7 +46,7 @@ export function registerBcdrRoutes(app: Express): void {
   logger.info("[Routes] Registering BCDR routes");
 
   const authMiddleware = [isAuthenticated, requireRole(...ALLOWED_ROLES)];
-  app.get("/api/bcdr/plans/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/bcdr/plans/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -69,9 +70,9 @@ export function registerBcdrRoutes(app: Express): void {
       logger.error("[BCDR] Failed to get plan:", error);
       return sendError(res, "Failed to retrieve BCDR plan");
     }
-  });
+  }));
 
-  app.patch("/api/bcdr/plans/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/bcdr/plans/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -105,8 +106,8 @@ export function registerBcdrRoutes(app: Express): void {
       logger.error("[BCDR] Failed to update plan:", error);
       return sendError(res, "Failed to update BCDR plan");
     }
-  });
-  app.patch("/api/bcdr/tests/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  }));
+  app.patch("/api/bcdr/tests/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -163,9 +164,9 @@ export function registerBcdrRoutes(app: Express): void {
       logger.error("[BCDR] Failed to update test:", error);
       return sendError(res, "Failed to update BCDR test");
     }
-  });
+  }));
 
-  app.get("/api/bcdr/dashboard", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/bcdr/dashboard", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -305,5 +306,5 @@ export function registerBcdrRoutes(app: Express): void {
       logger.error("[BCDR] Failed to get dashboard:", error);
       return sendError(res, "Failed to retrieve BCDR dashboard");
     }
-  });
+  }));
 }

@@ -5,6 +5,7 @@ import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { seedMicaCompletionData } from "../seeds/micaCompletionSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   micaUtilityTokenRequirements,
   micaAssetReferencedTokenObligations,
   micaEmoneyTokenObligations,
@@ -37,7 +38,7 @@ async function getOrgId(req: Request, res: Response): Promise<string | null> {
 export function registerMicaCompletionRoutes(app: Express): void {
   logger.info("[Routes] Registering MiCA Completion routes (Utility Token, ART, EMT, CASP)");
 
-  app.get("/api/mica/utility-token-requirements", async (req: Request, res: Response) => {
+  app.get("/api/mica/utility-token-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -48,9 +49,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA utility token requirements", { error });
       apiError(res, 500, "Failed to fetch MiCA utility token requirements");
     }
-  });
+  }));
 
-  app.post("/api/mica/utility-token-requirements", async (req: Request, res: Response) => {
+  app.post("/api/mica/utility-token-requirements", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -64,9 +65,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to create MiCA utility token requirement", { error });
       apiError(res, 500, "Failed to create MiCA utility token requirement");
     }
-  });
+  }));
 
-  app.get("/api/mica/art-obligations", async (req: Request, res: Response) => {
+  app.get("/api/mica/art-obligations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -77,9 +78,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA ART obligations", { error });
       apiError(res, 500, "Failed to fetch MiCA ART obligations");
     }
-  });
+  }));
 
-  app.post("/api/mica/art-obligations", async (req: Request, res: Response) => {
+  app.post("/api/mica/art-obligations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -93,9 +94,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to create MiCA ART obligation", { error });
       apiError(res, 500, "Failed to create MiCA ART obligation");
     }
-  });
+  }));
 
-  app.get("/api/mica/emt-obligations", async (req: Request, res: Response) => {
+  app.get("/api/mica/emt-obligations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -106,9 +107,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA EMT obligations", { error });
       apiError(res, 500, "Failed to fetch MiCA EMT obligations");
     }
-  });
+  }));
 
-  app.post("/api/mica/emt-obligations", async (req: Request, res: Response) => {
+  app.post("/api/mica/emt-obligations", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -122,9 +123,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to create MiCA EMT obligation", { error });
       apiError(res, 500, "Failed to create MiCA EMT obligation");
     }
-  });
+  }));
 
-  app.get("/api/mica/casp-operating-conditions", async (req: Request, res: Response) => {
+  app.get("/api/mica/casp-operating-conditions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -135,9 +136,9 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA CASP operating conditions", { error });
       apiError(res, 500, "Failed to fetch MiCA CASP operating conditions");
     }
-  });
+  }));
 
-  app.post("/api/mica/casp-operating-conditions", async (req: Request, res: Response) => {
+  app.post("/api/mica/casp-operating-conditions", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -151,7 +152,7 @@ export function registerMicaCompletionRoutes(app: Express): void {
       logger.error("Failed to create MiCA CASP operating condition", { error });
       apiError(res, 500, "Failed to create MiCA CASP operating condition");
     }
-  });
+  }));
 
   seedMicaCompletionData().catch(err => {
     logger.error("[MiCA Completion] Seed failed:", err);

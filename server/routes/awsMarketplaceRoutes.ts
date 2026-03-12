@@ -16,6 +16,7 @@ import { nanoid } from "nanoid";
 import { logger } from "../lib/logger";
 import MessageValidator from "sns-validator";
 import {
+import { asyncHandler } from "../asyncHandler";
   resolveCustomer,
   hasActiveSubscription,
   reportPIIScanUsage,
@@ -42,7 +43,7 @@ const snsValidator = new MessageValidator();
  * 3. Creates/links user account
  * 4. Grants access to free tools
  */
-router.get("/register", async (req: Request, res: Response) => {
+router.get("/register", asyncHandler(async (req: Request, res: Response) => {
   try {
     // AWS Marketplace passes the registration token as 'x-amzn-marketplace-token'
     const registrationToken = req.query["x-amzn-marketplace-token"] as string;
@@ -159,7 +160,7 @@ router.get("/register", async (req: Request, res: Response) => {
       </html>
     `);
   }
-});
+}));
 
 /**
  * GET /marketplace/welcome
@@ -259,7 +260,7 @@ router.get("/welcome", (req: Request, res: Response) => {
  * AWS Marketplace sends SNS notifications here for subscription lifecycle events.
  * Must be publicly accessible (no auth required).
  */
-router.post("/sns", async (req: Request, res: Response) => {
+router.post("/sns", asyncHandler(async (req: Request, res: Response) => {
   try {
     const snsMessage = req.body;
 
@@ -334,7 +335,7 @@ router.post("/sns", async (req: Request, res: Response) => {
     // Return 200 anyway to prevent SNS retries for transient errors
     res.status(200).json({ error: "Processing failed" });
   }
-});
+}));
 
 // ==================== SUBSCRIPTION STATUS API ====================
 
@@ -344,7 +345,7 @@ router.post("/sns", async (req: Request, res: Response) => {
  * Check if current user has active AWS Marketplace subscription
  * (Requires authentication)
  */
-router.get("/api/status", async (req: Request, res: Response) => {
+router.get("/api/status", asyncHandler(async (req: Request, res: Response) => {
   try {
     // @ts-ignore - req.user is set by auth middleware
     const userId = req.user?.id;
@@ -389,7 +390,7 @@ router.get("/api/status", async (req: Request, res: Response) => {
     logger.error("[AWSMarketplace] Failed to check subscription status", { error });
     res.status(500).json({ error: "Failed to check subscription" });
   }
-});
+}));
 
 /**
  * POST /api/marketplace/report-usage
@@ -397,7 +398,7 @@ router.get("/api/status", async (req: Request, res: Response) => {
  * Report usage to AWS Marketplace (called after scan or verification)
  * (Requires authentication)
  */
-router.post("/api/report-usage", async (req: Request, res: Response) => {
+router.post("/api/report-usage", asyncHandler(async (req: Request, res: Response) => {
   try {
     const schema = z.object({
       action: z.enum(["pii-scan", "hash-verification"]),
@@ -441,7 +442,7 @@ router.post("/api/report-usage", async (req: Request, res: Response) => {
     logger.error("[AWSMarketplace] Failed to report usage", { error });
     res.status(500).json({ error: "Failed to report usage" });
   }
-});
+}));
 
 // ==================== ADMIN / DEBUG ====================
 

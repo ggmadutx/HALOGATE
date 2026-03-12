@@ -14,6 +14,7 @@ import {
 } from "docx";
 import crypto from "crypto";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
   // Privacy Impact Assessment (PIA) Routes
@@ -24,7 +25,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
     return `${prefix}-${timestamp}-${random}`;
   }
 
-  app.get("/api/privacy-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const pias = await storage.getPrivacyImpactAssessments();
       res.json(pias);
@@ -32,9 +33,9 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error fetching PIAs:", error);
       res.status(500).json({ error: "Failed to fetch privacy impact assessments" });
     }
-  });
+  }));
 
-  app.get("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const pia = await storage.getPrivacyImpactAssessment(id);
@@ -46,7 +47,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error fetching PIA:", error);
       res.status(500).json({ error: "Failed to fetch privacy impact assessment" });
     }
-  });
+  }));
 
   const piaCreateSchema = insertPrivacyImpactAssessmentSchema.extend({
     dataLifecycleMapping: z.array(z.object({
@@ -77,7 +78,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
     reviewSchedule: z.string().optional(),
   });
 
-  app.post("/api/privacy-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.PIAS), validateBody(piaCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/privacy-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), enforceUsageLimit(METERED_METRICS.PIAS), validateBody(piaCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const pia = await storage.createPrivacyImpactAssessment({
@@ -90,9 +91,9 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error creating PIA:", error);
       res.status(500).json({ error: "Failed to create privacy impact assessment" });
     }
-  });
+  }));
 
-  app.patch("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(piaCreateSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(piaCreateSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -153,10 +154,10 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error updating PIA:", error);
       res.status(500).json({ error: "Failed to update privacy impact assessment" });
     }
-  });
+  }));
 
   // PIA Export to DOCX with Industry-Standard Formatting
-  app.get("/api/privacy-impact-assessments/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/privacy-impact-assessments/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const pia = await storage.getPrivacyImpactAssessment(id);
@@ -527,7 +528,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error exporting PIA:", error);
       res.status(500).json({ error: "Failed to export privacy impact assessment" });
     }
-  });
+  }));
 
   // Data Protection Impact Assessment (DPIA) Routes - GDPR Article 35
   function generateDpiaNumber(): string {
@@ -537,7 +538,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
     return `${prefix}-${timestamp}-${random}`;
   }
 
-  app.get("/api/data-protection-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/data-protection-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const dpias = await storage.getDataProtectionImpactAssessments();
       res.json(dpias);
@@ -545,9 +546,9 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error fetching DPIAs:", error);
       res.status(500).json({ error: "Failed to fetch data protection impact assessments" });
     }
-  });
+  }));
 
-  app.get("/api/data-protection-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/data-protection-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const dpia = await storage.getDataProtectionImpactAssessment(id);
@@ -559,7 +560,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error fetching DPIA:", error);
       res.status(500).json({ error: "Failed to fetch data protection impact assessment" });
     }
-  });
+  }));
 
   const dpiaCreateSchema = z.object({
     projectName: z.string().min(1, "Project name is required"),
@@ -633,7 +634,7 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
     status: z.enum(["draft", "in_review", "pending_dpo_approval", "approved", "approved_with_conditions", "rejected", "requires_consultation", "archived"]).optional(),
   });
 
-  app.post("/api/data-protection-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dpiaCreateSchema), async (req: Request, res: Response) => {
+  app.post("/api/data-protection-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dpiaCreateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const data = { ...req.body };
@@ -684,9 +685,9 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error creating DPIA:", error);
       res.status(500).json({ error: "Failed to create data protection impact assessment" });
     }
-  });
+  }));
 
-  app.patch("/api/data-protection-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dpiaCreateSchema.partial()), async (req: Request, res: Response) => {
+  app.patch("/api/data-protection-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dpiaCreateSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -798,10 +799,10 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error updating DPIA:", error);
       res.status(500).json({ error: "Failed to update data protection impact assessment" });
     }
-  });
+  }));
 
   // DPIA Export to DOCX with Industry-Standard Formatting
-  app.get("/api/data-protection-impact-assessments/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/data-protection-impact-assessments/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const dpia = await storage.getDataProtectionImpactAssessment(id);
@@ -1311,10 +1312,10 @@ export function registerLevel2ComplianceAssessmentRoutes(app: Express): void {
       logger.error("Error exporting DPIA:", error);
       res.status(500).json({ error: "Failed to export data protection impact assessment" });
     }
-  });
+  }));
 
   // Policy Seeding Endpoint
-  app.post("/api/policies/seed", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.post("/api/policies/seed", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const existingPolicies = await storage.getPolicies();
       if (existingPolicies.length > 0) {
@@ -5531,7 +5532,7 @@ DOCUMENTATION RETENTION
       logger.error("Error seeding policies:", error);
       res.status(500).json({ error: "Failed to seed policies" });
     }
-  });
+  }));
 
   // Certificate of Data Destruction Routes
   function generateCertificateNumber(): string {
@@ -5542,7 +5543,7 @@ DOCUMENTATION RETENTION
   }
 
   // Get all destruction certificates
-  app.get("/api/destruction-certificates", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/destruction-certificates", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const certificates = await storage.getDestructionCertificates();
       res.json(certificates);
@@ -5550,10 +5551,10 @@ DOCUMENTATION RETENTION
       logger.error("Error fetching destruction certificates:", error);
       res.status(500).json({ error: "Failed to fetch destruction certificates" });
     }
-  });
+  }));
 
   // Get single destruction certificate
-  app.get("/api/destruction-certificates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/destruction-certificates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const certificate = await storage.getDestructionCertificate(id);
@@ -5565,13 +5566,13 @@ DOCUMENTATION RETENTION
       logger.error("Error fetching destruction certificate:", error);
       res.status(500).json({ error: "Failed to fetch destruction certificate" });
     }
-  });
+  }));
 
   // Partial update schema for destruction certificates
   const updateDestructionCertificateSchema = insertDestructionCertificateSchema.partial().omit({ certificateNumber: true });
 
   // Create destruction certificate
-  app.post("/api/destruction-certificates", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDestructionCertificateSchema.omit({ certificateNumber: true })), async (req: Request, res: Response) => {
+  app.post("/api/destruction-certificates", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDestructionCertificateSchema.omit({ certificateNumber: true })), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;
@@ -5596,10 +5597,10 @@ DOCUMENTATION RETENTION
       logger.error("Error creating destruction certificate:", error);
       res.status(500).json({ error: "Failed to create destruction certificate" });
     }
-  });
+  }));
 
   // Update destruction certificate
-  app.patch("/api/destruction-certificates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(updateDestructionCertificateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/destruction-certificates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(updateDestructionCertificateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -5627,10 +5628,10 @@ DOCUMENTATION RETENTION
       logger.error("Error updating destruction certificate:", error);
       res.status(500).json({ error: "Failed to update destruction certificate" });
     }
-  });
+  }));
 
   // Export destruction certificate to DOCX
-  app.get("/api/destruction-certificates/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), async (req: Request, res: Response) => {
+  app.get("/api/destruction-certificates/:id/export", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const user = req.user as any;
@@ -5839,10 +5840,10 @@ DOCUMENTATION RETENTION
       logger.error("Error exporting destruction certificate:", error);
       res.status(500).json({ error: "Failed to export destruction certificate" });
     }
-  });
+  }));
 
   // Pricing Inquiries - Public submission
-  app.post("/api/pricing/inquiry", validateBody(insertPricingInquirySchema), async (req: Request, res: Response) => {
+  app.post("/api/pricing/inquiry", validateBody(insertPricingInquirySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const inquiry = await storage.createPricingInquiry(req.body);
       res.status(201).json(inquiry);
@@ -5850,10 +5851,10 @@ DOCUMENTATION RETENTION
       logger.error("Error creating pricing inquiry:", error);
       res.status(500).json({ error: "Failed to submit inquiry" });
     }
-  });
+  }));
 
   // Pricing Inquiries - Admin access
-  app.get("/api/pricing/inquiries", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.get("/api/pricing/inquiries", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const inquiries = await storage.getPricingInquiries();
       res.json(inquiries);
@@ -5861,9 +5862,9 @@ DOCUMENTATION RETENTION
       logger.error("Error fetching pricing inquiries:", error);
       res.status(500).json({ error: "Failed to fetch inquiries" });
     }
-  });
+  }));
 
-  app.patch("/api/pricing/inquiries/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.patch("/api/pricing/inquiries/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const inquiry = await storage.updatePricingInquiry(req.params.id, req.body);
       if (!inquiry) {
@@ -5874,7 +5875,7 @@ DOCUMENTATION RETENTION
       logger.error("Error updating pricing inquiry:", error);
       res.status(500).json({ error: "Failed to update inquiry" });
     }
-  });
+  }));
 
   // =====================================================
 

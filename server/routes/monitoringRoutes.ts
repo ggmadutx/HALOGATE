@@ -9,6 +9,7 @@ import { eq, and, or, desc, ne, count } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../inputValidation";
 import { insertAuditFindingSchema, insertDsarSlaConfigSchema, insertKpiMetricSchema, insertMaturityAssessmentSchema, insertMaturityQuestionSchema, insertMaturityResponseSchema, insertPiaTemplateSchema, insertPrivacyRiskRegisterSchema, insertRopaRecordSchema, insertTransferImpactAssessmentSchema } from "@shared/schema";
 import { phase2AutomationService } from "../services/phase2AutomationService";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerDpaDatasetMonitoringRoutes(app: Express) {
 // --- DPA Expiry Monitoring (HIGH FIX #5: GDPR Article 28 Compliance) ---
@@ -31,7 +32,7 @@ app.get("/api/dpas/:id/expiry-status", isAuthenticated, async (req: Request, res
   }
 });
 
-app.get("/api/dpas/expiry/check", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/dpas/expiry/check", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DpaExpiryMonitorService } = await import("../services/dpaExpiryMonitorService");
     const result = await DpaExpiryMonitorService.checkDpaExpiry();
@@ -47,9 +48,9 @@ app.get("/api/dpas/expiry/check", isAuthenticated, requireRole("admin", "complia
     logger.error("Error checking DPA expiry:", error);
     res.status(500).json({ error: "Failed to check DPA expiry" });
   }
-});
+}));
 
-app.get("/api/dpas/expiry/report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/dpas/expiry/report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DpaExpiryMonitorService } = await import("../services/dpaExpiryMonitorService");
     const report = await DpaExpiryMonitorService.generateComplianceReport();
@@ -61,7 +62,7 @@ app.get("/api/dpas/expiry/report", isAuthenticated, requireRole("admin", "compli
     logger.error("Error generating DPA expiry report:", error);
     res.status(500).json({ error: "Failed to generate DPA expiry report" });
   }
-});
+}));
 
 // --- Dataset Expiry Monitoring (30-day advance notifications) ---
 app.get("/api/datasets/:datasetId/expiry-status", isAuthenticated, async (req: Request, res: Response) => {
@@ -83,7 +84,7 @@ app.get("/api/datasets/:datasetId/expiry-status", isAuthenticated, async (req: R
   }
 });
 
-app.get("/api/datasets/expiry/check", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/datasets/expiry/check", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DatasetExpiryMonitorService } = await import("../services/datasetExpiryMonitorService");
     const result = await DatasetExpiryMonitorService.checkDatasetExpiry();
@@ -99,9 +100,9 @@ app.get("/api/datasets/expiry/check", isAuthenticated, requireRole("admin", "com
     logger.error("Error checking dataset expiry:", error);
     res.status(500).json({ error: "Failed to check dataset expiry" });
   }
-});
+}));
 
-app.get("/api/datasets/expiry/report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/datasets/expiry/report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DatasetExpiryMonitorService } = await import("../services/datasetExpiryMonitorService");
     const report = await DatasetExpiryMonitorService.generateComplianceReport();
@@ -113,7 +114,7 @@ app.get("/api/datasets/expiry/report", isAuthenticated, requireRole("admin", "co
     logger.error("Error generating dataset expiry report:", error);
     res.status(500).json({ error: "Failed to generate dataset expiry report" });
   }
-});
+}));
 
 // Controls & Frameworks routes moved to server/routes/controlsFrameworks.ts
 
@@ -147,7 +148,7 @@ app.get("/api/ropa/:id", isAuthenticated, async (req: Request, res: Response) =>
   }
 });
 
-app.post("/api/ropa", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRopaRecordSchema), async (req: Request, res: Response) => {
+app.post("/api/ropa", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertRopaRecordSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     // HIGH FIX #9: ROPA GDPR Article 30 mandatory field validation
     const data = req.body;
@@ -226,9 +227,9 @@ app.post("/api/ropa", isAuthenticated, requireRole("admin", "compliance_officer"
     logger.error("Error creating RoPA record:", error);
     res.status(500).json({ error: "Failed to create RoPA record" });
   }
-});
+}));
 
-app.patch("/api/ropa/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/ropa/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const updateData = req.body;
 
@@ -258,7 +259,7 @@ app.patch("/api/ropa/:id", isAuthenticated, requireRole("admin", "halogate_admin
     logger.error("Error updating RoPA record:", error);
     res.status(500).json({ error: "Failed to update RoPA record" });
   }
-});
+}));
 
 // Transfer Impact Assessments
 app.get("/api/transfer-impact-assessments", isAuthenticated, async (req: Request, res: Response) => {
@@ -284,7 +285,7 @@ app.get("/api/transfer-impact-assessments/:id", isAuthenticated, async (req: Req
   }
 });
 
-app.post("/api/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTransferImpactAssessmentSchema), async (req: Request, res: Response) => {
+app.post("/api/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTransferImpactAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const tia = await storage.createTia(req.body);
     res.status(201).json(tia);
@@ -292,9 +293,9 @@ app.post("/api/transfer-impact-assessments", isAuthenticated, requireRole("admin
     logger.error("Error creating TIA:", error);
     res.status(500).json({ error: "Failed to create TIA" });
   }
-});
+}));
 
-app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const updateData = req.body;
@@ -366,7 +367,7 @@ app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("
     logger.error("Error updating TIA:", error);
     res.status(500).json({ error: "Failed to update TIA" });
   }
-});
+}));
 
 // Privacy Risk Register
 // Sprint 3.3: Added caching for privacy risks list
@@ -422,7 +423,7 @@ app.get("/api/privacy-risks/:id", isAuthenticated, async (req: Request, res: Res
   }
 });
 
-app.post("/api/privacy-risks", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyRiskRegisterSchema), async (req: Request, res: Response) => {
+app.post("/api/privacy-risks", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPrivacyRiskRegisterSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const data = { ...req.body };
 
@@ -473,9 +474,9 @@ app.post("/api/privacy-risks", isAuthenticated, requireRole("admin", "compliance
     logger.error("Error creating privacy risk:", error);
     res.status(500).json({ error: "Failed to create privacy risk" });
   }
-});
+}));
 
-app.patch("/api/privacy-risks/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+app.patch("/api/privacy-risks/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const updateData = { ...req.body };
 
@@ -599,7 +600,7 @@ app.patch("/api/privacy-risks/:id", isAuthenticated, requireRole("admin", "halog
     logger.error("Error updating privacy risk:", error);
     res.status(500).json({ error: "Failed to update privacy risk" });
   }
-});
+}));
 
 // ============================================
 // GAP ANALYSIS ROUTES
@@ -635,7 +636,7 @@ app.get("/api/maturity-assessments/:id", isAuthenticated, async (req: Request, r
   }
 });
 
-app.post("/api/maturity-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertMaturityAssessmentSchema), async (req: Request, res: Response) => {
+app.post("/api/maturity-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertMaturityAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const assessmentNumber = `MA-${Date.now().toString(36).toUpperCase()}`;
     const assessment = await storage.createMaturityAssessment({
@@ -647,7 +648,7 @@ app.post("/api/maturity-assessments", isAuthenticated, requireRole("admin", "com
     logger.error("Error creating maturity assessment:", error);
     res.status(500).json({ error: "Failed to create maturity assessment" });
   }
-});
+}));
 
 const maturityAssessmentUpdateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -659,7 +660,7 @@ const maturityAssessmentUpdateSchema = z.object({
   completedAt: z.string().optional(),
 });
 
-app.patch("/api/maturity-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(maturityAssessmentUpdateSchema), async (req: Request, res: Response) => {
+app.patch("/api/maturity-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(maturityAssessmentUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const updateData = req.body;
 
@@ -717,7 +718,7 @@ app.patch("/api/maturity-assessments/:id", isAuthenticated, requireRole("admin",
     logger.error("Error updating maturity assessment:", error);
     res.status(500).json({ error: "Failed to update maturity assessment" });
   }
-});
+}));
 
 // Maturity Questions
 app.get("/api/maturity-questions", isAuthenticated, async (req: Request, res: Response) => {
@@ -740,7 +741,7 @@ app.get("/api/maturity-questions/domain/:domain", isAuthenticated, async (req: R
   }
 });
 
-app.post("/api/maturity-questions", isAuthenticated, requireRole("admin"), validateBody(insertMaturityQuestionSchema), async (req: Request, res: Response) => {
+app.post("/api/maturity-questions", isAuthenticated, requireRole("admin"), validateBody(insertMaturityQuestionSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const question = await storage.createMaturityQuestion(req.body);
     res.status(201).json(question);
@@ -748,7 +749,7 @@ app.post("/api/maturity-questions", isAuthenticated, requireRole("admin"), valid
     logger.error("Error creating maturity question:", error);
     res.status(500).json({ error: "Failed to create maturity question" });
   }
-});
+}));
 
 // Maturity Responses
 app.get("/api/maturity-responses/:assessmentId", isAuthenticated, async (req: Request, res: Response) => {
@@ -761,7 +762,7 @@ app.get("/api/maturity-responses/:assessmentId", isAuthenticated, async (req: Re
   }
 });
 
-app.post("/api/maturity-responses", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertMaturityResponseSchema), async (req: Request, res: Response) => {
+app.post("/api/maturity-responses", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertMaturityResponseSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const response = await storage.createMaturityResponse(req.body);
     res.status(201).json(response);
@@ -769,7 +770,7 @@ app.post("/api/maturity-responses", isAuthenticated, requireRole("admin", "compl
     logger.error("Error creating maturity response:", error);
     res.status(500).json({ error: "Failed to create maturity response" });
   }
-});
+}));
 
 const maturityResponseUpdateSchema = z.object({
   currentScore: z.number().optional(),
@@ -779,7 +780,7 @@ const maturityResponseUpdateSchema = z.object({
   actionItems: z.array(z.string()).optional(),
 });
 
-app.patch("/api/maturity-responses/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(maturityResponseUpdateSchema), async (req: Request, res: Response) => {
+app.patch("/api/maturity-responses/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(maturityResponseUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const response = await storage.updateMaturityResponse(req.params.id, req.body);
     if (!response) {
@@ -790,7 +791,7 @@ app.patch("/api/maturity-responses/:id", isAuthenticated, requireRole("admin", "
     logger.error("Error updating maturity response:", error);
     res.status(500).json({ error: "Failed to update maturity response" });
   }
-});
+}));
 
 // Audit Findings
 app.get("/api/audit-findings", isAuthenticated, async (req: Request, res: Response) => {
@@ -822,7 +823,7 @@ app.get("/api/audit-findings/:id", isAuthenticated, async (req: Request, res: Re
   }
 });
 
-app.post("/api/audit-findings", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertAuditFindingSchema), async (req: Request, res: Response) => {
+app.post("/api/audit-findings", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertAuditFindingSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const count = await storage.getAuditFindingsCount();
     const findingNumber = `AF-${String(count + 1).padStart(3, '0')}`;
@@ -847,7 +848,7 @@ app.post("/api/audit-findings", isAuthenticated, requireRole("admin", "complianc
     logger.error("Error creating audit finding:", error);
     res.status(500).json({ error: "Failed to create audit finding" });
   }
-});
+}));
 
 const auditFindingUpdateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -865,7 +866,7 @@ const auditFindingUpdateSchema = z.object({
   closedBy: z.string().optional(),
 });
 
-app.patch("/api/audit-findings/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(auditFindingUpdateSchema), async (req: Request, res: Response) => {
+app.patch("/api/audit-findings/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(auditFindingUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const updateData = { ...req.body };
     const user = req.user as any;
@@ -963,7 +964,7 @@ app.patch("/api/audit-findings/:id", isAuthenticated, requireRole("admin", "comp
     logger.error("Error updating audit finding:", error);
     res.status(500).json({ error: "Failed to update audit finding" });
   }
-});
+}));
 
 // KPI Metrics
 app.get("/api/kpi-metrics", isAuthenticated, async (req: Request, res: Response) => {
@@ -987,7 +988,7 @@ app.get("/api/kpi-metrics", isAuthenticated, async (req: Request, res: Response)
   }
 });
 
-app.post("/api/kpi-metrics", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertKpiMetricSchema), async (req: Request, res: Response) => {
+app.post("/api/kpi-metrics", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertKpiMetricSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const metric = await storage.createKpiMetric(req.body);
     res.status(201).json(metric);
@@ -995,7 +996,7 @@ app.post("/api/kpi-metrics", isAuthenticated, requireRole("admin", "compliance_o
     logger.error("Error creating KPI metric:", error);
     res.status(500).json({ error: "Failed to create KPI metric" });
   }
-});
+}));
 
 // PIA Templates
 app.get("/api/pia-templates", isAuthenticated, async (req: Request, res: Response) => {
@@ -1021,7 +1022,7 @@ app.get("/api/pia-templates/:id", isAuthenticated, async (req: Request, res: Res
   }
 });
 
-app.post("/api/pia-templates", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPiaTemplateSchema), async (req: Request, res: Response) => {
+app.post("/api/pia-templates", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertPiaTemplateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const template = await storage.createPiaTemplate(req.body);
     res.status(201).json(template);
@@ -1029,7 +1030,7 @@ app.post("/api/pia-templates", isAuthenticated, requireRole("admin", "compliance
     logger.error("Error creating PIA template:", error);
     res.status(500).json({ error: "Failed to create PIA template" });
   }
-});
+}));
 
 const piaTemplateUpdateSchema = z.object({
   name: z.string().min(1).optional(),
@@ -1046,7 +1047,7 @@ const piaTemplateUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-app.patch("/api/pia-templates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(piaTemplateUpdateSchema), async (req: Request, res: Response) => {
+app.patch("/api/pia-templates/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(piaTemplateUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const template = await storage.updatePiaTemplate(req.params.id, req.body);
     if (!template) {
@@ -1057,7 +1058,7 @@ app.patch("/api/pia-templates/:id", isAuthenticated, requireRole("admin", "compl
     logger.error("Error updating PIA template:", error);
     res.status(500).json({ error: "Failed to update PIA template" });
   }
-});
+}));
 
 // DSAR SLA Config
 app.get("/api/dsar-sla-config", isAuthenticated, async (req: Request, res: Response) => {
@@ -1080,7 +1081,7 @@ app.get("/api/dsar-sla-config/:regulation", isAuthenticated, async (req: Request
   }
 });
 
-app.post("/api/dsar-sla-config", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDsarSlaConfigSchema), async (req: Request, res: Response) => {
+app.post("/api/dsar-sla-config", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertDsarSlaConfigSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const config = await storage.createDsarSlaConfig(req.body);
     res.status(201).json(config);
@@ -1088,7 +1089,7 @@ app.post("/api/dsar-sla-config", isAuthenticated, requireRole("admin", "complian
     logger.error("Error creating DSAR SLA config:", error);
     res.status(500).json({ error: "Failed to create DSAR SLA config" });
   }
-});
+}));
 
 const dsarSlaConfigUpdateSchema = z.object({
   regulation: z.string().optional(),
@@ -1104,7 +1105,7 @@ const dsarSlaConfigUpdateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-app.patch("/api/dsar-sla-config/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dsarSlaConfigUpdateSchema), async (req: Request, res: Response) => {
+app.patch("/api/dsar-sla-config/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(dsarSlaConfigUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const config = await storage.updateDsarSlaConfig(req.params.id, req.body);
     if (!config) {
@@ -1115,6 +1116,6 @@ app.patch("/api/dsar-sla-config/:id", isAuthenticated, requireRole("admin", "com
     logger.error("Error updating DSAR SLA config:", error);
     res.status(500).json({ error: "Failed to update DSAR SLA config" });
   }
-});
+}));
 
 }

@@ -13,6 +13,7 @@ import { db } from "../db";
 import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { nanoid } from "nanoid";
+import { asyncHandler } from "../asyncHandler";
 
 let whitepaperCommentsBootstrapped = false;
 async function ensureWhitepaperCommentsTable(): Promise<void> {
@@ -47,7 +48,7 @@ const commentSchema = z.object({
  * Submit a comment on a whitepaper
  * Privacy-respecting: email is optional and never shared publicly
  */
-router.post("/comments", async (req: Request, res: Response) => {
+router.post("/comments", asyncHandler(async (req: Request, res: Response) => {
   try {
     const data = commentSchema.parse(req.body);
 
@@ -88,7 +89,7 @@ router.post("/comments", async (req: Request, res: Response) => {
       error: "Failed to submit comment. Please try again.",
     });
   }
-});
+}));
 
 /**
  * GET /api/whitepaper/comments/:slug
@@ -96,7 +97,7 @@ router.post("/comments", async (req: Request, res: Response) => {
  * Get approved comments for a whitepaper
  * Only returns moderated/approved comments
  */
-router.get("/comments/:slug", async (req: Request, res: Response) => {
+router.get("/comments/:slug", asyncHandler(async (req: Request, res: Response) => {
   try {
     const slug = req.params.slug;
 
@@ -127,6 +128,6 @@ router.get("/comments/:slug", async (req: Request, res: Response) => {
       error: "Failed to fetch comments",
     });
   }
-});
+}));
 
 export default router;

@@ -25,6 +25,7 @@ import { vatValidationService } from '../services/vatValidationService';
 import { logger } from '../lib/logger';
 import { generateInvoicePDF } from '../services/invoicePdfService';
 import { sendInvoiceCreated, sendPaymentReceived, sendPaymentFailed } from '../services/emailService';
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -36,7 +37,7 @@ const router = Router();
  * POST /api/billing/account
  * Create or update billing account with VAT validation
  */
-router.post('/account', isAuthenticated, requireRole('admin', 'owner'), async (req: Request, res: Response) => {
+router.post('/account', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const orgProfileId = user.claims.org_id;
 
@@ -172,7 +173,7 @@ router.post('/account', isAuthenticated, requireRole('admin', 'owner'), async (r
       error: 'Failed to create billing account',
     });
   }
-});
+}));
 
 /**
  * GET /api/billing/account

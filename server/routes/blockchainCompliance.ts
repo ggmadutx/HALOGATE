@@ -22,6 +22,7 @@ import {
   complianceGapRecords,
 } from "@shared/schema";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerBlockchainComplianceRoutes(app: Express): void {
   logger.info("[Routes] Registering blockchain compliance routes");
@@ -281,7 +282,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/paths/:pathId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/paths/:pathId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { pathId } = req.params;
       const user = req.user as any;
@@ -315,9 +316,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error starting readiness path:", error);
       res.status(500).json({ error: "Failed to start readiness path" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-readiness/paths/:pathId/milestones/:milestoneId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/paths/:pathId/milestones/:milestoneId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { pathId, milestoneId } = req.params;
       const { milestoneName, progressPercent } = req.body;
@@ -346,7 +347,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error completing milestone:", error);
       res.status(500).json({ error: "Failed to complete milestone" });
     }
-  });
+  }));
 
   // Compliance Playbooks - Tactical guides with step tracking
   app.get("/api/blockchain-readiness/playbooks", isAuthenticated, async (req: Request, res: Response) => {
@@ -379,7 +380,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/playbooks/:playbookId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/playbooks/:playbookId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { playbookId } = req.params;
       const user = req.user as any;
@@ -413,9 +414,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error starting playbook:", error);
       res.status(500).json({ error: "Failed to start playbook" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-readiness/playbooks/:playbookId/steps/:stepId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/playbooks/:playbookId/steps/:stepId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { playbookId, stepId } = req.params;
       const { stepName, completedSteps, totalSteps } = req.body;
@@ -451,7 +452,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error completing playbook step:", error);
       res.status(500).json({ error: "Failed to complete playbook step" });
     }
-  });
+  }));
 
   // Compliance Processes - Recurring workflows with frequency tracking
   app.get("/api/blockchain-readiness/processes", isAuthenticated, async (req: Request, res: Response) => {
@@ -489,7 +490,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/processes/:processId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/processes/:processId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { processId } = req.params;
       const { processName, frequency, owner } = req.body;
@@ -518,7 +519,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error completing process:", error);
       res.status(500).json({ error: "Failed to complete process" });
     }
-  });
+  }));
 
   // Audit Readiness Dashboard - Real-time scoring across frameworks
   app.get("/api/blockchain-readiness/audit-scores", isAuthenticated, async (req: Request, res: Response) => {
@@ -542,7 +543,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/audit-scores/:framework/update", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/audit-scores/:framework/update", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { framework } = req.params;
       const { newScore, previousScore, frameworkId } = req.body;
@@ -574,9 +575,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error updating audit score:", error);
       res.status(500).json({ error: "Failed to update audit score" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-readiness/gaps", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/gaps", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { framework, gapTitle, gapSeverity, frameworkId } = req.body;
       const user = req.user as any;
@@ -601,9 +602,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error creating gap:", error);
       res.status(500).json({ error: "Failed to create gap" });
     }
-  });
+  }));
 
-  app.post("/api/blockchain-readiness/gaps/:gapId/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/gaps/:gapId/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { gapId } = req.params;
       const { framework, gapTitle } = req.body;
@@ -625,7 +626,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       logger.error("Error resolving gap:", error);
       res.status(500).json({ error: "Failed to resolve gap" });
     }
-  });
+  }));
 
   // ==========================================
   // Blockchain Compliance API Routes

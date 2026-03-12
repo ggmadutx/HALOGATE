@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 import {
   getAgents,
   getAgent,
@@ -16,7 +17,7 @@ import {
 export function registerAutonomousAgentRoutes(app: Express): void {
 
   // ==================== AUTONOMOUS COMPLIANCE AGENTS ====================
-  app.get("/api/agents", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/agents", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const agents = await getAgents();
       res.json({ success: true, data: agents });
@@ -24,9 +25,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error fetching agents:", error);
       res.status(500).json({ error: error.message || "Failed to fetch agents" });
     }
-  });
+  }));
 
-  app.get("/api/agents/:agentId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/agents/:agentId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { agentId } = req.params;
       const agent = await getAgent(agentId);
@@ -39,9 +40,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error fetching agent:", error);
       res.status(500).json({ error: error.message || "Failed to fetch agent" });
     }
-  });
+  }));
 
-  app.get("/api/agents/alerts/all", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/agents/alerts/all", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { agentId, severity, status, limit } = req.query;
       const alerts = await getAgentAlerts({
@@ -55,9 +56,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error fetching agent alerts:", error);
       res.status(500).json({ error: error.message || "Failed to fetch alerts" });
     }
-  });
+  }));
 
-  app.post("/api/agents/:agentId/run", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/agents/:agentId/run", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { agentId } = req.params;
       const result = await runAgent(agentId);
@@ -66,9 +67,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error running agent:", error);
       res.status(500).json({ error: error.message || "Failed to run agent" });
     }
-  });
+  }));
 
-  app.get("/api/agents/metrics/aggregate", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/agents/metrics/aggregate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const metrics = await getAgentMetrics();
       res.json({ success: true, data: metrics });
@@ -76,9 +77,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error fetching agent metrics:", error);
       res.status(500).json({ error: error.message || "Failed to fetch metrics" });
     }
-  });
+  }));
 
-  app.patch("/api/agents/:agentId/status", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/agents/:agentId/status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { agentId } = req.params;
       const { status } = req.body;
@@ -92,9 +93,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error updating agent status:", error);
       res.status(500).json({ error: error.message || "Failed to update agent status" });
     }
-  });
+  }));
 
-  app.post("/api/agents/alerts/:alertId/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/agents/alerts/:alertId/acknowledge", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { alertId } = req.params;
       const success = await acknowledgeAgentAlert(alertId);
@@ -107,9 +108,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error acknowledging alert:", error);
       res.status(500).json({ error: error.message || "Failed to acknowledge alert" });
     }
-  });
+  }));
 
-  app.post("/api/agents/alerts/:alertId/resolve", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/agents/alerts/:alertId/resolve", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { alertId } = req.params;
       const success = await resolveAgentAlert(alertId);
@@ -122,9 +123,9 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error resolving alert:", error);
       res.status(500).json({ error: error.message || "Failed to resolve alert" });
     }
-  });
+  }));
 
-  app.post("/api/agents/alerts/:alertId/dismiss", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/agents/alerts/:alertId/dismiss", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { alertId } = req.params;
       const success = await dismissAgentAlert(alertId);
@@ -137,5 +138,5 @@ export function registerAutonomousAgentRoutes(app: Express): void {
       logger.error("Error dismissing alert:", error);
       res.status(500).json({ error: error.message || "Failed to dismiss alert" });
     }
-  });
+  }));
 }

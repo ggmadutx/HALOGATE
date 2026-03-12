@@ -8,6 +8,7 @@ import { perUserRateLimiter } from "../middleware/userRateLimiter";
 import { strictRateLimiter } from "../middleware/security";
 import type { SubscriptionTier } from "@shared/schema";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
+import { asyncHandler } from "../asyncHandler";
 
 const connectorApiKeySchema = z.object({
   orgProfileId: z.string().max(255).optional(),
@@ -110,7 +111,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   });
 
   // Integration Hub - Inbound Webhook
-  app.post("/api/integrations/webhook/:orgId", async (req: Request, res: Response) => {
+  app.post("/api/integrations/webhook/:orgId", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { processWebhookWithResilience } = await import("../integrationHub");
       const crypto = require("crypto");
@@ -162,7 +163,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       logger.error("Error processing webhook:", error);
       res.status(500).json({ error: "Failed to process webhook" });
     }
-  });
+  }));
 
   // Integration Hub - Connector Status
   app.get("/api/integrations/status/:orgId", isAuthenticated, async (req: Request, res: Response) => {
@@ -181,7 +182,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   });
 
   // Integration Hub - Generate API Key for Connector
-  app.post("/api/integrations/connectors/:connectorId/api-key", isAuthenticated, validateBody(connectorApiKeySchema), async (req: Request, res: Response) => {
+  app.post("/api/integrations/connectors/:connectorId/api-key", isAuthenticated, validateBody(connectorApiKeySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { generateIntegrationApiKey } = await import("../integrationHub");
       const orgProfileId = (req as any).user?.orgProfileId || null;
@@ -200,14 +201,14 @@ export function registerRegulatoryEndpoints(app: Express) {
       logger.error("Error generating API key:", error);
       res.status(500).json({ error: "Failed to generate API key" });
     }
-  });
+  }));
 
   // ============================================
   // AI POLICY GAP ANALYSIS ROUTES
   // ============================================
 
   // AI Policy Gap - Detect gaps
-  app.get("/api/ai/policy-gaps/:orgId", isAuthenticated, perUserRateLimiter({ max: 30, windowMs: 60000 }), async (req: Request, res: Response) => {
+  app.get("/api/ai/policy-gaps/:orgId", isAuthenticated, perUserRateLimiter({ max: 30, windowMs: 60000 }), asyncHandler(async (req: Request, res: Response) => {
     try {
       const userOrgId = getSecureOrgProfileId(req);
       if (userOrgId && req.params.orgId !== userOrgId) {
@@ -223,7 +224,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       logger.error("Error detecting policy gaps:", error);
       res.status(500).json({ error: "Failed to detect policy gaps" });
     }
-  });
+  }));
 
   // AI Policy Gap - One-click remediation
   app.post("/api/ai/remediate/:orgId/:gapId", isAuthenticated, strictRateLimiter, async (req: Request, res: Response) => {
@@ -424,7 +425,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   });
 
   // Submit a security assessment
-  app.post("/api/security-assessment/submit", isAuthenticated, validateBody(securityAssessmentSubmitSchema), async (req: Request, res: Response) => {
+  app.post("/api/security-assessment/submit", isAuthenticated, validateBody(securityAssessmentSubmitSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
       const { orgProfileId, responses, isOnboarding } = req.body;
@@ -443,10 +444,10 @@ export function registerRegulatoryEndpoints(app: Express) {
       logger.error("Error submitting security assessment:", error);
       res.status(500).json({ error: "Failed to submit assessment" });
     }
-  });
+  }));
 
   // Submit with default responses (for "Complete Later")
-  app.post("/api/security-assessment/submit-defaults", isAuthenticated, validateBody(securityAssessmentDefaultsSchema), async (req: Request, res: Response) => {
+  app.post("/api/security-assessment/submit-defaults", isAuthenticated, validateBody(securityAssessmentDefaultsSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { securityAssessmentService } = await import("../securityAssessment");
       const { orgProfileId, isOnboarding } = req.body;
@@ -467,5 +468,5 @@ export function registerRegulatoryEndpoints(app: Express) {
       logger.error("Error submitting default security assessment:", error);
       res.status(500).json({ error: "Failed to submit assessment" });
     }
-  });
+  }));
 }

@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { zkProofService } from "../services/zkProofService";
 import { z } from "zod";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ const balanceProofSchema = z.object({
   threshold: z.string().min(1),
 });
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId ? String(user.orgId) : undefined;
@@ -45,9 +46,9 @@ router.get("/", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error fetching proofs:", error);
     res.status(500).json({ error: "Failed to fetch proofs" });
   }
-});
+}));
 
-router.get("/circuits", async (req: Request, res: Response) => {
+router.get("/circuits", asyncHandler(async (req: Request, res: Response) => {
   try {
     logger.info("[ZKProofRoutes] Fetching available circuits");
     const circuits = await zkProofService.getAvailableCircuits();
@@ -60,9 +61,9 @@ router.get("/circuits", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error fetching circuits:", error);
     res.status(500).json({ error: "Failed to fetch circuits" });
   }
-});
+}));
 
-router.post("/request", async (req: Request, res: Response) => {
+router.post("/request", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id || "anonymous";
@@ -108,9 +109,9 @@ router.post("/request", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error creating proof request:", error);
     res.status(500).json({ error: "Failed to create proof request" });
   }
-});
+}));
 
-router.post("/compliance", async (req: Request, res: Response) => {
+router.post("/compliance", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId ? String(user.orgId) : undefined;
@@ -150,9 +151,9 @@ router.post("/compliance", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error generating compliance proof:", error);
     res.status(500).json({ error: "Failed to generate compliance proof" });
   }
-});
+}));
 
-router.post("/balance", async (req: Request, res: Response) => {
+router.post("/balance", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId ? String(user.orgId) : undefined;
@@ -192,9 +193,9 @@ router.post("/balance", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error generating balance proof:", error);
     res.status(500).json({ error: "Failed to generate balance proof" });
   }
-});
+}));
 
-router.get("/:id", async (req: Request, res: Response) => {
+router.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     logger.info(`[ZKProofRoutes] Fetching proof ${id}`);
@@ -222,9 +223,9 @@ router.get("/:id", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error fetching proof:", error);
     res.status(500).json({ error: "Failed to fetch proof" });
   }
-});
+}));
 
-router.post("/:id/verify", async (req: Request, res: Response) => {
+router.post("/:id/verify", asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     logger.info(`[ZKProofRoutes] Verifying proof ${id}`);
@@ -241,9 +242,9 @@ router.post("/:id/verify", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error verifying proof:", error);
     res.status(500).json({ error: "Failed to verify proof" });
   }
-});
+}));
 
-router.get("/request/:id", async (req: Request, res: Response) => {
+router.get("/request/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     logger.info(`[ZKProofRoutes] Fetching proof request ${id}`);
@@ -259,6 +260,6 @@ router.get("/request/:id", async (req: Request, res: Response) => {
     logger.error("[ZKProofRoutes] Error fetching proof request:", error);
     res.status(500).json({ error: "Failed to fetch proof request" });
   }
-});
+}));
 
 export default router;

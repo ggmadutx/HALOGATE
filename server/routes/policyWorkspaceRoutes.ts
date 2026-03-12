@@ -25,6 +25,7 @@ import {
   insertPolicyDraftSchema, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema,
 } from "@shared/schema";
 import {
+import { asyncHandler } from "../asyncHandler";
   linkPolicyToControl,
   unlinkPolicyFromControl,
   getPolicyControls,
@@ -509,7 +510,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   });
 
   // POST /api/policy-drafts/:id/publish - Publish draft as active policy
-  app.post("/api/policy-drafts/:id/publish", isAuthenticated, strictRateLimiter, auditLog('publish_policy_draft'), async (req: Request, res: Response) => {
+  app.post("/api/policy-drafts/:id/publish", isAuthenticated, strictRateLimiter, auditLog('publish_policy_draft'), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const { versionType = "minor" } = req.body; // "major" or "minor" (default: minor)
@@ -604,7 +605,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       logger.error("Error publishing policy draft:", error);
       res.status(500).json({ error: error.message || "Failed to publish policy draft" });
     }
-  });
+  }));
 
   // GET /api/policy-version-history - Get version history (optionally filtered by policyId)
   app.get("/api/policy-version-history", isAuthenticated, async (req: Request, res: Response) => {
@@ -1183,7 +1184,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   });
 
   // POST /api/controls/create-from-suggestion - Create enterprise control from AI suggestion
-  app.post("/api/controls/create-from-suggestion", isAuthenticated, requireRole("admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/controls/create-from-suggestion", isAuthenticated, requireRole("admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -1252,10 +1253,10 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       logger.error("Error creating control from suggestion:", error);
       res.status(500).json({ error: error.message || "Failed to create control" });
     }
-  });
+  }));
 
   // POST /api/controls/create-bulk-from-suggestions - Create multiple controls from AI suggestions
-  app.post("/api/controls/create-bulk-from-suggestions", isAuthenticated, requireRole("admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.post("/api/controls/create-bulk-from-suggestions", isAuthenticated, requireRole("admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const dbUser = await storage.getUser(user?.claims?.sub);
@@ -1329,7 +1330,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       logger.error("Error bulk creating controls:", error);
       res.status(500).json({ error: error.message || "Failed to bulk create controls" });
     }
-  });
+  }));
 
   app.get("/api/template-library/documents/:documentId/control-suggestions", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -1531,7 +1532,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   });
 
   // GET /api/policies/:id/acknowledgments — list all users who have acknowledged this policy
-  app.get("/api/policies/:id/acknowledgments", isAuthenticated, requireRole("admin", "compliance_officer"), async (req: Request, res: Response) => {
+  app.get("/api/policies/:id/acknowledgments", isAuthenticated, requireRole("admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const policyId = req.params.id;
       const [policy] = await db.select({ id: policiesTable.id })
@@ -1550,5 +1551,5 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       logger.error("[PolicyAck] Failed to fetch acknowledgments:", error);
       res.status(500).json({ error: "Failed to fetch acknowledgments" });
     }
-  });
+  }));
 }

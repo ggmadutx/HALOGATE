@@ -7,6 +7,7 @@ import { eq, desc, sql } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -17,7 +18,7 @@ function getOrgProfileId(req: Request): string | null {
 export function registerPhysicalSecurityRoutes(app: Express): void {
   logger.info("[Routes] Registering physical security routes");
 
-  app.get("/api/physical-security/controls", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.get("/api/physical-security/controls", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -33,9 +34,9 @@ export function registerPhysicalSecurityRoutes(app: Express): void {
       logger.error("[PhysicalSecurity] Failed to list controls:", error);
       return sendError(res, "Failed to retrieve physical security controls");
     }
-  });
+  }));
 
-  app.post("/api/physical-security/controls", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.post("/api/physical-security/controls", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -51,9 +52,9 @@ export function registerPhysicalSecurityRoutes(app: Express): void {
       logger.error("[PhysicalSecurity] Failed to create control:", error);
       return sendError(res, "Failed to create physical security control");
     }
-  });
+  }));
 
-  app.get("/api/physical-security/summary", isAuthenticated, requireRole(...ALLOWED_ROLES), async (req: Request, res: Response) => {
+  app.get("/api/physical-security/summary", isAuthenticated, requireRole(...ALLOWED_ROLES), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -84,5 +85,5 @@ export function registerPhysicalSecurityRoutes(app: Express): void {
       logger.error("[PhysicalSecurity] Failed to get summary:", error);
       return sendError(res, "Failed to retrieve physical security summary");
     }
-  });
+  }));
 }

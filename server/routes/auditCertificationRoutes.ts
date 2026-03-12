@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
 import { eq, and, desc, sql, count, isNull } from "drizzle-orm";
+import { asyncHandler } from "../asyncHandler";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import crypto from "crypto";
@@ -87,7 +88,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Statement of Applicability (SoA)
   // ============================================================================
 
-  app.get("/api/soa", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/soa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -126,9 +127,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SOA records" });
     }
-  });
+  }));
 
-  app.get("/api/soa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -139,9 +140,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SOA record" });
     }
-  });
+  }));
 
-  app.post("/api/soa", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/soa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -150,9 +151,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create SOA record" });
     }
-  });
+  }));
 
-  app.patch("/api/soa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -165,9 +166,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update SOA record" });
     }
-  });
+  }));
 
-  app.delete("/api/soa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -179,11 +180,11 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete SOA record" });
     }
-  });
+  }));
 
   // SoA Control Entries
 
-  app.get("/api/soa/:soaId/controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -211,9 +212,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SOA control entries" });
     }
-  });
+  }));
 
-  app.get("/api/soa/:soaId/controls/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -224,9 +225,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SOA control entry" });
     }
-  });
+  }));
 
-  app.post("/api/soa/:soaId/controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -243,9 +244,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create SOA control entry" });
     }
-  });
+  }));
 
-  app.patch("/api/soa/:soaId/controls/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -266,9 +267,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update SOA control entry" });
     }
-  });
+  }));
 
-  app.delete("/api/soa/:soaId/controls/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -280,13 +281,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete SOA control entry" });
     }
-  });
+  }));
 
   // ============================================================================
   // Management Reviews
   // ============================================================================
 
-  app.get("/api/management-reviews", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/management-reviews", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -302,9 +303,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch management reviews" });
     }
-  });
+  }));
 
-  app.get("/api/management-reviews/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -315,9 +316,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch management review" });
     }
-  });
+  }));
 
-  app.post("/api/management-reviews", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/management-reviews", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -326,9 +327,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create management review" });
     }
-  });
+  }));
 
-  app.patch("/api/management-reviews/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -341,9 +342,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update management review" });
     }
-  });
+  }));
 
-  app.delete("/api/management-reviews/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -355,13 +356,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete management review" });
     }
-  });
+  }));
 
   // ============================================================================
   // CAPA Register
   // ============================================================================
 
-  app.get("/api/capa", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/capa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -372,9 +373,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch CAPA records" });
     }
-  });
+  }));
 
-  app.get("/api/capa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -385,9 +386,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch CAPA record" });
     }
-  });
+  }));
 
-  app.post("/api/capa", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/capa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -396,9 +397,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create CAPA record" });
     }
-  });
+  }));
 
-  app.patch("/api/capa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -429,9 +430,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update CAPA record" });
     }
-  });
+  }));
 
-  app.delete("/api/capa/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -443,13 +444,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete CAPA record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Risk Treatment Plans
   // ============================================================================
 
-  app.get("/api/risk-treatment-plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -460,9 +461,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch risk treatment plans" });
     }
-  });
+  }));
 
-  app.get("/api/risk-treatment-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -473,9 +474,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch risk treatment plan" });
     }
-  });
+  }));
 
-  app.post("/api/risk-treatment-plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -485,9 +486,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create risk treatment plan" });
     }
-  });
+  }));
 
-  app.patch("/api/risk-treatment-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -501,9 +502,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update risk treatment plan" });
     }
-  });
+  }));
 
-  app.delete("/api/risk-treatment-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -515,13 +516,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete risk treatment plan" });
     }
-  });
+  }));
 
   // ============================================================================
   // Asset Register
   // ============================================================================
 
-  app.get("/api/asset-register", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/asset-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -532,9 +533,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch asset register" });
     }
-  });
+  }));
 
-  app.get("/api/asset-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -545,9 +546,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch asset" });
     }
-  });
+  }));
 
-  app.post("/api/asset-register", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/asset-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -556,9 +557,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create asset" });
     }
-  });
+  }));
 
-  app.patch("/api/asset-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -571,9 +572,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update asset" });
     }
-  });
+  }));
 
-  app.delete("/api/asset-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -585,13 +586,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete asset" });
     }
-  });
+  }));
 
   // ============================================================================
   // ISO Clause Mapping (reference data - no orgProfileId filter)
   // ============================================================================
 
-  app.get("/api/iso-clauses", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const results = await db.select().from(isoClauseMapping)
@@ -600,9 +601,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch ISO clauses" });
     }
-  });
+  }));
 
-  app.get("/api/iso-clauses/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [record] = await db.select().from(isoClauseMapping)
@@ -612,9 +613,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch ISO clause" });
     }
-  });
+  }));
 
-  app.post("/api/iso-clauses", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [created] = await db.insert(isoClauseMapping).values(req.body).returning();
@@ -622,9 +623,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create ISO clause" });
     }
-  });
+  }));
 
-  app.patch("/api/iso-clauses/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [updated] = await db.update(isoClauseMapping)
@@ -636,9 +637,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update ISO clause" });
     }
-  });
+  }));
 
-  app.delete("/api/iso-clauses/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [deleted] = await db.delete(isoClauseMapping)
@@ -649,11 +650,11 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete ISO clause" });
     }
-  });
+  }));
 
   // Control Clause Links
 
-  app.get("/api/control-clause-links", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -664,9 +665,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch control clause links" });
     }
-  });
+  }));
 
-  app.get("/api/control-clause-links/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -677,9 +678,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch control clause link" });
     }
-  });
+  }));
 
-  app.post("/api/control-clause-links", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -688,9 +689,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create control clause link" });
     }
-  });
+  }));
 
-  app.patch("/api/control-clause-links/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -703,9 +704,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update control clause link" });
     }
-  });
+  }));
 
-  app.delete("/api/control-clause-links/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -717,13 +718,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete control clause link" });
     }
-  });
+  }));
 
   // ============================================================================
   // Continual Improvement Register
   // ============================================================================
 
-  app.get("/api/continual-improvement", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -734,9 +735,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch continual improvement records" });
     }
-  });
+  }));
 
-  app.get("/api/continual-improvement/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -747,9 +748,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch continual improvement record" });
     }
-  });
+  }));
 
-  app.post("/api/continual-improvement", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -758,9 +759,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create continual improvement record" });
     }
-  });
+  }));
 
-  app.patch("/api/continual-improvement/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -773,9 +774,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update continual improvement record" });
     }
-  });
+  }));
 
-  app.delete("/api/continual-improvement/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -787,13 +788,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete continual improvement record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Control Effectiveness Tests
   // ============================================================================
 
-  app.get("/api/control-tests", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/control-tests", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -804,9 +805,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch control tests" });
     }
-  });
+  }));
 
-  app.get("/api/control-tests/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -817,9 +818,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch control test" });
     }
-  });
+  }));
 
-  app.post("/api/control-tests", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/control-tests", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -828,9 +829,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create control test" });
     }
-  });
+  }));
 
-  app.patch("/api/control-tests/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -843,9 +844,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update control test" });
     }
-  });
+  }));
 
-  app.delete("/api/control-tests/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -857,13 +858,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete control test" });
     }
-  });
+  }));
 
   // ============================================================================
   // Evidence Snapshots
   // ============================================================================
 
-  app.get("/api/evidence-snapshots", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -874,9 +875,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch evidence snapshots" });
     }
-  });
+  }));
 
-  app.get("/api/evidence-snapshots/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -887,9 +888,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch evidence snapshot" });
     }
-  });
+  }));
 
-  app.post("/api/evidence-snapshots", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -898,9 +899,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create evidence snapshot" });
     }
-  });
+  }));
 
-  app.patch("/api/evidence-snapshots/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -913,9 +914,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update evidence snapshot" });
     }
-  });
+  }));
 
-  app.delete("/api/evidence-snapshots/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -927,13 +928,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete evidence snapshot" });
     }
-  });
+  }));
 
   // ============================================================================
   // Competence Matrix
   // ============================================================================
 
-  app.get("/api/competence-matrix", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -944,9 +945,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch competence matrix" });
     }
-  });
+  }));
 
-  app.get("/api/competence-matrix/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -957,9 +958,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch competence entry" });
     }
-  });
+  }));
 
-  app.post("/api/competence-matrix", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -968,9 +969,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create competence entry" });
     }
-  });
+  }));
 
-  app.patch("/api/competence-matrix/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -983,9 +984,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update competence entry" });
     }
-  });
+  }));
 
-  app.delete("/api/competence-matrix/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -997,13 +998,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete competence entry" });
     }
-  });
+  }));
 
   // ============================================================================
   // Communication Register
   // ============================================================================
 
-  app.get("/api/communication-register", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/communication-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1014,9 +1015,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch communication register" });
     }
-  });
+  }));
 
-  app.get("/api/communication-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1027,9 +1028,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch communication record" });
     }
-  });
+  }));
 
-  app.post("/api/communication-register", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/communication-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1038,9 +1039,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create communication record" });
     }
-  });
+  }));
 
-  app.patch("/api/communication-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1053,9 +1054,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update communication record" });
     }
-  });
+  }));
 
-  app.delete("/api/communication-register/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1067,13 +1068,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete communication record" });
     }
-  });
+  }));
 
   // ============================================================================
   // Internal Audit Plans
   // ============================================================================
 
-  app.get("/api/internal-audit-plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1084,9 +1085,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch internal audit plans" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audit-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1097,9 +1098,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch internal audit plan" });
     }
-  });
+  }));
 
-  app.post("/api/internal-audit-plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1108,9 +1109,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to create internal audit plan" });
     }
-  });
+  }));
 
-  app.patch("/api/internal-audit-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1123,9 +1124,9 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to update internal audit plan" });
     }
-  });
+  }));
 
-  app.delete("/api/internal-audit-plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1137,13 +1138,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to delete internal audit plan" });
     }
-  });
+  }));
 
   // ============================================================================
   // Audit Certification Dashboard Stats
   // ============================================================================
 
-  app.get("/api/audit-certification/stats", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/audit-certification/stats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1192,7 +1193,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch audit certification stats" });
     }
-  });
+  }));
 
   // ============================================================================
   // ISO 27001:2022 Reference Data
@@ -1625,7 +1626,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/audit-certification/seed (Master seed - all modules)
   // ============================================================================
 
-  app.post("/api/audit-certification/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/audit-certification/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1652,13 +1653,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("Seed error:", error);
       res.status(500).json({ error: "Failed to seed audit certification data", details: error?.message });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint: /api/soa/seed
   // ============================================================================
 
-  app.post("/api/soa/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/soa/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1669,13 +1670,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("SoA seed error:", error);
       res.status(500).json({ error: "Failed to seed SoA data", details: error?.message });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint: /api/management-reviews/seed
   // ============================================================================
 
-  app.post("/api/management-reviews/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/management-reviews/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1685,13 +1686,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("Management review seed error:", error);
       res.status(500).json({ error: "Failed to seed management review data", details: error?.message });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint: /api/capa/seed
   // ============================================================================
 
-  app.post("/api/capa/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/capa/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1701,13 +1702,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("CAPA seed error:", error);
       res.status(500).json({ error: "Failed to seed CAPA data", details: error?.message });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint: /api/risk-treatment-plans/seed
   // ============================================================================
 
-  app.post("/api/risk-treatment-plans/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/risk-treatment-plans/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1717,13 +1718,13 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("Risk treatment plan seed error:", error);
       res.status(500).json({ error: "Failed to seed risk treatment plan data", details: error?.message });
     }
-  });
+  }));
 
   // ============================================================================
   // Seed Endpoint: /api/asset-register/seed
   // ============================================================================
 
-  app.post("/api/asset-register/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/asset-register/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1733,5 +1734,5 @@ export function registerAuditCertificationRoutes(app: Express): void {
       logger.error("Asset register seed error:", error);
       res.status(500).json({ error: "Failed to seed asset register data", details: error?.message });
     }
-  });
+  }));
 }

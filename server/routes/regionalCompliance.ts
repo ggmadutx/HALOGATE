@@ -17,6 +17,7 @@ import { auditLogs, cookieScanners, cookieScannerResults } from "@shared/schema"
 import { nanoid } from "nanoid";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
 import { syncScannerToCategories } from "../featureSync";
+import { asyncHandler } from "../asyncHandler";
 
 type User = { id?: number; orgProfileId?: string; role?: string; claims?: any; [key: string]: any };
 
@@ -854,7 +855,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/cookie-scanners - Create new scanner
-  app.post("/api/cookie-scanners", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScannerSchema), async (req: Request, res: Response) => {
+  app.post("/api/cookie-scanners", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScannerSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = (req as any).orgProfileId;
       if (!orgProfileId) {
@@ -878,10 +879,10 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error creating cookie scanner:", error);
       res.status(500).json({ error: "Failed to create cookie scanner" });
     }
-  });
+  }));
 
   // POST /api/cookie-scanners/:id/scan - Trigger a scan
-  app.post("/api/cookie-scanners/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
+  app.post("/api/cookie-scanners/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = (req as any).orgProfileId;
@@ -941,7 +942,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error triggering cookie scan:", error);
       res.status(500).json({ error: "Failed to trigger cookie scan" });
     }
-  });
+  }));
 
   // GET /api/cookie-scanners/:id/results - Get scan results
   app.get("/api/cookie-scanners/:id/results", isAuthenticated, async (req: Request, res: Response) => {
@@ -972,7 +973,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // DELETE /api/cookie-scanners/:id - Delete scanner
-  app.delete("/api/cookie-scanners/:id", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.delete("/api/cookie-scanners/:id", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = (req as any).orgProfileId;
@@ -997,7 +998,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error deleting cookie scanner:", error);
       res.status(500).json({ error: "Failed to delete cookie scanner" });
     }
-  });
+  }));
 
   // ==================== GEO-CONSENT RULES API ====================
 
@@ -1082,7 +1083,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/geo-consent-rules - Create new rule
-  app.post("/api/geo-consent-rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleSchema), async (req: Request, res: Response) => {
+  app.post("/api/geo-consent-rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
@@ -1114,10 +1115,10 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error creating geo consent rule:", error);
       res.status(500).json({ error: "Failed to create geo consent rule" });
     }
-  });
+  }));
 
   // PATCH /api/geo-consent-rules/:id - Update rule
-  app.patch("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleUpdateSchema), async (req: Request, res: Response) => {
+  app.patch("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const rule = geoConsentRules.get(id);
@@ -1150,10 +1151,10 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error updating geo consent rule:", error);
       res.status(500).json({ error: "Failed to update geo consent rule" });
     }
-  });
+  }));
 
   // DELETE /api/geo-consent-rules/:id - Delete rule
-  app.delete("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin"), async (req: Request, res: Response) => {
+  app.delete("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const rule = geoConsentRules.get(id);
@@ -1180,7 +1181,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       logger.error("Error deleting geo consent rule:", error);
       res.status(500).json({ error: "Failed to delete geo consent rule" });
     }
-  });
+  }));
 
   // GET /api/geo-consent-rules/detect - Detect region from request headers/IP
   app.get("/api/geo-consent-rules/detect", isAuthenticated, async (req: Request, res: Response) => {

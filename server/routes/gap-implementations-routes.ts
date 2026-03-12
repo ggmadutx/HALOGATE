@@ -26,6 +26,7 @@ import {
 import { eq, and, gte, lte, desc, sql, isNull } from "drizzle-orm";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerGapImplementationRoutes(app: Express) {
 
@@ -34,7 +35,7 @@ export function registerGapImplementationRoutes(app: Express) {
   // ============================================
 
   // Get SOX Controls
-  app.get("/api/sox/controls", isAuthenticated, async (req, res) => {
+  app.get("/api/sox/controls", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -49,10 +50,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SOX controls" });
     }
-  });
+  }));
 
   // Create SOX Control
-  app.post("/api/sox/controls", isAuthenticated, async (req, res) => {
+  app.post("/api/sox/controls", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -66,10 +67,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create SOX control" });
     }
-  });
+  }));
 
   // Update SOX Control
-  app.patch("/api/sox/controls/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/sox/controls/:id", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const [control] = await db
         .update(soxControls)
@@ -81,10 +82,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to update SOX control" });
     }
-  });
+  }));
 
   // Get SoD Conflicts
-  app.get("/api/sox/sod-conflicts", isAuthenticated, async (req, res) => {
+  app.get("/api/sox/sod-conflicts", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -99,10 +100,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch SoD conflicts" });
     }
-  });
+  }));
 
   // Create SoD Conflict
-  app.post("/api/sox/sod-conflicts", isAuthenticated, async (req, res) => {
+  app.post("/api/sox/sod-conflicts", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -116,10 +117,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create SoD conflict" });
     }
-  });
+  }));
 
   // Remediate SoD Conflict
-  app.patch("/api/sox/sod-conflicts/:id/remediate", isAuthenticated, async (req, res) => {
+  app.patch("/api/sox/sod-conflicts/:id/remediate", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const { remediationPlan } = req.body;
       const [conflict] = await db
@@ -138,14 +139,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to remediate conflict" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 10: CHANGE MANAGEMENT
   // ============================================
 
   // Get Change Requests
-  app.get("/api/change-management/requests", isAuthenticated, async (req, res) => {
+  app.get("/api/change-management/requests", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -171,10 +172,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch change requests" });
     }
-  });
+  }));
 
   // Create Change Request
-  app.post("/api/change-management/requests", isAuthenticated, async (req, res) => {
+  app.post("/api/change-management/requests", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -199,10 +200,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create change request" });
     }
-  });
+  }));
 
   // Approve Change Request
-  app.post("/api/change-management/requests/:id/approve", isAuthenticated, async (req, res) => {
+  app.post("/api/change-management/requests/:id/approve", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const { cabDecision } = req.body;
       const [request] = await db
@@ -221,10 +222,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to approve change request" });
     }
-  });
+  }));
 
   // Get CAB Meetings
-  app.get("/api/change-management/cab-meetings", isAuthenticated, async (req, res) => {
+  app.get("/api/change-management/cab-meetings", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -239,14 +240,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch CAB meetings" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 9: PENETRATION TESTING & VULNERABILITY MANAGEMENT
   // ============================================
 
   // Get Pentest Campaigns
-  app.get("/api/pentesting/campaigns", isAuthenticated, async (req, res) => {
+  app.get("/api/pentesting/campaigns", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -261,10 +262,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch pentest campaigns" });
     }
-  });
+  }));
 
   // Create Pentest Campaign
-  app.post("/api/pentesting/campaigns", isAuthenticated, async (req, res) => {
+  app.post("/api/pentesting/campaigns", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -278,10 +279,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create pentest campaign" });
     }
-  });
+  }));
 
   // Get Vulnerabilities
-  app.get("/api/vulnerabilities", isAuthenticated, async (req, res) => {
+  app.get("/api/vulnerabilities", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -301,10 +302,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch vulnerabilities" });
     }
-  });
+  }));
 
   // Create Vulnerability
-  app.post("/api/vulnerabilities", isAuthenticated, async (req, res) => {
+  app.post("/api/vulnerabilities", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -327,10 +328,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create vulnerability" });
     }
-  });
+  }));
 
   // Remediate Vulnerability
-  app.patch("/api/vulnerabilities/:id/remediate", isAuthenticated, async (req, res) => {
+  app.patch("/api/vulnerabilities/:id/remediate", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const [vuln] = await db
         .update(vulnerabilities)
@@ -346,14 +347,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to remediate vulnerability" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 5: THIRD-PARTY RISK MANAGEMENT (TPRM)
   // ============================================
 
   // Get Vendors
-  app.get("/api/vendors", isAuthenticated, async (req, res) => {
+  app.get("/api/vendors", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -368,10 +369,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch vendors" });
     }
-  });
+  }));
 
   // Create Vendor
-  app.post("/api/vendors", isAuthenticated, async (req, res) => {
+  app.post("/api/vendors", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -385,10 +386,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create vendor" });
     }
-  });
+  }));
 
   // Get Vendor Assessments
-  app.get("/api/vendors/:vendorId/assessments", isAuthenticated, async (req, res) => {
+  app.get("/api/vendors/:vendorId/assessments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const assessments = await db
         .select()
@@ -400,10 +401,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch vendor assessments" });
     }
-  });
+  }));
 
   // Create Vendor Assessment
-  app.post("/api/vendors/:vendorId/assessments", isAuthenticated, async (req, res) => {
+  app.post("/api/vendors/:vendorId/assessments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -422,14 +423,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create vendor assessment" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 11: BUSINESS CONTINUITY & DISASTER RECOVERY
   // ============================================
 
   // Get BCDR Plans
-  app.get("/api/bcdr/plans", isAuthenticated, async (req, res) => {
+  app.get("/api/bcdr/plans", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -444,10 +445,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch BCDR plans" });
     }
-  });
+  }));
 
   // Create BCDR Plan
-  app.post("/api/bcdr/plans", isAuthenticated, async (req, res) => {
+  app.post("/api/bcdr/plans", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -461,10 +462,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create BCDR plan" });
     }
-  });
+  }));
 
   // Get BCDR Tests
-  app.get("/api/bcdr/tests", isAuthenticated, async (req, res) => {
+  app.get("/api/bcdr/tests", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -479,10 +480,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch BCDR tests" });
     }
-  });
+  }));
 
   // Create BCDR Test
-  app.post("/api/bcdr/tests", isAuthenticated, async (req, res) => {
+  app.post("/api/bcdr/tests", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -496,10 +497,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create BCDR test" });
     }
-  });
+  }));
 
   // Get Backup Verifications
-  app.get("/api/backups/verifications", isAuthenticated, async (req, res) => {
+  app.get("/api/backups/verifications", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -515,14 +516,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch backup verifications" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 8: BREACH NOTIFICATIONS
   // ============================================
 
   // Get Breach Notifications
-  app.get("/api/breaches/notifications", isAuthenticated, async (req, res) => {
+  app.get("/api/breaches/notifications", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -537,10 +538,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch breach notifications" });
     }
-  });
+  }));
 
   // Create Breach Notification
-  app.post("/api/breaches/notifications", isAuthenticated, async (req, res) => {
+  app.post("/api/breaches/notifications", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -561,14 +562,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create breach notification" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 7: TRAINING & AWARENESS
   // ============================================
 
   // Get Training Assignments
-  app.get("/api/training/assignments", isAuthenticated, async (req, res) => {
+  app.get("/api/training/assignments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -583,10 +584,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch training assignments" });
     }
-  });
+  }));
 
   // Get My Training Assignments
-  app.get("/api/training/my-assignments", isAuthenticated, async (req, res) => {
+  app.get("/api/training/my-assignments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const assignments = await db
         .select()
@@ -598,10 +599,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch my training assignments" });
     }
-  });
+  }));
 
   // Complete Training
-  app.patch("/api/training/assignments/:id/complete", isAuthenticated, async (req, res) => {
+  app.patch("/api/training/assignments/:id/complete", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const { score } = req.body;
       const [assignment] = await db
@@ -620,10 +621,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to complete training" });
     }
-  });
+  }));
 
   // Get Phishing Simulations
-  app.get("/api/training/phishing-simulations", isAuthenticated, async (req, res) => {
+  app.get("/api/training/phishing-simulations", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -634,10 +635,10 @@ export function registerGapImplementationRoutes(app: Express) {
       logger.error("[API] Error fetching phishing simulations:", error);
       res.status(500).json({ error: "Failed to fetch phishing simulations" });
     }
-  });
+  }));
 
   // Create Phishing Simulation
-  app.post("/api/training/phishing-simulations", isAuthenticated, async (req, res) => {
+  app.post("/api/training/phishing-simulations", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -651,10 +652,10 @@ export function registerGapImplementationRoutes(app: Express) {
       logger.error("[API] Error creating phishing simulation:", error);
       res.status(500).json({ error: "Failed to create phishing simulation" });
     }
-  });
+  }));
 
   // Update Phishing Simulation
-  app.put("/api/training/phishing-simulations/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/training/phishing-simulations/:id", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const { id } = req.params;
       const orgProfileId = req.user?.orgProfileId;
@@ -672,10 +673,10 @@ export function registerGapImplementationRoutes(app: Express) {
       logger.error("[API] Error updating phishing simulation:", error);
       res.status(500).json({ error: "Failed to update phishing simulation" });
     }
-  });
+  }));
 
   // Delete Phishing Simulation
-  app.delete("/api/training/phishing-simulations/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/training/phishing-simulations/:id", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const { id } = req.params;
       const orgProfileId = req.user?.orgProfileId;
@@ -693,14 +694,14 @@ export function registerGapImplementationRoutes(app: Express) {
       logger.error("[API] Error deleting phishing simulation:", error);
       res.status(500).json({ error: "Failed to delete phishing simulation" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 12: AI GOVERNANCE
   // ============================================
 
   // Get AI Systems
-  app.get("/api/ai-governance/systems", isAuthenticated, async (req, res) => {
+  app.get("/api/ai-governance/systems", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -715,10 +716,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch AI systems" });
     }
-  });
+  }));
 
   // Create AI System
-  app.post("/api/ai-governance/systems", isAuthenticated, async (req, res) => {
+  app.post("/api/ai-governance/systems", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -732,14 +733,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create AI system" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 6: PHYSICAL SECURITY
   // ============================================
 
   // Get Physical Access Logs
-  app.get("/api/physical-security/access-logs", isAuthenticated, async (req, res) => {
+  app.get("/api/physical-security/access-logs", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -760,14 +761,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch physical access logs" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 13: CYBER INSURANCE
   // ============================================
 
   // Get Insurance Policies
-  app.get("/api/insurance/policies", isAuthenticated, async (req, res) => {
+  app.get("/api/insurance/policies", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -782,10 +783,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch insurance policies" });
     }
-  });
+  }));
 
   // Create Insurance Policy
-  app.post("/api/insurance/policies", isAuthenticated, async (req, res) => {
+  app.post("/api/insurance/policies", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -799,14 +800,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create insurance policy" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 4: AUTOMATED EVIDENCE COLLECTION
   // ============================================
 
   // Get Evidence Collection Jobs
-  app.get("/api/evidence/collection-jobs", isAuthenticated, async (req, res) => {
+  app.get("/api/evidence/collection-jobs", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -821,10 +822,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch evidence collection jobs" });
     }
-  });
+  }));
 
   // Create Evidence Collection Job
-  app.post("/api/evidence/collection-jobs", isAuthenticated, async (req, res) => {
+  app.post("/api/evidence/collection-jobs", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -838,14 +839,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create evidence collection job" });
     }
-  });
+  }));
 
   // ============================================
   // GAP 1 & 2: FRAMEWORK ASSESSMENTS
   // ============================================
 
   // Get Framework Assessments
-  app.get("/api/frameworks/assessments", isAuthenticated, async (req, res) => {
+  app.get("/api/frameworks/assessments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -864,10 +865,10 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch framework assessments" });
     }
-  });
+  }));
 
   // Create Framework Assessment
-  app.post("/api/frameworks/assessments", isAuthenticated, async (req, res) => {
+  app.post("/api/frameworks/assessments", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -881,14 +882,14 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to create framework assessment" });
     }
-  });
+  }));
 
   // ============================================
   // DASHBOARD & ANALYTICS
   // ============================================
 
   // Get Audit Readiness Dashboard
-  app.get("/api/audit-readiness/dashboard", isAuthenticated, async (req, res) => {
+  app.get("/api/audit-readiness/dashboard", isAuthenticated, asyncHandler(async (req, res) => {
     try {
       const orgProfileId = req.user?.orgProfileId;
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
@@ -924,7 +925,7 @@ export function registerGapImplementationRoutes(app: Express) {
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch dashboard data" });
     }
-  });
+  }));
 }
 
 export default registerGapImplementationRoutes;

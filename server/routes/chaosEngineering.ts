@@ -1,10 +1,11 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 export function registerChaosEngineeringRoutes(app: Express): void {
 
-  app.get("/api/chaos/circuit-breakers", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/circuit-breakers", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const {
         getAllCircuitBreakers,
@@ -37,9 +38,9 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error fetching circuit breakers:", error);
       res.status(500).json({ error: "Failed to fetch circuit breaker status" });
     }
-  });
+  }));
 
-  app.get("/api/chaos/health-dashboard", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/health-dashboard", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getHealthDashboard } = await import("../automationResilience.js");
       
@@ -71,9 +72,9 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error fetching health dashboard:", error);
       res.status(500).json({ error: "Failed to fetch health dashboard" });
     }
-  });
+  }));
 
-  app.get("/api/chaos/degradation-states", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/degradation-states", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const {
         getAllDegradationStates,
@@ -116,9 +117,9 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error fetching degradation states:", error);
       res.status(500).json({ error: "Failed to fetch degradation states" });
     }
-  });
+  }));
 
-  app.get("/api/chaos/alerts", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/alerts", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getActiveAlerts, getAlertHistory } = await import("../automationResilience.js");
       
@@ -155,9 +156,9 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error fetching alerts:", error);
       res.status(500).json({ error: "Failed to fetch alerts" });
     }
-  });
+  }));
 
-  app.get("/api/chaos/stress-test-scorecard", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/stress-test-scorecard", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getAllCircuitBreakers, getHealthDashboard, getActiveAlerts, getResilienceStats } = await import("../automationResilience.js");
       const { getSystemStatistics, getAllDegradationStates } = await import("../gracefulDegradation.js");
@@ -235,9 +236,9 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error generating stress test scorecard:", error);
       res.status(500).json({ error: "Failed to generate stress test scorecard" });
     }
-  });
+  }));
 
-  app.get("/api/chaos/resilience-summary", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+  app.get("/api/chaos/resilience-summary", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { getResilienceStats } = await import("../automationResilience.js");
       const { getSystemStatistics } = await import("../gracefulDegradation.js");
@@ -287,5 +288,5 @@ export function registerChaosEngineeringRoutes(app: Express): void {
       logger.error("Error fetching resilience summary:", error);
       res.status(500).json({ error: "Failed to fetch resilience summary" });
     }
-  });
+  }));
 }

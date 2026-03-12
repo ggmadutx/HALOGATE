@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { seedMicaModulesData } from "../seeds/micaModulesSeed";
 import {
+import { asyncHandler } from "../asyncHandler";
   micaWhitepaperRecords,
   micaReserveAssets,
   micaClientFunds,
@@ -40,7 +41,7 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
   // Module 1: Crypto-Asset Whitepaper Governance (MiCA Articles 6-12)
   // ============================================================================
 
-  app.get("/api/mica/whitepapers", async (req: Request, res: Response) => {
+  app.get("/api/mica/whitepapers", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -51,9 +52,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA whitepapers", { error });
       res.status(500).json({ error: "Failed to fetch MiCA whitepapers" });
     }
-  });
+  }));
 
-  app.get("/api/mica/whitepapers/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/whitepapers/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -72,9 +73,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA whitepaper stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA whitepaper stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/whitepapers", async (req: Request, res: Response) => {
+  app.post("/api/mica/whitepapers", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -88,9 +89,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA whitepaper", { error });
       res.status(500).json({ error: "Failed to create MiCA whitepaper" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/whitepapers/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/whitepapers/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -113,13 +114,13 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to update MiCA whitepaper", { error });
       res.status(500).json({ error: "Failed to update MiCA whitepaper" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 2: Reserve Asset Management (MiCA Articles 36-37)
   // ============================================================================
 
-  app.get("/api/mica/reserve-assets", async (req: Request, res: Response) => {
+  app.get("/api/mica/reserve-assets", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -130,9 +131,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA reserve assets", { error });
       res.status(500).json({ error: "Failed to fetch MiCA reserve assets" });
     }
-  });
+  }));
 
-  app.get("/api/mica/reserve-assets/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/reserve-assets/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -156,9 +157,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA reserve asset stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA reserve asset stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/reserve-assets", async (req: Request, res: Response) => {
+  app.post("/api/mica/reserve-assets", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -172,9 +173,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA reserve asset", { error });
       res.status(500).json({ error: "Failed to create MiCA reserve asset" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/reserve-assets/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/reserve-assets/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -197,13 +198,13 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to update MiCA reserve asset", { error });
       res.status(500).json({ error: "Failed to update MiCA reserve asset" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 3: Client Fund Segregation (MiCA Article 70)
   // ============================================================================
 
-  app.get("/api/mica/client-funds", async (req: Request, res: Response) => {
+  app.get("/api/mica/client-funds", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -214,9 +215,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA client funds", { error });
       res.status(500).json({ error: "Failed to fetch MiCA client funds" });
     }
-  });
+  }));
 
-  app.get("/api/mica/client-funds/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/client-funds/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -241,9 +242,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA client fund stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA client fund stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/client-funds", async (req: Request, res: Response) => {
+  app.post("/api/mica/client-funds", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -257,9 +258,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA client fund", { error });
       res.status(500).json({ error: "Failed to create MiCA client fund" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/client-funds/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/client-funds/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -282,13 +283,13 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to update MiCA client fund", { error });
       res.status(500).json({ error: "Failed to update MiCA client fund" });
     }
-  });
+  }));
 
   // ============================================================================
   // Module 4: Market Abuse Monitoring (MiCA Articles 86-92)
   // ============================================================================
 
-  app.get("/api/mica/market-abuse", async (req: Request, res: Response) => {
+  app.get("/api/mica/market-abuse", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -299,9 +300,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA market abuse monitoring", { error });
       res.status(500).json({ error: "Failed to fetch MiCA market abuse monitoring" });
     }
-  });
+  }));
 
-  app.get("/api/mica/market-abuse/stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/market-abuse/stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -327,9 +328,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA market abuse stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA market abuse stats" });
     }
-  });
+  }));
 
-  app.post("/api/mica/market-abuse", async (req: Request, res: Response) => {
+  app.post("/api/mica/market-abuse", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -343,9 +344,9 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to create MiCA market abuse monitor", { error });
       res.status(500).json({ error: "Failed to create MiCA market abuse monitor" });
     }
-  });
+  }));
 
-  app.patch("/api/mica/market-abuse/:id", async (req: Request, res: Response) => {
+  app.patch("/api/mica/market-abuse/:id", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -368,13 +369,13 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to update MiCA market abuse monitor", { error });
       res.status(500).json({ error: "Failed to update MiCA market abuse monitor" });
     }
-  });
+  }));
 
   // ============================================================================
   // Combined MiCA Readiness Stats
   // ============================================================================
 
-  app.get("/api/mica/readiness-stats", async (req: Request, res: Response) => {
+  app.get("/api/mica/readiness-stats", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -416,7 +417,7 @@ export function registerMicaComplianceModuleRoutes(app: Express): void {
       logger.error("Failed to fetch MiCA readiness stats", { error });
       res.status(500).json({ error: "Failed to fetch MiCA readiness stats" });
     }
-  });
+  }));
 
   seedMicaModulesData().catch(err => {
     logger.error("[MiCA Modules] Seed failed:", err);

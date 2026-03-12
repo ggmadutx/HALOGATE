@@ -17,13 +17,14 @@ import {
   getNextRecommendedActions,
   type QuestionnaireResponses,
 } from '../services/comprehensiveProgramGenerator';
+import { asyncHandler } from "../asyncHandler";
 
 export function registerComprehensiveProgramRoutes(app: Express) {
   /**
    * POST /api/comprehensive-program/generate
    * Generate a comprehensive compliance program based on questionnaire responses
    */
-  app.post('/api/comprehensive-program/generate', isAuthenticated, async (req: Request, res: Response) => {
+  app.post('/api/comprehensive-program/generate', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const responses: QuestionnaireResponses = req.body;
 
@@ -46,13 +47,13 @@ export function registerComprehensiveProgramRoutes(app: Express) {
         details: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  });
+  }));
 
   /**
    * POST /api/comprehensive-program/preview
    * Get a preview of what the program will include before full generation
    */
-  app.post('/api/comprehensive-program/preview', isAuthenticated, async (req: Request, res: Response) => {
+  app.post('/api/comprehensive-program/preview', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { org_industry, additional_services } = req.body;
 
@@ -75,13 +76,13 @@ export function registerComprehensiveProgramRoutes(app: Express) {
         details: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  });
+  }));
 
   /**
    * POST /api/comprehensive-program/export
    * Export a program to CSV or JSON format
    */
-  app.post('/api/comprehensive-program/export', isAuthenticated, async (req: Request, res: Response) => {
+  app.post('/api/comprehensive-program/export', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { program, format } = req.body;
 
@@ -113,13 +114,13 @@ export function registerComprehensiveProgramRoutes(app: Express) {
         details: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  });
+  }));
 
   /**
    * POST /api/comprehensive-program/health
    * Calculate compliance health score based on completed items
    */
-  app.post('/api/comprehensive-program/health', isAuthenticated, async (req: Request, res: Response) => {
+  app.post('/api/comprehensive-program/health', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { program, completedItemIds } = req.body;
 
@@ -142,13 +143,13 @@ export function registerComprehensiveProgramRoutes(app: Express) {
         details: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  });
+  }));
 
   /**
    * POST /api/comprehensive-program/next-actions
    * Get next recommended actions based on completed items
    */
-  app.post('/api/comprehensive-program/next-actions', isAuthenticated, async (req: Request, res: Response) => {
+  app.post('/api/comprehensive-program/next-actions', isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { program, completedItemIds, limit } = req.body;
 
@@ -175,5 +176,5 @@ export function registerComprehensiveProgramRoutes(app: Express) {
         details: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  });
+  }));
 }

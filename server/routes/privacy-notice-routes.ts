@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { z } from "zod";
 import { sql, SQL } from "drizzle-orm";
 import { db } from "../db";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -304,7 +305,7 @@ async function seedPrivacyData(): Promise<void> {
 
 // ==================== LANGUAGES ROUTES (define before /:id wildcard) ====================
 
-router.get("/languages/stats", async (req: Request, res: Response) => {
+router.get("/languages/stats", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const rows = await qrows(sql`SELECT language, COUNT(*) as count FROM privacy_notices GROUP BY language`);
@@ -318,7 +319,7 @@ router.get("/languages/stats", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch language stats" });
   }
-});
+}));
 
 router.get("/languages", (req: Request, res: Response) => {
   const { region } = req.query;
@@ -335,7 +336,7 @@ router.post("/languages/detect", (req: Request, res: Response) => {
 
 // ==================== GPC ROUTES (define before /:id wildcard) ====================
 
-router.get("/gpc-stats", async (req: Request, res: Response) => {
+router.get("/gpc-stats", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE id = 'global'`);
@@ -346,9 +347,9 @@ router.get("/gpc-stats", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch GPC stats" });
   }
-});
+}));
 
-router.get("/gpc-signals", async (req: Request, res: Response) => {
+router.get("/gpc-signals", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const limit = Math.min(parseInt(req.query.limit as string || "50", 10), 200);
@@ -357,9 +358,9 @@ router.get("/gpc-signals", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch GPC signals" });
   }
-});
+}));
 
-router.post("/gpc-signal", async (req: Request, res: Response) => {
+router.post("/gpc-signal", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const validated = recordGPCSchema.parse(req.body);
@@ -374,11 +375,11 @@ router.post("/gpc-signal", async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
     res.status(500).json({ error: "Failed to record GPC signal" });
   }
-});
+}));
 
 // ==================== KNOWN USERS ROUTES (define before /:id wildcard) ====================
 
-router.get("/known-users", async (req: Request, res: Response) => {
+router.get("/known-users", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const { region, limit } = req.query;
@@ -390,9 +391,9 @@ router.get("/known-users", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch known users" });
   }
-});
+}));
 
-router.get("/known-users/:id", async (req: Request, res: Response) => {
+router.get("/known-users/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [row] = await qrows(sql`SELECT * FROM privacy_known_users WHERE id = ${req.params.id} OR identifier = ${req.params.id} LIMIT 1`);
@@ -401,9 +402,9 @@ router.get("/known-users/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch known user" });
   }
-});
+}));
 
-router.post("/known-users", async (req: Request, res: Response) => {
+router.post("/known-users", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const validated = recordKnownUserSchema.parse(req.body);
@@ -422,9 +423,9 @@ router.post("/known-users", async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
     res.status(500).json({ error: "Failed to record consent" });
   }
-});
+}));
 
-router.patch("/known-users/:id", async (req: Request, res: Response) => {
+router.patch("/known-users/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT * FROM privacy_known_users WHERE id = ${req.params.id} OR identifier = ${req.params.id} LIMIT 1`);
@@ -439,11 +440,11 @@ router.patch("/known-users/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to update consent" });
   }
-});
+}));
 
 // ==================== PROPERTY SCANNER ROUTES (define before /:id wildcard) ====================
 
-router.get("/properties", async (req: Request, res: Response) => {
+router.get("/properties", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const rows = await qrows(sql`SELECT * FROM privacy_properties ORDER BY last_scanned DESC`);
@@ -451,9 +452,9 @@ router.get("/properties", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch properties" });
   }
-});
+}));
 
-router.get("/properties/:id", async (req: Request, res: Response) => {
+router.get("/properties/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [row] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id}`);
@@ -462,9 +463,9 @@ router.get("/properties/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch property" });
   }
-});
+}));
 
-router.post("/properties", async (req: Request, res: Response) => {
+router.post("/properties", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const validated = createPropertySchema.parse(req.body);
@@ -479,9 +480,9 @@ router.post("/properties", async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
     res.status(500).json({ error: "Failed to add property" });
   }
-});
+}));
 
-router.post("/properties/:id/scan", async (req: Request, res: Response) => {
+router.post("/properties/:id/scan", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id}`);
@@ -498,9 +499,9 @@ router.post("/properties/:id/scan", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to scan property" });
   }
-});
+}));
 
-router.delete("/properties/:id", async (req: Request, res: Response) => {
+router.delete("/properties/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT id FROM privacy_properties WHERE id = ${req.params.id}`);
@@ -510,12 +511,12 @@ router.delete("/properties/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to delete property" });
   }
-});
+}));
 
 // ==================== PRIVACY NOTICES ROUTES ====================
 // NOTE: these wildcard routes must be defined AFTER all specific paths above
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const { status, language, type, search } = req.query;
@@ -529,9 +530,9 @@ router.get("/", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch privacy notices" });
   }
-});
+}));
 
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const validated = createNoticeSchema.parse(req.body);
@@ -544,9 +545,9 @@ router.post("/", async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
     res.status(500).json({ error: "Failed to create notice" });
   }
-});
+}));
 
-router.get("/:id", async (req: Request, res: Response) => {
+router.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [row] = await qrows(sql`SELECT * FROM privacy_notices WHERE id = ${req.params.id}`);
@@ -555,9 +556,9 @@ router.get("/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch notice" });
   }
-});
+}));
 
-router.patch("/:id", async (req: Request, res: Response) => {
+router.patch("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT * FROM privacy_notices WHERE id = ${req.params.id}`);
@@ -583,9 +584,9 @@ router.patch("/:id", async (req: Request, res: Response) => {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
     res.status(500).json({ error: "Failed to update notice" });
   }
-});
+}));
 
-router.delete("/:id", async (req: Request, res: Response) => {
+router.delete("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT id FROM privacy_notices WHERE id = ${req.params.id}`);
@@ -595,9 +596,9 @@ router.delete("/:id", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to delete notice" });
   }
-});
+}));
 
-router.post("/:id/publish", async (req: Request, res: Response) => {
+router.post("/:id/publish", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT id FROM privacy_notices WHERE id = ${req.params.id}`);
@@ -608,9 +609,9 @@ router.post("/:id/publish", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to publish notice" });
   }
-});
+}));
 
-router.post("/:id/view", async (req: Request, res: Response) => {
+router.post("/:id/view", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const [existing] = await qrows(sql`SELECT id FROM privacy_notices WHERE id = ${req.params.id}`);
@@ -621,6 +622,6 @@ router.post("/:id/view", async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).json({ error: "Failed to record view" });
   }
-});
+}));
 
 export default router;

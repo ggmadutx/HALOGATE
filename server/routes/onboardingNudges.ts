@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import { onboardingNudgeService } from "../services/onboardingNudgeService";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = express.Router();
 
@@ -8,7 +9,7 @@ const router = express.Router();
  * GET /api/onboarding/nudges
  * Get personalized onboarding nudges
  */
-router.get("/nudges", async (req: Request, res: Response) => {
+router.get("/nudges", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id;
@@ -27,13 +28,13 @@ router.get("/nudges", async (req: Request, res: Response) => {
     logger.error("[OnboardingNudges] Error getting nudges:", error);
     res.status(500).json({ error: "Failed to get onboarding nudges" });
   }
-});
+}));
 
 /**
  * GET /api/onboarding/progress
  * Get onboarding progress
  */
-router.get("/progress", async (req: Request, res: Response) => {
+router.get("/progress", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id;
@@ -52,13 +53,13 @@ router.get("/progress", async (req: Request, res: Response) => {
     logger.error("[OnboardingNudges] Error getting progress:", error);
     res.status(500).json({ error: "Failed to get onboarding progress" });
   }
-});
+}));
 
 /**
  * POST /api/onboarding/nudges/:id/dismiss
  * Dismiss a nudge
  */
-router.post("/nudges/:id/dismiss", async (req: Request, res: Response) => {
+router.post("/nudges/:id/dismiss", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id;
@@ -77,6 +78,6 @@ router.post("/nudges/:id/dismiss", async (req: Request, res: Response) => {
     logger.error("[OnboardingNudges] Error dismissing nudge:", error);
     res.status(500).json({ error: "Failed to dismiss nudge" });
   }
-});
+}));
 
 export default router;

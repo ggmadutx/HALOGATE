@@ -7,6 +7,7 @@ import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } fro
 import { logger } from "../logger";
 import { z } from "zod";
 import { phase2AutomationService } from "../services/phase2AutomationService";
+import { asyncHandler } from "../asyncHandler";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -130,7 +131,7 @@ export function registerIncidentResponseRoutes(app: Express): void {
 
   const authMiddleware = [isAuthenticated, requireRole(...ALLOWED_ROLES)];
 
-  app.get("/api/incident-response/summary", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/incident-response/summary", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -175,9 +176,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to get summary:", error);
       return sendError(res, "Failed to retrieve incident summary");
     }
-  });
+  }));
 
-  app.get("/api/incident-response/sla-status", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/incident-response/sla-status", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -226,9 +227,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to get SLA status:", error);
       return sendError(res, "Failed to retrieve SLA status");
     }
-  });
+  }));
 
-  app.get("/api/incident-response/breach-notifications", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/incident-response/breach-notifications", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -272,9 +273,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to get breach notifications:", error);
       return sendError(res, "Failed to retrieve breach notifications");
     }
-  });
+  }));
 
-  app.get("/api/incident-response/incidents", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/incident-response/incidents", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -323,9 +324,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to list incidents:", error);
       return sendError(res, "Failed to retrieve incidents");
     }
-  });
+  }));
 
-  app.get("/api/incident-response/incidents/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.get("/api/incident-response/incidents/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -343,9 +344,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to get incident:", error);
       return sendError(res, "Failed to retrieve incident");
     }
-  });
+  }));
 
-  app.post("/api/incident-response/incidents", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incident-response/incidents", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -384,9 +385,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to create incident:", error);
       return sendError(res, "Failed to create incident");
     }
-  });
+  }));
 
-  app.patch("/api/incident-response/incidents/:id", ...authMiddleware, async (req: Request, res: Response) => {
+  app.patch("/api/incident-response/incidents/:id", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -461,9 +462,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to update incident:", error);
       return sendError(res, "Failed to update incident");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/assign", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/assign", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -505,9 +506,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to assign incident:", error);
       return sendError(res, "Failed to assign incident");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/escalate", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/escalate", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -558,9 +559,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to escalate incident:", error);
       return sendError(res, "Failed to escalate incident");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/evidence", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/evidence", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -603,9 +604,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to add evidence:", error);
       return sendError(res, "Failed to add evidence to incident");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/timeline", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/timeline", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -646,9 +647,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to add timeline entry:", error);
       return sendError(res, "Failed to add timeline entry");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/resolve", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/resolve", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -701,9 +702,9 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to resolve incident:", error);
       return sendError(res, "Failed to resolve incident");
     }
-  });
+  }));
 
-  app.post("/api/incidents/:id/close", ...authMiddleware, async (req: Request, res: Response) => {
+  app.post("/api/incidents/:id/close", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getOrgProfileId(req);
       if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
@@ -754,5 +755,5 @@ export function registerIncidentResponseRoutes(app: Express): void {
       logger.error("[IncidentResponse] Failed to close incident:", error);
       return sendError(res, "Failed to close incident");
     }
-  });
+  }));
 }

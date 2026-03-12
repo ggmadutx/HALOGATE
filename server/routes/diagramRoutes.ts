@@ -4,6 +4,7 @@ import { requirePlatformRole } from "./helpers";
 import { storage } from "../storage";
 import { z } from "zod";
 import { generateDiagramPdf } from "../services/diagramPdfService";
+import { asyncHandler } from "../asyncHandler";
 
 const createDiagramSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -244,7 +245,7 @@ app.get("/api/diagrams/:id/pdf", isAuthenticated, async (req: Request, res: Resp
 // Admin Diagram Routes (Platform-scoped)
 // ============================================
 
-app.get("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const type = req.query.type as string | undefined;
     const diagrams = await storage.getDiagrams(PLATFORM_ORG_ID, type);
@@ -253,9 +254,9 @@ app.get("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_ad
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
-app.get("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const diagram = await storage.getDiagram(req.params.id, PLATFORM_ORG_ID);
     if (!diagram) {
@@ -268,9 +269,9 @@ app.get("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogat
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
-app.post("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.post("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.claims?.sub;
@@ -285,9 +286,9 @@ app.post("/api/admin/diagrams", isAuthenticated, requirePlatformRole("halogate_a
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
-app.patch("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.patch("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = updateDiagramSchema.safeParse(req.body);
     if (!validation.success) {
@@ -299,9 +300,9 @@ app.patch("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halog
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
-app.delete("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.delete("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     await storage.deleteDiagram(req.params.id, PLATFORM_ORG_ID);
     res.status(204).send();
@@ -309,9 +310,9 @@ app.delete("/api/admin/diagrams/:id", isAuthenticated, requirePlatformRole("halo
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
-app.put("/api/admin/diagrams/:id/graph", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.put("/api/admin/diagrams/:id/graph", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const validation = saveDiagramGraphSchema.safeParse(req.body);
     if (!validation.success) {
@@ -324,10 +325,10 @@ app.put("/api/admin/diagrams/:id/graph", isAuthenticated, requirePlatformRole("h
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
 // Download admin diagram as PDF with SHA-256 hash stamp
-app.get("/api/admin/diagrams/:id/pdf", isAuthenticated, requirePlatformRole("halogate_admin"), async (req: Request, res: Response) => {
+app.get("/api/admin/diagrams/:id/pdf", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const diagram = await storage.getDiagram(req.params.id, PLATFORM_ORG_ID);
     if (!diagram) {
@@ -369,6 +370,6 @@ app.get("/api/admin/diagrams/:id/pdf", isAuthenticated, requirePlatformRole("hal
     const errMsg = error instanceof Error ? error.message : "Unknown error";
     res.status(500).json({ error: errMsg });
   }
-});
+}));
 
 }

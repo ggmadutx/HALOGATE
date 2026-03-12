@@ -24,6 +24,7 @@ import {
 } from "@shared/schema";
 import { eq, and, desc, inArray, sql } from "drizzle-orm";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 async function getOrgProfileId(req: Request): Promise<string | null> {
   const user = (req as any).user;
@@ -54,7 +55,7 @@ function formatJSON(data: any): string {
 
 export function registerContentExportRoutes(app: Express): void {
   
-  app.get("/api/export/controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -98,9 +99,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting controls:", error);
       res.status(500).json({ error: "Failed to export controls" });
     }
-  });
+  }));
 
-  app.get("/api/export/policies", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/policies", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -146,9 +147,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting policies:", error);
       res.status(500).json({ error: "Failed to export policies" });
     }
-  });
+  }));
 
-  app.get("/api/export/evidence", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/evidence", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -204,9 +205,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting evidence:", error);
       res.status(500).json({ error: "Failed to export evidence" });
     }
-  });
+  }));
 
-  app.get("/api/export/audit-trail", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/audit-trail", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -251,9 +252,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting audit trail:", error);
       res.status(500).json({ error: "Failed to export audit trail" });
     }
-  });
+  }));
 
-  app.get("/api/export/risk-assessments", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/risk-assessments", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -295,9 +296,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting risk assessments:", error);
       res.status(500).json({ error: "Failed to export risk assessments" });
     }
-  });
+  }));
 
-  app.get("/api/export/readiness-progress", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/readiness-progress", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -359,9 +360,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting readiness progress:", error);
       res.status(500).json({ error: "Failed to export readiness progress" });
     }
-  });
+  }));
 
-  app.get("/api/export/compliance-package", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/compliance-package", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = await getOrgProfileId(req);
       if (!orgProfileId) {
@@ -443,9 +444,9 @@ export function registerContentExportRoutes(app: Express): void {
       logger.error("Error exporting compliance package:", error);
       res.status(500).json({ error: "Failed to export compliance package" });
     }
-  });
+  }));
 
-  app.get("/api/export/formats", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/export/formats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     res.json({
       supportedFormats: [
         { format: "json", description: "JSON - Full structured data with nested relationships", recommended: true },
@@ -461,5 +462,5 @@ export function registerContentExportRoutes(app: Express): void {
         { endpoint: "/api/export/compliance-package", name: "Full Compliance Package", description: "Complete audit-ready package with all data" },
       ],
     });
-  });
+  }));
 }

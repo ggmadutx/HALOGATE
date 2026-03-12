@@ -10,6 +10,7 @@ import { testnetAnchorService } from "../services/testnetAnchor";
 import { db } from "../db";
 import { merkleTrees, merkleProofs, anchoringCertificates } from "@shared/schema";
 import { desc, sql, eq } from "drizzle-orm";
+import { asyncHandler } from "../asyncHandler";
 
 const VALID_NETWORKS: ChainNetwork[] = getSupportedNetworks();
 
@@ -22,7 +23,7 @@ function isValidNetwork(network: string): network is ChainNetwork {
 }
 
 export function registerChainEvidenceRoutes(app: Express) {
-  app.get("/api/chain-evidence/health", async (_req: Request, res: Response) => {
+  app.get("/api/chain-evidence/health", asyncHandler(async (_req: Request, res: Response) => {
     try {
       const health = await chainEvidenceIntegration.getNetworkHealthForCompliance();
       res.json(health);
@@ -30,9 +31,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Health check error:", error.message);
       res.status(500).json({ error: "Failed to get network health" });
     }
-  });
+  }));
 
-  app.get("/api/chain-evidence/network-status", async (req: Request, res: Response) => {
+  app.get("/api/chain-evidence/network-status", asyncHandler(async (req: Request, res: Response) => {
     try {
       const includeTestnets = req.query.testnets !== 'false';
       const stats = getNetworkStats();
@@ -95,9 +96,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Network status error:", error.message);
       res.status(500).json({ error: "Failed to get network status" });
     }
-  });
+  }));
 
-  app.get("/api/chain-evidence/testnet-status", async (_req: Request, res: Response) => {
+  app.get("/api/chain-evidence/testnet-status", asyncHandler(async (_req: Request, res: Response) => {
     try {
       const testnets = getTestnetNetworks();
       const activeTestnets = testnets.filter(n => getActiveNetworks().includes(n));
@@ -159,9 +160,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet status error:", error.message);
       res.status(500).json({ error: "Failed to get testnet status" });
     }
-  });
+  }));
 
-  app.get("/api/chain-evidence/recent", async (req: Request, res: Response) => {
+  app.get("/api/chain-evidence/recent", asyncHandler(async (req: Request, res: Response) => {
     try {
       const limit = parseInt(req.query.limit as string) || 20;
       const evidence = await chainEvidenceIntegration.getRecentEvidence(Math.min(limit, 100));
@@ -170,9 +171,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Recent evidence error:", error.message);
       res.status(500).json({ error: "Failed to get recent evidence" });
     }
-  });
+  }));
 
-  app.get("/api/chain-evidence/by-use/:complianceUse", async (req: Request, res: Response) => {
+  app.get("/api/chain-evidence/by-use/:complianceUse", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { complianceUse } = req.params;
       const limit = parseInt(req.query.limit as string) || 20;
@@ -185,9 +186,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Evidence by use error:", error.message);
       res.status(500).json({ error: "Failed to get evidence" });
     }
-  });
+  }));
 
-  app.post("/api/chain-evidence/block-proof", async (req: Request, res: Response) => {
+  app.post("/api/chain-evidence/block-proof", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { network = "ethereum-mainnet" } = req.body;
       
@@ -201,9 +202,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Block proof error:", error.message);
       res.status(500).json({ error: "Failed to generate block proof" });
     }
-  });
+  }));
 
-  app.post("/api/chain-evidence/travel-rule", async (req: Request, res: Response) => {
+  app.post("/api/chain-evidence/travel-rule", asyncHandler(async (req: Request, res: Response) => {
     try {
       const {
         originatorWallet,
@@ -236,9 +237,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Travel rule evidence error:", error.message);
       res.status(500).json({ error: "Failed to generate travel rule evidence" });
     }
-  });
+  }));
 
-  app.post("/api/chain-evidence/reserve-attestation", async (req: Request, res: Response) => {
+  app.post("/api/chain-evidence/reserve-attestation", asyncHandler(async (req: Request, res: Response) => {
     try {
       const {
         stablecoinAddress,
@@ -267,9 +268,9 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Reserve attestation error:", error.message);
       res.status(500).json({ error: "Failed to generate reserve evidence" });
     }
-  });
+  }));
 
-  app.post("/api/chain-evidence/crypto-shred", async (req: Request, res: Response) => {
+  app.post("/api/chain-evidence/crypto-shred", asyncHandler(async (req: Request, res: Response) => {
     try {
       const {
         keyId,
@@ -298,7 +299,7 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Crypto shred evidence error:", error.message);
       res.status(500).json({ error: "Failed to generate crypto shred evidence" });
     }
-  });
+  }));
 
   app.get("/api/chain-evidence/dashboard-stats", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -360,7 +361,7 @@ export function registerChainEvidenceRoutes(app: Express) {
   // ===== TESTNET MONITORING SERVICE ROUTES =====
 
   // Start the testnet evidence generation agent
-  app.post("/api/chain-evidence/testnet-monitoring/start", async (req: Request, res: Response) => {
+  app.post("/api/chain-evidence/testnet-monitoring/start", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { intervalMs } = req.body || {};
       
@@ -386,10 +387,10 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet monitoring start error:", error.message);
       res.status(500).json({ error: "Failed to start testnet monitoring" });
     }
-  });
+  }));
 
   // Stop the testnet evidence generation agent
-  app.post("/api/chain-evidence/testnet-monitoring/stop", async (_req: Request, res: Response) => {
+  app.post("/api/chain-evidence/testnet-monitoring/stop", asyncHandler(async (_req: Request, res: Response) => {
     try {
       await autonomousChainAgents.stopTestnetAgent();
       
@@ -402,10 +403,10 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet monitoring stop error:", error.message);
       res.status(500).json({ error: "Failed to stop testnet monitoring" });
     }
-  });
+  }));
 
   // Get testnet monitoring status
-  app.get("/api/chain-evidence/testnet-monitoring/status", async (_req: Request, res: Response) => {
+  app.get("/api/chain-evidence/testnet-monitoring/status", asyncHandler(async (_req: Request, res: Response) => {
     try {
       const status = await autonomousChainAgents.getAgentStatus();
       const thresholds = autonomousChainAgents.getThresholds();
@@ -428,10 +429,10 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet monitoring status error:", error.message);
       res.status(500).json({ error: "Failed to get testnet monitoring status" });
     }
-  });
+  }));
 
   // Manually trigger testnet evidence generation
-  app.post("/api/chain-evidence/testnet-monitoring/trigger", async (_req: Request, res: Response) => {
+  app.post("/api/chain-evidence/testnet-monitoring/trigger", asyncHandler(async (_req: Request, res: Response) => {
     try {
       const result = await autonomousChainAgents.runTestnetEvidenceGenerator();
       
@@ -450,10 +451,10 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet monitoring trigger error:", error.message);
       res.status(500).json({ error: "Failed to trigger testnet evidence generation" });
     }
-  });
+  }));
 
   // Update testnet monitoring configuration
-  app.patch("/api/chain-evidence/testnet-monitoring/config", async (req: Request, res: Response) => {
+  app.patch("/api/chain-evidence/testnet-monitoring/config", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { intervalMs } = req.body;
       
@@ -481,7 +482,7 @@ export function registerChainEvidenceRoutes(app: Express) {
       logger.error("[ChainEvidence] Testnet monitoring config error:", error.message);
       res.status(500).json({ error: "Failed to update testnet monitoring config" });
     }
-  });
+  }));
 
   // ===== CUSTOMER PORTAL CHAIN EVIDENCE ROUTES =====
   // These routes are tenant-scoped for customer access to their evidence

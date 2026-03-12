@@ -7,8 +7,13 @@ import { PhiTokenizationService } from "../services/phiTokenizationService";
 import { nanoid } from "nanoid";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { z } from "zod";
+import { asyncHandler } from "../asyncHandler";
+import { isAuthenticated, requireRole } from "./shared/middleware";
 
 const router = Router();
+
+// Role check for PHI/ePHI sensitive endpoints
+const requireHealthcareRole = requireRole("admin", "compliance_officer", "dpo", "owner");
 
 function calculateRiskScore(system: {
   encryptionStatus: string;
@@ -59,7 +64,7 @@ function calculateRiskScore(system: {
   return Math.max(0, Math.min(100, score));
 }
 
-router.get("/ephi-systems", async (req: Request, res: Response) => {
+router.get("/ephi-systems", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -72,7 +77,7 @@ router.get("/ephi-systems", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch ePHI systems" });
   }
-});
+}));
 
 const ephiSystemBodySchema = z.object({
   name: z.string().min(1, "System name is required"),
@@ -95,7 +100,7 @@ const ephiSystemBodySchema = z.object({
   notes: z.string().optional(),
 });
 
-router.post("/ephi-systems", async (req: Request, res: Response) => {
+router.post("/ephi-systems", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -117,9 +122,9 @@ router.post("/ephi-systems", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to create ePHI system" });
   }
-});
+}));
 
-router.patch("/ephi-systems/:id", async (req: Request, res: Response) => {
+router.patch("/ephi-systems/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -145,9 +150,9 @@ router.patch("/ephi-systems/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to update ePHI system" });
   }
-});
+}));
 
-router.delete("/ephi-systems/:id", async (req: Request, res: Response) => {
+router.delete("/ephi-systems/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -162,7 +167,7 @@ router.delete("/ephi-systems/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to delete ePHI system" });
   }
-});
+}));
 
 const OCR_PROTOCOL_AREAS = [
   {
@@ -295,11 +300,11 @@ const OCR_PROTOCOL_AREAS = [
   },
 ];
 
-router.get("/ocr-protocol", async (req: Request, res: Response) => {
+router.get("/ocr-protocol", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   res.json(OCR_PROTOCOL_AREAS);
-});
+}));
 
-router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
+router.post("/ocr-audit-simulate", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -527,9 +532,9 @@ router.post("/ocr-audit-simulate", async (req: Request, res: Response) => {
     console.error("[OCR Audit Sim] Error:", error);
     res.status(500).json({ error: "Failed to run OCR audit simulation" });
   }
-});
+}));
 
-router.get("/ocr-findings", async (req: Request, res: Response) => {
+router.get("/ocr-findings", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -542,7 +547,7 @@ router.get("/ocr-findings", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch OCR findings" });
   }
-});
+}));
 
 const ocrFindingUpdateSchema = z.object({
   status: z.enum(["open", "in_progress", "resolved", "remediated"]).optional(),
@@ -550,7 +555,7 @@ const ocrFindingUpdateSchema = z.object({
   dueDate: z.string().optional(),
 });
 
-router.patch("/ocr-findings/:id", async (req: Request, res: Response) => {
+router.patch("/ocr-findings/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -577,9 +582,9 @@ router.patch("/ocr-findings/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to update finding" });
   }
-});
+}));
 
-router.get("/covered-entity-onboarding", async (req: Request, res: Response) => {
+router.get("/covered-entity-onboarding", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -592,7 +597,7 @@ router.get("/covered-entity-onboarding", async (req: Request, res: Response) => 
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch onboarding" });
   }
-});
+}));
 
 const onboardingCreateSchema = z.object({
   entityType: z.enum(["hospital", "health_plan", "clearinghouse", "hybrid", "clinic"]),
@@ -600,7 +605,7 @@ const onboardingCreateSchema = z.object({
   npiNumber: z.string().optional(),
 });
 
-router.post("/covered-entity-onboarding", async (req: Request, res: Response) => {
+router.post("/covered-entity-onboarding", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -624,7 +629,7 @@ router.post("/covered-entity-onboarding", async (req: Request, res: Response) =>
   } catch (error: any) {
     res.status(500).json({ error: "Failed to start onboarding" });
   }
-});
+}));
 
 const onboardingUpdateSchema = z.object({
   currentStep: z.number().int().min(1).max(7).optional(),
@@ -645,7 +650,7 @@ const onboardingUpdateSchema = z.object({
   status: z.enum(["in_progress", "completed", "abandoned", "plan_generated"]).optional(),
 });
 
-router.patch("/covered-entity-onboarding/:id", async (req: Request, res: Response) => {
+router.patch("/covered-entity-onboarding/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -682,9 +687,9 @@ router.patch("/covered-entity-onboarding/:id", async (req: Request, res: Respons
   } catch (error: any) {
     res.status(500).json({ error: "Failed to update onboarding" });
   }
-});
+}));
 
-router.post("/covered-entity-onboarding/:id/generate-plan", async (req: Request, res: Response) => {
+router.post("/covered-entity-onboarding/:id/generate-plan", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -761,7 +766,7 @@ router.post("/covered-entity-onboarding/:id/generate-plan", async (req: Request,
   } catch (error: any) {
     res.status(500).json({ error: "Failed to generate implementation plan" });
   }
-});
+}));
 
 const breachCreateSchema = z.object({
   incidentTitle: z.string().min(1, "Incident title is required"),
@@ -831,7 +836,7 @@ function calculateBreachRiskLevel(factors: {
   return { riskLevel: "high", notificationRequired: true, reasoning: "High probability of PHI compromise - notification required. " + reasons.join(". ") };
 }
 
-router.get("/breach-incidents", async (req: Request, res: Response) => {
+router.get("/breach-incidents", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -844,9 +849,9 @@ router.get("/breach-incidents", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch breach incidents" });
   }
-});
+}));
 
-router.post("/breach-incidents", async (req: Request, res: Response) => {
+router.post("/breach-incidents", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -907,7 +912,7 @@ router.post("/breach-incidents", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to create breach incident" });
   }
-});
+}));
 
 const breachUpdateSchema = z.object({
   status: z.enum(["open", "investigating", "contained", "resolved", "closed"]).optional(),
@@ -923,7 +928,7 @@ const breachUpdateSchema = z.object({
   riskFactorMitigated: z.enum(["low", "medium", "high"]).optional(),
 });
 
-router.patch("/breach-incidents/:id", async (req: Request, res: Response) => {
+router.patch("/breach-incidents/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -984,9 +989,9 @@ router.patch("/breach-incidents/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to update breach incident" });
   }
-});
+}));
 
-router.delete("/breach-incidents/:id", async (req: Request, res: Response) => {
+router.delete("/breach-incidents/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1000,7 +1005,7 @@ router.delete("/breach-incidents/:id", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to delete breach incident" });
   }
-});
+}));
 
 // ─── PHI Tokenization ───────────────────────────────────────────────────────
 // Implements de-identification tracking under HIPAA §164.514(b)
@@ -1021,7 +1026,7 @@ const phiTokenizeSchema = z.object({
   count: z.number().int().min(1).max(100).default(1),
 });
 
-router.post("/phi-tokenize", async (req: Request, res: Response) => {
+router.post("/phi-tokenize", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1058,9 +1063,9 @@ router.post("/phi-tokenize", async (req: Request, res: Response) => {
     }
     res.status(500).json({ error: "Failed to generate PHI token" });
   }
-});
+}));
 
-router.get("/phi-tokens", async (req: Request, res: Response) => {
+router.get("/phi-tokens", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1074,9 +1079,9 @@ router.get("/phi-tokens", async (req: Request, res: Response) => {
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch PHI tokens" });
   }
-});
+}));
 
-router.get("/phi-tokenization/coverage", async (req: Request, res: Response) => {
+router.get("/phi-tokenization/coverage", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1086,13 +1091,13 @@ router.get("/phi-tokenization/coverage", async (req: Request, res: Response) => 
   } catch (error: any) {
     res.status(500).json({ error: "Failed to fetch tokenization coverage" });
   }
-});
+}));
 
 const reidentifySchema = z.object({
   justification: z.string().min(10, "Please provide a meaningful justification (min 10 characters)"),
 });
 
-router.post("/phi-tokens/:id/reidentify", async (req: Request, res: Response) => {
+router.post("/phi-tokens/:id/reidentify", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1116,9 +1121,9 @@ router.post("/phi-tokens/:id/reidentify", async (req: Request, res: Response) =>
     if (error.message === "Token is inactive and no longer valid") return res.status(400).json({ error: error.message });
     res.status(500).json({ error: "Failed to process re-identification request" });
   }
-});
+}));
 
-router.get("/phi-tokens/:id/audit-log", async (req: Request, res: Response) => {
+router.get("/phi-tokens/:id/audit-log", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1130,9 +1135,9 @@ router.get("/phi-tokens/:id/audit-log", async (req: Request, res: Response) => {
     if (error.message === "Token not found or access denied") return res.status(404).json({ error: error.message });
     res.status(500).json({ error: "Failed to fetch audit log" });
   }
-});
+}));
 
-router.delete("/phi-tokens/:id", async (req: Request, res: Response) => {
+router.delete("/phi-tokens/:id", isAuthenticated, requireHealthcareRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
     if (!orgProfileId) return res.status(403).json({ error: "Unauthorized" });
@@ -1146,6 +1151,6 @@ router.delete("/phi-tokens/:id", async (req: Request, res: Response) => {
     if (error.message === "Token not found or access denied") return res.status(404).json({ error: error.message });
     res.status(500).json({ error: "Failed to deactivate token" });
   }
-});
+}));
 
 export default router;

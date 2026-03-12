@@ -21,6 +21,7 @@ import {
 } from "@shared/schema";
 import { logger } from "../logger";
 import { seedPhase3Data } from "../seeds/auditStage2Phase3Seed";
+import { asyncHandler } from "../asyncHandler";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -52,7 +53,7 @@ export function registerAuditStage2Routes(app: Express): void {
   // 1. Evidence Completeness Validation
   // ============================================================================
 
-  app.get("/api/audit-stage2/evidence-gaps", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/evidence-gaps", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -129,13 +130,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get evidence gaps:", error);
       res.status(500).json({ error: "Failed to calculate evidence gaps" });
     }
-  });
+  }));
 
   // ============================================================================
   // 2. Internal Audit Finding Workflow
   // ============================================================================
 
-  app.get("/api/audit-stage2/finding-lifecycle", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/finding-lifecycle", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -196,9 +197,9 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get finding lifecycle:", error);
       res.status(500).json({ error: "Failed to calculate finding lifecycle" });
     }
-  });
+  }));
 
-  app.patch("/api/audit-stage2/findings/:id/workflow", async (req: Request, res: Response) => {
+  app.patch("/api/audit-stage2/findings/:id/workflow", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -290,13 +291,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to update finding workflow:", error);
       res.status(500).json({ error: "Failed to update finding workflow" });
     }
-  });
+  }));
 
   // ============================================================================
   // 3. Management Review Completeness
   // ============================================================================
 
-  app.get("/api/audit-stage2/management-review-status", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/management-review-status", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -394,13 +395,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get management review status:", error);
       res.status(500).json({ error: "Failed to calculate management review status" });
     }
-  });
+  }));
 
   // ============================================================================
   // 4. Risk Treatment Execution
   // ============================================================================
 
-  app.get("/api/audit-stage2/risk-treatment-progress", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/risk-treatment-progress", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -461,13 +462,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get risk treatment progress:", error);
       res.status(500).json({ error: "Failed to calculate risk treatment progress" });
     }
-  });
+  }));
 
   // ============================================================================
   // 5. Control Monitoring KPIs
   // ============================================================================
 
-  app.get("/api/audit-stage2/control-monitoring", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/control-monitoring", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -529,9 +530,9 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get control monitoring:", error);
       res.status(500).json({ error: "Failed to calculate control monitoring KPIs" });
     }
-  });
+  }));
 
-  app.post("/api/audit-stage2/control-monitoring", async (req: Request, res: Response) => {
+  app.post("/api/audit-stage2/control-monitoring", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -549,13 +550,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to create control monitoring record:", error);
       res.status(500).json({ error: "Failed to create control monitoring record" });
     }
-  });
+  }));
 
   // ============================================================================
   // 6. Corrective Action & Nonconformity Tracker (CAPA)
   // ============================================================================
 
-  app.get("/api/audit-stage2/capa-tracker", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/capa-tracker", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -645,7 +646,7 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get CAPA tracker:", error);
       res.status(500).json({ error: "Failed to calculate CAPA tracker data" });
     }
-  });
+  }));
 
   seedPhase3Data().catch(err => logger.error("[Phase3 Seed] Error:", err));
 
@@ -653,7 +654,7 @@ export function registerAuditStage2Routes(app: Express): void {
   // 7. BCDR (Business Continuity & Disaster Recovery) Testing Tracker
   // ============================================================================
 
-  app.get("/api/audit-stage2/bcdr-readiness", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/bcdr-readiness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -749,13 +750,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get BCDR readiness:", error);
       res.status(500).json({ error: "Failed to calculate BCDR readiness data" });
     }
-  });
+  }));
 
   // ============================================================================
   // 8. Competence & Awareness Evidence
   // ============================================================================
 
-  app.get("/api/audit-stage2/competence-awareness", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/competence-awareness", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -839,13 +840,13 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get competence awareness data:", error);
       res.status(500).json({ error: "Failed to calculate competence awareness data" });
     }
-  });
+  }));
 
   // ============================================================================
   // 9. Document Control Dashboard
   // ============================================================================
 
-  app.get("/api/audit-stage2/document-control", async (req: Request, res: Response) => {
+  app.get("/api/audit-stage2/document-control", asyncHandler(async (req: Request, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -912,5 +913,5 @@ export function registerAuditStage2Routes(app: Express): void {
       logger.error("[AuditStage2] Failed to get document control data:", error);
       res.status(500).json({ error: "Failed to calculate document control data" });
     }
-  });
+  }));
 }

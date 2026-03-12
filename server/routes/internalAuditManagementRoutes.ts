@@ -3,6 +3,7 @@ import { sql, SQL } from "drizzle-orm";
 import { db } from "../db";
 import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
+import { asyncHandler } from "../asyncHandler";
 
 let auditTablesBootstrapped = false;
 
@@ -203,7 +204,7 @@ function mapPlan(row: any) {
 export function registerInternalAuditManagementRoutes(app: Express): void {
   logger.info("[Routes] Registering internal audit management routes");
 
-  app.get("/api/internal-audits/programs", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/programs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const orgProfileId = req.query.orgProfileId as string | undefined;
@@ -215,9 +216,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit programs:", error);
       res.status(500).json({ error: "Failed to fetch audit programs" });
     }
-  });
+  }));
 
-  app.post("/api/internal-audits/programs", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/internal-audits/programs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { name, description, scope, year, status, frequency, orgProfileId } = req.body;
@@ -232,9 +233,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error creating audit program:", error);
       res.status(500).json({ error: "Failed to create audit program" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/programs/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/programs/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [prog] = await qrows(sql`SELECT * FROM internal_audit_programs WHERE id = ${req.params.id}`);
@@ -245,9 +246,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit program:", error);
       res.status(500).json({ error: "Failed to fetch audit program" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { programId, status } = req.query;
@@ -260,9 +261,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit plans:", error);
       res.status(500).json({ error: "Failed to fetch audit plans" });
     }
-  });
+  }));
 
-  app.post("/api/internal-audits/plans", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/internal-audits/plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { programId, name, objective, scope, auditors, auditType, scheduledStart, scheduledEnd, orgProfileId } = req.body;
@@ -279,9 +280,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error creating audit plan:", error);
       res.status(500).json({ error: "Failed to create audit plan" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [planRow] = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p WHERE p.id = ${req.params.id}`);
@@ -293,9 +294,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit plan:", error);
       res.status(500).json({ error: "Failed to fetch audit plan" });
     }
-  });
+  }));
 
-  app.patch("/api/internal-audits/plans/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audits/plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [existing] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id}`);
@@ -310,9 +311,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error updating audit plan:", error);
       res.status(500).json({ error: "Failed to update audit plan" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/plans/:id/checklist", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/plans/:id/checklist", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [plan] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id}`);
@@ -323,9 +324,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit checklist:", error);
       res.status(500).json({ error: "Failed to fetch audit checklist" });
     }
-  });
+  }));
 
-  app.patch("/api/internal-audits/checklist/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audits/checklist/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [existing] = await qrows(sql`SELECT id FROM internal_audit_checklists WHERE id = ${req.params.id}`);
@@ -341,9 +342,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error updating checklist item:", error);
       res.status(500).json({ error: "Failed to update checklist item" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/findings", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { planId, status, severity } = req.query;
@@ -357,9 +358,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit findings:", error);
       res.status(500).json({ error: "Failed to fetch audit findings" });
     }
-  });
+  }));
 
-  app.post("/api/internal-audits/findings", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/internal-audits/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { planId, type, title, description, clauseRef, controlRef, severity, rootCause, evidence, assignee, dueDate, orgProfileId } = req.body;
@@ -376,9 +377,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error creating audit finding:", error);
       res.status(500).json({ error: "Failed to create audit finding" });
     }
-  });
+  }));
 
-  app.patch("/api/internal-audits/findings/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audits/findings/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [existing] = await qrows(sql`SELECT id FROM internal_audit_findings WHERE id = ${req.params.id}`);
@@ -396,9 +397,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error updating audit finding:", error);
       res.status(500).json({ error: "Failed to update audit finding" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/corrective-actions", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/corrective-actions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { findingId, status } = req.query;
@@ -411,9 +412,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching corrective actions:", error);
       res.status(500).json({ error: "Failed to fetch corrective actions" });
     }
-  });
+  }));
 
-  app.post("/api/internal-audits/corrective-actions", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/internal-audits/corrective-actions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const { findingId, description, actionType, owner, dueDate, verificationMethod, orgProfileId } = req.body;
@@ -430,9 +431,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error creating corrective action:", error);
       res.status(500).json({ error: "Failed to create corrective action" });
     }
-  });
+  }));
 
-  app.patch("/api/internal-audits/corrective-actions/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/internal-audits/corrective-actions/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const [existing] = await qrows(sql`SELECT id FROM internal_audit_corrective_actions WHERE id = ${req.params.id}`);
@@ -449,9 +450,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error updating corrective action:", error);
       res.status(500).json({ error: "Failed to update corrective action" });
     }
-  });
+  }));
 
-  app.get("/api/internal-audits/dashboard", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/internal-audits/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
       const today = new Date().toISOString();
@@ -496,7 +497,7 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
       logger.error("Error fetching audit dashboard:", error);
       res.status(500).json({ error: "Failed to fetch audit dashboard data" });
     }
-  });
+  }));
 }
 
 function mapChecklist(r: any) {

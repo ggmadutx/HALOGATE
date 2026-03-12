@@ -10,6 +10,7 @@ import { invoices, invoiceReminders, auditLogs, orgProfiles, billingAccounts, ac
 import { sql as drizzleSql } from "drizzle-orm";
 import { healthCalculator } from "../healthCalculator";
 import { activityLogger } from "../activityLogger";
+import { asyncHandler } from "../asyncHandler";
 
 type User = { id?: number; orgProfileId?: string; role?: string; claims?: any; firstName?: string; lastName?: string; email?: string; [key: string]: any };
 
@@ -316,7 +317,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   });
 
   // POST /api/activity-feed - Create new activity event
-  app.post("/api/activity-feed", isAuthenticated, validateBody(activityFeedSchema), async (req: Request, res: Response) => {
+  app.post("/api/activity-feed", isAuthenticated, validateBody(activityFeedSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const orgProfileId = (req as any).orgProfileId;
@@ -357,7 +358,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error creating activity:", error);
       res.status(500).json({ error: "Failed to create activity" });
     }
-  });
+  }));
 
   // PATCH /api/activity-feed/:id/read - Mark as read
   app.patch("/api/activity-feed/:id/read", isAuthenticated, async (req: Request, res: Response) => {
@@ -444,7 +445,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   ];
 
   // GET /api/admin/customer-health-overview - Get all customer health scores
-  app.get("/api/admin/customer-health-overview", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/customer-health-overview", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       // Fetch real health scores calculated from database data, fall back to in-memory/mock if empty
       const healthScores = await healthCalculator.getAllHealthScoresFromData();
@@ -469,10 +470,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error fetching customer health overview:", error);
       res.status(500).json({ error: "Failed to fetch customer health overview" });
     }
-  });
+  }));
 
   // GET /api/admin/activity-feed - Get recent activities across all orgs
-  app.get("/api/admin/activity-feed", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/activity-feed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
 
       const realActivities = activityLogger.getAllActivities();
@@ -497,10 +498,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error fetching admin activity feed:", error);
       res.status(500).json({ error: "Failed to fetch activity feed" });
     }
-  });
+  }));
 
   // POST /api/admin/activity-feed/mark-all-read - Mark all activities as read
-  app.post("/api/admin/activity-feed/mark-all-read", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/activity-feed/mark-all-read", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
 
       const markedCount = activityLogger.markAllActivitiesAsRead();
@@ -509,10 +510,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error marking activities as read:", error);
       res.status(500).json({ error: "Failed to mark activities as read" });
     }
-  });
+  }));
 
   // POST /api/admin/customer-health/:orgId/recalculate - Recalculate health for specific org
-  app.post("/api/admin/customer-health/:orgId/recalculate", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/customer-health/:orgId/recalculate", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgId } = req.params;
       const { orgName } = req.body;
@@ -543,7 +544,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error recalculating customer health:", error);
       res.status(500).json({ error: "Failed to recalculate customer health" });
     }
-  });
+  }));
 
   // ==================== DUNNING SYSTEM ====================
   interface DunningSettings {
@@ -676,7 +677,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   }
 
   // GET /api/admin/billing/dunning/settings - Get current dunning configuration
-  app.get("/api/admin/billing/dunning/settings", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/dunning/settings", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const allReminders = await db.select().from(invoiceReminders);
       const sentReminders = allReminders.filter((r) => r.sentAt !== null && !r.cancelled);
@@ -697,10 +698,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error fetching dunning settings:", error);
       res.status(500).json({ error: "Failed to fetch dunning settings" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/dunning/configure - Save dunning settings
-  app.post("/api/admin/billing/dunning/configure", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/dunning/configure", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { enabled, reminderDays, reminderSubject, reminderBody } = req.body;
       
@@ -731,10 +732,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error updating dunning settings:", error);
       res.status(500).json({ error: "Failed to update dunning settings" });
     }
-  });
+  }));
 
   // POST /api/admin/billing/dunning/send-reminder/:invoiceId - Manually send reminder
-  app.post("/api/admin/billing/dunning/send-reminder/:invoiceId", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.post("/api/admin/billing/dunning/send-reminder/:invoiceId", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { invoiceId } = req.params;
       const { reminderType = "manual" } = req.body;
@@ -750,10 +751,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error sending manual reminder:", error);
       res.status(500).json({ error: "Failed to send reminder" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/dunning/check - Check and process overdue invoices
-  app.get("/api/admin/billing/dunning/check", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/dunning/check", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!dunningSettings.enabled) {
         return res.json({ message: "Dunning is disabled", processed: 0 });
@@ -777,10 +778,10 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error checking overdue invoices:", error);
       res.status(500).json({ error: "Failed to check overdue invoices" });
     }
-  });
+  }));
 
   // GET /api/admin/billing/dunning/reminders - Get reminder history
-  app.get("/api/admin/billing/dunning/reminders", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
+  app.get("/api/admin/billing/dunning/reminders", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { invoiceId, limit = 50 } = req.query;
       
@@ -811,7 +812,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error fetching reminder history:", error);
       res.status(500).json({ error: "Failed to fetch reminder history" });
     }
-  });
+  }));
 
 
   // ==================== ACHIEVEMENTS GAMIFICATION ====================
@@ -988,7 +989,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   });
 
   // GET /api/achievements/config - Return all achievement definitions
-  app.get("/api/achievements/config", async (req: Request, res: Response) => {
+  app.get("/api/achievements/config", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ACHIEVEMENTS_CONFIG } = await import("@shared/schema");
       res.json(ACHIEVEMENTS_CONFIG);
@@ -996,5 +997,5 @@ export function registerCustomerOperationsRoutes(app: Express): void {
       logger.error("Error fetching achievements config:", error);
       res.status(500).json({ error: "Failed to fetch achievements config" });
     }
-  });
+  }));
 }

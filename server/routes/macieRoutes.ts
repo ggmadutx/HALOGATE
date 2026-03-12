@@ -22,6 +22,7 @@ import { piiProtectionService } from '../services/piiProtectionService';
 import { storage } from '../storage';
 import { nanoid } from 'nanoid';
 import { logger } from '../logger';
+import { asyncHandler } from '../asyncHandler';
 
 const router = Router();
 
@@ -44,7 +45,7 @@ interface MacieScanRequest {
  * GET /api/data-discovery/macie/status
  * Get Macie service status and bucket monitoring overview
  */
-router.get('/status', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/status', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     const status: MacieStatusResponse = {
       initialized: awsMacieService.isInitialized(),
@@ -73,13 +74,13 @@ router.get('/status', isAuthenticated, async (req: Request, res: Response) => {
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * GET /api/data-discovery/macie/buckets
  * List S3 buckets and their monitoring status
  */
-router.get('/buckets', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/buckets', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!awsMacieService.isInitialized()) {
       return res.status(503).json({
@@ -101,7 +102,7 @@ router.get('/buckets', isAuthenticated, async (req: Request, res: Response) => {
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * POST /api/data-discovery/macie/scan
@@ -111,7 +112,7 @@ router.post(
   '/scan',
   isAuthenticated,
   requireRole('admin', 'compliance_officer', 'dpo', 'privacy_manager', 'privacy_analyst'),
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!awsMacieService.isInitialized()) {
         return res.status(503).json({
@@ -152,14 +153,14 @@ router.post(
         message: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  }
+  })
 );
 
 /**
  * GET /api/data-discovery/macie/jobs/:id
  * Get classification job status
  */
-router.get('/jobs/:id', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/jobs/:id', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!awsMacieService.isInitialized()) {
       return res.status(503).json({
@@ -186,13 +187,13 @@ router.get('/jobs/:id', isAuthenticated, async (req: Request, res: Response) => 
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * GET /api/data-discovery/macie/findings
  * Get PII findings with optional filters
  */
-router.get('/findings', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/findings', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - returning local data discovery findings (degraded mode)');
@@ -248,13 +249,13 @@ router.get('/findings', isAuthenticated, async (req: Request, res: Response) => 
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * GET /api/data-discovery/macie/findings/:id
  * Get specific finding details
  */
-router.get('/findings/:id', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/findings/:id', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - checking local findings (degraded mode)');
@@ -312,13 +313,13 @@ router.get('/findings/:id', isAuthenticated, async (req: Request, res: Response)
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * GET /api/data-discovery/macie/summary
  * Get sensitive data summary across all monitored buckets
  */
-router.get('/summary', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/summary', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - returning local data discovery summary (degraded mode)');
@@ -375,7 +376,7 @@ router.get('/summary', isAuthenticated, async (req: Request, res: Response) => {
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 /**
  * POST /api/data-discovery/macie/sync-inventory
@@ -385,7 +386,7 @@ router.post(
   '/sync-inventory',
   isAuthenticated,
   requireRole('admin', 'compliance_officer', 'dpo', 'privacy_manager', 'privacy_analyst'),
-  async (req: Request, res: Response) => {
+  asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!awsMacieService.isInitialized()) {
         return res.status(503).json({
@@ -468,14 +469,14 @@ router.post(
         message: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  }
+  })
 );
 
 /**
  * GET /api/data-discovery/macie/audit-log
  * Get Macie operations audit log
  */
-router.get('/audit-log', isAuthenticated, async (req: Request, res: Response) => {
+router.get('/audit-log', isAuthenticated, requireRole('admin', 'owner'), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { limit } = req.query;
     const logLimit = limit ? parseInt(limit as string, 10) : 100;
@@ -493,7 +494,7 @@ router.get('/audit-log', isAuthenticated, async (req: Request, res: Response) =>
       message: error instanceof Error ? error.message : 'Unknown error',
     });
   }
-});
+}));
 
 export default router;
 export { router as macieRoutes };

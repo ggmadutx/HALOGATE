@@ -4,6 +4,7 @@ import { db } from "../db";
 import { dismissedRecommendations } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../logger";
+import { asyncHandler } from "../asyncHandler";
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ const router = express.Router();
  * GET /api/ai-recommendations
  * Get personalized recommendations for the organization
  */
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const userId = user?.id || "anonymous";
@@ -61,13 +62,13 @@ router.get("/", async (req: Request, res: Response) => {
     logger.error("[AIRecommendations] Error generating recommendations:", error);
     res.status(500).json({ error: "Failed to generate recommendations" });
   }
-});
+}));
 
 /**
  * POST /api/ai-recommendations/dismiss/:id
  * Dismiss a recommendation (persists to database)
  */
-router.post("/dismiss/:id", async (req: Request, res: Response) => {
+router.post("/dismiss/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { type, category, reason } = req.body;
@@ -103,6 +104,6 @@ router.post("/dismiss/:id", async (req: Request, res: Response) => {
     logger.error("[AIRecommendations] Error dismissing recommendation:", error);
     res.status(500).json({ error: "Failed to dismiss recommendation" });
   }
-});
+}));
 
 export default router;
