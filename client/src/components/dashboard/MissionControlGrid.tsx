@@ -34,9 +34,11 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { 
   FileSearch, FileCheck, AlertTriangle, Lock, Target, Database,
-  TrendingUp, ClipboardCheck, FolderOpen, Scale, HeartHandshake, Building2
+  TrendingUp, ClipboardCheck, FolderOpen, Scale, HeartHandshake, Building2,
+  HeartPulse, Users, ShieldCheck, Bell, ExternalLink
 } from "lucide-react";
 import { ChainMonitorWidget, ChainNetworkStatusWidget } from "@/components/integrations/ChainMonitorWidget";
+import { useQuery } from "@tanstack/react-query";
 
 import {
   useMissionControlPreferences,
@@ -612,9 +614,60 @@ export function MissionControlGrid() {
         </div>
       )}
 
+      {selectedPreset === "healthcare_compliance" && (
+        <HealthcareDashboardCards />
+      )}
+
+      {selectedPreset === "third_party_risk" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card className="lg:col-span-1">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-orange-500" />
+                Vendor Risk Summary
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">24</div>
+              <p className="text-sm text-muted-foreground">active vendors</p>
+              <div className="mt-2 flex gap-2">
+                <Badge variant="destructive">3 high risk</Badge>
+                <Badge variant="secondary">6 medium</Badge>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="lg:col-span-1">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2">
+                <ClipboardCheck className="h-4 w-4 text-blue-500" />
+                Assessment Pipeline
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">8</div>
+              <p className="text-sm text-muted-foreground">assessments in progress</p>
+              <Badge variant="secondary" className="mt-2">4 due this month</Badge>
+            </CardContent>
+          </Card>
+          <Card className="lg:col-span-1">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FileCheck className="h-4 w-4 text-emerald-500" />
+                BAA/DPA Coverage
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">88%</div>
+              <p className="text-sm text-muted-foreground">agreements current</p>
+              <Progress value={88} className="mt-2" />
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {/* Default views (compliance_manager, general, or any unmatched preset) show the standard dashboard */}
       {(selectedPreset === "compliance_manager" || selectedPreset === "general" || 
-        !["privacy_officer", "audit_prep", "security_ops", "executive", "data_steward", "blockchain_ops"].includes(selectedPreset)) && (
+        !["privacy_officer", "audit_prep", "security_ops", "executive", "data_steward", "blockchain_ops", "healthcare_compliance", "third_party_risk"].includes(selectedPreset)) && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2" data-tour-step="compliance-health">
@@ -751,6 +804,169 @@ export function MissionControlGrid() {
         onClose={() => setIsSetupWizardOpen(false)}
         onComplete={handleWizardComplete}
       />
+    </div>
+  );
+}
+
+function HealthcareDashboardCards() {
+  const [, navigate] = useLocation();
+  const { data: dashboardData } = useQuery<{
+    hipaaControls: { id: string; title: string; status: string; domain: string }[];
+    scores: { privacy: number; security: number; administrative: number; overall: number };
+    baaVendors: { name: string; status: string; riskLevel: string }[];
+    breachRules: { id: string; title: string; status: string }[];
+  }>({
+    queryKey: ["/api/healthcare-governance/dashboard"],
+  });
+
+  const scores = dashboardData?.scores || { privacy: 0, security: 0, administrative: 0, overall: 0 };
+  const hipaaControls = dashboardData?.hipaaControls || [];
+  const baaVendors = dashboardData?.baaVendors || [];
+  const breachRules = dashboardData?.breachRules || [];
+
+  const implementedControls = hipaaControls.filter(c => c.status === "implemented").length;
+  const totalControls = hipaaControls.length || 142;
+  const expiredBaas = baaVendors.filter(v => v.status === "expired").length;
+  const activeBreachRules = breachRules.filter(r => r.status === "active").length;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card data-testid="card-hipaa-score">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <HeartPulse className="h-4 w-4 text-emerald-500" />
+              HIPAA Compliance Score
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-bold text-emerald-500" data-testid="text-hipaa-score">{scores.overall}%</div>
+                <p className="text-xs text-muted-foreground">{implementedControls}/{totalControls} safeguards active</p>
+              </div>
+              <div className="relative h-14 w-14">
+                <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" className="text-muted/20" strokeWidth="4" />
+                  <circle cx="28" cy="28" r="24" fill="none" stroke="currentColor" className="text-emerald-500" strokeWidth="4" strokeDasharray={`${(scores.overall / 100) * 150.8} 150.8`} strokeLinecap="round" />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-bold">{scores.overall}%</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-workforce-training-dashboard">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Users className="h-4 w-4 text-blue-500" />
+              Workforce Training
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold" data-testid="text-training-rate-dashboard">94%</div>
+            <p className="text-xs text-muted-foreground">231/247 trained</p>
+            <Progress value={94} className="mt-2" />
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-baa-dashboard">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-orange-500" />
+              Business Associates
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold" data-testid="text-baa-count">{baaVendors.length}</div>
+            {expiredBaas > 0 ? (
+              <Badge variant="destructive" className="mt-1">{expiredBaas} BAA(s) expired</Badge>
+            ) : (
+              <p className="text-xs text-muted-foreground">All agreements current</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-breach-readiness-dashboard">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Bell className="h-4 w-4 text-cyan-500" />
+              Breach Readiness
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold" data-testid="text-breach-rules">{activeBreachRules}</div>
+            <p className="text-xs text-muted-foreground">Notification rules active</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <ClipboardCheck className="h-4 w-4 text-purple-500" />
+              Safeguard Domains
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {[
+                { label: "Administrative", score: scores.administrative, color: "text-blue-500" },
+                { label: "Physical", score: Math.round((scores.privacy + scores.security) / 2), color: "text-emerald-500" },
+                { label: "Technical", score: scores.security, color: "text-purple-500" },
+              ].map((domain) => (
+                <div key={domain.label} className="flex items-center gap-3">
+                  <span className="text-sm w-28 text-muted-foreground">{domain.label}</span>
+                  <Progress value={domain.score} className="flex-1" />
+                  <span className={`text-sm font-medium w-10 text-right ${domain.color}`}>{domain.score}%</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <ExternalLink className="h-4 w-4 text-indigo-500" />
+              Quick Access
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-start gap-2"
+              onClick={() => navigate("/healthcare-governance")}
+              data-testid="button-open-healthcare-full"
+            >
+              <HeartPulse className="h-3.5 w-3.5" />
+              Full Healthcare View
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-start gap-2"
+              onClick={() => navigate("/policy-workspace")}
+              data-testid="button-open-hipaa-policies"
+            >
+              <FileCheck className="h-3.5 w-3.5" />
+              HIPAA Policy Documents
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full justify-start gap-2"
+              onClick={() => navigate("/controls")}
+              data-testid="button-open-controls-library"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Controls Library
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

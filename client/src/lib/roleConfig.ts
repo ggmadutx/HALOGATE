@@ -3,7 +3,7 @@ import type { FeatureCluster } from "./featureRegistry";
 import {
   Shield, FileSearch, AlertTriangle, ClipboardCheck, FolderOpen, GraduationCap,
   HeartHandshake, Database, Scale, Brain, Calendar, UserCheck, Lock, Activity,
-  Target, Workflow, Users, Gavel, Building2, Blocks, FileText, Zap, Rocket
+  Target, Workflow, Users, Gavel, Building2, Blocks, FileText, Zap, Rocket, HeartPulse
 } from "lucide-react";
 
 // Role persona definitions for personalized experiences
@@ -48,6 +48,7 @@ export type DashboardPreset =
   | "data_steward"
   | "blockchain_ops"
   | "third_party_risk"
+  | "healthcare_compliance"
   | "general";
 
 export type WorkflowMode = 
@@ -390,6 +391,20 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
       { id: "crypto_shredding", type: "metric_card", title: "Crypto-Shredding Events", size: "medium", position: 3 },
       { id: "chain_evidence", type: "list", title: "Recent Evidence", size: "large", position: 4 },
       { id: "network_status", type: "activity_feed", title: "Network Status", size: "full", position: 5 },
+    ],
+  },
+  healthcare_compliance: {
+    id: "healthcare_compliance",
+    label: "Healthcare Compliance View",
+    description: "HIPAA safeguards, workforce training, BAA tracking, and breach readiness",
+    icon: HeartPulse,
+    widgets: [
+      { id: "hipaa_score", type: "metric_card", title: "HIPAA Compliance Score", size: "medium", position: 1 },
+      { id: "workforce_training", type: "progress", title: "Workforce Training", size: "medium", position: 2 },
+      { id: "business_associates", type: "metric_card", title: "Business Associates", size: "medium", position: 3 },
+      { id: "breach_readiness", type: "metric_card", title: "Breach Readiness", size: "medium", position: 4 },
+      { id: "hipaa_controls", type: "list", title: "Safeguard Status", size: "large", position: 5 },
+      { id: "hipaa_activity", type: "activity_feed", title: "HIPAA Activity", size: "medium", position: 6 },
     ],
   },
   third_party_risk: {
