@@ -183,9 +183,9 @@ router.get("/:id", isAuthenticated, asyncHandler(async (req: Request, res: Respo
     logger.error("[TenantDataExports] Error fetching export:", error);
     res.status(500).json({ error: "Failed to fetch export" });
   }
-});
+}));
 
-router.get("/:id/download", isAuthenticated, async (req: Request, res: Response) => {
+router.get("/:id/download", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
@@ -244,9 +244,9 @@ router.get("/:id/download", isAuthenticated, async (req: Request, res: Response)
     logger.error("[TenantDataExports] Error downloading export:", error);
     res.status(500).json({ error: "Failed to download export" });
   }
-});
+}));
 
-router.post("/:id/cancel", isAuthenticated, async (req: Request, res: Response) => {
+router.post("/:id/cancel", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
@@ -292,6 +292,6 @@ router.post("/:id/cancel", isAuthenticated, async (req: Request, res: Response) 
     logger.error("[TenantDataExports] Error cancelling export:", error);
     res.status(500).json({ error: "Failed to cancel export" });
   }
-});
+}));
 
 export default router;

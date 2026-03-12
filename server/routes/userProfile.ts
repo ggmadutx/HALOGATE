@@ -10,7 +10,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   // ==================== CURRENT USER ORG PROFILE ====================
   
-  app.get("/api/org-profile", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/org-profile", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -25,9 +25,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error fetching user org profile:", error);
       res.status(500).json({ error: "Failed to fetch org profile" });
     }
-  });
+  }));
 
-  app.post("/api/org-profile/increment-export", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/org-profile/increment-export", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -56,9 +56,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error incrementing export count:", error);
       res.status(500).json({ error: "Failed to increment export count" });
     }
-  });
+  }));
 
-  app.post("/api/org-profile/increment-ai", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/org-profile/increment-ai", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -87,9 +87,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error incrementing AI count:", error);
       res.status(500).json({ error: "Failed to increment AI count" });
     }
-  });
+  }));
 
-  app.post("/api/org-profile/nudge-shown", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/org-profile/nudge-shown", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -106,9 +106,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error recording nudge:", error);
       res.status(500).json({ error: "Failed to record nudge" });
     }
-  });
+  }));
 
-  app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) {
@@ -137,12 +137,12 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error dismissing nudge:", error);
       res.status(500).json({ error: "Failed to dismiss nudge" });
     }
-  });
+  }));
 
 
   // ==================== DATA RESIDENCY ====================
-  
-  app.patch("/api/org-profile/data-region", isAuthenticated, async (req: Request, res: Response) => {
+
+  app.patch("/api/org-profile/data-region", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const { dataRegion } = req.body;
@@ -172,9 +172,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error updating data region:", error);
       res.status(500).json({ error: "Failed to update data region" });
     }
-  });
+  }));
 
-  app.patch("/api/org-profile/timezone", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/org-profile/timezone", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const { timezone } = req.body;
@@ -213,11 +213,11 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error updating timezone:", error);
       res.status(500).json({ error: "Failed to update timezone" });
     }
-  });
+  }));
 
   // ==================== TOUR COMPLETION ====================
-  
-  app.post("/api/user/tour-complete", isAuthenticated, async (req: Request, res: Response) => {
+
+  app.post("/api/user/tour-complete", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const { tourId } = req.body;
@@ -243,11 +243,11 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error completing tour:", error);
       res.status(500).json({ error: "Failed to complete tour" });
     }
-  });
+  }));
 
   // ==================== LEGAL COLLISION RESOLVER ====================
-  
-  app.post("/api/collisions/analyze", isAuthenticated, async (req: Request, res: Response) => {
+
+  app.post("/api/collisions/analyze", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { collisionResolver } = await import("../collisionResolver");
 
@@ -275,9 +275,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error analyzing collision:", error);
       res.status(500).json({ error: "Failed to analyze collision" });
     }
-  });
+  }));
 
-  app.post("/api/collisions/analyze-regulations", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/collisions/analyze-regulations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { collisionResolver } = await import("../collisionResolver");
       const { regulations } = req.body;
@@ -310,9 +310,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error analyzing regulation collisions:", error);
       res.status(500).json({ error: "Failed to analyze regulation collisions" });
     }
-  });
+  }));
 
-  app.get("/api/collisions/conflicts", isAuthenticated, async (_req: Request, res: Response) => {
+  app.get("/api/collisions/conflicts", isAuthenticated, asyncHandler(async (_req: Request, res: Response) => {
     try {
       const { HARD_CONFLICTS, RULES_REGISTRY } = await import("../collisionResolver");
       res.json({
@@ -323,9 +323,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error fetching conflicts:", error);
       res.status(500).json({ error: "Failed to fetch conflicts" });
     }
-  });
+  }));
 
-  app.get("/api/regulations", isAuthenticated, async (_req: Request, res: Response) => {
+  app.get("/api/regulations", isAuthenticated, asyncHandler(async (_req: Request, res: Response) => {
     try {
       const { GLOBAL_REGULATIONS, getMostStringentCompliance } = await import("../programGenerator");
       res.json({ 
