@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -168,25 +169,25 @@ function getTrackProgress(track: CertificationTrack): number {
   return Math.round((completed / track.modules.length) * 100);
 }
 
-function getActionButton(module: Module, trackId: string) {
+function getActionButton(module: Module, trackId: string, onAction: () => void) {
   switch (module.status) {
     case "completed":
       return (
-        <Button variant="outline" size="sm" data-testid={`button-retake-${trackId}-${module.id}`}>
+        <Button variant="outline" size="sm" onClick={onAction} data-testid={`button-retake-${trackId}-${module.id}`}>
           <RotateCcw className="h-4 w-4 mr-2" />
           Retake
         </Button>
       );
     case "in_progress":
       return (
-        <Button size="sm" data-testid={`button-continue-${trackId}-${module.id}`}>
+        <Button size="sm" onClick={onAction} data-testid={`button-continue-${trackId}-${module.id}`}>
           <ArrowRight className="h-4 w-4 mr-2" />
           Continue
         </Button>
       );
     default:
       return (
-        <Button variant="outline" size="sm" data-testid={`button-start-${trackId}-${module.id}`}>
+        <Button variant="outline" size="sm" onClick={onAction} data-testid={`button-start-${trackId}-${module.id}`}>
           <Play className="h-4 w-4 mr-2" />
           Start
         </Button>
@@ -195,7 +196,13 @@ function getActionButton(module: Module, trackId: string) {
 }
 
 export default function PartnerCertification() {
+  const { toast } = useToast();
   const [activeTrack, setActiveTrack] = useState("foundation");
+
+  const handleLmsAction = () => toast({
+    title: "Training Portal Coming Soon",
+    description: "Full LMS content is being finalized. Email support@halogate.io to schedule live training with your account manager.",
+  });
 
   return (
     <div className="space-y-6">
@@ -432,7 +439,7 @@ export default function PartnerCertification() {
                       </div>
                       <div className="flex items-center gap-3 flex-wrap">
                         {getStatusBadge(module.status)}
-                        {getActionButton(module, track.id)}
+                        {getActionButton(module, track.id, handleLmsAction)}
                       </div>
                     </div>
                   ))}

@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertTriangle,
   AlertCircle,
@@ -333,6 +334,13 @@ export default function PartnerEscalations() {
 
   return (
     <div className="space-y-6">
+      <Alert className="border-amber-500/50 bg-amber-500/10">
+        <AlertTriangle className="h-4 w-4 text-amber-500" />
+        <AlertTitle className="text-amber-700 dark:text-amber-400">Demo Data</AlertTitle>
+        <AlertDescription className="text-amber-600 dark:text-amber-300">
+          The escalations below are sample records for illustration. Your real client escalations will appear here once submitted.
+        </AlertDescription>
+      </Alert>
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold tracking-tight" data-testid="text-escalations-title">

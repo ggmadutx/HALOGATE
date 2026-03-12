@@ -272,6 +272,13 @@ export default function PartnerClientHealth() {
 
   return (
     <div className="flex-1 overflow-auto p-6 space-y-6">
+      <Alert className="border-amber-500/50 bg-amber-500/10">
+        <AlertTriangle className="h-4 w-4 text-amber-500" />
+        <AlertTitle className="text-amber-700 dark:text-amber-400">Demo Data</AlertTitle>
+        <AlertDescription className="text-amber-600 dark:text-amber-300">
+          Health scores and metrics shown are sample data for illustration. Your clients' live compliance data will appear here once they are onboarded.
+        </AlertDescription>
+      </Alert>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold" data-testid="text-page-title">

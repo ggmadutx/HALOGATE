@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -236,7 +237,13 @@ const levelColors: Record<string, string> = {
   advanced: "bg-red-500/20 text-red-600 dark:text-red-400",
 };
 
+const LMS_TOAST = {
+  title: "Training Portal Coming Soon",
+  description: "Full LMS content is being finalized. Email support@halogate.io to schedule live training with your account manager.",
+};
+
 export default function PartnerTraining() {
+  const { toast } = useToast();
   const [courses] = useState<Course[]>(mockCourses);
   const [certifications] = useState<Certification[]>(mockCertifications);
   const [isLoading] = useState(false);
@@ -401,6 +408,7 @@ export default function PartnerTraining() {
                     <Button
                       className="w-full"
                       variant={isCompleted ? "outline" : "default"}
+                      onClick={() => toast(LMS_TOAST)}
                       data-testid={`button-course-action-${course.id}`}
                     >
                       {isCompleted ? (
@@ -465,7 +473,7 @@ export default function PartnerTraining() {
                             <p>Expires: {format(cert.expiresAt, "MMM d, yyyy")}</p>
                           )}
                         </div>
-                        <Button variant="outline" className="w-full" data-testid={`button-view-cert-${cert.id}`}>
+                        <Button variant="outline" className="w-full" onClick={() => toast(LMS_TOAST)} data-testid={`button-view-cert-${cert.id}`}>
                           View Certificate
                         </Button>
                       </>
@@ -474,7 +482,7 @@ export default function PartnerTraining() {
                         <p className="text-sm text-muted-foreground">
                           Complete {cert.requiredCourses.length} required course(s) to earn this certification
                         </p>
-                        <Button variant="outline" className="w-full" data-testid={`button-start-cert-${cert.id}`}>
+                        <Button variant="outline" className="w-full" onClick={() => toast(LMS_TOAST)} data-testid={`button-start-cert-${cert.id}`}>
                           Start Path
                           <ArrowRight className="h-4 w-4 ml-2" />
                         </Button>
@@ -513,6 +521,7 @@ export default function PartnerTraining() {
                   </div>
                   <Button
                     variant={path.progress === 100 ? "outline" : "default"}
+                    onClick={() => toast(LMS_TOAST)}
                     data-testid={`button-path-action-${path.id}`}
                   >
                     {path.progress === 100 ? "Review Path" : path.progress > 0 ? "Continue" : "Start Path"}
@@ -552,7 +561,7 @@ export default function PartnerTraining() {
                       {course.completedModules}/{course.modules} modules completed
                     </p>
                   </div>
-                  <Button size="sm" data-testid={`button-continue-${course.id}`}>
+                  <Button size="sm" onClick={() => toast(LMS_TOAST)} data-testid={`button-continue-${course.id}`}>
                     Continue
                   </Button>
                 </div>

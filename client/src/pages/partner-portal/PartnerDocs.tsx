@@ -725,6 +725,11 @@ Include in escalation: Tenant ID, finding description, steps already taken.`,
 
 type BestPractice = typeof bestPractices[0];
 
+const DOC_TOAST = {
+  title: "Full Documentation Portal Coming Soon",
+  description: "Detailed documentation is being finalized. Contact support@halogate.io for early access or specific technical questions.",
+} as const;
+
 export default function PartnerDocs() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
@@ -812,6 +817,7 @@ export default function PartnerDocs() {
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-sm"
+                          onClick={() => toast(DOC_TOAST)}
                           data-testid={`link-${item.href.replace("#", "")}`}
                         >
                           <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
@@ -888,6 +894,7 @@ export default function PartnerDocs() {
                           <Button
                             variant="ghost"
                             className="w-full justify-start text-sm"
+                            onClick={() => toast(DOC_TOAST)}
                             data-testid={`link-${item.href.replace("#", "")}`}
                           >
                             <Code className="h-4 w-4 mr-2 text-muted-foreground" />
@@ -925,6 +932,7 @@ export default function PartnerDocs() {
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-sm"
+                          onClick={() => toast(DOC_TOAST)}
                           data-testid={`link-${item.href.replace("#", "")}`}
                         >
                           <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
