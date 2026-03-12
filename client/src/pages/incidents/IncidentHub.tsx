@@ -1,21 +1,21 @@
 import { Suspense } from "react";
 import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AlertTriangle, Shield, Target, Scale, LayoutDashboard } from "lucide-react";
+import { AlertTriangle, Shield, Target, Scale } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { TabLoadingFallback } from "@/components/ui/TabLoadingFallback";
 import { IncidentsContent } from "./Incidents";
-import { IncidentResponseContent } from "./IncidentResponse";
 import { IncidentCommandContent } from "./IncidentCommand";
 import { BreachManagementContent } from "./BreachManagement";
 import { LawEnforcementContent } from "./LawEnforcement";
 
-const VALID_TABS = ["dashboard", "response", "command", "breach", "law-enforcement"] as const;
+const VALID_TABS = ["incidents", "command", "breach", "law-enforcement"] as const;
 type TabValue = typeof VALID_TABS[number];
 
 function getValidTab(raw: string | null): TabValue {
   if (raw && VALID_TABS.includes(raw as TabValue)) return raw as TabValue;
-  return "dashboard";
+  if (raw === "dashboard" || raw === "response") return "incidents";
+  return "incidents";
 }
 
 export default function IncidentHub() {
@@ -23,7 +23,7 @@ export default function IncidentHub() {
   const searchParams = new URLSearchParams(window.location.search);
   const activeTab = getValidTab(searchParams.get("tab"));
   const handleTabChange = (value: string) => {
-    setLocation(value === "dashboard" ? "/incident-hub" : `/incident-hub?tab=${value}`);
+    setLocation(value === "incidents" ? "/incident-hub" : `/incident-hub?tab=${value}`);
   };
 
   return (
@@ -39,13 +39,9 @@ export default function IncidentHub() {
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList data-testid="tabs-incident-hub">
-          <TabsTrigger value="dashboard" data-testid="tab-dashboard">
-            <LayoutDashboard className="h-4 w-4 mr-1" />
-            Dashboard
-          </TabsTrigger>
-          <TabsTrigger value="response" data-testid="tab-response">
+          <TabsTrigger value="incidents" data-testid="tab-incidents">
             <AlertTriangle className="h-4 w-4 mr-1" />
-            Response
+            Incidents
           </TabsTrigger>
           <TabsTrigger value="command" data-testid="tab-command">
             <Target className="h-4 w-4 mr-1" />
@@ -61,17 +57,10 @@ export default function IncidentHub() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="dashboard">
+        <TabsContent value="incidents">
           <ErrorBoundary>
             <Suspense fallback={<TabLoadingFallback />}>
               <IncidentsContent />
-            </Suspense>
-          </ErrorBoundary>
-        </TabsContent>
-        <TabsContent value="response">
-          <ErrorBoundary>
-            <Suspense fallback={<TabLoadingFallback />}>
-              <IncidentResponseContent />
             </Suspense>
           </ErrorBoundary>
         </TabsContent>

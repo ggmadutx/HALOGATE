@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 
 import AuditLogPage from "./AuditLog";
-import AuditFindings from "./AuditFindings";
 import type { AuditLog, AuditFinding } from "@shared/schema";
 
 const actionDescriptions: Record<string, string> = {
@@ -89,7 +88,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
     return (
       <div className="space-y-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-xl grid-cols-3" data-testid="audit-tabs">
+          <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs">
             <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2">
               <TrendingUp className="h-4 w-4" />
               Overview
@@ -98,15 +97,11 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
               <History className="h-4 w-4" />
               Activity Log
             </TabsTrigger>
-            <TabsTrigger value="findings" data-testid="tab-findings" className="gap-2">
-              <AlertTriangle className="h-4 w-4" />
-              Findings
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={() => setActiveTab("findings")} data-testid="button-add-finding">
+              <Button onClick={() => setLocation("/audit-workspace-hub?tab=findings")} data-testid="button-add-finding">
                 <Plus className="h-4 w-4 mr-2" />
                 New Finding
               </Button>
@@ -231,7 +226,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
                     variant="ghost" 
                     size="sm" 
                     className="w-full mt-4"
-                    onClick={() => setActiveTab("findings")}
+                    onClick={() => setLocation("/audit-workspace-hub?tab=findings")}
                     data-testid="button-view-all-findings"
                   >
                     View All Findings
@@ -334,10 +329,6 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
 
           <TabsContent value="activity">
             <AuditLogPage />
-          </TabsContent>
-
-          <TabsContent value="findings">
-            <AuditFindings />
           </TabsContent>
         </Tabs>
       </div>
@@ -362,7 +353,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
 
       <div className="flex-1 overflow-auto p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full max-w-xl grid-cols-3" data-testid="audit-tabs">
+          <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs">
             <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2">
               <TrendingUp className="h-4 w-4" />
               Overview
@@ -371,15 +362,11 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
               <History className="h-4 w-4" />
               Activity Log
             </TabsTrigger>
-            <TabsTrigger value="findings" data-testid="tab-findings" className="gap-2">
-              <AlertTriangle className="h-4 w-4" />
-              Findings
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
-              <Button onClick={() => setActiveTab("findings")} data-testid="button-add-finding">
+              <Button onClick={() => setLocation("/audit-workspace-hub?tab=findings")} data-testid="button-add-finding">
                 <Plus className="h-4 w-4 mr-2" />
                 New Finding
               </Button>
@@ -504,7 +491,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
                     variant="ghost" 
                     size="sm" 
                     className="w-full mt-4"
-                    onClick={() => setActiveTab("findings")}
+                    onClick={() => setLocation("/audit-workspace-hub?tab=findings")}
                     data-testid="button-view-all-findings"
                   >
                     View All Findings
@@ -607,10 +594,6 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
 
           <TabsContent value="activity">
             <AuditLogPage />
-          </TabsContent>
-
-          <TabsContent value="findings">
-            <AuditFindings />
           </TabsContent>
         </Tabs>
       </div>

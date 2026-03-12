@@ -112,7 +112,7 @@ export const FEATURE_LINKS = {
   incidentResponse: {
     title: "Incident Response",
     description: "Track security incidents and breach notifications",
-    href: "/incident-hub?tab=response",
+    href: "/incident-hub",
     icon: AlertTriangle,
     countKey: "openIncidents",
     countLabel: "open incidents",

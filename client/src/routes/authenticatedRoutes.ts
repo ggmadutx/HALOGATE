@@ -264,7 +264,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/dsar", component: DSARManagement, category: "authenticated", requiresAuth: true },
   { path: "/incident-hub", component: IncidentHub, category: "authenticated", requiresAuth: true },
   { path: "/incidents", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },
-  { path: "/incident-response", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub?tab=response" },
+  { path: "/incident-response", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },
   { path: "/incident-command", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub?tab=command" },
   { path: "/audit-workspace-hub", component: AuditWorkspaceHub, category: "authenticated", requiresAuth: true, auditDisclaimer: true },
   { path: "/audit-center", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/audit-workspace-hub?tab=overview" },

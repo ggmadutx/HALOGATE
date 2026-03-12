@@ -336,7 +336,7 @@ function NeedsAttentionCard({
     attentionItems.push({
       title: `${stats.openIncidents} Open Incident${stats.openIncidents > 1 ? "s" : ""}`,
       description: "Review and respond to security incidents",
-      href: "/incident-hub?tab=response",
+      href: "/incident-hub",
       icon: AlertTriangle,
       priority: "high",
     });
@@ -466,7 +466,7 @@ function QuickStatsRow({ stats, hasData, predictiveAlertCount }: { stats?: Dashb
     {
       label: "Open Incidents",
       value: getValue(stats?.openIncidents),
-      href: "/incident-hub?tab=response",
+      href: "/incident-hub",
       icon: AlertTriangle,
       color: stats?.openIncidents ? "text-red-500" : "text-emerald-500",
       bgColor: stats?.openIncidents ? "bg-red-500/10" : "bg-emerald-500/10",

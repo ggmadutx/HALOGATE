@@ -165,7 +165,7 @@ export function ComplianceNerveCenter() {
             title="Open Incidents"
             value={data.openIncidents}
             icon={AlertTriangle}
-            href="/incident-hub?tab=response"
+            href="/incident-hub"
             status={data.openIncidents > 5 ? "critical" : data.openIncidents > 2 ? "warning" : "healthy"}
           />
           <MetricCard

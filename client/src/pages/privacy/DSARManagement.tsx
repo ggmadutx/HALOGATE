@@ -893,7 +893,7 @@ export default function DSARManagement() {
                                 className="h-7 px-2 text-xs text-red-500"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  navigate(`/incident-hub?tab=response&source=dsar&dsarId=${dsar.id}&type=sla_breach`);
+                                  navigate(`/incident-hub?source=dsar&dsarId=${dsar.id}&type=sla_breach`);
                                 }}
                                 data-testid={`button-escalate-dsar-${dsar.id}`}
                               >
