@@ -342,9 +342,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error fetching regulations:", error);
       res.status(500).json({ error: "Failed to fetch regulations" });
     }
-  });
+  }));
 
-  app.post("/api/regulations/compliance-path", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/regulations/compliance-path", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { regulations } = req.body;
       if (!Array.isArray(regulations)) {
@@ -357,9 +357,9 @@ export function registerUserProfileRoutes(app: Express): void {
       logger.error("Error calculating compliance path:", error);
       res.status(500).json({ error: "Failed to calculate compliance path" });
     }
-  });
+  }));
 
-  app.post("/api/lifecycle/org-profiles/:id/generate-program", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/org-profiles/:id/generate-program", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const profile = await storage.getOrgProfile(req.params.id);
       if (!profile) {
