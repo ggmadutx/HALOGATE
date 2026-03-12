@@ -223,7 +223,16 @@
       "Bash(awk 'NR==2133,NR==2755' /home/runner/workspace/client/src/pages/healthcare/HealthcareGovernance.tsx | head -5\nawk 'NR==2133,NR==2755' /home/runner/workspace/client/src/pages/healthcare/HealthcareGovernance.tsx | tail -5)",
       "Bash(grep -rL \"asyncHandler\" /home/runner/workspace/server/routes/*.ts 2>/dev/null > /tmp/remaining46.txt && split -l 12 /tmp/remaining46.txt /tmp/batch_ && ls /tmp/batch_*)",
       "Bash(grep -n \"integrations/docs\\\\|integrations/api-keys\\\\|integrations/webhooks\" /home/runner/workspace/client/src/pages/partner-portal/PartnerDocs.tsx | head -10\ngrep -n \"integrations/docs\\\\|roi-calculator\\\\|integrations/api\" /home/runner/workspace/client/src/pages/partner-portal/PartnerResources.tsx | head -10)",
-      "Bash(grep -r \"@/pages\" /home/runner/workspace/client/src --include=\"*.ts\" --include=\"*.tsx\" -o | head -20)"
+      "Bash(grep -r \"@/pages\" /home/runner/workspace/client/src --include=\"*.ts\" --include=\"*.tsx\" -o | head -20)",
+      "Bash(/tmp/detailed_check.sh)",
+      "Bash(/tmp/comprehensive_check.sh)",
+      "Bash(for file:*)",
+      "Bash(echo \"=== Checking for potential route path issues ===\"\necho \"\"\necho \"Routes with dynamic parameters that may be suspicious:\"\ngrep -E '{ path:.*/:' /home/runner/workspace/client/src/routes/*.ts | grep -v \"/:id\\\\|/:slug\\\\|/:token\\\\|/:topic\\\\|/:type\\\\|/:orgSlug\\\\|/:clientId\\\\|/:rest\" | head -20)",
+      "Bash(do echo:*)",
+      "Bash(echo \"=== Duplicate route '/chain-partnerships' ===\"\ngrep '\"/chain-partnerships\"' /home/runner/workspace/client/src/routes/*.ts\n\necho \"\"\necho \"=== Duplicate route '/chain-status' ===\"\ngrep '\"/chain-status\"' /home/runner/workspace/client/src/routes/*.ts\n\necho \"\"\necho \"=== Duplicate route '/compliance-gap-assessment' ===\"\ngrep '\"/compliance-gap-assessment\"' /home/runner/workspace/client/src/routes/*.ts\n\necho \"\"\necho \"=== Duplicate route '/dusk-compliance' ===\"\ngrep '\"/dusk-compliance\"' /home/runner/workspace/client/src/routes/*.ts\n\necho \"\"\necho \"=== Duplicate route '/dusk-partnership' ===\"\ngrep '\"/dusk-partnership\"' /home/runner/workspace/client/src/routes/*.ts\n\necho \"\"\necho \"=== Duplicate route '/occ-crypto-custody-audit-program' ===\"\ngrep '\"/occ-crypto-custody-audit-program\"' /home/runner/workspace/client/src/routes/*.ts)",
+      "Bash(echo \"=== NotFound entries without redirectTo ===\"\ngrep 'component: NotFound' /home/runner/workspace/client/src/routes/*.ts | grep -v 'redirectTo')",
+      "Bash(grep -n \"sessionTimeout\\\\|mfaEnforce\\\\|keyRotat\\\\|encryptionAtRest\\\\|immutableLog\" /home/runner/workspace/server/continuousMonitoring.ts | head -20\ngrep -n \"sessionTimeout\\\\|mfaEnforce\\\\|keyRotat\\\\|encryptionAtRest\\\\|immutableLog\" /home/runner/workspace/server/routes/adminPlatformRoutes.ts | head -20)",
+      "Bash(grep -rn \"sodConflicts\\\\|privilegedAccessRequests\" /home/runner/workspace/shared/schema.ts | head -5\ngrep -rn \"export.*sodConflicts\\\\|export.*privilegedAccess\" /home/runner/workspace/shared --include=\"*.ts\" | head -10)"
     ]
   }
 }
