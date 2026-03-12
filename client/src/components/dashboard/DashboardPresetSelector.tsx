@@ -10,9 +10,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   DASHBOARD_PRESETS,
+  ACTIVE_PRESETS,
+  resolvePreset,
   getRolePersona,
   type DashboardPreset,
-  type DashboardPresetConfig,
   type WidgetConfig,
 } from "@/lib/roleConfig";
 import { useMissionControlPreferences } from "@/hooks/useMissionControlPreferences";
@@ -23,9 +24,10 @@ export function useSelectedPreset() {
   const { preferences, setSelectedPreset } = useMissionControlPreferences();
 
   const rolePersona = getRolePersona(user?.role || undefined);
-  const roleDefaultPreset = rolePersona.defaultPreset;
+  const roleDefaultPreset = resolvePreset(rolePersona.defaultPreset);
 
-  const selectedPreset = (preferences.selectedPreset as DashboardPreset) || roleDefaultPreset;
+  const rawPreset = (preferences.selectedPreset as DashboardPreset) || roleDefaultPreset;
+  const selectedPreset = resolvePreset(rawPreset);
 
   const setPreset = useCallback(
     (preset: DashboardPreset | undefined) => {
@@ -48,8 +50,9 @@ export function useSelectedPreset() {
 }
 
 export function getActiveWidgets(preset: DashboardPreset): WidgetConfig[] {
-  const presetConfig = DASHBOARD_PRESETS[preset];
-  return presetConfig?.widgets || DASHBOARD_PRESETS.general.widgets;
+  const resolved = resolvePreset(preset);
+  const presetConfig = DASHBOARD_PRESETS[resolved];
+  return presetConfig?.widgets || DASHBOARD_PRESETS.compliance_governance.widgets;
 }
 
 export function DashboardPresetSelector() {
@@ -57,7 +60,6 @@ export function DashboardPresetSelector() {
     useSelectedPreset();
 
   const currentPreset = DASHBOARD_PRESETS[selectedPreset];
-  const presetOptions = Object.values(DASHBOARD_PRESETS) as DashboardPresetConfig[];
 
   const handlePresetSelect = (presetId: DashboardPreset) => {
     if (presetId === roleDefaultPreset && isUsingRoleDefault) {
@@ -91,20 +93,22 @@ export function DashboardPresetSelector() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
-        {presetOptions.map((preset) => {
+        {ACTIVE_PRESETS.map((presetId) => {
+          const preset = DASHBOARD_PRESETS[presetId];
+          if (!preset) return null;
           const PresetIcon = preset.icon;
-          const isSelected = preset.id === selectedPreset;
-          const isRoleDefault = preset.id === roleDefaultPreset;
+          const isSelected = presetId === selectedPreset;
+          const isRoleDefault = presetId === roleDefaultPreset;
 
           return (
             <DropdownMenuItem
-              key={preset.id}
-              onClick={() => handlePresetSelect(preset.id)}
+              key={presetId}
+              onClick={() => handlePresetSelect(presetId)}
               className={cn(
                 "flex items-start gap-3 py-2.5 cursor-pointer",
                 isSelected && "bg-accent/50"
               )}
-              data-testid={`preset-option-${preset.id}`}
+              data-testid={`preset-option-${presetId}`}
             >
               <PresetIcon className={cn("h-4 w-4 mt-0.5 shrink-0", isSelected && "text-primary")} />
               <div className="flex-1 min-w-0">

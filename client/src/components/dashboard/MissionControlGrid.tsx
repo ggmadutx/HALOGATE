@@ -15,15 +15,13 @@ import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner";
 import { QuickStartChecklist, INDUSTRY_TASKS } from "@/components/guidance/QuickStartChecklist";
 import { RecentAndFavorites } from "@/components/dashboard/RecentAndFavorites";
 import { CoreCapabilities } from "@/components/dashboard/CoreCapabilities";
-import { GRCPosturePanel } from "@/components/dashboard/GRCPosturePanel";
 import { SmartDomainZone } from "@/components/dashboard/SmartDomainZone";
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
 import { MissionControlSetupWizard } from "@/components/dashboard/MissionControlSetupWizard";
 import ProgramStatusWidget from "@/components/dashboard/ProgramStatusWidget";
 import { TodaysFocusWidget } from "@/components/dashboard/TodaysFocusWidget";
 import { DashboardPresetSelector, useSelectedPreset } from "@/components/dashboard/DashboardPresetSelector";
-import { PredictiveAlertsPanel } from "@/components/ai/PredictiveAlertsPanel";
-import { DASHBOARD_PRESETS, type DashboardPreset } from "@/lib/roleConfig";
+import { DASHBOARD_PRESETS, resolvePreset, type DashboardPreset } from "@/lib/roleConfig";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,7 +32,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { 
   FileSearch, FileCheck, AlertTriangle, Lock, Target, Database,
-  TrendingUp, ClipboardCheck, FolderOpen, Scale, HeartHandshake, Building2,
+  ClipboardCheck, FolderOpen, Scale, HeartHandshake, Building2,
   HeartPulse, Users, ShieldCheck, Bell, ExternalLink
 } from "lucide-react";
 import { ChainMonitorWidget, ChainNetworkStatusWidget } from "@/components/integrations/ChainMonitorWidget";
@@ -351,333 +349,29 @@ export function MissionControlGrid() {
 
       <TodaysFocusWidget />
 
-      {/* View-specific widgets based on selected preset */}
-      {selectedPreset === "privacy_officer" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileSearch className="h-4 w-4 text-blue-500" />
-                DSAR Queue
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">4</div>
-              <p className="text-sm text-muted-foreground">requests pending</p>
-              <div className="mt-2 flex gap-2">
-                <Badge variant="secondary">2 due today</Badge>
-                <Badge variant="outline">1 overdue</Badge>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <HeartHandshake className="h-4 w-4 text-pink-500" />
-                Consent Rates
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">87%</div>
-              <p className="text-sm text-muted-foreground">average opt-in rate</p>
-              <Progress value={87} className="mt-2" />
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Scale className="h-4 w-4 text-indigo-500" />
-                DPIA Pipeline
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">3</div>
-              <p className="text-sm text-muted-foreground">assessments pending</p>
-              <Badge variant="secondary" className="mt-2">2 in review</Badge>
-            </CardContent>
-          </Card>
-        </div>
+      {/* View-specific widgets — consolidated to 6 actionable views */}
+      {resolvePreset(selectedPreset) === "privacy_data" && (
+        <PrivacyDataCards />
       )}
 
-      {selectedPreset === "audit_prep" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FolderOpen className="h-4 w-4 text-purple-500" />
-                Evidence Collection
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">68%</div>
-              <p className="text-sm text-muted-foreground">complete</p>
-              <Progress value={68} className="mt-2" />
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
-                Open Findings
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">7</div>
-              <p className="text-sm text-muted-foreground">require remediation</p>
-              <div className="mt-2 flex gap-2">
-                <Badge variant="destructive">2 high</Badge>
-                <Badge variant="secondary">5 medium</Badge>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ClipboardCheck className="h-4 w-4 text-emerald-500" />
-                Control Testing
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">142</div>
-              <p className="text-sm text-muted-foreground">controls tested</p>
-              <Badge variant="outline" className="mt-2">45 remaining</Badge>
-            </CardContent>
-          </Card>
-        </div>
+      {resolvePreset(selectedPreset) === "compliance_governance" && (
+        <ComplianceGovernanceCards score={score} />
       )}
 
-      {selectedPreset === "security_ops" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-red-500" />
-                Active Incidents
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">2</div>
-              <p className="text-sm text-muted-foreground">open incidents</p>
-              <Badge variant="destructive" className="mt-2">1 P1 critical</Badge>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Lock className="h-4 w-4 text-cyan-500" />
-                Access Reviews
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">12</div>
-              <p className="text-sm text-muted-foreground">reviews pending</p>
-              <Badge variant="secondary" className="mt-2">Due in 5 days</Badge>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield className="h-4 w-4 text-amber-500" />
-                Vulnerabilities
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">28</div>
-              <p className="text-sm text-muted-foreground">open vulnerabilities</p>
-              <div className="mt-2 flex gap-2">
-                <Badge variant="destructive">4 critical</Badge>
-                <Badge variant="secondary">8 high</Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {resolvePreset(selectedPreset) === "audit_prep" && (
+        <AuditEvidenceCards />
       )}
 
-      {selectedPreset === "executive" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Target className="h-4 w-4 text-emerald-500" />
-                Compliance Health
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-emerald-500">{score}%</div>
-              <p className="text-sm text-muted-foreground">overall score</p>
-              <Progress value={score} className="mt-2" />
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-blue-500" />
-                Risk Posture
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">Low</div>
-              <p className="text-sm text-muted-foreground">risk level</p>
-              <Badge variant="outline" className="mt-2 text-emerald-500 border-emerald-500">Improving</Badge>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-purple-500" />
-                Audit Readiness
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">82%</div>
-              <p className="text-sm text-muted-foreground">SOC 2 ready</p>
-              <Badge variant="secondary" className="mt-2">On track</Badge>
-            </CardContent>
-          </Card>
-        </div>
+      {resolvePreset(selectedPreset) === "security_ops" && (
+        <SecurityOpsCards />
       )}
 
-      {selectedPreset === "data_steward" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Database className="h-4 w-4 text-amber-500" />
-                Data Assets
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">156</div>
-              <p className="text-sm text-muted-foreground">inventoried assets</p>
-              <Badge variant="secondary" className="mt-2">12 need review</Badge>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ClipboardCheck className="h-4 w-4 text-teal-500" />
-                Classification Status
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">91%</div>
-              <p className="text-sm text-muted-foreground">classified</p>
-              <Progress value={91} className="mt-2" />
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-indigo-500" />
-                Retention Alerts
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">5</div>
-              <p className="text-sm text-muted-foreground">retention actions due</p>
-              <Badge variant="secondary" className="mt-2">3 this week</Badge>
-            </CardContent>
-          </Card>
-        </div>
+      {resolvePreset(selectedPreset) === "blockchain_ops" && (
+        <BlockchainOpsCards />
       )}
 
-      {selectedPreset === "blockchain_ops" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <ChainMonitorWidget />
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Shield className="h-4 w-4 text-emerald-500" />
-                Travel Rule Compliance
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-emerald-500">98%</div>
-              <p className="text-sm text-muted-foreground">transactions compliant</p>
-              <Progress value={98} className="mt-2" />
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Lock className="h-4 w-4 text-cyan-500" />
-                Crypto-Shredding Events
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">12</div>
-              <p className="text-sm text-muted-foreground">secure erasures (30d)</p>
-              <Badge variant="secondary" className="mt-2">All verified</Badge>
-            </CardContent>
-          </Card>
-          <ChainNetworkStatusWidget />
-        </div>
-      )}
-
-      {selectedPreset === "healthcare_compliance" && (
+      {resolvePreset(selectedPreset) === "healthcare_compliance" && (
         <HealthcareDashboardCards />
-      )}
-
-      {selectedPreset === "third_party_risk" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-orange-500" />
-                Vendor Risk Summary
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">24</div>
-              <p className="text-sm text-muted-foreground">active vendors</p>
-              <div className="mt-2 flex gap-2">
-                <Badge variant="destructive">3 high risk</Badge>
-                <Badge variant="secondary">6 medium</Badge>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ClipboardCheck className="h-4 w-4 text-blue-500" />
-                Assessment Pipeline
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">8</div>
-              <p className="text-sm text-muted-foreground">assessments in progress</p>
-              <Badge variant="secondary" className="mt-2">4 due this month</Badge>
-            </CardContent>
-          </Card>
-          <Card className="lg:col-span-1">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-emerald-500" />
-                BAA/DPA Coverage
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">88%</div>
-              <p className="text-sm text-muted-foreground">agreements current</p>
-              <Progress value={88} className="mt-2" />
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Default views (compliance_manager, general, or any unmatched preset) show the standard dashboard */}
-      {(selectedPreset === "compliance_manager" || selectedPreset === "general" || 
-        !["privacy_officer", "audit_prep", "security_ops", "executive", "data_steward", "blockchain_ops", "healthcare_compliance", "third_party_risk"].includes(selectedPreset)) && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2" data-tour-step="compliance-health">
-              <GRCPosturePanel />
-            </div>
-            <div className="lg:col-span-1">
-              <PredictiveAlertsPanel />
-            </div>
-          </div>
-        </div>
       )}
 
       {hasIncompleteTasks && (
@@ -804,6 +498,264 @@ export function MissionControlGrid() {
         onClose={() => setIsSetupWizardOpen(false)}
         onComplete={handleWizardComplete}
       />
+    </div>
+  );
+}
+
+function ActionCard({ title, icon: Icon, iconColor, href, children, testId }: {
+  title: string; icon: any; iconColor: string; href: string; children: React.ReactNode; testId?: string;
+}) {
+  const [, navigate] = useLocation();
+  return (
+    <Card
+      className="cursor-pointer hover:border-primary/30 hover:shadow-md transition-all group"
+      onClick={() => navigate(href)}
+      data-testid={testId}
+    >
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base flex items-center gap-2">
+          <Icon className={`h-4 w-4 ${iconColor}`} />
+          <span className="group-hover:text-primary transition-colors">{title}</span>
+          <ExternalLink className="h-3 w-3 ml-auto opacity-0 group-hover:opacity-50 transition-opacity" />
+        </CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+function PrivacyDataCards() {
+  const { data: consentData } = useQuery<{ policies: any[] }>({ queryKey: ["/api/consent/policies"] });
+  const { data: inventoryData } = useQuery<{ items: any[] }>({ queryKey: ["/api/data-inventory"] });
+  const { data: transferData } = useQuery<{ transfers: any[]; stats?: any }>({ queryKey: ["/api/cross-border-transfers"] });
+
+  const consentCount = consentData?.policies?.length ?? 0;
+  const inventoryCount = inventoryData?.items?.length ?? 0;
+  const transferCount = transferData?.transfers?.length ?? 0;
+  const pendingTransfers = transferData?.transfers?.filter((t: any) => t.status === "pending")?.length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ActionCard title="DSAR Queue" icon={FileSearch} iconColor="text-blue-500" href="/dsar" testId="card-action-dsar">
+          <p className="text-sm text-muted-foreground">Process data subject access requests</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-dsar">
+            Open DSAR Manager
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Consent Management" icon={HeartHandshake} iconColor="text-pink-500" href="/consent-hub" testId="card-action-consent">
+          <div className="text-3xl font-bold">{consentCount}</div>
+          <p className="text-sm text-muted-foreground">consent policies configured</p>
+        </ActionCard>
+
+        <ActionCard title="Impact Assessments" icon={Scale} iconColor="text-indigo-500" href="/dpia" testId="card-action-dpia">
+          <p className="text-sm text-muted-foreground">DPIAs and privacy impact assessments</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-dpia">
+            Open Assessment Hub
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Data Inventory" icon={Database} iconColor="text-amber-500" href="/data-inventory" testId="card-action-inventory">
+          <div className="text-3xl font-bold">{inventoryCount}</div>
+          <p className="text-sm text-muted-foreground">data assets inventoried</p>
+        </ActionCard>
+
+        <ActionCard title="Data Discovery" icon={FileSearch} iconColor="text-teal-500" href="/data-discovery" testId="card-action-discovery">
+          <p className="text-sm text-muted-foreground">Classification, scanning, and retention</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-discovery">
+            Run Discovery Scan
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Cross-Border Transfers" icon={Building2} iconColor="text-cyan-500" href="/cross-border-transfers" testId="card-action-transfers">
+          <div className="text-3xl font-bold">{transferCount}</div>
+          <p className="text-sm text-muted-foreground">transfers logged{pendingTransfers > 0 && `, ${pendingTransfers} pending`}</p>
+        </ActionCard>
+      </div>
+    </div>
+  );
+}
+
+function ComplianceGovernanceCards({ score }: { score: number }) {
+  const { data: controlsData } = useQuery<{ controls: any[] }>({ queryKey: ["/api/enterprise/controls"] });
+  const { data: policiesData } = useQuery<{ policies: any[] }>({ queryKey: ["/api/policies"] });
+  const { data: vendorsData } = useQuery<{ vendors: any[] }>({ queryKey: ["/api/vendors"] });
+
+  const totalControls = controlsData?.controls?.length ?? 0;
+  const implementedControls = controlsData?.controls?.filter((c: any) => c.status === "implemented" || c.status === "active")?.length ?? 0;
+  const controlPct = totalControls > 0 ? Math.round((implementedControls / totalControls) * 100) : 0;
+  const policyCount = policiesData?.policies?.length ?? 0;
+  const vendorCount = vendorsData?.vendors?.length ?? 0;
+  const highRiskVendors = vendorsData?.vendors?.filter((v: any) => v.riskLevel === "high" || v.riskTier === "high")?.length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ActionCard title="Compliance Health" icon={Target} iconColor="text-emerald-500" href="/unified-progress" testId="card-action-health">
+          <div className="text-3xl font-bold text-emerald-500">{score}%</div>
+          <p className="text-sm text-muted-foreground">overall compliance score</p>
+          <Progress value={score} className="mt-2" />
+        </ActionCard>
+
+        <ActionCard title="Controls" icon={Shield} iconColor="text-blue-500" href="/enterprise-controls" testId="card-action-controls">
+          <div className="text-3xl font-bold">{implementedControls}/{totalControls}</div>
+          <p className="text-sm text-muted-foreground">controls active ({controlPct}%)</p>
+          <Progress value={controlPct} className="mt-2" />
+        </ActionCard>
+
+        <ActionCard title="Policies" icon={FileCheck} iconColor="text-purple-500" href="/policy-workspace" testId="card-action-policies">
+          <div className="text-3xl font-bold">{policyCount}</div>
+          <p className="text-sm text-muted-foreground">policies managed</p>
+        </ActionCard>
+
+        <ActionCard title="Vendor Risk" icon={Building2} iconColor="text-orange-500" href="/vendor-management" testId="card-action-vendors">
+          <div className="text-3xl font-bold">{vendorCount}</div>
+          <p className="text-sm text-muted-foreground">vendors tracked</p>
+          {highRiskVendors > 0 && <Badge variant="destructive" className="mt-2">{highRiskVendors} high risk</Badge>}
+        </ActionCard>
+
+        <ActionCard title="Frameworks" icon={ClipboardCheck} iconColor="text-indigo-500" href="/compliance-gap-assessment" testId="card-action-frameworks">
+          <p className="text-sm text-muted-foreground">Framework scores and gap analysis</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-frameworks">
+            View Assessments
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Training" icon={Users} iconColor="text-cyan-500" href="/training" testId="card-action-training">
+          <p className="text-sm text-muted-foreground">Workforce compliance training</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-training">
+            Manage Training
+          </Button>
+        </ActionCard>
+      </div>
+    </div>
+  );
+}
+
+function AuditEvidenceCards() {
+  const { data: readinessData } = useQuery<{ overallScore?: number; readinessScore?: number; categories?: any[] }>({ queryKey: ["/api/audit-readiness/dashboard"] });
+  const { data: findingsData } = useQuery<{ findings: any[] }>({ queryKey: ["/api/audit-findings"] });
+  const { data: evidenceData } = useQuery<{ packages: any[] }>({ queryKey: ["/api/audit-evidence/packages"] });
+
+  const readinessScore = readinessData?.overallScore ?? readinessData?.readinessScore ?? 0;
+  const totalFindings = findingsData?.findings?.length ?? 0;
+  const openFindings = findingsData?.findings?.filter((f: any) => f.status === "open" || f.status === "in_progress")?.length ?? 0;
+  const evidenceCount = evidenceData?.packages?.length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ActionCard title="Evidence Hub" icon={FolderOpen} iconColor="text-purple-500" href="/evidence-hub" testId="card-action-evidence">
+          <div className="text-3xl font-bold">{evidenceCount}</div>
+          <p className="text-sm text-muted-foreground">evidence packages</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-evidence">
+            Collect Evidence
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Audit Findings" icon={AlertTriangle} iconColor="text-amber-500" href="/audit-workspace-hub?tab=findings" testId="card-action-findings">
+          <div className="text-3xl font-bold">{openFindings}</div>
+          <p className="text-sm text-muted-foreground">open findings of {totalFindings} total</p>
+          {openFindings > 0 && <Badge variant="destructive" className="mt-2">{openFindings} need remediation</Badge>}
+        </ActionCard>
+
+        <ActionCard title="Audit Readiness" icon={Target} iconColor="text-emerald-500" href="/audit-workspace-hub" testId="card-action-readiness">
+          <div className="text-3xl font-bold text-emerald-500">{readinessScore}%</div>
+          <p className="text-sm text-muted-foreground">overall readiness</p>
+          <Progress value={readinessScore} className="mt-2" />
+        </ActionCard>
+
+        <ActionCard title="Pre-Flight Check" icon={ClipboardCheck} iconColor="text-blue-500" href="/pre-flight-audit-check" testId="card-action-preflight">
+          <p className="text-sm text-muted-foreground">Validate readiness before audit</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-run-preflight">
+            Run Pre-Flight
+          </Button>
+        </ActionCard>
+      </div>
+    </div>
+  );
+}
+
+function SecurityOpsCards() {
+  const { data: incidentData } = useQuery<{ incidents: any[]; summary?: any }>({ queryKey: ["/api/incident-response/incidents"] });
+  const { data: reviewData } = useQuery<{ stats?: any; totalPending?: number }>({ queryKey: ["/api/access-reviews/stats"] });
+  const { data: vulnData } = useQuery<{ vulnerabilities: any[] }>({ queryKey: ["/api/vulnerabilities"] });
+
+  const openIncidents = incidentData?.incidents?.filter((i: any) => i.status === "open" || i.status === "investigating" || i.status === "active")?.length ?? 0;
+  const criticalIncidents = incidentData?.incidents?.filter((i: any) => i.severity === "critical" || i.severity === "P1")?.length ?? 0;
+  const pendingReviews = reviewData?.totalPending ?? reviewData?.stats?.pending ?? 0;
+  const totalVulns = vulnData?.vulnerabilities?.length ?? 0;
+  const criticalVulns = vulnData?.vulnerabilities?.filter((v: any) => v.severity === "critical")?.length ?? 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ActionCard title="Incident Hub" icon={AlertTriangle} iconColor="text-red-500" href="/incident-hub" testId="card-action-incidents">
+          <div className="text-3xl font-bold">{openIncidents}</div>
+          <p className="text-sm text-muted-foreground">open incidents</p>
+          {criticalIncidents > 0 && <Badge variant="destructive" className="mt-2">{criticalIncidents} critical</Badge>}
+        </ActionCard>
+
+        <ActionCard title="Access Reviews" icon={Lock} iconColor="text-cyan-500" href="/access-reviews" testId="card-action-access-reviews">
+          <div className="text-3xl font-bold">{pendingReviews}</div>
+          <p className="text-sm text-muted-foreground">reviews pending</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-access-reviews">
+            Start Review
+          </Button>
+        </ActionCard>
+
+        <ActionCard title="Vulnerabilities" icon={Shield} iconColor="text-amber-500" href="/vulnerability-management" testId="card-action-vulns">
+          <div className="text-3xl font-bold">{totalVulns}</div>
+          <p className="text-sm text-muted-foreground">tracked vulnerabilities</p>
+          {criticalVulns > 0 && <Badge variant="destructive" className="mt-2">{criticalVulns} critical</Badge>}
+        </ActionCard>
+      </div>
+    </div>
+  );
+}
+
+function BlockchainOpsCards() {
+  const [, navigate] = useLocation();
+  const { data: chainData } = useQuery<{ health?: any; stats?: any }>({ queryKey: ["/api/chain-evidence/dashboard-stats"] });
+  const { data: transferData } = useQuery<{ transfers: any[] }>({ queryKey: ["/api/cross-border-transfers"] });
+
+  const totalAnchored = chainData?.stats?.totalAnchored ?? 0;
+  const compliantTransfers = transferData?.transfers?.filter((t: any) => t.status === "compliant" || t.status === "approved")?.length ?? 0;
+  const totalTransfers = transferData?.transfers?.length ?? 0;
+  const compliancePct = totalTransfers > 0 ? Math.round((compliantTransfers / totalTransfers) * 100) : 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ChainMonitorWidget />
+
+        <ActionCard title="Travel Rule" icon={Shield} iconColor="text-emerald-500" href="/cross-border-transfers" testId="card-action-travel-rule">
+          <div className="text-3xl font-bold">{totalTransfers}</div>
+          <p className="text-sm text-muted-foreground">transfers tracked{compliancePct > 0 && ` (${compliancePct}% compliant)`}</p>
+        </ActionCard>
+
+        <ActionCard title="Crypto-Shredding" icon={Lock} iconColor="text-cyan-500" href="/crypto-shredding" testId="card-action-shredding">
+          <p className="text-sm text-muted-foreground">Secure data erasure operations</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-shredding">
+            Manage Shredding
+          </Button>
+        </ActionCard>
+
+        <ChainNetworkStatusWidget />
+
+        <ActionCard title="Chain Evidence" icon={FolderOpen} iconColor="text-purple-500" href="/evidence-anchoring" testId="card-action-chain-evidence">
+          <div className="text-3xl font-bold">{totalAnchored}</div>
+          <p className="text-sm text-muted-foreground">evidence records anchored</p>
+        </ActionCard>
+
+        <ActionCard title="CASP Licensing" icon={FileCheck} iconColor="text-blue-500" href="/casp-licensing" testId="card-action-casp">
+          <p className="text-sm text-muted-foreground">MiCA licensing and compliance</p>
+          <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-casp">
+            Manage Licenses
+          </Button>
+        </ActionCard>
+      </div>
     </div>
   );
 }

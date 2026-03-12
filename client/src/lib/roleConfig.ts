@@ -40,15 +40,17 @@ export type FocusMetricType =
   | "calendar_deadlines";
 
 export type DashboardPreset = 
-  | "privacy_officer"
-  | "compliance_manager"
+  | "privacy_data"
+  | "compliance_governance"
   | "audit_prep"
   | "security_ops"
+  | "blockchain_ops"
+  | "healthcare_compliance"
+  | "privacy_officer"
+  | "compliance_manager"
   | "executive"
   | "data_steward"
-  | "blockchain_ops"
   | "third_party_risk"
-  | "healthcare_compliance"
   | "general";
 
 export type WorkflowMode = 
@@ -79,7 +81,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/privacy-portal-admin",
     ],
     focusMetrics: ["dsars_due", "dpias_pending", "consent_rates", "incidents_open", "calendar_deadlines"],
-    defaultPreset: "privacy_officer",
+    defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent", "regulatory_legal"],
     workflowModes: ["dsar_processing", "incident_response"],
   },
@@ -100,7 +102,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/unified-progress",
     ],
     focusMetrics: ["controls_pending", "policies_review", "training_incomplete", "calendar_deadlines", "vendor_assessments"],
-    defaultPreset: "compliance_manager",
+    defaultPreset: "compliance_governance",
     relevantClusters: ["program_ops", "policy_consent", "audit_evidence"],
     workflowModes: ["policy_review", "vendor_assessment", "audit_prep"],
   },
@@ -163,7 +165,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/unified-progress",
     ],
     focusMetrics: ["dsars_due", "vendor_assessments", "training_incomplete", "consent_rates", "calendar_deadlines"],
-    defaultPreset: "privacy_officer",
+    defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent", "third_party"],
     workflowModes: ["dsar_processing", "vendor_assessment"],
   },
@@ -183,7 +185,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/consent-hub",
     ],
     focusMetrics: ["dsars_due", "vendor_assessments", "evidence_missing", "training_incomplete"],
-    defaultPreset: "general",
+    defaultPreset: "compliance_governance",
     relevantClusters: ["rights_ops", "third_party", "audit_evidence"],
     workflowModes: ["dsar_processing", "vendor_assessment"],
   },
@@ -203,7 +205,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/training",
     ],
     focusMetrics: ["consent_rates", "vendor_assessments", "training_incomplete", "calendar_deadlines"],
-    defaultPreset: "data_steward",
+    defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent"],
     workflowModes: ["vendor_assessment"],
   },
@@ -222,7 +224,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/benchmarks",
     ],
     focusMetrics: ["audit_findings", "incidents_open", "calendar_deadlines", "training_incomplete"],
-    defaultPreset: "executive",
+    defaultPreset: "compliance_governance",
     relevantClusters: ["audit_evidence", "journeys"],
     workflowModes: ["none"],
   },
@@ -243,7 +245,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/training",
     ],
     focusMetrics: ["controls_pending", "training_incomplete", "calendar_deadlines", "access_reviews"],
-    defaultPreset: "compliance_manager",
+    defaultPreset: "compliance_governance",
     relevantClusters: ["program_ops", "audit_evidence", "settings"],
     workflowModes: ["audit_prep", "policy_review"],
   },
@@ -261,7 +263,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/training",
     ],
     focusMetrics: ["calendar_deadlines", "training_incomplete"],
-    defaultPreset: "general",
+    defaultPreset: "compliance_governance",
     relevantClusters: ["journeys"],
     workflowModes: ["none"],
   },
@@ -298,91 +300,60 @@ export type WidgetType =
   | "recommendations";
 
 export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> = {
-  privacy_officer: {
-    id: "privacy_officer",
-    label: "Privacy Officer View",
-    description: "DSAR metrics, consent rates, DPIA pipeline, and regulatory calendar",
+  privacy_data: {
+    id: "privacy_data",
+    label: "Privacy & Data",
+    description: "DSARs, consent, data inventory, DPIAs, classification, and retention",
     icon: Shield,
     widgets: [
       { id: "dsar_metrics", type: "metric_card", title: "DSAR Queue", size: "medium", position: 1, dataSource: "/api/dashboard/stats" },
-      { id: "consent_rates", type: "chart", title: "Consent Rates", size: "medium", position: 2, dataSource: "/api/consent/rates" },
-      { id: "dpia_pipeline", type: "list", title: "DPIA Pipeline", size: "medium", position: 3, dataSource: "/api/dpia/pending" },
-      { id: "priority_actions", type: "priority_actions", title: "Urgent Actions", size: "large", position: 4 },
-      { id: "regulatory_calendar", type: "calendar", title: "Regulatory Deadlines", size: "large", position: 5 },
-      { id: "recommendations", type: "recommendations", title: "AI Recommendations", size: "medium", position: 6 },
+      { id: "consent_rates", type: "chart", title: "Consent Management", size: "medium", position: 2 },
+      { id: "dpia_pipeline", type: "list", title: "Impact Assessments", size: "medium", position: 3 },
+      { id: "data_inventory", type: "metric_card", title: "Data Inventory", size: "medium", position: 4 },
+      { id: "retention_alerts", type: "list", title: "Retention & Classification", size: "medium", position: 5 },
+      { id: "cross_border", type: "metric_card", title: "Cross-Border Transfers", size: "medium", position: 6 },
     ],
   },
-  compliance_manager: {
-    id: "compliance_manager",
-    label: "Compliance Manager View",
-    description: "Control coverage, policy status, framework scores, and training completion",
+  compliance_governance: {
+    id: "compliance_governance",
+    label: "Compliance & Governance",
+    description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
     icon: ClipboardCheck,
     widgets: [
-      { id: "control_coverage", type: "progress", title: "Control Coverage", size: "medium", position: 1 },
-      { id: "policy_status", type: "list", title: "Policy Reviews Due", size: "medium", position: 2 },
-      { id: "framework_scores", type: "framework_scores", title: "Framework Scores", size: "large", position: 3 },
-      { id: "training_completion", type: "chart", title: "Training Completion", size: "medium", position: 4 },
-      { id: "priority_actions", type: "priority_actions", title: "Priority Actions", size: "large", position: 5 },
-      { id: "calendar", type: "calendar", title: "Compliance Calendar", size: "medium", position: 6 },
+      { id: "compliance_health", type: "metric_card", title: "Compliance Health", size: "medium", position: 1 },
+      { id: "control_coverage", type: "progress", title: "Control Coverage", size: "medium", position: 2 },
+      { id: "policy_status", type: "list", title: "Policies", size: "medium", position: 3 },
+      { id: "vendor_risk", type: "metric_card", title: "Vendor Risk", size: "medium", position: 4 },
+      { id: "framework_scores", type: "framework_scores", title: "Framework Scores", size: "large", position: 5 },
+      { id: "training_completion", type: "chart", title: "Training", size: "medium", position: 6 },
     ],
   },
   audit_prep: {
     id: "audit_prep",
-    label: "Audit Preparation View",
-    description: "Evidence collection progress, finding remediation, readiness scores, and audit timeline",
+    label: "Audit & Evidence",
+    description: "Evidence collection, finding remediation, readiness scores, and control testing",
     icon: FolderOpen,
     widgets: [
       { id: "evidence_progress", type: "progress", title: "Evidence Collection", size: "large", position: 1 },
       { id: "findings_remediation", type: "list", title: "Open Findings", size: "medium", position: 2 },
       { id: "readiness_scores", type: "chart", title: "Audit Readiness", size: "medium", position: 3 },
       { id: "control_testing", type: "progress", title: "Control Testing", size: "medium", position: 4 },
-      { id: "audit_timeline", type: "calendar", title: "Audit Timeline", size: "large", position: 5 },
-      { id: "quick_actions", type: "quick_actions", title: "Quick Actions", size: "small", position: 6 },
     ],
   },
   security_ops: {
     id: "security_ops",
-    label: "Security Operations View",
-    description: "Incident status, threat indicators, access anomalies, and vulnerability counts",
+    label: "Security Operations",
+    description: "Incident response, access reviews, and vulnerability management",
     icon: Lock,
     widgets: [
       { id: "incident_status", type: "metric_card", title: "Active Incidents", size: "medium", position: 1 },
-      { id: "threat_indicators", type: "list", title: "Threat Intelligence", size: "medium", position: 2 },
-      { id: "access_anomalies", type: "list", title: "Access Reviews Due", size: "medium", position: 3 },
-      { id: "vulnerability_counts", type: "chart", title: "Vulnerabilities", size: "medium", position: 4 },
-      { id: "priority_actions", type: "priority_actions", title: "Security Actions", size: "large", position: 5 },
-      { id: "activity_feed", type: "activity_feed", title: "Security Activity", size: "medium", position: 6 },
-    ],
-  },
-  executive: {
-    id: "executive",
-    label: "Executive View",
-    description: "High-level KPIs, risk posture, and strategic metrics",
-    icon: Target,
-    widgets: [
-      { id: "compliance_health", type: "metric_card", title: "Compliance Health", size: "large", position: 1 },
-      { id: "framework_scores", type: "framework_scores", title: "Framework Scores", size: "large", position: 2 },
-      { id: "risk_summary", type: "chart", title: "Risk Summary", size: "medium", position: 3 },
-      { id: "audit_status", type: "progress", title: "Audit Readiness", size: "medium", position: 4 },
-      { id: "key_metrics", type: "metric_card", title: "Key Metrics", size: "large", position: 5 },
-    ],
-  },
-  data_steward: {
-    id: "data_steward",
-    label: "Data Steward View",
-    description: "Data inventory, classification status, and consent management",
-    icon: Database,
-    widgets: [
-      { id: "data_inventory", type: "metric_card", title: "Data Assets", size: "medium", position: 1 },
-      { id: "classification_status", type: "chart", title: "Classification Status", size: "medium", position: 2 },
-      { id: "consent_overview", type: "progress", title: "Consent Coverage", size: "medium", position: 3 },
-      { id: "retention_alerts", type: "list", title: "Retention Alerts", size: "medium", position: 4 },
-      { id: "activity_feed", type: "activity_feed", title: "Data Activity", size: "large", position: 5 },
+      { id: "access_anomalies", type: "list", title: "Access Reviews", size: "medium", position: 2 },
+      { id: "vulnerability_counts", type: "chart", title: "Vulnerabilities", size: "medium", position: 3 },
     ],
   },
   blockchain_ops: {
     id: "blockchain_ops",
-    label: "Blockchain Operations View",
+    label: "Blockchain Operations",
     description: "Chain evidence mesh, Travel Rule compliance, and crypto-shredding status",
     icon: Blocks,
     widgets: [
@@ -395,7 +366,7 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
   },
   healthcare_compliance: {
     id: "healthcare_compliance",
-    label: "Healthcare Compliance View",
+    label: "Healthcare Compliance",
     description: "HIPAA safeguards, workforce training, BAA tracking, and breach readiness",
     icon: HeartPulse,
     widgets: [
@@ -407,35 +378,71 @@ export const DASHBOARD_PRESETS: Record<DashboardPreset, DashboardPresetConfig> =
       { id: "hipaa_activity", type: "activity_feed", title: "HIPAA Activity", size: "medium", position: 6 },
     ],
   },
+  privacy_officer: {
+    id: "privacy_officer" as DashboardPreset,
+    label: "Privacy & Data",
+    description: "DSARs, consent, data inventory, DPIAs, classification, and retention",
+    icon: Shield,
+    widgets: [],
+  },
+  compliance_manager: {
+    id: "compliance_manager" as DashboardPreset,
+    label: "Compliance & Governance",
+    description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
+    icon: ClipboardCheck,
+    widgets: [],
+  },
+  executive: {
+    id: "executive" as DashboardPreset,
+    label: "Compliance & Governance",
+    description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
+    icon: Target,
+    widgets: [],
+  },
+  data_steward: {
+    id: "data_steward" as DashboardPreset,
+    label: "Privacy & Data",
+    description: "DSARs, consent, data inventory, DPIAs, classification, and retention",
+    icon: Database,
+    widgets: [],
+  },
   third_party_risk: {
-    id: "third_party_risk",
-    label: "Third-Party Risk Manager View",
-    description: "Vendor compliance, supply chain risk, BAA/DPA tracking, and assessment pipeline",
+    id: "third_party_risk" as DashboardPreset,
+    label: "Compliance & Governance",
+    description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
     icon: Building2,
-    widgets: [
-      { id: "vendor_risk_overview", type: "metric_card", title: "Vendor Risk Summary", size: "medium", position: 1 },
-      { id: "assessment_pipeline", type: "list", title: "Assessment Pipeline", size: "medium", position: 2 },
-      { id: "contract_status", type: "progress", title: "BAA/DPA Coverage", size: "medium", position: 3 },
-      { id: "high_risk_vendors", type: "list", title: "High-Risk Vendors", size: "medium", position: 4 },
-      { id: "priority_actions", type: "priority_actions", title: "Vendor Actions", size: "large", position: 5 },
-      { id: "vendor_activity", type: "activity_feed", title: "Vendor Activity", size: "medium", position: 6 },
-    ],
+    widgets: [],
   },
   general: {
-    id: "general",
-    label: "General View",
-    description: "Balanced overview of all compliance areas",
+    id: "general" as DashboardPreset,
+    label: "Compliance & Governance",
+    description: "Controls, policies, frameworks, vendor risk, KPIs, and training",
     icon: Activity,
-    widgets: [
-      { id: "compliance_health", type: "metric_card", title: "Compliance Health", size: "medium", position: 1 },
-      { id: "framework_scores", type: "framework_scores", title: "Framework Scores", size: "medium", position: 2 },
-      { id: "priority_actions", type: "priority_actions", title: "Priority Actions", size: "large", position: 3 },
-      { id: "recommendations", type: "recommendations", title: "Recommendations", size: "medium", position: 4 },
-      { id: "calendar", type: "calendar", title: "Upcoming Deadlines", size: "medium", position: 5 },
-      { id: "activity_feed", type: "activity_feed", title: "Recent Activity", size: "medium", position: 6 },
-    ],
+    widgets: [],
   },
 };
+
+const LEGACY_PRESET_MAP: Partial<Record<DashboardPreset, DashboardPreset>> = {
+  privacy_officer: "privacy_data",
+  data_steward: "privacy_data",
+  compliance_manager: "compliance_governance",
+  executive: "compliance_governance",
+  third_party_risk: "compliance_governance",
+  general: "compliance_governance",
+};
+
+export function resolvePreset(preset: DashboardPreset): DashboardPreset {
+  return LEGACY_PRESET_MAP[preset] || preset;
+}
+
+export const ACTIVE_PRESETS: DashboardPreset[] = [
+  "privacy_data",
+  "compliance_governance",
+  "audit_prep",
+  "security_ops",
+  "blockchain_ops",
+  "healthcare_compliance",
+];
 
 // Workflow mode configurations
 export interface WorkflowModeConfig {
