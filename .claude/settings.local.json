@@ -221,7 +221,9 @@
       "Bash(find /home/runner/workspace -type f \\\\\\( -name \"*.ts\" -o -name \"*.tsx\" -o -name \"*.md\" \\\\\\) \\\\\n  -not -path \"*/node_modules/*\" \\\\\n  -not -path \"*/dist/*\" \\\\\n  -not -path \"*/server/governance/documentDrafts.ts\" \\\\\n  | xargs grep -l \"Halogate, Inc\\\\.\" 2>/dev/null \\\\\n  | while read f; do sed -i 's/Halogate, Inc\\\\./Halogate/g' \"$f\" && echo \"updated: $f\"; done)",
       "Bash(NODE_OPTIONS=\"--max-old-space-size=2048\" npx tsc --noEmit --skipLibCheck \\\\\n  server/routes/healthcareGovernanceRoutes.ts \\\\\n  server/services/phiTokenizationService.ts \\\\\n  server/services/breachSlaMonitorService.ts \\\\\n  2>&1 | head -50)",
       "Bash(awk 'NR==2133,NR==2755' /home/runner/workspace/client/src/pages/healthcare/HealthcareGovernance.tsx | head -5\nawk 'NR==2133,NR==2755' /home/runner/workspace/client/src/pages/healthcare/HealthcareGovernance.tsx | tail -5)",
-      "Bash(grep -rL \"asyncHandler\" /home/runner/workspace/server/routes/*.ts 2>/dev/null > /tmp/remaining46.txt && split -l 12 /tmp/remaining46.txt /tmp/batch_ && ls /tmp/batch_*)"
+      "Bash(grep -rL \"asyncHandler\" /home/runner/workspace/server/routes/*.ts 2>/dev/null > /tmp/remaining46.txt && split -l 12 /tmp/remaining46.txt /tmp/batch_ && ls /tmp/batch_*)",
+      "Bash(grep -n \"integrations/docs\\\\|integrations/api-keys\\\\|integrations/webhooks\" /home/runner/workspace/client/src/pages/partner-portal/PartnerDocs.tsx | head -10\ngrep -n \"integrations/docs\\\\|roi-calculator\\\\|integrations/api\" /home/runner/workspace/client/src/pages/partner-portal/PartnerResources.tsx | head -10)",
+      "Bash(grep -r \"@/pages\" /home/runner/workspace/client/src --include=\"*.ts\" --include=\"*.tsx\" -o | head -20)"
     ]
   }
 }
