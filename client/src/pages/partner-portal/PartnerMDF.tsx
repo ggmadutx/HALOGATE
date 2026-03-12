@@ -698,7 +698,7 @@ export default function PartnerMDF() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => toast({ title: "Submit Receipts", description: `Email your receipts for ${request.title} to mdf@halogate.io with case reference ${request.id.toUpperCase()}.` })}
+                          onClick={() => toast({ title: "Submit Receipts", description: `Email your receipts for ${request.title} to support@halogate.io with subject "MDF Receipts — ${request.id.toUpperCase()}".` })}
                           data-testid={`button-submit-receipts-${request.id}`}
                         >
                           <Receipt className="h-3 w-3 mr-1" />
