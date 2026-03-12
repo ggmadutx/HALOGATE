@@ -159,7 +159,7 @@ const technicalDocs: ResourceItem[] = [
     icon: FileText,
     actionLabel: "View Docs",
     actionType: "link",
-    href: "/integrations/docs",
+    href: "/api-documentation",
   },
   {
     id: "integration-guide",

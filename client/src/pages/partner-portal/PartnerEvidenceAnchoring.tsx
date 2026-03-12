@@ -212,7 +212,7 @@ export default function PartnerEvidenceAnchoring() {
                             asChild
                             data-testid={`button-view-client-${client.orgId}`}
                           >
-                            <Link href={`/evidence-anchoring?org=${client.orgId}`}>
+                            <Link href={`/partners/client-health?client=${client.orgId}`}>
                               <ExternalLink className="h-4 w-4 mr-1" />
                               View
                             </Link>

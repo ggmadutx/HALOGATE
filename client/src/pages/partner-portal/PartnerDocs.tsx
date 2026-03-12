@@ -120,7 +120,7 @@ const apiReference: DocSection[] = [
     title: "API Overview",
     description: "Authentication, rate limits, and conventions",
     icon: Code,
-    href: "/integrations/docs",
+    href: "/api-documentation",
   },
   {
     id: "api-endpoints",
@@ -140,14 +140,14 @@ const apiReference: DocSection[] = [
     title: "Authentication",
     description: "API keys and OAuth 2.0 setup",
     icon: Key,
-    href: "/integrations/api-keys",
+    href: "/api-keys",
   },
   {
     id: "webhooks",
     title: "Webhooks",
     description: "Event notifications and callbacks",
     icon: Webhook,
-    href: "/integrations/webhooks",
+    href: "/webhooks",
   },
 ];
 
