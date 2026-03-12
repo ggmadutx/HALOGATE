@@ -111,6 +111,126 @@ export default defineConfig({
           if (id.includes('/pages/') && id.includes('Training')) {
             return 'app-training';
           }
+
+          // Privacy/consent pages
+          if (id.includes('/pages/') && (
+            id.includes('Privacy') ||
+            id.includes('Consent') ||
+            id.includes('DSAR') ||
+            id.includes('DataSubject') ||
+            id.includes('DataMap') ||
+            id.includes('RoPA')
+          )) {
+            return 'app-privacy';
+          }
+
+          // Security pages
+          if (id.includes('/pages/') && (
+            id.includes('Security') ||
+            id.includes('KMS') ||
+            id.includes('Encryption') ||
+            id.includes('Vendor') ||
+            id.includes('ThirdParty')
+          )) {
+            return 'app-security';
+          }
+
+          // Risk/governance pages
+          if (id.includes('/pages/') && (
+            id.includes('Risk') ||
+            id.includes('Governance') ||
+            id.includes('Control') ||
+            id.includes('Maturity') ||
+            id.includes('SOC')
+          )) {
+            return 'app-risk';
+          }
+
+          // Evidence/certification pages
+          if (id.includes('/pages/') && (
+            id.includes('Evidence') ||
+            id.includes('Certification') ||
+            id.includes('ReadinessPath')
+          )) {
+            return 'app-evidence';
+          }
+
+          // Admin/partner portal pages
+          if (id.includes('/pages/') && (
+            id.includes('Admin') ||
+            id.includes('Partner') ||
+            id.includes('Halogate')
+          )) {
+            return 'app-portals';
+          }
+
+          // Automation/workflow pages
+          if (id.includes('/pages/') && (
+            id.includes('Automation') ||
+            id.includes('Workflow') ||
+            id.includes('Playbook')
+          )) {
+            return 'app-automation';
+          }
+
+          // AI/analytics pages
+          if (id.includes('/pages/') && (
+            id.includes('/ai/') ||
+            id.includes('AIAgent') ||
+            id.includes('AIAssistant') ||
+            id.includes('AIGovernance') ||
+            id.includes('AIMonitoring') ||
+            id.includes('AIRecommendation') ||
+            id.includes('AITrust')
+          )) {
+            return 'app-ai';
+          }
+
+          // Analytics pages
+          if (id.includes('/pages/analytics/')) {
+            return 'app-analytics';
+          }
+
+          // Healthcare/regulatory pages
+          if (id.includes('/pages/') && (
+            id.includes('Healthcare') ||
+            id.includes('/regulatory/')
+          )) {
+            return 'app-regulatory';
+          }
+
+          // Onboarding/guides/guidance pages
+          if (id.includes('/pages/') && (
+            id.includes('/onboarding/') ||
+            id.includes('/guides/') ||
+            id.includes('/guidance/') ||
+            id.includes('/demos/')
+          )) {
+            return 'app-onboarding';
+          }
+
+          // Public/marketing pages
+          if (id.includes('/pages/public/')) {
+            return 'app-public';
+          }
+
+          // Settings/integrations pages
+          if (id.includes('/pages/') && (
+            id.includes('/settings/') ||
+            id.includes('/integrations/')
+          )) {
+            return 'app-settings';
+          }
+
+          // Shared UI components
+          if (id.includes('/components/ui/')) {
+            return 'app-ui';
+          }
+
+          // Shared non-UI components
+          if (id.includes('/components/') && !id.includes('/components/ui/')) {
+            return 'app-components';
+          }
         },
       },
     },
@@ -124,7 +244,7 @@ export default defineConfig({
       },
     },
     // Warn on chunks larger than 1MB
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 1500,
     // Source maps for production debugging (can be disabled for smaller builds)
     sourcemap: false,
   },

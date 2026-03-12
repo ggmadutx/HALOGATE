@@ -401,14 +401,3 @@ export async function generateSingleMissingTemplate(
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runIntegrityCheckAndFix()
-    .then(report => {
-      logger.info('=== Template Integrity Report ===', { report });
-      process.exit(report.errors.length > 0 ? 1 : 0);
-    })
-    .catch(error => {
-      logger.error('Integrity check failed', { error });
-      process.exit(1);
-    });
-}

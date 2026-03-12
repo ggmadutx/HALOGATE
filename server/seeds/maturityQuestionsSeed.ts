@@ -67,10 +67,3 @@ export async function seedMaturityQuestions() {
   logger.info(`  -> ${questions.length} maturity questions seeded across 10 domains`);
 }
 
-// Allow running directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  seedMaturityQuestions().catch((err) => {
-    console.error('Fatal error:', err);
-    process.exit(1);
-  });
-}

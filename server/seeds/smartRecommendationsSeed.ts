@@ -124,10 +124,3 @@ export async function seedSmartRecommendations(orgProfileId: string = ORG_ID) {
   logger.info(`  -> ${recommendations.length} smart recommendations seeded for org ${orgProfileId}`);
 }
 
-// Allow running directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  seedSmartRecommendations().catch((err) => {
-    console.error('Fatal error:', err);
-    process.exit(1);
-  });
-}
