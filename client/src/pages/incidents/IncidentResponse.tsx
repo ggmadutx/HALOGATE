@@ -40,7 +40,7 @@ export default function IncidentResponse({ showHeader = true }: { showHeader?: b
   });
 
   const { data: breaches, isLoading: breachesLoading } = useQuery<BreachIncident[]>({
-    queryKey: ["/api/breach-incidents"],
+    queryKey: ["/api/enterprise/breach-incidents"],
   });
 
   const stats = {

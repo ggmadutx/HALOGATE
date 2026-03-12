@@ -197,6 +197,24 @@ export default function GovernanceSignOff() {
     }
   };
 
+  const handleDownloadHistoricalPdf = async (signoffId: number, docType: string, docVersion: string) => {
+    try {
+      const response = await fetch(`/api/governance-signoffs/history/${signoffId}/pdf`, {
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("PDF generation failed");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${docType}-v${docVersion}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast({ title: "Download failed", description: "Could not regenerate PDF. Please try again.", variant: "destructive" });
+    }
+  };
+
   const documents = documentsData?.documents || [];
   const filteredDocuments = selectedTab === "all"
     ? documents
@@ -435,6 +453,7 @@ export default function GovernanceSignOff() {
                     <TableHead>Signed By</TableHead>
                     <TableHead>Signed At</TableHead>
                     <TableHead>Comments</TableHead>
+                    <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -463,6 +482,17 @@ export default function GovernanceSignOff() {
                       </TableCell>
                       <TableCell className="max-w-xs truncate" data-testid={`text-history-comments-${idx}`}>
                         {entry.comments || "-"}
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDownloadHistoricalPdf(entry.id, entry.documentType, entry.documentVersion)}
+                          title="Download PDF with current formatting"
+                        >
+                          <Download className="h-3.5 w-3.5 mr-1" />
+                          PDF
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

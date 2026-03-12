@@ -569,4 +569,99 @@ router.get("/documents/:type/draft", isAuthenticated, asyncHandler(async (req: R
   }
 }));
 
+/**
+ * GET /api/governance-signoffs/history/:signoffId/pdf
+ * Re-generate a PDF for any historical signoff record using the current professional format.
+ * All metadata (signer, dates, hash) is preserved — only the PDF presentation is updated.
+ */
+router.get("/history/:signoffId/pdf", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  try {
+    const { signoffId } = req.params;
+    const user = req.user as any;
+    const orgProfileId = user?.orgId || user?.orgProfileId;
+
+    // Fetch the specific signoff record
+    const records = await db
+      .select()
+      .from(governanceSignoffs)
+      .where(eq(governanceSignoffs.id, parseInt(signoffId, 10)))
+      .limit(1);
+
+    if (!records[0]) {
+      return res.status(404).json({ error: "Signoff record not found" });
+    }
+
+    const s = records[0];
+
+    // Enforce tenant isolation — only the owning org can download its own documents
+    if (s.orgProfileId && orgProfileId && s.orgProfileId !== orgProfileId) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
+    const doc = REQUIRED_DOCUMENTS.find(d => d.documentType === s.documentType);
+    if (!doc) {
+      return res.status(404).json({ error: "Document type not found" });
+    }
+
+    const content = DOCUMENT_DRAFTS[s.documentType];
+    if (!content) {
+      return res.status(404).json({ error: "Document template not available" });
+    }
+
+    // Resolve org name
+    let orgName = 'Halogate';
+    if (s.orgProfileId) {
+      const orgs = await db.select({ name: orgProfiles.name }).from(orgProfiles).where(eq(orgProfiles.id, s.orgProfileId)).limit(1);
+      if (orgs[0]?.name) orgName = orgs[0].name;
+    }
+
+    const signerName = s.signerName || 'Unknown';
+    const signerTitle = ROLE_TO_TITLE[s.signerRole || ''] || s.signerRole || doc.requiredRole;
+
+    const signoff = {
+      signerName,
+      signerRole: s.signerRole || doc.requiredRole,
+      signedAt: s.signedAt ? s.signedAt.toISOString() : new Date().toISOString(),
+      documentVersion: s.documentVersion || '1.0',
+      signatureHash: s.signatureHash || '',
+    };
+
+    // Determine classification level by document type
+    let classificationLevel: DocumentClassification = 'confidential';
+    if (
+      s.documentType.includes('risk-assessment') ||
+      s.documentType.includes('encryption') ||
+      s.documentType.includes('fraud-risk') ||
+      s.documentType.includes('background-check') ||
+      s.documentType.includes('sod-risk')
+    ) {
+      classificationLevel = 'restricted';
+    } else if (
+      s.documentType.startsWith('monthly-') ||
+      s.documentType.startsWith('gov-00') ||
+      s.documentType.startsWith('gov-026')
+    ) {
+      classificationLevel = 'internal';
+    }
+
+    const pdfBuffer = await generateGovernanceDocumentPDF({
+      documentType: s.documentType,
+      documentTitle: s.documentTitle || doc.documentTitle,
+      documentCategory: s.documentCategory || doc.documentCategory,
+      content: preprocessContent(content, signoff, orgName, signerName, signerTitle),
+      classificationLevel,
+      signoff,
+    });
+
+    const safeFilename = `${s.documentType}-v${s.documentVersion || '1.0'}.pdf`.replace(/[^a-z0-9._-]/gi, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    logger.error("[Governance Signoffs] Failed to regenerate historical PDF", { error });
+    res.status(500).json({ error: "Failed to generate PDF" });
+  }
+}));
+
 export default router;

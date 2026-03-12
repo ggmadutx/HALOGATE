@@ -13,7 +13,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 const router = Router();
 
 // Role check for PHI/ePHI sensitive endpoints
-const requireHealthcareRole = requireRole("admin", "compliance_officer", "dpo", "owner");
+const requireHealthcareRole = requireRole("admin", "compliance_officer", "dpo", "owner", "privacy_manager", "privacy_analyst");
 
 function calculateRiskScore(system: {
   encryptionStatus: string;
