@@ -60,6 +60,7 @@ import { FileEncryptionRotationScheduler } from "./services/fileEncryptionRotati
 import { BackupScheduler } from "./services/backupScheduler";
 import { EvidenceCollectionScheduler } from "./services/evidenceCollectionScheduler";
 import { startEmailNurtureCron } from "./cron/emailNurtureCron";
+import { startInactiveUserCron } from "./cron/inactiveUserCron";
 import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
@@ -354,6 +355,9 @@ app.use((req, res, next) => {
 
       // Start email nurture cron (runs daily at 9:00 AM)
       startEmailNurtureCron();
+
+      // Start inactive user auto-flag cron (runs daily at 2:00 AM — SOC 2 CC6.2)
+      startInactiveUserCron();
 
       // Start the unified scheduler to run all registered jobs
       startUnifiedScheduler();

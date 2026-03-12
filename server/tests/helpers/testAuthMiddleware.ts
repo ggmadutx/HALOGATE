@@ -15,9 +15,15 @@ import { mockUser } from './testApp';
 export function testAuthMiddleware(req: Request, res: Response, next: NextFunction) {
   // Only bypass auth if we're in test mode AND have the test auth header
   if (process.env.NODE_ENV === 'test' && req.headers['x-test-auth'] === 'enabled') {
+    // Allow per-request role and org override for role-based access tests
+    const roleOverride = req.headers['x-test-role'] as string | undefined;
+    const orgOverride = req.headers['x-test-org-id'] as string | undefined;
+
     // Inject mock authenticated user with passport-compatible structure
     const testUser = {
       ...mockUser,
+      role: roleOverride || mockUser.role,
+      orgProfileId: orgOverride || mockUser.orgProfileId,
       claims: {
         sub: mockUser.id,
         email: mockUser.email,

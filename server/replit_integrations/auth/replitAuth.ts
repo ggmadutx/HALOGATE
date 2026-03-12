@@ -37,12 +37,15 @@ const getOidcConfig = memoize(
 );
 
 export function getSession() {
-  const sessionTtl = 24 * 60 * 60 * 1000; // 24 hours
+  // Idle timeout: 30 minutes of inactivity (rolling=true extends on each request)
+  // Absolute max: 24 hours — enforced separately via token expiry in OAuth flow
+  const idleTimeoutMs = 30 * 60 * 1000; // 30 minutes
+  const absoluteTtlMs = 24 * 60 * 60 * 1000; // 24 hours (for DB store TTL)
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
     createTableIfMissing: false,
-    ttl: sessionTtl,
+    ttl: absoluteTtlMs,
     tableName: "sessions",
   });
   return session({
@@ -50,12 +53,12 @@ export function getSession() {
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    rolling: true,
+    rolling: true, // Reset idle timer on each request
     cookie: {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
-      maxAge: sessionTtl,
+      maxAge: idleTimeoutMs, // Session expires 30 min after last request
     },
   });
 }
