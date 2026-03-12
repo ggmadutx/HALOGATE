@@ -45,8 +45,6 @@ import {
   FileText,
   Plus,
   CheckCircle,
-  AlertTriangle,
-  Clock,
   Calendar,
   Loader2,
   AlertCircle,
@@ -236,6 +234,29 @@ export default function TaxReporting() {
         description: "Could not start report generation. Please try again.",
         variant: "destructive",
       });
+    },
+  });
+
+  const downloadMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("PATCH", `/api/tax/reports/${id}`, { status: "ready", lastDownloadedAt: new Date().toISOString() });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tax/reports"] });
+      toast({ title: "Report Downloaded", description: "CSV file has been downloaded." });
+    },
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("PATCH", `/api/tax/reports/${id}`, { status: "submitted", submittedDate: new Date().toISOString() });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tax/reports"] });
+      toast({ title: "Report Submitted", description: "Tax report has been submitted to the authority." });
+    },
+    onError: () => {
+      toast({ title: "Submission Failed", description: "Could not submit the report.", variant: "destructive" });
     },
   });
 
@@ -485,7 +506,23 @@ export default function TaxReporting() {
                           <Button 
                             size="sm" 
                             variant="outline" 
-                            onClick={() => toast({ title: "Download Started", description: `Downloading ${report.reportType} report for ${report.taxYear}...` })}
+                            onClick={() => {
+                              const csvRows = [
+                                ["Report Type", "Tax Year", "Jurisdiction", "Status", "Total Users", "Total Proceeds", "Submission Deadline"],
+                                [report.reportType, String(report.taxYear), report.jurisdiction, report.status, String(report.totalUsers), String(report.totalProceeds), report.submissionDeadline],
+                              ];
+                              const csvContent = csvRows.map(r => r.join(",")).join("\n");
+                              const blob = new Blob([csvContent], { type: "text/csv" });
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement("a");
+                              link.href = url;
+                              link.download = `${report.reportType}_${report.taxYear}_${report.jurisdiction}.csv`;
+                              document.body.appendChild(link);
+                              link.click();
+                              document.body.removeChild(link);
+                              URL.revokeObjectURL(url);
+                              downloadMutation.mutate(report.id);
+                            }}
                             data-testid={`button-download-${report.id}`}
                           >
                             <Download className="h-4 w-4 mr-2" />
@@ -493,11 +530,12 @@ export default function TaxReporting() {
                           </Button>
                           <Button 
                             size="sm" 
-                            onClick={() => toast({ title: "Submission Started", description: `Submitting ${report.reportType} report to ${report.jurisdiction}...` })}
+                            disabled={submitMutation.isPending}
+                            onClick={() => submitMutation.mutate(report.id)}
                             data-testid={`button-submit-${report.id}`}
                           >
                             <Send className="h-4 w-4 mr-2" />
-                            Submit
+                            {submitMutation.isPending ? "Submitting..." : "Submit"}
                           </Button>
                         </div>
                       )}

@@ -26,6 +26,7 @@ import { validateAIInput } from "../services/aiOutputValidationService";
 import {
   bridgeProtocols, bridgeIncidents, bridgeRiskAssessments,
   auditUploads, parsedFindings, smartPathPlans, smartPathItems,
+  travelRuleTransfers, insertTravelRuleTransferSchema,
 } from "@shared/schema";
 
 const handleAuditFileUpload = multer({ storage: multer.memoryStorage() }).single("file");
@@ -391,15 +392,59 @@ export function registerComplianceAutomationRoutes(app: Express): void {
 
   // Cross-Border Transfer Rules
   app.get("/api/cross-border-transfers", isAuthenticated, async (req, res) => {
-    const transfers = [
-      { id: 1, transfer_type: "VASP-to-VASP", source_jurisdiction: "USA", destination_jurisdiction: "EU", asset_type: "BTC", amount: "$125,000", travel_rule_status: "compliant", fatf_compliant: true },
-      { id: 2, transfer_type: "Self-hosted", source_jurisdiction: "UK", destination_jurisdiction: "Switzerland", asset_type: "ETH", amount: "$45,000", travel_rule_status: "pending_verification", fatf_compliant: false },
-      { id: 3, transfer_type: "VASP-to-VASP", source_jurisdiction: "Singapore", destination_jurisdiction: "Japan", asset_type: "USDC", amount: "$890,000", travel_rule_status: "compliant", fatf_compliant: true },
-      { id: 4, transfer_type: "Exchange-to-Exchange", source_jurisdiction: "UAE", destination_jurisdiction: "Hong Kong", asset_type: "USDT", amount: "$2,340,000", travel_rule_status: "compliant", fatf_compliant: true },
-      { id: 5, transfer_type: "Self-hosted", source_jurisdiction: "Germany", destination_jurisdiction: "USA", asset_type: "BTC", amount: "$78,000", travel_rule_status: "documentation_required", fatf_compliant: false }
-    ];
-    const stats = { total_transfers: 12847, compliant: 11923, pending: 789, flagged: 135 };
-    res.json({ transfers, stats });
+    try {
+      const orgProfileId = (req as any).tenantContext?.orgId;
+      const whereClause = orgProfileId ? eq(travelRuleTransfers.orgProfileId, orgProfileId) : undefined;
+      const transfers = await db.select().from(travelRuleTransfers).where(whereClause).orderBy(desc(travelRuleTransfers.createdAt)).limit(100);
+      const mapped = transfers.map(t => ({
+        id: t.id,
+        transfer_type: t.selfHostedWallet ? "Self-hosted" : "VASP-to-VASP",
+        source_jurisdiction: t.originatorCountry || "Unknown",
+        destination_jurisdiction: t.beneficiaryCountry || "Unknown",
+        asset_type: t.assetType || "BTC",
+        amount: t.amount ? `$${Number(t.amount).toLocaleString()}` : "$0",
+        travel_rule_status: t.dataExchangeStatus || "pending",
+        fatf_compliant: t.dataExchangeStatus === "completed" || t.dataExchangeStatus === "compliant",
+      }));
+      const total = mapped.length;
+      const compliant = mapped.filter(t => t.fatf_compliant).length;
+      const pending = mapped.filter(t => t.travel_rule_status === "pending" || t.travel_rule_status === "pending_verification").length;
+      const flagged = mapped.filter(t => t.travel_rule_status === "documentation_required" || t.travel_rule_status === "flagged").length;
+      res.json({ transfers: mapped, stats: { total_transfers: total, compliant, pending, flagged } });
+    } catch (error) {
+      logger.error("Error fetching cross-border transfers:", error);
+      res.status(500).json({ error: "Failed to fetch transfers" });
+    }
+  });
+
+  app.post("/api/cross-border-transfers", isAuthenticated, async (req, res) => {
+    try {
+      const orgProfileId = (req as any).tenantContext?.orgId;
+      const { orgProfileId: _o, id: _i, ...data } = req.body;
+      const validated = insertTravelRuleTransferSchema.parse({ ...data, orgProfileId });
+      const [transfer] = await db.insert(travelRuleTransfers).values(validated).returning();
+      res.status(201).json(transfer);
+    } catch (error) {
+      logger.error("Error creating cross-border transfer:", error);
+      res.status(500).json({ error: "Failed to create transfer" });
+    }
+  });
+
+  app.patch("/api/cross-border-transfers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const orgProfileId = (req as any).tenantContext?.orgId;
+      const id = parseInt(req.params.id);
+      const { orgProfileId: _o, id: _i, ...updates } = req.body;
+      const whereClause = orgProfileId
+        ? and(eq(travelRuleTransfers.id, id), eq(travelRuleTransfers.orgProfileId, orgProfileId))
+        : eq(travelRuleTransfers.id, id);
+      const [updated] = await db.update(travelRuleTransfers).set(updates).where(whereClause).returning();
+      if (!updated) return res.status(404).json({ error: "Transfer not found" });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating cross-border transfer:", error);
+      res.status(500).json({ error: "Failed to update transfer" });
+    }
   });
 
   // Whistleblower Portal

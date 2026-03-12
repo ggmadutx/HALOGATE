@@ -279,6 +279,41 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     }
   });
 
+  // PATCH /api/casp/licenses/:id - Update license
+  app.patch("/api/casp/licenses/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+      const id = parseInt(req.params.id);
+      const { orgProfileId: _o, id: _i, ...updates } = req.body;
+      const [updated] = await db.update(caspLicenses).set(updates)
+        .where(and(eq(caspLicenses.id, id), eq(caspLicenses.orgProfileId, orgId)))
+        .returning();
+      if (!updated) return res.status(404).json({ error: "License not found" });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating CASP license:", error);
+      res.status(500).json({ error: "Failed to update license" });
+    }
+  });
+
+  // DELETE /api/casp/licenses/:id - Delete license
+  app.delete("/api/casp/licenses/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+      const id = parseInt(req.params.id);
+      const [deleted] = await db.delete(caspLicenses)
+        .where(and(eq(caspLicenses.id, id), eq(caspLicenses.orgProfileId, orgId)))
+        .returning();
+      if (!deleted) return res.status(404).json({ error: "License not found" });
+      res.json({ success: true });
+    } catch (error) {
+      logger.error("Error deleting CASP license:", error);
+      res.status(500).json({ error: "Failed to delete license" });
+    }
+  });
+
   // GET /api/casp/fit-proper - List fit & proper assessments
   app.get("/api/casp/fit-proper", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -804,10 +839,83 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     }
   });
 
+  // PATCH /api/stablecoin/reserves/:id - Update reserve
+  app.patch("/api/stablecoin/reserves/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "No organization" });
+
+      const id = parseInt(req.params.id);
+      const { orgProfileId: _o, id: _i, ...updates } = req.body;
+      const [updated] = await db.update(stablecoinReserves).set({ ...updates, updatedAt: new Date() })
+        .where(and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)))
+        .returning();
+      if (!updated) return res.status(404).json({ error: "Reserve not found" });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating stablecoin reserve:", error);
+      res.status(500).json({ error: "Failed to update reserve" });
+    }
+  });
+
+  // DELETE /api/stablecoin/reserves/:id - Delete reserve
+  app.delete("/api/stablecoin/reserves/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+      if (!orgProfileId) return res.status(403).json({ error: "No organization" });
+
+      const id = parseInt(req.params.id);
+      const [deleted] = await db.delete(stablecoinReserves)
+        .where(and(eq(stablecoinReserves.id, id), eq(stablecoinReserves.orgProfileId, orgProfileId)))
+        .returning();
+      if (!deleted) return res.status(404).json({ error: "Reserve not found" });
+      res.json({ success: true });
+    } catch (error) {
+      logger.error("Error deleting stablecoin reserve:", error);
+      res.status(500).json({ error: "Failed to delete reserve" });
+    }
+  });
+
+  // PATCH /api/stablecoin/alerts/:id/acknowledge - Acknowledge alert
+  app.patch("/api/stablecoin/alerts/:id/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
+      const orgProfileId = (req as any).tenantContext?.orgId;
+      const whereClause = orgProfileId
+        ? and(eq(stablecoinAlerts.id, id), eq(stablecoinAlerts.orgProfileId, orgProfileId))
+        : eq(stablecoinAlerts.id, id);
+      const [updated] = await db.update(stablecoinAlerts).set({ resolvedAt: new Date() })
+        .where(whereClause)
+        .returning();
+      if (!updated) return res.status(404).json({ error: "Alert not found" });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error acknowledging stablecoin alert:", error);
+      res.status(500).json({ error: "Failed to acknowledge alert" });
+    }
+  });
+
   // GET /api/stablecoin/assets - List reserve assets
   app.get("/api/stablecoin/assets", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const assets = await db.select().from(stablecoinReserveAssets);
+      const orgProfileId = (req as any).tenantContext?.orgId;
+      let assets;
+      if (orgProfileId) {
+        const orgReserves = await db.select({ id: stablecoinReserves.id }).from(stablecoinReserves).where(eq(stablecoinReserves.orgProfileId, orgProfileId));
+        const reserveIds = orgReserves.map(r => r.id);
+        assets = reserveIds.length > 0
+          ? await db.select().from(stablecoinReserveAssets).where(inArray(stablecoinReserveAssets.reserveId, reserveIds))
+          : [];
+      } else {
+        assets = await db.select().from(stablecoinReserveAssets);
+      }
       res.json({ assets, total: assets.length });
     } catch (error) {
       logger.error("Error fetching stablecoin reserve assets:", error);
@@ -818,7 +926,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   // GET /api/stablecoin/alerts - Get stablecoin alerts
   app.get("/api/stablecoin/alerts", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.claims?.metadata?.orgProfileId;
+      const orgProfileId = (req as any).tenantContext?.orgId;
       const whereClause = orgProfileId
         ? and(eq(stablecoinAlerts.orgProfileId, orgProfileId), isNull(stablecoinAlerts.resolvedAt))
         : isNull(stablecoinAlerts.resolvedAt);
@@ -992,6 +1100,24 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
     } catch (error) {
       logger.error("Error creating tax report:", error);
       res.status(500).json({ error: "Failed to create report" });
+    }
+  });
+
+  // PATCH /api/tax/reports/:id - Update report (mark as submitted/downloaded)
+  app.patch("/api/tax/reports/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) return res.status(403).json({ error: "Organization context required" });
+      const id = parseInt(req.params.id);
+      const { orgProfileId: _o, id: _i, ...updates } = req.body;
+      const [updated] = await db.update(cryptoTaxReports).set(updates)
+        .where(and(eq(cryptoTaxReports.id, id), eq(cryptoTaxReports.orgProfileId, orgId)))
+        .returning();
+      if (!updated) return res.status(404).json({ error: "Report not found" });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating tax report:", error);
+      res.status(500).json({ error: "Failed to update report" });
     }
   });
 

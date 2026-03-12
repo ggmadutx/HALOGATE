@@ -1,41 +1,27 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Building2,
-  Shield,
-  CheckCircle,
-  Clock,
-  AlertTriangle,
-  XCircle,
-  Users,
-  Calculator,
-  Globe,
-  Timer,
-  FileCheck,
-  Landmark,
-  ArrowRight,
-  Send,
-  Network,
-  Calendar,
-  MapPin,
-  FileText,
-  Percent,
+  Building2, Shield, CheckCircle, Clock, AlertTriangle, XCircle, Users,
+  Calculator, Globe, Timer, FileCheck, Landmark, ArrowRight, Send,
+  Network, Calendar, MapPin, FileText, Percent, Plus, Pencil, Trash2,
 } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface License {
   id: string;
@@ -134,7 +120,11 @@ function CountdownTimer({ deadline }: { deadline: string }) {
 }
 
 export default function CaspLicensing() {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("licenses");
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [editLicense, setEditLicense] = useState<License | null>(null);
+  const [formData, setFormData] = useState({ jurisdiction: "", countryCode: "", licenseType: "CASP Authorization", status: "pending", capitalCompliance: "0", passportingStatus: "not_applicable" });
 
   const { data: licensesData, isLoading: licensesLoading } = useQuery<{ licenses: License[]; total: number }>({
     queryKey: ["/api/casp/licenses"],
@@ -143,6 +133,42 @@ export default function CaspLicensing() {
   const { data: fitProperData, isLoading: fitProperLoading } = useQuery<{ assessments: FitProperAssessment[]; total: number }>({
     queryKey: ["/api/casp/fit-proper"],
   });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => apiRequest("POST", "/api/casp/licenses", data),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/casp/licenses"] }); setShowAddDialog(false); resetForm(); toast({ title: "License Added", description: "CASP license application tracked." }); },
+    onError: () => toast({ title: "Error", description: "Failed to create license.", variant: "destructive" }),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, ...data }: Record<string, unknown>) => apiRequest("PATCH", `/api/casp/licenses/${id}`, data),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/casp/licenses"] }); setEditLicense(null); resetForm(); toast({ title: "License Updated" }); },
+    onError: () => toast({ title: "Error", description: "Failed to update license.", variant: "destructive" }),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => apiRequest("DELETE", `/api/casp/licenses/${id}`),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/casp/licenses"] }); toast({ title: "License Removed" }); },
+    onError: () => toast({ title: "Error", description: "Failed to delete license.", variant: "destructive" }),
+  });
+
+  function resetForm() {
+    setFormData({ jurisdiction: "", countryCode: "", licenseType: "CASP Authorization", status: "pending", capitalCompliance: "0", passportingStatus: "not_applicable" });
+  }
+
+  function openEdit(license: License) {
+    setEditLicense(license);
+    setFormData({ jurisdiction: license.jurisdiction, countryCode: license.countryCode, licenseType: license.licenseType, status: license.status, capitalCompliance: String(license.capitalCompliance), passportingStatus: license.passportingStatus });
+  }
+
+  function handleSubmit() {
+    const payload = { ...formData, capitalCompliance: Number(formData.capitalCompliance) };
+    if (editLicense) {
+      updateMutation.mutate({ id: editLicense.id, ...payload });
+    } else {
+      createMutation.mutate(payload);
+    }
+  }
 
   const { data: esmaData, isLoading: esmaLoading } = useQuery<any>({
     queryKey: ["/api/casp-esma/esma-register"],
@@ -171,12 +197,59 @@ export default function CaspLicensing() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold" data-testid="text-page-title">CASP Licensing</h1>
-        <p className="text-muted-foreground mt-1" data-testid="text-page-description">
-          Crypto-Asset Service Provider licensing and EU passporting management under MiCA
-        </p>
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold" data-testid="text-page-title">CASP Licensing</h1>
+          <p className="text-muted-foreground mt-1" data-testid="text-page-description">
+            Crypto-Asset Service Provider licensing and EU passporting management under MiCA
+          </p>
+        </div>
+        <Button onClick={() => { resetForm(); setEditLicense(null); setShowAddDialog(true); }} data-testid="button-add-license">
+          <Plus className="h-4 w-4 mr-2" />Add License
+        </Button>
       </div>
+
+      <Dialog open={showAddDialog || !!editLicense} onOpenChange={(v) => { if (!v) { setShowAddDialog(false); setEditLicense(null); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editLicense ? "Edit License" : "Add CASP License"}</DialogTitle>
+            <DialogDescription>Track a CASP license application or authorization.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Jurisdiction</Label><Input value={formData.jurisdiction} onChange={e => setFormData(p => ({ ...p, jurisdiction: e.target.value }))} placeholder="e.g. Germany" data-testid="input-jurisdiction" /></div>
+              <div><Label>Country Code</Label><Input value={formData.countryCode} onChange={e => setFormData(p => ({ ...p, countryCode: e.target.value }))} placeholder="e.g. DE" data-testid="input-country-code" /></div>
+            </div>
+            <div><Label>License Type</Label><Input value={formData.licenseType} onChange={e => setFormData(p => ({ ...p, licenseType: e.target.value }))} data-testid="input-license-type" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Status</Label>
+                <Select value={formData.status} onValueChange={v => setFormData(p => ({ ...p, status: v }))}>
+                  <SelectTrigger data-testid="select-license-status"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem><SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="transitional">Transitional</SelectItem><SelectItem value="expired">Expired</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div><Label>Capital Compliance %</Label><Input type="number" min="0" max="100" value={formData.capitalCompliance} onChange={e => setFormData(p => ({ ...p, capitalCompliance: e.target.value }))} data-testid="input-capital" /></div>
+            </div>
+            <div><Label>Passporting</Label>
+              <Select value={formData.passportingStatus} onValueChange={v => setFormData(p => ({ ...p, passportingStatus: v }))}>
+                <SelectTrigger data-testid="select-passporting"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="enabled">Enabled</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="not_applicable">Not Applicable</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setShowAddDialog(false); setEditLicense(null); }} data-testid="button-cancel">Cancel</Button>
+            <Button onClick={handleSubmit} disabled={createMutation.isPending || updateMutation.isPending || !formData.jurisdiction} data-testid="button-save-license">
+              {(createMutation.isPending || updateMutation.isPending) ? "Saving..." : editLicense ? "Update" : "Add License"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card data-testid="card-stat-active">
@@ -308,6 +381,10 @@ export default function CaspLicensing() {
                         <CountdownTimer deadline={license.transitionalDeadline} />
                       </div>
                     )}
+                    <div className="flex gap-2 pt-3 border-t mt-3">
+                      <Button size="sm" variant="outline" onClick={() => openEdit(license)} data-testid={`button-edit-license-${license.id}`}><Pencil className="h-3 w-3 mr-1" />Edit</Button>
+                      <Button size="sm" variant="outline" className="text-red-600" onClick={() => deleteMutation.mutate(license.id)} disabled={deleteMutation.isPending} data-testid={`button-delete-license-${license.id}`}><Trash2 className="h-3 w-3 mr-1" />Remove</Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}

@@ -3097,6 +3097,39 @@ QUIZ TOPICS:
     }
   });
 
+  // PATCH /api/users/:id/role - Update user role
+  app.patch("/api/users/:id/role", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const requestingUser = req.user as any;
+      const requestingUserId = requestingUser?.claims?.sub;
+      const dbRequester = await storage.getUser(requestingUserId);
+      if (!dbRequester || (dbRequester.role !== "admin" && dbRequester.role !== "halogate_admin")) {
+        return res.status(403).json({ error: "Only administrators can change user roles" });
+      }
+
+      const targetUserId = req.params.id;
+      const { role } = req.body;
+      if (!role) return res.status(400).json({ error: "Role is required" });
+
+      const targetUser = await storage.getUser(targetUserId);
+      if (!targetUser) return res.status(404).json({ error: "User not found" });
+
+      if (!dbRequester.orgProfileId || targetUser.orgProfileId !== dbRequester.orgProfileId) {
+        if (!req.tenantContext?.isPlatformAdmin) {
+          return res.status(403).json({ error: "Cannot modify users in different organization" });
+        }
+      }
+
+      const [updated] = await db.update(usersTable).set({ role })
+        .where(eq(usersTable.id, targetUserId))
+        .returning();
+      res.json(updated);
+    } catch (error) {
+      logger.error("Error updating user role:", error);
+      res.status(500).json({ error: "Failed to update user role" });
+    }
+  });
+
   // Smart Contract Audit Routes
   app.get("/api/smart-contract-audits", isAuthenticated, async (req: Request, res: Response) => {
     try {
