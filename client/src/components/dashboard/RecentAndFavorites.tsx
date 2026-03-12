@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Star, Clock, Edit3 } from "lucide-react";
+import { Star, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import type { Feature } from "@/lib/featureRegistry";

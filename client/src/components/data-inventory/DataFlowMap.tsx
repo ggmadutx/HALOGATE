@@ -25,7 +25,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Plus, Database, Cloud, Server, Globe, ArrowRight, X, Info } from "lucide-react";
+import { Plus, Database, Cloud, Server, Globe, ArrowRight, Info } from "lucide-react";
 import type { DataFlowConnection, InsertDataFlowConnection } from "@shared/schema";
 import { insertDataFlowConnectionSchema } from "@shared/schema";
 

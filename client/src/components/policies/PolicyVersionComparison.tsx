@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { GitBranch, Calendar, User, ArrowRight, X } from "lucide-react";
+import { GitBranch, Calendar, User, X } from "lucide-react";
 import { format } from "date-fns";
 
 interface PolicyVersion {

@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Rocket, Sparkles, Star, Bell, CheckCircle2, ChevronRight, ChevronLeft } from "lucide-react";
-import { featureRegistry, type FeatureDomain } from "@/lib/featureRegistry";
+import { featureRegistry } from "@/lib/featureRegistry";
 
 interface SetupWizardProps {
   isOpen: boolean;

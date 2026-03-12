@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, CheckCircle2, Circle, Rocket } from "lucide-react";
+import { ArrowRight, CheckCircle2, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
 

@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useTodaysFocus, type FocusMetricData } from "@/hooks/useMissionControlData";
-import { getRolePersona, getFocusMetricsForRole, FOCUS_METRICS, type FocusMetricType, type FocusMetricConfig } from "@/lib/roleConfig";
+import { getRolePersona, getFocusMetricsForRole, FOCUS_METRICS, type FocusMetricConfig } from "@/lib/roleConfig";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";

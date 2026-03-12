@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { HelpCircle, ChevronRight, FileText, Layers } from "lucide-react";
+import { HelpCircle, FileText, Layers } from "lucide-react";
 
 interface DocumentTypeStat {
   type: string;

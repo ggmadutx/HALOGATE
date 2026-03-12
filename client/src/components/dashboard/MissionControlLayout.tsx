@@ -7,7 +7,6 @@ import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 import { MegaDrawer } from "@/components/navigation/MegaDrawer";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import {
   Command,

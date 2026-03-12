@@ -16,7 +16,7 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AlertCircle, Loader2, Shield } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { publicAuthenticatedPaths } from "@/routes";
 import {
   PublicRouter,

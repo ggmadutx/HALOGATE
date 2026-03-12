@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import { Badge } from "@/components/ui/badge";
-import { Database, Cloud, Server, Globe, FileInput, FileOutput, Cog, Shield } from "lucide-react";
+import { Database, Server, Globe, FileInput, FileOutput, Cog, Shield } from "lucide-react";
 
 type DataFlowNodeData = {
   label: string;

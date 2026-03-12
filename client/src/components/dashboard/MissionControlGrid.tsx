@@ -21,7 +21,7 @@ import { MissionControlSetupWizard } from "@/components/dashboard/MissionControl
 import ProgramStatusWidget from "@/components/dashboard/ProgramStatusWidget";
 import { TodaysFocusWidget } from "@/components/dashboard/TodaysFocusWidget";
 import { DashboardPresetSelector, useSelectedPreset } from "@/components/dashboard/DashboardPresetSelector";
-import { DASHBOARD_PRESETS, resolvePreset, type DashboardPreset } from "@/lib/roleConfig";
+import { DASHBOARD_PRESETS, resolvePreset } from "@/lib/roleConfig";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
