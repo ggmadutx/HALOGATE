@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,78 +28,28 @@ import {
   GraduationCap,
   Lock,
   Stethoscope,
+  RefreshCw,
 } from "lucide-react";
 import { Link } from "wouter";
 
-interface ClientHipaaStatus {
+interface ClientHipaaReadiness {
+  clientId: string;
   clientName: string;
+  tier: string;
+  status: string;
+  hasHipaaFramework: boolean;
+  selectedFrameworks: string[];
   overallScore: number;
   safeguardScores: { admin: number; physical: number; technical: number };
-  baaStatus: "current" | "expiring_soon" | "expired";
-  riskAssessmentDate: string;
   trainingRate: number;
-  breachHistory: number;
-  lastAuditDate: string;
-  tier: string;
+  openFindings: number;
+  criticalFindings: number;
+  overdueItems: number;
+  baaStatus: "current" | "expiring_soon" | "expired" | "not_signed";
+  lastSnapshotDate: string | null;
+  contractStartDate: string | null;
+  contractEndDate: string | null;
 }
-
-const clientStatuses: ClientHipaaStatus[] = [
-  {
-    clientName: "MedTech Solutions",
-    overallScore: 92,
-    safeguardScores: { admin: 94, physical: 88, technical: 93 },
-    baaStatus: "current",
-    riskAssessmentDate: "2025-11-15",
-    trainingRate: 98,
-    breachHistory: 0,
-    lastAuditDate: "2025-09-01",
-    tier: "Enterprise",
-  },
-  {
-    clientName: "HealthFirst Digital",
-    overallScore: 78,
-    safeguardScores: { admin: 82, physical: 71, technical: 80 },
-    baaStatus: "expiring_soon",
-    riskAssessmentDate: "2025-08-20",
-    trainingRate: 87,
-    breachHistory: 1,
-    lastAuditDate: "2025-06-15",
-    tier: "Professional",
-  },
-  {
-    clientName: "CarePoint Analytics",
-    overallScore: 85,
-    safeguardScores: { admin: 88, physical: 80, technical: 86 },
-    baaStatus: "current",
-    riskAssessmentDate: "2026-01-10",
-    trainingRate: 94,
-    breachHistory: 0,
-    lastAuditDate: "2025-12-01",
-    tier: "Enterprise",
-  },
-  {
-    clientName: "RxChain Labs",
-    overallScore: 64,
-    safeguardScores: { admin: 70, physical: 55, technical: 66 },
-    baaStatus: "expired",
-    riskAssessmentDate: "2025-03-01",
-    trainingRate: 72,
-    breachHistory: 2,
-    lastAuditDate: "2025-01-15",
-    tier: "Startup",
-  },
-  {
-    clientName: "Wellness Data Co",
-    overallScore: 88,
-    safeguardScores: { admin: 90, physical: 84, technical: 89 },
-    baaStatus: "current",
-    riskAssessmentDate: "2025-12-05",
-    trainingRate: 96,
-    breachHistory: 0,
-    lastAuditDate: "2025-10-20",
-    tier: "Professional",
-  },
-];
 
 const readinessChecklist = [
   { id: "sra", title: "Security Risk Assessment (SRA)", cfr: "164.308(a)(1)", description: "Annual comprehensive risk analysis of all ePHI systems", critical: true },
@@ -117,7 +69,8 @@ const readinessChecklist = [
 function BaaStatusBadge({ status }: { status: string }) {
   if (status === "current") return <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">Current</Badge>;
   if (status === "expiring_soon") return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">Expiring Soon</Badge>;
-  return <Badge className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">Expired</Badge>;
+  if (status === "expired") return <Badge className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">Expired</Badge>;
+  return <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300">Not Signed</Badge>;
 }
 
 function ScoreColor(score: number) {
@@ -129,9 +82,20 @@ function ScoreColor(score: number) {
 export default function PartnerHipaaReadiness() {
   const [activeTab, setActiveTab] = useState("overview");
 
-  const avgScore = Math.round(clientStatuses.reduce((s, c) => s + c.overallScore, 0) / clientStatuses.length);
-  const atRiskClients = clientStatuses.filter(c => c.overallScore < 70 || c.baaStatus === "expired").length;
-  const avgTraining = Math.round(clientStatuses.reduce((s, c) => s + c.trainingRate, 0) / clientStatuses.length);
+  const { data: clientStatuses = [], isLoading, refetch } = useQuery<ClientHipaaReadiness[]>({
+    queryKey: ["/api/reseller/hipaa-readiness"],
+  });
+
+  const hipaaClients = clientStatuses.filter(c => c.hasHipaaFramework);
+  const displayClients = hipaaClients.length > 0 ? hipaaClients : clientStatuses;
+
+  const avgScore = displayClients.length > 0
+    ? Math.round(displayClients.reduce((s, c) => s + c.overallScore, 0) / displayClients.length)
+    : 0;
+  const atRiskClients = displayClients.filter(c => c.overallScore < 70 || c.baaStatus === "expired" || c.baaStatus === "not_signed").length;
+  const avgTraining = displayClients.length > 0
+    ? Math.round(displayClients.reduce((s, c) => s + c.trainingRate, 0) / displayClients.length)
+    : 0;
 
   return (
     <div className="p-6 space-y-6 max-w-[1400px] mx-auto" data-testid="partner-hipaa-readiness-page">
@@ -150,6 +114,10 @@ export default function PartnerHipaaReadiness() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isLoading} data-testid="button-refresh">
+            <RefreshCw className={`h-4 w-4 mr-1.5 ${isLoading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
           <Link href="/partners/governance-builder">
             <Button variant="outline" size="sm" data-testid="button-governance-builder">
               <ShieldCheck className="h-4 w-4 mr-1.5" />
@@ -174,8 +142,10 @@ export default function PartnerHipaaReadiness() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Avg. HIPAA Score</p>
-                <p className={`text-2xl font-bold ${ScoreColor(avgScore)}`} data-testid="text-avg-score">{avgScore}%</p>
-                <p className="text-xs text-muted-foreground">Across {clientStatuses.length} clients</p>
+                {isLoading ? <Skeleton className="h-8 w-16 mt-1" /> : (
+                  <p className={`text-2xl font-bold ${ScoreColor(avgScore)}`} data-testid="text-avg-score">{avgScore}%</p>
+                )}
+                <p className="text-xs text-muted-foreground">Across {displayClients.length} clients</p>
               </div>
             </div>
           </CardContent>
@@ -189,7 +159,9 @@ export default function PartnerHipaaReadiness() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">At-Risk Clients</p>
-                <p className="text-2xl font-bold" data-testid="text-at-risk-count">{atRiskClients}</p>
+                {isLoading ? <Skeleton className="h-8 w-8 mt-1" /> : (
+                  <p className="text-2xl font-bold" data-testid="text-at-risk-count">{atRiskClients}</p>
+                )}
                 <p className="text-xs text-muted-foreground">Below 70% or expired BAA</p>
               </div>
             </div>
@@ -204,7 +176,9 @@ export default function PartnerHipaaReadiness() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Avg. Training Rate</p>
-                <p className="text-2xl font-bold" data-testid="text-avg-training">{avgTraining}%</p>
+                {isLoading ? <Skeleton className="h-8 w-16 mt-1" /> : (
+                  <p className="text-2xl font-bold" data-testid="text-avg-training">{avgTraining}%</p>
+                )}
                 <p className="text-xs text-muted-foreground">Workforce compliance</p>
               </div>
             </div>
@@ -219,7 +193,9 @@ export default function PartnerHipaaReadiness() {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Healthcare Clients</p>
-                <p className="text-2xl font-bold" data-testid="text-total-clients">{clientStatuses.length}</p>
+                {isLoading ? <Skeleton className="h-8 w-8 mt-1" /> : (
+                  <p className="text-2xl font-bold" data-testid="text-total-clients">{displayClients.length}</p>
+                )}
                 <p className="text-xs text-muted-foreground">Active HIPAA engagements</p>
               </div>
             </div>
@@ -250,59 +226,85 @@ export default function PartnerHipaaReadiness() {
               <CardDescription>HIPAA readiness scores and key compliance indicators for your healthcare clients</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Tier</TableHead>
-                    <TableHead>HIPAA Score</TableHead>
-                    <TableHead>Admin / Physical / Technical</TableHead>
-                    <TableHead>BAA</TableHead>
-                    <TableHead>Training</TableHead>
-                    <TableHead>Breaches</TableHead>
-                    <TableHead>Last Audit</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {clientStatuses.map((client, i) => (
-                    <TableRow key={i} className={client.overallScore < 70 || client.baaStatus === "expired" ? "bg-red-50/30 dark:bg-red-900/5" : ""} data-testid={`row-client-${i}`}>
-                      <TableCell className="font-medium">{client.clientName}</TableCell>
-                      <TableCell><Badge variant="outline" className="text-xs">{client.tier}</Badge></TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <span className={`font-bold ${ScoreColor(client.overallScore)}`}>{client.overallScore}%</span>
-                          <Progress value={client.overallScore} className="h-2 w-16" />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1 text-xs font-mono">
-                          <span className={ScoreColor(client.safeguardScores.admin)}>{client.safeguardScores.admin}</span>
-                          <span className="text-muted-foreground">/</span>
-                          <span className={ScoreColor(client.safeguardScores.physical)}>{client.safeguardScores.physical}</span>
-                          <span className="text-muted-foreground">/</span>
-                          <span className={ScoreColor(client.safeguardScores.technical)}>{client.safeguardScores.technical}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell><BaaStatusBadge status={client.baaStatus} /></TableCell>
-                      <TableCell>
-                        <span className={`text-sm font-medium ${ScoreColor(client.trainingRate)}`}>{client.trainingRate}%</span>
-                      </TableCell>
-                      <TableCell>
-                        {client.breachHistory === 0 ? (
-                          <span className="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> None
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
-                            <XCircle className="h-3.5 w-3.5" /> {client.breachHistory}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{client.lastAuditDate}</TableCell>
+              {isLoading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                </div>
+              ) : displayClients.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  No healthcare clients found. Add clients with HIPAA framework selected to see readiness data.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Client</TableHead>
+                      <TableHead>Tier</TableHead>
+                      <TableHead>HIPAA Score</TableHead>
+                      <TableHead>Admin / Physical / Technical</TableHead>
+                      <TableHead>BAA</TableHead>
+                      <TableHead>Training</TableHead>
+                      <TableHead>Open Findings</TableHead>
+                      <TableHead>Last Snapshot</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {displayClients.map((client, i) => (
+                      <TableRow
+                        key={client.clientId}
+                        className={client.overallScore < 70 || client.baaStatus === "expired" ? "bg-red-50/30 dark:bg-red-900/5" : ""}
+                        data-testid={`row-client-${i}`}
+                      >
+                        <TableCell className="font-medium">
+                          <div>
+                            {client.clientName}
+                            {!client.hasHipaaFramework && (
+                              <Badge variant="outline" className="ml-2 text-[10px] text-muted-foreground">No HIPAA</Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell><Badge variant="outline" className="text-xs">{client.tier}</Badge></TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span className={`font-bold ${ScoreColor(client.overallScore)}`}>{client.overallScore}%</span>
+                            <Progress value={client.overallScore} className="h-2 w-16" />
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1 text-xs font-mono">
+                            <span className={ScoreColor(client.safeguardScores.admin)}>{client.safeguardScores.admin}</span>
+                            <span className="text-muted-foreground">/</span>
+                            <span className={ScoreColor(client.safeguardScores.physical)}>{client.safeguardScores.physical}</span>
+                            <span className="text-muted-foreground">/</span>
+                            <span className={ScoreColor(client.safeguardScores.technical)}>{client.safeguardScores.technical}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell><BaaStatusBadge status={client.baaStatus} /></TableCell>
+                        <TableCell>
+                          <span className={`text-sm font-medium ${ScoreColor(client.trainingRate)}`}>{client.trainingRate}%</span>
+                        </TableCell>
+                        <TableCell>
+                          {client.openFindings === 0 ? (
+                            <span className="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> None
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-red-600 dark:text-red-400 text-sm">
+                              <XCircle className="h-3.5 w-3.5" /> {client.openFindings}
+                              {client.criticalFindings > 0 && (
+                                <span className="text-xs">({client.criticalFindings} critical)</span>
+                              )}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {client.lastSnapshotDate || "No data yet"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

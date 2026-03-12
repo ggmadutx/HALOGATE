@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Incident, InsertIncident } from "@shared/schema";
+import type { Incident, InsertIncident, BreachIncident } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -147,11 +147,32 @@ function generateRecentActivity(incidents: Incident[]) {
   });
 }
 
+// Derive notification deadline from breach deadlines JSONB or fall back to discoveryDate + regulation window
+function getBreachDeadline(breach: BreachIncident): Date {
+  const deadlines = (breach.deadlines || []) as { jurisdiction: string; authorityDeadline: string; status: string }[];
+  const pending = deadlines.filter(d => d.authorityDeadline && d.status !== "completed");
+  if (pending.length > 0) {
+    const earliest = pending.reduce((a, b) =>
+      new Date(a.authorityDeadline) < new Date(b.authorityDeadline) ? a : b
+    );
+    return new Date(earliest.authorityDeadline);
+  }
+  // Fall back: HIPAA orgs get 60-day window; all others get 72-hour GDPR window
+  const jurisdictions = (breach.jurisdictionsAffected || []) as string[];
+  const hasHipaa = jurisdictions.some(j => j.toUpperCase().includes("HIPAA"));
+  const windowHours = hasHipaa ? 1440 : 72;
+  return addHours(new Date(breach.discoveryDate), windowHours);
+}
+
 export default function IncidentCommand({ showHeader = true }: { showHeader?: boolean }) {
   const [activeTab, setActiveTab] = useState("command-center");
 
   const { data: incidents = [], isLoading } = useQuery<Incident[]>({
     queryKey: ['/api/incidents'],
+  });
+
+  const { data: breachIncidentsRaw = [], isLoading: breachLoading } = useQuery<BreachIncident[]>({
+    queryKey: ['/api/enterprise/breach-incidents'],
   });
 
   const createIncidentMutation = useMutation({
@@ -173,44 +194,19 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
   const severityDistribution = computeSeverityDistribution(incidents);
   const recentActivity = generateRecentActivity(incidents);
 
-  const breachIncidents = [
-    {
-      id: "BRH-2024-001",
-      title: "Third-party vendor data leak",
-      severity: "critical",
-      status: "notifying",
-      discoveredAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      affectedRecords: 15420,
-      jurisdictions: ["GDPR", "CCPA"],
-      notificationDeadline: addHours(new Date(Date.now() - 24 * 60 * 60 * 1000), 72),
-      authorityNotified: false,
-      individualsNotified: false,
-    },
-    {
-      id: "BRH-2024-002",
-      title: "Ransomware attack on backup systems",
-      severity: "high",
-      status: "investigating",
-      discoveredAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
-      affectedRecords: 8200,
-      jurisdictions: ["UK GDPR", "LGPD"],
-      notificationDeadline: addHours(new Date(Date.now() - 48 * 60 * 60 * 1000), 72),
-      authorityNotified: true,
-      individualsNotified: false,
-    },
-    {
-      id: "BRH-2024-003",
-      title: "Accidental email disclosure",
-      severity: "medium",
-      status: "contained",
-      discoveredAt: new Date(Date.now() - 72 * 60 * 60 * 1000),
-      affectedRecords: 234,
-      jurisdictions: ["GDPR"],
-      notificationDeadline: addHours(new Date(Date.now() - 72 * 60 * 60 * 1000), 72),
-      authorityNotified: true,
-      individualsNotified: true,
-    },
-  ];
+  // Map real BreachIncident records to the shape the table expects
+  const breachIncidents = breachIncidentsRaw.map(b => ({
+    id: b.incidentNumber,
+    title: b.incidentTitle,
+    severity: b.severity || "medium",
+    status: b.status || "open",
+    discoveredAt: new Date(b.discoveryDate),
+    affectedRecords: b.dataSubjectsAffected || 0,
+    jurisdictions: (b.jurisdictionsAffected || []) as string[],
+    notificationDeadline: getBreachDeadline(b),
+    authorityNotified: !!b.authorityNotifiedAt,
+    individualsNotified: !!b.individualsNotifiedAt,
+  }));
 
   const whistleblowerReports = [
     {
@@ -429,7 +425,11 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                 <Shield className="h-4 w-4 text-red-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{breachIncidents.filter(b => b.status !== "contained").length}</div>
+                {breachLoading ? (
+                  <Skeleton className="h-8 w-8" />
+                ) : (
+                  <div className="text-2xl font-bold">{breachIncidents.filter(b => b.status !== "contained" && b.status !== "resolved" && b.status !== "closed").length}</div>
+                )}
                 <p className="text-xs text-muted-foreground">Requiring action</p>
               </CardContent>
             </Card>
@@ -717,77 +717,85 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                 </div>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Title</TableHead>
-                      <TableHead>Severity</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Affected Records</TableHead>
-                      <TableHead>Jurisdictions</TableHead>
-                      <TableHead>Notification Deadline</TableHead>
-                      <TableHead>Authority</TableHead>
-                      <TableHead>Individuals</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {breachIncidents.map((breach) => {
-                      const now = new Date();
-                      const deadlinePassed = breach.notificationDeadline < now;
-                      const hoursUntilDeadline = (breach.notificationDeadline.getTime() - now.getTime()) / (1000 * 60 * 60);
-                      
-                      return (
-                        <TableRow key={breach.id} data-testid={`row-breach-${breach.id}`}>
-                          <TableCell className="font-mono text-sm">{breach.id}</TableCell>
-                          <TableCell className="font-medium">{breach.title}</TableCell>
-                          <TableCell>{getSeverityBadge(breach.severity)}</TableCell>
-                          <TableCell>{getStatusBadge(breach.status)}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Users className="h-4 w-4 text-muted-foreground" />
-                              <span>{breach.affectedRecords.toLocaleString()}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                              {breach.jurisdictions.map((j) => (
-                                <Badge key={j} variant="outline" className="text-xs">
-                                  <Globe className="h-3 w-3 mr-1" />
-                                  {j}
-                                </Badge>
-                              ))}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className={`text-sm font-medium ${
-                              deadlinePassed ? "text-red-600 dark:text-red-400" :
-                              hoursUntilDeadline < 24 ? "text-amber-600 dark:text-amber-400" :
-                              "text-green-600 dark:text-green-400"
-                            }`}>
-                              {format(breach.notificationDeadline, "MMM d, h:mm a")}
-                              {deadlinePassed && <span className="ml-1">(Overdue)</span>}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            {breach.authorityNotified ? (
-                              <CheckCircle className="h-5 w-5 text-green-500" />
-                            ) : (
-                              <AlertCircle className="h-5 w-5 text-amber-500" />
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            {breach.individualsNotified ? (
-                              <CheckCircle className="h-5 w-5 text-green-500" />
-                            ) : (
-                              <AlertCircle className="h-5 w-5 text-amber-500" />
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
+                {breachLoading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                  </div>
+                ) : breachIncidents.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">No active breach incidents requiring notification</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>ID</TableHead>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Severity</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Affected Records</TableHead>
+                        <TableHead>Jurisdictions</TableHead>
+                        <TableHead>Notification Deadline</TableHead>
+                        <TableHead>Authority</TableHead>
+                        <TableHead>Individuals</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {breachIncidents.map((breach) => {
+                        const now = new Date();
+                        const deadlinePassed = breach.notificationDeadline < now;
+                        const hoursUntilDeadline = (breach.notificationDeadline.getTime() - now.getTime()) / (1000 * 60 * 60);
+
+                        return (
+                          <TableRow key={breach.id} data-testid={`row-breach-${breach.id}`}>
+                            <TableCell className="font-mono text-sm">{breach.id}</TableCell>
+                            <TableCell className="font-medium">{breach.title}</TableCell>
+                            <TableCell>{getSeverityBadge(breach.severity)}</TableCell>
+                            <TableCell>{getStatusBadge(breach.status)}</TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <Users className="h-4 w-4 text-muted-foreground" />
+                                <span>{breach.affectedRecords.toLocaleString()}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-1">
+                                {breach.jurisdictions.length > 0 ? breach.jurisdictions.map((j) => (
+                                  <Badge key={j} variant="outline" className="text-xs">
+                                    <Globe className="h-3 w-3 mr-1" />
+                                    {j}
+                                  </Badge>
+                                )) : <span className="text-xs text-muted-foreground">Unspecified</span>}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className={`text-sm font-medium ${
+                                deadlinePassed ? "text-red-600 dark:text-red-400" :
+                                hoursUntilDeadline < 24 ? "text-amber-600 dark:text-amber-400" :
+                                "text-green-600 dark:text-green-400"
+                              }`}>
+                                {format(breach.notificationDeadline, "MMM d, h:mm a")}
+                                {deadlinePassed && <span className="ml-1">(Overdue)</span>}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {breach.authorityNotified ? (
+                                <CheckCircle className="h-5 w-5 text-green-500" />
+                              ) : (
+                                <AlertCircle className="h-5 w-5 text-amber-500" />
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {breach.individualsNotified ? (
+                                <CheckCircle className="h-5 w-5 text-green-500" />
+                              ) : (
+                                <AlertCircle className="h-5 w-5 text-amber-500" />
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
 
@@ -796,7 +804,7 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                 <CardTitle className="text-base">Regulatory Notification Requirements</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   <div className="p-4 rounded-md border">
                     <div className="flex items-center gap-2 mb-2">
                       <Globe className="h-4 w-4 text-blue-500" />
@@ -804,6 +812,14 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     </div>
                     <p className="text-sm text-muted-foreground">72 hours to notify supervisory authority</p>
                     <p className="text-sm text-muted-foreground">Undue delay for individuals</p>
+                  </div>
+                  <div className="p-4 rounded-md border">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Globe className="h-4 w-4 text-red-500" />
+                      <span className="font-medium">HIPAA (US)</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">60 days to notify individuals &amp; HHS</p>
+                    <p className="text-sm text-muted-foreground">Media notice if &gt;500 in a state</p>
                   </div>
                   <div className="p-4 rounded-md border">
                     <div className="flex items-center gap-2 mb-2">

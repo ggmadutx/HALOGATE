@@ -634,7 +634,7 @@ export async function updateResellerGovernanceConfig(id: string, data: Partial<R
 export async function getResellerClientHealthSnapshots(clientId: string): Promise<ResellerClientHealthSnapshot[]> {
   return await db.select().from(resellerClientHealthSnapshots)
     .where(eq(resellerClientHealthSnapshots.clientId, clientId))
-    .orderBy(desc(resellerClientHealthSnapshots.snapshotAt));
+    .orderBy(desc(resellerClientHealthSnapshots.snapshotDate));
 }
 
 export async function getResellerClientHealthSnapshot(id: string): Promise<ResellerClientHealthSnapshot | undefined> {
@@ -646,7 +646,7 @@ export async function getResellerClientHealthSnapshot(id: string): Promise<Resel
 export async function getLatestResellerClientHealthSnapshot(clientId: string): Promise<ResellerClientHealthSnapshot | undefined> {
   const [snapshot] = await db.select().from(resellerClientHealthSnapshots)
     .where(eq(resellerClientHealthSnapshots.clientId, clientId))
-    .orderBy(desc(resellerClientHealthSnapshots.snapshotAt))
+    .orderBy(desc(resellerClientHealthSnapshots.snapshotDate))
     .limit(1);
   return snapshot;
 }
