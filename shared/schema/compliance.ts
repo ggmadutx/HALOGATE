@@ -2168,3 +2168,78 @@ export const insertPrivacyRiskRegisterSchema = createInsertSchema(privacyRiskReg
 });
 export type PrivacyRiskRegisterEntry = typeof privacyRiskRegister.$inferSelect;
 export type InsertPrivacyRiskRegisterEntry = z.infer<typeof insertPrivacyRiskRegisterSchema>;
+
+export const ephiSystems = pgTable("ephi_systems", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+  name: text("name").notNull(),
+  systemType: text("system_type").notNull(),
+  description: text("description"),
+  dataCategories: text("data_categories").array().notNull().default(sql`ARRAY[]::text[]`),
+  encryptionStatus: text("encryption_status").notNull().default("unencrypted"),
+  encryptionMethod: text("encryption_method"),
+  accessControlLevel: text("access_control_level").notNull().default("minimal"),
+  location: text("location"),
+  owner: text("owner"),
+  lastRiskAssessmentDate: text("last_risk_assessment_date"),
+  nextRiskAssessmentDate: text("next_risk_assessment_date"),
+  riskScore: integer("risk_score"),
+  userCount: integer("user_count"),
+  dataVolume: text("data_volume"),
+  backupFrequency: text("backup_frequency"),
+  disasterRecoveryTested: boolean("disaster_recovery_tested").default(false),
+  minimumNecessaryPolicy: boolean("minimum_necessary_policy").default(false),
+  auditLoggingEnabled: boolean("audit_logging_enabled").default(false),
+  status: text("status").notNull().default("active"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+export const insertEphiSystemSchema = createInsertSchema(ephiSystems).omit({ id: true, createdAt: true, updatedAt: true });
+export type EphiSystem = typeof ephiSystems.$inferSelect;
+export type InsertEphiSystem = z.infer<typeof insertEphiSystemSchema>;
+
+export const ocrAuditFindings = pgTable("ocr_audit_findings", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+  simulationRunId: text("simulation_run_id").notNull(),
+  protocolArea: text("protocol_area").notNull(),
+  findingTitle: text("finding_title").notNull(),
+  findingDescription: text("finding_description").notNull(),
+  severity: text("severity").notNull().default("medium"),
+  cfrReference: text("cfr_reference"),
+  currentState: text("current_state"),
+  requiredAction: text("required_action").notNull(),
+  remediationSteps: text("remediation_steps"),
+  assignedTo: text("assigned_to"),
+  dueDate: text("due_date"),
+  status: text("status").notNull().default("open"),
+  evidenceRequired: text("evidence_required"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+export const insertOcrAuditFindingSchema = createInsertSchema(ocrAuditFindings).omit({ id: true, createdAt: true, updatedAt: true, completedAt: true });
+export type OcrAuditFinding = typeof ocrAuditFindings.$inferSelect;
+export type InsertOcrAuditFinding = z.infer<typeof insertOcrAuditFindingSchema>;
+
+export const coveredEntityOnboarding = pgTable("covered_entity_onboarding", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityName: text("entity_name").notNull(),
+  npiNumber: text("npi_number"),
+  currentStep: integer("current_step").notNull().default(1),
+  totalSteps: integer("total_steps").notNull().default(7),
+  stepData: jsonb("step_data").default(sql`'{}'::jsonb`),
+  riskAssessmentScore: integer("risk_assessment_score"),
+  gapAnalysisResults: jsonb("gap_analysis_results"),
+  implementationPlan: jsonb("implementation_plan"),
+  status: text("status").notNull().default("in_progress"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+export const insertCoveredEntityOnboardingSchema = createInsertSchema(coveredEntityOnboarding).omit({ id: true, createdAt: true, updatedAt: true, completedAt: true });
+export type CoveredEntityOnboarding = typeof coveredEntityOnboarding.$inferSelect;
+export type InsertCoveredEntityOnboarding = z.infer<typeof insertCoveredEntityOnboardingSchema>;

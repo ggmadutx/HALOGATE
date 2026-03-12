@@ -261,6 +261,7 @@ import complianceCalendarRouter from "./routes/complianceCalendar";
 import onboardingNudgesRouter from "./routes/onboardingNudges";
 import verificationRouter from "./routes/verification";
 import publicVerificationRouter from "./routes/verificationRoutes";
+import healthcareGovernanceRouter from "./routes/healthcareGovernanceRoutes";
 import chainConnectorRouter from "./routes/chainConnector";
 import { registerChainEvidenceRoutes } from "./routes/chainEvidenceRoutes";
 import { registerBlockchainAttestationRoutes } from "./routes/blockchainAttestationRoutes";
@@ -857,6 +858,7 @@ export async function registerRoutes(
   app.use("/api/public/verification", publicVerificationRouter);
 
   // Chain Connector routes - Blockchain network connectivity (authenticated)
+  app.use("/api/healthcare-governance", isAuthenticated, healthcareGovernanceRouter);
   app.use("/api/chain", isAuthenticated, chainConnectorRouter);
   // Public Data Risk Scanner (no auth required - lead generation)
   app.use("/api/public", publicScannerRouter);
@@ -1045,25 +1047,20 @@ export async function registerRoutes(
           return acc;
         }, []);
 
-      const ephiSystems = [
-        { name: "Primary EHR System (Sample)", type: "EHR", dataCategories: ["Demographics", "Diagnoses", "Medications"], encryptionStatus: "encrypted", accessControlLevel: "strict" },
-        { name: "Clinical Data Warehouse (Sample)", type: "Database", dataCategories: ["Lab Results", "Imaging", "Notes"], encryptionStatus: "encrypted", accessControlLevel: "strict" },
-        { name: "Patient Portal (Sample)", type: "Web Application", dataCategories: ["Demographics", "Appointments", "Messages"], encryptionStatus: "encrypted", accessControlLevel: "moderate" },
-        { name: "Billing System (Sample)", type: "Financial", dataCategories: ["Insurance", "Claims", "SSN"], encryptionStatus: "encrypted", accessControlLevel: "strict" },
-        { name: "Mobile Health App (Sample)", type: "Mobile", dataCategories: ["Vitals", "Medications", "Alerts"], encryptionStatus: "encrypted", accessControlLevel: "moderate" },
-        { name: "Analytics Platform (Sample)", type: "Analytics", dataCategories: ["De-identified Data", "Aggregate Reports"], encryptionStatus: "encrypted", accessControlLevel: "moderate" },
-      ];
+      const { ephiSystems: ephiSystemsTable } = await import("@shared/schema");
+      const orgProfileId = getSecureOrgProfileId(req) || undefined;
+      let ephiSystemRows: any[] = [];
+      if (orgProfileId) {
+        const { eq: eqOp } = await import("drizzle-orm");
+        ephiSystemRows = await db.select().from(ephiSystemsTable).where(eqOp(ephiSystemsTable.orgProfileId, orgProfileId));
+      }
+      const ephiSystemsList = ephiSystemRows.length > 0
+        ? ephiSystemRows.map(s => ({ name: s.name, type: s.systemType, dataCategories: s.dataCategories || [], encryptionStatus: s.encryptionStatus, accessControlLevel: s.accessControlLevel, riskScore: s.riskScore }))
+        : [];
 
-      const baaVendors = [
-        { name: "Cloud Hosting Provider (Sample)", status: "active", lastReviewDate: "2026-01-15", riskLevel: "high", services: "IaaS hosting, data storage, backup" },
-        { name: "EHR Vendor (Sample)", status: "active", lastReviewDate: "2025-11-20", riskLevel: "critical", services: "Electronic health records, clinical workflows" },
-        { name: "Billing Clearinghouse (Sample)", status: "active", lastReviewDate: "2026-02-01", riskLevel: "high", services: "Claims processing, EDI transactions" },
-        { name: "Telehealth Platform (Sample)", status: "active", lastReviewDate: "2025-12-10", riskLevel: "medium", services: "Video consultations, messaging" },
-        { name: "Medical Device Integration (Sample)", status: "active", lastReviewDate: "2025-10-05", riskLevel: "medium", services: "IoMT data collection, device management" },
-        { name: "Health Analytics SaaS (Sample)", status: "expired", lastReviewDate: "2024-06-15", riskLevel: "low", services: "Population health analytics" },
-      ];
+      const baaVendors: any[] = [];
 
-      res.json({ breachRules, hipaaControls, crossMappings: hipaaCrossMappings, scores, ephiSystems, baaVendors });
+      res.json({ breachRules, hipaaControls, crossMappings: hipaaCrossMappings, scores, ephiSystems: ephiSystemsList, baaVendors });
     } catch (error: any) {
       res.status(500).json({ error: "Failed to load healthcare governance dashboard" });
     }
