@@ -387,25 +387,38 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
 
   const generatePDFMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/gap-assessment/generate-pdf", {
-        answers,
-        gapScore: calculateGapScore(),
-        riskScore: calculateRiskScore(),
-        gaps: getGapResults(),
-        potentialPenalty: calculatePotentialPenalty(),
+      const response = await fetch("/api/gap-assessment/generate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          answers,
+          gapScore: calculateGapScore(),
+          riskScore: calculateRiskScore(),
+          gaps: getGapResults(),
+          potentialPenalty: calculatePotentialPenalty(),
+        }),
       });
-      return response;
+      if (!response.ok) throw new Error("PDF generation failed");
+      return response.blob();
     },
-    onSuccess: () => {
+    onSuccess: (blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `compliance-gap-assessment-${new Date().toISOString().split("T")[0]}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
       toast({
-        title: "Report Generated",
-        description: "Your compliance gap assessment report has been generated.",
+        title: "Report Downloaded",
+        description: "Your compliance gap assessment PDF has been saved.",
       });
     },
     onError: () => {
       toast({
-        title: "Report Ready",
-        description: "View your complete gap analysis below. Contact us to discuss remediation.",
+        title: "Download Failed",
+        description: "Could not generate PDF report. Please try again.",
+        variant: "destructive",
       });
     },
   });

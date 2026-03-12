@@ -835,7 +835,28 @@ export default function CustomerChainEvidence({ showHeader = true }: { showHeade
       } else {
         toast({
           title: "PDF Export",
-          description: "PDF export is being prepared. This may take a moment.",
+          description: "Generating your audit PDF, please wait…",
+        });
+        const response = await fetch("/api/customer/chain-evidence/export-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            evidenceIds: selectedIds,
+            auditPurpose: "Compliance audit export",
+          }),
+        });
+        if (!response.ok) throw new Error("PDF generation failed");
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `chain-evidence-audit-bundle-${format(new Date(), "yyyy-MM-dd")}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast({
+          title: "PDF Downloaded",
+          description: `Exported ${selectedIds.length} evidence records as a classified audit PDF.`,
         });
       }
     } catch (error) {

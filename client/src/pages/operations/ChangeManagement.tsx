@@ -56,7 +56,7 @@ import {
   FileText,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -115,6 +115,8 @@ const riskColors = {
 };
 
 export default function ChangeManagement() {
+  const [location] = useLocation();
+  const isAdminContext = location.startsWith("/halogate-admin");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { toast } = useToast();
@@ -581,7 +583,7 @@ export default function ChangeManagement() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link href="/halogate-admin/workflow-builder">
+            <Link href={isAdminContext ? "/halogate-admin/workflow-builder" : "/automation-hub?tab=workflows"}>
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-automation-studio">
                 <div>
                   <p className="font-medium">Automation Studio</p>
@@ -590,7 +592,7 @@ export default function ChangeManagement() {
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </Link>
-            <Link href="/halogate-admin/audit-log">
+            <Link href={isAdminContext ? "/halogate-admin/audit-log" : "/audit-log"}>
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-audit-center">
                 <div>
                   <p className="font-medium">Audit Center</p>
@@ -599,7 +601,7 @@ export default function ChangeManagement() {
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </Link>
-            <Link href="/halogate-admin/frameworks">
+            <Link href={isAdminContext ? "/halogate-admin/frameworks" : "/controls-library?framework=SOX"}>
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-sox-compliance">
                 <div>
                   <p className="font-medium">SOX Compliance</p>
@@ -608,7 +610,7 @@ export default function ChangeManagement() {
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </Link>
-            <Link href="/halogate-admin/escalations">
+            <Link href={isAdminContext ? "/halogate-admin/escalations" : "/incident-hub?tab=command"}>
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-incident-command">
                 <div>
                   <p className="font-medium">Incident Command</p>

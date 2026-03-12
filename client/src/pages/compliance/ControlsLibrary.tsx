@@ -1130,7 +1130,11 @@ export default function ControlsLibrary() {
         </CardContent>
       </Card>
 
-      <CrossFeatureLinks links={[
+      <CrossFeatureLinks links={isAdminContext ? [
+        { ...FEATURE_LINKS.policyWorkspace, href: "/halogate-admin/policies" },
+        { ...FEATURE_LINKS.riskAssessment, href: "/halogate-admin/risk-register", title: "Risk Register", description: "View and manage risk treatment plans and residual risk assessments" },
+        { ...FEATURE_LINKS.gapAssessment, href: "/halogate-admin/iso-gap-analysis", title: "ISO Gap Analysis", description: "Analyse ISO 27001 control gaps across your customer base" },
+      ] : [
         FEATURE_LINKS.riskAssessment,
         FEATURE_LINKS.gapAssessment,
         FEATURE_LINKS.aiCopilot,

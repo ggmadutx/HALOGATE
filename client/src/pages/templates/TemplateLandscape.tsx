@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -358,6 +358,8 @@ interface GapAnalysisData {
 }
 
 export default function TemplateLandscape() {
+  const [location] = useLocation();
+  const isAdminContext = location.startsWith("/halogate-admin");
   const [browserOpen, setBrowserOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [selectedType, setSelectedType] = useState<"policy" | "assessment" | "all">("all");
@@ -648,7 +650,7 @@ export default function TemplateLandscape() {
                   </CardDescription>
                 </div>
                 <Button asChild data-testid="button-view-controls">
-                  <Link href="/halogate-admin/controls-library">
+                  <Link href={isAdminContext ? "/halogate-admin/controls-library" : "/controls-library"}>
                     <ExternalLink className="h-4 w-4 mr-2" />
                     View Controls Library
                   </Link>

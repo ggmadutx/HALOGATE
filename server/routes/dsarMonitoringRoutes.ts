@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import PDFDocument from "pdfkit";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
@@ -2230,6 +2231,161 @@ app.post("/api/compliance/gap-assessment",
   } catch (error) {
     logger.error("Error saving gap assessment:", error);
     res.status(500).json({ error: "Failed to save gap assessment" });
+  }
+});
+
+// POST /api/gap-assessment/generate-pdf
+const gapAssessmentPdfSchema = z.object({
+  answers: z.object({
+    companyName: z.string().optional(),
+    companyType: z.string().optional(),
+    employeeCount: z.string().optional(),
+    regions: z.array(z.string()).optional(),
+    regulations: z.array(z.string()).optional(),
+    hasPrivacyPolicy: z.string().optional(),
+    hasDPO: z.string().optional(),
+    hasBreachPlan: z.string().optional(),
+    hasDataInventory: z.string().optional(),
+    lastAudit: z.string().optional(),
+  }).optional(),
+  gapScore: z.number(),
+  riskScore: z.number(),
+  gaps: z.array(z.object({
+    category: z.string(),
+    status: z.string(),
+    issue: z.string(),
+    recommendation: z.string(),
+    priority: z.string(),
+    estimatedEffort: z.string(),
+  })),
+  potentialPenalty: z.number().optional(),
+});
+
+app.post("/api/gap-assessment/generate-pdf",
+  isAuthenticated,
+  validateBody(gapAssessmentPdfSchema),
+  async (req: Request, res: Response) => {
+  try {
+    const { answers = {}, gapScore, riskScore, gaps, potentialPenalty } = req.body;
+    const navy = "#0A192F";
+    const green = "#10B981";
+    const red = "#EF4444";
+    const amber = "#F59E0B";
+    const gray = "#6B7280";
+    const lightGray = "#F3F4F6";
+    const generatedAt = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+    const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {
+      const doc = new PDFDocument({ size: "A4", margins: { top: 50, bottom: 50, left: 50, right: 50 } });
+      const chunks: Buffer[] = [];
+      doc.on("data", (c: Buffer) => chunks.push(c));
+      doc.on("end", () => resolve(Buffer.concat(chunks)));
+      doc.on("error", reject);
+
+      const pageWidth = doc.page.width;
+
+      // Header
+      doc.rect(0, 0, pageWidth, 60).fill(navy);
+      doc.font("Helvetica-Bold").fontSize(16).fillColor("#FFFFFF");
+      doc.text("HALOGATE", 50, 16);
+      doc.font("Helvetica").fontSize(9).fillColor("#FFFFFF");
+      doc.text(`Compliance Gap Assessment  ·  ${generatedAt}`, 50, 37, { width: pageWidth - 100, align: "right" });
+
+      // Title
+      doc.font("Helvetica-Bold").fontSize(20).fillColor(navy);
+      doc.text("Compliance Gap Assessment Report", 50, 80);
+      if (answers.companyName) {
+        doc.font("Helvetica").fontSize(11).fillColor(gray);
+        doc.text(answers.companyName, 50, 106);
+      }
+
+      // Score summary box
+      let y = 130;
+      doc.rect(50, y, pageWidth - 100, 80).fill(lightGray);
+
+      const scoreColor = gapScore >= 70 ? green : gapScore >= 40 ? amber : red;
+      const riskColor = riskScore <= 30 ? green : riskScore <= 60 ? amber : red;
+
+      doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
+      doc.text("GAP SCORE", 70, y + 12);
+      doc.font("Helvetica-Bold").fontSize(28).fillColor(scoreColor);
+      doc.text(`${gapScore}%`, 70, y + 26);
+
+      doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
+      doc.text("RISK SCORE", 220, y + 12);
+      doc.font("Helvetica-Bold").fontSize(28).fillColor(riskColor);
+      doc.text(`${riskScore}%`, 220, y + 26);
+
+      if (potentialPenalty) {
+        doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
+        doc.text("EST. PENALTY EXPOSURE", 370, y + 12, { width: 150 });
+        doc.font("Helvetica-Bold").fontSize(16).fillColor(red);
+        doc.text(`€${(potentialPenalty / 1_000_000).toFixed(1)}M`, 370, y + 30);
+      }
+
+      const regulationsList = answers.regulations?.join(", ") || "Not specified";
+      doc.font("Helvetica").fontSize(8).fillColor(gray);
+      doc.text(`Regulations assessed: ${regulationsList}`, 70, y + 62, { width: pageWidth - 140 });
+
+      y += 100;
+
+      // Gaps table
+      doc.font("Helvetica-Bold").fontSize(12).fillColor(navy);
+      doc.text("Gap Analysis Findings", 50, y);
+      y += 20;
+
+      const criticalGaps = gaps.filter((g: any) => g.priority === "critical" || g.priority === "high");
+      const otherGaps = gaps.filter((g: any) => g.priority !== "critical" && g.priority !== "high");
+      const orderedGaps = [...criticalGaps, ...otherGaps];
+
+      for (const gap of orderedGaps) {
+        if (y > doc.page.height - 120) {
+          doc.addPage();
+          y = 50;
+        }
+
+        const rowColor = gap.priority === "critical" ? "#FEF2F2" : gap.priority === "high" ? "#FFFBEB" : lightGray;
+        const borderColor = gap.priority === "critical" ? red : gap.priority === "high" ? amber : "#D1D5DB";
+
+        doc.rect(50, y, pageWidth - 100, 68).fill(rowColor);
+        doc.rect(50, y, 4, 68).fill(borderColor);
+
+        doc.font("Helvetica-Bold").fontSize(9).fillColor(navy);
+        doc.text(gap.category, 62, y + 8, { width: 200 });
+        doc.font("Helvetica").fontSize(8).fillColor(gray);
+        doc.text(`Priority: ${gap.priority}  ·  Effort: ${gap.estimatedEffort}`, pageWidth - 200, y + 8, { width: 138, align: "right" });
+
+        doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
+        doc.text(`Issue: ${gap.issue}`, 62, y + 22, { width: pageWidth - 130 });
+        doc.font("Helvetica-Bold").fontSize(8).fillColor(navy);
+        doc.text("Recommendation: ", 62, y + 36);
+        doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
+        doc.text(gap.recommendation, 62 + doc.widthOfString("Recommendation: "), y + 36, { width: pageWidth - 130 - doc.widthOfString("Recommendation: ") });
+        doc.font("Helvetica").fontSize(7).fillColor(gray);
+        doc.text(`Status: ${gap.status}`, 62, y + 56);
+
+        y += 76;
+      }
+
+      // Footer
+      const footerY = doc.page.height - 48;
+      doc.moveTo(50, footerY).lineTo(pageWidth - 50, footerY).lineWidth(0.5).strokeColor("#D1D5DB").stroke();
+      doc.font("Helvetica").fontSize(8).fillColor(gray);
+      doc.text("HALOGATE  ·  Privacy Compliance Platform  ·  CONFIDENTIAL", 50, footerY + 8, { width: pageWidth - 100, align: "center" });
+      doc.font("Helvetica-Bold").fontSize(7).fillColor(amber);
+      doc.text("◆  CONFIDENTIAL  ◆", 50, footerY + 22, { width: pageWidth - 100, align: "center" });
+
+      doc.end();
+    });
+
+    const safeDate = new Date().toISOString().split("T")[0];
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="compliance-gap-assessment-${safeDate}.pdf"`);
+    res.setHeader("Content-Length", pdfBuffer.length);
+    res.send(pdfBuffer);
+  } catch (error) {
+    logger.error("Error generating gap assessment PDF:", error);
+    res.status(500).json({ error: "Failed to generate PDF" });
   }
 });
 
