@@ -1058,7 +1058,9 @@ export default function AutomationStudio() {
                 </CardTitle>
                 <CardDescription>Real-time workflow execution history</CardDescription>
               </div>
-              <Button variant="outline" size="sm" data-testid="button-view-all-logs">
+              <Button variant="outline" size="sm" data-testid="button-view-all-logs" onClick={() => {
+                window.location.href = "/automation-hub?tab=logs";
+              }}>
                 View All
               </Button>
             </CardHeader>
@@ -1217,7 +1219,10 @@ export default function AutomationStudio() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">Used {template.usageCount} times</span>
-                    <Button size="sm" data-testid={`button-use-template-${template.id}`}>
+                    <Button size="sm" data-testid={`button-use-template-${template.id}`} onClick={() => {
+                      toast({ title: "Template Selected", description: `Initializing "${template.name}" workflow template...` });
+                      handleCreateWorkflow();
+                    }}>
                       Use Template
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>

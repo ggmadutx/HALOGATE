@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Q1RFc1NsX8X4ZNnJx3az7"
+uri = "file://docs/YC_REAPPLICATION_STRATEGY.md"
+type = "text"
+title = "Halogate YC Reapplication Strategy"

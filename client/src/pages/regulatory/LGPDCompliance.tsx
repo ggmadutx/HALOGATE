@@ -291,7 +291,24 @@ export default function LGPDCompliance() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
-          <Button variant="outline" data-testid="button-anpd-report">
+          <Button variant="outline" data-testid="button-anpd-report" onClick={() => {
+            const reportData = {
+              title: "LGPD Compliance Report for ANPD",
+              generatedAt: new Date().toISOString(),
+              overallScore: complianceStatus?.overallScore ?? 0,
+              categories: complianceStatus?.categories?.map(c => ({ name: c.name, score: c.score, status: c.status })) ?? [],
+              dpoAssigned: complianceStatus?.dpoAssigned ?? false,
+              anpdRegistration: complianceStatus?.anpdRegistrationStatus ?? "unknown",
+            };
+            const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `anpd-compliance-report-${new Date().toISOString().split("T")[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast({ title: "ANPD Report Generated", description: "Compliance report downloaded successfully." });
+          }}>
             <FileWarning className="h-4 w-4 mr-2" />
             ANPD Report
           </Button>
@@ -621,7 +638,16 @@ export default function LGPDCompliance() {
                             <p className="font-medium truncate">{template.name}</p>
                             <p className="text-xs text-muted-foreground">{template.framework}</p>
                           </div>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" onClick={() => {
+                            const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = `${template.name.toLowerCase().replace(/\s+/g, "-")}.json`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                            toast({ title: "Template Downloaded", description: `${template.name} downloaded.` });
+                          }} data-testid={`button-download-template-${template.id}`}>
                             <Download className="h-4 w-4" />
                           </Button>
                         </div>
@@ -665,7 +691,10 @@ export default function LGPDCompliance() {
                               <span className="text-xs text-muted-foreground">{template.sections} sections</span>
                             </div>
                           </div>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" onClick={() => {
+                            toast({ title: "Opening Assessment", description: `Loading ${template.name} assessment template...` });
+                            window.open(`/assessment-hub?template=${template.id}`, "_blank");
+                          }} data-testid={`button-open-assessment-${template.id}`}>
                             <ExternalLink className="h-4 w-4" />
                           </Button>
                         </div>

@@ -193,6 +193,7 @@ export default function PrivacyByDesign() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<PbDProject | null>(null);
   const [selectedTab, setSelectedTab] = useState("projects");
+  const [approvalGateStatuses, setApprovalGateStatuses] = useState<Record<string, "pending" | "approved" | "rejected">>({});
   const { toast } = useToast();
 
   const { data: projects, isLoading } = useQuery<PbDProject[]>({
@@ -508,7 +509,9 @@ export default function PrivacyByDesign() {
                     <p className="text-sm text-muted-foreground">Map data elements to privacy requirements</p>
                   </div>
                 </div>
-                <Button variant="outline" data-testid="button-link-inventory">
+                <Button variant="outline" data-testid="button-link-inventory" onClick={() => {
+                  window.location.href = "/consent-hub?tab=inventory";
+                }}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Open Data Inventory
                 </Button>
@@ -525,19 +528,21 @@ export default function PrivacyByDesign() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockApprovalGates.map((gate, index) => (
+                {mockApprovalGates.map((gate, index) => {
+                  const effectiveStatus = approvalGateStatuses[gate.id] || gate.status;
+                  return (
                   <div key={gate.id} className="relative" data-testid={`approval-gate-${gate.id}`}>
                     {index < mockApprovalGates.length - 1 && (
                       <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-border" />
                     )}
                     <div className="flex items-start gap-4">
                       <div className={`h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-                        gate.status === "approved" ? "bg-green-500/10" : 
-                        gate.status === "rejected" ? "bg-red-500/10" : "bg-muted"
+                        effectiveStatus === "approved" ? "bg-green-500/10" : 
+                        effectiveStatus === "rejected" ? "bg-red-500/10" : "bg-muted"
                       }`}>
-                        {gate.status === "approved" ? (
+                        {effectiveStatus === "approved" ? (
                           <CheckCircle2 className="h-5 w-5 text-green-500" />
-                        ) : gate.status === "rejected" ? (
+                        ) : effectiveStatus === "rejected" ? (
                           <XSquare className="h-5 w-5 text-red-500" />
                         ) : (
                           <Clock className="h-5 w-5 text-muted-foreground" />
@@ -549,20 +554,28 @@ export default function PrivacyByDesign() {
                             <p className="font-medium">{gate.name}</p>
                             <p className="text-sm text-muted-foreground">Required: {gate.role}</p>
                           </div>
-                          <ApprovalStatusBadge status={gate.status} />
+                          <ApprovalStatusBadge status={effectiveStatus} />
                         </div>
-                        {gate.approvedBy && (
+                        {(gate.approvedBy || effectiveStatus === "approved") && (
                           <p className="text-sm text-muted-foreground mt-1">
-                            Approved by {gate.approvedBy} on {gate.approvedAt && format(new Date(gate.approvedAt), "MMM d, yyyy")}
+                            {gate.approvedBy 
+                              ? `Approved by ${gate.approvedBy} on ${gate.approvedAt && format(new Date(gate.approvedAt), "MMM d, yyyy")}`
+                              : `Approved on ${format(new Date(), "MMM d, yyyy")}`}
                           </p>
                         )}
-                        {gate.status === "pending" && (
+                        {effectiveStatus === "pending" && (
                           <div className="flex gap-2 mt-2">
-                            <Button size="sm" variant="outline" data-testid={`button-approve-${gate.id}`}>
+                            <Button size="sm" variant="outline" data-testid={`button-approve-${gate.id}`} onClick={() => {
+                              setApprovalGateStatuses(prev => ({ ...prev, [gate.id]: "approved" }));
+                              toast({ title: "Gate Approved", description: `${gate.name} approval recorded successfully.` });
+                            }}>
                               <CheckCircle2 className="h-4 w-4 mr-1" />
                               Approve
                             </Button>
-                            <Button size="sm" variant="outline" data-testid={`button-reject-${gate.id}`}>
+                            <Button size="sm" variant="outline" data-testid={`button-reject-${gate.id}`} onClick={() => {
+                              setApprovalGateStatuses(prev => ({ ...prev, [gate.id]: "rejected" }));
+                              toast({ title: "Gate Rejected", description: `${gate.name} has been rejected. Please provide feedback to the project owner.` });
+                            }}>
                               <XSquare className="h-4 w-4 mr-1" />
                               Reject
                             </Button>
@@ -571,7 +584,8 @@ export default function PrivacyByDesign() {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </CardContent>
           </Card>

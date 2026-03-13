@@ -816,7 +816,10 @@ export default function ClientEscalations() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" onClick={() => {
+                            setSelectedEscalation(escalation);
+                            toast({ title: "Add Comment", description: `Opening notes for escalation #${escalation.id}` });
+                          }} data-testid={`button-comment-${escalation.id}`}>
                             <MessageSquare className="h-4 w-4" />
                           </Button>
                         </div>

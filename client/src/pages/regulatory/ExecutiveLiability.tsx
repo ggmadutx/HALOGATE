@@ -454,11 +454,36 @@ export default function ExecutiveLiability() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" data-testid="button-export-report">
+          <Button variant="outline" data-testid="button-export-report" onClick={() => {
+            const reportData = {
+              title: "Executive Liability & Accountability Report",
+              generatedAt: new Date().toISOString(),
+              executives: seedExecutives.map(e => ({
+                name: e.name, role: e.role, status: e.status,
+                liabilityScore: e.liabilityScore,
+                trainingProgress: `${e.trainingModulesCompleted}/${e.trainingModulesTotal}`,
+              })),
+              openViolations: stats.openViolations,
+              avgLiabilityScore: stats.avgLiabilityScore,
+            };
+            const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `executive-liability-report-${new Date().toISOString().split("T")[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast({ title: "Report Exported", description: "Executive liability report downloaded." });
+          }}>
             <FileText className="h-4 w-4 mr-2" />
             Export Report
           </Button>
-          <Button data-testid="button-new-attestation">
+          <Button data-testid="button-new-attestation" onClick={() => {
+            setSelectedExecutive(seedExecutives[0]);
+            setSignatureText("");
+            setAttestationAcknowledged(false);
+            setAttestationDialogOpen(true);
+          }}>
             <FileSignature className="h-4 w-4 mr-2" />
             New Attestation
           </Button>
@@ -972,7 +997,26 @@ export default function ExecutiveLiability() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" variant="outline" data-testid={`button-generate-${report.id}`}>
+                        <Button size="sm" variant="outline" data-testid={`button-generate-${report.id}`} onClick={() => {
+                          const reportContent = {
+                            title: report.title,
+                            frequency: report.frequency,
+                            dueDate: report.dueDate,
+                            generatedAt: new Date().toISOString(),
+                            status: "generated",
+                            executiveSummary: seedExecutives.map(e => ({
+                              name: e.name, role: e.role, status: e.status, liabilityScore: e.liabilityScore,
+                            })),
+                          };
+                          const blob = new Blob([JSON.stringify(reportContent, null, 2)], { type: "application/json" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `${report.title.toLowerCase().replace(/\s+/g, "-")}-${new Date().toISOString().split("T")[0]}.json`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                          toast({ title: "Report Generated", description: `${report.title} has been generated and downloaded.` });
+                        }}>
                           Generate
                         </Button>
                       </TableCell>
