@@ -325,7 +325,7 @@ export default function PartnerCommissions() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => toast({ title: "Update Payment Info", description: "Contact your Halogate account manager at support@halogate.io to update your ACH or wire transfer details." })}
+              onClick={() => window.open("mailto:support@halogate.io?subject=Update%20Partner%20Payment%20Information", "_blank")}
               data-testid="button-update-payment"
             >
               <Wallet className="h-4 w-4 mr-2" />

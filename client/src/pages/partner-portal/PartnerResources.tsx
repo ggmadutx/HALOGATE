@@ -1249,7 +1249,7 @@ function ResourceCard({ item }: { item: ResourceItem }) {
         <Button
           size="sm"
           variant="secondary"
-          onClick={() => toast({ title: `Demo Access Request`, description: "Contact your Halogate account manager at support@halogate.io to arrange a demo environment." })}
+          onClick={() => window.open("mailto:support@halogate.io?subject=Partner%20Demo%20Environment%20Request", "_blank")}
           data-testid={`button-request-${item.id}`}
         >
           {item.actionLabel}
@@ -1262,7 +1262,7 @@ function ResourceCard({ item }: { item: ResourceItem }) {
       return (
         <Button
           size="sm"
-          onClick={() => toast({ title: `Co-Marketing Application`, description: `Email support@halogate.io with subject "${item.title}" to start the application process.` })}
+          onClick={() => window.open(`mailto:support@halogate.io?subject=Co-Marketing%20Application%20—%20${encodeURIComponent(item.title)}`, "_blank")}
           data-testid={`button-apply-${item.id}`}
         >
           {item.actionLabel}

@@ -285,7 +285,7 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" data-testid="button-refresh-networks">
+          <Button variant="outline" size="sm" data-testid="button-refresh-networks" onClick={() => window.location.reload()}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh Status
           </Button>

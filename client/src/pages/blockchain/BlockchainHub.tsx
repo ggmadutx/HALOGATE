@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Activity, Network, FileCheck, Shield, Link2 } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -16,14 +15,12 @@ import { ChainPartnershipsContent } from "./ChainPartnerships";
 import { BlockchainAnchorPanel } from "@/components/evidence/BlockchainAnchorPanel";
 import { ComplianceGapsPanel } from "./ComplianceGapsPanel";
 import { OnChainIncidentCreator } from "./OnChainIncidentCreator";
+import { useTabUrl } from "@/hooks/use-tab-url";
+
+const VALID_TABS = ["overview", "networks", "evidence", "compliance", "integrations"] as const;
 
 export default function BlockchainHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "overview";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "overview" ? "/blockchain-hub" : `/blockchain-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/blockchain-hub", "overview", VALID_TABS);
 
   return (
     <div className="space-y-6">

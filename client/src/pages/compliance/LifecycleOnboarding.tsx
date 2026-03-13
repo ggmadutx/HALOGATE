@@ -3084,7 +3084,7 @@ export default function LifecycleOnboarding() {
                     Supports PDF, DOCX, and CSV formats
                   </p>
                 </div>
-                <Button variant="outline" type="button" data-testid="button-browse-files">
+                <Button variant="outline" type="button" data-testid="button-browse-files" onClick={() => { const input = document.createElement("input"); input.type = "file"; input.accept = ".pdf,.docx,.csv"; input.multiple = true; input.click(); }}>
                   <Upload className="h-4 w-4 mr-2" />
                   Browse Files
                 </Button>
@@ -4035,7 +4035,7 @@ export default function LifecycleOnboarding() {
                   </div>
                 </div>
                 
-                <Button className="w-full mt-4" size="lg" data-testid="button-express-start">
+                <Button className="w-full mt-4" size="lg" data-testid="button-express-start" onClick={() => handleStartOnboarding("automated")}>
                   Start Express Setup
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
@@ -4089,7 +4089,7 @@ export default function LifecycleOnboarding() {
                   </div>
                 </div>
                 
-                <Button variant="outline" className="w-full mt-4" size="lg" data-testid="button-custom-start">
+                <Button variant="outline" className="w-full mt-4" size="lg" data-testid="button-custom-start" onClick={() => handleStartOnboarding("automated")}>
                   Start Custom Setup
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>

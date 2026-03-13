@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -292,11 +293,11 @@ export function AirdropComplianceTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-airdrop">
+                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => toast({ title: "Edit Airdrop", description: `Editing details for ${selectedAirdrop?.name || "airdrop"}.` })}>
                   <FileText className="h-4 w-4 mr-2" />
                   Edit Details
                 </Button>
-                <Button variant="outline" data-testid="button-export-airdrop">
+                <Button variant="outline" data-testid="button-export-airdrop" onClick={() => { if (selectedAirdrop) { const blob = new Blob([JSON.stringify(selectedAirdrop, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedAirdrop.name.replace(/\s+/g, "_")}_recipients.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <Users className="h-4 w-4 mr-2" />
                   Recipients
                 </Button>
@@ -312,6 +313,7 @@ export function AirdropComplianceTab() {
 export default function AirdropCompliance() {
   const [selectedAirdrop, setSelectedAirdrop] = useState<Airdrop | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const { toast } = useToast();
   
   const { data, isLoading } = useQuery<any>({
     queryKey: ["/api/airdrop-compliance"],
@@ -564,11 +566,11 @@ export default function AirdropCompliance() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-airdrop">
+                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => toast({ title: "Edit Airdrop", description: `Editing details for ${selectedAirdrop?.name || "airdrop"}.` })}>
                   <FileText className="h-4 w-4 mr-2" />
                   Edit Details
                 </Button>
-                <Button variant="outline" data-testid="button-export-airdrop">
+                <Button variant="outline" data-testid="button-export-airdrop" onClick={() => { if (selectedAirdrop) { const blob = new Blob([JSON.stringify(selectedAirdrop, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedAirdrop.name.replace(/\s+/g, "_")}_recipients.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <Users className="h-4 w-4 mr-2" />
                   Recipients
                 </Button>

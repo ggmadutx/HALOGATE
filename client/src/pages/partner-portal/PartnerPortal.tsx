@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -795,7 +796,7 @@ function MDFManagementCard({ partner }: { partner: ResellerPartner | undefined }
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="font-medium">Recent MDF Requests</h4>
-            <Button size="sm" data-testid="button-new-mdf-request">
+            <Button size="sm" data-testid="button-new-mdf-request" onClick={() => navigate("/partner/mdf")}>
               <DollarSign className="h-4 w-4 mr-2" />
               New Request
             </Button>
@@ -893,7 +894,7 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
           <div className="p-4 rounded-lg border border-primary/30 bg-primary/5">
             <div className="flex items-center justify-between mb-3">
               <Badge className="bg-primary/20 text-primary">Upcoming QBR</Badge>
-              <Button size="sm" variant="outline" data-testid="button-reschedule-qbr">
+              <Button size="sm" variant="outline" data-testid="button-reschedule-qbr" onClick={() => window.open("mailto:support@halogate.io?subject=Reschedule%20QBR", "_blank")}>
                 <Clock className="h-4 w-4 mr-2" />
                 Reschedule
               </Button>
@@ -924,7 +925,7 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
         ) : (
           <div className="p-4 rounded-lg border border-muted bg-muted/30 text-center">
             <p className="text-muted-foreground text-sm">No upcoming QBR scheduled</p>
-            <Button size="sm" variant="outline" className="mt-3" data-testid="button-schedule-qbr">
+            <Button size="sm" variant="outline" className="mt-3" data-testid="button-schedule-qbr" onClick={() => window.open("mailto:support@halogate.io?subject=Schedule%20Quarterly%20Business%20Review", "_blank")}>
               <Clock className="h-4 w-4 mr-2" />
               Schedule QBR
             </Button>
@@ -946,7 +947,7 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
                     Q{qbr.quarter} {qbr.year} - {qbr.notes || "Completed"}
                   </p>
                 </div>
-                <Button size="sm" variant="ghost">
+                <Button size="sm" variant="ghost" onClick={() => toast({ title: `QBR Q${qbr.quarter} ${qbr.year}`, description: qbr.notes || "Completed quarterly business review." })}>
                   <Eye className="h-4 w-4" />
                 </Button>
               </div>
@@ -1105,12 +1106,7 @@ function SpecializationBadgesCard({ partner }: { partner: ResellerPartner | unde
           <Button 
             variant="outline" 
             data-testid="button-view-all-certifications"
-            onClick={() => {
-              toast({
-                title: "Certification Programs",
-                description: "Opening certification catalog. Complete required training to unlock specializations.",
-              });
-            }}
+            onClick={() => navigate("/partner/certifications")}
           >
             <GraduationCap className="h-4 w-4 mr-2" />
             View Certification Programs
@@ -1433,12 +1429,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               size="sm" 
               variant="outline" 
               data-testid="button-schedule-onboarding"
-              onClick={() => {
-                toast({
-                  title: "Session Scheduling",
-                  description: "Contact your partner account manager to schedule a live onboarding session.",
-                });
-              }}
+              onClick={() => window.open("mailto:support@halogate.io?subject=Partner%20Live%20Onboarding%20Session%20Request", "_blank")}
             >
               Schedule Session
             </Button>
@@ -1449,12 +1440,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               size="sm" 
               variant="outline" 
               data-testid="button-view-updates"
-              onClick={() => {
-                toast({
-                  title: "Q1 2026 Updates",
-                  description: "New MiCA compliance module released. DORA requirements now fully integrated.",
-                });
-              }}
+              onClick={() => navigate("/release-notes")}
             >
               View Latest
             </Button>
@@ -1487,16 +1473,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
                       size="sm" 
                       variant="ghost" 
                       data-testid={`button-start-${module.id}`}
-                      onClick={() => {
-                        toast({
-                          title: module.title,
-                          description: module.completionStatus === "completed" 
-                            ? "Opening module for review..." 
-                            : module.completionStatus === "in_progress"
-                            ? "Resuming from where you left off..."
-                            : `Starting ${module.duration} training module...`,
-                        });
-                      }}
+                      onClick={() => navigate("/partner/certifications")}
                     >
                       {module.completionStatus === "completed" ? (
                         <>Review</>
@@ -1522,10 +1499,12 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               className="justify-start" 
               data-testid="button-download-battlecards"
               onClick={() => {
-                toast({
-                  title: "Competitive Battlecards",
-                  description: "Downloading competitive positioning guides and objection handling scripts...",
-                });
+                const content = "# Halogate Competitive Battlecards\n\n## vs. OneTrust\n- Halogate: Native blockchain/Web3 compliance (MiCA, DORA, Travel Rule)\n- OneTrust: Traditional privacy only, no crypto\n\n## vs. BigID\n- Halogate: Full-stack compliance automation with Bitcoin anchoring\n- BigID: Data discovery focused, limited automation\n\n## vs. TrustArc\n- Halogate: Real-time regulatory monitoring + AI copilot\n- TrustArc: Manual assessment workflows\n\n## Key Differentiators\n1. Only platform with cryptographic proof anchoring\n2. Built for Web3 from day one\n3. AI-powered compliance copilot\n4. Multi-framework automation (GDPR, MiCA, DORA, HIPAA, NIS2, PCI DSS)\n\n---\nGenerated by Halogate Partner Portal";
+                const blob = new Blob([content], { type: "text/markdown" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a"); a.href = url; a.download = "Halogate_Competitive_Battlecards.md"; a.click();
+                URL.revokeObjectURL(url);
+                toast({ title: "Downloaded", description: "Competitive battlecards saved." });
               }}
             >
               <FileText className="h-4 w-4 mr-2" />
@@ -1535,12 +1514,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               variant="outline" 
               className="justify-start" 
               data-testid="button-regulatory-alerts"
-              onClick={() => {
-                toast({
-                  title: "Regulatory Alerts",
-                  description: "3 new regulatory updates this week: DORA enforcement begins, MiCA transition deadline approaching.",
-                });
-              }}
+              onClick={() => navigate("/regulatory-hub")}
             >
               <AlertCircle className="h-4 w-4 mr-2" />
               Regulatory Alerts
@@ -1549,12 +1523,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               variant="outline" 
               className="justify-start" 
               data-testid="button-product-updates"
-              onClick={() => {
-                toast({
-                  title: "Product Updates",
-                  description: "Latest: Enhanced GENIUS Act controls, improved crypto-shredding workflow, new DAO governance module.",
-                });
-              }}
+              onClick={() => navigate("/release-notes")}
             >
               <Zap className="h-4 w-4 mr-2" />
               Product Updates
@@ -1563,12 +1532,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
               variant="outline" 
               className="justify-start" 
               data-testid="button-marketing-kit"
-              onClick={() => {
-                toast({
-                  title: "Marketing Kit",
-                  description: "Downloading co-branded materials, pitch decks, and case study templates...",
-                });
-              }}
+              onClick={() => navigate("/partner/resources")}
             >
               <Download className="h-4 w-4 mr-2" />
               Marketing Kit
@@ -1650,12 +1614,7 @@ function DealProtectionCard({ partner }: { partner: ResellerPartner | undefined 
               size="sm" 
               variant="outline" 
               data-testid="button-register-deal"
-              onClick={() => {
-                toast({
-                  title: "Deal Registration",
-                  description: `Register a new deal to secure ${protectionDays}-day exclusive protection window.`,
-                });
-              }}
+              onClick={() => navigate("/partner/deals")}
             >
               <Target className="h-4 w-4 mr-2" />
               Register New Deal
@@ -2649,6 +2608,7 @@ function BusinessMetricsWidget() {
 
 export default function PartnerPortal() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const { user } = useAuth();
   const isAdmin = user ? isPlatformStaff(user) : false;
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
@@ -3204,12 +3164,7 @@ export default function PartnerPortal() {
               variant="outline" 
               className="w-full justify-start" 
               data-testid="button-download-materials"
-              onClick={() => {
-                toast({
-                  title: "Marketing Materials",
-                  description: "Downloading pitch decks, case study templates, and co-branded assets...",
-                });
-              }}
+              onClick={() => navigate("/partner/resources")}
             >
               <Download className="h-4 w-4 mr-2" />
               Download Marketing Materials
@@ -3218,12 +3173,7 @@ export default function PartnerPortal() {
               variant="outline" 
               className="w-full justify-start" 
               data-testid="button-view-certifications"
-              onClick={() => {
-                toast({
-                  title: "Certification Progress",
-                  description: "View your training completion status and available certification programs.",
-                });
-              }}
+              onClick={() => navigate("/partner/certifications")}
             >
               <GraduationCap className="h-4 w-4 mr-2" />
               View Certification Progress

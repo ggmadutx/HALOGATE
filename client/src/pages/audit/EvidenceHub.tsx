@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Activity, Camera, Shield, Blocks } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -9,14 +8,12 @@ import { EvidenceAutomationContent } from "./EvidenceAutomation";
 import { EvidenceSnapshotsContent } from "./EvidenceSnapshots";
 import { ComplianceEvidencePortalContent } from "./compliance-evidence-portal";
 import { BlockchainAnchorPanel } from "@/components/evidence/BlockchainAnchorPanel";
+import { useTabUrl } from "@/hooks/use-tab-url";
+
+const VALID_TABS = ["evidence-library", "automation", "snapshots", "evidence-portal", "blockchain-anchoring"] as const;
 
 export default function EvidenceHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "evidence-library";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "evidence-library" ? "/evidence-hub" : `/evidence-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/evidence-hub", "evidence-library", VALID_TABS);
 
   return (
     <div className="space-y-6">

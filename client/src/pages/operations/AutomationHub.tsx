@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -147,6 +148,7 @@ function TrendIcon({ direction }: { direction: "up" | "down" | "stable" }) {
 }
 
 function AutomationDashboardContent() {
+  const [, setDashboardLocation] = useLocation();
   const { data: summaryData, isLoading: summaryLoading } = useQuery<{ success: boolean; data: AutomationSummary }>({
     queryKey: ["/api/automation/summary"],
   });
@@ -980,12 +982,7 @@ function AutomationDashboardContent() {
                           variant="outline" 
                           size="sm" 
                           data-testid={`button-review-${policy.id}`}
-                          onClick={() => {
-                            toast({
-                              title: "Policy Review Started",
-                              description: `${policy.policyName} review has been initiated.`,
-                            });
-                          }}
+                          onClick={() => setDashboardLocation("/policy-workspace")}
                         >
                           Review
                         </Button>
@@ -1283,13 +1280,10 @@ function AutomationDashboardContent() {
   );
 }
 
+const AH_VALID_TABS = ["dashboard", "rules", "studio", "orchestration"] as const;
+
 export default function AutomationHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "dashboard";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "dashboard" ? "/automation-hub" : `/automation-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/automation-hub", "dashboard", AH_VALID_TABS);
 
   return (
     <div className="space-y-6">

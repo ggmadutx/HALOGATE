@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -150,14 +150,11 @@ function formatTVL(tvl: number): string {
   return `$${tvl.toFixed(2)}`;
 }
 
+const DEFI_VALID_TABS = ["protocols", "transactions", "yield-farming", "liquidity-pools"] as const;
+
 export default function DeFiCompliance() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "protocols";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "protocols" ? "/defi-compliance" : `/defi-compliance?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/defi-compliance", "protocols", DEFI_VALID_TABS);
   const { toast } = useToast();
 
   const { data: protocolsData, isLoading: protocolsLoading } = useQuery<{ protocols: DeFiProtocol[]; total: number }>({

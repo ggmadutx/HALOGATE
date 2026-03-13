@@ -434,6 +434,19 @@ export default function ConsentManagement() {
     },
   });
 
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/cookie-categories/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cookie-categories"] });
+      toast({ title: "Category Deleted", description: "Cookie category has been removed." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete cookie category.", variant: "destructive" });
+    },
+  });
+
   const createGeoRuleMutation = useMutation({
     mutationFn: async (data: GeoRuleFormValues) => {
       return apiRequest("POST", "/api/geo-consent-rules", data);
@@ -1068,7 +1081,11 @@ export default function ConsentManagement() {
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                onClick={() => toast({ title: "Category Deleted", description: "Cookie category has been removed." })}
+                                onClick={() => {
+                                  if (confirm(`Delete "${category.name}" cookie category?`)) {
+                                    deleteCategoryMutation.mutate(category.id);
+                                  }
+                                }}
                                 data-testid={`button-delete-category-${category.id}`}
                               >
                                 <Trash2 className="h-4 w-4" />

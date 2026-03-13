@@ -1,5 +1,4 @@
 import { useState, Suspense } from "react";
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LayoutDashboard, ClipboardCheck, AlertTriangle, FolderDown, TestTube, ClipboardList, TrendingUp } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -15,6 +14,7 @@ import { CompetenceMatrixTab } from "./CompetenceMatrix";
 import { CommunicationRegisterTab } from "./CommunicationRegister";
 import { ContinualImprovementTab } from "./ContinualImprovement";
 import { ReadinessDashboardTab } from "./AuditReadinessDashboard";
+import { useTabUrl } from "@/hooks/use-tab-url";
 
 const TAB_ALIASES: Record<string, string> = {
   "audit-center": "overview",
@@ -82,14 +82,16 @@ function ImprovementTab() {
   );
 }
 
+const VALID_TABS = ["overview", "preparation", "findings", "evidence-exports", "control-testing", "audit-plans", "improvement"] as const;
+
 export default function AuditWorkspaceHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const rawTab = searchParams.get("tab") || "overview";
-  const activeTab = TAB_ALIASES[rawTab] || rawTab;
-  const handleTabChange = (value: string) => {
-    setLocation(value === "overview" ? "/audit-workspace-hub" : `/audit-workspace-hub?tab=${value}`);
-  };
+  const resolvedDefault = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("tab") || "overview";
+    const aliased = TAB_ALIASES[raw] || raw;
+    return (VALID_TABS as readonly string[]).includes(aliased) ? aliased as typeof VALID_TABS[number] : "overview";
+  })();
+  const [activeTab, handleTabChange] = useTabUrl("/audit-workspace-hub", resolvedDefault, VALID_TABS);
 
   return (
     <div className="space-y-6">

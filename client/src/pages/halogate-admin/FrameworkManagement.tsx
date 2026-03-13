@@ -339,10 +339,11 @@ export default function FrameworkManagement() {
                     variant="outline" 
                     size="sm" 
                     onClick={() => {
-                      toast({
-                        title: "Framework Settings",
-                        description: `Configuration options for ${frameworkDetails.name} are being initialized.`,
-                      });
+                      const blob = new Blob([JSON.stringify(frameworkDetails, null, 2)], { type: "application/json" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a"); a.href = url; a.download = `${frameworkDetails.name.replace(/\s+/g, "_")}_config.json`; a.click();
+                      URL.revokeObjectURL(url);
+                      toast({ title: "Configuration Exported", description: `${frameworkDetails.name} configuration downloaded.` });
                     }}
                     data-testid={`button-configure-${frameworkDetails.id}`}
                   >

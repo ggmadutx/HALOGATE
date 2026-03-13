@@ -1,18 +1,15 @@
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, BarChart3, AlertTriangle, TrendingUp } from "lucide-react";
 import { ComplianceGapTab } from "./ComplianceGapAssessment";
 import { MaturityAssessmentTab } from "./MaturityAssessment";
 import { RiskAssessmentTab } from "./RiskAssessment";
 import { ComplianceBenchmarkingTab } from "./ComplianceBenchmarking";
+import { useTabUrl } from "@/hooks/use-tab-url";
+
+const VALID_TABS = ["gap", "maturity", "risk", "benchmarking"] as const;
 
 export default function AssessmentHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "gap";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "gap" ? "/assessment-hub" : `/assessment-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/assessment-hub", "gap", VALID_TABS);
 
   return (
     <div className="space-y-6">

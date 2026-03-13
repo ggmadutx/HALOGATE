@@ -263,7 +263,7 @@ export default function ConsortiumAlerts() {
                               </span>
                             </div>
                             {alert.status === "active" && (
-                              <Button size="sm" variant="outline" data-testid={`button-acknowledge-${alert.id}`}>
+                              <Button size="sm" variant="outline" data-testid={`button-acknowledge-${alert.id}`} onClick={() => { const el = document.querySelector(`[data-testid="card-alert-${alert.id}"]`); if (el) el.classList.add("opacity-50"); }}>
                                 <CheckCircle className="h-3 w-3 mr-1" />
                                 Acknowledge
                               </Button>

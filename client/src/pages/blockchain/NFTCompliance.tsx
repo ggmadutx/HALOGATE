@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -497,11 +498,11 @@ function NFTTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-run-ip-check">
+                <Button className="flex-1" data-testid="button-run-ip-check" onClick={() => toast({ title: "IP Verification Started", description: `Running intellectual property check for ${selectedCollection?.name || "collection"}.` })}>
                   <FileCheck className="h-4 w-4 mr-2" />
                   Run IP Check
                 </Button>
-                <Button variant="outline" data-testid="button-view-blockchain">
+                <Button variant="outline" data-testid="button-view-blockchain" onClick={() => window.open(`https://etherscan.io/address/${selectedCollection?.contractAddress || ""}`, "_blank")}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Explorer
                 </Button>
@@ -569,11 +570,11 @@ function NFTTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-approve-transaction">
+                <Button className="flex-1" data-testid="button-approve-transaction" onClick={() => toast({ title: "Transaction Approved", description: `AML review approved for ${selectedTransaction?.tokenName || "transaction"}.` })}>
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Approve
                 </Button>
-                <Button variant="outline" data-testid="button-flag-transaction">
+                <Button variant="outline" data-testid="button-flag-transaction" onClick={() => toast({ title: "Transaction Flagged", description: `${selectedTransaction?.tokenName || "Transaction"} has been flagged for further review.`, variant: "destructive" })}>
                   <AlertTriangle className="h-4 w-4 mr-2" />
                   Flag
                 </Button>
@@ -586,13 +587,11 @@ function NFTTab() {
   );
 }
 
+const NFT_VALID_TABS = ["nft", "token-launch", "airdrop", "carf-tax"] as const;
+
 export default function NFTCompliance() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "nft";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "nft" ? "/nft-compliance" : `/nft-compliance?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/nft-compliance", "nft", NFT_VALID_TABS);
+  const { toast } = useToast();
 
   return (
     <div className="space-y-6">

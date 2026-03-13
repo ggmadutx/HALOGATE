@@ -257,6 +257,7 @@ export default function DSARManagement() {
   const [hasShownAlerts, setHasShownAlerts] = useState(false);
   const [activeTab, setActiveTab] = useState("requests");
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [dsarForTemplateApply, setDsarForTemplateApply] = useState<DsarRequest | null>(null);
   const [selectedDsars, setSelectedDsars] = useState<Set<string>>(new Set());
   const { toast } = useToast();
@@ -356,6 +357,23 @@ export default function DSARManagement() {
         description: "Failed to update the DSAR request.",
         variant: "destructive",
       });
+    },
+  });
+
+  const [createForm, setCreateForm] = useState({ type: "access" as const, requesterName: "", requesterEmail: "", description: "", jurisdiction: "gdpr", walletAddress: "" });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: typeof createForm) => {
+      return apiRequest("POST", "/api/dsar", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dsar"] });
+      setShowCreateDialog(false);
+      setCreateForm({ type: "access", requesterName: "", requesterEmail: "", description: "", jurisdiction: "gdpr", walletAddress: "" });
+      toast({ title: "DSAR Created", description: "New data subject request has been created." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create DSAR request.", variant: "destructive" });
     },
   });
 
@@ -514,7 +532,7 @@ export default function DSARManagement() {
             data-testid="button-create-dsar" 
             className="flex-1 sm:flex-none" 
             data-tour-step="dsar-create"
-            onClick={() => toast({ title: "Create Request", description: "DSAR request form opening..." })}
+            onClick={() => setShowCreateDialog(true)}
           >
             <Plus className="h-4 w-4 mr-2" />
             Create Request
@@ -933,6 +951,58 @@ export default function DSARManagement() {
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create DSAR Request</DialogTitle>
+            <DialogDescription>Create a new data subject access request</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Request Type</Label>
+              <select className="w-full h-9 rounded-md border px-3 text-sm bg-background" value={createForm.type} onChange={(e) => setCreateForm(f => ({ ...f, type: e.target.value as any }))}>
+                <option value="access">Access</option>
+                <option value="erasure">Erasure</option>
+                <option value="portability">Portability</option>
+                <option value="rectification">Rectification</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Requester Name</Label>
+              <Input placeholder="Full name" value={createForm.requesterName} onChange={(e) => setCreateForm(f => ({ ...f, requesterName: e.target.value }))} data-testid="input-requester-name" />
+            </div>
+            <div className="space-y-2">
+              <Label>Requester Email</Label>
+              <Input type="email" placeholder="email@example.com" value={createForm.requesterEmail} onChange={(e) => setCreateForm(f => ({ ...f, requesterEmail: e.target.value }))} data-testid="input-requester-email" />
+            </div>
+            <div className="space-y-2">
+              <Label>Jurisdiction</Label>
+              <select className="w-full h-9 rounded-md border px-3 text-sm bg-background" value={createForm.jurisdiction} onChange={(e) => setCreateForm(f => ({ ...f, jurisdiction: e.target.value }))}>
+                <option value="gdpr">GDPR (EU)</option>
+                <option value="ccpa">CCPA (California)</option>
+                <option value="lgpd">LGPD (Brazil)</option>
+                <option value="popia">POPIA (South Africa)</option>
+                <option value="pdpa">PDPA (Singapore)</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>Wallet Address (optional)</Label>
+              <Input placeholder="0x..." value={createForm.walletAddress} onChange={(e) => setCreateForm(f => ({ ...f, walletAddress: e.target.value }))} data-testid="input-wallet-address" />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea placeholder="Details about the request..." value={createForm.description} onChange={(e) => setCreateForm(f => ({ ...f, description: e.target.value }))} data-testid="input-dsar-description" />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setShowCreateDialog(false)}>Cancel</Button>
+              <Button onClick={() => createMutation.mutate(createForm)} disabled={!createForm.requesterName || !createForm.requesterEmail || createMutation.isPending} data-testid="button-submit-dsar">
+                {createMutation.isPending ? "Creating..." : "Create Request"}
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!selectedDsar} onOpenChange={() => setSelectedDsar(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">

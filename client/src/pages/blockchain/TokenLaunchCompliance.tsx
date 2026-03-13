@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -317,11 +318,11 @@ export function TokenLaunchTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-launch">
+                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => toast({ title: "Edit Launch", description: `Editing details for ${selectedLaunch?.token_name || "token launch"}.` })}>
                   <FileText className="h-4 w-4 mr-2" />
                   Edit Details
                 </Button>
-                <Button variant="outline" data-testid="button-view-docs">
+                <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Documents
                 </Button>
@@ -337,6 +338,7 @@ export function TokenLaunchTab() {
 export default function TokenLaunchCompliance() {
   const [selectedLaunch, setSelectedLaunch] = useState<TokenLaunch | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const { toast } = useToast();
   
   const { data, isLoading } = useQuery<{
     launches: TokenLaunch[];
@@ -603,11 +605,11 @@ export default function TokenLaunchCompliance() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-launch">
+                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => toast({ title: "Edit Launch", description: `Editing details for ${selectedLaunch?.token_name || "token launch"}.` })}>
                   <FileText className="h-4 w-4 mr-2" />
                   Edit Details
                 </Button>
-                <Button variant="outline" data-testid="button-view-docs">
+                <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Documents
                 </Button>

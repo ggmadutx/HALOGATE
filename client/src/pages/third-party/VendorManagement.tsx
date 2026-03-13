@@ -1,6 +1,6 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useSearch, useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VendorRiskTab } from "./VendorRisk";
@@ -187,15 +187,10 @@ function PrivacyScoreIndicator({ score }: { score: number | null | undefined }) 
   );
 }
 
-export default function VendorManagement() {
-  const searchString = useSearch();
-  const [, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(searchString);
-  const initialTab = searchParams.get("tab") || "registry";
+const VM_VALID_TABS = ["registry", "risk", "third-party"] as const;
 
-  const handleTabChange = useCallback((value: string) => {
-    setLocation(`/vendor-management${value === "registry" ? "" : `?tab=${value}`}`, { replace: true });
-  }, [setLocation]);
+export default function VendorManagement() {
+  const [initialTab, handleTabChange] = useTabUrl("/vendor-management", "registry", VM_VALID_TABS);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [riskFilter, setRiskFilter] = useState<string>("all");

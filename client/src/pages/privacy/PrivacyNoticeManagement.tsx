@@ -296,11 +296,11 @@ export default function PrivacyNoticeManagement() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button variant="outline" data-testid="button-export-notices">
+          <Button variant="outline" data-testid="button-export-notices" onClick={() => { if (notices) { const blob = new Blob([JSON.stringify(notices, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "privacy_notices_export.json"; a.click(); URL.revokeObjectURL(url); } }}>
             <Download className="h-4 w-4 mr-2" />
             Export All
           </Button>
-          <Button data-testid="button-create-notice">
+          <Button data-testid="button-create-notice" onClick={() => setIsAddPropertyOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Create Notice
           </Button>
@@ -562,13 +562,13 @@ export default function PrivacyNoticeManagement() {
                     <TableCell>{notice.viewCount.toLocaleString()}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" data-testid={`button-view-notice-${notice.id}`}>
+                        <Button variant="ghost" size="icon" data-testid={`button-view-notice-${notice.id}`} onClick={() => setSelectedNotice(notice)}>
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" data-testid={`button-edit-notice-${notice.id}`}>
+                        <Button variant="ghost" size="icon" data-testid={`button-edit-notice-${notice.id}`} onClick={() => setSelectedNotice(notice)}>
                           <Settings className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" data-testid={`button-copy-link-${notice.id}`}>
+                        <Button variant="ghost" size="icon" data-testid={`button-copy-link-${notice.id}`} onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/privacy-notice/${notice.id}`); toast({ title: "Link Copied", description: `Privacy notice link for "${notice.name}" copied to clipboard.` }); }}>
                           <Copy className="h-4 w-4" />
                         </Button>
                       </div>

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { OracleSecurityTab } from "./OracleSecurity";
 import { ProtocolUpgradesTab } from "./ProtocolUpgrades";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,13 +52,10 @@ interface Finding {
   line?: number;
 }
 
+const SC_VALID_TABS = ["audit", "oracle-security", "protocol-upgrades"] as const;
+
 export default function SmartContractAuditPage() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "audit";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "audit" ? "/smart-contract-audit" : `/smart-contract-audit?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/smart-contract-audit", "audit", SC_VALID_TABS);
 
   const [selectedAudit, setSelectedAudit] = useState<SmartContractAudit | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);

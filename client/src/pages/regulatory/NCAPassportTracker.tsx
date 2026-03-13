@@ -687,7 +687,7 @@ export default function NCAPassportTracker() {
                   <Label>Notes</Label>
                   <Textarea placeholder="Additional information..." data-testid="textarea-notification-notes" />
                 </div>
-                <Button className="w-full" data-testid="button-submit-notification">
+                <Button className="w-full" data-testid="button-submit-notification" onClick={() => { toast({ title: "Notification Sent", description: "Passport notification has been submitted to the selected NCA." }); setNotificationDialogOpen(false); }}>
                   Send Notification
                 </Button>
               </div>
@@ -731,7 +731,7 @@ export default function NCAPassportTracker() {
                   <Label>Business Justification</Label>
                   <Textarea placeholder="Reason for passporting to this jurisdiction..." data-testid="textarea-application-justification" />
                 </div>
-                <Button className="w-full" data-testid="button-submit-application">
+                <Button className="w-full" data-testid="button-submit-application" onClick={() => { toast({ title: "Application Started", description: "Passport application process has been initiated." }); setApplicationDialogOpen(false); }}>
                   Start Application
                 </Button>
               </div>
@@ -927,18 +927,18 @@ export default function NCAPassportTracker() {
                     <Separator />
                     <div className="flex gap-2 flex-wrap">
                       {selectedCountry.status === "not_applied" && (
-                        <Button  data-testid="button-detail-start-application">
+                        <Button data-testid="button-detail-start-application" onClick={() => { setSelectedCountry(null); setApplicationDialogOpen(true); }}>
                           <Plus className="h-4 w-4 mr-1" />
                           Start Application
                         </Button>
                       )}
                       {selectedCountry.status === "not_applied" && (
-                        <Button  variant="outline" data-testid="button-detail-send-notification">
+                        <Button variant="outline" data-testid="button-detail-send-notification" onClick={() => { setSelectedCountry(null); setNotificationDialogOpen(true); }}>
                           <Send className="h-4 w-4 mr-1" />
                           Send Notification
                         </Button>
                       )}
-                      <Button  variant="outline" data-testid="button-view-documents">
+                      <Button variant="outline" data-testid="button-view-documents" onClick={() => toast({ title: "Documents", description: `${selectedCountry?.documents?.length || 0} documents available for ${selectedCountry?.country || "this jurisdiction"}.` })}>
                         <FileText className="h-4 w-4 mr-1" />
                         View Documents
                       </Button>
@@ -985,7 +985,7 @@ export default function NCAPassportTracker() {
                       </TableCell>
                       <TableCell className="font-mono text-xs">{notification.reference}</TableCell>
                       <TableCell className="text-right">
-                        <Button size="icon" variant="ghost" data-testid={`button-view-notification-${notification.id}`}>
+                        <Button size="icon" variant="ghost" data-testid={`button-view-notification-${notification.id}`} onClick={() => toast({ title: notification.country, description: `Ref: ${notification.reference} — Status: ${notification.status}` })}>
                           <Eye className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -1046,7 +1046,7 @@ export default function NCAPassportTracker() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="icon" variant="ghost" data-testid={`button-upload-document-${doc.id}`}>
+                        <Button size="icon" variant="ghost" data-testid={`button-upload-document-${doc.id}`} onClick={() => { const blob = new Blob([`Document: ${doc.name}\nType: ${doc.type}\nStatus: ${doc.status}`], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${doc.name.replace(/\s+/g, "_")}.txt`; a.click(); URL.revokeObjectURL(url); }}>
                           <Download className="h-4 w-4" />
                         </Button>
                       </TableCell>

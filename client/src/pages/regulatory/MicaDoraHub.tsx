@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -481,7 +482,7 @@ function MockDrillsTab() {
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline">{nextDrill.participantCount} participants</Badge>
-                <Button size="sm" data-testid="button-start-drill" onClick={() => toast({ title: "Drill Started", description: `Mock incident drill "${nextDrill?.name}" has been initiated. Team members have been notified.` })}>
+                <Button size="sm" data-testid="button-start-drill" onClick={() => { toast({ title: "Drill Started", description: `Mock incident drill "${nextDrill?.name}" has been initiated. Team members have been notified.` }); setLocation("/mica-dora-incidents"); }}>
                   <Play className="h-4 w-4 mr-2" />
                   Start Drill
                 </Button>
@@ -769,6 +770,7 @@ function ReadinessDashboardTab() {
 
 export default function MicaDoraHub() {
   const [activeTab, setActiveTab] = useState("incidents");
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({

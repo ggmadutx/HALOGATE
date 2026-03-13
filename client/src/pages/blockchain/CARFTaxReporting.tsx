@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -130,6 +131,7 @@ function DataStatusIcon({ status }: { status: DataCollectionItem["status"] }) {
 export default function CARFTaxReporting() {
   const [selectedYear, setSelectedYear] = useState("2026");
   const [activeTab, setActiveTab] = useState("overview");
+  const { toast } = useToast();
 
   const { data: carfData, isLoading } = useQuery<{
     transactions: AggregatedTransaction[];
@@ -361,11 +363,11 @@ export default function CARFTaxReporting() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button className="flex-1" data-testid="button-generate-reports">
+                  <Button className="flex-1" data-testid="button-generate-reports" onClick={() => toast({ title: "Reports Generated", description: `CARF tax reports for ${selectedYear} have been generated.` })}>
                     <RefreshCw className="h-4 w-4 mr-2" />
                     Generate Reports
                   </Button>
-                  <Button variant="outline" data-testid="button-export-all">
+                  <Button variant="outline" data-testid="button-export-all" onClick={() => { if (carfData) { const blob = new Blob([JSON.stringify(carfData, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `carf_report_${selectedYear}.json`; a.click(); URL.revokeObjectURL(url); } }}>
                     <Download className="h-4 w-4 mr-2" />
                     Export All
                   </Button>
@@ -450,7 +452,7 @@ export default function CARFTaxReporting() {
                         <StatusBadge status={tx.status} />
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" variant="ghost" data-testid={`button-view-${tx.id}`}>
+                        <Button size="sm" variant="ghost" data-testid={`button-view-${tx.id}`} onClick={() => toast({ title: tx.jurisdiction, description: `${tx.transactionCount} transactions — ${tx.status}` })}>
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </TableCell>

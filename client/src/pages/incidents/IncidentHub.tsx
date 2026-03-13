@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, Shield, Target, Scale } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -8,23 +7,12 @@ import { IncidentsContent } from "./Incidents";
 import { IncidentCommandContent } from "./IncidentCommand";
 import { BreachManagementContent } from "./BreachManagement";
 import { LawEnforcementContent } from "./LawEnforcement";
+import { useTabUrl } from "@/hooks/use-tab-url";
 
 const VALID_TABS = ["incidents", "command", "breach", "law-enforcement"] as const;
-type TabValue = typeof VALID_TABS[number];
-
-function getValidTab(raw: string | null): TabValue {
-  if (raw && VALID_TABS.includes(raw as TabValue)) return raw as TabValue;
-  if (raw === "dashboard" || raw === "response") return "incidents";
-  return "incidents";
-}
 
 export default function IncidentHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = getValidTab(searchParams.get("tab"));
-  const handleTabChange = (value: string) => {
-    setLocation(value === "incidents" ? "/incident-hub" : `/incident-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/incident-hub", "incidents", VALID_TABS);
 
   return (
     <div className="space-y-6">

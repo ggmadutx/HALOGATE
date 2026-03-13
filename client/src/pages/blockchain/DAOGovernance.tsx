@@ -3,7 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { GovernanceAttacksTab } from "./GovernanceAttacks";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,13 +221,10 @@ function formatTreasury(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
+const DAO_VALID_TABS = ["governance", "proposals", "treasury", "legal"] as const;
+
 export default function DAOGovernance() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "governance";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "governance" ? "/dao-governance" : `/dao-governance?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/dao-governance", "governance", DAO_VALID_TABS);
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const { toast } = useToast();

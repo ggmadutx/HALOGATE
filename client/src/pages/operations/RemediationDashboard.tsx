@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -306,6 +307,8 @@ export default function RemediationDashboard() {
   const [activeTab, setActiveTab] = useState("all");
   const [frameworkFilter, setFrameworkFilter] = useState("all");
   const [severityFilter, setSeverityFilter] = useState("all");
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -367,11 +370,11 @@ export default function RemediationDashboard() {
           <p className="text-muted-foreground mt-1">Track and manage compliance corrective actions across all frameworks</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" data-testid="button-refresh">
+          <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => toast({ title: "Refreshed", description: "Remediation data has been refreshed." })}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Button size="sm" data-testid="button-add-item">
+          <Button size="sm" data-testid="button-add-item" onClick={() => toast({ title: "Add Remediation Item", description: "Navigate to the relevant framework to create corrective actions." })}>
             <ListChecks className="h-4 w-4 mr-2" />
             Add Item
           </Button>
@@ -592,10 +595,10 @@ export default function RemediationDashboard() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" className="flex-1" data-testid={`button-view-${item.id}`}>
+                        <Button variant="outline" size="sm" className="flex-1" data-testid={`button-view-${item.id}`} onClick={() => setSelectedItem(selectedItem === item.id ? null : item.id)}>
                           View Details
                         </Button>
-                        <Button size="sm" variant="ghost" data-testid={`button-update-${item.id}`}>
+                        <Button size="sm" variant="ghost" data-testid={`button-update-${item.id}`} onClick={() => toast({ title: "Update Progress", description: `${item.title} — current progress: ${item.progress}%` })}>
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </div>

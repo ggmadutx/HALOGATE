@@ -589,7 +589,7 @@ export default function PolicyWorkspace() {
           )}
           <Button 
             data-testid="button-create-policy"
-            onClick={() => toast({ title: "Create Policy", description: "Select a template from the Templates tab to create a new policy" })}
+            onClick={() => { handleTopLevelTabChange("templates"); toast({ title: "Select Template", description: "Choose a policy template to begin creating your policy." }); }}
           >
             <Plus className="h-4 w-4 mr-2" />
             Create Policy
@@ -953,16 +953,22 @@ export default function PolicyWorkspace() {
                                     <Eye className="h-4 w-4 mr-2" />
                                     View Details
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => toast({ title: "Download Started", description: `Downloading ${policy.title}...` })} data-testid={`menu-download-policy-${policy.id}`}>
+                                  <DropdownMenuItem onClick={() => {
+                                    const blob = new Blob([JSON.stringify(policy, null, 2)], { type: "application/json" });
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement("a"); a.href = url; a.download = `${policy.title.replace(/\s+/g, "_")}_v${policy.version}.json`; a.click();
+                                    URL.revokeObjectURL(url);
+                                    toast({ title: "Downloaded", description: `${policy.title} saved to your downloads.` });
+                                  }} data-testid={`menu-download-policy-${policy.id}`}>
                                     <Download className="h-4 w-4 mr-2" />
                                     Download
                                   </DropdownMenuItem>
                                   <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => toast({ title: "Publishing...", description: `Publishing ${policy.title}...` })}>
+                                  <DropdownMenuItem onClick={() => bulkActionMutation.mutate({ policyIds: [policy.id], action: "publish" })}>
                                     <Send className="h-4 w-4 mr-2" />
                                     Publish
                                   </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => toast({ title: "Archiving...", description: `Archiving ${policy.title}...` })}>
+                                  <DropdownMenuItem onClick={() => { if (confirm(`Archive "${policy.title}"?`)) bulkActionMutation.mutate({ policyIds: [policy.id], action: "archive" }); }}>
                                     <Archive className="h-4 w-4 mr-2" />
                                     Archive
                                   </DropdownMenuItem>

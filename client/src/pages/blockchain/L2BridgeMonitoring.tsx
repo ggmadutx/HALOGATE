@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { L2ControlsTab } from "./L2Controls";
 import { BridgeRiskTab } from "./BridgeRiskSuite";
 import { Badge } from "@/components/ui/badge";
@@ -68,13 +68,10 @@ interface ComplianceAlert {
   status: "open" | "investigating" | "resolved";
 }
 
+const L2_VALID_TABS = ["overview", "controls", "risk"] as const;
+
 export default function L2BridgeMonitoring() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "overview";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "overview" ? "/l2-bridge-monitoring" : `/l2-bridge-monitoring?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/l2-bridge-monitoring", "overview", L2_VALID_TABS);
   const [selectedBridge, setSelectedBridge] = useState<string | null>(null);
 
   const { data: monitoringData, isLoading, refetch } = useQuery<{
@@ -151,7 +148,7 @@ export default function L2BridgeMonitoring() {
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-          <Button size="sm" data-testid="button-export">
+          <Button size="sm" data-testid="button-export" onClick={() => { if (data) { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "l2_bridge_report.json"; a.click(); URL.revokeObjectURL(url); } }}>
             <FileSearch className="h-4 w-4 mr-2" />
             Export Report
           </Button>
@@ -287,7 +284,7 @@ export default function L2BridgeMonitoring() {
                         <Badge variant="destructive">{bridge.alerts} Alerts</Badge>
                       )}
 
-                      <Button variant="ghost" size="icon" data-testid={`button-details-${bridge.id}`}>
+                      <Button variant="ghost" size="icon" data-testid={`button-details-${bridge.id}`} onClick={() => setSelectedBridge(selectedBridge === bridge.id ? null : bridge.id)}>
                         <ExternalLink className="h-4 w-4" />
                       </Button>
                     </div>
@@ -390,7 +387,7 @@ export default function L2BridgeMonitoring() {
                       <Badge className={getStatusColor(alert.status)}>
                         {alert.status.charAt(0).toUpperCase() + alert.status.slice(1)}
                       </Badge>
-                      <Button variant="outline" size="sm" data-testid={`button-investigate-${alert.id}`}>
+                      <Button variant="outline" size="sm" data-testid={`button-investigate-${alert.id}`} onClick={() => setSelectedBridge(alert.bridgeId)}>
                         Investigate
                       </Button>
                     </div>

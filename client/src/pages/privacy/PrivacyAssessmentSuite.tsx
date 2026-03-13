@@ -1,16 +1,13 @@
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Globe, Scale } from "lucide-react";
 import { TransferImpactTab } from "./TransferImpactAssessment";
 import { LegitimateInterestTab } from "./LegitimateInterestAssessment";
+import { useTabUrl } from "@/hooks/use-tab-url";
+
+const VALID_TABS = ["transfer-impact", "legitimate-interest"] as const;
 
 export default function PrivacyAssessmentSuite() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "transfer-impact";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "transfer-impact" ? "/privacy-assessment-suite" : `/privacy-assessment-suite?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessment-suite", "transfer-impact", VALID_TABS);
 
   return (
     <div className="space-y-6">

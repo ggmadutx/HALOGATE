@@ -224,7 +224,7 @@ export default function AttestationMarketplace() {
                               {service.turnaroundDays} days
                             </span>
                           </div>
-                          <Button size="sm" data-testid={`button-request-${service.id}`}>
+                          <Button size="sm" data-testid={`button-request-${service.id}`} onClick={() => window.open(`mailto:support@halogate.io?subject=Attestation%20Quote%20Request%20—%20${encodeURIComponent(service.name)}`, "_blank")}>
                             Request Quote
                           </Button>
                         </div>

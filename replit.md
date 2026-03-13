@@ -30,7 +30,7 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 ## System Architecture
 Halogate employs a full-stack architecture designed for security, compliance automation, resilience, performance, and optimal user experience.
 
--   **Frontend**: Built with React 18, TypeScript, Wouter for routing, TanStack React Query for data fetching, shadcn/ui for components, and Tailwind CSS for styling. The UI/UX adheres to Carbon Design principles. Frontend Hubs consolidate over 24 pages into 6 major hubs with tabbed navigation: Audit, Evidence, Consent, Automation, Blockchain, and Incident Hubs.
+-   **Frontend**: Built with React 18, TypeScript, Wouter for routing, TanStack React Query for data fetching, shadcn/ui for components, and Tailwind CSS for styling. The UI/UX adheres to Carbon Design principles. Frontend Hubs consolidate over 24 pages into 6 major hubs with tabbed navigation: Audit, Evidence, Consent, Automation, Blockchain, and Incident Hubs. All hub tab switching uses the `useTabUrl` hook (`client/src/hooks/use-tab-url.ts`) which manages tab state via React `useState` and syncs the URL via `window.history.replaceState` — this is required because Wouter's `setLocation` does not trigger re-renders for query-string-only changes.
 -   **Backend**: Developed using Node.js and Express, written in TypeScript.
 -   **Database**: PostgreSQL is used for all data persistence, managed through Drizzle ORM.
 -   **Key Architectural Principles**: Emphasis on multi-tenant isolation, data integrity, automation-first development, and building toward SOC 2, ISO 27001, GDPR, and MiCA compliance readiness.

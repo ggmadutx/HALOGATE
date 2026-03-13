@@ -573,6 +573,8 @@ export default function MarketAbuseSurveillance() {
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [showSarDialog, setShowSarDialog] = useState(false);
+  const [showInvestigationDialog, setShowInvestigationDialog] = useState(false);
+  const [showInsiderDialog, setShowInsiderDialog] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   const { toast } = useToast();
 
@@ -914,7 +916,7 @@ export default function MarketAbuseSurveillance() {
                   Case management for market abuse investigations
                 </CardDescription>
               </div>
-              <Button data-testid="button-new-investigation">
+              <Button data-testid="button-new-investigation" onClick={() => setShowInvestigationDialog(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 New Investigation
               </Button>
@@ -979,7 +981,7 @@ export default function MarketAbuseSurveillance() {
                   Persons with access to inside information per MAR Article 18
                 </CardDescription>
               </div>
-              <Button data-testid="button-add-insider">
+              <Button data-testid="button-add-insider" onClick={() => setShowInsiderDialog(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Person
               </Button>
@@ -1043,7 +1045,7 @@ export default function MarketAbuseSurveillance() {
                   Suspicious Activity Reports submitted to regulatory authorities
                 </CardDescription>
               </div>
-              <Button data-testid="button-new-sar">
+              <Button data-testid="button-new-sar" onClick={() => setShowSarDialog(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 New SAR
               </Button>
@@ -1084,7 +1086,7 @@ export default function MarketAbuseSurveillance() {
                             : "-"}
                         </TableCell>
                         <TableCell>
-                          <Button size="sm" variant="ghost" data-testid={`button-view-sar-${filing.id}`}>
+                          <Button size="sm" variant="ghost" data-testid={`button-view-sar-${filing.id}`} onClick={() => toast({ title: `SAR ${filing.id}`, description: `${filing.filingType} — ${filing.jurisdiction} — ${filing.status}` })}>
                             <ExternalLink className="h-3 w-3" />
                           </Button>
                         </TableCell>
@@ -1141,11 +1143,11 @@ export default function MarketAbuseSurveillance() {
                         </div>
                       </div>
                       <div className="flex gap-2 mt-4 pt-4 border-t">
-                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-sync-${int.provider}`}>
+                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-sync-${int.provider}`} onClick={() => toast({ title: "Sync Started", description: `Synchronizing data from ${int.name}...` })}>
                           <RefreshCw className="h-3 w-3 mr-1" />
                           Sync
                         </Button>
-                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-configure-${int.provider}`}>
+                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-configure-${int.provider}`} onClick={() => toast({ title: "Integration Settings", description: `Configure ${int.name} API connection and alert thresholds.` })}>
                           Configure
                         </Button>
                       </div>
@@ -1299,6 +1301,68 @@ export default function MarketAbuseSurveillance() {
               <Send className="h-4 w-4 mr-2" />
               Submit SAR
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showInvestigationDialog} onOpenChange={setShowInvestigationDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>New Investigation</DialogTitle>
+            <DialogDescription>Open a market abuse investigation case</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Investigation Title</Label>
+              <Input placeholder="e.g., Unusual pre-announcement trading pattern" data-testid="input-investigation-title" />
+            </div>
+            <div className="space-y-2">
+              <Label>Priority</Label>
+              <Select defaultValue="medium">
+                <SelectTrigger data-testid="select-investigation-priority"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea placeholder="Describe the suspected market abuse..." className="min-h-[80px]" data-testid="textarea-investigation-desc" />
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowInvestigationDialog(false)}>Cancel</Button>
+            <Button onClick={() => { toast({ title: "Investigation Created", description: "New investigation case has been opened." }); setShowInvestigationDialog(false); }} data-testid="button-submit-investigation">Create Case</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showInsiderDialog} onOpenChange={setShowInsiderDialog}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Add Insider List Entry</DialogTitle>
+            <DialogDescription>Add a person with access to inside information per MAR Article 18</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Full Name</Label>
+              <Input placeholder="Full legal name" data-testid="input-insider-name" />
+            </div>
+            <div className="space-y-2">
+              <Label>Role / Position</Label>
+              <Input placeholder="e.g., Chief Financial Officer" data-testid="input-insider-role" />
+            </div>
+            <div className="space-y-2">
+              <Label>Reason for Access</Label>
+              <Textarea placeholder="Why this person has access to inside information..." data-testid="textarea-insider-reason" />
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowInsiderDialog(false)}>Cancel</Button>
+            <Button onClick={() => { toast({ title: "Insider Added", description: "Person added to insider list." }); setShowInsiderDialog(false); }} data-testid="button-submit-insider">Add to List</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

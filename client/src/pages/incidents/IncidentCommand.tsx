@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Incident, InsertIncident, BreachIncident } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -166,6 +167,9 @@ function getBreachDeadline(breach: BreachIncident): Date {
 
 export default function IncidentCommand({ showHeader = true }: { showHeader?: boolean }) {
   const [activeTab, setActiveTab] = useState("command-center");
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [selectedPostMortem, setSelectedPostMortem] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const { data: incidents = [], isLoading } = useQuery<Incident[]>({
     queryKey: ['/api/incidents'],
@@ -339,13 +343,14 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" data-testid="button-export-report">
+              <Button variant="outline" size="sm" data-testid="button-export-report" onClick={() => { const blob = new Blob([JSON.stringify({ incidents, metrics: commandCenterMetrics, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `incident_report_${new Date().toISOString().split("T")[0]}.json`; a.click(); URL.revokeObjectURL(url); }}>
                 <FileText className="h-4 w-4 mr-2" />
                 Export Report
               </Button>
               <Button 
                 data-testid="button-report-incident"
                 disabled={createIncidentMutation.isPending}
+                onClick={() => setShowCreateDialog(true)}
               >
                 <AlertTriangle className="h-4 w-4 mr-2" />
                 Report Incident
@@ -640,7 +645,7 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     <CardTitle>Active Incidents</CardTitle>
                     <CardDescription>All open and in-progress incidents</CardDescription>
                   </div>
-                  <Button variant="outline" size="sm" data-testid="button-filter-incidents">
+                  <Button variant="outline" size="sm" data-testid="button-filter-incidents" onClick={() => toast({ title: "Filter Incidents", description: "Use the severity and status columns to sort and filter incidents." })}>
                     <Search className="h-4 w-4 mr-2" />
                     Filter
                   </Button>
@@ -710,7 +715,7 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     </CardTitle>
                     <CardDescription>Active breaches with regulatory notification deadlines</CardDescription>
                   </div>
-                  <Button data-testid="button-report-breach">
+                  <Button data-testid="button-report-breach" onClick={() => setShowCreateDialog(true)}>
                     <FileWarning className="h-4 w-4 mr-2" />
                     Report Breach
                   </Button>
@@ -950,7 +955,7 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     </CardTitle>
                     <CardDescription>Completed incident reviews with lessons learned</CardDescription>
                   </div>
-                  <Button variant="outline" data-testid="button-create-postmortem">
+                  <Button variant="outline" data-testid="button-create-postmortem" onClick={() => toast({ title: "Create Post-Mortem", description: "Select a resolved incident to generate a post-mortem analysis." })}>
                     Create Post-Mortem
                   </Button>
                 </div>
@@ -968,7 +973,7 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                           {pm.incidentId} - Resolved {format(pm.resolvedAt, "MMM d, yyyy")} - Resolution time: {pm.resolutionTime}
                         </p>
                       </div>
-                      <Button variant="ghost" size="sm" data-testid={`button-view-pm-${pm.id}`}>
+                      <Button variant="ghost" size="sm" data-testid={`button-view-pm-${pm.id}`} onClick={() => setSelectedPostMortem(selectedPostMortem === pm.id ? null : pm.id)}>
                         <Eye className="h-4 w-4 mr-1" />
                         View Details
                       </Button>

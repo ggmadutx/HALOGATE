@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Award, ClipboardCheck, GraduationCap, Star, FileCheck, GitBranch, Users, AlertCircle, Shield, Database } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -14,14 +13,12 @@ import { ManagementReviewTab } from "./ManagementReview";
 import { CAPARegisterTab } from "./CAPARegister";
 import { RiskTreatmentPlanTab } from "./RiskTreatmentPlan";
 import { AssetRegisterTab } from "./AssetRegister";
+import { useTabUrl } from "@/hooks/use-tab-url";
+
+const VALID_TABS = ["certification-tracking", "readiness-assessment", "statement-of-applicability", "iso-clause-mapping", "management-review", "capa-register", "risk-treatment", "asset-register", "auditor-certification", "auditor-scorecard"] as const;
 
 export default function CertificationHub() {
-  const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
-  const activeTab = searchParams.get("tab") || "certification-tracking";
-  const handleTabChange = (value: string) => {
-    setLocation(value === "certification-tracking" ? "/certification-hub" : `/certification-hub?tab=${value}`);
-  };
+  const [activeTab, handleTabChange] = useTabUrl("/certification-hub", "certification-tracking", VALID_TABS);
 
   return (
     <div className="space-y-6">

@@ -246,6 +246,7 @@ export default function MicaDora() {
   const [isTravelRuleDialogOpen, setIsTravelRuleDialogOpen] = useState(false);
   const [editingObligation, setEditingObligation] = useState<Obligation | null>(null);
   const [editingArtifact, setEditingArtifact] = useState<Artifact | null>(null);
+  const [selectedArtifact, setSelectedArtifact] = useState<Artifact | null>(null);
   const [editingIctControl, setEditingIctControl] = useState<IctControl | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
@@ -836,12 +837,18 @@ export default function MicaDora() {
                       </p>
                     )}
                     <div className="flex gap-2 flex-wrap">
-                      <Button variant="outline" size="sm" data-testid={`button-view-artifact-${artifact.id}`} onClick={() => toast({ title: "Artifact Preview", description: `Viewing "${artifact.title}" - ${artifact.type} document.` })}>
+                      <Button variant="outline" size="sm" data-testid={`button-view-artifact-${artifact.id}`} onClick={() => setSelectedArtifact(artifact)}>
                         <Eye className="h-4 w-4 mr-1" />
                         View
                       </Button>
                       {artifact.fileUrl && (
-                        <Button variant="outline" size="sm" data-testid={`button-download-artifact-${artifact.id}`} onClick={() => toast({ title: "Download Started", description: `Downloading "${artifact.title}" artifact file.` })}>
+                        <Button variant="outline" size="sm" data-testid={`button-download-artifact-${artifact.id}`} onClick={() => {
+                          const blob = new Blob([JSON.stringify(artifact, null, 2)], { type: "application/json" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a"); a.href = url; a.download = `${artifact.title.replace(/\s+/g, "_")}.json`; a.click();
+                          URL.revokeObjectURL(url);
+                          toast({ title: "Downloaded", description: `"${artifact.title}" saved.` });
+                        }}>
                           <Download className="h-4 w-4 mr-1" />
                           Download
                         </Button>
@@ -1316,6 +1323,53 @@ export default function MicaDora() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={!!selectedArtifact} onOpenChange={() => setSelectedArtifact(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{selectedArtifact?.title}</DialogTitle>
+            <DialogDescription>
+              {selectedArtifact?.type} artifact — v{selectedArtifact?.version}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedArtifact && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Status</p>
+                  <ArtifactStatusBadge status={selectedArtifact.status} />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Version</p>
+                  <p className="text-sm">{selectedArtifact.version}</p>
+                </div>
+              </div>
+              {selectedArtifact.description && (
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Description</p>
+                  <p className="text-sm">{selectedArtifact.description}</p>
+                </div>
+              )}
+              <div className="flex gap-2 pt-2">
+                <Button variant="outline" className="flex-1" onClick={() => { setEditingArtifact(selectedArtifact); setIsArtifactDialogOpen(true); setSelectedArtifact(null); }}>
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit
+                </Button>
+                <Button variant="outline" onClick={() => {
+                  const blob = new Blob([JSON.stringify(selectedArtifact, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a"); a.href = url; a.download = `${selectedArtifact.title.replace(/\s+/g, "_")}.json`; a.click();
+                  URL.revokeObjectURL(url);
+                  toast({ title: "Downloaded", description: `"${selectedArtifact.title}" saved.` });
+                }}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Download
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
