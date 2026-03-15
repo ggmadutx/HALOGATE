@@ -98,7 +98,7 @@ export default function DemoAccessManagement() {
       queryClient.invalidateQueries({ queryKey: ["/api/demo-access/admin/links"] });
       setShowCreateDialog(false);
       setNewLink({
-        url: `${window.location.origin}/demo/${data.link.token}`,
+        url: `https://www.halogate.io/demo/${data.link.token}`,
         label: data.link.label,
       });
       resetForm();
@@ -148,7 +148,7 @@ export default function DemoAccessManagement() {
   }
 
   function handleCopyLink(token: string) {
-    const url = `${window.location.origin}/demo/${token}`;
+    const url = `https://www.halogate.io/demo/${token}`;
     navigator.clipboard.writeText(url).then(() => {
       toast({ title: "Link copied to clipboard" });
     });

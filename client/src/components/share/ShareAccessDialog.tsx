@@ -127,7 +127,8 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
   };
 
   const buildLinkUrl = (token: string) => {
-    return `${window.location.origin}/demo/${token}`;
+    const productionOrigin = "https://www.halogate.io";
+    return `${productionOrigin}/demo/${token}`;
   };
 
   return (

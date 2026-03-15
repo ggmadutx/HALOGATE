@@ -194,7 +194,7 @@ export function DemoManagementDashboard() {
   };
 
   const copyDemoLink = (demoId: string, accessToken: string) => {
-    const url = `${window.location.origin}/demo/${accessToken}`;
+    const url = `https://www.halogate.io/demo/${accessToken}`;
     navigator.clipboard.writeText(url);
     setCopiedToken(true);
     setTimeout(() => setCopiedToken(false), 2000);

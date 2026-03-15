@@ -287,9 +287,8 @@ router.post("/share/links", asyncHandler(async (req, res) => {
       scenario: scenario || undefined,
     });
 
-    const protocol = req.headers["x-forwarded-proto"] || req.protocol || "https";
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    const fullUrl = `${protocol}://${host}${result.url}`;
+    const productionHost = process.env.PRODUCTION_DOMAIN || "www.halogate.io";
+    const fullUrl = `https://${productionHost}${result.url}`;
 
     res.status(201).json({
       ...result,
