@@ -9,9 +9,19 @@ import { nanoid } from "nanoid";
 const viteLogger = createLogger();
 
 export async function setupVite(server: Server, app: Express) {
+  // In Replit, HMR must use the public domain (not localhost) and WSS protocol
+  const isReplit = !!process.env.REPL_ID;
+  const hmrConfig = isReplit
+    ? {
+        path: "/vite-hmr",
+        protocol: "wss" as const,
+        // Don't specify host - let browser auto-detect from location
+      }
+    : { server, path: "/vite-hmr" };
+
   const serverOptions = {
     middlewareMode: true,
-    hmr: { server, path: "/vite-hmr" },
+    hmr: hmrConfig,
     allowedHosts: true as const,
   };
 
