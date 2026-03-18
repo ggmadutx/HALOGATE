@@ -64,6 +64,7 @@ import {
   Link2,
   Share2,
   Bot,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -98,8 +99,8 @@ interface IntentGroup {
 
 const intentGroups: IntentGroup[] = [
   {
-    id: "audit",
-    label: "Audit Readiness",
+    id: "overview",
+    label: "Overview",
     items: [
       { title: "Dashboard", url: "/halogate-admin", icon: LayoutDashboard },
       { title: "Pre-Flight Check", url: "/halogate-admin/pre-flight", icon: Target },
@@ -110,15 +111,12 @@ const intentGroups: IntentGroup[] = [
   },
   {
     id: "governance",
-    label: "Governance",
+    label: "Governance & Policy",
     items: [
       { title: "Policies", url: "/halogate-admin/policies", icon: FileText },
       { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ClipboardList },
       { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardList },
-      { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
       { title: "Legal Documents", url: "/halogate-admin/legal", icon: Scale },
-      { title: "Templates", url: "/halogate-admin/template-landscape", icon: Layers },
-      { title: "Healthcare (HIPAA)", url: "/healthcare-governance", icon: HeartPulse },
     ],
   },
   {
@@ -127,14 +125,16 @@ const intentGroups: IntentGroup[] = [
     items: [
       { title: "Risk Register", url: "/halogate-admin/risk-register", icon: AlertTriangle },
       { title: "Controls Library", url: "/halogate-admin/controls-library", icon: ListChecks },
+      { title: "RCSA Controls", url: "/halogate-admin/rcsa-controls", icon: ListChecks },
+      { title: "ISO Gap Analysis", url: "/halogate-admin/iso-gap-analysis", icon: Target },
       { title: "Access Reviews", url: "/halogate-admin/access-reviews", icon: Eye },
       { title: "Change Management", url: "/halogate-admin/change-management", icon: Activity },
-      { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
+      { title: "Data Transfers", url: "/halogate-admin/data-transfers", icon: Globe },
     ],
   },
   {
     id: "evidence",
-    label: "Evidence",
+    label: "Evidence & Security",
     items: [
       { title: "Chain Evidence", url: "/halogate-admin/chain-evidence", icon: Link2 },
       { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Activity },
@@ -144,34 +144,61 @@ const intentGroups: IntentGroup[] = [
     ],
   },
   {
-    id: "operations",
-    label: "Operations",
+    id: "customers",
+    label: "Customer Operations",
     items: [
-      { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
+      { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
       { title: "Client Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus2 },
-      { title: "Infrastructure", url: "/halogate-admin/infrastructure", icon: Activity },
       { title: "Tenant Health", url: "/halogate-admin/tenant-health", icon: HeartPulse },
+      { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
       { title: "Helpdesk", url: "/halogate-admin/helpdesk", icon: LifeBuoy },
-      { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: BookOpen },
+      { title: "Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle },
+      { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
+      { title: "Communications", url: "/halogate-admin/communications", icon: Mail },
+    ],
+  },
+  {
+    id: "product",
+    label: "Product & Content",
+    items: [
+      { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
+      { title: "Templates", url: "/halogate-admin/template-landscape", icon: Layers },
+      { title: "Content Studio", url: "/halogate-admin/template-content-studio", icon: FileText },
+      { title: "Workflow Builder", url: "/halogate-admin/workflow-builder", icon: Workflow },
+      { title: "Questionnaires", url: "/halogate-admin/questionnaires", icon: ClipboardList },
+      { title: "Diagrams", url: "/halogate-admin/diagrams", icon: Network },
+      { title: "Healthcare (HIPAA)", url: "/healthcare-governance", icon: HeartPulse },
       { title: "AI Trust & Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
     ],
   },
   {
-    id: "business",
-    label: "Business",
+    id: "partners",
+    label: "Partners & Revenue",
     items: [
-      { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
-      { title: "Billing", url: "/halogate-admin/billing", icon: DollarSign },
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
-      { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
+      { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
+      { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp },
+      { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign },
+      { title: "Billing", url: "/halogate-admin/billing", icon: DollarSign },
       { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
-      { title: "Analytics", url: "/halogate-admin/portal-analytics", icon: BarChart3 },
     ],
   },
   {
-    id: "system",
-    label: "System",
+    id: "platform",
+    label: "Platform",
     items: [
+      { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
+      { title: "Infrastructure", url: "/halogate-admin/infrastructure", icon: Network },
+      { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: BookOpen },
+      { title: "Ops Center", url: "/halogate-admin/ops-center", icon: Activity },
+      { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Database },
+      { title: "Bulk Operations", url: "/halogate-admin/bulk-operations", icon: Database },
+      { title: "Pulse Automation", url: "/halogate-admin/pulse", icon: Zap },
+      { title: "Throttle", url: "/halogate-admin/throttle", icon: Activity },
+      { title: "AI Monitoring", url: "/halogate-admin/ai-monitoring", icon: Bot },
+      { title: "Auth Analytics", url: "/halogate-admin/auth-analytics", icon: Key },
+      { title: "Analytics", url: "/halogate-admin/portal-analytics", icon: BarChart3 },
+      { title: "Training Admin", url: "/halogate-admin/training-admin", icon: BookOpen },
       { title: "Settings", url: "/halogate-admin/settings", icon: Settings },
       { title: "API Docs", url: "/halogate-admin/api-docs", icon: FileText },
       { title: "Profile", url: "/halogate-admin/profile", icon: User },
@@ -211,7 +238,7 @@ interface AdminCommandCenterProps {
 export default function AdminCommandCenter({ children }: AdminCommandCenterProps) {
   const [location] = useLocation();
   const { user } = useAuth();
-  const [activeGroup, setActiveGroup] = useState<string | null>("audit");
+  const [activeGroup, setActiveGroup] = useState<string | null>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
