@@ -330,7 +330,7 @@ export default function Agreements() {
  type="button"
  variant="ghost"
  size="icon"
- onClick={() => remove(index)}
+ aria-label="Delete" onClick={() => remove(index)}
  data-testid={`button-remove-signatory-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> )}
  </div> ))}

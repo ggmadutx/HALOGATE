@@ -208,7 +208,7 @@ export default function FreeScanner() {
  ];
 
  return (
- <PublicLayout breadcrumbs={breadcrumbs}> <div className="container mx-auto px-4 py-12 max-w-6xl"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <div className="text-center mb-12"> <div className="mb-6 mx-auto"> <img 
+ <PublicLayout breadcrumbs={breadcrumbs}> <div className="container mx-auto px-4 py-12 max-w-6xl"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <div className="text-center mb-12"> <div className="mb-6 mx-auto"> <img 
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="w-16 h-16 mx-auto rounded-lg object-cover"

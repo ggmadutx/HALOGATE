@@ -397,11 +397,11 @@ function CalendarView({
   return (
     <div className="space-y-4" data-testid="calendar-view">
       <div className="flex items-center justify-between gap-4">
-        <Button variant="outline" size="icon" onClick={prevMonth} data-testid="button-prev-month">
+        <Button variant="outline" size="icon" onClick={prevMonth} data-testid="button-prev-month" aria-label="Previous">
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <h3 className="text-lg font-semibold" data-testid="text-current-month">{monthName}</h3>
-        <Button variant="outline" size="icon" onClick={nextMonth} data-testid="button-next-month">
+        <Button variant="outline" size="icon" onClick={nextMonth} data-testid="button-next-month" aria-label="Next">
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>

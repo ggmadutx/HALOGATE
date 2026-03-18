@@ -166,7 +166,7 @@ export function HelpButton({ pageKey }: HelpPanelProps) {
           variant="ghost" 
           size="icon"
           data-testid="button-help"
-        >
+         aria-label="Help">
           <HelpCircle className="w-5 h-5" />
         </Button>
       </SheetTrigger>

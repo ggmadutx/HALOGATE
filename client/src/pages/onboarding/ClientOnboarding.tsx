@@ -653,7 +653,7 @@ function TeamSetupStep({ data, update }: {
  data-testid={`input-member-email-${idx}`}
  /> </div> <div className="space-y-1"> <Label className="text-xs">Role</Label> <Select value={member.role} onValueChange={(v) => updateMember(idx, "role", v)}> <SelectTrigger data-testid={`select-member-role-${idx}`}> <SelectValue /> </SelectTrigger> <SelectContent> {TEAM_ROLES.map((r) => (
  <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem> ))}
- </SelectContent> </Select> </div> <Button variant="outline" size="icon" onClick={() => removeMember(idx)} data-testid={`button-remove-member-${idx}`}> <Trash2 className="w-4 h-4" /> </Button> </div> ))}
+ </SelectContent> </Select> </div> <Button variant="outline" size="icon" aria-label="Delete" onClick={() => removeMember(idx)} data-testid={`button-remove-member-${idx}`}> <Trash2 className="w-4 h-4" /> </Button> </div> ))}
  </div> <div className="space-y-3"> <Label>Notification Preferences</Label> <div className="flex gap-4 flex-wrap"> {([
  { key: "email" as const, label: "Email Notifications" },
  { key: "slack" as const, label: "Slack Notifications" },

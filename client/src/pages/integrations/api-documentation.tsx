@@ -65,7 +65,7 @@ function CodeBlock({ code, title }: { code: string; title?: string }) {
  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
  onClick={handleCopy}
  data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, '-') || 'code'}`}
- > <Copy className="w-4 h-4" /> </Button> </div> </div> );
+  aria-label="Copy"> <Copy className="w-4 h-4" /> </Button> </div> </div> );
 }
 
 function EndpointCard({ endpoint }: { endpoint: Endpoint }) {

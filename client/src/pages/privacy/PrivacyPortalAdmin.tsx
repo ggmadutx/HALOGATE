@@ -198,7 +198,7 @@ export default function PrivacyPortalAdmin() {
  /> </FormControl> </FormItem> )}
  /> {portalUrl && (
  <div className="p-4 bg-muted rounded-md"> <Label className="text-sm text-muted-foreground">Portal URL</Label> <div className="flex items-center gap-2 mt-1"> <code className="flex-1 text-sm font-mono bg-background px-2 py-1 rounded" data-testid="text-portal-url"> {portalUrl}
- </code> <Button variant="ghost" size="icon" onClick={copyPortalUrl} data-testid="button-copy-portal-url"> {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+ </code> <Button variant="ghost" size="icon" onClick={copyPortalUrl} data-testid="button-copy-portal-url" aria-label="Copy"> {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
  </Button> </div> </div> )}
 
  <div className="grid gap-4 md:grid-cols-2"> <FormField

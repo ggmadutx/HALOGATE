@@ -186,7 +186,7 @@ export function WidgetWrapper({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => toggleVisibility(id)}
+              aria-label="Close" onClick={() => toggleVisibility(id)}
               data-testid={`button-hide-widget-${id}`}
             >
               <X className="w-4 h-4" />

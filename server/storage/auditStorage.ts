@@ -116,7 +116,12 @@ export async function getMaturityAssessments(orgProfileId?: string): Promise<Mat
   return db.select().from(maturityAssessments).orderBy(desc(maturityAssessments.createdAt)).limit(200);
 }
 
-export async function getMaturityAssessment(id: string): Promise<MaturityAssessment | undefined> {
+export async function getMaturityAssessment(id: string, orgProfileId?: string): Promise<MaturityAssessment | undefined> {
+  if (orgProfileId) {
+    const [assessment] = await db.select().from(maturityAssessments).where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)));
+    return assessment;
+  }
+  logger.debug('[Security] getMaturityAssessment() called without orgProfileId - should only be used by platform admins');
   const [assessment] = await db.select().from(maturityAssessments).where(eq(maturityAssessments.id, id));
   return assessment;
 }
@@ -204,7 +209,12 @@ export async function getAuditFindings(orgProfileId?: string): Promise<AuditFind
   return db.select().from(auditFindings).orderBy(desc(auditFindings.createdAt));
 }
 
-export async function getAuditFinding(id: string): Promise<AuditFinding | undefined> {
+export async function getAuditFinding(id: string, orgProfileId?: string): Promise<AuditFinding | undefined> {
+  if (orgProfileId) {
+    const [finding] = await db.select().from(auditFindings).where(and(eq(auditFindings.id, id), eq(auditFindings.orgProfileId, orgProfileId)));
+    return finding;
+  }
+  logger.debug('[Security] getAuditFinding() called without orgProfileId - should only be used by platform admins');
   const [finding] = await db.select().from(auditFindings).where(eq(auditFindings.id, id));
   return finding;
 }

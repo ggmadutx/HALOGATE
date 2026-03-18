@@ -171,13 +171,13 @@ function CustomerAlertsTabContent() {
  <> <Button
  size="icon"
  variant="ghost"
- onClick={() => acknowledgeAlertMutation.mutate(alert.id)}
+ aria-label="View details" onClick={() => acknowledgeAlertMutation.mutate(alert.id)}
  disabled={acknowledgeAlertMutation.isPending}
  title="Acknowledge"
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => resolveAlertMutation.mutate(alert.id)}
+ aria-label="View details" onClick={() => resolveAlertMutation.mutate(alert.id)}
  disabled={resolveAlertMutation.isPending}
  title="Resolve"
  > <Check className="h-4 w-4" /> </Button> </> )}
@@ -185,7 +185,7 @@ function CustomerAlertsTabContent() {
  <Button
  size="icon"
  variant="ghost"
- onClick={() => resolveAlertMutation.mutate(alert.id)}
+ aria-label="View details" onClick={() => resolveAlertMutation.mutate(alert.id)}
  disabled={resolveAlertMutation.isPending}
  title="Resolve"
  > <Check className="h-4 w-4" /> </Button> )}

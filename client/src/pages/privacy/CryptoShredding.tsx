@@ -629,7 +629,7 @@ export default function CryptoShredding() {
  <Button
  variant="ghost"
  size="icon"
- onClick={() => {
+ aria-label="Delete" onClick={() => {
  setSelectedKey(key);
  setShowDeleteConfirm(true);
  }}

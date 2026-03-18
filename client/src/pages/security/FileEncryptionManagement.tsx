@@ -329,7 +329,7 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
- onClick={() => {
+ aria-label="View document" onClick={() => {
  setSelectedRotation(rotation);
  setDetailsDialogOpen(true);
  }}
@@ -337,7 +337,7 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  <Button
  variant="ghost"
  size="icon"
- onClick={() => rollbackRotationMutation.mutate(rotation.id)}
+ aria-label="View document" onClick={() => rollbackRotationMutation.mutate(rotation.id)}
  disabled={rollbackRotationMutation.isPending}
  > <AlertTriangle className="h-4 w-4" /> </Button> )}
  </div> </TableCell> </TableRow> );

@@ -327,28 +327,28 @@ function CampaignDetailsDialog({
  size="icon"
  variant="ghost"
  className="text-green-600"
- onClick={() => handleDecision(cert.id, "certified")}
+ aria-label="Action" onClick={() => handleDecision(cert.id, "certified")}
  title="Certify"
  data-testid={`button-certify-${cert.id}`}
  > <ShieldCheck className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  className="text-red-600"
- onClick={() => handleDecision(cert.id, "revoked")}
+ aria-label="Action" onClick={() => handleDecision(cert.id, "revoked")}
  title="Revoke"
  data-testid={`button-revoke-${cert.id}`}
  > <ShieldX className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  className="text-purple-600"
- onClick={() => handleDecision(cert.id, "modified")}
+ aria-label="Edit" onClick={() => handleDecision(cert.id, "modified")}
  title="Modify Role"
  data-testid={`button-modify-${cert.id}`}
  > <Edit3 className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  className="text-amber-600"
- onClick={() => handleDecision(cert.id, "escalated")}
+ aria-label="Action" onClick={() => handleDecision(cert.id, "escalated")}
  title="Escalate"
  data-testid={`button-escalate-${cert.id}`}
  > <ArrowUpCircle className="h-4 w-4" /> </Button> </> ) : (

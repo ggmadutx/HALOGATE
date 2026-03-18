@@ -786,12 +786,12 @@ export default function ConsentManagement() {
  </Badge> </TableCell> <TableCell className="text-right"> <div className="flex justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => handleEdit(category)}
+ aria-label="Edit" onClick={() => handleEdit(category)}
  data-testid={`button-edit-category-${category.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => {
+ aria-label="Edit" onClick={() => {
  if (confirm(`Delete "${category.name}" cookie category?`)) {
  deleteCategoryMutation.mutate(category.id);
  }
@@ -941,18 +941,18 @@ export default function ConsentManagement() {
  </TableCell> <TableCell className="capitalize">{scanner.scanFrequency || "weekly"}</TableCell> <TableCell className="text-right"> <div className="flex justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => triggerScanMutation.mutate(scanner.id)}
+ aria-label="Edit" onClick={() => triggerScanMutation.mutate(scanner.id)}
  disabled={triggerScanMutation.isPending || scanner.status === "scanning"}
  data-testid={`button-scan-now-${scanner.id}`}
  > <Play className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => handleViewResults(scanner.id)}
+ aria-label="Edit" onClick={() => handleViewResults(scanner.id)}
  data-testid={`button-view-results-${scanner.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteScannerMutation.mutate(scanner.id)}
+ aria-label="Edit" onClick={() => deleteScannerMutation.mutate(scanner.id)}
  disabled={deleteScannerMutation.isPending}
  data-testid={`button-delete-scanner-${scanner.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))
@@ -1064,12 +1064,12 @@ export default function ConsentManagement() {
  </Badge> </TableCell> <TableCell className="text-right"> <div className="flex justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => handleEditGeoRule(rule)}
+ aria-label="Edit" onClick={() => handleEditGeoRule(rule)}
  data-testid={`button-edit-geo-rule-${rule.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteGeoRuleMutation.mutate(rule.id)}
+ aria-label="Edit" onClick={() => deleteGeoRuleMutation.mutate(rule.id)}
  disabled={deleteGeoRuleMutation.isPending}
  data-testid={`button-delete-geo-rule-${rule.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))

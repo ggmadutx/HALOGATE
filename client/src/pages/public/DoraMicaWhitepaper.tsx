@@ -30,7 +30,7 @@ import {
 
 export default function DoraMicaWhitepaper() {
  return (
- <PublicLayout breadcrumbs={[{ label: "Insights", href: "/insights" }, { label: "DORA-MiCA Compliance Stack" }]}> <article className="py-16 px-4 sm:px-6" data-testid="dora-mica-whitepaper-page"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
+ <PublicLayout breadcrumbs={[{ label: "Insights", href: "/insights" }, { label: "DORA-MiCA Compliance Stack" }]}> <article className="py-16 px-4 sm:px-6" data-testid="dora-mica-whitepaper-page"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
  <div className="mb-12"> <div className="mb-6 flex flex-wrap items-center gap-3"> <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20"> <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
  </Badge> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Clock className="h-3 w-3" /> 25 min read
  </span> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Calendar className="h-3 w-3" /> February 2026

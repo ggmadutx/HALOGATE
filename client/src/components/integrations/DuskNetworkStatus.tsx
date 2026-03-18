@@ -109,7 +109,7 @@ export function DuskNetworkStatus({ network = 'mainnet', showDetails = true, com
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => refetch()}
+            aria-label="Refresh" onClick={() => refetch()}
             disabled={isFetching}
             className="h-8 w-8"
             data-testid="refresh-status"

@@ -1122,7 +1122,7 @@ export default function TemplateLibrary() {
  variant="ghost"
  className="h-6 w-6"
  data-testid={`button-deployment-actions-${deployment.id}`}
- > <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
+  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
  onClick={() => unpublishMutation.mutate([deployment.id])}
  disabled={unpublishMutation.isPending}
  className="text-destructive"

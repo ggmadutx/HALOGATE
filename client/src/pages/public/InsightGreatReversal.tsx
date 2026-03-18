@@ -79,7 +79,7 @@ export default function InsightGreatReversal() {
  { label: "Insights", href: "/insights" },
  { label: "The 90-Day Compliance Gap" },
  ]}
- > <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-great-reversal"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
+ > <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-great-reversal"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
  <div className="mb-12"> <div className="mb-6 flex flex-wrap items-center gap-3"> <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20"> <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
  </Badge> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Clock className="h-3 w-3" /> 35 min read
  </span> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Calendar className="h-3 w-3" /> February 2026

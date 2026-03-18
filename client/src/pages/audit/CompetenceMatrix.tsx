@@ -299,11 +299,11 @@ export default function CompetenceMatrix({ showHeader = true }: { showHeader?: b
  <TableRow key={entry.id} data-testid={`row-competence-${entry.id}`}> <TableCell className="font-medium"> <div className="flex items-center gap-2"> {entry.personnelName}
  {attestedSourceIds.has(entry.id?.toString()) && (
  <Link2 className="h-4 w-4 text-green-600 dark:text-green-400" data-testid={`icon-attested-${entry.id}`} /> )}
- </div> </TableCell> <TableCell>{entry.role}</TableCell> <TableCell>{entry.competenceArea}</TableCell> <TableCell>{entry.qualification}</TableCell> <TableCell><Badge variant="outline" className={PROFICIENCY_COLORS[entry.proficiencyLevel] || ""}>{entry.proficiencyLevel}</Badge></TableCell> <TableCell>{entry.lastAssessmentDate}</TableCell> <TableCell>{entry.nextAssessmentDate}</TableCell> <TableCell> <div className="flex items-center gap-1"> <Button size="icon" variant="ghost" onClick={() => openEdit(entry)} data-testid={`button-edit-competence-${entry.id}`}><Pencil className="h-4 w-4" /></Button> <Button size="icon" variant="ghost" onClick={() => deleteMutation.mutate(entry.id)} data-testid={`button-delete-competence-${entry.id}`}><Trash2 className="h-4 w-4" /></Button> {!attestedSourceIds.has(entry.id?.toString()) && (
+ </div> </TableCell> <TableCell>{entry.role}</TableCell> <TableCell>{entry.competenceArea}</TableCell> <TableCell>{entry.qualification}</TableCell> <TableCell><Badge variant="outline" className={PROFICIENCY_COLORS[entry.proficiencyLevel] || ""}>{entry.proficiencyLevel}</Badge></TableCell> <TableCell>{entry.lastAssessmentDate}</TableCell> <TableCell>{entry.nextAssessmentDate}</TableCell> <TableCell> <div className="flex items-center gap-1"> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => openEdit(entry)} data-testid={`button-edit-competence-${entry.id}`}><Pencil className="h-4 w-4" /></Button> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => deleteMutation.mutate(entry.id)} data-testid={`button-delete-competence-${entry.id}`}><Trash2 className="h-4 w-4" /></Button> {!attestedSourceIds.has(entry.id?.toString()) && (
  <Button
  size="icon"
  variant="ghost"
- onClick={() => handleAttest(entry)}
+ aria-label="Action" onClick={() => handleAttest(entry)}
  disabled={attestingIds.has(entry.id)}
  data-testid={`button-attest-competence-${entry.id}`}
  > <ShieldCheck className="h-4 w-4" /> </Button> )}

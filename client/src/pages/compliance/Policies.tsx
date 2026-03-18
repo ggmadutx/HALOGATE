@@ -471,7 +471,7 @@ export default function Policies() {
  variant="ghost"
  size="icon"
  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
- onClick={() => setSearchQuery("")}
+ aria-label="Close" onClick={() => setSearchQuery("")}
  data-testid="button-clear-search"
  > <X className="h-3 w-3" /> </Button> )}
  </div> <Select value={categoryFilter} onValueChange={setCategoryFilter}> <SelectTrigger className="w-full md:w-[180px]" data-testid="select-category-filter"> <Filter className="h-4 w-4 mr-2" /> <SelectValue placeholder="Category" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Categories</SelectItem> {documentCategories.map((cat) => (

@@ -97,10 +97,10 @@ function MaintenanceCard({ maintenance }: { maintenance: any }) {
 }
 
 export default function PlatformStatus() {
- const { data: summaryResp, isLoading: summaryLoading } = useQuery({ queryKey: ["/api/platform-status/summary"] });
- const { data: servicesResp, isLoading: servicesLoading } = useQuery({ queryKey: ["/api/platform-status/services"] });
- const { data: incidentsResp, isLoading: incidentsLoading } = useQuery({ queryKey: ["/api/platform-status/incidents"] });
- const { data: maintenanceResp, isLoading: maintenanceLoading } = useQuery({ queryKey: ["/api/platform-status/maintenance"] });
+ const { data: summaryResp, isLoading: summaryLoading } = useQuery({ queryKey: ["/api/platform-status/summary"], staleTime: 60 * 1000 });
+ const { data: servicesResp, isLoading: servicesLoading } = useQuery({ queryKey: ["/api/platform-status/services"], staleTime: 60 * 1000 });
+ const { data: incidentsResp, isLoading: incidentsLoading } = useQuery({ queryKey: ["/api/platform-status/incidents"], staleTime: 60 * 1000 });
+ const { data: maintenanceResp, isLoading: maintenanceLoading } = useQuery({ queryKey: ["/api/platform-status/maintenance"], staleTime: 60 * 1000 });
 
  const summary = (summaryResp as any)?.data;
  const services = (servicesResp as any)?.data || [];

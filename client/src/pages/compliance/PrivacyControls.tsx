@@ -511,27 +511,27 @@ function EvidenceListView({
  size="icon"
  title="View"
  data-testid={`button-view-evidence-${item.id}`}
- onClick={() => window.open(item.artifactPath || "", "_blank")}
+ aria-label="View details" onClick={() => window.open(item.artifactPath || "", "_blank")}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
  title="Download"
  data-testid={`button-download-evidence-${item.id}`}
- onClick={() => toast({ title: "Downloading", description: `Downloading evidence file:${item.fileName}` })}
+ aria-label="Download" onClick={() => toast({ title: "Downloading", description: `Downloading evidence file:${item.fileName}` })}
  > <Download className="h-4 w-4" /> </Button> </> )}
  {status === "pending" && (
  <Button
  variant="ghost"
  size="icon"
  title="Verify"
- onClick={() => onVerify(item.id)}
+ aria-label="Action" onClick={() => onVerify(item.id)}
  data-testid={`button-verify-evidence-${item.id}`}
  > <CheckCircle2 className="h-4 w-4 text-green-600" /> </Button> )}
  <Button
  variant="ghost"
  size="icon"
  title="Delete"
- onClick={() => onDelete(item.id)}
+ aria-label="Delete" onClick={() => onDelete(item.id)}
  data-testid={`button-delete-evidence-${item.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> </div> </TableCell> </TableRow> );
  })}

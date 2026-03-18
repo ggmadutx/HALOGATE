@@ -161,7 +161,7 @@ export default function TravelRuleGateway() {
  className="cursor-pointer"
  onClick={() => setShowOverview(!showOverview)}
  data-testid="button-toggle-overview"
- > <div className="flex items-center justify-between gap-2 flex-wrap"> <div className="flex items-center gap-2"> <Info className="h-5 w-5 text-muted-foreground" /> <CardTitle className="text-base">Learn about the Travel Rule</CardTitle> </div> <Button variant="ghost" size="icon" data-testid="button-expand-overview" onClick={() => setShowOverview(!showOverview)}> {showOverview ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+ > <div className="flex items-center justify-between gap-2 flex-wrap"> <div className="flex items-center gap-2"> <Info className="h-5 w-5 text-muted-foreground" /> <CardTitle className="text-base">Learn about the Travel Rule</CardTitle> </div> <Button variant="ghost" size="icon" data-testid="button-expand-overview" aria-label="Expand" onClick={() => setShowOverview(!showOverview)}> {showOverview ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
  </Button> </div> {!showOverview && (
  <CardDescription>FATF Recommendation 16 requires VASPs to</CardDescription> )}
  </CardHeader> {showOverview && (

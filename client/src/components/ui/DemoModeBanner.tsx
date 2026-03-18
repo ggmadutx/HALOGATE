@@ -27,6 +27,7 @@ export function DemoModeBanner({ label }: DemoModeBannerProps) {
       <Button 
         size="icon" 
         variant="ghost" 
+        aria-label="Close"
         onClick={() => setDismissed(true)}
         data-testid="button-dismiss-demo-banner"
       >

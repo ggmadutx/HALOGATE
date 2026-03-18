@@ -10,7 +10,7 @@ export default function RegulatoryNews() {
  const { isAuthenticated } = useAuth();
  
  const content = (
- <div data-testid="regulatory-news-page"> <main className="py-12 px-4"> <div className="max-w-4xl mx-auto"> <div className="mb-8"> <div className="flex flex-wrap items-center gap-3 mb-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div className="p-2 rounded-lg bg-primary/10"> <Newspaper className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title"> Regulatory News
+ <div data-testid="regulatory-news-page"> <main className="py-12 px-4"> <div className="max-w-4xl mx-auto"> <div className="mb-8"> <div className="flex flex-wrap items-center gap-3 mb-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div className="p-2 rounded-lg bg-primary/10"> <Newspaper className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title"> Regulatory News
  </h1> <p className="text-muted-foreground">Stay informed on the latest privacy and compliance</p> </div> </div> <div className="flex flex-wrap gap-2" data-testid="regulation-badges"> {["GDPR", "CCPA", "MiCA", "DORA", "HIPAA", "State Laws"].map(reg => (
  <Badge key={reg} variant="secondary" className="text-xs" data-testid={`badge-${reg.toLowerCase().replace(/\s/g, "-")}`}> {reg}
  </Badge> ))}

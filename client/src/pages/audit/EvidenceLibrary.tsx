@@ -472,7 +472,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  size="icon"
  variant="ghost"
  className="h-6 w-6"
- onClick={() => window.open((item as any).attestationExplorerUrl, "_blank")}
+ aria-label="Action" onClick={() => window.open((item as any).attestationExplorerUrl, "_blank")}
  data-testid={`link-explorer-${item.id}`}
  > <ExternalLinkIcon className="h-3 w-3" /> </Button> )}
  </div> );
@@ -498,14 +498,14 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  <Button 
  size="icon" 
  variant="ghost"
- onClick={() => window.open(item.fileUrl!, "_blank")}
+ aria-label="Action" onClick={() => window.open(item.fileUrl!, "_blank")}
  data-testid={`button-view-${item.id}`}
  > <ExternalLinkIcon className="h-4 w-4" /> </Button> )}
  {((item as any).attestationStatus !== "anchored") && (
  <Button
  size="icon"
  variant="ghost"
- onClick={() => attestMutation.mutate(item.id)}
+ aria-label="Security" onClick={() => attestMutation.mutate(item.id)}
  disabled={attestMutation.isPending}
  data-testid={`button-attest-${item.id}`}
  > <Shield className="h-4 w-4" /> </Button> )}
@@ -513,19 +513,19 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  <Button
  size="icon"
  variant="ghost"
- onClick={() => verifyMutation.mutate(item.id)}
+ aria-label="Security" onClick={() => verifyMutation.mutate(item.id)}
  disabled={verifyMutation.isPending}
  data-testid={`button-verify-${item.id}`}
  > <CheckCircle2 className="h-4 w-4" /> </Button> )}
  <Button 
  size="icon" 
  variant="ghost"
- onClick={() => handleLinkEvidence(item)}
+ aria-label="Action" onClick={() => handleLinkEvidence(item)}
  data-testid={`button-link-${item.id}`}
  > <Link2 className="h-4 w-4" /> </Button> <Button 
  size="icon" 
  variant="ghost"
- onClick={() => deleteEvidenceMutation.mutate(item.id)}
+ aria-label="Action" onClick={() => deleteEvidenceMutation.mutate(item.id)}
  data-testid={`button-delete-${item.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))
  )}

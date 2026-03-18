@@ -168,7 +168,7 @@ function ApiKeysTable({
  <Button
  variant="ghost"
  size="icon"
- onClick={() => onRevoke(row)}
+ aria-label="Delete" onClick={() => onRevoke(row)}
  data-testid={`button-revoke-${row.id}`}
  aria-label={`Revoke API key ${row.name}`}
  > <Trash2 className="w-4 h-4 text-destructive" /> </Button> )},
@@ -353,7 +353,7 @@ function ShowKeyDialog({
  size="icon"
  onClick={handleCopy}
  data-testid="button-copy-key"
- > {copied ? (
+  aria-label="Copy"> {copied ? (
  <Check className="w-4 h-4 text-primary" /> ) : (
  <Copy className="w-4 h-4" /> )}
  </Button> </div> </div> <div className="grid grid-cols-2 gap-4 text-sm"> <div> <span className="text-muted-foreground">Name:</span> <p className="font-medium" data-testid="text-key-name">{keyData?.name}</p> </div> <div> <span className="text-muted-foreground">Scopes:</span> <div className="flex flex-wrap gap-1 mt-1"> {keyData?.scopes.map((scope) => (

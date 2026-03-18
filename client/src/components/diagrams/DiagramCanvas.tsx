@@ -191,19 +191,19 @@ export function DiagramCanvas({
               </Button>
             )}
             {!isLocked && (
-              <Button size="icon" variant="ghost" onClick={handleDeleteSelected} data-testid="button-delete-selected">
+              <Button size="icon" variant="ghost" onClick={handleDeleteSelected} data-testid="button-delete-selected" aria-label="Delete">
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             )}
             <Button
               size="icon"
               variant="ghost"
-              onClick={() => setIsLocked(!isLocked)}
+              aria-label="Lock" onClick={() => setIsLocked(!isLocked)}
               data-testid="button-toggle-lock"
             >
               {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
             </Button>
-            <Button size="icon" variant="ghost" onClick={handleFitView} data-testid="button-fit-view">
+            <Button size="icon" variant="ghost" onClick={handleFitView} data-testid="button-fit-view" aria-label="Maximize">
               <Maximize2 className="h-3.5 w-3.5" />
             </Button>
             {onSave && !isLocked && (
@@ -212,7 +212,7 @@ export function DiagramCanvas({
                 Save
               </Button>
             )}
-            <Button size="icon" variant="ghost" onClick={handleExport} data-testid="button-export-diagram">
+            <Button size="icon" variant="ghost" onClick={handleExport} data-testid="button-export-diagram" aria-label="Download">
               <Download className="h-3.5 w-3.5" />
             </Button>
             {toolbarExtra}

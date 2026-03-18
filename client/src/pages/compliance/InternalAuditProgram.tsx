@@ -261,7 +261,7 @@ function AuditScheduleTab() {
  </TableCell> <TableCell> <Button
  size="icon"
  variant="ghost"
- onClick={() => { setEditAudit(audit); setEditOpen(true); }}
+ aria-label="Edit" onClick={() => { setEditAudit(audit); setEditOpen(true); }}
  data-testid={`button-edit-schedule-${audit.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}
@@ -302,7 +302,7 @@ function AuditDetailsTab() {
  </Badge> </div> <div className="flex items-center gap-2"> <Button
  size="icon"
  variant="ghost"
- onClick={(e) => { e.stopPropagation(); setEditAudit(audit); setEditOpen(true); }}
+ aria-label="Edit" onClick={(e) => { e.stopPropagation(); setEditAudit(audit); setEditOpen(true); }}
  data-testid={`button-edit-audit-${audit.id}`}
  > <Pencil className="h-4 w-4" /> </Button> {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
  </div> </CardHeader> {isExpanded && (

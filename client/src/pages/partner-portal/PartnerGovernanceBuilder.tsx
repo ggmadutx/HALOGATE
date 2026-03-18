@@ -532,7 +532,7 @@ export default function PartnerGovernanceBuilder() {
  /> <Button
  variant="ghost"
  size="icon"
- onClick={() => removeWallet(wallet.id)}
+ aria-label="Delete" onClick={() => removeWallet(wallet.id)}
  data-testid={`button-remove-wallet-${wallet.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
  <Button variant="outline" onClick={addWallet} data-testid="button-add-wallet"> <Plus className="h-4 w-4 mr-2" /> Add Wallet
@@ -560,7 +560,7 @@ export default function PartnerGovernanceBuilder() {
  /> <Button
  variant="ghost"
  size="icon"
- onClick={() => removeMultisig(multisig.id)}
+ aria-label="Delete" onClick={() => removeMultisig(multisig.id)}
  data-testid={`button-remove-multisig-${multisig.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
  <Button variant="outline" onClick={addMultisig} data-testid="button-add-multisig"> <Plus className="h-4 w-4 mr-2" /> Add Multisig
@@ -587,7 +587,7 @@ export default function PartnerGovernanceBuilder() {
  </SelectContent> </Select> <Button
  variant="ghost"
  size="icon"
- onClick={() => removeContract(contract.id)}
+ aria-label="Delete" onClick={() => removeContract(contract.id)}
  data-testid={`button-remove-contract-${contract.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
  <Button variant="outline" onClick={addContract} data-testid="button-add-contract"> <Plus className="h-4 w-4 mr-2" /> Add Contract

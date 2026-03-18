@@ -20,7 +20,7 @@ import {
 
 export default function CaseStudies() {
  return (
- <PublicLayout breadcrumbs={[{ label: "Case Studies" }]}> <div data-testid="case-studies-page"> <div className="max-w-4xl mx-auto pt-6 px-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Hero Section */}
+ <PublicLayout breadcrumbs={[{ label: "Case Studies" }]}> <div data-testid="case-studies-page"> <div className="max-w-4xl mx-auto pt-6 px-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Hero Section */}
  <section className="relative py-24 px-6 overflow-hidden" data-testid="section-hero"> <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" /> <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" /> <div className="max-w-4xl mx-auto text-center relative"> <Badge
  variant="outline"
  className="mb-6 border-primary/40 bg-primary/10 text-primary px-4 py-1.5"

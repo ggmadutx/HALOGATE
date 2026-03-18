@@ -133,7 +133,7 @@ export default function PartnerShowcase() {
  </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-login"> <a href="/login"> Sign In
  <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> )}
 
- <main> <div className="px-4 pt-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/partner-program"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <section 
+ <main> <div className="px-4 pt-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/partner-program"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <section 
  className="relative py-20 px-4 overflow-hidden"
  data-testid="section-hero"
  > <div 

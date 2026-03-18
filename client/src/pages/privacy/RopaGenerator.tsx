@@ -529,12 +529,12 @@ export default function RopaGenerator() {
  </TableCell> <TableCell className="text-right"> <div className="flex justify-end gap-1"> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleViewDetails(record)}
+ aria-label="View details" onClick={() => handleViewDetails(record)}
  data-testid={`button-view-${record.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleEdit(record)}
+ aria-label="View details" onClick={() => handleEdit(record)}
  data-testid={`button-edit-${record.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))
  )}

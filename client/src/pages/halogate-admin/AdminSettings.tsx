@@ -121,6 +121,7 @@ export default function AdminSettings() {
 
  const { data: currentSettings, isLoading, refetch } = useQuery({
  queryKey: ["/api/admin/platform-settings"],
+ staleTime: 5 * 60 * 1000,
  select: (data: any) => data});
 
  const savePlatformMutation = useMutation({
@@ -171,7 +172,7 @@ export default function AdminSettings() {
  };
 
  return (
- <div className="space-y-6" data-testid="admin-settings-page"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-to-admin"> <Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <Breadcrumb> <BreadcrumbList> <BreadcrumbItem> <BreadcrumbLink asChild> <Link href="/halogate-admin">Admin Portal</Link> </BreadcrumbLink> </BreadcrumbItem> <BreadcrumbSeparator /> <BreadcrumbItem> <BreadcrumbPage>Settings</BreadcrumbPage> </BreadcrumbItem> </BreadcrumbList> </Breadcrumb> </div> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Platform Settings</h1> <p className="text-muted-foreground">Configure system-wide settings and preferences</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-settings"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
+ <div className="space-y-6" data-testid="admin-settings-page"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" aria-label="Back to admin" asChild data-testid="button-back-to-admin"> <Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <Breadcrumb> <BreadcrumbList> <BreadcrumbItem> <BreadcrumbLink asChild> <Link href="/halogate-admin">Admin Portal</Link> </BreadcrumbLink> </BreadcrumbItem> <BreadcrumbSeparator /> <BreadcrumbItem> <BreadcrumbPage>Settings</BreadcrumbPage> </BreadcrumbItem> </BreadcrumbList> </Breadcrumb> </div> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Platform Settings</h1> <p className="text-muted-foreground">Configure system-wide settings and preferences</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-settings"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
  </Button> <Button
  onClick={handleSaveAll}
  disabled={savePlatformMutation.isPending}

@@ -302,12 +302,12 @@ export default function ConsentPreferenceCenter() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
  size="icon" 
- onClick={() => handleView(pref)}
+ aria-label="View details" onClick={() => handleView(pref)}
  data-testid={`button-view-${pref.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon" 
- onClick={() => handleEdit(pref)}
+ aria-label="View details" onClick={() => handleEdit(pref)}
  data-testid={`button-edit-${pref.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}

@@ -141,7 +141,7 @@ export default function PartnerDemoAccess() {
  }
 
  return (
- <div className="p-6 space-y-6 max-w-6xl mx-auto"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Button asChild variant="ghost" size="icon" data-testid="partner-button-back"> <Link href="/partners/dashboard"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="partner-text-page-title"> <Link2 className="h-6 w-6 text-primary" /> Demo Access Links
+ <div className="p-6 space-y-6 max-w-6xl mx-auto"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Button asChild variant="ghost" size="icon" data-testid="partner-button-back" aria-label="Go back"> <Link href="/partners/dashboard"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="partner-text-page-title"> <Link2 className="h-6 w-6 text-primary" /> Demo Access Links
  </h1> <p className="text-muted-foreground mt-1" data-testid="partner-text-page-description">Create and share demo links with your prospects</p> </div> </div> <Button
  onClick={() => setShowCreateDialog(true)}
  data-testid="partner-button-create-demo-link"
@@ -175,14 +175,14 @@ export default function PartnerDemoAccess() {
  </td> <td className="py-3 pr-4"> <StatusBadge status={status} /> </td> <td className="py-3"> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleCopyLink(entry.link.token)}
+ aria-label="Copy" onClick={() => handleCopyLink(entry.link.token)}
  disabled={status === "revoked"}
  data-testid={`partner-button-copy-link-${entry.link.id}`}
  > <Copy className="h-4 w-4" /> </Button> {status === "active" && (
  <Button
  variant="ghost"
  size="icon"
- onClick={() => revokeMutation.mutate(entry.link.id)}
+ aria-label="Copy" onClick={() => revokeMutation.mutate(entry.link.id)}
  disabled={revokeMutation.isPending}
  data-testid={`partner-button-revoke-link-${entry.link.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> )}
@@ -239,7 +239,7 @@ export default function PartnerDemoAccess() {
  /> <Button
  variant="outline"
  size="icon"
- onClick={() => {
+ aria-label="Copy" onClick={() => {
  if (newLink?.url) {
  navigator.clipboard.writeText(newLink.url).then(() => {
  toast({ title: "Link copied to clipboard" });

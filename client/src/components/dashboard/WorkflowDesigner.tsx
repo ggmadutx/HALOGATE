@@ -338,7 +338,7 @@ function StepConfigPanel({
     <div className="w-80 border-l bg-muted/30 flex flex-col">
       <div className="p-4 border-b flex items-center justify-between gap-2">
         <h3 className="font-semibold text-sm">Step Configuration</h3>
-        <Button size="icon" variant="ghost" onClick={onClose} data-testid="button-close-config">
+        <Button size="icon" variant="ghost" onClick={onClose} data-testid="button-close-config" aria-label="Close">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -683,11 +683,11 @@ export function WorkflowDesigner({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button size="icon" variant="outline" onClick={handleZoomOut} data-testid="button-zoom-out">
+            <Button size="icon" variant="outline" onClick={handleZoomOut} data-testid="button-zoom-out" aria-label="Zoom out">
               <ZoomOut className="h-4 w-4" />
             </Button>
             <span className="text-sm text-muted-foreground w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <Button size="icon" variant="outline" onClick={handleZoomIn} data-testid="button-zoom-in">
+            <Button size="icon" variant="outline" onClick={handleZoomIn} data-testid="button-zoom-in" aria-label="Zoom in">
               <ZoomIn className="h-4 w-4" />
             </Button>
             {!readOnly && (

@@ -378,17 +378,17 @@ export function ThirdPartyRiskTab() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => setSelectedVendor(vendor)}
+ aria-label="View details" onClick={() => setSelectedVendor(vendor)}
  data-testid={`button-view-${vendor.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => openEditDialog(vendor)}
+ aria-label="View details" onClick={() => openEditDialog(vendor)}
  data-testid={`button-edit-${vendor.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteVendorMutation.mutate(vendor.id)}
+ aria-label="View details" onClick={() => deleteVendorMutation.mutate(vendor.id)}
  data-testid={`button-delete-${vendor.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}

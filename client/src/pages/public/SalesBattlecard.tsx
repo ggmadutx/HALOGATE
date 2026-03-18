@@ -182,7 +182,7 @@ export default function SalesBattlecard() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back"> <Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-battlecard-title"> Sales Battlecard
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-battlecard-title"> Sales Battlecard
  </h1> <p className="text-muted-foreground">Competitive positioning guide for reseller partners</p> </div> </div> <Button
  variant="outline"
  onClick={handleExportPdf}
@@ -205,7 +205,7 @@ export default function SalesBattlecard() {
  </Badge> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => copyToClipboard(diff.pitch)}
+ aria-label="Copy" onClick={() => copyToClipboard(diff.pitch)}
  className="opacity-0 group-hover:opacity-100 transition-opacity"
  > <Copy className="h-4 w-4" /> </Button> </div> <CardTitle className="flex items-center gap-2"> <Icon className={`h-5 w-5 ${diff.color}`} /> {diff.title}
  </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground italic"> "{diff.pitch}"
@@ -232,7 +232,7 @@ export default function SalesBattlecard() {
  </CardTitle> </div> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => copyToClipboard(handler.response)}
+ aria-label="Copy" onClick={() => copyToClipboard(handler.response)}
  className="opacity-0 group-hover:opacity-100 transition-opacity"
  > <Copy className="h-4 w-4" /> </Button> </div> </CardHeader> <CardContent> <div className="flex items-start gap-3 pl-12"> <div className="p-2 rounded-md bg-green-500/10"> <Icon className="h-5 w-5 text-green-500" /> </div> <p className="text-sm text-muted-foreground"> {handler.response}
  </p> </div> </CardContent> </Card> );

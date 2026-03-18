@@ -621,7 +621,7 @@ function CreateInvoiceDialog({
  type="button"
  variant="ghost"
  size="icon"
- onClick={() => remove(index)}
+ aria-label="Delete" onClick={() => remove(index)}
  disabled={fields.length === 1}
  data-testid={`button-remove-line-item-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </div> );
@@ -950,6 +950,7 @@ function OverviewTab() {
  data={paymentMethods}
  cx="50%"
  cy="50%"
+ innerRadius={60}
  outerRadius={100}
  paddingAngle={2}
  dataKey="count"
@@ -1128,7 +1129,7 @@ function AccountsTab() {
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleViewAccount(account)}
+ aria-label="Settings" onClick={() => handleViewAccount(account)}
  data-testid={`button-account-settings-${account.id}`}
  > <Settings className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (
@@ -1415,7 +1416,7 @@ function InvoicesTab() {
  variant="ghost"
  size="icon"
  data-testid={`button-invoice-actions-${invoice.id}`}
- > <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-invoice-actions-${invoice.id}`}> {(invoice.status === "draft" || invoice.status === "pending") && (
+  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-invoice-actions-${invoice.id}`}> {(invoice.status === "draft" || invoice.status === "pending") && (
  <DropdownMenuItem
  onClick={() => sendInvoiceMutation.mutate(invoice.id)}
  disabled={sendInvoiceMutation.isPending}
@@ -1601,7 +1602,7 @@ function PaymentsTab() {
  </Badge> </TableCell> <TableCell>{formatDate(payment.paymentDate)}</TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleViewPayment(payment)}
+ aria-label="Settings" onClick={() => handleViewPayment(payment)}
  data-testid={`button-view-payment-${payment.id}`}
  > <FileText className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (

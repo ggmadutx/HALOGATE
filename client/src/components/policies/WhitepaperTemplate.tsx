@@ -130,7 +130,7 @@ export function WhitepaperTemplate({
       <article className="py-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
-            <Button asChild variant="ghost" size="icon" data-testid="button-back">
+            <Button asChild variant="ghost" size="icon" data-testid="button-back" aria-label="Go back">
               <Link href="/insights">
                 <ArrowLeft className="h-5 w-5" />
               </Link>

@@ -591,7 +591,7 @@ function SupportTicketsTab() {
  <div className="space-y-6"> <div className="flex items-center gap-4"> <Button
  variant="ghost"
  size="icon"
- onClick={() => setSelectedTicketId(null)}
+ aria-label="Go back" onClick={() => setSelectedTicketId(null)}
  data-testid="button-back-to-list"
  > <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1"> <div className="flex items-center gap-2 flex-wrap"> <h1 className="text-2xl font-semibold" data-testid="text-ticket-number"> {selectedTicket.ticketNumber}
  </h1> <Badge variant={getTicketBadgeVariant((selectedTicket.status as TicketStatus) || "open")}> {getTicketLabel((selectedTicket.status as TicketStatus) || "open")}
@@ -630,7 +630,7 @@ function SupportTicketsTab() {
  size="icon"
  className="self-end"
  data-testid="button-send-comment"
- > <Send className="h-4 w-4" /> </Button> </div> )}
+  aria-label="Send"> <Send className="h-4 w-4" /> </Button> </div> )}
  </CardContent> </Card> </div> <div className="space-y-4"> <Card> <CardHeader> <CardTitle className="text-lg">Ticket Details</CardTitle> </CardHeader> <CardContent className="space-y-4 text-sm"> <div className="flex justify-between gap-2"> <span className="text-muted-foreground">Category</span> <span className="font-medium" data-testid="text-ticket-category"> {categoryConfig[selectedTicket.category]?.label || selectedTicket.category}
  </span> </div> <div className="flex justify-between gap-2"> <span className="text-muted-foreground">Created</span> <span className="font-medium" data-testid="text-ticket-created"> {selectedTicket.createdAt
  ? format(new Date(selectedTicket.createdAt), "MMM d, yyyy h:mm a")

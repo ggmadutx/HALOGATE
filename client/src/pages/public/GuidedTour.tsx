@@ -253,7 +253,7 @@ export default function GuidedTour() {
  alt="Halogate logo" 
  className="h-10 w-10 rounded-lg object-cover"
  /> <span className="font-bold text-lg tracking-tight">Halogate</span> </div> </Link> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="hidden sm:flex" data-testid="badge-step-indicator"> Step {currentIndex + 1} of {totalSteps}
- </Badge> <ThemeToggle /> <Button asChild variant="ghost" size="icon" data-testid="button-close-tour"> <Link href="/"> <X className="h-5 w-5" /> </Link> </Button> </div> </div> <div className="px-6 pb-2"> <Progress value={progressPercent} className="h-1" data-testid="progress-tour" /> </div> </header> <main className="max-w-6xl mx-auto px-6 py-12"> <AnimatePresence mode="wait"> <motion.div
+ </Badge> <ThemeToggle /> <Button asChild variant="ghost" size="icon" data-testid="button-close-tour" aria-label="Close"> <Link href="/"> <X className="h-5 w-5" /> </Link> </Button> </div> </div> <div className="px-6 pb-2"> <Progress value={progressPercent} className="h-1" data-testid="progress-tour" /> </div> </header> <main className="max-w-6xl mx-auto px-6 py-12"> <AnimatePresence mode="wait"> <motion.div
  key={currentStep}
  initial={{ opacity: 0, x: 50 }}
  animate={{ opacity: 1, x: 0 }}

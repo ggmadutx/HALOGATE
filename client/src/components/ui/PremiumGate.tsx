@@ -126,7 +126,7 @@ function PreviewBanner({
             className="h-6 w-6 text-amber-950"
             onClick={onClose}
             data-testid="button-close-preview"
-          >
+           aria-label="Close">
             <X className="h-4 w-4" />
           </Button>
         </div>

@@ -445,7 +445,7 @@ function MaturityAssessmentContent({ showHeader = true }: { showHeader?: boolean
  const chartData = getChartData();
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" onClick={() => { setSelectedAssessment(null); setLocalResponses({}); }}> <ArrowLeft className="h-4 w-4" /> </Button> <div> <h1 className="text-2xl font-bold">Privacy Maturity Assessment</h1> <p className="text-sm text-muted-foreground"> {currentAssessment?.assessmentNumber || "New Assessment"}
+ <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => { setSelectedAssessment(null); setLocalResponses({}); }}> <ArrowLeft className="h-4 w-4" /> </Button> <div> <h1 className="text-2xl font-bold">Privacy Maturity Assessment</h1> <p className="text-sm text-muted-foreground"> {currentAssessment?.assessmentNumber || "New Assessment"}
  </p> </div> </div> <div className="flex flex-wrap items-center gap-3"> <Button
  variant="outline"
  size="sm"

@@ -390,7 +390,7 @@ export default function InternalAuditManagement() {
  </Badge> </TableCell> <TableCell> <Badge variant="outline" data-testid={`badge-findings-count-${plan.id}`}>{plan.findingsCount}</Badge> </TableCell> <TableCell> <Button
  size="icon"
  variant="ghost"
- onClick={() => setExpandedPlanId(isExpanded ? null : plan.id)}
+ aria-label="Expand" onClick={() => setExpandedPlanId(isExpanded ? null : plan.id)}
  data-testid={`button-expand-plan-${plan.id}`}
  > {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
  </Button> </TableCell> </TableRow> {isExpanded && (
@@ -423,7 +423,7 @@ export default function InternalAuditManagement() {
  </Badge> </TableCell> <TableCell className="font-medium max-w-[250px]"> <span className="line-clamp-1">{finding.title}</span> </TableCell> <TableCell> <Badge variant="outline" className={SEVERITY_COLORS[finding.severity] || ""} data-testid={`badge-finding-severity-${finding.id}`}> {finding.severity}
  </Badge> </TableCell> <TableCell> <Badge variant="outline" className={FINDING_STATUS_COLORS[finding.status] || ""} data-testid={`badge-finding-status-${finding.id}`}> {finding.status}
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground">{finding.clauseRef}</TableCell> <TableCell className="text-sm">{finding.assignee}</TableCell> <TableCell className={`text-sm ${isOverdue(finding.dueDate) && finding.status !== "closed" && finding.status !== "verified" ? "text-red-600 dark:text-red-400 font-medium" : ""}`}> {formatDate(finding.dueDate)}
- </TableCell> <TableCell> <Button size="icon" variant="ghost" onClick={() => handleEditFinding(finding)} data-testid={`button-edit-finding-${finding.id}`}> <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
+ </TableCell> <TableCell> <Button size="icon" variant="ghost" aria-label="View details" onClick={() => handleEditFinding(finding)} data-testid={`button-edit-finding-${finding.id}`}> <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  {(!findings || findings.length === 0) && (
  <TableRow> <TableCell colSpan={8} className="text-center text-muted-foreground py-8"> No findings found
  </TableCell> </TableRow> )}

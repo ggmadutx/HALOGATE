@@ -54,7 +54,7 @@ export default function CookiePolicy() {
 
  return (
  <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-[#0d1117]"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-4xl mx-auto"> <Badge className="mb-6 bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide"> Last Updated: March 2026
- </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Cookie Transparency
+ </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Cookie Transparency
  </h1> </div> <p className="text-xl text-[#A0B1C0] mb-8"> Minimal tracking, maximum transparency. We use only the cookies essential to you with a secure, functional experience.
  </p> <div className="flex flex-wrap gap-3 mb-12"> <Badge variant="outline" className="border-[#64FFDA]/30 text-[#64FFDA]"> <CheckCircle2 className="w-3 h-3 mr-1" /> Privacy-First
  </Badge> <Badge variant="outline" className="border-[#64FFDA]/30 text-[#64FFDA]"> <Lock className="w-3 h-3 mr-1" /> No Tracking Ads

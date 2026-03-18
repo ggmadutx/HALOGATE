@@ -188,7 +188,7 @@ export default function DiagramHub() {
  variant="ghost"
  size="icon"
  className="text-muted-foreground"
- onClick={(e) => {
+ aria-label="Delete" onClick={(e) => {
  e.preventDefault();
  e.stopPropagation();
  setDeleteTarget(diagram);

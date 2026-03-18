@@ -600,7 +600,7 @@ export default function VendorManagement() {
  }
  return <span className="text-muted-foreground">Not scheduled</span>;
  })()}
- </TableCell> <TableCell> <PrivacyScoreIndicator score={vendor.riskScore} /> </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${vendor.id}`}> <MoreHorizontal className="h-4 w-4" /> <span className="sr-only">Open menu</span> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuLabel>Actions</DropdownMenuLabel> <DropdownMenuItem 
+ </TableCell> <TableCell> <PrivacyScoreIndicator score={vendor.riskScore} /> </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${vendor.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> <span className="sr-only">Open menu</span> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuLabel>Actions</DropdownMenuLabel> <DropdownMenuItem 
  onClick={(e) => {
  e.stopPropagation();
  setSelectedVendor(vendor);

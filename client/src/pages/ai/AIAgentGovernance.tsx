@@ -226,7 +226,7 @@ export default function AIAgentGovernance() {
  data-testid="button-refresh-data"
  variant="outline"
  size="icon"
- onClick={() => {
+ aria-label="Action" onClick={() => {
  queryClient.invalidateQueries({ queryKey: ["/api/ai-agent-governance/agents"] });
  queryClient.invalidateQueries({ queryKey: ["/api/ai-agent-governance/control-mappings"] });
  queryClient.invalidateQueries({ queryKey: ["/api/ai-agent-governance/audit-events"] });

@@ -720,7 +720,7 @@ export default function DataDiscovery() {
  disabled={source.connectionStatus !== "connected" || triggerScanMutation.isPending}
  data-testid={`button-scan-${source.id}`}
  > <Play className="h-4 w-4 mr-1" /> Scan
- </Button> <Button variant="ghost" size="icon" data-testid={`button-settings-${source.id}`} onClick={() => toast({ title: "Data Source Settings", description: `Configure settings for${source.name}` })}> <Settings className="h-4 w-4" /> </Button> </div> </div> </div> );
+ </Button> <Button variant="ghost" size="icon" data-testid={`button-settings-${source.id}`} aria-label="Settings" onClick={() => toast({ title: "Data Source Settings", description: `Configure settings for${source.name}` })}> <Settings className="h-4 w-4" /> </Button> </div> </div> </div> );
  })}
  </div> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="scans" className="space-y-4"> <Card> <CardHeader> <CardTitle>Scan History</CardTitle> <CardDescription>Recent and ongoing data discovery scans</CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Data Source</TableHead> <TableHead>Status</TableHead> <TableHead>Started</TableHead> <TableHead>Completed</TableHead> <TableHead>Findings</TableHead> <TableHead>Progress</TableHead> </TableRow> </TableHeader> <TableBody> {mockScans.map((scan) => (
@@ -744,13 +744,13 @@ export default function DataDiscovery() {
  > <SelectTrigger className="w-[130px] h-8" data-testid={`select-classification-${finding.id}`}> <SelectValue> <ClassificationBadge classification={finding.classification} /> </SelectValue> </SelectTrigger> <SelectContent> <SelectItem value="public"> <ClassificationBadge classification="public" /> </SelectItem> <SelectItem value="internal"> <ClassificationBadge classification="internal" /> </SelectItem> <SelectItem value="confidential"> <ClassificationBadge classification="confidential" /> </SelectItem> <SelectItem value="secret"> <ClassificationBadge classification="secret" /> </SelectItem> </SelectContent> </Select> </TableCell> <TableCell><SeverityBadge severity={finding.severity} /></TableCell> <TableCell><FindingStatusBadge status={finding.status} /></TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => openAssignDialog(finding)}
+ aria-label="Action" onClick={() => openAssignDialog(finding)}
  disabled={finding.status === "remediated"}
  data-testid={`button-assign-${finding.id}`}
  > <UserCheck className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon" 
- onClick={() => openDetailDialog(finding)}
+ aria-label="View details" onClick={() => openDetailDialog(finding)}
  data-testid={`button-view-${finding.id}`}
  > <Eye className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </CardContent> </Card> </TabsContent> <TabsContent value="heatmap" className="space-y-4"> <ClassificationHeatmap findings={mockFindings} dataSources={mockDataSources} /> <Card> <CardHeader> <CardTitle>PII Categories Detected</CardTitle> <CardDescription>Types of personally identifiable information found</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" data-testid="pii-categories-grid"> {PII_CATEGORIES.map(category => {

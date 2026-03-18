@@ -501,9 +501,9 @@ export default function ClientEscalations() {
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => setSelectedEscalation(escalation)}
+ aria-label="View details" onClick={() => setSelectedEscalation(escalation)}
  data-testid={`button-view-${escalation.id}`}
- > <Eye className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" onClick={() => {
+ > <Eye className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" aria-label="Action" onClick={() => {
  setSelectedEscalation(escalation);
  toast({ title: "Add Comment", description: `Opening notes for escalation #${escalation.id}` });
  }} data-testid={`button-comment-${escalation.id}`}> <MessageSquare className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );

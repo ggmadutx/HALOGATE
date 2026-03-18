@@ -318,7 +318,7 @@ export default function LGPDCompliance() {
  key={template.id} 
  className="flex items-center justify-between gap-2 p-3 border rounded-md"
  data-testid={`template-${template.id}`}
- > <div className="min-w-0"> <p className="font-medium truncate">{template.name}</p> <p className="text-xs text-muted-foreground">{template.framework}</p> </div> <Button variant="ghost" size="icon" onClick={() => {
+ > <div className="min-w-0"> <p className="font-medium truncate">{template.name}</p> <p className="text-xs text-muted-foreground">{template.framework}</p> </div> <Button variant="ghost" size="icon" aria-label="Action" onClick={() => {
  const blob = new Blob([JSON.stringify(template, null, 2)], { type: "application/json" });
  const url = URL.createObjectURL(blob);
  const a = document.createElement("a");
@@ -339,7 +339,7 @@ export default function LGPDCompliance() {
  key={template.id} 
  className="flex items-center justify-between gap-2 p-3 border rounded-md"
  data-testid={`assessment-${template.id}`}
- > <div className="min-w-0"> <p className="font-medium truncate">{template.name}</p> <div className="flex flex-wrap items-center gap-2 mt-1"> <Badge variant="secondary" className="text-xs">{template.estimatedTime}</Badge> <span className="text-xs text-muted-foreground">{template.sections} sections</span> </div> </div> <Button variant="ghost" size="icon" onClick={() => {
+ > <div className="min-w-0"> <p className="font-medium truncate">{template.name}</p> <div className="flex flex-wrap items-center gap-2 mt-1"> <Badge variant="secondary" className="text-xs">{template.estimatedTime}</Badge> <span className="text-xs text-muted-foreground">{template.sections} sections</span> </div> </div> <Button variant="ghost" size="icon" aria-label="Action" onClick={() => {
  toast({ title: "Opening Assessment", description: `Loading${template.name}assessment template` });
  window.open(`/assessment-hub?template=${template.id}`, "_blank");
  }} data-testid={`button-open-assessment-${template.id}`}> <ExternalLink className="h-4 w-4" /> </Button> </div> ))}

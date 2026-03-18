@@ -220,7 +220,7 @@ export default function UnifiedActivityFeed({ compact = false }: UnifiedActivity
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => markReadMutation.mutate(entry.id)}
+                          aria-label="Action" onClick={() => markReadMutation.mutate(entry.id)}
                           disabled={markReadMutation.isPending}
                           data-testid={`button-mark-read-${entry.id}`}
                         >

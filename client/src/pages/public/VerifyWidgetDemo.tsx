@@ -83,7 +83,7 @@ export default function VerifyWidgetDemo() {
  size="icon"
  variant="ghost"
  className="absolute top-2 right-2"
- onClick={() => copy(SNIPPET_DIV(certId), "single")}
+ aria-label="Copy" onClick={() => copy(SNIPPET_DIV(certId), "single")}
  data-testid="button-copy-single"
  > {copiedKey === "single" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
  </Button> </div> <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside"> <li>Replace <code className="bg-muted px-1 rounded text-xs">{certId}</code> with the actual certificate ID</li> <li>Works with any CSP that allows <code className="bg-muted px-1 rounded text-xs">halogate.io</code> as a script source</li> <li>Renders a 380 px wide card — fluid inside smaller containers</li> </ul> </CardContent> </Card> {/* Multiple certificates */}
@@ -94,7 +94,7 @@ export default function VerifyWidgetDemo() {
  size="icon"
  variant="ghost"
  className="absolute top-2 right-2"
- onClick={() => copy(SNIPPET_MULTI, "multi")}
+ aria-label="Copy" onClick={() => copy(SNIPPET_MULTI, "multi")}
  data-testid="button-copy-multi"
  > {copiedKey === "multi" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
  </Button> </div> </CardContent> </Card> {/* What the widget shows */}

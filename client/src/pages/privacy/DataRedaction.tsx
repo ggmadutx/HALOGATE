@@ -354,12 +354,12 @@ export default function DataRedaction() {
  </Button> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => openEditDialog(profile)}
+ aria-label="Edit" onClick={() => openEditDialog(profile)}
  data-testid={`button-edit-${profile.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => deleteMutation.mutate(profile.id)}
+ aria-label="Edit" onClick={() => deleteMutation.mutate(profile.id)}
  data-testid={`button-delete-${profile.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </div> ))}
  </div> )}
@@ -407,7 +407,7 @@ export default function DataRedaction() {
  type="button" 
  variant="ghost" 
  size="icon"
- onClick={() => remove(index)}
+ aria-label="Close" onClick={() => remove(index)}
  data-testid={`button-remove-rule-${index}`}
  > <X className="h-4 w-4" /> </Button> </div> </div> <div className="grid grid-cols-2 gap-3"> <FormField
  control={form.control}

@@ -1009,7 +1009,7 @@ export default function OperationsManual() {
  variant="ghost"
  size="icon"
  className="h-6 w-6 shrink-0"
- onClick={() => handleCopyCommand(cmd, `${ref.id}-${idx}`)}
+ aria-label="Copy" onClick={() => handleCopyCommand(cmd, `${ref.id}-${idx}`)}
  data-testid={`button-copy-${ref.id}-${idx}`}
  > {copiedId === `${ref.id}-${idx}` ? (
  <Check className="h-3 w-3 text-green-500" /> ) : (

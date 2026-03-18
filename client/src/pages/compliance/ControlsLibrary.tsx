@@ -294,7 +294,7 @@ function ControlCard({
  size="icon" 
  className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
  data-testid={`button-actions-${control.id}`}
- > <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem data-testid={`action-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
+  aria-label="View details"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem data-testid={`action-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
  </DropdownMenuItem> <DropdownMenuItem data-testid={`action-edit-${control.id}`}> <Edit className="h-4 w-4 mr-2" /> Edit Control
  </DropdownMenuItem> <DropdownMenuItem data-testid={`action-assign-${control.id}`}> <User className="h-4 w-4 mr-2" /> Assign Owner
  </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem data-testid={`action-duplicate-${control.id}`}> <Copy className="h-4 w-4 mr-2" /> Duplicate

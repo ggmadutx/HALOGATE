@@ -207,7 +207,7 @@ export function ESignModal({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          onClick={() => removeSignatory(index)}
+                          aria-label="Close" onClick={() => removeSignatory(index)}
                           data-testid={`button-remove-signatory-${index}`}
                         >
                           <X className="w-4 h-4" />

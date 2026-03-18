@@ -341,7 +341,7 @@ export default function StaffManagement() {
  </CardContent> </Card> <Card data-testid="card-staff-list"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Team Members</CardTitle> <CardDescription>All platform staff with admin portal access</CardDescription> </div> <Button
  variant="outline"
  size="icon"
- onClick={() => refetchStaff()}
+ aria-label="Refresh" onClick={() => refetchStaff()}
  disabled={staffLoading}
  data-testid="button-refresh-staff"
  > <RefreshCw className={`h-4 w-4 ${staffLoading ? "animate-spin" : ""}`} /> </Button> </CardHeader> <CardContent> {staffError ? (
@@ -384,7 +384,7 @@ export default function StaffManagement() {
  variant="ghost"
  size="icon"
  data-testid={`button-actions-${member.id}`}
- > <MoreVertical className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-actions-${member.id}`}> <DropdownMenuItem
+  aria-label="More actions"> <MoreVertical className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-actions-${member.id}`}> <DropdownMenuItem
  onClick={() => {
  setSelectedStaff(member);
  setIsEditDialogOpen(true);

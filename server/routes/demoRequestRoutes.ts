@@ -10,7 +10,7 @@ export function registerDemoRequestRoutes(app: Express) {
   app.get("/api/halogate-admin/demo-requests", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { demoRequests } = await import("@shared/schema");
-      const results = await db.select().from(demoRequests).orderBy(desc(demoRequests.createdAt));
+      const results = await db.select().from(demoRequests).orderBy(desc(demoRequests.createdAt)).limit(500);
       res.json(results);
     } catch (error) {
       logger.error("Error fetching demo requests:", error);

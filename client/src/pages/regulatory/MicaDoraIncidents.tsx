@@ -517,7 +517,7 @@ function EvidenceList({
  <div className="space-y-3"> {evidence.map((item) => (
  <Card key={item.id} data-testid={`evidence-item-${item.id}`}> <CardContent className="p-4"> <div className="flex items-start justify-between gap-4"> <div> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-muted-foreground" /> <span className="font-medium">{item.title}</span> <Badge variant="outline" className="text-xs">{item.type}</Badge> </div> <p className="text-sm text-muted-foreground mt-1">{item.description}</p> <p className="text-xs text-muted-foreground mt-2"> Added {format(new Date(item.createdAt), "PPp")}
  </p> </div> {item.fileUrl && (
- <Button variant="ghost" size="icon" asChild> <a href={item.fileUrl} target="_blank" rel="noopener noreferrer"> <Eye className="h-4 w-4" /> </a> </Button> )}
+ <Button variant="ghost" size="icon" asChild aria-label="View details"> <a href={item.fileUrl} target="_blank" rel="noopener noreferrer"> <Eye className="h-4 w-4" /> </a> </Button> )}
  </div> </CardContent> </Card> ))}
  </div> )}
  </div> );

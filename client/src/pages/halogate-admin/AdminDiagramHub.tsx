@@ -190,7 +190,7 @@ export default function AdminDiagramHub() {
  variant="ghost"
  size="icon"
  className="text-muted-foreground"
- onClick={(e) => {
+ aria-label="Delete" onClick={(e) => {
  e.preventDefault();
  e.stopPropagation();
  setDeleteTarget(diagram);

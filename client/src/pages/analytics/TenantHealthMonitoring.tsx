@@ -293,7 +293,7 @@ export default function TenantHealthMonitoring() {
  </code> <Button
  size="icon"
  variant="outline"
- onClick={() => copyToClipboard(anomaly.remediationCommand!)}
+ aria-label="Copy" onClick={() => copyToClipboard(anomaly.remediationCommand!)}
  data-testid={`button-copy-remediation-${anomaly.id}`}
  > <Copy className="h-4 w-4" /> </Button> </div> )}
  </div> ))}

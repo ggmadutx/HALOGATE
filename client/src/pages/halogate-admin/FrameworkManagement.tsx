@@ -87,12 +87,12 @@ function FrameworkCard({
  </p> <div className="grid grid-cols-3 gap-2 text-center"> <div className="p-2 rounded bg-slate-50 dark:bg-slate-800"> <p className="text-lg font-bold">{framework.controlCount}</p> <p className="text-[10px] text-muted-foreground">Controls</p> </div> <div className="p-2 rounded bg-emerald-50 dark:bg-emerald-900/20"> <p className="text-lg font-bold text-emerald-600">{framework.implementedCount}</p> <p className="text-[10px] text-muted-foreground">Implemented</p> </div> <div className="p-2 rounded bg-amber-50 dark:bg-amber-900/20"> <p className="text-lg font-bold text-amber-600">{framework.inProgressCount}</p> <p className="text-[10px] text-muted-foreground">In Progress</p> </div> </div> <div className="mt-3"> <div className="flex items-center justify-between text-xs mb-1"> <span className="text-muted-foreground">Compliance</span> <span className="font-medium">{framework.compliancePercentage}%</span> </div> <Progress value={framework.compliancePercentage} className="h-1.5" /> </div> </div> <div className="flex flex-col gap-1"> <Button
  variant="outline"
  size="icon"
- onClick={() => onViewDetails(framework.id)}
+ aria-label="View details" onClick={() => onViewDetails(framework.id)}
  data-testid={`button-view-${framework.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="outline"
  size="icon"
- onClick={() => onReseed(framework.id)}
+ aria-label="View details" onClick={() => onReseed(framework.id)}
  disabled={isReseeding}
  data-testid={`button-reseed-${framework.id}`}
  > <RotateCw className={cn("h-4 w-4", isReseeding && "animate-spin")} /> </Button> </div> </div> <div className="mt-3 pt-3 border-t text-[10px] text-muted-foreground flex items-center justify-between flex-wrap gap-1"> <span>Seeded: {new Date(framework.seededAt).toLocaleDateString()}</span> <span>Updated: {new Date(framework.lastUpdated).toLocaleDateString()}</span> </div> </CardContent> </Card> );
@@ -150,7 +150,7 @@ export default function FrameworkManagement() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <Button variant="outline" size="icon" asChild data-testid="button-back"> <Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30"> <Layers className="h-6 w-6 text-indigo-600" /> </div> <div> <h1 className="text-3xl font-bold tracking-tight">Framework Management</h1> <p className="text-muted-foreground">Manage compliance frameworks, controls, and seed</p> </div> </div> <div className="flex items-center gap-2"> {frameworksData && (
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <Button variant="outline" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30"> <Layers className="h-6 w-6 text-indigo-600" /> </div> <div> <h1 className="text-3xl font-bold tracking-tight">Framework Management</h1> <p className="text-muted-foreground">Manage compliance frameworks, controls, and seed</p> </div> </div> <div className="flex items-center gap-2"> {frameworksData && (
  <> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-600 border-indigo-500/30"> {frameworksData.frameworks.length} Frameworks
  </Badge> <Badge variant="outline" className="bg-slate-500/10 text-slate-600 border-slate-500/30"> {frameworksData.frameworks.reduce((sum, f) => sum + f.controlCount, 0)} Controls
  </Badge> </> )}

@@ -246,7 +246,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                 size="icon"
                 className="md:hidden"
                 data-testid="button-admin-mobile-menu"
-              >
+               aria-label="Menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -422,7 +422,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             size="icon"
             className="md:hidden"
             data-testid="button-mobile-search"
-            onClick={() => {
+            aria-label="Action" onClick={() => {
               const event = new KeyboardEvent('keydown', {
                 key: 'k',
                 metaKey: true,
@@ -471,7 +471,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setShareOpen(true)}
+                aria-label="Share" onClick={() => setShareOpen(true)}
                 data-testid="button-admin-share-access"
                 aria-label="Share platform access"
               >

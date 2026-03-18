@@ -161,7 +161,7 @@ export default function LiveBlockchainAnchoringDemo() {
  const networkInfo = NETWORK_INFO[selectedNetwork];
 
  return (
- <PublicLayout> <div className="min-h-screen py-16"> <div className="container mx-auto px-4 max-w-6xl"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
+ <PublicLayout> <div className="min-h-screen py-16"> <div className="container mx-auto px-4 max-w-6xl"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
  <div className="text-center mb-12"> <div className="flex flex-wrap items-center justify-center gap-2 mb-4"> <Badge variant="outline" className="border-teal-500/50 text-teal-400"> <Zap className="w-3 h-3 mr-1" /> Live Testnet Demo
  </Badge> <Badge variant="outline" className="border-green-500/50 text-green-400"> <CheckCircle className="w-3 h-3 mr-1" /> Mainnet Ready
  </Badge> </div> <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent"> Real Blockchain Evidence Anchoring

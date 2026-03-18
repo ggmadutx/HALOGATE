@@ -173,7 +173,12 @@ export async function getIncidents(orgProfileId?: string): Promise<Incident[]> {
   return db.select().from(incidents).orderBy(desc(incidents.createdAt)).limit(500);
 }
 
-export async function getIncident(id: string): Promise<Incident | undefined> {
+export async function getIncident(id: string, orgProfileId?: string): Promise<Incident | undefined> {
+  if (orgProfileId) {
+    const [incident] = await db.select().from(incidents).where(and(eq(incidents.id, id), eq(incidents.orgProfileId, orgProfileId)));
+    return incident;
+  }
+  logger.debug('[Security] getIncident() called without orgProfileId - should only be used by platform admins');
   const [incident] = await db.select().from(incidents).where(eq(incidents.id, id));
   return incident;
 }
@@ -336,11 +341,20 @@ export async function updateSmartContractAudit(id: string, data: Partial<SmartCo
   return updated;
 }
 
-export async function getLawEnforcementRequests(): Promise<LawEnforcementRequest[]> {
+export async function getLawEnforcementRequests(orgProfileId?: string): Promise<LawEnforcementRequest[]> {
+  if (orgProfileId) {
+    return db.select().from(lawEnforcementRequests).where(eq(lawEnforcementRequests.orgProfileId, orgProfileId)).orderBy(desc(lawEnforcementRequests.createdAt));
+  }
+  logger.debug('[Security] getLawEnforcementRequests() called without orgProfileId - should only be used by platform admins');
   return db.select().from(lawEnforcementRequests).orderBy(desc(lawEnforcementRequests.createdAt));
 }
 
-export async function getLawEnforcementRequest(id: string): Promise<LawEnforcementRequest | undefined> {
+export async function getLawEnforcementRequest(id: string, orgProfileId?: string): Promise<LawEnforcementRequest | undefined> {
+  if (orgProfileId) {
+    const [request] = await db.select().from(lawEnforcementRequests).where(and(eq(lawEnforcementRequests.id, id), eq(lawEnforcementRequests.orgProfileId, orgProfileId)));
+    return request;
+  }
+  logger.debug('[Security] getLawEnforcementRequest() called without orgProfileId - should only be used by platform admins');
   const [request] = await db.select().from(lawEnforcementRequests).where(eq(lawEnforcementRequests.id, id));
   return request;
 }
@@ -371,7 +385,12 @@ export async function getDestructionCertificates(orgProfileId?: string): Promise
   return db.select().from(destructionCertificates).orderBy(desc(destructionCertificates.createdAt));
 }
 
-export async function getDestructionCertificate(id: string): Promise<DestructionCertificate | undefined> {
+export async function getDestructionCertificate(id: string, orgProfileId?: string): Promise<DestructionCertificate | undefined> {
+  if (orgProfileId) {
+    const [cert] = await db.select().from(destructionCertificates).where(and(eq(destructionCertificates.id, id), eq(destructionCertificates.orgProfileId, orgProfileId)));
+    return cert;
+  }
+  logger.debug('[Security] getDestructionCertificate() called without orgProfileId - should only be used by platform admins');
   const [cert] = await db.select().from(destructionCertificates).where(eq(destructionCertificates.id, id));
   return cert;
 }

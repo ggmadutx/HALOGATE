@@ -430,33 +430,33 @@ export default function KMSManagement() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => { setSelectedKey(key); setKeyDetailsOpen(true); }}
+ aria-label="View details" onClick={() => { setSelectedKey(key); setKeyDetailsOpen(true); }}
  data-testid={`button-view-key-${key.id}`}
  > <Eye className="h-4 w-4" /> </Button> {key.status === "enabled" && (
  <> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => rotateKeyMutation.mutate({ id: key.id, reason: "manual" })}
+ aria-label="View details" onClick={() => rotateKeyMutation.mutate({ id: key.id, reason: "manual" })}
  disabled={rotateKeyMutation.isPending}
  data-testid={`button-rotate-key-${key.id}`}
  > <RotateCw className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon"
- onClick={() => disableKeyMutation.mutate(key.id)}
+ aria-label="View details" onClick={() => disableKeyMutation.mutate(key.id)}
  data-testid={`button-disable-key-${key.id}`}
  > <Lock className="h-4 w-4" /> </Button> </> )}
  {key.status === "disabled" && (
  <Button 
  variant="ghost" 
  size="icon"
- onClick={() => enableKeyMutation.mutate(key.id)}
+ aria-label="View details" onClick={() => enableKeyMutation.mutate(key.id)}
  data-testid={`button-enable-key-${key.id}`}
  > <Unlock className="h-4 w-4" /> </Button> )}
  {key.status === "pending_deletion" && (
  <Button 
  variant="ghost" 
  size="icon"
- onClick={() => cancelDeleteMutation.mutate(key.id)}
+ aria-label="View details" onClick={() => cancelDeleteMutation.mutate(key.id)}
  data-testid={`button-recover-key-${key.id}`}
  > <RefreshCw className="h-4 w-4" /> </Button> )}
  </div> </TableCell> </TableRow> ))}
@@ -571,7 +571,7 @@ export default function KMSManagement() {
  <Button 
  variant="ghost" 
  size="icon"
- onClick={() => enableAwsRotationMutation.mutate(key.keyId)}
+ aria-label="View details" onClick={() => enableAwsRotationMutation.mutate(key.keyId)}
  disabled={enableAwsRotationMutation.isPending}
  data-testid={`button-enable-rotation-${key.keyId}`}
  > <RotateCw className="h-4 w-4" /> </Button> )}

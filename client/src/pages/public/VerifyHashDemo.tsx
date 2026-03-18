@@ -191,7 +191,7 @@ export default function VerifyHashDemo() {
  alt="Halogate"
  className="h-10 w-10 rounded-lg object-cover"
  /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-request-demo"> <Link href="/request-demo"> Request Demo
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </div> </header> <main className="max-w-5xl mx-auto px-6 py-12"> <div className="flex items-center gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <Badge variant="outline" className="mb-2"> <SiBitcoin className="w-3 h-3 mr-1" /> Bitcoin-Anchored Verification
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </div> </header> <main className="max-w-5xl mx-auto px-6 py-12"> <div className="flex items-center gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <Badge variant="outline" className="mb-2"> <SiBitcoin className="w-3 h-3 mr-1" /> Bitcoin-Anchored Verification
  </Badge> <h1 className="text-4xl font-bold tracking-tight mb-2" data-testid="text-page-title"> Evidence Verification Hub
  </h1> <p className="text-lg text-muted-foreground max-w-2xl" data-testid="text-page-description">Verify compliance evidence anchored to the Bitcoin</p> </div> </div> {bitcoinStats && (
  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"> <Card> <CardContent className="pt-4 pb-3 px-4"> <div className="flex items-center gap-2 mb-1"> <SiBitcoin className="w-4 h-4 text-amber-500" /> <span className="text-xs text-muted-foreground">Bitcoin Anchors</span> </div> <p className="text-2xl font-bold" data-testid="text-total-anchors">{bitcoinStats.totalAnchors}</p> </CardContent> </Card> <Card> <CardContent className="pt-4 pb-3 px-4"> <div className="flex items-center gap-2 mb-1"> <FileText className="w-4 h-4 text-muted-foreground" /> <span className="text-xs text-muted-foreground">Evidence Items</span> </div> <p className="text-2xl font-bold" data-testid="text-total-evidence">{bitcoinStats.totalEvidenceItems}</p> </CardContent> </Card> <Card> <CardContent className="pt-4 pb-3 px-4"> <div className="flex items-center gap-2 mb-1"> <Layers className="w-4 h-4 text-muted-foreground" /> <span className="text-xs text-muted-foreground">Last Block Height</span> </div> <p className="text-2xl font-bold" data-testid="text-last-block-height"> {bitcoinStats.lastAnchor?.blockHeight ? `#${bitcoinStats.lastAnchor.blockHeight.toLocaleString()}` : "N/A"}
@@ -376,7 +376,7 @@ function DemoMode() {
  className="absolute right-1 top-1/2 -translate-y-1/2"
  onClick={handleCopyHash}
  data-testid="button-copy-hash"
- > <Copy className="w-3 h-3" /> </Button> )}
+  aria-label="Copy"> <Copy className="w-3 h-3" /> </Button> )}
  </div> </div> <div className="space-y-2"> <Label htmlFor="provided-hash">Known Hash (for verification)</Label> <Input
  id="provided-hash"
  value={providedHash}

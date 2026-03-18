@@ -528,7 +528,7 @@ export default function AuditorVerificationPortal() {
  </p> </div> </CardContent> </Card> </div> <div className="flex items-center gap-2 p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54]" data-testid="text-shareable-link"> <Link2 className="w-4 h-4 text-[#A0B1C0] flex-shrink-0" /> <span className="text-xs text-[#A0B1C0]">Shareable verification link:</span> <code className="text-xs font-mono text-[#64FFDA] truncate flex-1">{getShareableLink()}</code> <Button
  size="icon"
  variant="ghost"
- onClick={() => copyToClipboard(getShareableLink())}
+ aria-label="Confirm" onClick={() => copyToClipboard(getShareableLink())}
  className="flex-shrink-0"
  data-testid="button-copy-share-link"
  aria-label="Copy shareable verification link"
@@ -791,7 +791,7 @@ export default function AuditorVerificationPortal() {
  size="icon"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
+ aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
  data-testid="button-copy-cmd-pkg"
  > {copiedText === "node verify-evidence.cjs --package verification-package.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a certificate file:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --certificate certificate.json
@@ -799,7 +799,7 @@ export default function AuditorVerificationPortal() {
  size="icon"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- onClick={() => copyToClipboard("node verify-evidence.cjs --certificate certificate.json")}
+ aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --certificate certificate.json")}
  data-testid="button-copy-cmd-cert"
  > {copiedText === "node verify-evidence.cjs --certificate certificate.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a document file against a proof:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --file document.pdf --proof proof.json
@@ -807,7 +807,7 @@ export default function AuditorVerificationPortal() {
  size="icon"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}
+ aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}
  data-testid="button-copy-cmd-file"
  > {copiedText === "node verify-evidence.cjs --file document.pdf --proof proof.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> </div> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">4</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Confirm on Bitcoin independently</p> <p>The script output will include a mempool.space URL. Open it in your browser to confirm the Bitcoin transaction exists. Check that the OP_RETURN data in the transaction contains the meta-root hash that the script computed. This is the final, trustless confirmation that your evidence was anchored to the Bitcoin blockchain at the stated block height.</p> </div> </div> </div> </div> <div className="p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54] text-xs text-[#A0B1C0] mt-4" data-testid="text-offline-note"> <p><strong className="text-[#E8EEF2]">Note for auditors:</strong> The verification script performs standard SHA-256 hashing and binary Merkle tree traversal to validate the proof chain from document hash through tenant root and meta-root to the Bitcoin OP_RETURN anchor. The script makes no network calls to Halogate servers. The only external reference is the mempool.space URL for on-chain confirmation, which you navigate to manually. For a complete guide, visit the <a href="/auditor-guide" className="text-[#64FFDA] hover:underline">Auditor Verification Guide</a>.</p> </div> </CardContent> </Card> </div> </section> {/* Footer */}

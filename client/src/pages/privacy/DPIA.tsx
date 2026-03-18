@@ -921,7 +921,7 @@ export default function DPIA() {
  className="pl-9"
  data-testid="input-search-dpias"
  /> {dpiaSearch && (
- <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setDpiaSearch("")}> <X className="h-3 w-3" /> </Button> )}
+ <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" aria-label="Close" onClick={() => setDpiaSearch("")}> <X className="h-3 w-3" /> </Button> )}
  </div> <Select value={dpiaStatusFilter} onValueChange={setDpiaStatusFilter}> <SelectTrigger className="w-full sm:w-44" data-testid="select-dpia-status-filter"> <Filter className="h-4 w-4 mr-2" /> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="draft">Draft</SelectItem> <SelectItem value="in_review">In Review</SelectItem> <SelectItem value="pending_dpo_approval">Pending DPO Approval</SelectItem> <SelectItem value="approved">Approved</SelectItem> <SelectItem value="approved_with_conditions">Approved with Conditions</SelectItem> <SelectItem value="requires_consultation">Requires Consultation</SelectItem> <SelectItem value="rejected">Rejected</SelectItem> </SelectContent> </Select> </div> {isLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map(i => (
  <div key={i} className="flex items-center gap-4"> <Skeleton className="h-12 w-12 rounded-md" /> <div className="space-y-2 flex-1"> <Skeleton className="h-4 w-48" /> <Skeleton className="h-3 w-32" /> </div> </div> ))}
@@ -944,7 +944,7 @@ export default function DPIA() {
  </Badge> <Button
  size="icon"
  variant="ghost"
- onClick={() => {
+ aria-label="View details" onClick={() => {
  setSelectedDpia(dpia);
  setIsViewOpen(true);
  }}
@@ -952,7 +952,7 @@ export default function DPIA() {
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => handleExport(dpia.id)}
+ aria-label="View details" onClick={() => handleExport(dpia.id)}
  data-testid={`button-export-dpia-${dpia.id}`}
  > <Download className="h-4 w-4" /> </Button> </div> </div> ))}
  </div> )

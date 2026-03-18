@@ -507,17 +507,17 @@ export default function LegalBasisJustificationPage() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  variant="ghost"
  size="icon"
- onClick={() => setViewingJustification(justification)}
+ aria-label="View details" onClick={() => setViewingJustification(justification)}
  data-testid={`button-view-${justification.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleEdit(justification)}
+ aria-label="View details" onClick={() => handleEdit(justification)}
  data-testid={`button-edit-${justification.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
- onClick={() => {
+ aria-label="View details" onClick={() => {
  if (confirm("Are you sure you want to delete this justification?")) {
  deleteMutation.mutate(justification.id);
  }

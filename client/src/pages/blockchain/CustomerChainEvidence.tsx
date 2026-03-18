@@ -294,7 +294,7 @@ function EvidenceDetailPanel({
 
  return (
  <Card data-testid="evidence-detail-panel"> <CardHeader className="pb-3"> <div className="flex items-center justify-between"> <CardTitle className="text-lg flex items-center gap-2"> <Eye className="h-5 w-5 text-primary" /> Evidence Details
- </CardTitle> <Button variant="ghost" size="icon" onClick={onClose} data-testid="button-close-detail"> <XCircle className="h-4 w-4" /> </Button> </div> <CardDescription> Full metadata for evidence record {evidenceId.slice(0, 12)}...
+ </CardTitle> <Button variant="ghost" size="icon" onClick={onClose} data-testid="button-close-detail" aria-label="Close"> <XCircle className="h-4 w-4" /> </Button> </div> <CardDescription> Full metadata for evidence record {evidenceId.slice(0, 12)}...
  </CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center gap-2 flex-wrap"> <Badge variant="outline"> {getNetworkDisplayName(detail.network || "")}
  </Badge> <Badge variant="secondary"> {(detail.evidenceType || "").replace(/_/g, " ")}
  </Badge> {detail.isVerified ? (

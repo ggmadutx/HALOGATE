@@ -160,7 +160,7 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button asChild size="icon" variant="ghost" className="shrink-0" data-testid={`remediate-${framework.frameworkId}`}>
+              <Button asChild size="icon" variant="ghost" className="shrink-0" data-testid={`remediate-${framework.frameworkId}`} aria-label="Copy link">
                 <Link href="/enterprise-controls">
                   <AlertTriangle className="h-4 w-4 text-amber-500" />
                 </Link>
@@ -308,7 +308,7 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => refetch()}
+            aria-label="Refresh" onClick={() => refetch()}
             disabled={isFetching}
             data-testid="button-refresh-compliance"
           >

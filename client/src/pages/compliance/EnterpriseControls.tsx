@@ -526,7 +526,7 @@ export default function EnterpriseControls() {
  })}
  </div> <div className="flex items-center gap-4 mt-4 text-xs"> <div className="flex items-center gap-1"> <div className="w-3 h-3 rounded-sm bg-green-500" /> <span>Implemented ({stats.implemented})</span> </div> <div className="flex items-center gap-1"> <div className="w-3 h-3 rounded-sm bg-amber-500" /> <span>In Progress ({stats.inProgress})</span> </div> <div className="flex items-center gap-1"> <div className="w-3 h-3 rounded-sm bg-muted border" /> <span>Not Started ({stats.notStarted})</span> </div> </div> </CardContent> </Card> {/* Regulation Coverage Matrix - Collapsible */}
  <Collapsible open={domainMatrixExpanded} onOpenChange={setDomainMatrixExpanded}> <Card data-testid="card-regulation-matrix"> <CardHeader className="cursor-pointer" onClick={() => setDomainMatrixExpanded(!domainMatrixExpanded)}> <div className="flex items-center justify-between"> <div> <CardTitle className="text-lg flex items-center gap-2"> <Link className="h-5 w-5" /> Regulation Coverage Matrix
- </CardTitle> <CardDescription>Cross-reference of controls against major privacy</CardDescription> </div> <CollapsibleTrigger asChild> <Button variant="ghost" size="icon" data-testid="button-toggle-matrix"> <ChevronDown className={`h-4 w-4 transition-transform ${domainMatrixExpanded ? "rotate-180" : ""}`} /> </Button> </CollapsibleTrigger> </div> </CardHeader> <CollapsibleContent> <CardContent> <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead className="sticky left-0 bg-background">Regulation</TableHead> <TableHead className="text-center">Total</TableHead> <TableHead className="text-center">Implemented</TableHead> <TableHead className="text-center">In Progress</TableHead> <TableHead className="text-center">Gap</TableHead> <TableHead className="w-32">Coverage</TableHead> </TableRow> </TableHeader> <TableBody> {regulationsList.map(reg => {
+ </CardTitle> <CardDescription>Cross-reference of controls against major privacy</CardDescription> </div> <CollapsibleTrigger asChild> <Button variant="ghost" size="icon" data-testid="button-toggle-matrix" aria-label="Collapse"> <ChevronDown className={`h-4 w-4 transition-transform ${domainMatrixExpanded ? "rotate-180" : ""}`} /> </Button> </CollapsibleTrigger> </div> </CardHeader> <CollapsibleContent> <CardContent> <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead className="sticky left-0 bg-background">Regulation</TableHead> <TableHead className="text-center">Total</TableHead> <TableHead className="text-center">Implemented</TableHead> <TableHead className="text-center">In Progress</TableHead> <TableHead className="text-center">Gap</TableHead> <TableHead className="w-32">Coverage</TableHead> </TableRow> </TableHeader> <TableBody> {regulationsList.map(reg => {
  const regControls = controls?.filter(c => (c.regulatoryMappings as any[])?.some((m: any) => m.regulation === reg)
  ) || [];
  const implemented = regControls.filter(c => c.implementationStatus === "implemented").length;
@@ -558,12 +558,12 @@ export default function EnterpriseControls() {
  </div> <div className="flex gap-2"> <Button
  variant={viewMode === "table" ? "default" : "outline"}
  size="icon"
- onClick={() => setViewMode("table")}
+ aria-label="Action" onClick={() => setViewMode("table")}
  data-testid="button-view-table"
  > <List className="h-4 w-4" /> </Button> <Button
  variant={viewMode === "grid" ? "default" : "outline"}
  size="icon"
- onClick={() => setViewMode("grid")}
+ aria-label="Action" onClick={() => setViewMode("grid")}
  data-testid="button-view-grid"
  > <Grid3X3 className="h-4 w-4" /> </Button> </div> </div> {/* Bulk Actions Bar */}
  {selectedControlIds.size > 0 && (
@@ -626,7 +626,7 @@ export default function EnterpriseControls() {
  <Badge variant="secondary" data-testid={`badge-frameworks-${control.id}`}> <FileText className="h-3 w-3 mr-1" /> {isoMappings.length} framework{isoMappings.length !== 1 ? "s" : ""}
  </Badge> ) : (
  <span className="text-muted-foreground text-sm">Not assigned</span> )}
- </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${control.id}`}> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => openControlDetail(control, false)} data-testid={`menu-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
+ </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${control.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => openControlDetail(control, false)} data-testid={`menu-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
  </DropdownMenuItem> <DropdownMenuItem onClick={() => openControlDetail(control, true)} data-testid={`menu-edit-${control.id}`}> <Edit className="h-4 w-4 mr-2" /> Edit Control
  </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem className="text-destructive" data-testid={`menu-delete-${control.id}`}> <Trash2 className="h-4 w-4 mr-2" /> Delete
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> </TableCell> </TableRow> );
@@ -772,7 +772,7 @@ function ControlFormFields({ form, regulatoryFields, isoFields, appendRegulatory
  type="button"
  variant="ghost"
  size="icon"
- onClick={() => removeRegulatory(index)}
+ aria-label="Delete" onClick={() => removeRegulatory(index)}
  data-testid={`button-remove-reg-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
  {regulatoryFields.length === 0 && (
@@ -805,7 +805,7 @@ function ControlFormFields({ form, regulatoryFields, isoFields, appendRegulatory
  type="button"
  variant="ghost"
  size="icon"
- onClick={() => removeIso(index)}
+ aria-label="Delete" onClick={() => removeIso(index)}
  data-testid={`button-remove-framework-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
  {isoFields.length === 0 && (

@@ -100,7 +100,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
 
   app.get("/api/restaking/protocols", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const protocols = await db.select().from(restakingProtocols).orderBy(desc(restakingProtocols.tvlUsd));
+      const protocols = await db.select().from(restakingProtocols).orderBy(desc(restakingProtocols.tvlUsd)).limit(200);
       res.json({ protocols, total: protocols.length });
     } catch (error) {
       logger.error("Error fetching restaking protocols:", error);

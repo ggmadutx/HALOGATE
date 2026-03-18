@@ -351,7 +351,7 @@ function RiskRegisterTab() {
  className="pl-9"
  data-testid="input-search-risks"
  /> {riskSearch && (
- <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" onClick={() => setRiskSearch("")}> <X className="h-3 w-3" /> </Button> )}
+ <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7" aria-label="Close" onClick={() => setRiskSearch("")}> <X className="h-3 w-3" /> </Button> )}
  </div> <Select value={riskLevelFilter} onValueChange={setRiskLevelFilter}> <SelectTrigger className="w-full sm:w-36" data-testid="select-risk-level-filter"> <Filter className="h-4 w-4 mr-2" /> <SelectValue placeholder="Risk Level" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Levels</SelectItem> <SelectItem value="critical">Critical (20+)</SelectItem> <SelectItem value="high">High (12–19)</SelectItem> <SelectItem value="medium">Medium (6–11)</SelectItem> <SelectItem value="low">Low (&lt;6)</SelectItem> </SelectContent> </Select> <Select value={riskStatusFilter} onValueChange={setRiskStatusFilter}> <SelectTrigger className="w-full sm:w-36" data-testid="select-risk-status-filter"> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="open">Open</SelectItem> <SelectItem value="in_treatment">In Treatment</SelectItem> <SelectItem value="mitigated">Mitigated</SelectItem> <SelectItem value="accepted">Accepted</SelectItem> <SelectItem value="closed">Closed</SelectItem> </SelectContent> </Select> </div> {risks.length === 0 ? (
  <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-risks">No risks found</p> ) : filteredRisks.length === 0 ? (
  <p className="text-sm text-muted-foreground py-8 text-center" data-testid="text-no-risks-filtered"> No risks match the current filters.
@@ -366,7 +366,7 @@ function RiskRegisterTab() {
  </Badge> </TableCell> <TableCell> <Button
  size="icon"
  variant="ghost"
- onClick={() => { setEditRisk(risk); setEditOpen(true); }}
+ aria-label="Edit" onClick={() => { setEditRisk(risk); setEditOpen(true); }}
  data-testid={`button-edit-risk-${risk.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}

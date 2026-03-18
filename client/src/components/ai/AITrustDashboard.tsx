@@ -839,7 +839,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                       <Button
                         variant="ghost" size="icon"
                         className="w-6 h-6"
-                        onClick={() => {
+                        aria-label="Action" onClick={() => {
                           if (allPendingSelected) setSelectedEvents(new Set());
                           else setSelectedEvents(new Set(selectablePendingEvents.map(e => e.id)));
                         }}
@@ -879,7 +879,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                         {mode === "tenant" && (
                           <TableCell className="w-8 px-2" onClick={(e) => e.stopPropagation()}>
                             {isPending && (
-                              <Button variant="ghost" size="icon" className="w-6 h-6" onClick={() => toggleSelectEvent(event.id)} data-testid={`btn-select-event-${event.id}`}>
+                              <Button variant="ghost" size="icon" className="w-6 h-6" aria-label="Stop" onClick={() => toggleSelectEvent(event.id)} data-testid={`btn-select-event-${event.id}`}>
                                 {isSelected ? <CheckSquare className="w-3.5 h-3.5 text-primary" /> : <Square className="w-3.5 h-3.5 text-muted-foreground" />}
                               </Button>
                             )}
@@ -925,7 +925,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
+                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
                                     data-testid={`btn-review-${event.id}`}
                                     title="Mark as reviewed"
                                   >
@@ -934,7 +934,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
+                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
                                     data-testid={`btn-flag-${event.id}`}
                                     title="Flag for follow-up"
                                   >
@@ -943,7 +943,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
+                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
                                     data-testid={`btn-escalate-${event.id}`}
                                     title="Escalate"
                                   >

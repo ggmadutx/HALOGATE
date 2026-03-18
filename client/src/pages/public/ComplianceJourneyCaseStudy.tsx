@@ -111,7 +111,7 @@ export default function ComplianceJourneyCaseStudy() {
 
  return (
  <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-[#0d1117]"> {/* Hero */}
- <section className="py-20 px-4 sm:px-6 border-b border-[#2D3F54]"> <div className="max-w-4xl mx-auto"> <div className="flex items-center gap-4 mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/case-studies"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <Badge className="mb-2 bg-[#64FFDA]/20 text-[#64FFDA] border-[#64FFDA]/30 text-xs uppercase tracking-wide"> Real Customer Story
+ <section className="py-20 px-4 sm:px-6 border-b border-[#2D3F54]"> <div className="max-w-4xl mx-auto"> <div className="flex items-center gap-4 mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/case-studies"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <Badge className="mb-2 bg-[#64FFDA]/20 text-[#64FFDA] border-[#64FFDA]/30 text-xs uppercase tracking-wide"> Real Customer Story
  </Badge> <h1 className="text-4xl md:text-5xl font-bold text-[#E8EEF2]"> How We Built SOC 2-Ready Infrastructure in 30 Days
  </h1> </div> </div> <p className="text-xl text-[#A0B1C0] mb-8"> We became our own first customer—using Halogate to build Halogate's compliance program.
  Here's how we achieved 85% SOC 2 readiness before acquiring a single customer.

@@ -44,7 +44,7 @@ export default function LicensingFAQ() {
 
  return (
  <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-[#0d1117]"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-5xl mx-auto text-center"> <div className="inline-flex items-center gap-3 mb-8"> <div className="p-3 rounded-2xl bg-[#64FFDA]/15 border border-[#64FFDA]/30"> <HelpCircle className="h-8 w-8 text-[#64FFDA]" /> </div> <Badge className="bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide"> Last Updated: March 2026
- </Badge> </div> <div className="flex items-center justify-center gap-4 mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl md:text-5xl font-bold text-[#E8EEF2]"> Licensing FAQ
+ </Badge> </div> <div className="flex items-center justify-center gap-4 mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl md:text-5xl font-bold text-[#E8EEF2]"> Licensing FAQ
  </h1> </div> <p className="text-sm text-[#64FFDA] font-semibold mb-6 uppercase tracking-wider"> Common Questions for Sales Conversations
  </p> <p className="text-xl text-[#A0B1C0] max-w-3xl mx-auto mb-10 leading-relaxed"> Clear answers to licensing, ownership, and partnership questions to help close deals with confidence.
  </p> <div className="flex flex-wrap justify-center gap-4"> <Badge className="bg-[#64FFDA]/20 text-[#64FFDA] border-[#64FFDA]/30 px-5 py-2.5 font-semibold"> <Shield className="h-5 w-5 mr-2" /> Customer-Owned Data

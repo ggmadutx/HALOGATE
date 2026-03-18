@@ -339,7 +339,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  > <Download className="w-4 h-4 mr-2" /> Export Template
  </Button> </div> </CardContent> </Card> </div> </CardContent> </Card> )}
 
- <Collapsible open={mappingsOpen} onOpenChange={setMappingsOpen} className="mt-6"> <Card> <CardHeader> <CollapsibleTrigger asChild> <div className="flex flex-row items-center justify-between cursor-pointer gap-4"> <div> <CardTitle className="text-lg">Audit Control Mappings Reference</CardTitle> <CardDescription>Control mappings for various compliance frameworks</CardDescription> </div> <Button variant="ghost" size="icon" data-testid="button-toggle-mappings"> {mappingsOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+ <Collapsible open={mappingsOpen} onOpenChange={setMappingsOpen} className="mt-6"> <Card> <CardHeader> <CollapsibleTrigger asChild> <div className="flex flex-row items-center justify-between cursor-pointer gap-4"> <div> <CardTitle className="text-lg">Audit Control Mappings Reference</CardTitle> <CardDescription>Control mappings for various compliance frameworks</CardDescription> </div> <Button variant="ghost" size="icon" data-testid="button-toggle-mappings" aria-label="Next"> {mappingsOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
  </Button> </div> </CollapsibleTrigger> </CardHeader> <CollapsibleContent> <CardContent> {mappingsLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <div key={i} className="space-y-2"> <Skeleton className="h-5 w-1/4" /> <Skeleton className="h-4 w-full" /> <Skeleton className="h-4 w-3/4" /> </div> ))}

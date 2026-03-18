@@ -226,12 +226,12 @@ export default function PolicyDetail() {
 
  if (error || !policy) {
  return (
- <div className="space-y-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <h1 className="text-2xl font-semibold">Policy Not Found</h1> </div> <Card> <CardContent className="py-12 text-center"> <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h2 className="text-lg font-medium mb-2">Policy not found</h2> <p className="text-muted-foreground mb-4">The policy you're looking for doesn't exist or</p> <Button asChild data-testid="button-view-all-policies"> <Link href="/policies"> View All Policies
+ <div className="space-y-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <h1 className="text-2xl font-semibold">Policy Not Found</h1> </div> <Card> <CardContent className="py-12 text-center"> <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h2 className="text-lg font-medium mb-2">Policy not found</h2> <p className="text-muted-foreground mb-4">The policy you're looking for doesn't exist or</p> <Button asChild data-testid="button-view-all-policies"> <Link href="/policies"> View All Policies
  </Link> </Button> </CardContent> </Card> </div> );
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <div> <h1 className="text-2xl font-semibold" data-testid="text-policy-title"> {policy.title}
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <div> <h1 className="text-2xl font-semibold" data-testid="text-policy-title"> {policy.title}
  </h1> <div className="flex items-center gap-2 mt-1 flex-wrap"> <Badge variant="outline" className="text-xs"> {policyTypeLabels[policy.type] || policy.type}
  </Badge> <Badge variant="secondary" className="text-xs"> v{policy.version}
  </Badge> {policy.status && <StatusBadge status={policy.status} />}

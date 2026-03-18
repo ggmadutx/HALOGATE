@@ -324,9 +324,9 @@ export default function PrivacyImpact() {
  value={newDataItem.retentionPeriod}
  onChange={(e) => setNewDataItem(prev => ({ ...prev, retentionPeriod: e.target.value }))}
  data-testid="input-retention"
- /> <Button size="icon" onClick={addDataLifecycleItem} data-testid="button-add-data-item"> <Plus className="h-4 w-4" /> </Button> </div> </div> {formData.dataLifecycleMapping.length > 0 && (
+ /> <Button size="icon" onClick={addDataLifecycleItem} data-testid="button-add-data-item" aria-label="Add"> <Plus className="h-4 w-4" /> </Button> </div> </div> {formData.dataLifecycleMapping.length > 0 && (
  <div className="border rounded-md"> <table className="w-full text-sm"> <thead className="bg-muted"> <tr> <th className="p-2 text-left">Data Element</th> <th className="p-2 text-left">Type</th> <th className="p-2 text-left">Source</th> <th className="p-2 text-left">Storage</th> <th className="p-2 text-left">Retention</th> <th className="p-2"></th> </tr> </thead> <tbody> {formData.dataLifecycleMapping.map((item, i) => (
- <tr key={i} className="border-t"> <td className="p-2">{item.dataElement}</td> <td className="p-2">{item.type}</td> <td className="p-2">{item.source}</td> <td className="p-2">{item.storageLocation}</td> <td className="p-2">{item.retentionPeriod}</td> <td className="p-2"> <Button size="icon" variant="ghost" onClick={() => removeDataItem(i)}> <Trash2 className="h-3 w-3" /> </Button> </td> </tr> ))}
+ <tr key={i} className="border-t"> <td className="p-2">{item.dataElement}</td> <td className="p-2">{item.type}</td> <td className="p-2">{item.source}</td> <td className="p-2">{item.storageLocation}</td> <td className="p-2">{item.retentionPeriod}</td> <td className="p-2"> <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => removeDataItem(i)}> <Trash2 className="h-3 w-3" /> </Button> </td> </tr> ))}
  </tbody> </table> </div> )}
  </div> <div className="space-y-4"> <h3 className="font-semibold border-b pb-2">Section 3: Compliance Checklist (NIST/ISO)</h3> <div className="space-y-3"> <div className="flex items-start gap-3"> <Checkbox
  checked={formData.checkMinimization}
@@ -436,7 +436,7 @@ export default function PrivacyImpact() {
  </Button> </div> {formData.riskIdentification.length > 0 && (
  <div className="border rounded-md"> <table className="w-full text-sm"> <thead className="bg-muted"> <tr> <th className="p-2 text-left">Risk</th> <th className="p-2 text-left">Impact</th> <th className="p-2 text-left">Mitigation</th> <th className="p-2"></th> </tr> </thead> <tbody> {formData.riskIdentification.map((item, i) => (
  <tr key={i} className="border-t"> <td className="p-2">{item.risk}</td> <td className="p-2"> <Badge variant={item.impact === "high" ? "destructive" : item.impact === "medium" ? "secondary" : "outline"}> {item.impact.toUpperCase()}
- </Badge> </td> <td className="p-2">{item.mitigation}</td> <td className="p-2"> <Button size="icon" variant="ghost" onClick={() => removeRiskItem(i)}> <Trash2 className="h-3 w-3" /> </Button> </td> </tr> ))}
+ </Badge> </td> <td className="p-2">{item.mitigation}</td> <td className="p-2"> <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => removeRiskItem(i)}> <Trash2 className="h-3 w-3" /> </Button> </td> </tr> ))}
  </tbody> </table> </div> )}
  </div> <div className="space-y-4"> <h3 className="font-semibold border-b pb-2">Additional DPIA Fields (GDPR Article 35)</h3> <div className="space-y-3"> <div className="space-y-2"> <Label>Necessity Analysis</Label> <Textarea
  placeholder="Why is this processing necessary?"

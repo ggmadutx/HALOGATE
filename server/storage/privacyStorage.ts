@@ -239,7 +239,12 @@ export async function getDataInventory(orgProfileId?: string): Promise<DataInven
   return db.select().from(dataInventory).orderBy(dataInventory.category).limit(200);
 }
 
-export async function getDataInventoryItem(id: string): Promise<DataInventoryItem | undefined> {
+export async function getDataInventoryItem(id: string, orgProfileId?: string): Promise<DataInventoryItem | undefined> {
+  if (orgProfileId) {
+    const [item] = await db.select().from(dataInventory).where(and(eq(dataInventory.id, id), eq(dataInventory.orgProfileId, orgProfileId)));
+    return item;
+  }
+  logger.debug('[Security] getDataInventoryItem() called without orgProfileId - should only be used by platform admins');
   const [item] = await db.select().from(dataInventory).where(eq(dataInventory.id, id));
   return item;
 }
@@ -726,7 +731,12 @@ export async function getRopaRecords(orgProfileId?: string): Promise<RopaRecord[
   return db.select().from(ropaRecords).orderBy(desc(ropaRecords.createdAt));
 }
 
-export async function getRopaRecord(id: string): Promise<RopaRecord | undefined> {
+export async function getRopaRecord(id: string, orgProfileId?: string): Promise<RopaRecord | undefined> {
+  if (orgProfileId) {
+    const [record] = await db.select().from(ropaRecords).where(and(eq(ropaRecords.id, id), eq(ropaRecords.orgProfileId, orgProfileId)));
+    return record;
+  }
+  logger.debug('[Security] getRopaRecord() called without orgProfileId - should only be used by platform admins');
   const [record] = await db.select().from(ropaRecords).where(eq(ropaRecords.id, id));
   return record;
 }

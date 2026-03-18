@@ -328,7 +328,7 @@ export default function TrainingQuiz({ moduleId, onComplete, onClose }: Training
             size="icon"
             onClick={onClose}
             data-testid="button-close-quiz"
-          >
+           aria-label="Close">
             <X className="h-4 w-4" />
           </Button>
         </div>

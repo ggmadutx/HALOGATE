@@ -139,7 +139,7 @@ export function SmartRecommendations() {
           <Button 
             variant="ghost" 
             size="icon"
-            onClick={() => refetch()}
+            aria-label="Refresh" onClick={() => refetch()}
             data-testid="button-refresh-recommendations"
           >
             <RefreshCw className="w-4 h-4" />
@@ -234,7 +234,7 @@ function RecommendationCard({
           disabled={isPending}
           className="flex-shrink-0"
           data-testid={`button-dismiss-${recommendation.id}`}
-        >
+         aria-label="Close">
           <X className="w-4 h-4" />
         </Button>
       </div>

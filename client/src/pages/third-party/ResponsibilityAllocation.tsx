@@ -349,7 +349,7 @@ export default function ResponsibilityAllocation() {
 
  if (selectedMatrixId) {
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" onClick={() => setSelectedMatrixId(null)} data-testid="button-back-matrices"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-matrix-title"> {selectedMatrixLoading ? <Skeleton className="h-8 w-64" /> : selectedMatrix?.title}
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => setSelectedMatrixId(null)} data-testid="button-back-matrices"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-matrix-title"> {selectedMatrixLoading ? <Skeleton className="h-8 w-64" /> : selectedMatrix?.title}
  </h1> <p className="text-muted-foreground mt-1" data-testid="text-matrix-description"> {selectedMatrix?.description || "No description"}
  </p> </div> <Button onClick={() => {
  entryForm.reset({
@@ -391,7 +391,7 @@ export default function ResponsibilityAllocation() {
  </TableCell> <TableCell> <ImplementationStatusBadge status={entry.implementationStatus} /> </TableCell> <TableCell> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteEntryMutation.mutate(entry.id)}
+ aria-label="Delete" onClick={() => deleteEntryMutation.mutate(entry.id)}
  data-testid={`button-delete-entry-${entry.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}
@@ -424,7 +424,7 @@ export default function ResponsibilityAllocation() {
  const respMapping = (selectedTemplate as any)?.responsibilityMapping;
 
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" onClick={() => { setSelectedTemplateId(null); setExpandedClauses(new Set()); }} data-testid="button-back-templates"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-template-name"> {selectedTemplateLoading ? <Skeleton className="h-8 w-64" /> : selectedTemplate?.templateName}
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => { setSelectedTemplateId(null); setExpandedClauses(new Set()); }} data-testid="button-back-templates"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-template-name"> {selectedTemplateLoading ? <Skeleton className="h-8 w-64" /> : selectedTemplate?.templateName}
  </h1> <p className="text-muted-foreground mt-1" data-testid="text-template-description"> {selectedTemplate?.description || "No description"}
  </p> </div> </div> {selectedTemplateLoading ? (
  <div className="space-y-4"> <Skeleton className="h-32 w-full" /> <Skeleton className="h-64 w-full" /> </div> ) : (
@@ -498,7 +498,7 @@ export default function ResponsibilityAllocation() {
  status: matrix.status || "draft"});
  setIsCreateMatrixOpen(true);
  }} data-testid={`button-edit-matrix-${matrix.id}`}> <Edit className="h-3 w-3 mr-1" /> Edit
- </Button> <Button variant="ghost" size="icon" onClick={() => {
+ </Button> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => {
  setMatrixToDelete(matrix);
  setShowDeleteMatrixConfirm(true);
  }} data-testid={`button-delete-matrix-${matrix.id}`}> <Trash2 className="h-3 w-3" /> </Button> </div> </CardContent> </Card> );
@@ -547,7 +547,7 @@ export default function ResponsibilityAllocation() {
  status: template.status || "draft"});
  setIsCreateTemplateOpen(true);
  }} data-testid={`button-edit-template-${template.id}`}> <Edit className="h-3 w-3 mr-1" /> Edit
- </Button> <Button variant="ghost" size="icon" onClick={() => {
+ </Button> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => {
  setTemplateToDelete(template);
  setShowDeleteTemplateConfirm(true);
  }} data-testid={`button-delete-template-${template.id}`}> <Trash2 className="h-3 w-3" /> </Button> </div> </CardContent> </Card> );

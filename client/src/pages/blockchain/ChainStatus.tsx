@@ -261,7 +261,7 @@ export default function ChainStatus({ showHeader = true }: { showHeader?: boolea
  </Badge> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> {mainnetData.map((network) => (
  <NetworkStatusCard key={network.name} network={network} /> ))}
  </div> </div> <Collapsible open={testnetsOpen} onOpenChange={setTestnetsOpen}> <Card> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer hover-elevate"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <Zap className="h-5 w-5 text-teal-500" /> <CardTitle className="text-lg">Testnet Networks</CardTitle> <Badge variant="outline" className="ml-2"> {testnetData.length} Networks
- </Badge> </div> <Button variant="ghost" size="icon" onClick={() => setTestnetsOpen(!testnetsOpen)}> {testnetsOpen ? (
+ </Badge> </div> <Button variant="ghost" size="icon" aria-label="Expand" onClick={() => setTestnetsOpen(!testnetsOpen)}> {testnetsOpen ? (
  <ChevronUp className="h-5 w-5" /> ) : (
  <ChevronDown className="h-5 w-5" /> )}
  </Button> </div> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> {testnetData.map((network) => (

@@ -174,14 +174,14 @@ export default function DemoAccessManagement() {
  </td> <td className="py-3 pr-4"> <StatusBadge status={status} /> </td> <td className="py-3"> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleCopyLink(entry.link.token)}
+ aria-label="Copy" onClick={() => handleCopyLink(entry.link.token)}
  disabled={status === "revoked"}
  data-testid={`button-copy-link-${entry.link.id}`}
  > <Copy className="h-4 w-4" /> </Button> {status === "active" && (
  <Button
  variant="ghost"
  size="icon"
- onClick={() => revokeMutation.mutate(entry.link.id)}
+ aria-label="Copy" onClick={() => revokeMutation.mutate(entry.link.id)}
  disabled={revokeMutation.isPending}
  data-testid={`button-revoke-link-${entry.link.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> )}
@@ -238,7 +238,7 @@ export default function DemoAccessManagement() {
  /> <Button
  variant="outline"
  size="icon"
- onClick={() => {
+ aria-label="Copy" onClick={() => {
  if (newLink?.url) {
  navigator.clipboard.writeText(newLink.url).then(() => {
  toast({ title: "Link copied to clipboard" });

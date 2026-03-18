@@ -139,22 +139,22 @@ function WebhookCard({
  variant="ghost"
  onClick={onEdit}
  data-testid={`button-edit-webhook-${webhook.id}`}
- > <Edit2 className="w-4 h-4" /> </Button> <Button
+  aria-label="Edit"> <Edit2 className="w-4 h-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  onClick={onTest}
  data-testid={`button-test-webhook-${webhook.id}`}
- > <Play className="w-4 h-4" /> </Button> <Button
+  aria-label="Play"> <Play className="w-4 h-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  onClick={onViewLogs}
  data-testid={`button-view-logs-${webhook.id}`}
- > <FileText className="w-4 h-4" /> </Button> <Button
+  aria-label="Delete"> <FileText className="w-4 h-4" /> </Button> <Button
  size="icon"
  variant="ghost"
  onClick={onDelete}
  data-testid={`button-delete-webhook-${webhook.id}`}
- > <Trash2 className="w-4 h-4" /> </Button> </div> </CardHeader> <CardContent className="space-y-4"> {webhook.description && (
+  aria-label="Delete"> <Trash2 className="w-4 h-4" /> </Button> </div> </CardHeader> <CardContent className="space-y-4"> {webhook.description && (
  <p className="text-sm text-muted-foreground" data-testid={`text-webhook-description-${webhook.id}`}> {webhook.description}
  </p> )}
 
@@ -349,7 +349,7 @@ function SecretDialog({
  variant="outline"
  onClick={handleCopy}
  data-testid="button-copy-secret"
- > {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+  aria-label="Copy"> {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
  </Button> </div> </div> </div> <DialogFooter> <Button onClick={() => onOpenChange(false)} data-testid="button-close-secret-dialog"> I have saved the secret
  </Button> </DialogFooter> </DialogContent> </Dialog> );
 }

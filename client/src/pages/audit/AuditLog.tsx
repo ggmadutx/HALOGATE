@@ -267,7 +267,7 @@ export default function AuditLogPage() {
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- onClick={() => handleViewDetails(log)}
+ aria-label="View details" onClick={() => handleViewDetails(log)}
  data-testid={`button-view-log-${log.id}`}
  > <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))
  ) : (

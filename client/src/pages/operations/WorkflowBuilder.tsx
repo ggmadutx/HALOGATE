@@ -395,17 +395,17 @@ function MyWorkflowsTab() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => setViewWorkflow(workflow)}
+ aria-label="Edit" onClick={() => setViewWorkflow(workflow)}
  data-testid={`button-edit-${workflow.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => setViewWorkflow(workflow)}
+ aria-label="Edit" onClick={() => setViewWorkflow(workflow)}
  data-testid={`button-view-${workflow.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button 
  size="icon" 
  variant="ghost"
- onClick={() => toggleMutation.mutate({ 
+ aria-label="Action" onClick={() => toggleMutation.mutate({ 
  id: workflow.id, 
  status: workflow.status === "active" ? "inactive" : "active" 
  })}
@@ -414,7 +414,7 @@ function MyWorkflowsTab() {
  </Button> <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => startWorkflowMutation.mutate(workflow.id)}
+ aria-label="Edit" onClick={() => startWorkflowMutation.mutate(workflow.id)}
  disabled={startWorkflowMutation.isPending}
  data-testid={`button-start-${workflow.id}`}
  > {startWorkflowMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
@@ -547,13 +547,13 @@ function RunningTab() {
  </span> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> <Users className="h-3 w-3 text-muted-foreground" /> <span className="text-sm">{instance.assignedTo}</span> </div> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => setViewInstance(instance)}
+ aria-label="Edit" onClick={() => setViewInstance(instance)}
  data-testid={`button-view-instance-${instance.id}`}
  > <Eye className="h-4 w-4" /> </Button> {instance.status === "in_progress" && (
  <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => advanceMutation.mutate(instance.id)}
+ aria-label="Edit" onClick={() => advanceMutation.mutate(instance.id)}
  disabled={advanceMutation.isPending}
  data-testid={`button-advance-${instance.id}`}
  > {advanceMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
@@ -562,7 +562,7 @@ function RunningTab() {
  <Button 
  size="icon" 
  variant="ghost" 
- onClick={() => cancelMutation.mutate(instance.id)}
+ aria-label="Edit" onClick={() => cancelMutation.mutate(instance.id)}
  disabled={cancelMutation.isPending}
  data-testid={`button-cancel-${instance.id}`}
  > {cancelMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
@@ -838,7 +838,7 @@ function TriggersTab() {
  </TableCell> <TableCell className="text-right"> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteMutation.mutate(trigger.id)}
+ aria-label="Delete" onClick={() => deleteMutation.mutate(trigger.id)}
  data-testid={`button-delete-trigger-${trigger.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  {triggers.length === 0 && (
@@ -867,7 +867,7 @@ function TriggersTab() {
  /> <Button
  variant="outline"
  size="icon"
- onClick={() => {
+ aria-label="Copy" onClick={() => {
  navigator.clipboard.writeText(`${window.location.origin}/api/webhooks/workflow-trigger/${selectedDefinition}`);
  toast({ title: "Copied to clipboard" });
  }}
@@ -956,13 +956,13 @@ function ConnectorsTab() {
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => testMutation.mutate(connector.id)}
+ aria-label="Delete" onClick={() => testMutation.mutate(connector.id)}
  disabled={testMutation.isPending}
  data-testid={`button-test-connector-${connector.id}`}
  > <RefreshCw className={`h-4 w-4 ${testMutation.isPending ? "animate-spin" : ""}`} /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteMutation.mutate(connector.id)}
+ aria-label="Delete" onClick={() => deleteMutation.mutate(connector.id)}
  data-testid={`button-delete-connector-${connector.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );
  })}

@@ -208,7 +208,7 @@ export function GuidedTour({
                 onClick={onEnd}
                 className="shrink-0"
                 data-testid="tour-close-button"
-              >
+               aria-label="Close">
                 <X className="w-4 h-4" />
               </Button>
             </div>

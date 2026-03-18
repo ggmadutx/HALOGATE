@@ -681,7 +681,7 @@ function ConnectionsTable({
  </TableCell> <TableCell> <div className="flex justify-end gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => onTest(connection.id)}
+ aria-label="Loading" onClick={() => onTest(connection.id)}
  disabled={testingId === connection.id}
  data-testid={`button-test-${connection.id}`}
  > {testingId === connection.id ? (
@@ -690,7 +690,7 @@ function ConnectionsTable({
  </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => onSync(connection.id)}
+ aria-label="Loading" onClick={() => onSync(connection.id)}
  disabled={syncingId === connection.id}
  data-testid={`button-sync-${connection.id}`}
  > {syncingId === connection.id ? (
@@ -699,12 +699,12 @@ function ConnectionsTable({
  </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => onEdit(connection)}
+ aria-label="Loading" onClick={() => onEdit(connection)}
  data-testid={`button-edit-${connection.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => onDelete(connection)}
+ aria-label="Loading" onClick={() => onDelete(connection)}
  data-testid={`button-delete-${connection.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> </CardContent> </Card> );

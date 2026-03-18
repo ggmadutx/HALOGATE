@@ -170,7 +170,7 @@ export default function PartnerClients() {
  <span className={`font-medium ${getHealthColor(client.healthScore)}`} data-testid={`text-health-${client.id}`}> {client.healthScore}%
  </span> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> {renewalUrgent && <Clock className="h-4 w-4 text-amber-500" />}
  <span className={renewalUrgent ? "text-amber-500" : "text-muted-foreground"} data-testid={`text-renewal-${client.id}`}> {format(client.renewalDate, "MMM d, yyyy")}
- </span> </div> </TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${client.id}`}> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
+ </span> </div> </TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${client.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
  onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
  data-testid={`menu-view-${client.id}`}
  > <Eye className="h-4 w-4 mr-2" /> View Details

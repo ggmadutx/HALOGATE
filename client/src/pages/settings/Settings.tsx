@@ -329,13 +329,13 @@ function TeamManagement() {
  <div className="flex gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => openEditRoleDialog(member)}
+ aria-label="Edit" onClick={() => openEditRoleDialog(member)}
  data-testid={`button-edit-role-${member.id}`}
  title="Edit Role"
  > <Pencil className="w-4 h-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => openRemoveDialog(member)}
+ aria-label="Edit" onClick={() => openRemoveDialog(member)}
  data-testid={`button-remove-access-${member.id}`}
  title="Remove Access"
  > <UserX className="w-4 h-4" /> </Button> </div> )}
@@ -398,13 +398,13 @@ function TeamManagement() {
  </Badge> <div className="flex gap-1 shrink-0"> <Button
  size="icon"
  variant="ghost"
- onClick={() => copyInviteLink((invitation as any).token)}
+ aria-label="Edit" onClick={() => copyInviteLink((invitation as any).token)}
  data-testid={`button-copy-team-invite-${invitation.id}`}
  title="Copy invitation link"
  > <Copy className="w-4 h-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => revokeMutation.mutate(invitation.id)}
+ aria-label="Edit" onClick={() => revokeMutation.mutate(invitation.id)}
  disabled={revokingId === invitation.id}
  data-testid={`button-revoke-team-invite-${invitation.id}`}
  title="Revoke invitation"

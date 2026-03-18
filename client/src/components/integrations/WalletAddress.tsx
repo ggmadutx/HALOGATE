@@ -35,7 +35,7 @@ export function WalletAddress({ address, truncate = true }: WalletAddressProps) 
         className="h-6 w-6"
         onClick={handleCopy}
         data-testid="button-copy-wallet"
-      >
+       aria-label="Copy">
         {copied ? (
           <Check className="h-3 w-3 text-green-500" />
         ) : (

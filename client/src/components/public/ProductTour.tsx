@@ -382,7 +382,7 @@ export default function ProductTour({ onClose }: ProductTourProps) {
             size="icon"
             onClick={handleClose}
             data-testid="button-close-tour"
-          >
+           aria-label="Close">
             <X className="h-5 w-5" />
           </Button>
         </div>

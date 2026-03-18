@@ -583,7 +583,7 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  size="icon"
  variant="ghost"
- onClick={() => executeScheduleMutation.mutate(schedule.id)}
+ aria-label="Loading" onClick={() => executeScheduleMutation.mutate(schedule.id)}
  disabled={executeScheduleMutation.isPending}
  data-testid={`button-execute-schedule-${schedule.id}`}
  > {executeScheduleMutation.isPending ? (
@@ -592,12 +592,12 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
  </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => handleEditSchedule(schedule)}
+ aria-label="Loading" onClick={() => handleEditSchedule(schedule)}
  data-testid={`button-edit-schedule-${schedule.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
  variant="ghost"
- onClick={() => deleteScheduleMutation.mutate(schedule.id)}
+ aria-label="Loading" onClick={() => deleteScheduleMutation.mutate(schedule.id)}
  disabled={deleteScheduleMutation.isPending}
  data-testid={`button-delete-schedule-${schedule.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );

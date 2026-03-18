@@ -393,7 +393,7 @@ export default function PartnerEscalations() {
  </span> </div> </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- onClick={() => { setViewingEscalation(escalation); setViewDialogOpen(true); }}
+ aria-label="View details" onClick={() => { setViewingEscalation(escalation); setViewDialogOpen(true); }}
  data-testid={`button-view-${escalation.id}`}
  > <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> );
  })}

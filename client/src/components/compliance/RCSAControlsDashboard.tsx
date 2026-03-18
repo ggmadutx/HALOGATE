@@ -906,7 +906,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => handleEditControl(control)}
+                                aria-label="Edit" onClick={() => handleEditControl(control)}
                                 data-testid={`button-edit-${control.controlId}`}
                               >
                                 <Edit className="h-4 w-4" />
@@ -914,7 +914,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => handleExportControl(control)}
+                                aria-label="Edit" onClick={() => handleExportControl(control)}
                                 disabled={!isCustomized}
                                 data-testid={`button-export-${control.controlId}`}
                               >

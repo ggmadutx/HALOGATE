@@ -132,7 +132,7 @@ export function WorkflowContextPanel() {
                 )}
                 onClick={toggleMinimized}
                 data-testid="workflow-panel-expand"
-              >
+               aria-label="Action">
                 <ModeIcon className="h-5 w-5 text-white" />
               </Button>
             </TooltipTrigger>
@@ -222,7 +222,7 @@ export function WorkflowContextPanel() {
             className="h-7 w-7"
             onClick={toggleMinimized}
             data-testid="workflow-panel-minimize"
-          >
+           aria-label="Next">
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button
@@ -231,7 +231,7 @@ export function WorkflowContextPanel() {
             className="h-7 w-7"
             onClick={deactivateMode}
             data-testid="workflow-panel-close"
-          >
+           aria-label="Close">
             <X className="h-4 w-4" />
           </Button>
         </div>
