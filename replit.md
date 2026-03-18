@@ -53,7 +53,7 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **E-Signature**: signNow (mock/sandbox mode)
 -   **Email**: AWS SES
 -   **AI Services**: OpenAI, Anthropic (via Replit integrations), AWS Bedrock, AWS Textract, AWS Comprehend
--   **AI Skills Library** (`.agents/skills/`): 32 custom skills including 6 AI-powered compliance skills (`contract-analysis`, `policy-drafting`, `incident-triage`, `evidence-review`, `regulatory-summarizer`, `gap-remediation`) and 6 cryptography skills (`crypto-key-management`, `blockchain-anchoring`, `zero-knowledge-compliance`, `digital-signatures`, `hash-integrity`, `encryption-compliance`)
+-   **AI Skills Library** (`.agents/skills/`): 33 custom skills including `multi-tenant-isolation` (MISSION-CRITICAL — foundational security rule for every feature), 6 AI-powered compliance skills (`contract-analysis`, `policy-drafting`, `incident-triage`, `evidence-review`, `regulatory-summarizer`, `gap-remediation`), and 6 cryptography skills (`crypto-key-management`, `blockchain-anchoring`, `zero-knowledge-compliance`, `digital-signatures`, `hash-integrity`, `encryption-compliance`)
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Monitoring (optional)**: Sentry (error tracking), PagerDuty (alerting)
