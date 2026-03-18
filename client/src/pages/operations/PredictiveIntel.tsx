@@ -7,325 +7,148 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+ Select,
+ SelectContent,
+ SelectItem,
+ SelectTrigger,
+ SelectValue} from "@/components/ui/select";
 import {
-  Brain,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  AlertTriangle,
-  Calendar,
-  Target,
-  Activity,
-  ChevronRight,
-  Shield,
-  Globe,
-  Clock,
-  CheckCircle,
-  ArrowUpRight,
-} from "lucide-react";
+ Brain,
+ TrendingUp,
+ TrendingDown,
+ Minus,
+ AlertTriangle,
+ Calendar,
+ Target,
+ Activity,
+ ChevronRight,
+ Shield,
+ Globe,
+ Clock,
+ CheckCircle,
+ ArrowUpRight} from "lucide-react";
 import { format } from "date-fns";
 
 interface RegulatoryPrediction {
-  id: string;
-  jurisdiction: string;
-  framework: string;
-  predictedDate: string;
-  confidenceScore: number;
-  impactAssessment: "critical" | "high" | "medium" | "low";
-  description: string;
-  affectedAreas: string[];
-  status: "active" | "confirmed" | "expired";
+ id: string;
+ jurisdiction: string;
+ framework: string;
+ predictedDate: string;
+ confidenceScore: number;
+ impactAssessment: "critical" | "high" | "medium" | "low";
+ description: string;
+ affectedAreas: string[];
+ status: "active" | "confirmed" | "expired";
 }
 
 interface LegislativeTrend {
-  id: string;
-  topic: string;
-  jurisdiction: string;
-  direction: "increasing" | "stable" | "decreasing";
-  regulatorySentiment: "positive" | "neutral" | "negative";
-  confidence: number;
-  recommendedActions: string[];
-  lastUpdated: string;
+ id: string;
+ topic: string;
+ jurisdiction: string;
+ direction: "increasing" | "stable" | "decreasing";
+ regulatorySentiment: "positive" | "neutral" | "negative";
+ confidence: number;
+ recommendedActions: string[];
+ lastUpdated: string;
 }
 
 interface PredictionStats {
-  activePredictions: number;
-  confirmedAccuracy: number;
-  criticalPredictions: number;
+ activePredictions: number;
+ confirmedAccuracy: number;
+ criticalPredictions: number;
 }
 
 const impactColors = {
-  critical: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-  high: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-};
+ critical: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+ high: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
+ medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+ low: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"};
 
 const trendIcons = {
-  increasing: TrendingUp,
-  stable: Minus,
-  decreasing: TrendingDown,
-};
+ increasing: TrendingUp,
+ stable: Minus,
+ decreasing: TrendingDown};
 
 const trendColors = {
-  increasing: "text-red-500",
-  stable: "text-yellow-500",
-  decreasing: "text-green-500",
-};
+ increasing: "text-red-500",
+ stable: "text-yellow-500",
+ decreasing: "text-green-500"};
 
 const sentimentColors = {
-  positive: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  neutral: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300",
-  negative: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-};
+ positive: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+ neutral: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300",
+ negative: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"};
 
 export default function PredictiveIntel() {
-  const [jurisdictionFilter, setJurisdictionFilter] = useState<string>("all");
+ const [jurisdictionFilter, setJurisdictionFilter] = useState<string>("all");
 
-  const { data: predictionsData, isLoading: isLoadingPredictions } = useQuery<{
-    predictions: RegulatoryPrediction[];
-    stats: PredictionStats;
-  }>({
-    queryKey: ["/api/predictions/regulatory"],
-  });
+ const { data: predictionsData, isLoading: isLoadingPredictions } = useQuery<{
+ predictions: RegulatoryPrediction[];
+ stats: PredictionStats;
+ }>({
+ queryKey: ["/api/predictions/regulatory"]});
 
-  const { data: trendsData, isLoading: isLoadingTrends } = useQuery<{
-    trends: LegislativeTrend[];
-  }>({
-    queryKey: ["/api/predictions/trends"],
-  });
+ const { data: trendsData, isLoading: isLoadingTrends } = useQuery<{
+ trends: LegislativeTrend[];
+ }>({
+ queryKey: ["/api/predictions/trends"]});
 
-  const predictions = predictionsData?.predictions ?? [];
-  const stats = predictionsData?.stats ?? { activePredictions: 0, confirmedAccuracy: 0, criticalPredictions: 0 };
-  const trends = trendsData?.trends ?? [];
+ const predictions = predictionsData?.predictions ?? [];
+ const stats = predictionsData?.stats ?? { activePredictions: 0, confirmedAccuracy: 0, criticalPredictions: 0 };
+ const trends = trendsData?.trends ?? [];
 
-  const filteredPredictions = jurisdictionFilter === "all"
-    ? predictions
-    : predictions.filter((p) => p.jurisdiction === jurisdictionFilter);
+ const filteredPredictions = jurisdictionFilter === "all"
+ ? predictions
+ : predictions.filter((p) => p.jurisdiction === jurisdictionFilter);
 
-  const jurisdictions = [...new Set(predictions.map((p) => p.jurisdiction))];
+ const jurisdictions = [...new Set(predictions.map((p) => p.jurisdiction))];
 
-  return (
-    <div className="space-y-6">
-      <div data-testid="header-predictive-intel">
-        <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-predictive-intel">
-          <Brain className="h-8 w-8 text-primary" />
-          Predictive Regulatory Intelligence
-        </h1>
-        <p className="text-muted-foreground mt-1" data-testid="description-predictive-intel">
-          ML-powered forecasting of regulatory changes and legislative trends across jurisdictions
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card data-testid="stat-active-predictions">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Active Predictions</p>
-                <p className="text-3xl font-bold">{stats.activePredictions}</p>
-              </div>
-              <Target className="h-10 w-10 text-muted-foreground/30" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card data-testid="stat-confirmed-accuracy">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Confirmed Accuracy</p>
-                <p className="text-3xl font-bold">{stats.confirmedAccuracy}%</p>
-              </div>
-              <CheckCircle className="h-10 w-10 text-muted-foreground/30" />
-            </div>
-            <Progress value={stats.confirmedAccuracy} className="h-2 mt-3" />
-          </CardContent>
-        </Card>
-        <Card data-testid="stat-critical-predictions">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Critical Predictions</p>
-                <p className="text-3xl font-bold">{stats.criticalPredictions}</p>
-              </div>
-              <AlertTriangle className="h-10 w-10 text-muted-foreground/30" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5" />
-                  Regulatory Predictions
-                </CardTitle>
-                <CardDescription>
-                  Upcoming regulatory changes and their predicted impact
-                </CardDescription>
-              </div>
-              <Select value={jurisdictionFilter} onValueChange={setJurisdictionFilter}>
-                <SelectTrigger className="w-[180px]" data-testid="select-jurisdiction">
-                  <SelectValue placeholder="Filter by jurisdiction" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Jurisdictions</SelectItem>
-                  {jurisdictions.map((j) => (
-                    <SelectItem key={j} value={j}>{j}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {isLoadingPredictions ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-32" />
-                ))}
-              </div>
-            ) : filteredPredictions.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <Brain className="h-12 w-12 mb-3 opacity-40" />
-                <p className="text-sm font-medium">No predictions available</p>
-                <p className="text-xs mt-1">ML models are analyzing regulatory patterns</p>
-              </div>
-            ) : (
-              <ScrollArea className="h-[500px]">
-                <div className="space-y-3">
-                  {filteredPredictions.map((prediction) => (
-                    <div
-                      key={prediction.id}
-                      className="p-4 rounded-md border"
-                      data-testid={`prediction-${prediction.id}`}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div>
-                          <p className="font-medium">{prediction.framework}</p>
-                          <p className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Globe className="h-3 w-3" />
-                            {prediction.jurisdiction}
-                          </p>
-                        </div>
-                        <Badge className={impactColors[prediction.impactAssessment]} variant="outline">
-                          {prediction.impactAssessment} impact
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {prediction.description}
-                      </p>
-                      <div className="flex items-center gap-4 mb-3">
-                        <div className="flex items-center gap-1 text-sm">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span>Predicted: {format(new Date(prediction.predictedDate), "MMM d, yyyy")}</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-sm">
-                          <Activity className="h-4 w-4 text-muted-foreground" />
-                          <span>Confidence: {prediction.confidenceScore}%</span>
-                        </div>
-                      </div>
-                      <Progress value={prediction.confidenceScore} className="h-2 mb-3" />
-                      <div className="flex flex-wrap gap-1">
-                        {prediction.affectedAreas.slice(0, 3).map((area) => (
-                          <Badge key={area} variant="secondary" className="text-xs">
-                            {area}
-                          </Badge>
-                        ))}
-                        {prediction.affectedAreas.length > 3 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{prediction.affectedAreas.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5" />
-              Legislative Trends
-            </CardTitle>
-            <CardDescription>
-              Regulatory direction and sentiment analysis
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoadingTrends ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-36" />
-                ))}
-              </div>
-            ) : trends.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-                <Activity className="h-12 w-12 mb-3 opacity-40" />
-                <p className="text-sm font-medium">No trends analyzed</p>
-                <p className="text-xs mt-1">Check back for updated legislative trends</p>
-              </div>
-            ) : (
-              <ScrollArea className="h-[500px]">
-                <div className="space-y-3">
-                  {trends.map((trend) => {
-                    const TrendIcon = trendIcons[trend.direction];
-                    return (
-                      <div
-                        key={trend.id}
-                        className="p-4 rounded-md border"
-                        data-testid={`trend-${trend.id}`}
-                      >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <div>
-                            <p className="font-medium">{trend.topic}</p>
-                            <p className="text-sm text-muted-foreground">{trend.jurisdiction}</p>
-                          </div>
-                          <TrendIcon className={`h-5 w-5 ${trendColors[trend.direction]}`} />
-                        </div>
-                        <div className="flex items-center gap-2 mb-3">
-                          <Badge className={sentimentColors[trend.regulatorySentiment]} variant="outline">
-                            {trend.regulatorySentiment} sentiment
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {trend.confidence}% confidence
-                          </span>
-                        </div>
-                        <div className="space-y-2">
-                          <p className="text-xs font-medium text-muted-foreground">Recommended Actions:</p>
-                          <ul className="space-y-1">
-                            {trend.recommendedActions.map((action, idx) => (
-                              <li key={idx} className="text-sm flex items-start gap-2">
-                                <ArrowUpRight className="h-3 w-3 mt-1 text-primary flex-shrink-0" />
-                                <span>{action}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-3">
-                          Updated: {format(new Date(trend.lastUpdated), "MMM d, yyyy")}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+ return (
+ <div className="space-y-6"> <div data-testid="header-predictive-intel"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-predictive-intel"> <Brain className="h-8 w-8 text-primary" /> Predictive Regulatory Intelligence
+ </h1> <p className="text-muted-foreground mt-1" data-testid="description-predictive-intel">ML-powered forecasting of regulatory changes</p> </div> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> <Card data-testid="stat-active-predictions"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Active Predictions</p> <p className="text-3xl font-bold">{stats.activePredictions}</p> </div> <Target className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-confirmed-accuracy"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Confirmed Accuracy</p> <p className="text-3xl font-bold">{stats.confirmedAccuracy}%</p> </div> <CheckCircle className="h-10 w-10 text-muted-foreground/30" /> </div> <Progress value={stats.confirmedAccuracy} className="h-2 mt-3" /> </CardContent> </Card> <Card data-testid="stat-critical-predictions"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Critical Predictions</p> <p className="text-3xl font-bold">{stats.criticalPredictions}</p> </div> <AlertTriangle className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> </div> <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> <Card> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Calendar className="h-5 w-5" /> Regulatory Predictions
+ </CardTitle> <CardDescription>Upcoming regulatory changes</CardDescription> </div> <Select value={jurisdictionFilter} onValueChange={setJurisdictionFilter}> <SelectTrigger className="w-[180px]" data-testid="select-jurisdiction"> <SelectValue placeholder="Filter by jurisdiction" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Jurisdictions</SelectItem> {jurisdictions.map((j) => (
+ <SelectItem key={j} value={j}>{j}</SelectItem> ))}
+ </SelectContent> </Select> </div> </CardHeader> <CardContent> {isLoadingPredictions ? (
+ <div className="space-y-3"> {[1, 2, 3, 4].map((i) => (
+ <Skeleton key={i} className="h-32" /> ))}
+ </div> ) : filteredPredictions.length === 0 ? (
+ <div className="flex flex-col items-center justify-center py-12 text-muted-foreground"> <Brain className="h-12 w-12 mb-3 opacity-40" /> <p className="text-sm font-medium">No predictions available</p> <p className="text-xs mt-1">ML models are analyzing regulatory patterns</p> </div> ) : (
+ <ScrollArea className="h-[500px]"> <div className="space-y-3"> {filteredPredictions.map((prediction) => (
+ <div
+ key={prediction.id}
+ className="p-4 rounded-md border"
+ data-testid={`prediction-${prediction.id}`}
+ > <div className="flex items-start justify-between gap-2 mb-2"> <div> <p className="font-medium">{prediction.framework}</p> <p className="text-sm text-muted-foreground flex items-center gap-1"> <Globe className="h-3 w-3" /> {prediction.jurisdiction}
+ </p> </div> <Badge className={impactColors[prediction.impactAssessment]} variant="outline"> {prediction.impactAssessment} impact
+ </Badge> </div> <p className="text-sm text-muted-foreground mb-3"> {prediction.description}
+ </p> <div className="flex items-center gap-4 mb-3"> <div className="flex items-center gap-1 text-sm"> <Clock className="h-4 w-4 text-muted-foreground" /> <span>Predicted: {format(new Date(prediction.predictedDate), "MMM d, yyyy")}</span> </div> <div className="flex items-center gap-1 text-sm"> <Activity className="h-4 w-4 text-muted-foreground" /> <span>Confidence: {prediction.confidenceScore}%</span> </div> </div> <Progress value={prediction.confidenceScore} className="h-2 mb-3" /> <div className="flex flex-wrap gap-1"> {prediction.affectedAreas.slice(0, 3).map((area) => (
+ <Badge key={area} variant="secondary" className="text-xs"> {area}
+ </Badge> ))}
+ {prediction.affectedAreas.length > 3 && (
+ <Badge variant="outline" className="text-xs"> +{prediction.affectedAreas.length - 3}
+ </Badge> )}
+ </div> </div> ))}
+ </div> </ScrollArea> )}
+ </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <TrendingUp className="h-5 w-5" /> Legislative Trends
+ </CardTitle> <CardDescription>Regulatory direction and sentiment analysis</CardDescription> </CardHeader> <CardContent> {isLoadingTrends ? (
+ <div className="space-y-3"> {[1, 2, 3, 4].map((i) => (
+ <Skeleton key={i} className="h-36" /> ))}
+ </div> ) : trends.length === 0 ? (
+ <div className="flex flex-col items-center justify-center py-12 text-muted-foreground"> <Activity className="h-12 w-12 mb-3 opacity-40" /> <p className="text-sm font-medium">No trends analyzed</p> <p className="text-xs mt-1">Check back for updated legislative trends</p> </div> ) : (
+ <ScrollArea className="h-[500px]"> <div className="space-y-3"> {trends.map((trend) => {
+ const TrendIcon = trendIcons[trend.direction];
+ return (
+ <div
+ key={trend.id}
+ className="p-4 rounded-md border"
+ data-testid={`trend-${trend.id}`}
+ > <div className="flex items-start justify-between gap-2 mb-2"> <div> <p className="font-medium">{trend.topic}</p> <p className="text-sm text-muted-foreground">{trend.jurisdiction}</p> </div> <TrendIcon className={`h-5 w-5 ${trendColors[trend.direction]}`} /> </div> <div className="flex items-center gap-2 mb-3"> <Badge className={sentimentColors[trend.regulatorySentiment]} variant="outline"> {trend.regulatorySentiment} sentiment
+ </Badge> <span className="text-xs text-muted-foreground"> {trend.confidence}% confidence
+ </span> </div> <div className="space-y-2"> <p className="text-xs font-medium text-muted-foreground">Recommended Actions:</p> <ul className="space-y-1"> {trend.recommendedActions.map((action, idx) => (
+ <li key={idx} className="text-sm flex items-start gap-2"> <ArrowUpRight className="h-3 w-3 mt-1 text-primary flex-shrink-0" /> <span>{action}</span> </li> ))}
+ </ul> </div> <p className="text-xs text-muted-foreground mt-3"> Updated: {format(new Date(trend.lastUpdated), "MMM d, yyyy")}
+ </p> </div> );
+ })}
+ </div> </ScrollArea> )}
+ </CardContent> </Card> </div> </div> );
 }

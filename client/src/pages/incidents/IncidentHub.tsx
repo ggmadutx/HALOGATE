@@ -12,68 +12,13 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 const VALID_TABS = ["incidents", "command", "breach", "law-enforcement"] as const;
 
 export default function IncidentHub() {
-  const [activeTab, handleTabChange] = useTabUrl("/incident-hub", "incidents", VALID_TABS);
+ const [activeTab, handleTabChange] = useTabUrl("/incident-hub", "incidents", VALID_TABS);
 
-  return (
-    <div className="space-y-6">
-      <div data-testid="header-incident-hub">
-        <h1 className="text-3xl font-semibold" data-testid="title-incident-hub">
-          Incident Hub
-        </h1>
-        <p className="text-muted-foreground mt-1" data-testid="description-incident-hub">
-          Centralized incident management, breach response, command operations, and law enforcement coordination
-        </p>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList data-testid="tabs-incident-hub">
-          <TabsTrigger value="incidents" data-testid="tab-incidents">
-            <AlertTriangle className="h-4 w-4 mr-1" />
-            Incidents
-          </TabsTrigger>
-          <TabsTrigger value="command" data-testid="tab-command">
-            <Target className="h-4 w-4 mr-1" />
-            Command Center
-          </TabsTrigger>
-          <TabsTrigger value="breach" data-testid="tab-breach">
-            <Shield className="h-4 w-4 mr-1" />
-            Breach Management
-          </TabsTrigger>
-          <TabsTrigger value="law-enforcement" data-testid="tab-law-enforcement">
-            <Scale className="h-4 w-4 mr-1" />
-            Law Enforcement
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="incidents">
-          <ErrorBoundary>
-            <Suspense fallback={<TabLoadingFallback />}>
-              <IncidentsContent />
-            </Suspense>
-          </ErrorBoundary>
-        </TabsContent>
-        <TabsContent value="command">
-          <ErrorBoundary>
-            <Suspense fallback={<TabLoadingFallback />}>
-              <IncidentCommandContent />
-            </Suspense>
-          </ErrorBoundary>
-        </TabsContent>
-        <TabsContent value="breach">
-          <ErrorBoundary>
-            <Suspense fallback={<TabLoadingFallback />}>
-              <BreachManagementContent />
-            </Suspense>
-          </ErrorBoundary>
-        </TabsContent>
-        <TabsContent value="law-enforcement">
-          <ErrorBoundary>
-            <Suspense fallback={<TabLoadingFallback />}>
-              <LawEnforcementContent />
-            </Suspense>
-          </ErrorBoundary>
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
+ return (
+ <div className="space-y-6"> <div data-testid="header-incident-hub"> <h1 className="text-3xl font-semibold" data-testid="title-incident-hub"> Incident Hub
+ </h1> <p className="text-muted-foreground mt-1" data-testid="description-incident-hub">Centralized incident management, breach response, command</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-incident-hub"> <TabsTrigger value="incidents" data-testid="tab-incidents"> <AlertTriangle className="h-4 w-4 mr-1" /> Incidents
+ </TabsTrigger> <TabsTrigger value="command" data-testid="tab-command"> <Target className="h-4 w-4 mr-1" /> Command Center
+ </TabsTrigger> <TabsTrigger value="breach" data-testid="tab-breach"> <Shield className="h-4 w-4 mr-1" /> Breach Management
+ </TabsTrigger> <TabsTrigger value="law-enforcement" data-testid="tab-law-enforcement"> <Scale className="h-4 w-4 mr-1" /> Law Enforcement
+ </TabsTrigger> </TabsList> <TabsContent value="incidents"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <IncidentsContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="command"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <IncidentCommandContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="breach"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <BreachManagementContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="law-enforcement"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <LawEnforcementContent /> </Suspense> </ErrorBoundary> </TabsContent> </Tabs> </div> );
 }
