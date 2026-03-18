@@ -469,8 +469,8 @@ export default function LegalBasisJustificationPage() {
  <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Legal Basis Justifications</h1> <p className="text-muted-foreground mt-1">Document and justify your legal basis for data</p> </div> <Dialog open={isCreateDialogOpen || !!editingJustification} onOpenChange={(open) => {
  if (!open) handleCloseDialog();
  else setIsCreateDialogOpen(true);
- }}> <DialogTrigger asChild> <Button data-testid="button-create-justification"> <Plus className="h-4 w-4 mr-2" /> New Justification
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle> {editingJustification ? "Edit Legal Basis Justification" : "Create Legal Basis Justification"}
+ }}> <DialogTrigger asChild><Button data-testid="button-create-justification"> <Plus className="h-4 w-4 mr-2" /> New Justification
+ </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle> {editingJustification ? "Edit Legal Basis Justification" : "Create Legal Basis Justification"}
  </DialogTitle> <DialogDescription> Document why your processing activity is lawful under GDPR Article 6
  </DialogDescription> </DialogHeader> {renderForm()}
  </DialogContent> </Dialog> </div> <Card> <CardHeader> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <CardTitle>Justifications</CardTitle> <CardDescription>Manage legal basis documentation</CardDescription> </div> <div className="relative w-full md:w-64"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> <Input

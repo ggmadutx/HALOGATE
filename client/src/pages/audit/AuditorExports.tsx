@@ -491,8 +491,8 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  className="mt-4"
  onClick={() => setActiveTab("firms")}
  > Create Export
- </Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="export-jobs" className="space-y-6"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="text-lg" data-testid="text-export-jobs-title">Export Job Tracking</CardTitle> <CardDescription>Track all auditor export jobs</CardDescription> </div> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-create-export"> <Plus className="h-4 w-4 mr-2" /> Create Export
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-lg"> <DialogHeader> <DialogTitle>Create Export Job</DialogTitle> <DialogDescription> Configure and submit a new export job for processing.
+ </Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="export-jobs" className="space-y-6"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="text-lg" data-testid="text-export-jobs-title">Export Job Tracking</CardTitle> <CardDescription>Track all auditor export jobs</CardDescription> </div> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild><Button data-testid="button-create-export"> <Plus className="h-4 w-4 mr-2" /> Create Export
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-lg"> <DialogHeader> <DialogTitle>Create Export Job</DialogTitle> <DialogDescription> Configure and submit a new export job for processing.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Export Type</Label> <Select value={newExportType} onValueChange={setNewExportType}> <SelectTrigger data-testid="select-export-type"> <SelectValue placeholder="Select export type" /> </SelectTrigger> <SelectContent> {EXPORT_TYPES.map(t => (
  <SelectItem key={t.value} value={t.value} data-testid={`option-export-type-${t.value}`}> {t.label}
  </SelectItem> ))}

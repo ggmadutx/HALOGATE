@@ -223,8 +223,8 @@ export default function PartnerQBR() {
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-qbr-title"> Quarterly Business Reviews
  </h1> <p className="text-muted-foreground">Strategic reviews with your dedicated partner</p> </div> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList className="mb-4"> <TabsTrigger value="sessions" data-testid="tab-qbr-sessions"> <CalendarDays className="h-4 w-4 mr-2" /> QBR Sessions
  </TabsTrigger> <TabsTrigger value="templates" data-testid="tab-qbr-templates"> <LayoutTemplate className="h-4 w-4 mr-2" /> Report Templates
- </TabsTrigger> </TabsList> <TabsContent value="sessions" className="space-y-6"> <div className="flex justify-end"> <Dialog open={requestDialogOpen} onOpenChange={setRequestDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-request-qbr"> <Plus className="h-4 w-4 mr-2" /> Request QBR Session
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Request QBR Session</DialogTitle> <DialogDescription> Submit a request for an upcoming Quarterly Business Review. Your partner manager will reach out to schedule.
+ </TabsTrigger> </TabsList> <TabsContent value="sessions" className="space-y-6"> <div className="flex justify-end"> <Dialog open={requestDialogOpen} onOpenChange={setRequestDialogOpen}> <DialogTrigger asChild><Button data-testid="button-request-qbr"> <Plus className="h-4 w-4 mr-2" /> Request QBR Session
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Request QBR Session</DialogTitle> <DialogDescription> Submit a request for an upcoming Quarterly Business Review. Your partner manager will reach out to schedule.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="notes">Topics or Notes (Optional)</Label> <Textarea
  id="notes"
  placeholder="Any specific topics you'd like to discuss..."
@@ -271,13 +271,13 @@ export default function PartnerQBR() {
  <span className="text-muted-foreground ml-2"> {format(new Date(session.scheduledDate), "h:mm a")}
  </span> </TableCell> <TableCell>{formatDuration(session.duration)}</TableCell> <TableCell> <Badge className={statusColors[session.status]} data-testid={`badge-status-${session.id}`}> {statusLabels[session.status]}
  </Badge> </TableCell> <TableCell className="text-muted-foreground"> {session.assignedManager || "--"}
- </TableCell> <TableCell> <Dialog> <DialogTrigger asChild> <Button
+ </TableCell> <TableCell> <Dialog> <DialogTrigger asChild><Button
  variant="ghost"
  size="sm"
  onClick={() => setSelectedSession(session)}
  data-testid={`button-view-details-${session.id}`}
  > View Details
- <ChevronRight className="h-4 w-4 ml-1" /> </Button> </DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle> {formatQuarter(session.quarter, session.year)} QBR Session
+ <ChevronRight className="h-4 w-4 ml-1" /> </Button></DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle> {formatQuarter(session.quarter, session.year)} QBR Session
  </DialogTitle> <DialogDescription> {format(new Date(session.scheduledDate), "EEEE, MMMM d, yyyy 'at' h:mm a")}
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="grid grid-cols-2 gap-4"> <div> <Label className="text-muted-foreground">Status</Label> <div className="mt-1"> <Badge className={statusColors[session.status]}> {statusLabels[session.status]}
  </Badge> </div> </div> <div> <Label className="text-muted-foreground">Duration</Label> <p className="mt-1 font-medium">{formatDuration(session.duration)}</p> </div> <div> <Label className="text-muted-foreground">Partner Manager</Label> <p className="mt-1 font-medium">{session.assignedManager || "TBD"}</p> </div> <div> <Label className="text-muted-foreground">Timezone</Label> <p className="mt-1 font-medium">{session.timezone}</p> </div> </div> {session.partnerAttendees && session.partnerAttendees.length > 0 && (

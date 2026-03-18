@@ -104,8 +104,8 @@ export default function MultiChainCompliance({ showHeader = true }: { showHeader
 
  return (
  <div className={showHeader ? "flex-1 space-y-8 p-8 pt-6" : "space-y-6"} data-testid="page-multichain-compliance"> {showHeader && (
- <div className="flex items-center justify-between space-y-2 flex-wrap gap-4"> <div> <h2 className="text-3xl font-bold tracking-tight" data-testid="text-page-title">Multi-Chain Compliance Orchestration</h2> <p className="text-muted-foreground" data-testid="text-page-subtitle">Unified monitoring and policy enforcement</p> </div> <div className="flex items-center space-x-2"> <Dialog> <DialogTrigger asChild> <Button data-testid="button-add-network"> <Plus className="mr-2 h-4 w-4" /> Add Network
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-[425px]"> <DialogHeader> <DialogTitle>Add New Network</DialogTitle> <DialogDescription> Configure compliance monitoring for a new blockchain network.
+ <div className="flex items-center justify-between space-y-2 flex-wrap gap-4"> <div> <h2 className="text-3xl font-bold tracking-tight" data-testid="text-page-title">Multi-Chain Compliance Orchestration</h2> <p className="text-muted-foreground" data-testid="text-page-subtitle">Unified monitoring and policy enforcement</p> </div> <div className="flex items-center space-x-2"> <Dialog> <DialogTrigger asChild><Button data-testid="button-add-network"> <Plus className="mr-2 h-4 w-4" /> Add Network
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-[425px]"> <DialogHeader> <DialogTitle>Add New Network</DialogTitle> <DialogDescription> Configure compliance monitoring for a new blockchain network.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="name"

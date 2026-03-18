@@ -87,7 +87,7 @@ function CrossReferenceCard({
  onToggle: () => void;
 }) {
  return (
- <Card data-testid={`card-cross-reference-${crossRef.id}`}> <Collapsible open={isExpanded} onOpenChange={onToggle}> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer hover-elevate"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex-1 min-w-0"> <div className="flex flex-wrap items-center gap-2 mb-2"> <Badge variant="outline" data-testid={`badge-source-${crossRef.id}`}> {crossRef.sourceRegulation}
+ <Card data-testid={`card-cross-reference-${crossRef.id}`}> <Collapsible open={isExpanded} onOpenChange={onToggle}> <CollapsibleTrigger asChild><CardHeader className="cursor-pointer hover-elevate"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex-1 min-w-0"> <div className="flex flex-wrap items-center gap-2 mb-2"> <Badge variant="outline" data-testid={`badge-source-${crossRef.id}`}> {crossRef.sourceRegulation}
  </Badge> <span className="text-muted-foreground">{crossRef.sourceArticle}</span> <ArrowRight className="h-4 w-4 text-muted-foreground" /> <Badge variant="outline" data-testid={`badge-target-${crossRef.id}`}> {crossRef.targetRegulation}
  </Badge> <span className="text-muted-foreground">{crossRef.targetArticle}</span> </div> <CardTitle className="text-base"> {crossRef.sourceRequirement}
  </CardTitle> {crossRef.sourceDescription && (
@@ -96,7 +96,7 @@ function CrossReferenceCard({
  </div> <div className="flex items-center gap-2"> <EquivalenceBadge level={crossRef.equivalenceLevel} /> {isExpanded ? (
  <ChevronDown className="h-4 w-4 text-muted-foreground" /> ) : (
  <ChevronRight className="h-4 w-4 text-muted-foreground" /> )}
- </div> </div> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0 space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <div className="space-y-2"> <h4 className="text-sm font-medium flex items-center gap-2"> <FileText className="h-4 w-4 text-muted-foreground" /> Source Requirement
+ </div> </div> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0 space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <div className="space-y-2"> <h4 className="text-sm font-medium flex items-center gap-2"> <FileText className="h-4 w-4 text-muted-foreground" /> Source Requirement
  </h4> <div className="rounded-md bg-muted/50 p-3"> <p className="font-medium">{crossRef.sourceRequirement}</p> <p className="text-sm text-muted-foreground mt-1"> {crossRef.sourceRegulation} - {crossRef.sourceArticle}
  </p> {crossRef.sourceDescription && (
  <p className="text-sm mt-2">{crossRef.sourceDescription}</p> )}

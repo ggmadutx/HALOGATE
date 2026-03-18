@@ -173,8 +173,8 @@ export default function AutomationRulesManager() {
 
  return (
  <div className="space-y-6" data-testid="automation-rules-page"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2"> <Zap className="h-6 w-6 text-primary" /> Workflow Automation Rules
- </h1> <p className="text-sm text-muted-foreground mt-1">Define automated responses to compliance events</p> </div> <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}> <DialogTrigger asChild> <Button data-testid="button-create-rule"> <Plus className="h-4 w-4 mr-1" /> Create Rule
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-lg"> <DialogHeader> <DialogTitle>Create Automation Rule</DialogTitle> <DialogDescription>Define a trigger and action for automated compliance workflows</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div> <Label className="text-xs mb-1.5 block">Rule Name</Label> <Input
+ </h1> <p className="text-sm text-muted-foreground mt-1">Define automated responses to compliance events</p> </div> <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}> <DialogTrigger asChild><Button data-testid="button-create-rule"> <Plus className="h-4 w-4 mr-1" /> Create Rule
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-lg"> <DialogHeader> <DialogTitle>Create Automation Rule</DialogTitle> <DialogDescription>Define a trigger and action for automated compliance workflows</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div> <Label className="text-xs mb-1.5 block">Rule Name</Label> <Input
  value={newRule.name}
  onChange={(e) => setNewRule(prev => ({ ...prev, name: e.target.value }))}
  placeholder="e.g., Auto-escalate breached DSARs"

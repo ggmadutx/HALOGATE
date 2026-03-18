@@ -161,8 +161,8 @@ function ThreatCard({ threat }: { threat: ThreatIntelligence }) {
  </Badge> </div> </div> </CardHeader> <CardContent className="space-y-3"> <div className="flex items-center gap-2 flex-wrap"> <span className="text-sm text-muted-foreground">Affected Chains:</span> {threat.affectedChains.map((chain) => (
  <Badge key={chain} variant="secondary" className="text-xs" data-testid={`badge-chain-${threat.id}-${chain}`}> {chain}
  </Badge> ))}
- </div> <CollapsibleTrigger asChild> <Button variant="ghost" size="sm" className="w-full justify-between" data-testid={`button-expand-threat-${threat.id}`}> <span>View Mitigations</span> {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
- </Button> </CollapsibleTrigger> <CollapsibleContent className="space-y-3"> <div> <h4 className="text-sm font-medium mb-2">Indicators of Compromise</h4> <div className="space-y-1"> {threat.indicatorsOfCompromise.slice(0, 3).map((ioc, idx) => (
+ </div> <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="w-full justify-between" data-testid={`button-expand-threat-${threat.id}`}> <span>View Mitigations</span> {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+ </Button></CollapsibleTrigger> <CollapsibleContent className="space-y-3"> <div> <h4 className="text-sm font-medium mb-2">Indicators of Compromise</h4> <div className="space-y-1"> {threat.indicatorsOfCompromise.slice(0, 3).map((ioc, idx) => (
  <code key={idx} className="block text-xs bg-muted p-1.5 rounded font-mono truncate"> {ioc}
  </code> ))}
  </div> </div> <div> <h4 className="text-sm font-medium mb-2">Mitigation Steps</h4> <ul className="space-y-1 text-sm text-muted-foreground"> {threat.mitigationSteps.map((step, idx) => (

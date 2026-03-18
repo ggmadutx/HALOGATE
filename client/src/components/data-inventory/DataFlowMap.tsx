@@ -210,15 +210,13 @@ export function DataFlowMap() {
           </p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button 
+          <DialogTrigger asChild><Button 
               onClick={() => toast({ title: "Adding connection", description: "Define a new data flow connection" })}
               data-testid="button-add-flow-connection"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Connection
-            </Button>
-          </DialogTrigger>
+            </Button></DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>Add Data Flow Connection</DialogTitle>

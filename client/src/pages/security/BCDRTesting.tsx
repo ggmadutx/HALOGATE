@@ -191,8 +191,8 @@ export default function BCDRTesting() {
 
  return (
  <div className="space-y-6"> {/* Header */}
- <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-semibold">BCDR Testing</h1> <p className="text-muted-foreground mt-1">Business Continuity & Disaster Recovery Testing</p> </div> <div className="flex gap-2"> <Dialog open={isVerifyBackupDialogOpen} onOpenChange={setIsVerifyBackupDialogOpen}> <DialogTrigger asChild> <Button variant="outline"> <Database className="h-4 w-4 mr-2" /> Verify Backup
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Verify Backup</DialogTitle> <DialogDescription> Record backup verification and restore test results
+ <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-semibold">BCDR Testing</h1> <p className="text-muted-foreground mt-1">Business Continuity & Disaster Recovery Testing</p> </div> <div className="flex gap-2"> <Dialog open={isVerifyBackupDialogOpen} onOpenChange={setIsVerifyBackupDialogOpen}> <DialogTrigger asChild><Button variant="outline"> <Database className="h-4 w-4 mr-2" /> Verify Backup
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Verify Backup</DialogTitle> <DialogDescription> Record backup verification and restore test results
  </DialogDescription> </DialogHeader> <form
  onSubmit={(e) => {
  e.preventDefault();
@@ -217,8 +217,8 @@ export default function BCDRTesting() {
  name="restoreTestResult"
  placeholder="Success / Partial / Failed"
  /> </div> <div className="grid grid-cols-3 gap-4"> <div className="space-y-2"> <Label htmlFor="dataIntegrityVerified">Data Integrity OK?</Label> <Select name="dataIntegrityVerified"> <SelectTrigger> <SelectValue placeholder="Select" /> </SelectTrigger> <SelectContent> <SelectItem value="true">Yes</SelectItem> <SelectItem value="false">No</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label htmlFor="rtoMet">RTO Met?</Label> <Select name="rtoMet"> <SelectTrigger> <SelectValue placeholder="Select" /> </SelectTrigger> <SelectContent> <SelectItem value="true">Yes</SelectItem> <SelectItem value="false">No</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label htmlFor="rpoMet">RPO Met?</Label> <Select name="rpoMet"> <SelectTrigger> <SelectValue placeholder="Select" /> </SelectTrigger> <SelectContent> <SelectItem value="true">Yes</SelectItem> <SelectItem value="false">No</SelectItem> </SelectContent> </Select> </div> </div> <div className="space-y-2"> <Label htmlFor="notes">Notes</Label> <Textarea id="notes" name="notes" placeholder="Additional details..." /> </div> </div> <DialogFooter> <Button type="submit" disabled={createBackupVerificationMutation.isPending}> {createBackupVerificationMutation.isPending ? "Recording..." : "Record Verification"}
- </Button> </DialogFooter> </form> </DialogContent> </Dialog> <Dialog open={isCreateTestDialogOpen} onOpenChange={setIsCreateTestDialogOpen}> <DialogTrigger asChild> <Button> <PlayCircle className="h-4 w-4 mr-2" /> Record DR Test
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Record DR Test</DialogTitle> <DialogDescription> Document a disaster recovery test execution
+ </Button> </DialogFooter> </form> </DialogContent> </Dialog> <Dialog open={isCreateTestDialogOpen} onOpenChange={setIsCreateTestDialogOpen}> <DialogTrigger asChild><Button> <PlayCircle className="h-4 w-4 mr-2" /> Record DR Test
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Record DR Test</DialogTitle> <DialogDescription> Document a disaster recovery test execution
  </DialogDescription> </DialogHeader> <form
  onSubmit={(e) => {
  e.preventDefault();

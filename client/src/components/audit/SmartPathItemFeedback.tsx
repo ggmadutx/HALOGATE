@@ -136,8 +136,7 @@ function ItemFeedbackForm({
       data-testid={`smart-path-item-${item.id}`}
     >
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        <CollapsibleTrigger asChild>
-          <div 
+        <CollapsibleTrigger asChild><div 
             className="flex items-start gap-3 p-3 cursor-pointer hover-elevate w-full"
             data-testid={`button-expand-item-${item.id}`}
           >
@@ -168,8 +167,7 @@ function ItemFeedbackForm({
                 <ChevronDown className="h-4 w-4 text-muted-foreground" />
               )}
             </div>
-          </div>
-        </CollapsibleTrigger>
+          </div></CollapsibleTrigger>
         <CollapsibleContent>
           <div className="px-3 pb-3 space-y-4 border-t pt-3">
             <div className="space-y-2">

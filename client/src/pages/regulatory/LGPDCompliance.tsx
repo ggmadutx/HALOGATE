@@ -180,8 +180,8 @@ export default function LGPDCompliance() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">LGPD Compliance</h1> <p className="text-muted-foreground mt-1">Lei Geral de Protecao de Dados</p> </div> <div className="flex flex-wrap items-center gap-2"> <Dialog open={isDsarDialogOpen} onOpenChange={setIsDsarDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-new-dsar"> <ClipboardList className="h-4 w-4 mr-2" /> New DSAR
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create LGPD Data Subject Request</DialogTitle> <DialogDescription> Submit a new data subject access request under LGPD (Art. 18)
+ <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">LGPD Compliance</h1> <p className="text-muted-foreground mt-1">Lei Geral de Protecao de Dados</p> </div> <div className="flex flex-wrap items-center gap-2"> <Dialog open={isDsarDialogOpen} onOpenChange={setIsDsarDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-dsar"> <ClipboardList className="h-4 w-4 mr-2" /> New DSAR
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create LGPD Data Subject Request</DialogTitle> <DialogDescription> Submit a new data subject access request under LGPD (Art. 18)
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="dsar-type">Request Type *</Label> <Select value={dsarForm.type} onValueChange={(v) => setDsarForm({ ...dsarForm, type: v })}> <SelectTrigger data-testid="select-dsar-type"> <SelectValue placeholder="Select request type" /> </SelectTrigger> <SelectContent> {dsarTypes.map((type) => (
  <SelectItem key={type.value} value={type.value}> {type.label}
  </SelectItem> ))}

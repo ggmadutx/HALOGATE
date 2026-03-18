@@ -238,8 +238,8 @@ export default function DAOGovernance() {
 
  return (
  <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-dao-governance"> <div> <h1 className="text-3xl font-semibold" data-testid="title-dao-governance"> DAO Governance Compliance
- </h1> <p className="text-muted-foreground mt-1" data-testid="description-dao-governance">Monitor decentralized autonomous organization governance</p> </div> </div> <Tabs value={activeTab} onValueChange={handleTabChange} data-testid="tabs-dao-governance"> <TabsList> <TabsTrigger value="governance" data-testid="tab-governance">Governance</TabsTrigger> <TabsTrigger value="attacks" data-testid="tab-attacks">Attack Prevention</TabsTrigger> </TabsList> <TabsContent value="governance"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-dao" className="mb-4"> <Plus className="h-4 w-4 mr-2" /> Add DAO
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add DAO for Monitoring</DialogTitle> <DialogDescription> Add a DAO to monitor governance and compliance
+ </h1> <p className="text-muted-foreground mt-1" data-testid="description-dao-governance">Monitor decentralized autonomous organization governance</p> </div> </div> <Tabs value={activeTab} onValueChange={handleTabChange} data-testid="tabs-dao-governance"> <TabsList> <TabsTrigger value="governance" data-testid="tab-governance">Governance</TabsTrigger> <TabsTrigger value="attacks" data-testid="tab-attacks">Attack Prevention</TabsTrigger> </TabsList> <TabsContent value="governance"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-dao" className="mb-4"> <Plus className="h-4 w-4 mr-2" /> Add DAO
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add DAO for Monitoring</DialogTitle> <DialogDescription> Add a DAO to monitor governance and compliance
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="name"

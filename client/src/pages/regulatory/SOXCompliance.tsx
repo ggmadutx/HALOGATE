@@ -200,8 +200,8 @@ export default function SOXCompliance() {
  </div> </div> </TableCell> <TableCell className="font-medium"> {conflict.userName || "Unknown"}
  </TableCell> <TableCell> <Badge variant="outline"> {conflict.status.replace("_", " ")}
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {new Date(conflict.detectedAt).toLocaleDateString()}
- </TableCell> <TableCell> <Dialog> <DialogTrigger asChild> <Button size="sm" variant="outline"> Remediate
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Remediate SoD Conflict</DialogTitle> <DialogDescription> Document the remediation plan for this conflict
+ </TableCell> <TableCell> <Dialog> <DialogTrigger asChild><Button size="sm" variant="outline"> Remediate
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Remediate SoD Conflict</DialogTitle> <DialogDescription> Document the remediation plan for this conflict
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Remediation Plan</Label> <Textarea
  id={`remediation-${conflict.id}`}
  placeholder="Remove conflicting access from user or implement"

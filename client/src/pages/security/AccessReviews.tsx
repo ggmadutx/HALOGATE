@@ -151,8 +151,8 @@ function CreateCampaignDialog({ onSuccess }: { onSuccess: () => void }) {
  }});
 
  return (
- <Dialog open={open} onOpenChange={setOpen}> <DialogTrigger asChild> <Button data-testid="button-create-campaign"> <Plus className="h-4 w-4 mr-2" /> New Campaign
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Access Review Campaign</DialogTitle> <DialogDescription> Set up a new campaign to review user access permissions
+ <Dialog open={open} onOpenChange={setOpen}> <DialogTrigger asChild><Button data-testid="button-create-campaign"> <Plus className="h-4 w-4 mr-2" /> New Campaign
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Access Review Campaign</DialogTitle> <DialogDescription> Set up a new campaign to review user access permissions
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="campaign-name">Campaign Name</Label> <Input
  id="campaign-name"
  data-testid="input-campaign-name"

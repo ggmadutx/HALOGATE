@@ -172,8 +172,8 @@ export default function PartnerDealRegistration() {
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-deal-registration-title"> Deal Registration
- </h1> <p className="text-muted-foreground">Register and track your sales opportunities</p> </div> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-register-deal"> <Plus className="h-4 w-4 mr-2" /> Register New Deal
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Register New Deal</DialogTitle> <DialogDescription> Submit a new opportunity for deal protection and tracking
+ </h1> <p className="text-muted-foreground">Register and track your sales opportunities</p> </div> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild><Button data-testid="button-register-deal"> <Plus className="h-4 w-4 mr-2" /> Register New Deal
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Register New Deal</DialogTitle> <DialogDescription> Submit a new opportunity for deal protection and tracking
  </DialogDescription> </DialogHeader> <div className="grid gap-4 py-4"> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="companyName">Company Name</Label> <Input
  id="companyName"
  placeholder="Acme Corp"

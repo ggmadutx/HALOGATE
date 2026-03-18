@@ -379,8 +379,7 @@ export function MissionControlGrid() {
       {hasIncompleteTasks && (
         hasPriorityActions ? (
           <Collapsible open={showQuickStart} onOpenChange={setShowQuickStart}>
-            <CollapsibleTrigger asChild>
-              <Button
+            <CollapsibleTrigger asChild><Button
                 variant="ghost"
                 className="w-full justify-between h-auto py-3 px-4 border rounded-lg bg-muted/30"
                 data-testid="button-toggle-quickstart"
@@ -393,8 +392,7 @@ export function MissionControlGrid() {
                   </span>
                 </span>
                 <ChevronDown className={cn("h-4 w-4 transition-transform", showQuickStart && "rotate-180")} />
-              </Button>
-            </CollapsibleTrigger>
+              </Button></CollapsibleTrigger>
             <CollapsibleContent className="mt-3">
               <div data-tour-step="quick-start">
                 <QuickStartChecklist
@@ -433,8 +431,7 @@ export function MissionControlGrid() {
       </div>
 
       <Collapsible open={showDomainZones} onOpenChange={setShowDomainZones}>
-        <CollapsibleTrigger asChild>
-          <Button
+        <CollapsibleTrigger asChild><Button
             variant="outline"
             className="w-full justify-between h-auto py-4 px-5"
             data-testid="button-browse-features"
@@ -447,8 +444,7 @@ export function MissionControlGrid() {
               </span>
             </span>
             <ChevronDown className={cn("h-4 w-4 transition-transform", showDomainZones && "rotate-180")} />
-          </Button>
-        </CollapsibleTrigger>
+          </Button></CollapsibleTrigger>
         <CollapsibleContent className="mt-4">
           <div
             className={cn(

@@ -437,8 +437,8 @@ export default function VendorManagement() {
  setEditingVendor(null);
  resetForm();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingVendor ? "Edit Vendor" : "Add Vendor"}</DialogTitle> <DialogDescription> {editingVendor ? "Update vendor information and risk assessment" : "Add a new vendor to the registry"}
+ }}> <DialogTrigger asChild><Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
+ </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingVendor ? "Edit Vendor" : "Add Vendor"}</DialogTitle> <DialogDescription> {editingVendor ? "Update vendor information and risk assessment" : "Add a new vendor to the registry"}
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={form.control}
  name="name"

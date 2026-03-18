@@ -141,8 +141,8 @@ export default function MicaWhitePaper() {
  <Skeleton className="h-7 w-12" /> ) : (
  <div className="text-2xl font-bold" data-testid="text-in-review-count"> {stats.inReview}
  </div> )}
- </CardContent> </Card> </div> <Tabs defaultValue="white-papers" className="w-full space-y-6"> <div className="flex items-center justify-between"> <TabsList> <TabsTrigger value="white-papers" data-testid="tab-white-papers">White Papers</TabsTrigger> <TabsTrigger value="marketing" data-testid="tab-marketing-reviews">Marketing Reviews</TabsTrigger> </TabsList> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild> <Button data-testid="button-create-white-paper"> <Plus className="mr-2 h-4 w-4" /> Create New White Paper
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-[425px]"> <DialogHeader> <DialogTitle>New White Paper</DialogTitle> <DialogDescription> Initialize a new MiCA-compliant white paper for your crypto-asset.
+ </CardContent> </Card> </div> <Tabs defaultValue="white-papers" className="w-full space-y-6"> <div className="flex items-center justify-between"> <TabsList> <TabsTrigger value="white-papers" data-testid="tab-white-papers">White Papers</TabsTrigger> <TabsTrigger value="marketing" data-testid="tab-marketing-reviews">Marketing Reviews</TabsTrigger> </TabsList> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-white-paper"> <Plus className="mr-2 h-4 w-4" /> Create New White Paper
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-[425px]"> <DialogHeader> <DialogTitle>New White Paper</DialogTitle> <DialogDescription> Initialize a new MiCA-compliant white paper for your crypto-asset.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4"> <FormField
  control={form.control}
  name="title"

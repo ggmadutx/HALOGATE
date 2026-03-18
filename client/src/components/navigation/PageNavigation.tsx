@@ -285,17 +285,15 @@ export function PageNavigation({
         <Breadcrumb data-testid="breadcrumb-navigation">
           <BreadcrumbList>
             {showHome && (
-              <>
+              <span className="contents">
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link href={homeRoute} data-testid="breadcrumb-home">
+                  <BreadcrumbLink asChild><Link href={homeRoute} data-testid="breadcrumb-home">
                       <Home className="h-3.5 w-3.5" />
                       <span className="sr-only">{homeLabel}</span>
-                    </Link>
-                  </BreadcrumbLink>
+                    </Link></BreadcrumbLink>
                 </BreadcrumbItem>
                 {breadcrumbs.length > 0 && <BreadcrumbSeparator />}
-              </>
+              </span>
             )}
             
             {breadcrumbs.map((crumb, index) => {

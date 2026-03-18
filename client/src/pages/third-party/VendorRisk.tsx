@@ -377,8 +377,8 @@ export function VendorRiskTab() {
  <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
  setIsAddDialogOpen(open);
  if (!open) resetVendorForm();
- }}> <DialogTrigger asChild> <Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add Vendor</DialogTitle> <DialogDescription> Add a new vendor to the risk management system
+ }}> <DialogTrigger asChild><Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add Vendor</DialogTitle> <DialogDescription> Add a new vendor to the risk management system
  </DialogDescription> </DialogHeader> <Form {...vendorForm}> <form onSubmit={vendorForm.handleSubmit(onSubmitVendor)} className="space-y-6"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={vendorForm.control}
  name="name"

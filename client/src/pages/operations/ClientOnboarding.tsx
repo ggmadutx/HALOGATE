@@ -706,8 +706,8 @@ export default function ClientOnboarding() {
  </TabsTrigger> <TabsTrigger value="surveys" data-testid="tab-surveys"> <ClipboardList className="w-4 h-4 mr-2" /> Surveys
  </TabsTrigger> <TabsTrigger value="reminders" data-testid="tab-reminders"> <Bell className="w-4 h-4 mr-2" /> Reminders
  </TabsTrigger> </TabsList> </Tabs> {activeTab === "onboarding" && (
- <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}> <DialogTrigger asChild> <Button data-testid="button-new-onboarding"> <Plus className="w-4 h-4 mr-2" /> New Onboarding
- </Button> </DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Start New Client Onboarding</DialogTitle> <DialogDescription>Initialize onboarding workflow for a new tenant</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Client Name</Label> <Input
+ <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}> <DialogTrigger asChild><Button data-testid="button-new-onboarding"> <Plus className="w-4 h-4 mr-2" /> New Onboarding
+ </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Start New Client Onboarding</DialogTitle> <DialogDescription>Initialize onboarding workflow for a new tenant</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Client Name</Label> <Input
  data-testid="input-client-name"
  value={newClient.clientName}
  onChange={e => setNewClient({ ...newClient, clientName: e.target.value })}
@@ -756,8 +756,8 @@ export default function ClientOnboarding() {
  Start Onboarding
  </Button> </DialogFooter> </DialogContent> </Dialog> )}
  {activeTab === "qbr-reports" && (
- <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-new-qbr"> <Plus className="h-4 w-4 mr-2" /> Generate QBR
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Generate Quarterly Business Review</DialogTitle> <DialogDescription> Create a new QBR report for a client. Data will be pulled from Morning Pulse metrics.
+ <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-qbr"> <Plus className="h-4 w-4 mr-2" /> Generate QBR
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Generate Quarterly Business Review</DialogTitle> <DialogDescription> Create a new QBR report for a client. Data will be pulled from Morning Pulse metrics.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="clientId">Client ID</Label> <Input
  id="clientId"
  value={newQBRClient.clientId}
@@ -780,8 +780,8 @@ export default function ClientOnboarding() {
  <div className="flex-1 overflow-auto p-6"> <OnboardingWorkflow /> </div> )}
 
  {activeTab === "invitations" ? (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="flex items-center justify-between gap-4"> <div> <h2 className="text-lg font-semibold">Client Invitations</h2> <p className="text-sm text-muted-foreground">Invite team members to access the client portal</p> </div> <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}> <DialogTrigger asChild> <Button data-testid="button-new-invite"> <Plus className="w-4 h-4 mr-2" /> New Invitation
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Invitation</DialogTitle> <DialogDescription> Send an invitation link to grant portal access
+ <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="flex items-center justify-between gap-4"> <div> <h2 className="text-lg font-semibold">Client Invitations</h2> <p className="text-sm text-muted-foreground">Invite team members to access the client portal</p> </div> <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}> <DialogTrigger asChild><Button data-testid="button-new-invite"> <Plus className="w-4 h-4 mr-2" /> New Invitation
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Invitation</DialogTitle> <DialogDescription> Send an invitation link to grant portal access
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Organization</Label> <Select
  value={newInvite.orgProfileId}
  onValueChange={v => setNewInvite({ ...newInvite, orgProfileId: v })}
@@ -1168,8 +1168,8 @@ export default function ClientOnboarding() {
  > <PlayCircle className="w-4 h-4 mr-2" /> Resume
  </Button> )}
  {selectedOnboarding.status === "completed" && selectedOnboarding.postMortemScheduled && !selectedOnboarding.postMortemCompleted && (
- <Dialog open={showPostMortemDialog} onOpenChange={setShowPostMortemDialog}> <DialogTrigger asChild> <Button size="sm" data-testid="button-post-mortem"> <ClipboardCheck className="w-4 h-4 mr-2" /> Run Post-Mortem
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>7-Day Onboarding Post-Mortem</DialogTitle> <DialogDescription>Quick audit to verify successful onboarding</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="flex items-center gap-3 p-3 bg-muted rounded-md"> <Checkbox
+ <Dialog open={showPostMortemDialog} onOpenChange={setShowPostMortemDialog}> <DialogTrigger asChild><Button size="sm" data-testid="button-post-mortem"> <ClipboardCheck className="w-4 h-4 mr-2" /> Run Post-Mortem
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>7-Day Onboarding Post-Mortem</DialogTitle> <DialogDescription>Quick audit to verify successful onboarding</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="flex items-center gap-3 p-3 bg-muted rounded-md"> <Checkbox
  checked={postMortem.performanceCheck}
  onCheckedChange={checked => setPostMortem({ ...postMortem, performanceCheck: !!checked })}
  data-testid="checkbox-performance"

@@ -370,8 +370,7 @@ export function OnboardingWorkflow({
             return (
               <Collapsible key={stage.id} open={isExpanded} onOpenChange={() => setExpandedStage(isExpanded ? null : stage.id)}>
                 <Card className={progress?.status === "in_progress" ? "border-blue-500/50" : ""}>
-                  <CollapsibleTrigger asChild>
-                    <CardHeader className="cursor-pointer hover-elevate">
+                  <CollapsibleTrigger asChild><CardHeader className="cursor-pointer hover-elevate">
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <div className={`p-2 rounded-md ${progress?.status === "completed" ? "bg-green-500/10" : progress?.status === "in_progress" ? "bg-blue-500/10" : "bg-muted"}`}>
@@ -396,8 +395,7 @@ export function OnboardingWorkflow({
                         </div>
                       </div>
                       <Progress value={completionPercent} className="h-1 mt-3" />
-                    </CardHeader>
-                  </CollapsibleTrigger>
+                    </CardHeader></CollapsibleTrigger>
                   
                   <CollapsibleContent>
                     <CardContent className="pt-0">

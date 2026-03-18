@@ -373,16 +373,14 @@ export function ComplianceHealthPanel({
 
               {remainingActions.length > 0 && (
                 <Collapsible open={showAllActions} onOpenChange={setShowAllActions}>
-                  <CollapsibleTrigger asChild>
-                    <Button
+                  <CollapsibleTrigger asChild><Button
                       variant="ghost"
                       className="w-full justify-center gap-2 text-muted-foreground"
                       data-testid="button-view-all-actions"
                     >
                       {showAllActions ? "Hide" : `View all ${priorityActions.length} actions`}
                       <ChevronDown className={cn("h-4 w-4 transition-transform", showAllActions && "rotate-180")} />
-                    </Button>
-                  </CollapsibleTrigger>
+                    </Button></CollapsibleTrigger>
                   <CollapsibleContent className="space-y-3 mt-3">
                     {remainingActions.map((action) => (
                       <HeroPriorityCard key={action.id} action={action} />
@@ -396,8 +394,7 @@ export function ComplianceHealthPanel({
 
         <Collapsible open={showDetails} onOpenChange={setShowDetails}>
           <div className="border-t">
-            <CollapsibleTrigger asChild>
-              <Button
+            <CollapsibleTrigger asChild><Button
                 variant="ghost"
                 className="w-full justify-between px-6 py-4 h-auto rounded-none"
                 data-testid="button-toggle-details"
@@ -407,8 +404,7 @@ export function ComplianceHealthPanel({
                   Details & Framework Breakdown
                 </span>
                 <ChevronDown className={cn("h-4 w-4 transition-transform", showDetails && "rotate-180")} />
-              </Button>
-            </CollapsibleTrigger>
+              </Button></CollapsibleTrigger>
             <CollapsibleContent>
               <div className="px-6 pb-6 space-y-6">
                 {frameworks.length > 0 && (

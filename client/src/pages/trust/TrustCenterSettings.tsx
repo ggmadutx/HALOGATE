@@ -500,7 +500,7 @@ export default function TrustCenterSettings() {
  <SelectItem key={option.value} value={option.value} data-testid={`option-header-${option.value}`}> {option.label}
  </SelectItem> ))}
  </SelectContent> </Select> <FormMessage /> </FormItem> )}
- /> </div> </CardContent> </Card> <Collapsible open={cssExpanded} onOpenChange={setCssExpanded}> <Card> <CardHeader className="pb-3"> <CollapsibleTrigger asChild> <button 
+ /> </div> </CardContent> </Card> <Collapsible open={cssExpanded} onOpenChange={setCssExpanded}> <Card> <CardHeader className="pb-3"> <CollapsibleTrigger asChild><button 
  type="button" 
  className="flex items-center justify-between w-full text-left"
  data-testid="button-toggle-custom-css"
@@ -508,7 +508,7 @@ export default function TrustCenterSettings() {
  </CardTitle> {cssExpanded ? (
  <ChevronUp className="h-5 w-5 text-muted-foreground" /> ) : (
  <ChevronDown className="h-5 w-5 text-muted-foreground" /> )}
- </button> </CollapsibleTrigger> <CardDescription>Add custom CSS</CardDescription> </CardHeader> <CollapsibleContent> <CardContent className="space-y-4"> <div className="flex items-start gap-2 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/30"> <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" /> <div className="text-sm"> <p className="font-medium text-yellow-600">Security Warning</p> <p className="text-muted-foreground mt-1">Custom CSS can potentially be used for malicious</p> </div> </div> <FormField
+ </button></CollapsibleTrigger> <CardDescription>Add custom CSS</CardDescription> </CardHeader> <CollapsibleContent> <CardContent className="space-y-4"> <div className="flex items-start gap-2 p-3 rounded-md bg-yellow-500/10 border border-yellow-500/30"> <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" /> <div className="text-sm"> <p className="font-medium text-yellow-600">Security Warning</p> <p className="text-muted-foreground mt-1">Custom CSS can potentially be used for malicious</p> </div> </div> <FormField
  control={form.control}
  name="customCss"
  render={({ field }) => (

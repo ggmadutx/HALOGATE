@@ -225,8 +225,8 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  <div className={showHeader ? "p-6 space-y-6" : "space-y-6"}> {showHeader && (
  <div className="flex flex-col gap-2"> <h1 className="text-3xl font-bold" data-testid="text-page-title">Auditor Workspace</h1> <p className="text-muted-foreground" data-testid="text-page-description">Prepare evidence packages and audits with</p> </div> )}
 
- <div className="flex flex-row items-center justify-between gap-4 flex-wrap"> <h2 className="text-xl font-semibold">Evidence Packages</h2> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-create-package"> <Plus className="w-4 h-4 mr-2" /> Create New Package
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-[500px]"> <DialogHeader> <DialogTitle>Create Evidence Package</DialogTitle> <DialogDescription> Create a new evidence package for your audit preparation
+ <div className="flex flex-row items-center justify-between gap-4 flex-wrap"> <h2 className="text-xl font-semibold">Evidence Packages</h2> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild><Button data-testid="button-create-package"> <Plus className="w-4 h-4 mr-2" /> Create New Package
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-[500px]"> <DialogHeader> <DialogTitle>Create Evidence Package</DialogTitle> <DialogDescription> Create a new evidence package for your audit preparation
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="name"
@@ -339,8 +339,8 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  > <Download className="w-4 h-4 mr-2" /> Export Template
  </Button> </div> </CardContent> </Card> </div> </CardContent> </Card> )}
 
- <Collapsible open={mappingsOpen} onOpenChange={setMappingsOpen} className="mt-6"> <Card> <CardHeader> <CollapsibleTrigger asChild> <div className="flex flex-row items-center justify-between cursor-pointer gap-4"> <div> <CardTitle className="text-lg">Audit Control Mappings Reference</CardTitle> <CardDescription>Control mappings for various compliance frameworks</CardDescription> </div> <Button variant="ghost" size="icon" data-testid="button-toggle-mappings" aria-label="Next"> {mappingsOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
- </Button> </div> </CollapsibleTrigger> </CardHeader> <CollapsibleContent> <CardContent> {mappingsLoading ? (
+ <Collapsible open={mappingsOpen} onOpenChange={setMappingsOpen} className="mt-6"> <Card> <CardHeader> <CollapsibleTrigger asChild><div className="flex flex-row items-center justify-between cursor-pointer gap-4"> <div> <CardTitle className="text-lg">Audit Control Mappings Reference</CardTitle> <CardDescription>Control mappings for various compliance frameworks</CardDescription> </div> <Button variant="ghost" size="icon" data-testid="button-toggle-mappings" aria-label="Next"> {mappingsOpen ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+ </Button> </div></CollapsibleTrigger> </CardHeader> <CollapsibleContent> <CardContent> {mappingsLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <div key={i} className="space-y-2"> <Skeleton className="h-5 w-1/4" /> <Skeleton className="h-4 w-full" /> <Skeleton className="h-4 w-3/4" /> </div> ))}
  </div> ) : Object.keys(groupedMappings).length === 0 ? (
@@ -356,8 +356,8 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  <Badge key={type} variant="secondary" className="text-xs capitalize"> {type.replace(/_/g, " ")}
  </Badge> ))}
  </div> </div> {mapping.testingGuidance && (
- <Collapsible> <CollapsibleTrigger asChild> <Button variant="ghost" size="sm" className="p-0 h-auto text-xs text-muted-foreground"> <ChevronRight className="w-3 h-3 mr-1" /> View Testing Guidance
- </Button> </CollapsibleTrigger> <CollapsibleContent> <p className="text-sm mt-2 p-3 bg-muted rounded-md"> {mapping.testingGuidance}
+ <Collapsible> <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="p-0 h-auto text-xs text-muted-foreground"> <ChevronRight className="w-3 h-3 mr-1" /> View Testing Guidance
+ </Button></CollapsibleTrigger> <CollapsibleContent> <p className="text-sm mt-2 p-3 bg-muted rounded-md"> {mapping.testingGuidance}
  </p> </CollapsibleContent> </Collapsible> )}
  {mapping.big4Mappings && (
  <div className="pt-2 border-t"> <span className="text-xs text-muted-foreground font-medium">Big 4 Mappings:</span> <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2"> {mapping.big4Mappings.deloitte && (

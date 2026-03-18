@@ -162,8 +162,8 @@ export default function ChangeManagement() {
 
  return (
  <div className="space-y-6"> {/* Header */}
- <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-semibold">Change Management</h1> <p className="text-muted-foreground mt-1">IT Change Control & Change Advisory Board (CAB)</p> </div> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogTrigger asChild> <Button> <GitBranch className="h-4 w-4 mr-2" /> New Change Request
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Create Change Request</DialogTitle> <DialogDescription> Submit a new change request for CAB review
+ <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-semibold">Change Management</h1> <p className="text-muted-foreground mt-1">IT Change Control & Change Advisory Board (CAB)</p> </div> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogTrigger asChild><Button> <GitBranch className="h-4 w-4 mr-2" /> New Change Request
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Create Change Request</DialogTitle> <DialogDescription> Submit a new change request for CAB review
  </DialogDescription> </DialogHeader> <form
  onSubmit={(e) => {
  e.preventDefault();

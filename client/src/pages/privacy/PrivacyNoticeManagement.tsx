@@ -290,8 +290,8 @@ export default function PrivacyNoticeManagement() {
  <TableRow> <TableCell colSpan={8} className="text-center py-8 text-muted-foreground"> No privacy notices found. Create your first notice to get started.
  </TableCell> </TableRow> )}
  </TableBody> </Table> </Card> </TabsContent> <TabsContent value="scanner" className="space-y-4"> <Card> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Scan className="h-5 w-5" /> Website & App Scanner
- </CardTitle> <CardDescription>Automatically detect outdated privacy notices</CardDescription> </div> <Dialog open={isAddPropertyOpen} onOpenChange={setIsAddPropertyOpen}> <DialogTrigger asChild> <Button data-testid="button-add-property"> <Plus className="h-4 w-4 mr-2" /> Add Property
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Property to Monitor</DialogTitle> <DialogDescription> Enter the URL of a website or app to scan for privacy notices
+ </CardTitle> <CardDescription>Automatically detect outdated privacy notices</CardDescription> </div> <Dialog open={isAddPropertyOpen} onOpenChange={setIsAddPropertyOpen}> <DialogTrigger asChild><Button data-testid="button-add-property"> <Plus className="h-4 w-4 mr-2" /> Add Property
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Property to Monitor</DialogTitle> <DialogDescription> Enter the URL of a website or app to scan for privacy notices
  </DialogDescription> </DialogHeader> <div className="space-y-4"> <div className="space-y-2"> <Label>Property URL</Label> <Input
  placeholder="https://example.com"
  value={newPropertyUrl}

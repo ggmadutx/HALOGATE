@@ -164,13 +164,13 @@ export default function PrivacyPortalAdmin() {
  </TableCell> <TableCell> <Badge variant="outline"> {REQUEST_TYPE_OPTIONS.find(t => t.value === request.requestType)?.label || request.requestType}
  </Badge> </TableCell> <TableCell> <div> <p className="font-medium" data-testid={`text-name-${request.id}`}>{request.requesterName}</p> <p className="text-sm text-muted-foreground">{request.requesterEmail}</p> </div> </TableCell> <TableCell> <Badge variant={STATUS_CONFIG[request.status || "submitted"]?.variant || "secondary"}> {STATUS_CONFIG[request.status || "submitted"]?.label || request.status}
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {request.submittedAt ? new Date(request.submittedAt).toLocaleDateString() : "-"}
- </TableCell> <TableCell className="text-right"> <Dialog> <DialogTrigger asChild> <Button 
+ </TableCell> <TableCell className="text-right"> <Dialog> <DialogTrigger asChild><Button 
  variant="outline" 
  size="sm"
  onClick={() => setSelectedRequest(request)}
  data-testid={`button-view-${request.id}`}
  > View
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Request Details</DialogTitle> <DialogDescription> Tracking Code: {request.trackingCode}
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Request Details</DialogTitle> <DialogDescription> Tracking Code: {request.trackingCode}
  </DialogDescription> </DialogHeader> <div className="space-y-4"> <div className="grid gap-4 grid-cols-2"> <div> <Label className="text-muted-foreground text-xs">Requester</Label> <p className="font-medium">{request.requesterName}</p> </div> <div> <Label className="text-muted-foreground text-xs">Email</Label> <p className="font-medium">{request.requesterEmail}</p> </div> {request.requesterPhone && (
  <div> <Label className="text-muted-foreground text-xs">Phone</Label> <p className="font-medium">{request.requesterPhone}</p> </div> )}
  <div> <Label className="text-muted-foreground text-xs">Request Type</Label> <p className="font-medium"> {REQUEST_TYPE_OPTIONS.find(t => t.value === request.requestType)?.label}

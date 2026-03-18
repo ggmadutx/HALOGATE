@@ -187,11 +187,11 @@ function JourneyProgress({
  const completedPhases = phases.filter(p => getPhaseProgress(p.id) === 100).length;
 
  return (
- <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-journey-progress"> <CollapsibleTrigger asChild> <CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-journey"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <TrendingUp className="w-4 h-4 text-primary" /> Compliance Journey
+ <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-journey-progress"> <CollapsibleTrigger asChild><CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-journey"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <TrendingUp className="w-4 h-4 text-primary" /> Compliance Journey
  </CardTitle> <div className="flex items-center gap-2"> <Badge variant="secondary" className="text-xs"> {completedPhases}/{phases.length} Complete
  </Badge> <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} /> </div> </div> {!isExpanded && (
  <div className="flex items-center gap-2 mt-2"> <Progress value={overallProgress} className="h-2 flex-1" /> <span className="text-sm font-medium text-muted-foreground">{overallProgress}%</span> </div> )}
- </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-3 pt-0"> {phases.map((phase, index) => {
+ </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-3 pt-0"> {phases.map((phase, index) => {
  const progress = getPhaseProgress(phase.id);
  const isComplete = progress === 100;
  const isCurrent = phase.id === currentPhaseId;
@@ -449,9 +449,9 @@ function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }
  const displayFeatures = lockedFeatures.slice(0, 3);
  
  return (
- <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-premium-features"> <CollapsibleTrigger asChild> <CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-premium"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <Crown className="w-4 h-4 text-amber-500" /> Unlock Premium Features
+ <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-premium-features"> <CollapsibleTrigger asChild><CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-premium"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <Crown className="w-4 h-4 text-amber-500" /> Unlock Premium Features
  </CardTitle> <div className="flex items-center gap-2"> <Badge variant="secondary" className="text-xs"> {lockedFeatures.length} Available
- </Badge> <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} /> </div> </div> <CardDescription>Upgrade your plan to access advanced</CardDescription> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-2 pt-0"> {displayFeatures.map((feature) => {
+ </Badge> <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} /> </div> </div> <CardDescription>Upgrade your plan to access advanced</CardDescription> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-2 pt-0"> {displayFeatures.map((feature) => {
  const FeatureIcon = feature.icon;
  return (
  <Link href={feature.href} key={feature.feature}> <div

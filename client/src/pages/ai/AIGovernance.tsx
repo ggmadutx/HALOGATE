@@ -359,8 +359,8 @@ export default function AIGovernance() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">AI Governance</h1> <p className="text-muted-foreground">Manage AI systems, risk assessments, and EU AI</p> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-register-ai-system"> <Plus className="w-4 h-4 mr-2" /> Register AI System
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Register AI System</DialogTitle> <DialogDescription> Add a new AI system to the governance registry
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">AI Governance</h1> <p className="text-muted-foreground">Manage AI systems, risk assessments, and EU AI</p> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-register-ai-system"> <Plus className="w-4 h-4 mr-2" /> Register AI System
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Register AI System</DialogTitle> <DialogDescription> Add a new AI system to the governance registry
  </DialogDescription> </DialogHeader> <Form {...systemForm}> <form onSubmit={systemForm.handleSubmit(onSubmitSystem)} className="space-y-4"> <FormField
  control={systemForm.control}
  name="name"
@@ -487,7 +487,7 @@ export default function AIGovernance() {
  <div> <Label className="text-muted-foreground text-xs">Human Oversight</Label> <p className="mt-1 text-sm">{selectedSystem.humanOversight}</p> </div> )}
 
  <Collapsible defaultOpen> <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-muted/50 rounded-md"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4" /> <span className="font-medium">EU AI Act Compliance</span> </div> <div className="flex items-center gap-2"> <span className="text-sm text-muted-foreground"> {getComplianceProgress(selectedSystem)}%
- </span> <ChevronDown className="w-4 h-4" /> </div> </CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <Progress value={getComplianceProgress(selectedSystem)} className="h-2" /> <div className="space-y-2"> {EU_AI_ACT_REQUIREMENTS[selectedSystem.riskCategory || "minimal"]?.requirements.map((req, i) => (
+ </span> <ChevronDown className="w-4 h-4" /> </div></CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <Progress value={getComplianceProgress(selectedSystem)} className="h-2" /> <div className="space-y-2"> {EU_AI_ACT_REQUIREMENTS[selectedSystem.riskCategory || "minimal"]?.requirements.map((req, i) => (
  <div key={i} className="flex items-start gap-2"> <Checkbox
  id={`req-${selectedSystem.id}-${i}`}
  checked={complianceChecked[`${selectedSystem.id}-${i}`] || false}
@@ -505,8 +505,8 @@ export default function AIGovernance() {
  </div> </CollapsibleContent> </Collapsible> <Tabs defaultValue="assessments" className="w-full"> <TabsList className="w-full"> <TabsTrigger value="assessments" className="flex-1" data-testid="tab-assessments"> <ClipboardCheck className="w-4 h-4 mr-1" /> Assessments
  </TabsTrigger> <TabsTrigger value="bias-tests" className="flex-1" data-testid="tab-bias-tests"> <AlertTriangle className="w-4 h-4 mr-1" /> Bias Tests
  </TabsTrigger> <TabsTrigger value="datasets" className="flex-1" data-testid="tab-datasets"> <Database className="w-4 h-4 mr-1" /> Datasets
- </TabsTrigger> </TabsList> <TabsContent value="assessments" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild> <Button size="sm" data-testid="button-create-assessment"> <Plus className="w-4 h-4 mr-1" /> Create Assessment
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Risk Assessment</DialogTitle> <DialogDescription> Add a new risk assessment for {selectedSystem.name}
+ </TabsTrigger> </TabsList> <TabsContent value="assessments" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-assessment"> <Plus className="w-4 h-4 mr-1" /> Create Assessment
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Risk Assessment</DialogTitle> <DialogDescription> Add a new risk assessment for {selectedSystem.name}
  </DialogDescription> </DialogHeader> <Form {...assessmentForm}> <form onSubmit={assessmentForm.handleSubmit(onSubmitAssessment)} className="space-y-4"> <FormField
  control={assessmentForm.control}
  name="assessmentType"
@@ -546,8 +546,8 @@ export default function AIGovernance() {
  </CardContent> </Card> ))}
  </div> ) : (
  <p className="text-center py-6 text-muted-foreground">No assessments yet</p> )}
- </TabsContent> <TabsContent value="bias-tests" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isBiasTestDialogOpen} onOpenChange={setIsBiasTestDialogOpen}> <DialogTrigger asChild> <Button size="sm" data-testid="button-create-bias-test"> <Plus className="w-4 h-4 mr-1" /> Create Bias Test
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Bias Test</DialogTitle> <DialogDescription> Record bias testing results for {selectedSystem.name}
+ </TabsContent> <TabsContent value="bias-tests" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isBiasTestDialogOpen} onOpenChange={setIsBiasTestDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-bias-test"> <Plus className="w-4 h-4 mr-1" /> Create Bias Test
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Bias Test</DialogTitle> <DialogDescription> Record bias testing results for {selectedSystem.name}
  </DialogDescription> </DialogHeader> <Form {...biasTestForm}> <form onSubmit={biasTestForm.handleSubmit(onSubmitBiasTest)} className="space-y-4"> <FormField
  control={biasTestForm.control}
  name="testName"
@@ -589,8 +589,8 @@ export default function AIGovernance() {
  </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (
  <p className="text-center py-6 text-muted-foreground">No bias tests yet</p> )}
- </TabsContent> <TabsContent value="datasets" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isDatasetDialogOpen} onOpenChange={setIsDatasetDialogOpen}> <DialogTrigger asChild> <Button size="sm" data-testid="button-create-dataset"> <Plus className="w-4 h-4 mr-1" /> Add Dataset
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Training Dataset</DialogTitle> <DialogDescription> Track a training dataset used by {selectedSystem.name}
+ </TabsContent> <TabsContent value="datasets" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isDatasetDialogOpen} onOpenChange={setIsDatasetDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-dataset"> <Plus className="w-4 h-4 mr-1" /> Add Dataset
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Training Dataset</DialogTitle> <DialogDescription> Track a training dataset used by {selectedSystem.name}
  </DialogDescription> </DialogHeader> <Form {...datasetForm}> <form onSubmit={datasetForm.handleSubmit(onSubmitDataset)} className="space-y-4"> <FormField
  control={datasetForm.control}
  name="name"

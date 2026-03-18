@@ -143,8 +143,8 @@ export default function BYOKManagement() {
 
  return (
  <ScrollArea className="h-full"> <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title"> BYOK Key Management
- </h1> <p className="text-muted-foreground">Bring Your Own Key for complete encryption key</p> </div> <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-register-key"> <Plus className="h-4 w-4 mr-1" /> Register BYOK Key
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Register BYOK Key</DialogTitle> <DialogDescription> Register your AWS KMS key for sovereign data encryption. The key must grant HALOGATE appropriate permissions.
+ </h1> <p className="text-muted-foreground">Bring Your Own Key for complete encryption key</p> </div> <Dialog open={registerDialogOpen} onOpenChange={setRegisterDialogOpen}> <DialogTrigger asChild><Button data-testid="button-register-key"> <Plus className="h-4 w-4 mr-1" /> Register BYOK Key
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Register BYOK Key</DialogTitle> <DialogDescription> Register your AWS KMS key for sovereign data encryption. The key must grant HALOGATE appropriate permissions.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="keyArn">Key ARN</Label> <Input
  id="keyArn"
  value={newKeyData.keyArn}

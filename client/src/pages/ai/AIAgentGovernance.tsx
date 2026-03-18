@@ -243,8 +243,8 @@ export default function AIAgentGovernance() {
  onChange={(e) => setSearchQuery(e.target.value)}
  className="pl-9"
  data-testid="input-search-agents"
- /> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-agent"> <Plus className="w-4 h-4 mr-2" /> Add Agent
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Register AI Agent</DialogTitle> <DialogDescription> Add a new AI agent to the governance registry
+ /> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-agent"> <Plus className="w-4 h-4 mr-2" /> Add Agent
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Register AI Agent</DialogTitle> <DialogDescription> Add a new AI agent to the governance registry
  </DialogDescription> </DialogHeader> <div className="grid gap-4 py-4"> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Name</Label> <Input
  value={newAgent.name}
  onChange={(e) => setNewAgent({ ...newAgent, name: e.target.value })}

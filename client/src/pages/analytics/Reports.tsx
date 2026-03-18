@@ -218,8 +218,8 @@ function GeneratedReportsTab() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-end"> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-generate-report"> <Plus className="w-4 h-4 mr-2" /> Generate Report
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Generate New Report</DialogTitle> <DialogDescription> Create a new compliance report with customizable sections and date range
+ <div className="space-y-6"> <div className="flex items-center justify-end"> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild><Button data-testid="button-generate-report"> <Plus className="w-4 h-4 mr-2" /> Generate Report
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Generate New Report</DialogTitle> <DialogDescription> Create a new compliance report with customizable sections and date range
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="name"

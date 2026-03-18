@@ -152,8 +152,7 @@ export function Glossary() {
                           className="border rounded-md overflow-hidden"
                           data-testid={`card-term-${term.id}`}
                         >
-                          <CollapsibleTrigger asChild>
-                            <button className="w-full p-3 flex items-center justify-between gap-2 hover-elevate text-left">
+                          <CollapsibleTrigger asChild><button className="w-full p-3 flex items-center justify-between gap-2 hover-elevate text-left">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="font-medium">{term.term}</span>
                                 <Badge variant="outline" className="text-xs">
@@ -165,8 +164,7 @@ export function Glossary() {
                               ) : (
                                 <ChevronDown className="w-4 h-4 flex-shrink-0" />
                               )}
-                            </button>
-                          </CollapsibleTrigger>
+                            </button></CollapsibleTrigger>
                           <CollapsibleContent>
                             <div className="px-3 pb-3 space-y-3 border-t pt-3">
                               <p className="text-sm text-muted-foreground">

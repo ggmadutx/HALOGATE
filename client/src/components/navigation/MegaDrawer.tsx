@@ -393,8 +393,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                         open={isExpanded}
                         onOpenChange={() => toggleDomain(domain.id)}
                       >
-                        <CollapsibleTrigger asChild>
-                          <Button
+                        <CollapsibleTrigger asChild><Button
                             variant="ghost"
                             className="w-full justify-start gap-3"
                           >
@@ -408,8 +407,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                             <Badge variant="secondary" className="ml-auto">
                               {domain.features.length}
                             </Badge>
-                          </Button>
-                        </CollapsibleTrigger>
+                          </Button></CollapsibleTrigger>
                         <CollapsibleContent className="pl-6 mt-1 space-y-1">
                           {domain.features.map((feature) => {
                             const FeatureIcon = feature.icon;

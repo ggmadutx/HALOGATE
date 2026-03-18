@@ -109,7 +109,7 @@ function RegulatoryChangeFeed() {
  key={change.id}
  open={expandedId === change.id}
  onOpenChange={(open) => setExpandedId(open ? change.id : null)}
- > <CollapsibleTrigger asChild> <div
+ > <CollapsibleTrigger asChild><div
  className={`flex items-start justify-between gap-3 p-4 rounded-lg border cursor-pointer hover:bg-muted/40 transition-colors ${changeSeverityColors[change.impactLevel]}`}
  data-testid={`change-row-${change.id}`}
  > <div className="flex-1 min-w-0"> <div className="flex items-center gap-2 flex-wrap mb-1"> <span className="font-medium text-sm">{change.title}</span> </div> <div className="flex items-center gap-2 flex-wrap text-xs opacity-80"> <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[change.status]}`}> {change.status.replace("_", " ")}
@@ -119,7 +119,7 @@ function RegulatoryChangeFeed() {
  </div> </div> {expandedId === change.id ? (
  <ChevronDown className="h-4 w-4 shrink-0 mt-0.5" /> ) : (
  <ChevronRight className="h-4 w-4 shrink-0 mt-0.5" /> )}
- </div> </CollapsibleTrigger> <CollapsibleContent> <div className="mt-1 p-4 rounded-lg bg-muted/30 border space-y-3 text-sm"> <p className="text-muted-foreground">{change.summary}</p> <div> <p className="font-medium mb-1">Action Required</p> <p className="text-muted-foreground">{change.actionRequired}</p> </div> <div className="flex flex-wrap gap-1"> {change.affectedControlAreas.map((area) => (
+ </div></CollapsibleTrigger> <CollapsibleContent> <div className="mt-1 p-4 rounded-lg bg-muted/30 border space-y-3 text-sm"> <p className="text-muted-foreground">{change.summary}</p> <div> <p className="font-medium mb-1">Action Required</p> <p className="text-muted-foreground">{change.actionRequired}</p> </div> <div className="flex flex-wrap gap-1"> {change.affectedControlAreas.map((area) => (
  <Badge key={area} variant="outline" className="text-xs"> {area.replace(/_/g, " ")}
  </Badge> ))}
  </div> {change.sourceUrl && (
@@ -395,7 +395,7 @@ export default function RegulatoryIntelligence() {
  > <div 
  className={`rounded-md border p-4 transition-colors ${!alert.isRead ? "bg-accent/20 border-accent/50" : ""}`}
  data-testid={`card-alert-${alert.id}`}
- > <CollapsibleTrigger asChild> <button 
+ > <CollapsibleTrigger asChild><button 
  className="w-full text-left"
  data-testid={`button-expand-alert-${alert.id}`}
  > <div className="flex items-start justify-between gap-3"> <div className="flex-1 min-w-0"> <div className="flex flex-wrap items-center gap-2 mb-2"> <Badge variant="outline" className="text-xs"> {regulationLabels[alert.regulation] || alert.regulation}
@@ -421,7 +421,7 @@ export default function RegulatoryIntelligence() {
  {isExpanded ? (
  <ChevronDown className="h-4 w-4 text-muted-foreground" /> ) : (
  <ChevronRight className="h-4 w-4 text-muted-foreground" /> )}
- </div> </div> </button> </CollapsibleTrigger> <CollapsibleContent className="mt-4 pt-4 border-t"> <div className="space-y-4"> <div> <p className="text-xs font-medium text-muted-foreground mb-1">Summary</p> <p className="text-sm">{alert.summary}</p> </div> <div className="flex flex-wrap items-center gap-3"> {alert.effectiveDate && (
+ </div> </div> </button></CollapsibleTrigger> <CollapsibleContent className="mt-4 pt-4 border-t"> <div className="space-y-4"> <div> <p className="text-xs font-medium text-muted-foreground mb-1">Summary</p> <p className="text-sm">{alert.summary}</p> </div> <div className="flex flex-wrap items-center gap-3"> {alert.effectiveDate && (
  <div className="text-xs text-muted-foreground flex items-center gap-1"> <Calendar className="h-3 w-3" /> Compliance Deadline: {format(new Date(alert.effectiveDate), "MMMM d, yyyy")}
  </div> )}
  </div> {alert.sourceUrl && (

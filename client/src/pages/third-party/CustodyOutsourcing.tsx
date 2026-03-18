@@ -483,8 +483,8 @@ export default function CustodyOutsourcing() {
  setEditingCustody(null);
  custodyForm.reset();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-add-custody"> <Plus className="h-4 w-4 mr-2" /> Add Arrangement
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingCustody ? "Edit Custody Arrangement" : "Add Custody Arrangement"}</DialogTitle> <DialogDescription> {editingCustody ? "Update the custody arrangement details" : "Register a new custody arrangement"}
+ }}> <DialogTrigger asChild><Button data-testid="button-add-custody"> <Plus className="h-4 w-4 mr-2" /> Add Arrangement
+ </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingCustody ? "Edit Custody Arrangement" : "Add Custody Arrangement"}</DialogTitle> <DialogDescription> {editingCustody ? "Update the custody arrangement details" : "Register a new custody arrangement"}
  </DialogDescription> </DialogHeader> <Form {...custodyForm}> <form onSubmit={custodyForm.handleSubmit(handleCustodySubmit)} className="space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <FormField control={custodyForm.control} name="assetName" render={({ field }) => (
  <FormItem> <FormLabel>Asset Name</FormLabel> <FormControl> <Input placeholder="e.g., Bitcoin Cold Storage" {...field} data-testid="input-custody-asset-name" /> </FormControl> <FormMessage /> </FormItem> )} /> <FormField control={custodyForm.control} name="assetType" render={({ field }) => (
  <FormItem> <FormLabel>Asset Type</FormLabel> <Select onValueChange={field.onChange} value={field.value || ""}> <FormControl> <SelectTrigger data-testid="select-custody-asset-type"> <SelectValue placeholder="Select type" /> </SelectTrigger> </FormControl> <SelectContent> {ASSET_TYPES.map(opt => (
@@ -567,8 +567,8 @@ export default function CustodyOutsourcing() {
  setEditingOutsourcing(null);
  outsourcingForm.reset();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-add-outsourcing"> <Plus className="h-4 w-4 mr-2" /> Add Entry
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingOutsourcing ? "Edit Outsourcing Entry" : "Add Outsourcing Entry"}</DialogTitle> <DialogDescription> {editingOutsourcing ? "Update the outsourcing entry details" : "Register a new outsourced function"}
+ }}> <DialogTrigger asChild><Button data-testid="button-add-outsourcing"> <Plus className="h-4 w-4 mr-2" /> Add Entry
+ </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingOutsourcing ? "Edit Outsourcing Entry" : "Add Outsourcing Entry"}</DialogTitle> <DialogDescription> {editingOutsourcing ? "Update the outsourcing entry details" : "Register a new outsourced function"}
  </DialogDescription> </DialogHeader> <Form {...outsourcingForm}> <form onSubmit={outsourcingForm.handleSubmit(handleOutsourcingSubmit)} className="space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <FormField control={outsourcingForm.control} name="functionName" render={({ field }) => (
  <FormItem> <FormLabel>Function Name</FormLabel> <FormControl> <Input placeholder="e.g., Cloud Infrastructure" {...field} data-testid="input-outsourcing-function-name" /> </FormControl> <FormMessage /> </FormItem> )} /> <FormField control={outsourcingForm.control} name="vendorName" render={({ field }) => (
  <FormItem> <FormLabel>Vendor</FormLabel> <FormControl> <Input placeholder="e.g., AWS" {...field} value={field.value || ""} data-testid="input-outsourcing-vendor" /> </FormControl> <FormMessage /> </FormItem> )} /> </div> <div className="grid gap-4 md:grid-cols-2"> <FormField control={outsourcingForm.control} name="functionCategory" render={({ field }) => (
@@ -621,8 +621,8 @@ export default function CustodyOutsourcing() {
  }
  }}
  /> </TabsContent> {/* Tab 3: Concentration Risk */}
- <TabsContent value="concentration" className="space-y-4"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"> <div> <h2 className="text-xl font-semibold">Concentration Risk Assessments</h2> <p className="text-muted-foreground text-sm">Periodic assessments of vendor</p> </div> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-assessment"> <Plus className="h-4 w-4 mr-2" /> New Assessment
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Concentration Risk Assessment</DialogTitle> <DialogDescription>Start a new periodic risk assessment</DialogDescription> </DialogHeader> <div className="space-y-4"> <div> <Label>Assessment Name</Label> <Input
+ <TabsContent value="concentration" className="space-y-4"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"> <div> <h2 className="text-xl font-semibold">Concentration Risk Assessments</h2> <p className="text-muted-foreground text-sm">Periodic assessments of vendor</p> </div> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-assessment"> <Plus className="h-4 w-4 mr-2" /> New Assessment
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Concentration Risk Assessment</DialogTitle> <DialogDescription>Start a new periodic risk assessment</DialogDescription> </DialogHeader> <div className="space-y-4"> <div> <Label>Assessment Name</Label> <Input
  placeholder="e.g., Q1 2026 Concentration Review"
  value={assessmentName}
  onChange={(e) => setAssessmentName(e.target.value)}

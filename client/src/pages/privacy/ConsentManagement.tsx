@@ -706,8 +706,8 @@ export default function ConsentManagement() {
  setEditingCategory(null);
  resetForm();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-add-category"> <Plus className="h-4 w-4 mr-2" /> Add Category
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>{editingCategory ? "Edit Category" : "Add Cookie Category"}</DialogTitle> <DialogDescription> {editingCategory ? "Update cookie category settings" : "Create a new cookie category for consent management"}
+ }}> <DialogTrigger asChild><Button data-testid="button-add-category"> <Plus className="h-4 w-4 mr-2" /> Add Category
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>{editingCategory ? "Edit Category" : "Add Cookie Category"}</DialogTitle> <DialogDescription> {editingCategory ? "Update cookie category settings" : "Create a new cookie category for consent management"}
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="name"
@@ -895,8 +895,8 @@ export default function ConsentManagement() {
  ? format(scannerStats.lastScanDate, "MMM d, yyyy")
  : "Never"
  }
- </p> <p className="text-sm text-muted-foreground">Last Scan</p> </div> </div> </CardContent> </Card> </div> <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4"> <div> <CardTitle>Properties</CardTitle> <CardDescription>Manage properties for cookie scanning</CardDescription> </div> <Dialog open={isScannerDialogOpen} onOpenChange={setIsScannerDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-property"> <Plus className="h-4 w-4 mr-2" /> Add Property
- </Button> </DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Add Property</DialogTitle> <DialogDescription> Add a new property to scan for cookies
+ </p> <p className="text-sm text-muted-foreground">Last Scan</p> </div> </div> </CardContent> </Card> </div> <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4"> <div> <CardTitle>Properties</CardTitle> <CardDescription>Manage properties for cookie scanning</CardDescription> </div> <Dialog open={isScannerDialogOpen} onOpenChange={setIsScannerDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-property"> <Plus className="h-4 w-4 mr-2" /> Add Property
+ </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Add Property</DialogTitle> <DialogDescription> Add a new property to scan for cookies
  </DialogDescription> </DialogHeader> <Form {...scannerForm}> <form onSubmit={scannerForm.handleSubmit(onScannerSubmit)} className="space-y-4"> <FormField
  control={scannerForm.control}
  name="propertyUrl"
@@ -993,8 +993,8 @@ export default function ConsentManagement() {
  setEditingGeoRule(null);
  geoRuleForm.reset();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-add-geo-rule"> <Plus className="h-4 w-4 mr-2" /> Add Rule
- </Button> </DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>{editingGeoRule ? "Edit Rule" : "Add Geo Consent Rule"}</DialogTitle> <DialogDescription> {editingGeoRule ? "Update the geo consent rule" : "Define consent requirements for a specific region"}
+ }}> <DialogTrigger asChild><Button data-testid="button-add-geo-rule"> <Plus className="h-4 w-4 mr-2" /> Add Rule
+ </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>{editingGeoRule ? "Edit Rule" : "Add Geo Consent Rule"}</DialogTitle> <DialogDescription> {editingGeoRule ? "Update the geo consent rule" : "Define consent requirements for a specific region"}
  </DialogDescription> </DialogHeader> <Form {...geoRuleForm}> <form onSubmit={geoRuleForm.handleSubmit(onGeoRuleSubmit)} className="space-y-4"> <FormField
  control={geoRuleForm.control}
  name="regionCode"

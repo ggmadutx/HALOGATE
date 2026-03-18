@@ -215,8 +215,8 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  <div className="flex items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold tracking-tight">File Encryption Key Rotation</h1> <p className="text-muted-foreground">Automated encryption key management for compliance</p> </div> <div className="flex items-center gap-2"> {schedulerStatus && (
  <Badge variant={schedulerStatus.enabled ? "default" : "secondary"} className="gap-1"> <Activity className="h-3 w-3" /> Scheduler {schedulerStatus.enabled ? "Active" : "Disabled"}
  </Badge> )}
- <Dialog open={rotateDialogOpen} onOpenChange={setRotateDialogOpen}> <DialogTrigger asChild> <Button disabled={!!inProgressRotation}> <RotateCw className="h-4 w-4 mr-1" /> Rotate Keys Now
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Initiate Key Rotation</DialogTitle> <DialogDescription> Start a manual encryption key rotation for all files at rest
+ <Dialog open={rotateDialogOpen} onOpenChange={setRotateDialogOpen}> <DialogTrigger asChild><Button disabled={!!inProgressRotation}> <RotateCw className="h-4 w-4 mr-1" /> Rotate Keys Now
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Initiate Key Rotation</DialogTitle> <DialogDescription> Start a manual encryption key rotation for all files at rest
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <Alert> <AlertCircle className="h-4 w-4" /> <AlertTitle>Important Information</AlertTitle> <AlertDescription> <ul className="list-disc list-inside space-y-1 mt-2 text-sm"> <li>All {stats?.filesInCurrentVersion || 0} files will be re-encrypted with a new key</li> <li>Files remain accessible during rotation (zero downtime)</li> <li>Full backup is created before starting</li> <li>Rotation can be resumed if interrupted</li> <li>Estimated duration: {stats ? Math.ceil((stats.filesInCurrentVersion * 0.02) / 60) : 0} minutes</li> </ul> </AlertDescription> </Alert> </div> <DialogFooter> <Button variant="outline" onClick={() => setRotateDialogOpen(false)}>Cancel</Button> <Button
  onClick={() => {
  initiateRotationMutation.mutate({ rotationType: "manual" });
@@ -233,8 +233,8 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  <div className="flex items-center justify-between gap-4"> <div className="flex items-center gap-2"> {schedulerStatus && (
  <Badge variant={schedulerStatus.enabled ? "default" : "secondary"} className="gap-1"> <Activity className="h-3 w-3" /> Scheduler {schedulerStatus.enabled ? "Active" : "Disabled"}
  </Badge> )}
- </div> <Dialog open={rotateDialogOpen} onOpenChange={setRotateDialogOpen}> <DialogTrigger asChild> <Button disabled={!!inProgressRotation}> <RotateCw className="h-4 w-4 mr-1" /> Rotate Keys Now
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Initiate Key Rotation</DialogTitle> <DialogDescription> Start a manual encryption key rotation for all files at rest
+ </div> <Dialog open={rotateDialogOpen} onOpenChange={setRotateDialogOpen}> <DialogTrigger asChild><Button disabled={!!inProgressRotation}> <RotateCw className="h-4 w-4 mr-1" /> Rotate Keys Now
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Initiate Key Rotation</DialogTitle> <DialogDescription> Start a manual encryption key rotation for all files at rest
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <Alert> <AlertCircle className="h-4 w-4" /> <AlertTitle>Important Information</AlertTitle> <AlertDescription> <ul className="list-disc list-inside space-y-1 mt-2 text-sm"> <li>All {stats?.filesInCurrentVersion || 0} files will be re-encrypted with a new key</li> <li>Files remain accessible during rotation (zero downtime)</li> <li>Full backup is created before starting</li> <li>Rotation can be resumed if interrupted</li> <li>Estimated duration: {stats ? Math.ceil((stats.filesInCurrentVersion * 0.02) / 60) : 0} minutes</li> </ul> </AlertDescription> </Alert> </div> <DialogFooter> <Button variant="outline" onClick={() => setRotateDialogOpen(false)}>Cancel</Button> <Button
  onClick={() => {
  initiateRotationMutation.mutate({ rotationType: "manual" });

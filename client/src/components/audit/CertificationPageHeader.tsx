@@ -108,8 +108,7 @@ export function CertificationPageHeader({
           </div>
 
           <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-            <CollapsibleTrigger asChild>
-              <Button
+            <CollapsibleTrigger asChild><Button
                 variant="ghost"
                 size="sm"
                 className="w-full justify-between text-xs text-muted-foreground"
@@ -124,8 +123,7 @@ export function CertificationPageHeader({
                 ) : (
                   <ChevronDown className="w-3.5 h-3.5" />
                 )}
-              </Button>
-            </CollapsibleTrigger>
+              </Button></CollapsibleTrigger>
             <CollapsibleContent>
               <div className="mt-2 space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

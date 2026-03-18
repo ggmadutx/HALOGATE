@@ -357,13 +357,13 @@ export default function PrivacyControls() {
  setSelectedFile(null);
  evidenceForm.reset();
  }
- }}> <DialogTrigger asChild> <Button
+ }}> <DialogTrigger asChild><Button
  variant="outline"
  size="sm"
  onClick={() => setSelectedControl(control)}
  data-testid={`button-upload-evidence-${control.controlId}`}
  > <Upload className="h-4 w-4 mr-2" /> Upload Evidence
- </Button> </DialogTrigger> <DialogContent data-testid="dialog-upload-evidence"> <DialogHeader> <DialogTitle>Upload Evidence for {control.controlId}</DialogTitle> <DialogDescription> Upload or link evidence artifacts to demonstrate compliance for this control
+ </Button></DialogTrigger> <DialogContent data-testid="dialog-upload-evidence"> <DialogHeader> <DialogTitle>Upload Evidence for {control.controlId}</DialogTitle> <DialogDescription> Upload or link evidence artifacts to demonstrate compliance for this control
  </DialogDescription> </DialogHeader> <Form {...evidenceForm}> <form onSubmit={evidenceForm.handleSubmit((data) => addEvidenceMutation.mutate(data))} className="space-y-4"> <div className="space-y-2"> <FormLabel>Select File</FormLabel> <div className="border-2 border-dashed rounded-md p-4 text-center"> <input
  type="file"
  ref={fileInputRef}

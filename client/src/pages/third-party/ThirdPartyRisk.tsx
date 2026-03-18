@@ -300,8 +300,8 @@ export function ThirdPartyRiskTab() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add New Vendor</DialogTitle> <DialogDescription>Register a new third-party vendor for risk monitoring</DialogDescription> </DialogHeader> <Form {...vendorForm}> <form onSubmit={vendorForm.handleSubmit(handleVendorSubmit)} className="space-y-4"> <div className="grid grid-cols-2 gap-4"> <FormField
+ <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-vendor"> <Plus className="h-4 w-4 mr-2" /> Add Vendor
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add New Vendor</DialogTitle> <DialogDescription>Register a new third-party vendor for risk monitoring</DialogDescription> </DialogHeader> <Form {...vendorForm}> <form onSubmit={vendorForm.handleSubmit(handleVendorSubmit)} className="space-y-4"> <div className="grid grid-cols-2 gap-4"> <FormField
  control={vendorForm.control}
  name="vendorName"
  render={({ field }) => (
@@ -458,8 +458,8 @@ export function ThirdPartyRiskTab() {
  </p> </div> )}
  {selectedVendor.description && (
  <div> <Label className="text-muted-foreground text-xs">Description</Label> <p className="text-sm">{selectedVendor.description}</p> </div> )}
- </TabsContent> <TabsContent value="assessments" className="space-y-4 mt-4"> <div className="flex items-center justify-between"> <h3 className="font-medium">Risk Assessments</h3> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild> <Button size="sm" data-testid="button-add-assessment"> <Plus className="h-4 w-4 mr-1" /> New Assessment
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Assessment</DialogTitle> <DialogDescription>Conduct a risk assessment for {selectedVendor.vendorName}</DialogDescription> </DialogHeader> <Form {...assessmentForm}> <form onSubmit={assessmentForm.handleSubmit((data) => createAssessmentMutation.mutate(data))} className="space-y-4"> <FormField
+ </TabsContent> <TabsContent value="assessments" className="space-y-4 mt-4"> <div className="flex items-center justify-between"> <h3 className="font-medium">Risk Assessments</h3> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-add-assessment"> <Plus className="h-4 w-4 mr-1" /> New Assessment
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Assessment</DialogTitle> <DialogDescription>Conduct a risk assessment for {selectedVendor.vendorName}</DialogDescription> </DialogHeader> <Form {...assessmentForm}> <form onSubmit={assessmentForm.handleSubmit((data) => createAssessmentMutation.mutate(data))} className="space-y-4"> <FormField
  control={assessmentForm.control}
  name="assessmentType"
  render={({ field }) => (
@@ -498,8 +498,8 @@ export function ThirdPartyRiskTab() {
  <Card key={assessment.id}> <CardContent className="pt-4"> <div className="flex items-center justify-between"> <div> <p className="font-medium capitalize">{assessment.assessmentType.replace(/_/g, " ")}</p> <p className="text-xs text-muted-foreground"> {assessment.assessmentDate ? format(new Date(assessment.assessmentDate), "MMM d, yyyy") : "Date not set"}
  </p> </div> <div className="text-right"> <p className="text-2xl font-bold">{assessment.overallScore}</p> <Badge variant="outline" className="capitalize">{assessment.status}</Badge> </div> </div> </CardContent> </Card> ))}
  </div> )}
- </TabsContent> <TabsContent value="questionnaires" className="space-y-4 mt-4"> <div className="flex items-center justify-between"> <h3 className="font-medium">Questionnaires</h3> <Dialog open={isQuestionnaireDialogOpen} onOpenChange={setIsQuestionnaireDialogOpen}> <DialogTrigger asChild> <Button size="sm" data-testid="button-add-questionnaire"> <Plus className="h-4 w-4 mr-1" /> Send Questionnaire
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Send Questionnaire</DialogTitle> <DialogDescription>Send a privacy questionnaire to {selectedVendor.vendorName}</DialogDescription> </DialogHeader> <Form {...questionnaireForm}> <form onSubmit={questionnaireForm.handleSubmit((data) => createQuestionnaireMutation.mutate(data))} className="space-y-4"> <FormField
+ </TabsContent> <TabsContent value="questionnaires" className="space-y-4 mt-4"> <div className="flex items-center justify-between"> <h3 className="font-medium">Questionnaires</h3> <Dialog open={isQuestionnaireDialogOpen} onOpenChange={setIsQuestionnaireDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-add-questionnaire"> <Plus className="h-4 w-4 mr-1" /> Send Questionnaire
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Send Questionnaire</DialogTitle> <DialogDescription>Send a privacy questionnaire to {selectedVendor.vendorName}</DialogDescription> </DialogHeader> <Form {...questionnaireForm}> <form onSubmit={questionnaireForm.handleSubmit((data) => createQuestionnaireMutation.mutate(data))} className="space-y-4"> <FormField
  control={questionnaireForm.control}
  name="templateName"
  render={({ field }) => (

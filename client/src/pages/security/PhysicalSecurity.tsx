@@ -98,7 +98,7 @@ export default function PhysicalSecurity() {
  activeVisits};
 
  return (
- <div className="p-6 space-y-6"> <div className="flex justify-between items-center"> <div> <h1 className="text-3xl font-bold">Physical Security</h1> <p className="text-muted-foreground">Track facility access and physical security</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild> <Button>Log Access</Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Log Physical Access</DialogTitle> </DialogHeader> <form onSubmit={handleCreate} className="space-y-4"> <div className="grid grid-cols-2 gap-4"> <div> <Label htmlFor="facilityName">Facility Name</Label> <Input
+ <div className="p-6 space-y-6"> <div className="flex justify-between items-center"> <div> <h1 className="text-3xl font-bold">Physical Security</h1> <p className="text-muted-foreground">Track facility access and physical security</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button>Log Access</Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Log Physical Access</DialogTitle> </DialogHeader> <form onSubmit={handleCreate} className="space-y-4"> <div className="grid grid-cols-2 gap-4"> <div> <Label htmlFor="facilityName">Facility Name</Label> <Input
  id="facilityName"
  name="facilityName"
  placeholder="Main Data Center"

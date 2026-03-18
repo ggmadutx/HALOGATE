@@ -167,11 +167,9 @@ export function OnboardingChecklist() {
                     >
                       {item.title}
                     </label>
-                    <CollapsibleTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" data-testid={`button-toggle-expand-${item.id}`}>
+                    <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="h-8 w-8 p-0" data-testid={`button-toggle-expand-${item.id}`}>
                         {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                      </Button>
-                    </CollapsibleTrigger>
+                      </Button></CollapsibleTrigger>
                   </div>
                   
                   <AnimatePresence>

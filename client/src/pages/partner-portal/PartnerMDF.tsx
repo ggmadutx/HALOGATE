@@ -250,8 +250,8 @@ export default function PartnerMDF() {
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-mdf-title"> Marketing Development Funds
  </h1> <p className="text-muted-foreground"> Co-marketing funds for partner activities - FY{currentFiscalYear}
- </p> </div> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-new-request"> <Plus className="h-4 w-4 mr-2" /> New Request
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Submit MDF Request</DialogTitle> <DialogDescription> Request marketing development funds for your partner activities.
+ </p> </div> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-request"> <Plus className="h-4 w-4 mr-2" /> New Request
+ </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Submit MDF Request</DialogTitle> <DialogDescription> Request marketing development funds for your partner activities.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="requestType"

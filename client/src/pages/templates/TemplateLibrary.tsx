@@ -813,11 +813,11 @@ export default function TemplateLibrary() {
  icon={BarChart3}
  gradient="from-emerald-500/10 to-emerald-600/5"
  testId="stat-categories"
- /> </div> <Collapsible open={policyBreakdownExpanded} onOpenChange={setPolicyBreakdownExpanded}> <Card data-testid="card-policy-breakdown"> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer hover-elevate rounded-t-lg"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <FileText className="h-5 w-5 text-blue-500" /> <CardTitle>Policy Templates by Category</CardTitle> </div> {policyBreakdownExpanded ? (
+ /> </div> <Collapsible open={policyBreakdownExpanded} onOpenChange={setPolicyBreakdownExpanded}> <Card data-testid="card-policy-breakdown"> <CollapsibleTrigger asChild><CardHeader className="cursor-pointer hover-elevate rounded-t-lg"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <FileText className="h-5 w-5 text-blue-500" /> <CardTitle>Policy Templates by Category</CardTitle> </div> {policyBreakdownExpanded ? (
  <ChevronDown className="h-5 w-5 text-muted-foreground" /> ) : (
  <ChevronRight className="h-5 w-5 text-muted-foreground" /> )}
  </div> <CardDescription> Distribution of {stats?.policies.total || 0} policy templates across categories
- </CardDescription> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent> <HorizontalBarChart
+ </CardDescription> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent> <HorizontalBarChart
  data={policyCategories.map(c => ({ 
  label: c.category, 
  value: c.count,

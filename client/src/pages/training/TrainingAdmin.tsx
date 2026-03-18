@@ -182,8 +182,8 @@ export default function TrainingAdmin() {
  const overallStats = stats?.overallStats;
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-semibold">Training Administration</h1> <p className="text-muted-foreground mt-1">Manage training assignments</p> </div> <Dialog open={dialogOpen} onOpenChange={setDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-create-assignment"> <Plus className="h-4 w-4 mr-2" /> Create Assignment
- </Button> </DialogTrigger> <DialogContent className="sm:max-w-[500px]"> <DialogHeader> <DialogTitle>Create Training Assignment</DialogTitle> <DialogDescription> Assign a training module to users. The assignment will create progress tracking entries.
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-semibold">Training Administration</h1> <p className="text-muted-foreground mt-1">Manage training assignments</p> </div> <Dialog open={dialogOpen} onOpenChange={setDialogOpen}> <DialogTrigger asChild><Button data-testid="button-create-assignment"> <Plus className="h-4 w-4 mr-2" /> Create Assignment
+ </Button></DialogTrigger> <DialogContent className="sm:max-w-[500px]"> <DialogHeader> <DialogTitle>Create Training Assignment</DialogTitle> <DialogDescription> Assign a training module to users. The assignment will create progress tracking entries.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="moduleId"

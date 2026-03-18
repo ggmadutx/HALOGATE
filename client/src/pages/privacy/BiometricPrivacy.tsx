@@ -138,8 +138,8 @@ export default function BiometricPrivacy() {
  const withdrawnConsents = consents?.filter((c) => c.withdrawnAt) || [];
 
  return (
- <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Biometric Privacy Policy</h1> <p className="text-muted-foreground mt-1">Illinois BIPA (740 ILCS 14/) &</p> </div> <Dialog open={isConsentDialogOpen} onOpenChange={setIsConsentDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-give-consent"> <ScanFace className="h-4 w-4 mr-2" /> Provide Biometric Consent
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <ScanFace className="h-5 w-5" /> Biometric Information Consent Form
+ <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Biometric Privacy Policy</h1> <p className="text-muted-foreground mt-1">Illinois BIPA (740 ILCS 14/) &</p> </div> <Dialog open={isConsentDialogOpen} onOpenChange={setIsConsentDialogOpen}> <DialogTrigger asChild><Button data-testid="button-give-consent"> <ScanFace className="h-4 w-4 mr-2" /> Provide Biometric Consent
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <ScanFace className="h-5 w-5" /> Biometric Information Consent Form
  </DialogTitle> <DialogDescription> Required under Illinois Biometric Information Privacy Act (BIPA)
  </DialogDescription> </DialogHeader> <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-md mb-4"> <div className="flex items-start gap-2"> <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" /> <div className="text-sm"> <p className="font-medium text-amber-800 dark:text-amber-200">Important Notice</p> <p className="text-amber-700 dark:text-amber-300"> By consent, you authorize us to collect and store your biometric data 
  for identity verification purposes. You may withdraw consent at any time.

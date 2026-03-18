@@ -135,9 +135,9 @@ function CategorySection({ category }: { category: Category }) {
  const Icon = categoryIcons[category.id] || Shield;
 
  return (
- <Collapsible open={isOpen} onOpenChange={setIsOpen}> <Card> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer flex flex-row items-center justify-between gap-3 space-y-0 pb-3" data-testid={`button-toggle-category-${category.id}`}> <div className="flex items-center gap-3 flex-wrap"> <div className="flex items-center justify-center w-9 h-9 rounded-md bg-primary/10"> <Icon className="w-5 h-5 text-primary" /> </div> <div> <CardTitle className="text-base">{category.name} ({category.id})</CardTitle> <p className="text-sm text-muted-foreground mt-0.5"> {category.implemented}/{category.totalControls} controls met
+ <Collapsible open={isOpen} onOpenChange={setIsOpen}> <Card> <CollapsibleTrigger asChild><CardHeader className="cursor-pointer flex flex-row items-center justify-between gap-3 space-y-0 pb-3" data-testid={`button-toggle-category-${category.id}`}> <div className="flex items-center gap-3 flex-wrap"> <div className="flex items-center justify-center w-9 h-9 rounded-md bg-primary/10"> <Icon className="w-5 h-5 text-primary" /> </div> <div> <CardTitle className="text-base">{category.name} ({category.id})</CardTitle> <p className="text-sm text-muted-foreground mt-0.5"> {category.implemented}/{category.totalControls} controls met
  </p> </div> </div> <div className="flex items-center gap-4 flex-wrap"> <div className="w-32"> <div className="flex items-center justify-between mb-1"> <span className="text-sm font-medium">{category.coverage}%</span> </div> <Progress value={category.coverage} className="h-2" /> </div> {isOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
- </div> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <div className="space-y-2"> {category.controls.map((control) => (
+ </div> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <div className="space-y-2"> {category.controls.map((control) => (
  <div
  key={control.id}
  className="flex items-center justify-between gap-3 p-3 rounded-md border flex-wrap"

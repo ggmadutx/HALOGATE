@@ -149,8 +149,8 @@ export default function DataInventory() {
  <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> {/* Page Header */}
  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Data Inventory</h1> <p className="text-muted-foreground mt-1">Map and classify your on-chain and off-chain data</p> </div> </div> <Tabs defaultValue="categories" className="w-full"> <TabsList data-testid="tabs-data-inventory"> <TabsTrigger value="categories" data-testid="tab-categories"> <Database className="h-4 w-4 mr-2" /> Categories
  </TabsTrigger> <TabsTrigger value="data-flow" data-testid="tab-data-flow"> <GitBranch className="h-4 w-4 mr-2" /> Data Flow
- </TabsTrigger> </TabsList> <TabsContent value="categories" className="mt-6 space-y-6"> <div className="flex justify-end"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-data-category"> <Plus className="h-4 w-4 mr-2" /> Add Category
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add Data Category</DialogTitle> <DialogDescription> Define a new data category for your privacy inventory
+ </TabsTrigger> </TabsList> <TabsContent value="categories" className="mt-6 space-y-6"> <div className="flex justify-end"> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-data-category"> <Plus className="h-4 w-4 mr-2" /> Add Category
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Add Data Category</DialogTitle> <DialogDescription> Define a new data category for your privacy inventory
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={form.control}
  name="category"

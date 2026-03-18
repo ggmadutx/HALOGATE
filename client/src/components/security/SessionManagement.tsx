@@ -152,12 +152,10 @@ export default function SessionManagement({ currentSessionId }: SessionManagemen
           </Button>
           {activeSessions.length > 1 && (
             <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" data-testid="button-terminate-all-other">
+              <AlertDialogTrigger asChild><Button variant="destructive" size="sm" data-testid="button-terminate-all-other">
                   <LogOut className="h-4 w-4 mr-2" />
                   Terminate All Other
-                </Button>
-              </AlertDialogTrigger>
+                </Button></AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Terminate all other sessions?</AlertDialogTitle>
@@ -231,16 +229,14 @@ export default function SessionManagement({ currentSessionId }: SessionManagemen
                     </div>
                     {!isCurrentSession && (
                       <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
+                        <AlertDialogTrigger asChild><Button
                             variant="ghost"
                             size="sm"
                             disabled={terminateSessionMutation.isPending && terminatingId === session.id}
                             data-testid={`button-terminate-session-${session.id}`}
                           >
                             <LogOut className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
+                          </Button></AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Terminate session?</AlertDialogTitle>

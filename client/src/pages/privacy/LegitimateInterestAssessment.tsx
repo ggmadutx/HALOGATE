@@ -531,8 +531,8 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> {showHeader && (
  <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Legitimate Interest Assessment</h1> <p className="text-muted-foreground">Article 6(1)(f) GDPR - Three-step balancing test</p> </div> )}
- <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild> <Button data-testid="button-create-lia"> <Plus className="h-4 w-4 mr-2" /> New LIA
- </Button> </DialogTrigger> <DialogContent className="max-w-4xl max-h-[90vh]"> <DialogHeader> <DialogTitle>Create Legitimate Interest Assessment</DialogTitle> <DialogDescription> Complete the 3-step balancing test to determine if legitimate interests can be relied upon.
+ <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-lia"> <Plus className="h-4 w-4 mr-2" /> New LIA
+ </Button></DialogTrigger> <DialogContent className="max-w-4xl max-h-[90vh]"> <DialogHeader> <DialogTitle>Create Legitimate Interest Assessment</DialogTitle> <DialogDescription> Complete the 3-step balancing test to determine if legitimate interests can be relied upon.
  </DialogDescription> </DialogHeader> <ScrollArea className="h-[70vh] pr-4"> {renderStepIndicator()}
  
  {activeStep === 1 && renderStep1()}

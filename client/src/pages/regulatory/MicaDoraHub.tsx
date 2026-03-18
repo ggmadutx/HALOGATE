@@ -267,8 +267,8 @@ function MockDrillsTab() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h3 className="text-lg font-semibold">Mock Drill Exercises</h3> <p className="text-sm text-muted-foreground">Test your incident response capabilities</p> </div> <Dialog> <DialogTrigger asChild> <Button data-testid="button-schedule-drill"> <Calendar className="h-4 w-4 mr-2" /> Schedule Drill
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Schedule Mock Drill</DialogTitle> <DialogDescription> Schedule a new incident response training exercise for your team.
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h3 className="text-lg font-semibold">Mock Drill Exercises</h3> <p className="text-sm text-muted-foreground">Test your incident response capabilities</p> </div> <Dialog> <DialogTrigger asChild><Button data-testid="button-schedule-drill"> <Calendar className="h-4 w-4 mr-2" /> Schedule Drill
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Schedule Mock Drill</DialogTitle> <DialogDescription> Schedule a new incident response training exercise for your team.
  </DialogDescription> </DialogHeader> <div className="py-4 text-center text-muted-foreground"> <TestTube className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" /> <p>Mock drill scheduling will be available in the full incident management module.</p> <Button variant="outline" className="mt-4" data-testid="button-go-to-incidents" asChild> <Link href="/mica-dora-incidents"> Go to Incident Management
  </Link> </Button> </div> </DialogContent> </Dialog> </div> {nextDrill && (
  <Card className="border-primary/30 bg-primary/5"> <CardHeader className="pb-2"> <div className="flex items-center gap-2"> <Calendar className="h-5 w-5 text-primary" /> <CardTitle className="text-base">Next Scheduled Drill</CardTitle> </div> </CardHeader> <CardContent> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <p className="font-medium">{nextDrill.name}</p> <p className="text-sm text-muted-foreground">{nextDrill.scenarioType}</p> <p className="text-sm text-muted-foreground mt-1"> {nextDrill.startedAt && format(new Date(nextDrill.startedAt), "MMMM d, yyyy 'at' HH:mm")}
@@ -302,8 +302,8 @@ function LiaisonHubTab() {
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h3 className="text-lg font-semibold">NCA Liaison Hub</h3> <p className="text-sm text-muted-foreground">Manage regulatory communications and engagements</p> </div> <div className="flex gap-2"> <Button variant="outline" data-testid="button-nca-tracker" asChild> <Link href="/nca-passport-tracker"> <MapPin className="h-4 w-4 mr-2" /> NCA Tracker
- </Link> </Button> <Dialog> <DialogTrigger asChild> <Button data-testid="button-contact-nca"> <Phone className="h-4 w-4 mr-2" /> Contact NCA
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Contact NCA</DialogTitle> <DialogDescription> Initiate a regulatory engagement with a National Competent Authority.
+ </Link> </Button> <Dialog> <DialogTrigger asChild><Button data-testid="button-contact-nca"> <Phone className="h-4 w-4 mr-2" /> Contact NCA
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Contact NCA</DialogTitle> <DialogDescription> Initiate a regulatory engagement with a National Competent Authority.
  </DialogDescription> </DialogHeader> <div className="py-4 text-center text-muted-foreground"> <Building className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" /> <p>NCA contact management is available in the full liaison module.</p> <Button variant="outline" className="mt-4" data-testid="button-go-to-liaison" asChild> <Link href="/regulatory-liaison"> Go to Regulatory Liaison
  </Link> </Button> </div> </DialogContent> </Dialog> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <Card> <CardHeader className="pb-2"> <CardTitle className="text-base">Upcoming Engagements</CardTitle> </CardHeader> <CardContent> {upcomingEngagements.length === 0 ? (
  <div className="text-center py-8 text-muted-foreground"> <Calendar className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" /> <p className="text-sm">No upcoming engagements</p> </div> ) : (
@@ -383,11 +383,11 @@ export default function MicaDoraHub() {
 
  return (
  <div className="container mx-auto py-6 space-y-6 max-w-7xl" data-testid="mica-dora-hub"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold tracking-tight">MiCA/DORA Mission Control</h1> <p className="text-muted-foreground">Unified incident management</p> </div> <div className="flex flex-wrap gap-2"> <Button data-testid="button-report-incident" asChild> <Link href="/mica-dora-incidents"> <Plus className="h-4 w-4 mr-2" /> Report Incident
- </Link> </Button> <Dialog> <DialogTrigger asChild> <Button variant="outline" data-testid="button-quick-drill"> <TestTube className="h-4 w-4 mr-2" /> Schedule Drill
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Schedule Mock Drill</DialogTitle> <DialogDescription> Schedule a mock drill to test your incident response capabilities.
+ </Link> </Button> <Dialog> <DialogTrigger asChild><Button variant="outline" data-testid="button-quick-drill"> <TestTube className="h-4 w-4 mr-2" /> Schedule Drill
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Schedule Mock Drill</DialogTitle> <DialogDescription> Schedule a mock drill to test your incident response capabilities.
  </DialogDescription> </DialogHeader> <div className="py-4 text-center text-muted-foreground"> <TestTube className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" /> <p>Access the full mock drill management in the Incidents module.</p> <Button variant="outline" className="mt-4" asChild> <Link href="/mica-dora-incidents"> Go to Incidents
- </Link> </Button> </div> </DialogContent> </Dialog> <Dialog> <DialogTrigger asChild> <Button variant="outline" data-testid="button-quick-contact-nca"> <Phone className="h-4 w-4 mr-2" /> Contact NCA
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Contact NCA</DialogTitle> <DialogDescription> Initiate contact with a National Competent Authority.
+ </Link> </Button> </div> </DialogContent> </Dialog> <Dialog> <DialogTrigger asChild><Button variant="outline" data-testid="button-quick-contact-nca"> <Phone className="h-4 w-4 mr-2" /> Contact NCA
+ </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Contact NCA</DialogTitle> <DialogDescription> Initiate contact with a National Competent Authority.
  </DialogDescription> </DialogHeader> <div className="py-4 text-center text-muted-foreground"> <Building className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" /> <p>NCA contact management is available in the Liaison Hub tab.</p> <Button 
  variant="outline" 
  className="mt-4"

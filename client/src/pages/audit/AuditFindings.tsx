@@ -314,8 +314,8 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  return (
  <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> {showHeader && (
  <div> <h1 className="text-3xl font-semibold">Audit Finding Tracker</h1> <p className="text-muted-foreground mt-1">Manage audit findings with Corrective Action Plan</p> </div> )}
- <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-new-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Report New Finding</DialogTitle> <DialogDescription> Create a new audit finding for tracking and remediation
+ <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Report New Finding</DialogTitle> <DialogDescription> Create a new audit finding for tracking and remediation
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
  control={form.control}
  name="title"

@@ -505,10 +505,10 @@ export default function ControlsLibrary() {
  </Button> </Link> </div> </CardContent> </Card> )}
 
  {viewMode === "controls" && (
- <Collapsible open={frameworksExpanded} onOpenChange={setFrameworksExpanded}> <Card> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer hover-elevate"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> {frameworksExpanded ? (
+ <Collapsible open={frameworksExpanded} onOpenChange={setFrameworksExpanded}> <Card> <CollapsibleTrigger asChild><CardHeader className="cursor-pointer hover-elevate"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> {frameworksExpanded ? (
  <ChevronDown className="h-4 w-4 text-muted-foreground" /> ) : (
  <ChevronRight className="h-4 w-4 text-muted-foreground" /> )}
- <CardTitle className="text-base">Framework Overview</CardTitle> </div> <Badge variant="secondary">{frameworkList.length} Frameworks</Badge> </div> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3"> {frameworkList.slice(0, 6).map((framework) => {
+ <CardTitle className="text-base">Framework Overview</CardTitle> </div> <Badge variant="secondary">{frameworkList.length} Frameworks</Badge> </div> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3"> {frameworkList.slice(0, 6).map((framework) => {
  const Icon = frameworkIcons[framework.id] || Shield;
  const colors = frameworkColors[framework.id] || { badge: "bg-gray-500/10 text-gray-500 border-gray-500/30" };
  const frameworkControls = controls.filter(c => c.framework === framework.id);

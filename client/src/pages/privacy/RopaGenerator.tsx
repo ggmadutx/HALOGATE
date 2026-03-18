@@ -386,8 +386,8 @@ export default function RopaGenerator() {
  setEditingRecord(null);
  form.reset();
  }
- }}> <DialogTrigger asChild> <Button data-testid="button-new-ropa"> <Plus className="h-4 w-4 mr-2" /> New RoPA Record
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingRecord ? "Edit RoPA Record" : "Create RoPA Record"}</DialogTitle> <DialogDescription> Define a new Record of Processing Activity for GDPR Article 30 compliance.
+ }}> <DialogTrigger asChild><Button data-testid="button-new-ropa"> <Plus className="h-4 w-4 mr-2" /> New RoPA Record
+ </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>{editingRecord ? "Edit RoPA Record" : "Create RoPA Record"}</DialogTitle> <DialogDescription> Define a new Record of Processing Activity for GDPR Article 30 compliance.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={form.control}
  name="processingActivityName"

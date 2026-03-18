@@ -317,8 +317,7 @@ export function PredictiveInsightsWidget() {
                     ))}
                   </div>
                 </CollapsibleContent>
-                <CollapsibleTrigger asChild>
-                  <button className="flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <CollapsibleTrigger asChild><button className="flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors">
                     <ChevronDown
                       className={cn(
                         "h-3.5 w-3.5 transition-transform",
@@ -328,8 +327,7 @@ export function PredictiveInsightsWidget() {
                     {expanded
                       ? "Show less"
                       : `Show ${overflow.length} more`}
-                  </button>
-                </CollapsibleTrigger>
+                  </button></CollapsibleTrigger>
               </Collapsible>
             )}
 

@@ -181,8 +181,8 @@ export default function PiaTemplates() {
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">PIA/DPIA Template Library</h1> <p className="text-muted-foreground"> {templatesData?.allTotal || 0} pre-built assessment templates with guided threshold wizard
- </p> </div> <Dialog open={wizardOpen} onOpenChange={(open) => { setWizardOpen(open); if (!open) resetWizard(); }}> <DialogTrigger asChild> <Button data-testid="button-new-assessment-wizard"> <Wand2 className="h-4 w-4 mr-2" /> Start Assessment Wizard
- </Button> </DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Privacy Assessment Threshold Wizard</DialogTitle> <DialogDescription>Answer a few questions to determine the right assessment type</DialogDescription> </DialogHeader> <div className="py-4"> <div className="flex items-center gap-2 mb-6"> <Progress value={(wizardStep / 5) * 100} className="flex-1" /> <span className="text-sm text-muted-foreground">Step {wizardStep} of 5</span> </div> {wizardStep === 1 && (
+ </p> </div> <Dialog open={wizardOpen} onOpenChange={(open) => { setWizardOpen(open); if (!open) resetWizard(); }}> <DialogTrigger asChild><Button data-testid="button-new-assessment-wizard"> <Wand2 className="h-4 w-4 mr-2" /> Start Assessment Wizard
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Privacy Assessment Threshold Wizard</DialogTitle> <DialogDescription>Answer a few questions to determine the right assessment type</DialogDescription> </DialogHeader> <div className="py-4"> <div className="flex items-center gap-2 mb-6"> <Progress value={(wizardStep / 5) * 100} className="flex-1" /> <span className="text-sm text-muted-foreground">Step {wizardStep} of 5</span> </div> {wizardStep === 1 && (
  <div className="space-y-4" data-testid="wizard-step-1"> <h3 className="font-semibold">What type of processing activity is this?</h3> <RadioGroup
  value={wizardData.processingType}
  onValueChange={(value) => setWizardData(prev => ({ ...prev, processingType: value }))}

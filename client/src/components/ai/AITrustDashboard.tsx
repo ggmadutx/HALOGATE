@@ -320,11 +320,9 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" data-testid="btn-register-agent">
+      <DialogTrigger asChild><Button size="sm" data-testid="btn-register-agent">
           <Plus className="w-4 h-4 mr-1" />Register Agent
-        </Button>
-      </DialogTrigger>
+        </Button></DialogTrigger>
       <DialogContent className="sm:max-w-[500px]" data-testid="dialog-register-agent">
         <DialogHeader>
           <DialogTitle>Register AI Agent</DialogTitle>
@@ -443,11 +441,9 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" data-testid={`btn-map-control-${agentId}`} title="Map a compliance control">
+      <DialogTrigger asChild><Button size="sm" variant="outline" data-testid={`btn-map-control-${agentId}`} title="Map a compliance control">
           <LinkIcon className="w-3 h-3 mr-1" />Map Control
-        </Button>
-      </DialogTrigger>
+        </Button></DialogTrigger>
       <DialogContent className="sm:max-w-[480px]" data-testid="dialog-map-control">
         <DialogHeader>
           <DialogTitle>Map Control to {agentName}</DialogTitle>

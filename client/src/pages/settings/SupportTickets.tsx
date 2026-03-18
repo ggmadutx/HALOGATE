@@ -653,8 +653,8 @@ function SupportTicketsTab() {
  }
 
  return (
- <div className="space-y-6"> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <Card data-testid="support-welcome-card"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <Headphones className="h-6 w-6 text-primary" /> <div> <CardTitle>Contact Halogate Support</CardTitle> <CardDescription className="mt-1">Get help from our compliance experts</CardDescription> </div> </div> <DialogTrigger asChild> <Button data-testid="button-create-ticket"> <Plus className="h-4 w-4 mr-2" /> New Ticket
- </Button> </DialogTrigger> </div> </CardHeader> <CardContent> <div className="grid gap-3 sm:grid-cols-3"> <Card
+ <div className="space-y-6"> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <Card data-testid="support-welcome-card"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <Headphones className="h-6 w-6 text-primary" /> <div> <CardTitle>Contact Halogate Support</CardTitle> <CardDescription className="mt-1">Get help from our compliance experts</CardDescription> </div> </div> <DialogTrigger asChild><Button data-testid="button-create-ticket"> <Plus className="h-4 w-4 mr-2" /> New Ticket
+ </Button></DialogTrigger> </div> </CardHeader> <CardContent> <div className="grid gap-3 sm:grid-cols-3"> <Card
  data-testid="quick-action-bug"
  > <CardContent className="p-4"> <Bug className="h-5 w-5 text-red-500 mb-2" /> <h4 className="font-medium text-sm">Report a Bug</h4> <p className="text-xs text-muted-foreground mt-1 mb-3"> Platform issues, errors, or unexpected behavior
  </p> <Button

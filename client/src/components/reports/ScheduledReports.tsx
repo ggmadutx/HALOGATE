@@ -336,14 +336,12 @@ export default function ScheduledReports() {
             form.reset();
           }
         }}>
-          <DialogTrigger asChild>
-            <Button
+          <DialogTrigger asChild><Button
               data-testid="button-add-schedule"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Schedule
-            </Button>
-          </DialogTrigger>
+            </Button></DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>
@@ -559,15 +557,13 @@ export default function ScheduledReports() {
                           }
                           data-testid={`switch-active-${report.id}`}
                         />
-                        <CollapsibleTrigger asChild>
-                          <Button
+                        <CollapsibleTrigger asChild><Button
                             size="icon"
                             variant="ghost"
                             data-testid={`button-history-${report.id}`}
                            aria-label="Action">
                             <History className="w-4 h-4" />
-                          </Button>
-                        </CollapsibleTrigger>
+                          </Button></CollapsibleTrigger>
                         <Button
                           size="icon"
                           variant="ghost"

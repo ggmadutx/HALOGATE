@@ -162,12 +162,10 @@ export function IntegrationCard({ integration, type, name, description, onConnec
           )}
           <div className="flex items-center gap-2 flex-wrap">
             <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" size="sm" data-testid={`button-configure-${type}`}>
+              <DialogTrigger asChild><Button variant="outline" size="sm" data-testid={`button-configure-${type}`}>
                   <Settings className="h-4 w-4 mr-2" />
                   Configure
-                </Button>
-              </DialogTrigger>
+                </Button></DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Configure {name}</DialogTitle>

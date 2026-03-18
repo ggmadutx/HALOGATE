@@ -261,8 +261,8 @@ function TeamManagement() {
  </div> )}
  </CardContent> </Card> )}
 
- <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0"> <div> <CardTitle>Team Members</CardTitle> </div> <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}> <DialogTrigger asChild> <Button data-testid="button-invite-team-member"> <Plus className="w-4 h-4 mr-2" /> Invite Member
- </Button> </DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Invite Team Member</DialogTitle> <DialogDescription>Send an invitation to join your organization</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Email Address</Label> <Input
+ <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0"> <div> <CardTitle>Team Members</CardTitle> </div> <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}> <DialogTrigger asChild><Button data-testid="button-invite-team-member"> <Plus className="w-4 h-4 mr-2" /> Invite Member
+ </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Invite Team Member</DialogTitle> <DialogDescription>Send an invitation to join your organization</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Email Address</Label> <Input
  data-testid="input-team-invite-email"
  type="email"
  value={newInvite.email}
