@@ -736,6 +736,7 @@ export default function PartnerDocs() {
   const [isLoading] = useState(false);
   const [articleOpen, setArticleOpen] = useState(false);
   const [readingArticle, setReadingArticle] = useState<BestPractice | null>(null);
+  const [selectedDocItem, setSelectedDocItem] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -817,10 +818,10 @@ export default function PartnerDocs() {
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-sm"
-                          onClick={() => toast(DOC_TOAST)}
+                          onClick={() => { setSelectedDocItem(item.href); toast({ title: item.title, description: "Full documentation is being finalized. Contact support@halogate.io for early access." }); }}
                           data-testid={`link-${item.href.replace("#", "")}`}
                         >
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <FileText className={`h-4 w-4 mr-2 ${selectedDocItem === item.href ? "text-primary" : "text-muted-foreground"}`} />
                           {item.title}
                         </Button>
                       </li>
@@ -894,10 +895,10 @@ export default function PartnerDocs() {
                           <Button
                             variant="ghost"
                             className="w-full justify-start text-sm"
-                            onClick={() => toast(DOC_TOAST)}
+                            onClick={() => { setSelectedDocItem(item.href); toast({ title: item.title, description: "API documentation is being finalized. Contact support@halogate.io for early access." }); }}
                             data-testid={`link-${item.href.replace("#", "")}`}
                           >
-                            <Code className="h-4 w-4 mr-2 text-muted-foreground" />
+                            <Code className={`h-4 w-4 mr-2 ${selectedDocItem === item.href ? "text-primary" : "text-muted-foreground"}`} />
                             {item.title}
                           </Button>
                         </li>
@@ -932,10 +933,10 @@ export default function PartnerDocs() {
                         <Button
                           variant="ghost"
                           className="w-full justify-start text-sm"
-                          onClick={() => toast(DOC_TOAST)}
+                          onClick={() => { setSelectedDocItem(item.href); toast({ title: item.title, description: "Full documentation is being finalized. Contact support@halogate.io for early access." }); }}
                           data-testid={`link-${item.href.replace("#", "")}`}
                         >
-                          <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                          <FileText className={`h-4 w-4 mr-2 ${selectedDocItem === item.href ? "text-primary" : "text-muted-foreground"}`} />
                           {item.title}
                         </Button>
                       </li>

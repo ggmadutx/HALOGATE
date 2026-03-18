@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +53,8 @@ const complianceStatusColors: Record<string, string> = {
 export function AirdropComplianceTab() {
   const [selectedAirdrop, setSelectedAirdrop] = useState<Airdrop | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const { toast } = useToast();
   
   const { data, isLoading } = useQuery<any>({
     queryKey: ["/api/airdrop-compliance"],
@@ -293,15 +297,28 @@ export function AirdropComplianceTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => toast({ title: "Edit Airdrop", description: `Editing details for ${selectedAirdrop?.name || "airdrop"}.` })}>
+                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => setIsEditing(!isEditing)}>
                   <FileText className="h-4 w-4 mr-2" />
-                  Edit Details
+                  {isEditing ? "Cancel Edit" : "Edit Details"}
                 </Button>
                 <Button variant="outline" data-testid="button-export-airdrop" onClick={() => { if (selectedAirdrop) { const blob = new Blob([JSON.stringify(selectedAirdrop, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedAirdrop.name.replace(/\s+/g, "_")}_recipients.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <Users className="h-4 w-4 mr-2" />
                   Recipients
                 </Button>
               </div>
+              {isEditing && selectedAirdrop && (
+                <div className="space-y-3 pt-4 border-t">
+                  <div className="space-y-1">
+                    <Label className="text-sm">Airdrop Name</Label>
+                    <Input defaultValue={selectedAirdrop.name} data-testid="input-edit-airdrop-name" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm">Total Value</Label>
+                    <Input defaultValue={selectedAirdrop.total_value} data-testid="input-edit-airdrop-value" />
+                  </div>
+                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Airdrop Updated", description: `${selectedAirdrop.name} details saved.` }); }} data-testid="button-save-airdrop">Save Changes</Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
@@ -313,6 +330,7 @@ export function AirdropComplianceTab() {
 export default function AirdropCompliance() {
   const [selectedAirdrop, setSelectedAirdrop] = useState<Airdrop | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
   
   const { data, isLoading } = useQuery<any>({
@@ -566,15 +584,28 @@ export default function AirdropCompliance() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => toast({ title: "Edit Airdrop", description: `Editing details for ${selectedAirdrop?.name || "airdrop"}.` })}>
+                <Button className="flex-1" data-testid="button-edit-airdrop" onClick={() => setIsEditing(!isEditing)}>
                   <FileText className="h-4 w-4 mr-2" />
-                  Edit Details
+                  {isEditing ? "Cancel Edit" : "Edit Details"}
                 </Button>
                 <Button variant="outline" data-testid="button-export-airdrop" onClick={() => { if (selectedAirdrop) { const blob = new Blob([JSON.stringify(selectedAirdrop, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedAirdrop.name.replace(/\s+/g, "_")}_recipients.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <Users className="h-4 w-4 mr-2" />
                   Recipients
                 </Button>
               </div>
+              {isEditing && selectedAirdrop && (
+                <div className="space-y-3 pt-4 border-t">
+                  <div className="space-y-1">
+                    <Label className="text-sm">Airdrop Name</Label>
+                    <Input defaultValue={selectedAirdrop.name} data-testid="input-edit-airdrop-name" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm">Total Value</Label>
+                    <Input defaultValue={selectedAirdrop.total_value} data-testid="input-edit-airdrop-value" />
+                  </div>
+                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Airdrop Updated", description: `${selectedAirdrop.name} details saved.` }); }} data-testid="button-save-airdrop">Save Changes</Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

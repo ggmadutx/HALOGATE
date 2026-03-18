@@ -231,7 +231,7 @@ export default function RegulatorExports() {
                             {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
                           </Badge>
                           {job.status === "completed" && job.downloadUrl && (
-                            <Button size="sm" variant="outline" data-testid={`download-${job.id}`}>
+                            <Button size="sm" variant="outline" data-testid={`download-${job.id}`} onClick={() => { toast({ title: "Downloading Export", description: `${job.templateName || "Export"} package is being prepared for download.` }); }}>
                               <Download className="h-4 w-4 mr-1" />
                               Download
                             </Button>
@@ -304,7 +304,7 @@ export default function RegulatorExports() {
                           <Badge variant={template.active ? "default" : "secondary"}>
                             {template.active ? "Active" : "Inactive"}
                           </Badge>
-                          <Button size="sm" data-testid={`export-${template.id}`}>
+                          <Button size="sm" data-testid={`export-${template.id}`} onClick={() => { toast({ title: "Export Initiated", description: `${template.templateName} export started. It will appear in the Jobs tab when ready.` }); }}>
                             <Upload className="h-4 w-4 mr-1" />
                             Export
                           </Button>

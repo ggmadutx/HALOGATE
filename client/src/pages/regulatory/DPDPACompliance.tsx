@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -146,6 +147,8 @@ function StatCard({ title, value, subtitle, icon: Icon, gradient }: {
 export default function DPDPACompliance() {
   const [activeTab, setActiveTab] = useState("overview");
   const [showHindi, setShowHindi] = useState(false);
+  const { toast } = useToast();
+  const [deployedTemplates, setDeployedTemplates] = useState<Set<string>>(new Set());
 
   const { data: legalBases, isLoading: loadingBases } = useQuery<LegalBasis[]>({
     queryKey: ["/api/dpdpa/legal-bases"],
@@ -645,9 +648,9 @@ export default function DPDPACompliance() {
                             <span className="text-xs text-muted-foreground">
                               {template.sections?.length || 0} sections
                             </span>
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" onClick={() => { setDeployedTemplates(prev => new Set(prev).add(template.id)); toast({ title: "Template Deployed", description: `${template.name} has been deployed.` }); }}>
                               <Download className="h-3 w-3 mr-1" />
-                              Deploy
+                              {deployedTemplates.has(template.id) ? "Deployed" : "Deploy"}
                             </Button>
                           </div>
                         </CardContent>
@@ -682,9 +685,9 @@ export default function DPDPACompliance() {
                             <span className="text-xs text-muted-foreground">
                               {template.sections?.length || 0} sections
                             </span>
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" onClick={() => { setDeployedTemplates(prev => new Set(prev).add(template.id)); toast({ title: "Assessment Started", description: `${template.name} assessment initiated.` }); }}>
                               <ExternalLink className="h-3 w-3 mr-1" />
-                              Start
+                              {deployedTemplates.has(template.id) ? "In Progress" : "Start"}
                             </Button>
                           </div>
                         </CardContent>

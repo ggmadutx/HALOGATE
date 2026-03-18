@@ -113,7 +113,7 @@ function IncidentCard({ incident }: { incident: any }) {
             <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
             <CardTitle className="text-base">{incident.title}</CardTitle>
           </div>
-          <Button variant="ghost" size="sm" data-testid={`toggle-incident-${incident.id}`}>
+          <Button variant="ghost" size="sm" data-testid={`toggle-incident-${incident.id}`} onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
         </div>

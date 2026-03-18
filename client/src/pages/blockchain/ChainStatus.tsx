@@ -378,7 +378,7 @@ export default function ChainStatus({ showHeader = true }: { showHeader?: boolea
                       {testnetData.length} Networks
                     </Badge>
                   </div>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" onClick={() => setTestnetsOpen(!testnetsOpen)}>
                     {testnetsOpen ? (
                       <ChevronUp className="h-5 w-5" />
                     ) : (

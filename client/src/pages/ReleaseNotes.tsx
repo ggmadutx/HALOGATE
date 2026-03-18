@@ -57,7 +57,7 @@ function ReleaseNoteCard({ note, onMarkRead }: { note: any; onMarkRead: (id: num
               </div>
             </div>
           </div>
-          <Button variant="ghost" size="sm" data-testid={`toggle-note-${note.id}`}>
+          <Button variant="ghost" size="sm" data-testid={`toggle-note-${note.id}`} onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
         </div>

@@ -194,7 +194,7 @@ export default function TravelRuleGateway() {
               <Info className="h-5 w-5 text-muted-foreground" />
               <CardTitle className="text-base">Learn about the Travel Rule</CardTitle>
             </div>
-            <Button variant="ghost" size="icon" data-testid="button-expand-overview">
+            <Button variant="ghost" size="icon" data-testid="button-expand-overview" onClick={() => setShowOverview(!showOverview)}>
               {showOverview ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </Button>
           </div>

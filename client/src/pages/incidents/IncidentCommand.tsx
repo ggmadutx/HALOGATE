@@ -169,6 +169,8 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
   const [activeTab, setActiveTab] = useState("command-center");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedPostMortem, setSelectedPostMortem] = useState<string | null>(null);
+  const [showFilterPanel, setShowFilterPanel] = useState(false);
+  const [showPostMortemForm, setShowPostMortemForm] = useState(false);
   const { toast } = useToast();
 
   const { data: incidents = [], isLoading } = useQuery<Incident[]>({
@@ -645,9 +647,9 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     <CardTitle>Active Incidents</CardTitle>
                     <CardDescription>All open and in-progress incidents</CardDescription>
                   </div>
-                  <Button variant="outline" size="sm" data-testid="button-filter-incidents" onClick={() => toast({ title: "Filter Incidents", description: "Use the severity and status columns to sort and filter incidents." })}>
+                  <Button variant="outline" size="sm" data-testid="button-filter-incidents" onClick={() => setShowFilterPanel(!showFilterPanel)}>
                     <Search className="h-4 w-4 mr-2" />
-                    Filter
+                    {showFilterPanel ? "Hide Filters" : "Filter"}
                   </Button>
                 </div>
               </CardHeader>
@@ -955,8 +957,8 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
                     </CardTitle>
                     <CardDescription>Completed incident reviews with lessons learned</CardDescription>
                   </div>
-                  <Button variant="outline" data-testid="button-create-postmortem" onClick={() => toast({ title: "Create Post-Mortem", description: "Select a resolved incident to generate a post-mortem analysis." })}>
-                    Create Post-Mortem
+                  <Button variant="outline" data-testid="button-create-postmortem" onClick={() => setShowPostMortemForm(!showPostMortemForm)}>
+                    {showPostMortemForm ? "Cancel" : "Create Post-Mortem"}
                   </Button>
                 </div>
               </CardHeader>

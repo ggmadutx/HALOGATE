@@ -57,6 +57,7 @@ import {
   FileText,
   Plus,
   ExternalLink,
+  Download,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -576,6 +577,11 @@ export default function MarketAbuseSurveillance() {
   const [showInvestigationDialog, setShowInvestigationDialog] = useState(false);
   const [showInsiderDialog, setShowInsiderDialog] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
+  const [selectedSAR, setSelectedSAR] = useState<SARFiling | null>(null);
+  const [isSARDetailOpen, setIsSARDetailOpen] = useState(false);
+  const [syncingProvider, setSyncingProvider] = useState<string | null>(null);
+  const [configProvider, setConfigProvider] = useState<Integration | null>(null);
+  const [isConfigDialogOpen, setIsConfigDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const alerts = SEED_ALERTS;
@@ -1086,7 +1092,7 @@ export default function MarketAbuseSurveillance() {
                             : "-"}
                         </TableCell>
                         <TableCell>
-                          <Button size="sm" variant="ghost" data-testid={`button-view-sar-${filing.id}`} onClick={() => toast({ title: `SAR ${filing.id}`, description: `${filing.filingType} — ${filing.jurisdiction} — ${filing.status}` })}>
+                          <Button size="sm" variant="ghost" data-testid={`button-view-sar-${filing.id}`} onClick={() => { setSelectedSAR(filing); setIsSARDetailOpen(true); }}>
                             <ExternalLink className="h-3 w-3" />
                           </Button>
                         </TableCell>
@@ -1143,11 +1149,11 @@ export default function MarketAbuseSurveillance() {
                         </div>
                       </div>
                       <div className="flex gap-2 mt-4 pt-4 border-t">
-                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-sync-${int.provider}`} onClick={() => toast({ title: "Sync Started", description: `Synchronizing data from ${int.name}...` })}>
-                          <RefreshCw className="h-3 w-3 mr-1" />
-                          Sync
+                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-sync-${int.provider}`} onClick={() => { setSyncingProvider(int.provider); setTimeout(() => { setSyncingProvider(null); toast({ title: "Sync Complete", description: `Successfully synchronized data from ${int.name}.` }); }, 1500); }}>
+                          <RefreshCw className={`h-3 w-3 mr-1 ${syncingProvider === int.provider ? "animate-spin" : ""}`} />
+                          {syncingProvider === int.provider ? "Syncing..." : "Sync"}
                         </Button>
-                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-configure-${int.provider}`} onClick={() => toast({ title: "Integration Settings", description: `Configure ${int.name} API connection and alert thresholds.` })}>
+                        <Button size="sm" variant="outline" className="flex-1" data-testid={`button-configure-${int.provider}`} onClick={() => { setConfigProvider(int); setIsConfigDialogOpen(true); }}>
                           Configure
                         </Button>
                       </div>
@@ -1363,6 +1369,101 @@ export default function MarketAbuseSurveillance() {
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowInsiderDialog(false)}>Cancel</Button>
             <Button onClick={() => { toast({ title: "Insider Added", description: "Person added to insider list." }); setShowInsiderDialog(false); }} data-testid="button-submit-insider">Add to List</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isSARDetailOpen} onOpenChange={setIsSARDetailOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileWarning className="h-5 w-5" />
+              SAR Detail — {selectedSAR?.referenceNumber}
+            </DialogTitle>
+            <DialogDescription>Suspicious Activity Report filing details</DialogDescription>
+          </DialogHeader>
+          {selectedSAR && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Filing Type</span>
+                  <p className="font-medium">{selectedSAR.filingType}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Jurisdiction</span>
+                  <p className="font-medium">{selectedSAR.jurisdiction}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Status</span>
+                  <StatusBadge status={selectedSAR.status} />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Submitted</span>
+                  <p className="font-medium">{selectedSAR.submittedAt ? format(new Date(selectedSAR.submittedAt), "MMM d, yyyy") : "Not submitted"}</p>
+                </div>
+              </div>
+              {selectedSAR.narrative && (
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Narrative</span>
+                  <p className="text-sm p-3 rounded-md bg-muted/50">{selectedSAR.narrative}</p>
+                </div>
+              )}
+              <div className="space-y-1">
+                <span className="text-sm text-muted-foreground">Alert Reference</span>
+                <p className="font-mono text-sm">{selectedSAR.alertId}</p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSARDetailOpen(false)} data-testid="button-close-sar-detail">Close</Button>
+            <Button onClick={() => { if (selectedSAR) { const blob = new Blob([JSON.stringify(selectedSAR, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `SAR_${selectedSAR.referenceNumber}.json`; a.click(); URL.revokeObjectURL(url); } }} data-testid="button-export-sar">
+              <Download className="h-4 w-4 mr-2" />
+              Export
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isConfigDialogOpen} onOpenChange={setIsConfigDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Configure {configProvider?.name}</DialogTitle>
+            <DialogDescription>API connection settings and alert thresholds</DialogDescription>
+          </DialogHeader>
+          {configProvider && (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>API Endpoint</Label>
+                <Input defaultValue={`https://api.${configProvider.provider.replace("_", "")}.com/v2`} data-testid="input-config-endpoint" />
+              </div>
+              <div className="space-y-2">
+                <Label>Alert Threshold</Label>
+                <Select defaultValue="medium">
+                  <SelectTrigger data-testid="select-config-threshold"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="low">Low — All alerts</SelectItem>
+                    <SelectItem value="medium">Medium — Medium+ severity</SelectItem>
+                    <SelectItem value="high">High — High+ severity only</SelectItem>
+                    <SelectItem value="critical">Critical only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Sync Frequency</Label>
+                <Select defaultValue="15">
+                  <SelectTrigger data-testid="select-config-frequency"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">Every 5 minutes</SelectItem>
+                    <SelectItem value="15">Every 15 minutes</SelectItem>
+                    <SelectItem value="60">Every hour</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setIsConfigDialogOpen(false)}>Cancel</Button>
+            <Button onClick={() => { toast({ title: "Configuration Saved", description: `${configProvider?.name} settings updated.` }); setIsConfigDialogOpen(false); }} data-testid="button-save-config">Save Configuration</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

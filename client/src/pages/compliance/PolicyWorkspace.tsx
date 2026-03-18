@@ -1133,7 +1133,7 @@ export default function PolicyWorkspace() {
                                 {draft.status.replace("_", " ")}
                               </Badge>
                               <div className="flex gap-1">
-                                <Button size="sm" variant="ghost" data-testid={`button-edit-draft-${draft.id}`}>
+                                <Button size="sm" variant="ghost" data-testid={`button-edit-draft-${draft.id}`} onClick={() => toast({ title: "Editing Draft", description: `Opening ${draft.title} for editing.` })}>
                                   <Edit className="h-4 w-4 mr-1" />
                                   Edit
                                 </Button>

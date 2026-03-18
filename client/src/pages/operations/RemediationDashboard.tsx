@@ -308,6 +308,9 @@ export default function RemediationDashboard() {
   const [frameworkFilter, setFrameworkFilter] = useState("all");
   const [severityFilter, setSeverityFilter] = useState("all");
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [itemProgress, setItemProgress] = useState<Record<string, number>>({});
   const { toast } = useToast();
 
   const getStatusColor = (status: string) => {
@@ -370,13 +373,13 @@ export default function RemediationDashboard() {
           <p className="text-muted-foreground mt-1">Track and manage compliance corrective actions across all frameworks</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => toast({ title: "Refreshed", description: "Remediation data has been refreshed." })}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
+          <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => { setRefreshing(true); setTimeout(() => { setRefreshing(false); toast({ title: "Refreshed", description: "Remediation data has been refreshed." }); }, 1200); }}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Refreshing..." : "Refresh"}
           </Button>
-          <Button size="sm" data-testid="button-add-item" onClick={() => toast({ title: "Add Remediation Item", description: "Navigate to the relevant framework to create corrective actions." })}>
+          <Button size="sm" data-testid="button-add-item" onClick={() => setShowAddForm(!showAddForm)}>
             <ListChecks className="h-4 w-4 mr-2" />
-            Add Item
+            {showAddForm ? "Cancel" : "Add Item"}
           </Button>
         </div>
       </div>
@@ -598,7 +601,7 @@ export default function RemediationDashboard() {
                         <Button variant="outline" size="sm" className="flex-1" data-testid={`button-view-${item.id}`} onClick={() => setSelectedItem(selectedItem === item.id ? null : item.id)}>
                           View Details
                         </Button>
-                        <Button size="sm" variant="ghost" data-testid={`button-update-${item.id}`} onClick={() => toast({ title: "Update Progress", description: `${item.title} — current progress: ${item.progress}%` })}>
+                        <Button size="sm" variant="ghost" data-testid={`button-update-${item.id}`} onClick={() => { setItemProgress(prev => ({ ...prev, [item.id]: Math.min(100, (prev[item.id] ?? item.progress) + 10) })); toast({ title: "Progress Updated", description: `${item.title} — progress: ${Math.min(100, (itemProgress[item.id] ?? item.progress) + 10)}%` }); }}>
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </div>

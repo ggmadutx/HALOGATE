@@ -314,6 +314,7 @@ function OperationsDashboardTab() {
 }
 
 function ClientPipelineTab() {
+  const { toast } = useToast();
   const { data: operations, isLoading } = useQuery<ResellerOperationsData>({
     queryKey: ["/api/admin/reseller-operations"],
   });
@@ -408,6 +409,7 @@ function ClientPipelineTab() {
                       variant="ghost" 
                       size="sm"
                       data-testid={`button-view-client-${client.id}`}
+                      onClick={() => toast({ title: "Client Details", description: `Viewing details for ${client.clientName || "client"}.` })}
                     >
                       <ExternalLink className="h-4 w-4" />
                     </Button>

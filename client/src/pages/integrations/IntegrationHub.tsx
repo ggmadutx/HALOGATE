@@ -833,6 +833,7 @@ function ConnectedTab() {
 }
 
 export default function IntegrationHub() {
+  const { toast } = useToast();
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -845,7 +846,7 @@ export default function IntegrationHub() {
             Browse the connector catalog or manage your connected integrations.
           </p>
         </div>
-        <Button variant="outline" data-testid="button-view-docs">
+        <Button variant="outline" data-testid="button-view-docs" onClick={() => toast({ title: "API Documentation", description: "Integration API documentation is being finalized. Contact support@halogate.io for early access." })}>
           <ExternalLink className="h-4 w-4 mr-2" />
           API Docs
         </Button>

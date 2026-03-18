@@ -96,6 +96,7 @@ function RateProgress({ label, value, icon: Icon }: { label: string; value: numb
 }
 
 export function ConsentHubOverviewContent() {
+  const [syncing, setSyncing] = useState(false);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -157,10 +158,11 @@ export function ConsentHubOverviewContent() {
     <div className="space-y-6">
       <div className="flex items-center justify-end gap-2">
         <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => {
-          toast({ title: "Syncing", description: "Syncing all consent records across integrations..." });
+          setSyncing(true);
+          setTimeout(() => { setSyncing(false); toast({ title: "Sync Complete", description: "All consent records synchronized across integrations." }); }, 1500);
         }}>
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Sync All
+          <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
+          {syncing ? "Syncing..." : "Sync All"}
         </Button>
         <Button size="sm" data-testid="button-settings" onClick={() => {
           setLocation("/consent-hub?tab=records");

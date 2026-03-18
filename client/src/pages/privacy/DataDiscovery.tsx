@@ -1110,7 +1110,7 @@ export default function DataDiscovery() {
                               <Play className="h-4 w-4 mr-1" />
                               Scan
                             </Button>
-                            <Button variant="ghost" size="icon" data-testid={`button-settings-${source.id}`}>
+                            <Button variant="ghost" size="icon" data-testid={`button-settings-${source.id}`} onClick={() => toast({ title: "Data Source Settings", description: `Configure settings for ${source.name}.` })}>
                               <Settings className="h-4 w-4" />
                             </Button>
                           </div>

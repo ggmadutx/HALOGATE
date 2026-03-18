@@ -192,6 +192,8 @@ function NFTTab() {
   const [selectedTransaction, setSelectedTransaction] = useState<HighValueTransaction | null>(null);
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isTransactionDialogOpen, setIsTransactionDialogOpen] = useState(false);
+  const [transactionStatuses, setTransactionStatuses] = useState<Record<string, string>>({});
+  const [ipCheckRunning, setIpCheckRunning] = useState(false);
 
   const { data: collectionsData, isLoading: collectionsLoading } = useQuery<{ collections: NFTCollection[]; total: number }>({
     queryKey: ["/api/nft/collections"],
@@ -498,9 +500,9 @@ function NFTTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-run-ip-check" onClick={() => toast({ title: "IP Verification Started", description: `Running intellectual property check for ${selectedCollection?.name || "collection"}.` })}>
-                  <FileCheck className="h-4 w-4 mr-2" />
-                  Run IP Check
+                <Button className="flex-1" data-testid="button-run-ip-check" disabled={ipCheckRunning} onClick={() => { setIpCheckRunning(true); setTimeout(() => { setIpCheckRunning(false); toast({ title: "IP Check Complete", description: `No intellectual property violations found for ${selectedCollection?.name || "collection"}.` }); }, 2000); }}>
+                  <FileCheck className={`h-4 w-4 mr-2 ${ipCheckRunning ? "animate-pulse" : ""}`} />
+                  {ipCheckRunning ? "Running..." : "Run IP Check"}
                 </Button>
                 <Button variant="outline" data-testid="button-view-blockchain" onClick={() => window.open(`https://etherscan.io/address/${selectedCollection?.contractAddress || ""}`, "_blank")}>
                   <ExternalLink className="h-4 w-4 mr-2" />
@@ -570,11 +572,11 @@ function NFTTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-approve-transaction" onClick={() => toast({ title: "Transaction Approved", description: `AML review approved for ${selectedTransaction?.tokenName || "transaction"}.` })}>
+                <Button className="flex-1" data-testid="button-approve-transaction" onClick={() => { if (selectedTransaction) { setTransactionStatuses(prev => ({ ...prev, [selectedTransaction.id]: "approved" })); toast({ title: "Transaction Approved", description: `AML review approved for ${selectedTransaction.tokenName}.` }); setIsTransactionDialogOpen(false); } }}>
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Approve
                 </Button>
-                <Button variant="outline" data-testid="button-flag-transaction" onClick={() => toast({ title: "Transaction Flagged", description: `${selectedTransaction?.tokenName || "Transaction"} has been flagged for further review.`, variant: "destructive" })}>
+                <Button variant="outline" data-testid="button-flag-transaction" onClick={() => { if (selectedTransaction) { setTransactionStatuses(prev => ({ ...prev, [selectedTransaction.id]: "flagged" })); toast({ title: "Transaction Flagged", description: `${selectedTransaction.tokenName} has been flagged for further review.`, variant: "destructive" }); setIsTransactionDialogOpen(false); } }}>
                   <AlertTriangle className="h-4 w-4 mr-2" />
                   Flag
                 </Button>

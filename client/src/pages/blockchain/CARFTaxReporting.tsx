@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -131,6 +132,9 @@ function DataStatusIcon({ status }: { status: DataCollectionItem["status"] }) {
 export default function CARFTaxReporting() {
   const [selectedYear, setSelectedYear] = useState("2026");
   const [activeTab, setActiveTab] = useState("overview");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<AggregatedTransaction | null>(null);
+  const [isTransactionDetailOpen, setIsTransactionDetailOpen] = useState(false);
   const { toast } = useToast();
 
   const { data: carfData, isLoading } = useQuery<{
@@ -363,9 +367,9 @@ export default function CARFTaxReporting() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button className="flex-1" data-testid="button-generate-reports" onClick={() => toast({ title: "Reports Generated", description: `CARF tax reports for ${selectedYear} have been generated.` })}>
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Generate Reports
+                  <Button className="flex-1" data-testid="button-generate-reports" disabled={isGenerating} onClick={() => { setIsGenerating(true); setTimeout(() => { setIsGenerating(false); toast({ title: "Reports Generated", description: `CARF tax reports for ${selectedYear} have been generated.` }); }, 2000); }}>
+                    <RefreshCw className={`h-4 w-4 mr-2 ${isGenerating ? "animate-spin" : ""}`} />
+                    {isGenerating ? "Generating..." : "Generate Reports"}
                   </Button>
                   <Button variant="outline" data-testid="button-export-all" onClick={() => { if (carfData) { const blob = new Blob([JSON.stringify(carfData, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `carf_report_${selectedYear}.json`; a.click(); URL.revokeObjectURL(url); } }}>
                     <Download className="h-4 w-4 mr-2" />
@@ -452,7 +456,7 @@ export default function CARFTaxReporting() {
                         <StatusBadge status={tx.status} />
                       </TableCell>
                       <TableCell>
-                        <Button size="sm" variant="ghost" data-testid={`button-view-${tx.id}`} onClick={() => toast({ title: tx.jurisdiction, description: `${tx.transactionCount} transactions — ${tx.status}` })}>
+                        <Button size="sm" variant="ghost" data-testid={`button-view-${tx.id}`} onClick={() => { setSelectedTransaction(tx); setIsTransactionDetailOpen(true); }}>
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -618,6 +622,57 @@ export default function CARFTaxReporting() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={isTransactionDetailOpen} onOpenChange={setIsTransactionDetailOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Transaction Detail</DialogTitle>
+            <DialogDescription>CARF reportable transaction summary</DialogDescription>
+          </DialogHeader>
+          {selectedTransaction && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">User ID</span>
+                  <p className="font-mono text-sm font-medium">{selectedTransaction.userId}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Country</span>
+                  <p className="font-medium">{selectedTransaction.userCountry}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">TIN</span>
+                  <p className="font-mono text-sm">{selectedTransaction.userTIN || "Pending"}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Transactions</span>
+                  <p className="font-medium">{selectedTransaction.transactionCount}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Total Proceeds</span>
+                  <p className="font-mono font-medium text-green-600">${selectedTransaction.totalProceeds.toLocaleString()}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Cost Basis</span>
+                  <p className="font-mono font-medium">${selectedTransaction.totalCostBasis.toLocaleString()}</p>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-sm text-muted-foreground">Asset Types</span>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {selectedTransaction.assetTypes.map((a) => (
+                    <Badge key={a} variant="secondary" className="text-xs">{a}</Badge>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-sm text-muted-foreground">Status</span>
+                <div className="mt-1"><StatusBadge status={selectedTransaction.status} /></div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

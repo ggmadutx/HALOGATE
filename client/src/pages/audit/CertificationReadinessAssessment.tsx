@@ -446,7 +446,7 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
               View EU Certification Hub
               <ArrowRight className="h-4 w-4 ml-2" />
             </Button>
-            <Button variant="outline" className="flex-1" data-testid="button-download-report">
+            <Button variant="outline" className="flex-1" data-testid="button-download-report" onClick={() => { const blob = new Blob(["Certification Readiness Report\n\nGenerated: " + new Date().toISOString()], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "certification-readiness-report.txt"; a.click(); URL.revokeObjectURL(url); }}>
               <Download className="h-4 w-4 mr-2" />
               Download Report
             </Button>

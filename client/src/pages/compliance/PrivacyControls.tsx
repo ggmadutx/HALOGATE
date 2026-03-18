@@ -787,6 +787,7 @@ function EvidenceListView({
   onDelete: (id: string) => void;
   onVerify: (id: string) => void;
 }) {
+  const { toast } = useToast();
   const { data: evidence, isLoading } = useQuery<ControlEvidence[]>({
     queryKey: ["/api/privacy-controls", controlId, "evidence"],
     queryFn: async () => {
@@ -884,6 +885,7 @@ function EvidenceListView({
                             size="icon"
                             title="Download"
                             data-testid={`button-download-evidence-${item.id}`}
+                            onClick={() => toast({ title: "Downloading", description: `Downloading evidence file: ${item.fileName}` })}
                           >
                             <Download className="h-4 w-4" />
                           </Button>

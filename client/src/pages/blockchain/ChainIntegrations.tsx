@@ -428,6 +428,7 @@ export default function ChainIntegrations({ showHeader = true }: { showHeader?: 
                           size="sm"
                           className="w-full"
                           data-testid={`button-connect-${network.id}`}
+                          onClick={() => toast({ title: "Connection Initiated", description: `Connecting to ${network.name}...` })}
                         >
                           <Link2 className="h-4 w-4 mr-2" />
                           Connect

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -294,6 +295,7 @@ function InvoiceDetailsDialog({ invoice }: { invoice: Invoice }) {
 }
 
 export default function Billing() {
+  const { toast } = useToast();
   const { data: summary, isLoading: summaryLoading } = useQuery<BillingSummary>({
     queryKey: ["/api/billing/summary"],
   });
@@ -497,7 +499,7 @@ export default function Billing() {
                 {tierLabels[subscriptionTier] || subscriptionTier}
               </p>
             </div>
-            <Button data-testid="button-view-plans">
+            <Button data-testid="button-view-plans" onClick={() => toast({ title: "Plans & Pricing", description: "Contact sales@halogate.io for enterprise plan options and pricing." })}>
               View Available Plans
             </Button>
           </div>

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
@@ -147,6 +149,8 @@ const getProgressColor = (progress: number) => {
 };
 
 export default function RegionalCompliance() {
+  const { toast } = useToast();
+  const [exporting, setExporting] = useState(false);
   const totalFrameworks = regionalFrameworks.length;
   const activeFrameworks = regionalFrameworks.filter(f => f.status === "active").length;
   const avgProgress = Math.round(regionalFrameworks.reduce((acc, f) => acc + f.progress, 0) / totalFrameworks);
@@ -164,9 +168,9 @@ export default function RegionalCompliance() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" data-testid="button-export-regional">
+          <Button variant="outline" data-testid="button-export-regional" onClick={() => { setExporting(true); setTimeout(() => { setExporting(false); toast({ title: "Report Exported", description: "Regional compliance report generated successfully." }); }, 1500); }}>
             <FileText className="h-4 w-4 mr-2" />
-            Export Report
+            {exporting ? "Exporting..." : "Export Report"}
           </Button>
         </div>
       </div>

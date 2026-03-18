@@ -1096,7 +1096,7 @@ function DataResidency() {
               <span>Typical migration window: 2-4 business days</span>
             </div>
           </div>
-          <Button variant="outline" className="mt-4" data-testid="button-contact-support-migration">
+          <Button variant="outline" className="mt-4" data-testid="button-contact-support-migration" onClick={() => toast({ title: "Support Contact", description: "Email support@halogate.io to initiate a data migration request." })}>
             <Mail className="h-4 w-4 mr-2" />
             Contact Support for Migration
           </Button>

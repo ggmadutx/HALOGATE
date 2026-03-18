@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ const statusColors = {
 };
 
 export default function CompliancePassport() {
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("issued");
 
   const { data: issuedData, isLoading: isLoadingIssued } = useQuery<{
@@ -307,7 +309,7 @@ export default function CompliancePassport() {
                             </span>
                           </div>
                           {passport.status === "pending_review" && (
-                            <Button size="sm" data-testid={`button-review-${passport.id}`}>
+                            <Button size="sm" data-testid={`button-review-${passport.id}`} onClick={() => toast({ title: "Review Started", description: `Compliance passport review for ${passport.issuingOrganization} has been opened.` })}>
                               Review
                             </Button>
                           )}

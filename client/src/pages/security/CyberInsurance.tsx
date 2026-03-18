@@ -517,7 +517,7 @@ export default function CyberInsurance() {
                         <TableCell>{policy.carrier}</TableCell>
                         <TableCell>{getExpirationBadge(policy.expirationDate)}</TableCell>
                         <TableCell>
-                          <Button size="sm" variant="outline">
+                          <Button size="sm" variant="outline" onClick={() => toast({ title: "Renewal Initiated", description: `${policy.carrier} policy renewal process started.` })}>
                             Renew
                           </Button>
                         </TableCell>

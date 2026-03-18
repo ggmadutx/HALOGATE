@@ -122,7 +122,7 @@ function ScenarioCard({ scenario, onSelect }: { scenario: PlaybookScenario; onSe
           <Progress value={scenario.progressPercent || 0} className="h-2" />
         </div>
 
-        <Button className="w-full gap-2" data-testid={`button-view-scenario-${scenario.id}`}>
+        <Button className="w-full gap-2" data-testid={`button-view-scenario-${scenario.id}`} onClick={(e) => { e.stopPropagation(); onSelect(); }}>
           View Playbook
           <ChevronRight className="h-4 w-4" />
         </Button>

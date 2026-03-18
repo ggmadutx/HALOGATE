@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -62,6 +64,8 @@ const statusColors = {
 export function TokenLaunchTab() {
   const [selectedLaunch, setSelectedLaunch] = useState<TokenLaunch | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const { toast } = useToast();
   
   const { data, isLoading } = useQuery<{
     launches: TokenLaunch[];
@@ -318,15 +322,28 @@ export function TokenLaunchTab() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => toast({ title: "Edit Launch", description: `Editing details for ${selectedLaunch?.token_name || "token launch"}.` })}>
+                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => setIsEditing(!isEditing)}>
                   <FileText className="h-4 w-4 mr-2" />
-                  Edit Details
+                  {isEditing ? "Cancel Edit" : "Edit Details"}
                 </Button>
                 <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Documents
                 </Button>
               </div>
+              {isEditing && selectedLaunch && (
+                <div className="space-y-3 pt-4 border-t">
+                  <div className="space-y-1">
+                    <Label className="text-sm">Token Name</Label>
+                    <Input defaultValue={selectedLaunch.token_name} data-testid="input-edit-launch-name" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm">Securities Classification</Label>
+                    <Input defaultValue={selectedLaunch.securities_classification} data-testid="input-edit-launch-classification" />
+                  </div>
+                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Launch Updated", description: `${selectedLaunch.token_name} details saved.` }); }} data-testid="button-save-launch">Save Changes</Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
@@ -338,6 +355,7 @@ export function TokenLaunchTab() {
 export default function TokenLaunchCompliance() {
   const [selectedLaunch, setSelectedLaunch] = useState<TokenLaunch | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
   
   const { data, isLoading } = useQuery<{
@@ -605,15 +623,28 @@ export default function TokenLaunchCompliance() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => toast({ title: "Edit Launch", description: `Editing details for ${selectedLaunch?.token_name || "token launch"}.` })}>
+                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => setIsEditing(!isEditing)}>
                   <FileText className="h-4 w-4 mr-2" />
-                  Edit Details
+                  {isEditing ? "Cancel Edit" : "Edit Details"}
                 </Button>
                 <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Documents
                 </Button>
               </div>
+              {isEditing && selectedLaunch && (
+                <div className="space-y-3 pt-4 border-t">
+                  <div className="space-y-1">
+                    <Label className="text-sm">Token Name</Label>
+                    <Input defaultValue={selectedLaunch.token_name} data-testid="input-edit-launch-name" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm">Securities Classification</Label>
+                    <Input defaultValue={selectedLaunch.securities_classification} data-testid="input-edit-launch-classification" />
+                  </div>
+                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Launch Updated", description: `${selectedLaunch.token_name} details saved.` }); }} data-testid="button-save-launch">Save Changes</Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

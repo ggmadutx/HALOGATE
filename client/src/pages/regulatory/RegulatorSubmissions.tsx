@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,6 +84,8 @@ const formatStatus = (status: string): string => {
 };
 
 export default function RegulatorSubmissions() {
+  const { toast } = useToast();
+  const [startedJobs, setStartedJobs] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState("jobs");
 
   const { data: templatesData, isLoading: isLoadingTemplates } = useQuery<{
@@ -256,9 +259,9 @@ export default function RegulatorSubmissions() {
                               )}
                             </div>
                             {job.status === "pending" && (
-                              <Button size="sm" data-testid={`button-start-job-${job.id}`}>
+                              <Button size="sm" data-testid={`button-start-job-${job.id}`} onClick={() => { setStartedJobs(prev => new Set(prev).add(job.id)); toast({ title: "Submission Started", description: `${job.templateName} submission job is now in progress.` }); }}>
                                 <Play className="h-3 w-3 mr-1" />
-                                Start
+                                {startedJobs.has(job.id) ? "Running..." : "Start"}
                               </Button>
                             )}
                           </div>
@@ -337,7 +340,7 @@ export default function RegulatorSubmissions() {
                             <div className="text-xs text-muted-foreground">
                               {template.automationLevel}% automated
                             </div>
-                            <Button size="sm" variant="outline" data-testid={`button-use-template-${template.id}`}>
+                            <Button size="sm" variant="outline" data-testid={`button-use-template-${template.id}`} onClick={() => { toast({ title: "Template Applied", description: `${template.templateName} template loaded into submission workspace.` }); }}>
                               <Upload className="h-3 w-3 mr-1" />
                               Use Template
                             </Button>

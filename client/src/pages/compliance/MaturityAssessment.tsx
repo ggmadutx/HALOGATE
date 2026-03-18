@@ -828,7 +828,7 @@ function MaturityAssessmentContent({ showHeader = true }: { showHeader?: boolean
                 )}
 
                 {assessment.status !== "completed" && (
-                  <Button variant="outline" className="w-full mt-4" size="sm">
+                  <Button variant="outline" className="w-full mt-4" size="sm" onClick={() => toast({ title: "Assessment Resumed", description: `Continuing ${assessment.framework} maturity assessment.` })}>
                     <FileCheck className="w-4 h-4 mr-2" />
                     Continue Assessment
                   </Button>

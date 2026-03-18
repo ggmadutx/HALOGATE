@@ -332,7 +332,7 @@ export default function ClientRecordDetail() {
                   <FileWarning className="w-4 h-4 mr-2" />
                   Process DSAR
                 </Button>
-                <Button variant="outline" size="sm" data-testid="button-export">
+                <Button variant="outline" size="sm" data-testid="button-export" onClick={() => { const blob = new Blob(["Client Record Export\n\nGenerated: " + new Date().toISOString()], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "client-records-export.txt"; a.click(); URL.revokeObjectURL(url); }}>
                   <Download className="w-4 h-4 mr-2" />
                   Export Records
                 </Button>

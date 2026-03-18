@@ -246,6 +246,7 @@ export default function ConsentManagement() {
   
   const [isGeoRuleDialogOpen, setIsGeoRuleDialogOpen] = useState(false);
   const [editingGeoRule, setEditingGeoRule] = useState<GeoConsentRule | null>(null);
+  const [previewConsent, setPreviewConsent] = useState<string | null>(null);
   
   const { toast } = useToast();
 
@@ -1377,9 +1378,9 @@ export default function ConsentManagement() {
                   </div>
 
                   <div className="flex flex-wrap gap-2 pt-4 justify-end">
-                    <Button variant="outline" onClick={() => toast({ title: "Preview: Reject All", description: "User rejected all optional cookies" })} data-testid="button-preview-reject-all">Reject All</Button>
-                    <Button variant="outline" onClick={() => toast({ title: "Preview: Manage Preferences", description: "Opens detailed preference modal" })} data-testid="button-preview-manage">Manage Preferences</Button>
-                    <Button onClick={() => toast({ title: "Preview: Accept All", description: "User accepted all cookies" })} data-testid="button-preview-accept-all">Accept All</Button>
+                    <Button variant={previewConsent === "rejected" ? "destructive" : "outline"} onClick={() => { setPreviewConsent("rejected"); toast({ title: "Preview: Reject All", description: "User rejected all optional cookies" }); }} data-testid="button-preview-reject-all">Reject All</Button>
+                    <Button variant="outline" onClick={() => { setPreviewConsent("manage"); toast({ title: "Preview: Manage Preferences", description: "Opens detailed preference modal" }); }} data-testid="button-preview-manage">Manage Preferences</Button>
+                    <Button variant={previewConsent === "accepted" ? "secondary" : "default"} onClick={() => { setPreviewConsent("accepted"); toast({ title: "Preview: Accept All", description: "User accepted all cookies" }); }} data-testid="button-preview-accept-all">Accept All</Button>
                   </div>
                 </div>
               </div>

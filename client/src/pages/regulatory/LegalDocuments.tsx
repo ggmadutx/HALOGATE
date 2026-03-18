@@ -206,6 +206,7 @@ const dpaTemplates: DPATemplate[] = [
 ];
 
 function DPATemplateCard({ template }: { template: DPATemplate }) {
+  const { toast } = useToast();
   return (
     <Card className="hover-elevate" data-testid={`card-dpa-${template.id}`}>
       <CardHeader className="pb-3">
@@ -269,6 +270,7 @@ function DPATemplateCard({ template }: { template: DPATemplate }) {
               variant="outline" 
               size="sm"
               data-testid={`button-view-dpa-${template.id}`}
+              onClick={() => toast({ title: "Viewing Template", description: `Opening ${template.name} for review.` })}
             >
               <Eye className="h-3 w-3 mr-1" />
               View
@@ -276,6 +278,7 @@ function DPATemplateCard({ template }: { template: DPATemplate }) {
             <Button 
               size="sm"
               data-testid={`button-download-dpa-${template.id}`}
+              onClick={() => { const blob = new Blob([`${template.name}\nVersion: ${template.version}\n\nGenerated: ${new Date().toISOString()}`], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${template.name.replace(/\s+/g, "-").toLowerCase()}.txt`; a.click(); URL.revokeObjectURL(url); }}
             >
               <Download className="h-3 w-3 mr-1" />
               Download

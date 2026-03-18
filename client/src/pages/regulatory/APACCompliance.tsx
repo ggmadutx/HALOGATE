@@ -470,7 +470,7 @@ export default function APACCompliance() {
                     </div>
                     <div className="flex items-center gap-2">
                       {item.required && <Badge variant="destructive">Required</Badge>}
-                      <Button variant="outline" size="sm" data-testid={`button-start-${item.id}`}>
+                      <Button variant="outline" size="sm" data-testid={`button-start-${item.id}`} onClick={() => toast({ title: "Compliance Check Started", description: `${item.name} compliance assessment initiated.` })}>
                         Start
                         <ChevronRight className="h-4 w-4 ml-1" />
                       </Button>
@@ -511,7 +511,7 @@ export default function APACCompliance() {
                         </div>
                       </div>
                     </div>
-                    <Button variant="ghost" size="sm" className="w-full mt-3" data-testid={`button-use-${template.id}`}>
+                    <Button variant="ghost" size="sm" className="w-full mt-3" data-testid={`button-use-${template.id}`} onClick={() => toast({ title: "Template Applied", description: `${template.name} template loaded.` })}>
                       Use Template
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>

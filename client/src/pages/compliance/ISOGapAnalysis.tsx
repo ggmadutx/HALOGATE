@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -143,6 +144,7 @@ function CircularProgress({ value, size = 120 }: { value: number; size?: number 
 
 function CategorySection({ category }: { category: Category }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedControl, setSelectedControl] = useState<string | null>(null);
   const Icon = categoryIcons[category.id] || Shield;
 
   return (
@@ -197,8 +199,9 @@ function CategorySection({ category }: { category: Category }) {
                       variant="ghost"
                       size="sm"
                       data-testid={`button-control-details-${control.id}`}
+                      onClick={() => setSelectedControl(selectedControl === control.id ? null : control.id)}
                     >
-                      View Details
+                      {selectedControl === control.id ? "Hide Details" : "View Details"}
                     </Button>
                   </div>
                 </div>
@@ -212,6 +215,8 @@ function CategorySection({ category }: { category: Category }) {
 }
 
 function GapRemediationPanel({ categories }: { categories: Category[] }) {
+  const { toast } = useToast();
+  const [remediationStarted, setRemediationStarted] = useState<Set<string>>(new Set());
   const gaps = categories
     .flatMap(c => c.controls)
     .filter(c => c.status === "not_implemented" || c.status === "partial")
@@ -245,8 +250,9 @@ function GapRemediationPanel({ categories }: { categories: Category[] }) {
               <Button
                 size="sm"
                 data-testid={`button-start-remediation-${gap.id}`}
+                onClick={() => { setRemediationStarted(prev => new Set(prev).add(gap.id)); toast({ title: "Remediation Started", description: `${gap.id} remediation plan has been initiated.` }); }}
               >
-                Start Remediation
+                {remediationStarted.has(gap.id) ? "In Progress" : "Start Remediation"}
               </Button>
             </div>
           </CardContent>
@@ -289,6 +295,9 @@ function SummaryLoadingSkeleton() {
 }
 
 export default function ISOGapAnalysis() {
+  const { toast } = useToast();
+  const [selectedControl, setSelectedControl] = useState<string | null>(null);
+  const [remediationStarted, setRemediationStarted] = useState<Set<string>>(new Set());
   const { data: summary, isLoading: summaryLoading } = useQuery<SummaryData>({
     queryKey: ["/api/iso-gap-analysis/summary"],
   });

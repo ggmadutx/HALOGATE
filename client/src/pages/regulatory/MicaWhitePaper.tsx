@@ -423,7 +423,7 @@ export default function MicaWhitePaper() {
                           Internal Reviewer
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`}>
+                          <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`} onClick={() => toast({ title: "Review Details", description: `Opening review by ${review.reviewer}.` })}>
                             View
                           </Button>
                         </TableCell>
@@ -489,7 +489,7 @@ export default function MicaWhitePaper() {
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-paper">
+                <Button className="flex-1" data-testid="button-edit-paper" onClick={() => toast({ title: "Editor Opening", description: "Opening white paper in the document editor." })}>
                   Edit White Paper
                 </Button>
                 <Button 

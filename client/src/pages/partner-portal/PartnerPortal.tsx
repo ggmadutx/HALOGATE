@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PartnerCoachMode } from "@/components/partner/PartnerCoachMode";
 import { WorkflowAdoptionReport } from "@/components/reports/WorkflowAdoptionReport";
@@ -856,6 +857,8 @@ function MDFManagementCard({ partner }: { partner: ResellerPartner | undefined }
 }
 
 function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }) {
+  const [selectedQBR, setSelectedQBR] = useState<QbrSession | null>(null);
+  const [isQBRDetailOpen, setIsQBRDetailOpen] = useState(false);
   const { data: qbrSessions = [], isLoading } = useQuery<QbrSession[]>({
     queryKey: ['/api/partner/qbr-sessions', partner?.id],
     enabled: !!partner?.id,
@@ -947,7 +950,7 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
                     Q{qbr.quarter} {qbr.year} - {qbr.notes || "Completed"}
                   </p>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => toast({ title: `QBR Q${qbr.quarter} ${qbr.year}`, description: qbr.notes || "Completed quarterly business review." })}>
+                <Button size="sm" variant="ghost" onClick={() => { setSelectedQBR(qbr); setIsQBRDetailOpen(true); }}>
                   <Eye className="h-4 w-4" />
                 </Button>
               </div>
@@ -955,6 +958,35 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
           )}
         </div>
       </CardContent>
+
+      <Dialog open={isQBRDetailOpen} onOpenChange={setIsQBRDetailOpen}>
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle>QBR Q{selectedQBR?.quarter} {selectedQBR?.year}</DialogTitle>
+            <DialogDescription>Quarterly Business Review details</DialogDescription>
+          </DialogHeader>
+          {selectedQBR && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Date</span>
+                  <p className="font-medium">{format(new Date(selectedQBR.scheduledDate), "MMMM d, yyyy")}</p>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Status</span>
+                  <Badge variant="secondary" className="capitalize">{selectedQBR.status}</Badge>
+                </div>
+              </div>
+              {selectedQBR.notes && (
+                <div className="space-y-1">
+                  <span className="text-sm text-muted-foreground">Notes</span>
+                  <p className="text-sm p-3 rounded-md bg-muted/50">{selectedQBR.notes}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

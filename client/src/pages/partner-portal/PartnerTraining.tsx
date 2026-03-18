@@ -247,6 +247,8 @@ export default function PartnerTraining() {
   const [courses] = useState<Course[]>(mockCourses);
   const [certifications] = useState<Certification[]>(mockCertifications);
   const [isLoading] = useState(false);
+  const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
+  const [requestedCerts, setRequestedCerts] = useState<Set<string>>(new Set());
 
   const completedCourses = courses.filter((c) => c.completedModules === c.modules).length;
   const earnedCerts = certifications.filter((c) => c.earnedAt).length;
@@ -407,11 +409,16 @@ export default function PartnerTraining() {
 
                     <Button
                       className="w-full"
-                      variant={isCompleted ? "outline" : "default"}
-                      onClick={() => toast(LMS_TOAST)}
+                      variant={isCompleted ? "outline" : activeCourseId === course.id ? "secondary" : "default"}
+                      onClick={() => { setActiveCourseId(course.id); toast({ title: isCompleted ? "Opening Course Review" : `${progress > 0 ? "Resuming" : "Starting"} ${course.title}`, description: "Full LMS content launching soon. Email support@halogate.io for live training." }); }}
                       data-testid={`button-course-action-${course.id}`}
                     >
-                      {isCompleted ? (
+                      {activeCourseId === course.id ? (
+                        <>
+                          <Clock className="h-4 w-4 mr-2" />
+                          In Progress
+                        </>
+                      ) : isCompleted ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 mr-2" />
                           Review Course
@@ -473,7 +480,7 @@ export default function PartnerTraining() {
                             <p>Expires: {format(cert.expiresAt, "MMM d, yyyy")}</p>
                           )}
                         </div>
-                        <Button variant="outline" className="w-full" onClick={() => toast(LMS_TOAST)} data-testid={`button-view-cert-${cert.id}`}>
+                        <Button variant="outline" className="w-full" onClick={() => { const blob = new Blob([`HALOGATE PARTNER CERTIFICATION\n\nCertification: ${cert.name}\nEarned: ${cert.earnedAt ? format(cert.earnedAt, "MMM d, yyyy") : "N/A"}\nExpires: ${cert.expiresAt ? format(cert.expiresAt, "MMM d, yyyy") : "N/A"}\n\nThis certifies completion of the required coursework.`], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${cert.name.replace(/\s+/g, "_")}_certificate.txt`; a.click(); URL.revokeObjectURL(url); }} data-testid={`button-view-cert-${cert.id}`}>
                           View Certificate
                         </Button>
                       </>
@@ -482,8 +489,8 @@ export default function PartnerTraining() {
                         <p className="text-sm text-muted-foreground">
                           Complete {cert.requiredCourses.length} required course(s) to earn this certification
                         </p>
-                        <Button variant="outline" className="w-full" onClick={() => toast(LMS_TOAST)} data-testid={`button-start-cert-${cert.id}`}>
-                          Start Path
+                        <Button variant={requestedCerts.has(cert.id) ? "secondary" : "outline"} className="w-full" onClick={() => { setRequestedCerts(prev => new Set(prev).add(cert.id)); toast({ title: requestedCerts.has(cert.id) ? "Already Enrolled" : "Enrolled in Certification Path", description: `You've been enrolled in the ${cert.name} path. Full coursework launching soon.` }); }} data-testid={`button-start-cert-${cert.id}`}>
+                          {requestedCerts.has(cert.id) ? "Enrolled" : "Start Path"}
                           <ArrowRight className="h-4 w-4 ml-2" />
                         </Button>
                       </>
@@ -521,7 +528,7 @@ export default function PartnerTraining() {
                   </div>
                   <Button
                     variant={path.progress === 100 ? "outline" : "default"}
-                    onClick={() => toast(LMS_TOAST)}
+                    onClick={() => { setActiveCourseId(path.id); toast({ title: path.progress === 100 ? "Opening Path Review" : `${path.progress > 0 ? "Resuming" : "Starting"} ${path.name}`, description: "Full LMS content launching soon. Email support@halogate.io for live training." }); }}
                     data-testid={`button-path-action-${path.id}`}
                   >
                     {path.progress === 100 ? "Review Path" : path.progress > 0 ? "Continue" : "Start Path"}
@@ -561,7 +568,7 @@ export default function PartnerTraining() {
                       {course.completedModules}/{course.modules} modules completed
                     </p>
                   </div>
-                  <Button size="sm" onClick={() => toast(LMS_TOAST)} data-testid={`button-continue-${course.id}`}>
+                  <Button size="sm" onClick={() => { setActiveCourseId(course.id); toast({ title: `Resuming ${course.title}`, description: "Full LMS content launching soon. Email support@halogate.io for live training." }); }} data-testid={`button-continue-${course.id}`}>
                     Continue
                   </Button>
                 </div>

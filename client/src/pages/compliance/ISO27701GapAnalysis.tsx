@@ -491,6 +491,7 @@ function StatusFilterSelect({
 }
 
 function RemediationTab({ controls }: { controls: ISO27701Control[] }) {
+  const { toast } = useToast();
   const gaps = controls
     .filter((c) => c.status === "not_implemented" || c.status === "partial")
     .sort((a, b) => {
@@ -582,6 +583,7 @@ function RemediationTab({ controls }: { controls: ISO27701Control[] }) {
                 <Button
                   size="sm"
                   data-testid={`button-start-remediation-${gap.id}`}
+                  onClick={() => toast({ title: "Remediation Started", description: `${gap.id} remediation plan initiated.` })}
                 >
                   <ArrowRight className="w-3.5 h-3.5 mr-1" />
                   Remediate
