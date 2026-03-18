@@ -82,10 +82,11 @@ function DomainZoneItem({
   const activityLevel = domainData.data?.activityLevel ?? "low";
   const newFeaturesCount = domainData.data?.newFeaturesCount ?? 0;
   const recommendations = domainData.data?.recommendations ?? [];
-  const isExpanded =
-    viewMode === "expanded" ||
-    expandedDomains.includes(domain) ||
-    (viewMode === "grid" && domain === defaultExpandedDomain);
+
+  const useCompact = viewMode === "grid";
+  const isExpanded = useCompact
+    ? expandedDomains.includes(domain)
+    : true;
 
   return (
     <div data-tour-step={`domain-${domain}`}>
@@ -103,6 +104,7 @@ function DomainZoneItem({
         onTogglePin={onTogglePin}
         pinnedFeatures={pinnedFeatures}
         featureStats={featureStats}
+        compactCard={useCompact && !isExpanded}
       />
     </div>
   );
@@ -157,7 +159,7 @@ export function MissionControlGrid() {
   const [viewMode, setViewMode] = useState<"grid" | "expanded">("grid");
   const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
   const [showQuickStart, setShowQuickStart] = useState(false);
-  const [showDomainZones, setShowDomainZones] = useState(false);
+  const [showDomainZones, setShowDomainZones] = useState(true);
 
   const {
     preferences,

@@ -24,6 +24,7 @@ interface SmartDomainZoneProps {
   onTogglePin?: (featureId: string) => void;
   pinnedFeatures?: string[];
   featureStats?: Record<string, FeatureStats>;
+  compactCard?: boolean;
 }
 
 const activityBadges: Record<ActivityLevel, { label: string; className: string }> = {
@@ -142,11 +143,11 @@ export function SmartDomainZone({
   onTogglePin,
   pinnedFeatures = [],
   featureStats = {},
+  compactCard = false,
 }: SmartDomainZoneProps) {
   const [, setLocation] = useLocation();
   const features = getFeaturesByDomain(domain);
 
-  // Group by cluster
   const clusterSet = new Set(features.map(f => f.cluster));
   const clusters = Array.from(clusterSet);
 
@@ -174,12 +175,87 @@ export function SmartDomainZone({
   }[domain];
 
   const activityBadge = activityBadges[activityLevel];
+  const favCount = features.filter(f => favorites.includes(f.id)).length;
+  const topFeatures = features.slice(0, 6);
+
+  if (compactCard) {
+    return (
+      <Card
+        className={cn(
+          "relative overflow-hidden cursor-pointer transition-all hover:shadow-md group",
+          colors.border,
+          "hover:border-primary/30"
+        )}
+        onClick={onToggleExpand}
+        data-testid={`card-domain-${domain}`}
+      >
+        <div className={cn("absolute inset-0 bg-gradient-to-br opacity-30 group-hover:opacity-50 transition-opacity", colors.gradient)} />
+        <CardContent className="relative p-5">
+          <div className="flex items-start gap-3 mb-4">
+            <div className={cn("p-2.5 rounded-lg shrink-0", colors.bg, colors.border, "border")}>
+              <Icon className={cn("h-5 w-5", colors.text)} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-base mb-0.5">{meta.title}</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                {clusters.length} hubs · {features.length} features
+              </p>
+            </div>
+            {activityLevel && (
+              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 shrink-0", activityBadge.className)}>
+                {activityBadge.label}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex-1 bg-muted/50 rounded-full h-1.5 overflow-hidden">
+              <div
+                className={cn("h-full rounded-full transition-all", colors.text.replace("text-", "bg-"))}
+                style={{ width: `${Math.min(100, (favCount / Math.max(features.length, 1)) * 100 + 20)}%` }}
+              />
+            </div>
+            <span className="text-[10px] text-muted-foreground shrink-0">
+              {favCount}/{features.length} starred
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-1">
+            {topFeatures.map((f) => (
+              <span
+                key={f.id}
+                className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-muted/60 text-muted-foreground truncate max-w-[120px]"
+              >
+                {f.label}
+              </span>
+            ))}
+            {features.length > 6 && (
+              <span className="text-[10px] px-1.5 py-0.5 text-muted-foreground">
+                +{features.length - 6} more
+              </span>
+            )}
+          </div>
+
+          {newFeaturesCount > 0 && (
+            <div className="mt-3 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+              <Zap className="h-3 w-3" />
+              <span>{newFeaturesCount} new features</span>
+            </div>
+          )}
+
+          <div className="mt-3 text-[10px] text-muted-foreground flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            Click to expand
+            <ArrowRight className="h-3 w-3" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className={cn("relative overflow-hidden", colors.border)}>
       <div className={cn("absolute inset-0 bg-gradient-to-br opacity-50", colors.gradient)} />
 
-      {/* Header - Always visible */}
       <CardHeader className="relative pb-3">
         <div className="flex items-center justify-between">
           <button
@@ -204,7 +280,6 @@ export function SmartDomainZone({
             </div>
           </button>
 
-          {/* Badges */}
           <div className="flex flex-wrap gap-1 justify-end">
             {newFeaturesCount > 0 && (
               <Badge variant="secondary" className="text-xs shrink-0">
@@ -220,7 +295,6 @@ export function SmartDomainZone({
           </div>
         </div>
 
-        {/* Recommendations (when collapsed) */}
         {!expanded && recommendations.length > 0 && (
           <div className="text-xs text-muted-foreground mt-2">
             {recommendations[0]}
@@ -228,10 +302,8 @@ export function SmartDomainZone({
         )}
       </CardHeader>
 
-      {/* Content - Only shown when expanded */}
       {expanded && (
         <CardContent className="relative pt-0 space-y-4">
-          {/* Recommendations (when expanded) */}
           {recommendations.length > 0 && (
             <div className="space-y-1">
               {recommendations.map((rec, idx) => (
@@ -239,14 +311,13 @@ export function SmartDomainZone({
                   key={idx}
                   className="text-xs text-muted-foreground flex items-start gap-2 p-2 rounded-md bg-muted/30"
                 >
-                  <span className="text-primary">•</span>
+                  <span className="text-primary">·</span>
                   <span>{rec}</span>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Clusters and Features */}
           <div className="space-y-4">
             {clusters.map((cluster) => {
               const clusterFeatures = features.filter(f => f.cluster === cluster);
@@ -266,7 +337,6 @@ export function SmartDomainZone({
             })}
           </div>
 
-          {/* View All Button (optional) */}
           {features.length > 12 && (
             <Button
               variant="outline"
