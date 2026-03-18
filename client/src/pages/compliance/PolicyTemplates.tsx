@@ -86,7 +86,12 @@ export function PolicyTemplatesTab() {
  const [sortBy, setSortBy] = useState<string>("downloads");
 
  const { data: templatesData, isLoading } = useQuery<TemplatesResponse>({
- queryKey: ['/api/template-library/policies', { sort: sortBy }]});
+ queryKey: ['/api/template-library/policies', sortBy],
+ queryFn: async () => {
+ const res = await fetch(`/api/template-library/policies?sort=${encodeURIComponent(sortBy)}`, { credentials: "include" });
+ if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+ return res.json();
+ }});
 
  const { data: categoriesData } = useQuery<CategoriesResponse>({
  queryKey: ['/api/template-library/policies/categories']});

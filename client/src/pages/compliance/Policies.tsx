@@ -13,7 +13,7 @@ import {
  DialogDescription,
  DialogHeader,
  DialogTitle,
- DialogTrigger} from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
  Select,
  SelectContent,
@@ -415,8 +415,8 @@ export default function Policies() {
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <Package className="h-4 w-4 mr-2" /> )}
  Export All
- </Button> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-create-policy" className="flex-1 md:flex-none" data-tour-step="policy-create"> <Plus className="h-4 w-4 mr-2" /> Create Policy
- </Button> </DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Create New Policy</DialogTitle> <DialogDescription> Draft a new policy document for your privacy program
+ </Button><Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}><Button data-testid="button-create-policy" className="flex-1 md:flex-none" data-tour-step="policy-create" onClick={() => setIsCreateDialogOpen(true)}><Plus className="h-4 w-4 mr-2" /> Create Policy
+ </Button><DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Create New Policy</DialogTitle> <DialogDescription> Draft a new policy document for your privacy program
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={form.control}
  name="title"
@@ -562,8 +562,8 @@ export default function Policies() {
  size="sm"
  asChild
  data-testid={`button-view-policy-${policy.id}`}
- > <Link href={`/policies/${policy.id}`}> <Eye className="h-4 w-4 mr-1" /> View
- </Link> </Button> <Button
+ ><Link href={`/policies/${policy.id}`}><Eye className="h-4 w-4 mr-1" /> View
+ </Link></Button> <Button
  variant="outline"
  size="sm"
  onClick={() => handleEditOpen(policy)}
