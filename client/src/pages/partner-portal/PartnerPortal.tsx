@@ -284,8 +284,8 @@ function SkeletonCard() {
 function ErrorDisplay({ message, showApplyLink = false }: { message: string; showApplyLink?: boolean }) {
  return (
  <div className="flex flex-col items-center justify-center p-8 text-center"> <AlertCircle className="h-12 w-12 text-destructive mb-4" /> <h3 className="text-lg font-semibold mb-2">Access Restricted</h3> <p className="text-muted-foreground mb-4">{message}</p> {showApplyLink && (
- <Button asChild data-testid="button-apply-partner"> <Link href="/partners/apply"> <UserPlus className="h-4 w-4 mr-2" /> Apply to Become a Partner
- </Link> </Button> )}
+ <Button asChild data-testid="button-apply-partner"><Link href="/partners/apply"> <UserPlus className="h-4 w-4 mr-2" /> Apply to Become a Partner
+ </Link></Button> )}
  </div> );
 }
 
@@ -1785,8 +1785,8 @@ export default function PartnerPortal() {
  </div> )}
  </div> </div> </CardContent> </Card> )}
 
- <Card className="hover-elevate" data-testid="card-quick-actions"> <CardHeader className="pb-2"> <CardTitle>Quick Actions</CardTitle> </CardHeader> <CardContent className="space-y-3"> <Button asChild className="w-full justify-start" data-testid="button-submit-client"> <Link href="/partners/submit-client"> <UserPlus className="h-4 w-4 mr-2" /> Submit New Client
- </Link> </Button> <Button 
+ <Card className="hover-elevate" data-testid="card-quick-actions"> <CardHeader className="pb-2"> <CardTitle>Quick Actions</CardTitle> </CardHeader> <CardContent className="space-y-3"> <Button asChild className="w-full justify-start" data-testid="button-submit-client"><Link href="/partners/submit-client"> <UserPlus className="h-4 w-4 mr-2" /> Submit New Client
+ </Link></Button> <Button 
  variant="outline" 
  className="w-full justify-start" 
  data-testid="button-download-materials"
@@ -1798,8 +1798,8 @@ export default function PartnerPortal() {
  data-testid="button-view-certifications"
  onClick={() => navigate("/partner/certifications")}
  > <GraduationCap className="h-4 w-4 mr-2" /> View Certification Progress
- </Button> </CardContent> </Card> </div> <Card data-testid="card-client-submissions"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Client Submissions</CardTitle> </div> <Button asChild size="sm" data-testid="button-new-submission"> <Link href="/partners/submit-client"> <UserPlus className="h-4 w-4 mr-2" /> New Submission
- </Link> </Button> </CardHeader> <CardContent> {submissionsLoading ? (
+ </Button> </CardContent> </Card> </div> <Card data-testid="card-client-submissions"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Client Submissions</CardTitle> </div> <Button asChild size="sm" data-testid="button-new-submission"><Link href="/partners/submit-client"> <UserPlus className="h-4 w-4 mr-2" /> New Submission
+ </Link></Button> </CardHeader> <CardContent> {submissionsLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-12 w-full" /> ))}
  </div> ) : (

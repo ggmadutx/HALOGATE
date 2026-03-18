@@ -255,22 +255,22 @@ export default function TenantHealthMonitoring() {
  disabled={exemptMutation.isPending}
  data-testid={`switch-exempt-${tenant.tenantId}`}
  /> </TableCell> <TableCell> {tenant.isThrottled ? (
- <Tooltip> <TooltipTrigger asChild> <Button
+ <Tooltip> <TooltipTrigger asChild><Button
  size="sm"
  variant="outline"
  onClick={() => unthrottleMutation.mutate(tenant.tenantId)}
  disabled={unthrottleMutation.isPending}
  data-testid={`button-unthrottle-${tenant.tenantId}`}
  > <ZapOff className="h-4 w-4 mr-1" /> Unthrottle
- </Button> </TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Remove rate limiting. This tenant will resume normal API access.</p> </TooltipContent> </Tooltip> ) : (
- <Tooltip> <TooltipTrigger asChild> <Button
+ </Button></TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Remove rate limiting. This tenant will resume normal API access.</p> </TooltipContent> </Tooltip> ) : (
+ <Tooltip> <TooltipTrigger asChild><Button
  size="sm"
  variant="destructive"
  onClick={() => throttleMutation.mutate(tenant.tenantId)}
  disabled={throttleMutation.isPending}
  data-testid={`button-throttle-${tenant.tenantId}`}
  > <Zap className="h-4 w-4 mr-1" /> Throttle
- </Button> </TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Apply rate limiting to reduce this tenant's API request rate. Protects other tenants from noisy neighbor impact.</p> </TooltipContent> </Tooltip> )}
+ </Button></TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Apply rate limiting to reduce this tenant's API request rate. Protects other tenants from noisy neighbor impact.</p> </TooltipContent> </Tooltip> )}
  </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> <Card data-testid="card-active-anomalies"> <CardHeader> <CardTitle className="flex items-center gap-2"> <HeartPulse className="h-5 w-5" /> Active Anomalies
@@ -328,22 +328,22 @@ export default function TenantHealthMonitoring() {
  disabled={exemptMutation.isPending}
  data-testid={`switch-all-exempt-${tenant.tenantId}`}
  /> </TableCell> <TableCell> {tenant.isThrottled ? (
- <Tooltip> <TooltipTrigger asChild> <Button
+ <Tooltip> <TooltipTrigger asChild><Button
  size="sm"
  variant="outline"
  onClick={() => unthrottleMutation.mutate(tenant.tenantId)}
  disabled={unthrottleMutation.isPending}
  data-testid={`button-all-unthrottle-${tenant.tenantId}`}
  > <ZapOff className="h-4 w-4 mr-1" /> Unthrottle
- </Button> </TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Remove rate limiting. This tenant will resume normal API access.</p> </TooltipContent> </Tooltip> ) : (
- <Tooltip> <TooltipTrigger asChild> <Button
+ </Button></TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Remove rate limiting. This tenant will resume normal API access.</p> </TooltipContent> </Tooltip> ) : (
+ <Tooltip> <TooltipTrigger asChild><Button
  size="sm"
  variant="outline"
  onClick={() => throttleMutation.mutate(tenant.tenantId)}
  disabled={throttleMutation.isPending}
  data-testid={`button-all-throttle-${tenant.tenantId}`}
  > <Zap className="h-4 w-4 mr-1" /> Throttle
- </Button> </TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Apply rate limiting to reduce this tenant's API request rate. Protects other tenants from noisy neighbor impact.</p> </TooltipContent> </Tooltip> )}
+ </Button></TooltipTrigger> <TooltipContent side="left" className="max-w-xs"> <p>Apply rate limiting to reduce this tenant's API request rate. Protects other tenants from noisy neighbor impact.</p> </TooltipContent> </Tooltip> )}
  </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="morning-pulse" data-testid="tabcontent-morning-pulse"> <MorningPulseContent /> </TabsContent> </Tabs> </div> );

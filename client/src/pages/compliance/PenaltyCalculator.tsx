@@ -342,8 +342,8 @@ export default function PenaltyCalculator() {
  </div> );
  })}
  </CardContent> </Card> <Card className="bg-primary/5 border-primary/20"> <CardContent className="pt-6"> <div className="flex flex-col md:flex-row items-center justify-between gap-6"> <div> <h3 className="text-xl font-semibold mb-2">Avoid these penalties entirely</h3> <p className="text-muted-foreground"> Halogate costs a fraction of potential fines. Get compliant for less than {formatCurrency(Math.min(totalMaxPenalty * 0.001, 100000))}/year.
- </p> </div> <div className="flex gap-3 flex-wrap"> <Button variant="outline" asChild data-testid="button-gap-assessment"> <Link href="/request-demo"> <FileText className="mr-2 h-4 w-4" /> Free Assessment
- </Link> </Button> <Button asChild data-testid="button-start-pilot"> <Link href="/request-demo"> Get Started <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </div> </CardContent> </Card> </div> </div> </div> </main> </div> );
+ </p> </div> <div className="flex gap-3 flex-wrap"> <Button variant="outline" asChild data-testid="button-gap-assessment"><Link href="/request-demo"> <FileText className="mr-2 h-4 w-4" /> Free Assessment
+ </Link></Button> <Button asChild data-testid="button-start-pilot"><Link href="/request-demo"> Get Started <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </div> </CardContent> </Card> </div> </div> </div> </main> </div> );
 
  if (user) {
  return content;

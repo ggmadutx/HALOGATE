@@ -245,12 +245,10 @@ function RecommendationCard({
             asChild
             size="sm"
             data-testid={`button-action-${recommendation.id}`}
-          >
-            <Link href={recommendation.actionUrl}>
+          ><Link href={recommendation.actionUrl}>
               {recommendation.actionLabel || "Take Action"}
               <ArrowRight className="w-3 h-3 ml-1" />
-            </Link>
-          </Button>
+            </Link></Button>
         )}
         <Button
           variant="outline"

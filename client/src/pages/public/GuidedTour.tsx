@@ -253,7 +253,7 @@ export default function GuidedTour() {
  alt="Halogate logo" 
  className="h-10 w-10 rounded-lg object-cover"
  /> <span className="font-bold text-lg tracking-tight">Halogate</span> </div> </Link> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="hidden sm:flex" data-testid="badge-step-indicator"> Step {currentIndex + 1} of {totalSteps}
- </Badge> <ThemeToggle /> <Button asChild variant="ghost" size="icon" data-testid="button-close-tour" aria-label="Close"> <Link href="/"> <X className="h-5 w-5" /> </Link> </Button> </div> </div> <div className="px-6 pb-2"> <Progress value={progressPercent} className="h-1" data-testid="progress-tour" /> </div> </header> <main className="max-w-6xl mx-auto px-6 py-12"> <AnimatePresence mode="wait"> <motion.div
+ </Badge> <ThemeToggle /> <Button asChild variant="ghost" size="icon" data-testid="button-close-tour" aria-label="Close"><Link href="/"> <X className="h-5 w-5" /> </Link></Button> </div> </div> <div className="px-6 pb-2"> <Progress value={progressPercent} className="h-1" data-testid="progress-tour" /> </div> </header> <main className="max-w-6xl mx-auto px-6 py-12"> <AnimatePresence mode="wait"> <motion.div
  key={currentStep}
  initial={{ opacity: 0, x: 50 }}
  animate={{ opacity: 1, x: 0 }}
@@ -301,8 +301,8 @@ export default function GuidedTour() {
  </div> <div> {!isLastStep ? (
  <Button onClick={goToNext} data-testid="button-next"> Next
  <ArrowRight className="h-4 w-4 ml-2" /> </Button> ) : (
- <Button asChild data-testid="button-request-demo-footer"> <Link href="/request-demo"> Get Started
- <ArrowRight className="h-4 w-4 ml-2" /> </Link> </Button> )}
+ <Button asChild data-testid="button-request-demo-footer"><Link href="/request-demo"> Get Started
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> )}
  </div> </motion.div> </main> </div> );
 }
 
@@ -375,9 +375,9 @@ function CompletionScreen({ isAuthenticated, onComplete, onSkip }: CompletionScr
  <> <Button size="lg" onClick={onComplete} data-testid="button-complete-tour"> <Rocket className="h-4 w-4 mr-2" /> Complete Tour & Go to Dashboard
  </Button> <Button size="lg" variant="outline" onClick={onSkip} data-testid="button-skip-tour"> <SkipForward className="h-4 w-4 mr-2" /> Skip Tour
  </Button> </> ) : (
- <> <Button size="lg" asChild data-testid="button-request-demo-cta"> <Link href="/request-demo"> Get Started
- <ArrowRight className="h-4 w-4 ml-2" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-view-pricing"> <Link href="/pricing"> View Pricing
- </Link> </Button> </> )}
- <Button size="lg" variant="ghost" asChild data-testid="button-back-home"> <Link href="/"> <Home className="h-4 w-4 mr-2" /> Back to Home
- </Link> </Button> </div> <div className="pt-8 border-t max-w-2xl mx-auto"> <p className="text-sm text-muted-foreground">Have questions? Our team is ready to</p> <div className="flex items-center justify-center gap-6 mt-4 text-sm"> <div className="flex items-center gap-2"> <Lock className="h-4 w-4 text-primary" /> <span>Security-First Design</span> </div> <div className="flex items-center gap-2"> <Globe className="h-4 w-4 text-primary" /> <span>GDPR-Aligned Practices</span> </div> <div className="flex items-center gap-2"> <Zap className="h-4 w-4 text-primary" /> <span>Cloud-Native Platform</span> </div> </div> </div> </div> );
+ <> <Button size="lg" asChild data-testid="button-request-demo-cta"><Link href="/request-demo"> Get Started
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-view-pricing"><Link href="/pricing"> View Pricing
+ </Link></Button> </> )}
+ <Button size="lg" variant="ghost" asChild data-testid="button-back-home"><Link href="/"> <Home className="h-4 w-4 mr-2" /> Back to Home
+ </Link></Button> </div> <div className="pt-8 border-t max-w-2xl mx-auto"> <p className="text-sm text-muted-foreground">Have questions? Our team is ready to</p> <div className="flex items-center justify-center gap-6 mt-4 text-sm"> <div className="flex items-center gap-2"> <Lock className="h-4 w-4 text-primary" /> <span>Security-First Design</span> </div> <div className="flex items-center gap-2"> <Globe className="h-4 w-4 text-primary" /> <span>GDPR-Aligned Practices</span> </div> <div className="flex items-center gap-2"> <Zap className="h-4 w-4 text-primary" /> <span>Cloud-Native Platform</span> </div> </div> </div> </div> );
 }

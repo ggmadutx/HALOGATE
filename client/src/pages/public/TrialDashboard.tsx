@@ -117,8 +117,8 @@ export default function TrialDashboard() {
  alt="Halogate"
  className="h-10 w-10 rounded-lg object-cover"
  /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-4"> <Badge variant="outline" className="gap-2" data-testid="badge-trial-days"> <Clock className="w-3 h-3" /> {trialDaysRemaining} days remaining
- </Badge> <Button variant="default" size="sm" asChild data-testid="button-upgrade-header"> <Link href="/pricing">Upgrade</Link> </Button> <ThemeToggle /> </div> </div> </header> <Alert className="rounded-none border-x-0 bg-amber-500/10 border-amber-500/20" data-testid="alert-trial-limitations"> <AlertTriangle className="h-4 w-4 text-amber-500" /> <AlertDescription className="flex items-center justify-between"> <span className="text-amber-600 dark:text-amber-400"> Trial includes limited features. Upgrade for full access to all compliance tools.
- </span> <Button variant="ghost" className="text-amber-600 dark:text-amber-400 p-0 h-auto" asChild> <Link href="/pricing" data-testid="link-view-plans"> View Plans <ChevronRight className="w-4 h-4 ml-1" /> </Link> </Button> </AlertDescription> </Alert> <main className="py-8 px-6"> <div className="max-w-7xl mx-auto space-y-8"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-welcome"> Welcome to your trial!
+ </Badge> <Button variant="default" size="sm" asChild data-testid="button-upgrade-header"><Link href="/pricing">Upgrade</Link></Button> <ThemeToggle /> </div> </div> </header> <Alert className="rounded-none border-x-0 bg-amber-500/10 border-amber-500/20" data-testid="alert-trial-limitations"> <AlertTriangle className="h-4 w-4 text-amber-500" /> <AlertDescription className="flex items-center justify-between"> <span className="text-amber-600 dark:text-amber-400"> Trial includes limited features. Upgrade for full access to all compliance tools.
+ </span> <Button variant="ghost" className="text-amber-600 dark:text-amber-400 p-0 h-auto" asChild><Link href="/pricing" data-testid="link-view-plans"> View Plans <ChevronRight className="w-4 h-4 ml-1" /> </Link></Button> </AlertDescription> </Alert> <main className="py-8 px-6"> <div className="max-w-7xl mx-auto space-y-8"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-welcome"> Welcome to your trial!
  </h1> <p className="text-muted-foreground mt-1"> You have {trialDaysRemaining} days to explore Halogate's compliance platform.
  </p> </div> </div> <Card className="p-4 flex items-center gap-4 min-w-[200px]" data-testid="card-trial-countdown"> <div className="p-3 rounded-full bg-primary/10"> <Clock className="w-6 h-6 text-primary" /> </div> <div> <p className="text-2xl font-bold" data-testid="text-days-remaining"> {trialDaysRemaining}
  </p> <p className="text-sm text-muted-foreground">Days left</p> </div> </Card> </div> <Card data-testid="card-quick-start"> <CardHeader> <CardTitle className="flex items-center gap-2"> <ClipboardCheck className="w-5 h-5 text-primary" /> Quick Start Checklist
@@ -147,16 +147,16 @@ export default function TrialDashboard() {
  asChild
  className="shrink-0"
  data-testid={`button-${item.id}`}
- > <Link href={item.href}> <item.icon className="w-4 h-4 mr-2" /> Start
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </div> ))}
+ ><Link href={item.href}> <item.icon className="w-4 h-4 mr-2" /> Start
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </div> ))}
  </div> </CardContent> </Card> <div> <h2 className="text-xl font-semibold mb-4">Explore Features</h2> <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"> {featureCards.map((feature) => (
  <Card
  key={feature.title}
  className="hover-elevate transition-colors"
  data-testid={`feature-card-${feature.title.toLowerCase().replace(/\s+/g, "-")}`}
  > <CardHeader className="pb-2"> <div className="flex items-center gap-3"> <div className="p-2 rounded-md bg-primary/10"> <feature.icon className="w-5 h-5 text-primary" /> </div> <CardTitle className="text-base">{feature.title}</CardTitle> </div> </CardHeader> <CardContent className="space-y-4"> <p className="text-sm text-muted-foreground"> {feature.description}
- </p> <Button variant="outline" size="sm" asChild className="w-full"> <Link href={feature.href}> Explore
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </CardContent> </Card> ))}
- </div> </div> <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20" data-testid="card-upgrade-cta"> <CardContent className="py-8"> <div className="flex flex-col md:flex-row items-center justify-between gap-6"> <div className="flex items-center gap-4"> <div className="p-3 rounded-full bg-primary/20"> <Lock className="w-6 h-6 text-primary" /> </div> <div> <h3 className="text-lg font-semibold">Ready to go live?</h3> <p className="text-muted-foreground">Unlock unlimited access to all compliance</p> </div> </div> <Button size="lg" asChild data-testid="button-view-pricing"> <Link href="/pricing"> View Pricing
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </div> </CardContent> </Card> </div> </main> </div> );
+ </p> <Button variant="outline" size="sm" asChild className="w-full"><Link href={feature.href}> Explore
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </CardContent> </Card> ))}
+ </div> </div> <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20" data-testid="card-upgrade-cta"> <CardContent className="py-8"> <div className="flex flex-col md:flex-row items-center justify-between gap-6"> <div className="flex items-center gap-4"> <div className="p-3 rounded-full bg-primary/20"> <Lock className="w-6 h-6 text-primary" /> </div> <div> <h3 className="text-lg font-semibold">Ready to go live?</h3> <p className="text-muted-foreground">Unlock unlimited access to all compliance</p> </div> </div> <Button size="lg" asChild data-testid="button-view-pricing"><Link href="/pricing"> View Pricing
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </div> </CardContent> </Card> </div> </main> </div> );
 }

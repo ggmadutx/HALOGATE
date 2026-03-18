@@ -235,8 +235,8 @@ export default function HalogateTrust() {
  className="text-emerald-400"
  asChild
  data-testid="link-csa-star-registry"
- > <a href="https://cloudsecurityalliance.org/star/registry/halogate" target="_blank" rel="noreferrer"> <ExternalLink className="h-3 w-3 mr-1" /> View on CSA STAR Registry
- </a> </Button> </div> </CardHeader> <CardContent> <div className="relative"> <div className="absolute left-[11px] top-0 bottom-0 w-0.5 bg-[#2D3F54]" /> <div className="space-y-4"> {csaStarMilestones.map((milestone, idx) => {
+ ><a href="https://cloudsecurityalliance.org/star/registry/halogate" target="_blank" rel="noreferrer"> <ExternalLink className="h-3 w-3 mr-1" /> View on CSA STAR Registry
+ </a></Button> </div> </CardHeader> <CardContent> <div className="relative"> <div className="absolute left-[11px] top-0 bottom-0 w-0.5 bg-[#2D3F54]" /> <div className="space-y-4"> {csaStarMilestones.map((milestone, idx) => {
  const colors = getStatusColor(milestone.status);
  return (
  <div key={milestone.id} className="relative flex gap-4" data-testid={`milestone-csa-${milestone.id}`}> {/* Timeline dot */}
@@ -303,8 +303,8 @@ export default function HalogateTrust() {
  })}
  </div> </div> </CardContent> </Card> {/* Journey Summary */}
  <div className="mt-8 p-6 rounded-lg bg-gradient-to-r from-[#64FFDA]/10 to-blue-500/10 border border-[#64FFDA]/20"> <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"> <div> <h3 className="text-lg font-semibold text-[#E8EEF2] mb-1">Why We Share Our Progress</h3> <p className="text-sm text-[#A0B1C0]"> We believe in transparency. As a compliance platform, we hold ourselves to the same standards we help our customers achieve.
- </p> </div> <Button asChild variant="default" className="flex-shrink-0" data-testid="button-case-study-cta"> <Link href="/case-studies/compliance-journey"> Read Our Full Story
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </div> </div> </section> {/* Security Controls */}
+ </p> </div> <Button asChild variant="default" className="flex-shrink-0" data-testid="button-case-study-cta"><Link href="/case-studies/compliance-journey"> Read Our Full Story
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </div> </div> </section> {/* Security Controls */}
  <section className="py-12 px-4 sm:px-6 border-t border-[#2D3F54]"> <div className="max-w-4xl mx-auto"> <h2 className="text-2xl font-bold text-[#E8EEF2] mb-6 flex items-center gap-2"> <Shield className="h-6 w-6 text-[#64FFDA]" /> Security Controls
  </h2> <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"> {securityControls.map((control) => (
  <Card key={control.title} className="bg-[#1A2332] border-[#2D3F54]"> <CardContent className="p-4"> <control.icon className="h-5 w-5 text-[#64FFDA] mb-2" /> <h3 className="font-semibold text-[#E8EEF2] mb-1">{control.title}</h3> <p className="text-sm text-[#A0B1C0]">{control.desc}</p> </CardContent> </Card> ))}
@@ -354,8 +354,8 @@ export default function HalogateTrust() {
  className="text-[#64FFDA] border-[#64FFDA]/30 hover:bg-[#64FFDA]/10"
  asChild
  data-testid="button-request-audit-package"
- > <a href="mailto:support@halogate.io?subject=Audit%20Package%20Request&body=I%20would%20like%20to%20request%20access%20to%20the%20Halogate%20audit%20package%20for%20due%20diligence%20review."> <FileText className="h-3 w-3 mr-1" /> Request Audit Package
- </a> </Button> </div> </div> </CardContent> </Card> {/* Live Blockchain Anchoring */}
+ ><a href="mailto:support@halogate.io?subject=Audit%20Package%20Request&body=I%20would%20like%20to%20request%20access%20to%20the%20Halogate%20audit%20package%20for%20due%20diligence%20review."> <FileText className="h-3 w-3 mr-1" /> Request Audit Package
+ </a></Button> </div> </div> </CardContent> </Card> {/* Live Blockchain Anchoring */}
  <Card className="bg-[#1A2332] border-[#2D3F54] mb-6" data-testid="card-blockchain-anchoring"> <CardHeader className="pb-3"> <CardTitle className="text-[#E8EEF2] text-lg flex items-center gap-2"> <Link2 className="h-5 w-5 text-[#64FFDA]" /> Live Blockchain Anchoring
  </CardTitle> </CardHeader> <CardContent> <div className="grid md:grid-cols-2 gap-4 mb-4"> {[
  { type: "Governance Framework", count: "56 documents", chain: "Ethereum Sepolia", block: "7,841,523", txHash: "0x9f8e7d6c5b4a3210fedcba9876543210fedcba9876543210fedcba9876543210", explorer: "https://sepolia.etherscan.io/tx/" },
@@ -408,14 +408,14 @@ export default function HalogateTrust() {
  </div> </div> </section> {/* Documentation */}
  <section className="py-12 px-4 sm:px-6 border-t border-[#2D3F54]"> <div className="max-w-4xl mx-auto"> <h2 className="text-2xl font-bold text-[#E8EEF2] mb-6 flex items-center gap-2"> <BookOpen className="h-6 w-6 text-[#64FFDA]" /> Public Documentation
  </h2> <div className="grid md:grid-cols-2 gap-4"> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Security & Privacy Posture</h3> <p className="text-sm text-[#A0B1C0] mb-3"> security documentation and practices
- </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-security-posture"> <Link href="/security-posture"> View Document
- <ExternalLink className="ml-2 h-3 w-3" /> </Link> </Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Compliance Journey Case Study</h3> <p className="text-sm text-[#A0B1C0] mb-3"> How we built SOC 2-ready infrastructure in 30 days
- </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-case-study"> <Link href="/case-studies/compliance-journey"> Read Case Study
- <ExternalLink className="ml-2 h-3 w-3" /> </Link> </Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Subprocessors</h3> <p className="text-sm text-[#A0B1C0] mb-3"> Third-party service providers and data processing
- </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-subprocessors"> <Link href="/legal/subprocessors"> View List
- <ExternalLink className="ml-2 h-3 w-3" /> </Link> </Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Service Level Agreement</h3> <p className="text-sm text-[#A0B1C0] mb-3"> Uptime commitments and support response times
- </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-sla"> <Link href="/legal/sla"> View SLA
- <ExternalLink className="ml-2 h-3 w-3" /> </Link> </Button> </div> </div> </CardContent> </Card> </div> </div> </section> {/* Contact */}
+ </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-security-posture"><Link href="/security-posture"> View Document
+ <ExternalLink className="ml-2 h-3 w-3" /> </Link></Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Compliance Journey Case Study</h3> <p className="text-sm text-[#A0B1C0] mb-3"> How we built SOC 2-ready infrastructure in 30 days
+ </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-case-study"><Link href="/case-studies/compliance-journey"> Read Case Study
+ <ExternalLink className="ml-2 h-3 w-3" /> </Link></Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Subprocessors</h3> <p className="text-sm text-[#A0B1C0] mb-3"> Third-party service providers and data processing
+ </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-subprocessors"><Link href="/legal/subprocessors"> View List
+ <ExternalLink className="ml-2 h-3 w-3" /> </Link></Button> </div> </div> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54] hover:border-[#64FFDA]/30 transition-colors"> <CardContent className="p-4"> <div className="flex items-start justify-between"> <div className="flex-1"> <h3 className="font-semibold text-[#E8EEF2] mb-1">Service Level Agreement</h3> <p className="text-sm text-[#A0B1C0] mb-3"> Uptime commitments and support response times
+ </p> <Button variant="ghost" size="sm" asChild className="text-[#64FFDA] hover:text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-sla"><Link href="/legal/sla"> View SLA
+ <ExternalLink className="ml-2 h-3 w-3" /> </Link></Button> </div> </div> </CardContent> </Card> </div> </div> </section> {/* Contact */}
  <section className="py-12 px-4 sm:px-6 border-t border-[#2D3F54]"> <div className="max-w-4xl mx-auto"> <Card className="bg-[#1A2332] border-[#2D3F54]"> <CardHeader> <CardTitle className="text-[#E8EEF2]">Questions About Our Security?</CardTitle> </CardHeader> <CardContent> <p className="text-[#A0B1C0] mb-4"> We're happy to discuss our security practices, compliance program, or answer any questions
  about our trust center.
  </p> <div className="flex flex-col sm:flex-row gap-4"> <div className="flex-1 p-4 rounded-lg bg-[#0D1117]/50 border border-[#2D3F54]"> <h4 className="font-medium text-[#E8EEF2] mb-2">Security & Compliance</h4> <a
@@ -426,7 +426,7 @@ export default function HalogateTrust() {
  </a> </div> <div className="flex-1 p-4 rounded-lg bg-[#0D1117]/50 border border-[#2D3F54]"> <h4 className="font-medium text-[#E8EEF2] mb-2">Location</h4> <p className="text-sm text-[#A0B1C0]">Dallas, Texas 75228</p> <p className="text-xs text-[#A0B1C0] mt-1">Governing Law: State of Texas, USA</p> </div> </div> </CardContent> </Card> </div> </section> {/* Footer CTA */}
  <section className="py-16 px-4 sm:px-6 border-t border-[#2D3F54] bg-gradient-to-b from-transparent to-[#1A2332]/30"> <div className="max-w-4xl mx-auto text-center"> <h2 className="text-3xl font-bold text-[#E8EEF2] mb-4"> We Practice What We Preach
  </h2> <p className="text-lg text-[#A0B1C0] mb-8"> See how we used our own platform to achieve compliance readiness in 30 days.
- </p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button asChild size="lg" className="bg-[#64FFDA] text-[#0d1117] hover:bg-[#64FFDA]/90" data-testid="button-compliance-journey"> <Link href="/case-studies/compliance-journey"> Read Our Compliance Journey
- <BookOpen className="ml-2 h-4 w-4" /> </Link> </Button> <Button asChild variant="outline" size="lg" className="border-[#64FFDA]/30 text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-request-demo"> <Link href="/request-demo"> Request a Demo
- <ExternalLink className="ml-2 h-4 w-4" /> </Link> </Button> </div> </div> </section> </div> </PublicLayout> );
+ </p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button asChild size="lg" className="bg-[#64FFDA] text-[#0d1117] hover:bg-[#64FFDA]/90" data-testid="button-compliance-journey"><Link href="/case-studies/compliance-journey"> Read Our Compliance Journey
+ <BookOpen className="ml-2 h-4 w-4" /> </Link></Button> <Button asChild variant="outline" size="lg" className="border-[#64FFDA]/30 text-[#64FFDA] hover:bg-[#64FFDA]/10" data-testid="button-request-demo"><Link href="/request-demo"> Request a Demo
+ <ExternalLink className="ml-2 h-4 w-4" /> </Link></Button> </div> </div> </section> </div> </PublicLayout> );
 }

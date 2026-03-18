@@ -554,15 +554,13 @@ function FilterSection({
   return (
     <div className="flex flex-wrap items-center gap-3" data-testid="filter-section">
       <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2" data-testid="button-status-filter">
+        <PopoverTrigger asChild><Button variant="outline" size="sm" className="gap-2" data-testid="button-status-filter">
             <Filter className="h-4 w-4" />
             Status
             {statusFilter.length > 0 && (
               <Badge variant="secondary" className="ml-1">{statusFilter.length}</Badge>
             )}
-          </Button>
-        </PopoverTrigger>
+          </Button></PopoverTrigger>
         <PopoverContent className="w-48" align="start">
           <div className="space-y-2">
             {KANBAN_COLUMNS.map((status) => (

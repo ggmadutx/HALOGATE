@@ -233,8 +233,7 @@ export function ComplianceHealthScore() {
 
             <div className="grid grid-cols-2 gap-3">
               {scoreCategories.map((category) => (
-                <Button key={category.name} asChild variant="ghost" className="h-auto p-0 justify-start">
-                  <Link href={category.path}>
+                <Button key={category.name} asChild variant="ghost" className="h-auto p-0 justify-start"><Link href={category.path}>
                     <div 
                       className="p-3 rounded-md border hover-elevate cursor-pointer w-full"
                       data-testid={`link-health-${category.name.toLowerCase()}`}
@@ -246,8 +245,7 @@ export function ComplianceHealthScore() {
                         </div>
                         <Tooltip>
                           <TooltipTrigger>
-                            <Info className="w-3 h-3 text-muted-foreground" />
-                          </TooltipTrigger>
+                            <Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
                           <TooltipContent>
                             <p className="text-xs">{category.description}</p>
                           </TooltipContent>
@@ -263,8 +261,7 @@ export function ComplianceHealthScore() {
                         </span>
                       </div>
                     </div>
-                  </Link>
-                </Button>
+                  </Link></Button>
               ))}
             </div>
 
@@ -289,12 +286,10 @@ export function ComplianceHealthScore() {
               </div>
             )}
 
-            <Button asChild variant="outline" className="w-full" data-testid="button-view-details">
-              <Link href="/dashboard">
+            <Button asChild variant="outline" className="w-full" data-testid="button-view-details"><Link href="/dashboard">
                 View Detailed Analysis
                 <ArrowRight className="w-4 h-4 ml-2" />
-              </Link>
-            </Button>
+              </Link></Button>
           </>
         )}
       </CardContent>
@@ -334,8 +329,7 @@ export function ComplianceHealthWidget() {
   }
 
   return (
-    <Button asChild variant="ghost" className="h-auto p-2 justify-start">
-      <Link href="/dashboard">
+    <Button asChild variant="ghost" className="h-auto p-2 justify-start"><Link href="/dashboard">
         <div 
           className="flex items-center gap-3 cursor-pointer rounded-md"
           data-testid="widget-compliance-health"
@@ -348,7 +342,6 @@ export function ComplianceHealthWidget() {
             </Badge>
           </div>
         </div>
-      </Link>
-    </Button>
+      </Link></Button>
   );
 }

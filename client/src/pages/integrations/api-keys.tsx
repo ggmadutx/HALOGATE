@@ -284,7 +284,7 @@ function CreateKeyDialog({
  control={form.control}
  name="expiresAt"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Expiration Date (Optional)</FormLabel> <Popover open={calendarOpen} onOpenChange={setCalendarOpen}> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Expiration Date (Optional)</FormLabel> <Popover open={calendarOpen} onOpenChange={setCalendarOpen}> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className={cn(
  "w-full pl-3 text-left font-normal",
@@ -292,7 +292,7 @@ function CreateKeyDialog({
  )}
  data-testid="button-expiration-date"
  > {field.value ? format(field.value, "PPP") : "No expiration"}
- <CalendarIcon className="ml-auto h-4 w-4 opacity-50" /> </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ <CalendarIcon className="ml-auto h-4 w-4 opacity-50" /> </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={(date) => {

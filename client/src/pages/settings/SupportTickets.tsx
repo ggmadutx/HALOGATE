@@ -301,7 +301,7 @@ function KnowledgeBaseTab() {
  onClick={() => setSelectedCategory(null)}
  data-testid="kb-filter-all"
  > All
- <Badge variant="secondary" className="ml-1.5">{publishedArticles.length}</Badge> </Button> {allCategories.map((cat) => {
+ <Badge variant="secondary" className="ml-1.5">{publishedArticles.length}</Badge></Button> {allCategories.map((cat) => {
  const CatIcon = kbCategoryIcons[cat] || BookOpen;
  const count = publishedArticles.filter((a) => (a.category || "General") === cat).length;
  return (
@@ -312,7 +312,7 @@ function KnowledgeBaseTab() {
  onClick={() => setSelectedCategory(selectedCategory === cat ? null : cat)}
  data-testid={`kb-filter-${cat}`}
  > <CatIcon className="h-3.5 w-3.5 mr-1.5" /> {cat}
- <Badge variant="secondary" className="ml-1.5">{count}</Badge> </Button> );
+ <Badge variant="secondary" className="ml-1.5">{count}</Badge></Button> );
  })}
  </div> )}
 

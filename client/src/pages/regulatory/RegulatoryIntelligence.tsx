@@ -425,13 +425,13 @@ export default function RegulatoryIntelligence() {
  <div className="text-xs text-muted-foreground flex items-center gap-1"> <Calendar className="h-3 w-3" /> Compliance Deadline: {format(new Date(alert.effectiveDate), "MMMM d, yyyy")}
  </div> )}
  </div> {alert.sourceUrl && (
- <Button variant="outline" size="sm" asChild> <a 
+ <Button variant="outline" size="sm" asChild><a 
  href={alert.sourceUrl} 
  target="_blank" 
  rel="noopener noreferrer"
  data-testid={`link-alert-source-${alert.id}`}
  > <ExternalLink className="h-4 w-4 mr-2" /> View Source
- </a> </Button> )}
+ </a></Button> )}
  </div> </CollapsibleContent> </div> </Collapsible> );
  })}
  </div> </ScrollArea> )}
@@ -450,13 +450,13 @@ export default function RegulatoryIntelligence() {
  </div> </div> ))}
  </div> </ScrollArea> )}
  </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <Shield className="h-5 w-5" /> Quick Links
- </CardTitle> <CardDescription>Direct access to regulatory portals</CardDescription> </CardHeader> <CardContent className="space-y-2"> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32023R1114" target="_blank" rel="noopener noreferrer" data-testid="link-mica-regulation"> <FileText className="h-4 w-4 mr-2" /> MiCA Regulation (EU)
- </a> </Button> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://www.digital-operational-resilience-act.com/" target="_blank" rel="noopener noreferrer" data-testid="link-dora-info"> <FileText className="h-4 w-4 mr-2" /> DORA Information
- </a> </Button> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://gdpr-info.eu/" target="_blank" rel="noopener noreferrer" data-testid="link-gdpr-info"> <FileText className="h-4 w-4 mr-2" /> GDPR Official Text
- </a> </Button> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/guidance-rba-virtual-assets-2021.html" target="_blank" rel="noopener noreferrer" data-testid="link-fatf-guidance"> <FileText className="h-4 w-4 mr-2" /> FATF Travel Rule Guidance
- </a> </Button> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://www.aicpa.org/resources/article/soc-2" target="_blank" rel="noopener noreferrer" data-testid="link-soc2-info"> <FileText className="h-4 w-4 mr-2" /> SOC 2 Standards (AICPA)
- </a> </Button> <Button variant="outline" className="w-full justify-start" asChild> <a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer" data-testid="link-iso27001-info"> <FileText className="h-4 w-4 mr-2" /> ISO 27001 Information
- </a> </Button> </CardContent> </Card> </div> {/* Curated Regulatory Change Feed */}
+ </CardTitle> <CardDescription>Direct access to regulatory portals</CardDescription> </CardHeader> <CardContent className="space-y-2"> <Button variant="outline" className="w-full justify-start" asChild><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32023R1114" target="_blank" rel="noopener noreferrer" data-testid="link-mica-regulation"> <FileText className="h-4 w-4 mr-2" /> MiCA Regulation (EU)
+ </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.digital-operational-resilience-act.com/" target="_blank" rel="noopener noreferrer" data-testid="link-dora-info"> <FileText className="h-4 w-4 mr-2" /> DORA Information
+ </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://gdpr-info.eu/" target="_blank" rel="noopener noreferrer" data-testid="link-gdpr-info"> <FileText className="h-4 w-4 mr-2" /> GDPR Official Text
+ </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.fatf-gafi.org/en/publications/fatfrecommendations/documents/guidance-rba-virtual-assets-2021.html" target="_blank" rel="noopener noreferrer" data-testid="link-fatf-guidance"> <FileText className="h-4 w-4 mr-2" /> FATF Travel Rule Guidance
+ </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.aicpa.org/resources/article/soc-2" target="_blank" rel="noopener noreferrer" data-testid="link-soc2-info"> <FileText className="h-4 w-4 mr-2" /> SOC 2 Standards (AICPA)
+ </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer" data-testid="link-iso27001-info"> <FileText className="h-4 w-4 mr-2" /> ISO 27001 Information
+ </a></Button> </CardContent> </Card> </div> {/* Curated Regulatory Change Feed */}
  <RegulatoryChangeFeed /> {/* Related Tools */}
  <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Explore connected compliance features</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/maturity-assessment"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-maturity-assessment"> <div><p className="font-medium">Compliance Analytics</p><p className="text-sm text-muted-foreground">Measure and track compliance maturity</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regional-compliance"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regional-compliance"> <div><p className="font-medium">Regional Compliance</p><p className="text-sm text-muted-foreground">Jurisdiction-specific requirements</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/policy-workspace"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-policy-workspace"> <div><p className="font-medium">Policy Workspace</p><p className="text-sm text-muted-foreground">Draft and manage compliance policies</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU crypto and resilience regulations</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
 }

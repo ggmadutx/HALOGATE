@@ -57,8 +57,8 @@ export default function VerifyWidgetDemo() {
 
  return (
  <div className="min-h-screen bg-background"> {/* Header */}
- <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur-sm"> <div className="max-w-5xl mx-auto flex items-center justify-between gap-4 px-6 py-4"> <Link href="/" className="flex items-center gap-3"> <Shield className="h-7 w-7 text-primary" /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-3"> <Button variant="outline" size="sm" asChild> <Link href="/auditor-guide"> <FileCheck className="h-4 w-4 mr-1" /> Auditor Guide
- </Link> </Button> <Button size="sm" asChild> <a href="/login">Sign In <ArrowRight className="ml-1 h-4 w-4" /></a> </Button> </div> </div> </header> <main className="max-w-5xl mx-auto px-6 py-12 space-y-10"> {/* Hero */}
+ <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur-sm"> <div className="max-w-5xl mx-auto flex items-center justify-between gap-4 px-6 py-4"> <Link href="/" className="flex items-center gap-3"> <Shield className="h-7 w-7 text-primary" /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-3"> <Button variant="outline" size="sm" asChild><Link href="/auditor-guide"> <FileCheck className="h-4 w-4 mr-1" /> Auditor Guide
+ </Link></Button> <Button size="sm" asChild><a href="/login">Sign In <ArrowRight className="ml-1 h-4 w-4" /></a></Button> </div> </div> </header> <main className="max-w-5xl mx-auto px-6 py-12 space-y-10"> {/* Hero */}
  <div className="text-center space-y-3"> <Badge variant="outline" className="mb-2"> <Globe className="h-3 w-3 mr-1" /> Embeddable · Zero Dependencies · Vanilla JS
  </Badge> <h1 className="text-4xl font-bold tracking-tight"> Verification Widget
  </h1> <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Embed Bitcoin-anchored compliance verification directly on</p> </div> {/* Live preview section */}
@@ -110,7 +110,7 @@ export default function VerifyWidgetDemo() {
  ].map(({ icon: Icon, label, desc }) => (
  <div key={label} className="flex items-start gap-3 p-3 rounded-lg bg-muted/40"> <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" /> <div> <p className="font-medium text-sm">{label}</p> <p className="text-xs text-muted-foreground">{desc}</p> </div> </div> ))}
  </div> </CardContent> </Card> {/* CTA */}
- <div className="text-center space-y-4 py-6"> <p className="text-muted-foreground">Need the full verification API docs?</p> <div className="flex flex-col sm:flex-row gap-3 justify-center"> <Button asChild> <Link href="/auditor-guide"> <FileCheck className="h-4 w-4 mr-2" /> Auditor Verification Guide
- </Link> </Button> <Button variant="outline" asChild> <a href="https://halogate.io/api/public/verification" target="_blank" rel="noopener noreferrer"> <ExternalLink className="h-4 w-4 mr-2" /> Public API Reference
- </a> </Button> </div> </div> </main> </div> );
+ <div className="text-center space-y-4 py-6"> <p className="text-muted-foreground">Need the full verification API docs?</p> <div className="flex flex-col sm:flex-row gap-3 justify-center"> <Button asChild><Link href="/auditor-guide"> <FileCheck className="h-4 w-4 mr-2" /> Auditor Verification Guide
+ </Link></Button> <Button variant="outline" asChild><a href="https://halogate.io/api/public/verification" target="_blank" rel="noopener noreferrer"> <ExternalLink className="h-4 w-4 mr-2" /> Public API Reference
+ </a></Button> </div> </div> </main> </div> );
 }

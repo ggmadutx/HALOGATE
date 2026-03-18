@@ -273,7 +273,7 @@ export default function SovereignReporting() {
  <TableRow key={report.id} data-testid={`row-report-${report.id}`}> <TableCell className="font-medium" data-testid={`text-report-title-${report.id}`}> {report.title}
  </TableCell> <TableCell> <ReportTypeBadge type={report.reportType} /> </TableCell> <TableCell data-testid={`text-fiscal-year-${report.id}`}> {report.fiscalYear || "-"}
  </TableCell> <TableCell> <StatusBadge status={report.status} /> </TableCell> <TableCell className="text-sm text-muted-foreground" data-testid={`text-created-${report.id}`}> {report.createdAt ? format(new Date(report.createdAt), "MMM d, yyyy") : "-"}
- </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${report.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
+ </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" data-testid={`button-actions-${report.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
  onClick={() => handleViewDetails(report.id)}
  data-testid={`menu-view-${report.id}`}
  > <Eye className="h-4 w-4 mr-2" /> View Details

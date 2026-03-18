@@ -257,11 +257,11 @@ export default function ComprehensiveProgram() {
  </div> )}
  </div> {(item.guidanceLink || item.templateLink) && (
  <div className="flex gap-2 mt-3"> {item.guidanceLink && (
- <Button variant="outline" size="sm" asChild> <a href={item.guidanceLink}> <ExternalLink className="w-3 h-3 mr-1" /> Guidance
- </a> </Button> )}
+ <Button variant="outline" size="sm" asChild><a href={item.guidanceLink}> <ExternalLink className="w-3 h-3 mr-1" /> Guidance
+ </a></Button> )}
  {item.templateLink && (
- <Button variant="outline" size="sm" asChild> <a href={item.templateLink}> <ExternalLink className="w-3 h-3 mr-1" /> Template
- </a> </Button> )}
+ <Button variant="outline" size="sm" asChild><a href={item.templateLink}> <ExternalLink className="w-3 h-3 mr-1" /> Template
+ </a></Button> )}
  </div> )}
  </CardContent> </Card> );
  };
@@ -305,11 +305,11 @@ export default function ComprehensiveProgram() {
  > <Download className="w-4 h-4 mr-2" /> Export JSON
  </Button> </div> {/* Content Tabs */}
  <Tabs value={view} onValueChange={(v) => setView(v as any)}> <TabsList> <TabsTrigger value="roadmap">Implementation Roadmap</TabsTrigger> <TabsTrigger value="category">By Category</TabsTrigger> <TabsTrigger value="all">All Items</TabsTrigger> </TabsList> <TabsContent value="roadmap" className="mt-6"> <Accordion type="single" collapsible defaultValue="phase1"> <AccordionItem value="phase1"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="destructive">Phase 1: Critical</Badge> <span className="text-sm text-muted-foreground"> {criticalCompleted}/{program.criticalCount} completed
- </span> </div> </AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase1_critical.map(renderItem)}
+ </span> </div></AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase1_critical.map(renderItem)}
  </div> </AccordionContent> </AccordionItem> <AccordionItem value="phase2"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="warning">Phase 2: High Priority</Badge> <span className="text-sm text-muted-foreground"> {highCompleted}/{program.highCount} completed
- </span> </div> </AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase2_high.map(renderItem)}
+ </span> </div></AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase2_high.map(renderItem)}
  </div> </AccordionContent> </AccordionItem> <AccordionItem value="phase3"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="secondary">Phase 3: Medium Priority</Badge> <span className="text-sm text-muted-foreground"> {mediumCompleted}/{program.mediumCount} completed
- </span> </div> </AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase3_medium.map(renderItem)}
+ </span> </div></AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase3_medium.map(renderItem)}
  </div> </AccordionContent> </AccordionItem> </Accordion> </TabsContent> <TabsContent value="category" className="mt-6"> {Object.entries(program.itemsByCategory).map(([category, items]) => (
  <div key={category} className="mb-6"> <h3 className="text-lg font-semibold mb-3">{categoryLabels[category]}</h3> {items.map(renderItem)}
  </div> ))}

@@ -192,7 +192,7 @@ export default function PublicTrustCenter() {
  data-testid={`doc-${doc.id}`}
  > <div className="flex items-center gap-3"> <FileText className="h-5 w-5 text-muted-foreground shrink-0" /> <div> <h4 className="font-medium text-sm">{doc.title}</h4> <p className="text-xs text-muted-foreground">{doc.description}</p> </div> </div> <div className="flex items-center gap-2 shrink-0"> <Badge variant="outline" className="text-xs"> {doc.category}
  </Badge> {doc.fileUrl && doc.fileUrl !== "#" && (
- <Button variant="ghost" size="icon" asChild aria-label="Open link"> <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"> <ExternalLink className="h-4 w-4" /> </a> </Button> )}
+ <Button variant="ghost" size="icon" asChild aria-label="Open link"><a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"> <ExternalLink className="h-4 w-4" /> </a></Button> )}
  </div> </div> ))}
  </div> </CardContent> </Card> )}
 

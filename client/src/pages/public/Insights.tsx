@@ -176,6 +176,6 @@ export default function Insights() {
 
  {/* Subscribe for Updates */}
  <div className="mt-16 text-center" data-testid="section-subscribe"> <Card className="border-dashed bg-white/30 dark:bg-white/[0.01] border-gray-300 dark:border-white/10"> <CardContent className="py-12"> <Lightbulb className="mx-auto mb-4 h-12 w-12 text-gray-400 dark:text-gray-600" /> <h3 className="mb-2 text-lg font-semibold">Subscribe for Updates</h3> <p className="text-gray-600 dark:text-gray-400 mb-6"> Get notified when new research whitepapers and compliance guides are published.
- </p> <Button variant="outline" asChild data-testid="button-request-topic"> <Link href="/request-demo"> Request a Topic
- </Link> </Button> </CardContent> </Card> </div> </div> </div> </PublicLayout> );
+ </p> <Button variant="outline" asChild data-testid="button-request-topic"><Link href="/request-demo"> Request a Topic
+ </Link></Button> </CardContent> </Card> </div> </div> </div> </PublicLayout> );
 }

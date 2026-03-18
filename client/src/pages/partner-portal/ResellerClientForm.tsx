@@ -294,8 +294,8 @@ export default function ResellerClientForm() {
  }}
  data-testid="button-submit-another"
  > Submit Another Client
- </Button> <Button asChild data-testid="button-back-home"> <Link href="/partners/portal"> Back to Home
- </Link> </Button> </div> </div> </main> </div> );
+ </Button> <Button asChild data-testid="button-back-home"><Link href="/partners/portal"> Back to Home
+ </Link></Button> </div> </div> </main> </div> );
  }
 
  return (

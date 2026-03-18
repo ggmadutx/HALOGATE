@@ -1402,12 +1402,12 @@ export default function ReadinessPaths() {
  <Badge className="bg-blue-500 text-xs">In Progress</Badge> )}
  {status === "completed" && (
  <Badge className="bg-green-500 text-xs">Completed</Badge> )}
- </div> <p className="text-sm text-muted-foreground">{milestone.description}</p> </div> <div className="text-right text-sm text-muted-foreground"> <div>{milestone.steps.length} steps</div> <div>{totalHours}h</div> </div> </div> </AccordionTrigger> <AccordionContent> <div className="space-y-3 pl-12"> {milestone.steps.map((step, stepIndex) => (
+ </div> <p className="text-sm text-muted-foreground">{milestone.description}</p> </div> <div className="text-right text-sm text-muted-foreground"> <div>{milestone.steps.length} steps</div> <div>{totalHours}h</div> </div> </div></AccordionTrigger> <AccordionContent> <div className="space-y-3 pl-12"> {milestone.steps.map((step, stepIndex) => (
  <div key={step.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50" data-testid={`step-${step.id}`}> <div className="flex items-center justify-center w-6 h-6 rounded-full bg-background border text-xs font-medium"> {stepIndex + 1}
  </div> <div className="flex-1"> <div className="flex items-start justify-between gap-2"> <div> <p className="font-medium text-sm">{step.title}</p> <p className="text-sm text-muted-foreground mt-1">{step.description}</p> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="text-xs whitespace-nowrap"> <Clock className="h-3 w-3 mr-1" /> {step.estimatedHours}h
  </Badge> {step.featureLink && (
- <Button variant="ghost" size="sm" asChild data-testid={`link-feature-${step.id}`}> <Link href={step.featureLink}> {step.featureName}
- <ExternalLink className="h-3 w-3 ml-1" /> </Link> </Button> )}
+ <Button variant="ghost" size="sm" asChild data-testid={`link-feature-${step.id}`}><Link href={step.featureLink}> {step.featureName}
+ <ExternalLink className="h-3 w-3 ml-1" /> </Link></Button> )}
  </div> </div> </div> </div> ))}
  {status === "in_progress" && (
  <div className="pt-2"> <Button

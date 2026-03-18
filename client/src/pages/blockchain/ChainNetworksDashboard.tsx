@@ -145,7 +145,7 @@ function NetworkCard({ network }: { network: NetworkInfo }) {
  className="h-7 px-2 text-xs"
  asChild
  data-testid={`button-explorer-${network.network}`}
- > <a href={network.explorerUrl} target="_blank" rel="noopener noreferrer"> Explorer <ExternalLink className="h-3 w-3 ml-1" /> </a> </Button> </div> </CardContent> </Card> );
+ ><a href={network.explorerUrl} target="_blank" rel="noopener noreferrer"> Explorer <ExternalLink className="h-3 w-3 ml-1" /> </a></Button> </div> </CardContent> </Card> );
 }
 
 function CategorySection({ category, networks }: { category: keyof typeof CATEGORY_LABELS; networks: NetworkInfo[] }) {

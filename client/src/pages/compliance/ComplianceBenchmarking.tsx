@@ -180,8 +180,8 @@ export default function ComplianceBenchmarking() {
  alt="Halogate"
  className="h-10 w-10 rounded-lg object-cover"
  data-testid="img-logo-header"
- /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-sign-in"> <a href="/login"> Sign In
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> <section className="py-20 px-6" data-testid="section-hero"> <div className="max-w-7xl mx-auto text-center"> <Badge variant="outline" className="mb-6" data-testid="badge-sample-data"> <Info className="h-3 w-3 mr-1" /> Sample Benchmarks
+ /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-sign-in"><a href="/login"> Sign In
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </div> </header> <section className="py-20 px-6" data-testid="section-hero"> <div className="max-w-7xl mx-auto text-center"> <Badge variant="outline" className="mb-6" data-testid="badge-sample-data"> <Info className="h-3 w-3 mr-1" /> Sample Benchmarks
  </Badge> <h1
  className="text-4xl md:text-5xl font-bold tracking-tight mb-4"
  data-testid="text-hero-title"
@@ -193,8 +193,8 @@ export default function ComplianceBenchmarking() {
  className="text-sm text-muted-foreground max-w-xl mx-auto"
  data-testid="text-hero-disclaimer"
  >Based on aggregated, anonymized data from the</p> </div> </section> <BenchmarkingSections /> <section className="py-20 px-6" data-testid="section-cta"> <div className="max-w-4xl mx-auto text-center"> <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20"> <CardContent className="pt-10 pb-10"> <div className="p-3 rounded-full bg-primary/10 w-fit mx-auto mb-6"> <Target className="h-8 w-8 text-primary" /> </div> <h2 className="text-3xl font-bold tracking-tight mb-4"> Get Your Personalized Assessment
- </h2> <p className="text-muted-foreground max-w-xl mx-auto mb-8">See exactly where your organization stands and get</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button asChild size="lg" data-testid="button-compliance-calculator"> <Link href="/compliance-calculator"> <Shield className="mr-2 h-5 w-5" /> Start Compliance Calculator
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button asChild variant="outline" size="lg" data-testid="button-request-demo"> <Link href="/request-demo">Request Demo</Link> </Button> </div> </CardContent> </Card> </div> </section> <footer className="border-t py-8 px-6"> <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-3"> <img
+ </h2> <p className="text-muted-foreground max-w-xl mx-auto mb-8">See exactly where your organization stands and get</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button asChild size="lg" data-testid="button-compliance-calculator"><Link href="/compliance-calculator"> <Shield className="mr-2 h-5 w-5" /> Start Compliance Calculator
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button asChild variant="outline" size="lg" data-testid="button-request-demo"><Link href="/request-demo">Request Demo</Link></Button> </div> </CardContent> </Card> </div> </section> <footer className="border-t py-8 px-6"> <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-3"> <img
  src={halogateLogoUrl}
  alt="Halogate"
  className="h-8 w-8 rounded-lg object-cover"

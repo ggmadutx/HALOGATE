@@ -62,6 +62,6 @@ export default function ComplianceScorecardPage() {
  variant="outline"
  asChild
  className="border-primary-foreground/20 hover:bg-primary-foreground/10"
- > <Link href="/request-demo"> Book a Live Demo
- </Link> </Button> </div> </CardContent> </Card> </div> </div> </PublicLayout> );
+ ><Link href="/request-demo"> Book a Live Demo
+ </Link></Button> </div> </CardContent> </Card> </div> </div> </PublicLayout> );
 }

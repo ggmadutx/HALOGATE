@@ -115,12 +115,10 @@ export function PolicyReviewReminders({ compact = false, onPolicySelect }: Polic
                 </p>
               </div>
             </div>
-            <Button asChild variant="outline" size="sm" data-testid="button-view-reviews">
-              <Link href="/policies?tab=reviews">
+            <Button asChild variant="outline" size="sm" data-testid="button-view-reviews"><Link href="/policies?tab=reviews">
                 View Reviews
                 <ChevronRight className="h-4 w-4 ml-1" />
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         </CardContent>
       </Card>
@@ -422,11 +420,9 @@ export function PolicyReviewBanner() {
           </p>
         </div>
       </div>
-      <Button asChild variant="outline" size="sm" data-testid="button-review-policies">
-        <Link href="/policies?tab=reviews">
+      <Button asChild variant="outline" size="sm" data-testid="button-review-policies"><Link href="/policies?tab=reviews">
           Review Now
-        </Link>
-      </Button>
+        </Link></Button>
     </div>
   );
 }

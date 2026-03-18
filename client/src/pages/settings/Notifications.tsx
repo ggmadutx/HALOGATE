@@ -393,13 +393,13 @@ export default function Notifications() {
  variant="outline"
  size="sm"
  asChild
- > <a 
+ ><a 
  href={selectedNotification.sourceUrl} 
  target="_blank" 
  rel="noopener noreferrer"
  data-testid="button-view-source"
  > <ExternalLink className="h-4 w-4 mr-2" /> View Source
- </a> </Button> )}
+ </a></Button> )}
  {selectedNotification.link && (
  <Button
  size="sm"

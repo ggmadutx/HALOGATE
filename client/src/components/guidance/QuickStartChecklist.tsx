@@ -256,11 +256,9 @@ export function QuickStartChecklist({
                   size="sm"
                   className="h-8 w-8 p-0 shrink-0"
                   aria-label={`Go to ${task.title}`}
-                >
-                  <Link href={task.url}>
+                ><Link href={task.url}>
                     <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
+                  </Link></Button>
               )}
 
               {task.completed && (

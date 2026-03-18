@@ -105,30 +105,24 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
           <div className="flex items-center gap-3">
             <ThemeToggle />
             {isAuthenticated ? (
-              <Button asChild variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hidden sm:block" data-testid="button-header-dashboard">
-                <Link href="/dashboard" data-testid="header-link-dashboard">
+              <Button asChild variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hidden sm:block" data-testid="button-header-dashboard"><Link href="/dashboard" data-testid="header-link-dashboard">
                   <LayoutDashboard className="w-4 h-4 mr-1" />
                   Dashboard
-                </Link>
-              </Button>
+                </Link></Button>
             ) : (
-              <Button asChild variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hidden sm:block" data-testid="button-header-signin">
-                <Link href="/login" data-testid="header-link-signin">
+              <Button asChild variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hidden sm:block" data-testid="button-header-signin"><Link href="/login" data-testid="header-link-signin">
                   Sign In
-                </Link>
-              </Button>
+                </Link></Button>
             )}
             <Button 
               asChild
               size="sm" 
               className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 text-white shadow-sm shadow-teal-500/20 hidden sm:block"
               data-testid="button-header-request-demo"
-            >
-              <Link href="/request-demo" data-testid="header-link-request-demo">
+            ><Link href="/request-demo" data-testid="header-link-request-demo">
                 Get Started
                 <ArrowRight className="w-4 h-4 ml-1" />
-              </Link>
-            </Button>
+              </Link></Button>
             
             {/* Mobile menu button */}
             <button
@@ -170,23 +164,17 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
               ))}
               <div className="pt-2 border-t border-gray-200 dark:border-white/10 space-y-2">
                 {isAuthenticated ? (
-                  <Button asChild variant="outline" className="w-full" data-testid="mobile-button-dashboard">
-                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-dashboard">
+                  <Button asChild variant="outline" className="w-full" data-testid="mobile-button-dashboard"><Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-dashboard">
                       <LayoutDashboard className="w-4 h-4 mr-1" />
                       Go to Dashboard
-                    </Link>
-                  </Button>
+                    </Link></Button>
                 ) : (
-                  <Button asChild variant="outline" className="w-full" data-testid="mobile-button-signin">
-                    <Link href="/login" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-signin">Sign In</Link>
-                  </Button>
+                  <Button asChild variant="outline" className="w-full" data-testid="mobile-button-signin"><Link href="/login" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-signin">Sign In</Link></Button>
                 )}
-                <Button asChild className="w-full bg-gradient-to-r from-teal-600 to-teal-500" data-testid="mobile-button-request-demo">
-                  <Link href="/request-demo" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-request-demo">
+                <Button asChild className="w-full bg-gradient-to-r from-teal-600 to-teal-500" data-testid="mobile-button-request-demo"><Link href="/request-demo" onClick={() => setMobileMenuOpen(false)} data-testid="mobile-link-request-demo">
                     Get Started
                     <ArrowRight className="w-4 h-4 ml-1" />
-                  </Link>
-                </Button>
+                  </Link></Button>
               </div>
             </div>
           </div>

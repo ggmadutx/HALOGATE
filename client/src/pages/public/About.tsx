@@ -120,7 +120,7 @@ export default function About() {
  }, []);
 
  return (
- <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-background"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-4xl mx-auto animate-in fade-in-0 duration-700"> <div className="flex items-start gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" className="mt-1" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <Badge className="mb-4 bg-teal-500/20 text-teal-500 dark:text-teal-400 border-teal-500/30 text-xs uppercase tracking-wide"> About Halogate
+ <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-background"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-4xl mx-auto animate-in fade-in-0 duration-700"> <div className="flex items-start gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" className="mt-1" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <Badge className="mb-4 bg-teal-500/20 text-teal-500 dark:text-teal-400 border-teal-500/30 text-xs uppercase tracking-wide"> About Halogate
  </Badge> <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6" data-testid="text-page-title"> Compliance infrastructure for regulated industries
  </h1> <p className="text-xl text-muted-foreground max-w-3xl" data-testid="text-page-subtitle">We're a small team of GRC professionals</p> </div> </div> </div> </section> <section className="py-16 px-4 sm:px-6 border-y border-border bg-muted/40"> <div className="max-w-6xl mx-auto"> <div className="grid grid-cols-2 md:grid-cols-4 gap-6"> {capabilities.map((cap, index) => (
  <div key={index} className="text-center" data-testid={`stat-${cap.label.toLowerCase().replace(/\s/g, "-")}`}> <div className="text-4xl font-bold text-teal-500 dark:text-teal-400 mb-2">{cap.value}</div> <div className="text-sm text-muted-foreground">{cap.label}</div> </div> ))}
@@ -145,7 +145,7 @@ export default function About() {
  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 text-white"
  data-testid="button-cta-assessment"
  asChild
- > <Link href="/compliance-gap-assessment"> See Where You Stand
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> <Button size="lg" variant="outline" data-testid="button-cta-trust" asChild> <Link href="/trust"> Our Trust Center
- </Link> </Button> </div> </div> </section> </div> </PublicLayout> );
+ ><Link href="/compliance-gap-assessment"> See Where You Stand
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> <Button size="lg" variant="outline" data-testid="button-cta-trust" asChild><Link href="/trust"> Our Trust Center
+ </Link></Button> </div> </div> </section> </div> </PublicLayout> );
 }

@@ -216,12 +216,10 @@ function StatusIndicator({ status }: { status: SystemStatus }) {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <div
+      <TooltipTrigger asChild><div
           className={`h-2.5 w-2.5 rounded-full ${colorClasses[status.status]} shadow-[0_0_8px_2px]`}
           data-testid={`status-indicator-${status.name.toLowerCase()}`}
-        />
-      </TooltipTrigger>
+        /></TooltipTrigger>
       <TooltipContent>
         <p className="text-xs">
           {status.name}: <span className="capitalize">{status.status}</span>
@@ -267,16 +265,14 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         <div className="flex items-center gap-2 md:gap-3">
           {/* Mobile menu button */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
+            <SheetTrigger asChild><Button
                 variant="ghost"
                 size="icon"
                 className="md:hidden"
                 data-testid="button-admin-mobile-menu"
                aria-label="Menu">
                 <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
+              </Button></SheetTrigger>
             <SheetContent side="left" className="w-[280px] p-0">
               <SheetHeader className="p-4 border-b">
                 <SheetTitle className="flex items-center gap-2">
@@ -307,15 +303,13 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                               : "text-muted-foreground"
                           }`}
                           data-testid={`mobile-link-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-                        >
-                          <Link
+                        ><Link
                             href={item.url}
                             onClick={() => setMobileMenuOpen(false)}
                           >
                             <item.icon className="h-4 w-4" />
                             {item.title}
-                          </Link>
-                        </Button>
+                          </Link></Button>
                       );
                     })}
                   </div>
@@ -332,34 +326,28 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                     asChild
                     className="w-full justify-start gap-3 h-10"
                     data-testid="mobile-link-landing"
-                  >
-                    <Link href="/" onClick={() => setMobileMenuOpen(false)}>
+                  ><Link href="/" onClick={() => setMobileMenuOpen(false)}>
                       <Globe className="h-4 w-4" />
                       Landing Page
-                    </Link>
-                  </Button>
+                    </Link></Button>
                   <Button
                     variant="ghost"
                     asChild
                     className="w-full justify-start gap-3 h-10"
                     data-testid="mobile-link-customer-portal"
-                  >
-                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                  ><Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                       <Building2 className="h-4 w-4" />
                       Customer Portal
-                    </Link>
-                  </Button>
+                    </Link></Button>
                   <Button
                     variant="ghost"
                     asChild
                     className="w-full justify-start gap-3 h-10"
                     data-testid="mobile-link-partner-portal"
-                  >
-                    <Link href="/partners/portal" onClick={() => setMobileMenuOpen(false)}>
+                  ><Link href="/partners/portal" onClick={() => setMobileMenuOpen(false)}>
                       <Users className="h-4 w-4" />
                       Partner Portal
-                    </Link>
-                  </Button>
+                    </Link></Button>
                 </div>
               </div>
             </SheetContent>
@@ -380,8 +368,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           </Link>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" data-testid="button-system-status">
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" data-testid="button-system-status">
                 <div className="flex items-center gap-1">
                   {systemStatuses.map((status) => (
                     <div
@@ -395,8 +382,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                   ))}
                 </div>
                 <ChevronDown className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
+              </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuLabel>System Status</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -463,29 +449,24 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1.5 hidden sm:flex" data-testid="button-switch-portal">
+            <DropdownMenuTrigger asChild><Button variant="outline" size="sm" className="gap-1.5 hidden sm:flex" data-testid="button-switch-portal">
                 <Globe className="h-4 w-4" />
                 <ChevronDown className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
+              </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>Switch Portal</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild data-testid="menu-item-landing">
-                <Link href="/" className="flex items-center gap-2">
+              <DropdownMenuItem asChild data-testid="menu-item-landing"><Link href="/" className="flex items-center gap-2">
                   <Globe className="h-4 w-4" />
                   Landing Page
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild data-testid="menu-item-reseller">
-                <Link href="/partners/portal" className="flex items-center gap-2">
+              <DropdownMenuItem asChild data-testid="menu-item-reseller"><Link href="/partners/portal" className="flex items-center gap-2">
                   <Handshake className="h-4 w-4" />
                   Reseller Portal
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild data-testid="menu-item-customer">
-                <Link href="/dashboard" className="flex items-center gap-2">
+              <DropdownMenuItem asChild data-testid="menu-item-customer"><Link href="/dashboard" className="flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   Customer Dashboard
                 </Link>
@@ -494,8 +475,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           </DropdownMenu>
 
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
+            <TooltipTrigger asChild><Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setShareOpen(true)}
@@ -503,8 +483,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                 aria-label="Share platform access"
               >
                 <Share2 className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
+              </Button></TooltipTrigger>
             <TooltipContent>Share Access</TooltipContent>
           </Tooltip>
 
@@ -513,8 +492,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
 
           <div className="ml-2 pl-2 border-l border-border">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
+              <DropdownMenuTrigger asChild><Button
                   variant="ghost"
                   className="flex items-center gap-2"
                   data-testid="button-user-menu"
@@ -528,8 +506,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                     </AvatarFallback>
                   </Avatar>
                   <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
+                </Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
@@ -551,15 +528,13 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild data-testid="menu-item-customer-view">
-                  <Link href="/dashboard">
+                <DropdownMenuItem asChild data-testid="menu-item-customer-view"><Link href="/dashboard">
                     <Building2 className="mr-2 h-4 w-4" />
                     Switch to Customer View
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild data-testid="menu-item-logout">
-                  <a href="/api/logout" className="text-destructive">
+                <DropdownMenuItem asChild data-testid="menu-item-logout"><a href="/api/logout" className="text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout
                   </a>

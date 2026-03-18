@@ -55,7 +55,7 @@ export default function Subprocessors() {
 
  return (
  <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-[#0d1117]"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-4xl mx-auto"> <Badge className="mb-6 bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide"> Legal
- </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Subprocessors
+ </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Subprocessors
  </h1> </div> <p className="text-[#A0B1C0] mb-2"> Last updated: March 2026
  </p> <p className="text-lg text-[#A0B1C0]"> Halogate uses the following third-party service providers (subprocessors) to help deliver our services. 
  provides transparency about who processes your data and for what purpose.

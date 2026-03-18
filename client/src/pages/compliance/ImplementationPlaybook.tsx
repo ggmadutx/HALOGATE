@@ -104,7 +104,7 @@ function PhaseAccordion({
  </div> <div className="flex-1 text-left"> <div className="flex items-center gap-2"> <span className="font-semibold">{phase.name}</span> {phase.codename && (
  <Badge variant="outline" className="text-xs">{phase.codename}</Badge> )}
  </div> <p className="text-sm text-muted-foreground">{phase.focus}</p> </div> <div className="flex items-center gap-3"> <span className="text-sm text-muted-foreground"> Months {phase.monthStart}-{phase.monthEnd}
- </span> <StatusBadge status={phase.status as StatusType} /> </div> </div> </AccordionTrigger> <AccordionContent className="pb-4"> <div className="space-y-4 pl-14"> <p className="text-sm text-muted-foreground">{phase.description}</p> {isLoading ? (
+ </span> <StatusBadge status={phase.status as StatusType} /> </div> </div></AccordionTrigger> <AccordionContent className="pb-4"> <div className="space-y-4 pl-14"> <p className="text-sm text-muted-foreground">{phase.description}</p> {isLoading ? (
  <div className="space-y-2"> <Skeleton className="h-20 w-full" /> <Skeleton className="h-20 w-full" /> </div> ) : milestones && milestones.length > 0 ? (
  <div className="space-y-3"> <div className="flex items-center justify-between"> <span className="text-sm font-medium">Milestones ({completedMilestones}/{totalMilestones})</span> <Progress value={totalMilestones > 0 ? (completedMilestones / totalMilestones) * 100 : 0} className="w-32 h-2" /> </div> {milestones.map((milestone) => (
  <MilestoneCard key={milestone.id} milestone={milestone} /> ))}
@@ -127,8 +127,8 @@ function MilestoneCard({ milestone }: { milestone: PlaybookMilestone }) {
  return (
  <Card className="border-l-4 border-l-primary/50" data-testid={`card-milestone-${milestone.id}`}> <CardHeader className="pb-2"> <div className="flex items-start justify-between gap-2"> <div className="flex-1"> <CardTitle className="text-base flex items-center gap-2"> {milestone.name}
  {milestone.linkedFeature && (
- <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1" asChild> <a href={`/${milestone.linkedFeature}`}> <ExternalLink className="h-3 w-3" /> Open Tool
- </a> </Button> )}
+ <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1" asChild><a href={`/${milestone.linkedFeature}`}> <ExternalLink className="h-3 w-3" /> Open Tool
+ </a></Button> )}
  </CardTitle> <CardDescription className="mt-1">{milestone.description}</CardDescription> </div> <StatusBadge status={milestone.status as StatusType} /> </div> </CardHeader> <CardContent className="space-y-3"> {milestone.expectedOutcome && (
  <div className="p-3 bg-muted/50 rounded-md"> <p className="text-xs font-medium text-muted-foreground mb-1">Expected Outcome</p> <p className="text-sm">{milestone.expectedOutcome}</p> </div> )}
  
@@ -328,10 +328,10 @@ export default function ImplementationPlaybook() {
  }
 
  return (
- <div className="p-6 max-w-6xl mx-auto space-y-6"> <div className="flex items-center justify-between"> <div className="flex items-center gap-3"> <div className="p-2 rounded-md bg-primary/10"> <BookOpen className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Implementation Playbook</h1> <p className="text-muted-foreground">Step-by-step guides for privacy compliance transformations</p> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <Button variant="outline" className="gap-2" asChild data-testid="button-audit-log"> <Link href="/audit-log"> <History className="h-4 w-4" /> Audit Log
- </Link> </Button> <DropdownMenu> <DropdownMenuTrigger asChild> <Button disabled={isSeeding} data-testid="button-add-playbook"> {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+ <div className="p-6 max-w-6xl mx-auto space-y-6"> <div className="flex items-center justify-between"> <div className="flex items-center gap-3"> <div className="p-2 rounded-md bg-primary/10"> <BookOpen className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Implementation Playbook</h1> <p className="text-muted-foreground">Step-by-step guides for privacy compliance transformations</p> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <Button variant="outline" className="gap-2" asChild data-testid="button-audit-log"><Link href="/audit-log"> <History className="h-4 w-4" /> Audit Log
+ </Link></Button> <DropdownMenu> <DropdownMenuTrigger asChild><Button disabled={isSeeding} data-testid="button-add-playbook"> {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
  Add Playbook
- <ChevronDown className="ml-2 h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" className="w-72"> <DropdownMenuLabel>Transformation Journeys</DropdownMenuLabel> {playbooks.filter(p => p.category === "transformation").map(playbook => (
+ <ChevronDown className="ml-2 h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end" className="w-72"> <DropdownMenuLabel>Transformation Journeys</DropdownMenuLabel> {playbooks.filter(p => p.category === "transformation").map(playbook => (
  <DropdownMenuItem 
  key={playbook.endpoint}
  onClick={() => seedScenario(playbook.endpoint, playbook.name)}
@@ -372,7 +372,7 @@ export default function ImplementationPlaybook() {
  onClick={() => seedScenario(playbook.endpoint, playbook.name)}
  disabled={isSeeding}
  data-testid={`button-empty-${playbook.endpoint.split('/').pop()}`}
- > <playbook.icon className="h-5 w-5 mb-1" /> <span className="text-xs font-medium">{playbook.name}</span> <span className="text-xs text-muted-foreground">{playbook.duration}</span> </Button> ))}
+ > <playbook.icon className="h-5 w-5 mb-1" /> <span className="text-xs font-medium">{playbook.name}</span> <span className="text-xs text-muted-foreground">{playbook.duration}</span></Button> ))}
  </div> </CardContent> </Card> )}
  </div> );
 }

@@ -23,8 +23,8 @@ export function ChainPartnershipsContent() {
  className="gap-2" 
  asChild
  data-testid="request-network-btn"
- > <Link href="/request-demo?subject=network-request"> <Mail className="h-4 w-4" /> Request Network Support
- </Link> </Button> </div> </div> </CardContent> </Card> </div> );
+ ><Link href="/request-demo?subject=network-request"> <Mail className="h-4 w-4" /> Request Network Support
+ </Link></Button> </div> </div> </CardContent> </Card> </div> );
 }
 
 export default function ChainPartnerships() {
@@ -43,6 +43,6 @@ export default function ChainPartnerships() {
  meshSection?.scrollIntoView({ behavior: 'smooth' });
  }}
  > View All Networks
- <ArrowRight className="h-4 w-4" /> </Button> <Button variant="outline" size="lg" className="gap-2" asChild data-testid="chain-demo-btn"> <Link href="/demos/live-anchoring"> <Link2 className="h-4 w-4" /> Explore Chain Demo
- </Link> </Button> </div> </div> <ChainPartnershipsContent /> </div> </div> </PublicLayout> );
+ <ArrowRight className="h-4 w-4" /> </Button> <Button variant="outline" size="lg" className="gap-2" asChild data-testid="chain-demo-btn"><Link href="/demos/live-anchoring"> <Link2 className="h-4 w-4" /> Explore Chain Demo
+ </Link></Button> </div> </div> <ChainPartnershipsContent /> </div> </div> </PublicLayout> );
 }

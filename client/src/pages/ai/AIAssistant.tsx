@@ -262,10 +262,10 @@ export default function AIAssistant() {
  onClick={() => setSelectedConversationId(conversation.id)}
  tooltip={conversation.title || "New Conversation"}
  data-testid={`conversation-item-${conversation.id}`}
- > <MessageSquare /> <span>{conversation.title || "New Conversation"}</span> </SidebarMenuButton> <DropdownMenu> <DropdownMenuTrigger asChild> <SidebarMenuAction
+ > <MessageSquare /> <span>{conversation.title || "New Conversation"}</span> </SidebarMenuButton> <DropdownMenu> <DropdownMenuTrigger asChild><SidebarMenuAction
  showOnHover
  data-testid={`button-conversation-menu-${conversation.id}`}
- > <MoreHorizontal /> </SidebarMenuAction> </DropdownMenuTrigger> <DropdownMenuContent side="right" align="start"> <DropdownMenuItem
+ > <MoreHorizontal /> </SidebarMenuAction></DropdownMenuTrigger> <DropdownMenuContent side="right" align="start"> <DropdownMenuItem
  onClick={() => openRenameDialog(conversation)}
  data-testid={`menu-rename-${conversation.id}`}
  > <Pencil className="mr-2" /> Rename

@@ -540,8 +540,8 @@ export default function BlogPostPage() {
 
  if (!post) {
  return (
- <PublicLayout> <div className="container mx-auto px-4 py-12 max-w-4xl text-center"> <h1 className="text-3xl font-bold mb-4">Blog Post Not Found</h1> <p className="text-muted-foreground mb-6">The blog post you're looking for doesn't exist.</p> <Button asChild data-testid="button-back-notfound"> <Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
- </Link> </Button> </div> </PublicLayout> );
+ <PublicLayout> <div className="container mx-auto px-4 py-12 max-w-4xl text-center"> <h1 className="text-3xl font-bold mb-4">Blog Post Not Found</h1> <p className="text-muted-foreground mb-6">The blog post you're looking for doesn't exist.</p> <Button asChild data-testid="button-back-notfound"><Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
+ </Link></Button> </div> </PublicLayout> );
  }
 
  const formatDate = (dateStr: string) => {
@@ -553,8 +553,8 @@ export default function BlogPostPage() {
  };
 
  return (
- <PublicLayout breadcrumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}> <article className="py-12 px-4 sm:px-6" data-testid="blog-post-page"> <div className="max-w-3xl mx-auto"> <Button variant="ghost" className="mb-8" asChild data-testid="button-back"> <Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> All Articles
- </Link> </Button> <header className="mb-12"> <Badge className="mb-4 bg-purple-500/10 text-purple-400 border-purple-500/20"> {post.category}
+ <PublicLayout breadcrumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}> <article className="py-12 px-4 sm:px-6" data-testid="blog-post-page"> <div className="max-w-3xl mx-auto"> <Button variant="ghost" className="mb-8" asChild data-testid="button-back"><Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> All Articles
+ </Link></Button> <header className="mb-12"> <Badge className="mb-4 bg-purple-500/10 text-purple-400 border-purple-500/20"> {post.category}
  </Badge> <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight" data-testid="text-post-title"> {post.title}
  </h1> <p className="text-xl text-gray-600 dark:text-gray-400 mb-6 italic"> "{post.subtitle}"
  </p> <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 pb-6 border-b dark:border-white/10"> <div className="flex items-center gap-2"> <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-500 font-bold"> GM
@@ -567,9 +567,9 @@ export default function BlogPostPage() {
  </div> <div className="bg-gradient-to-br from-purple-500/10 to-blue-500/10 border border-purple-500/20 rounded-lg p-8 text-center mb-12"> <CheckCircle2 className="h-12 w-12 mx-auto mb-4 text-purple-500" /> <h2 className="text-2xl font-bold mb-4"> How Compliant Is Your Organization?
  </h2> <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-xl mx-auto"> Take our 5-minute compliance assessment to discover your readiness 
  score and get personalized recommendations.
- </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-assessment"> <Link href="/compliance-scorecard"> Free Compliance Assessment
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-demo"> <Link href="/request-demo"> Request Demo
- </Link> </Button> </div> </div> <div className="border-t dark:border-white/10 pt-12"> <h3 className="text-xl font-bold mb-6">Continue Reading</h3> <div className="grid sm:grid-cols-2 gap-4"> {Object.entries(blogPostsData)
+ </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-assessment"><Link href="/compliance-scorecard"> Free Compliance Assessment
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-demo"><Link href="/request-demo"> Request Demo
+ </Link></Button> </div> </div> <div className="border-t dark:border-white/10 pt-12"> <h3 className="text-xl font-bold mb-6">Continue Reading</h3> <div className="grid sm:grid-cols-2 gap-4"> {Object.entries(blogPostsData)
  .filter(([key]) => key !== slug)
  .slice(0, 2)
  .map(([key, relatedPost]) => (

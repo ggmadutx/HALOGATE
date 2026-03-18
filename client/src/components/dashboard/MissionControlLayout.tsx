@@ -81,8 +81,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
     <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50" role="banner">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
+          <TooltipTrigger asChild><Button
               variant="ghost"
               size="icon"
               onClick={onOpenMegaDrawer}
@@ -91,15 +90,13 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
               className="shrink-0"
             >
               <Menu className="h-5 w-5" />
-            </Button>
-          </TooltipTrigger>
+            </Button></TooltipTrigger>
           <TooltipContent>Navigation Menu</TooltipContent>
         </Tooltip>
 
         {isSubPage && (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
+            <TooltipTrigger asChild><Button
                 variant="ghost"
                 size="icon"
                 onClick={handleBack}
@@ -108,8 +105,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
                 className="shrink-0"
               >
                 <ChevronLeft className="h-5 w-5" />
-              </Button>
-            </TooltipTrigger>
+              </Button></TooltipTrigger>
             <TooltipContent>Go back</TooltipContent>
           </Tooltip>
         )}
@@ -117,16 +113,14 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
         <Breadcrumb className="hidden sm:flex min-w-0">
           <BreadcrumbList className="flex-wrap">
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/mission-control" className="flex items-center gap-1.5">
+              <BreadcrumbLink asChild><Link href="/mission-control" className="flex items-center gap-1.5">
                   <img
                     src={halogateLogoUrl}
                     alt="Halogate"
                     className="h-6 w-6 rounded-md object-cover"
                   />
                   <span className="hidden md:inline font-medium">Halogate</span>
-                </Link>
-              </BreadcrumbLink>
+                </Link></BreadcrumbLink>
             </BreadcrumbItem>
             
             <BreadcrumbSeparator />
@@ -137,12 +131,10 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
                   <span>Home</span>
                 </BreadcrumbPage>
               ) : (
-                <BreadcrumbLink asChild>
-                  <Link href="/mission-control" className="flex items-center gap-1.5">
+                <BreadcrumbLink asChild><Link href="/mission-control" className="flex items-center gap-1.5">
                     <Home className="h-3.5 w-3.5" />
                     <span>Home</span>
-                  </Link>
-                </BreadcrumbLink>
+                  </Link></BreadcrumbLink>
               )}
             </BreadcrumbItem>
             
@@ -150,14 +142,12 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
               <>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link 
+                  <BreadcrumbLink asChild><Link 
                       href="/mission-control" 
                       className={cn("flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-md border", domainColors[currentFeature.domain])}
                     >
                       {domainInfo.title}
-                    </Link>
-                  </BreadcrumbLink>
+                    </Link></BreadcrumbLink>
                 </BreadcrumbItem>
               </>
             )}
@@ -230,8 +220,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
           <span>Search...</span>
           <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
             <span className="text-xs">⌘</span>K
-          </kbd>
-        </Button>
+          </kbd></Button>
 
         <Button
           variant="ghost"
@@ -246,8 +235,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
 
         {isAuthenticated && (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
+            <TooltipTrigger asChild><Button
                 variant="ghost"
                 size="icon"
                 onClick={onOpenShareDialog}
@@ -255,8 +243,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
                 aria-label="Share platform access"
               >
                 <Share2 className="h-5 w-5" />
-              </Button>
-            </TooltipTrigger>
+              </Button></TooltipTrigger>
             <TooltipContent>Share Access</TooltipContent>
           </Tooltip>
         )}
@@ -268,12 +255,10 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
             size="sm"
             className="gap-2"
             data-testid="button-admin-view"
-          >
-            <Link href="/halogate-admin">
+          ><Link href="/halogate-admin">
               <Command className="h-4 w-4" />
               <span className="hidden md:inline">Admin</span>
-            </Link>
-          </Button>
+            </Link></Button>
         )}
 
         <NotificationBell />

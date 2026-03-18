@@ -224,7 +224,7 @@ export default function SecurityArchitecture() {
  </Badge> </TableCell> <TableCell className="text-sm text-[#6B7B8C]">{control.evidence}</TableCell> </TableRow> ))}
  </TableBody> </Table> </Card> </div> </section> <section className="py-16 px-6"> <div className="max-w-3xl mx-auto text-center"> <h2 className="text-2xl font-bold text-[#E8EEF2] mb-4"> Questions About Our Security Architecture?
  </h2> <p className="text-[#A0B1C0] mb-8"> Our security team is available to discuss architecture details and provide additional documentation for your due diligence process.
- </p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button className="bg-[#17B8A6] hover:bg-[#159488] text-white" data-testid="button-request-demo" asChild> <Link href="/request-demo"> Request Security Review
- </Link> </Button> <Button variant="outline" className="border-[#17B8A6]/50 text-[#64FFDA] hover:bg-[#17B8A6]/10" data-testid="button-security-posture" asChild> <Link href="/security-posture"> View Security Posture
- </Link> </Button> </div> </div> </section> </PublicLayout> );
+ </p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button className="bg-[#17B8A6] hover:bg-[#159488] text-white" data-testid="button-request-demo" asChild><Link href="/request-demo"> Request Security Review
+ </Link></Button> <Button variant="outline" className="border-[#17B8A6]/50 text-[#64FFDA] hover:bg-[#17B8A6]/10" data-testid="button-security-posture" asChild><Link href="/security-posture"> View Security Posture
+ </Link></Button> </div> </div> </section> </PublicLayout> );
 }

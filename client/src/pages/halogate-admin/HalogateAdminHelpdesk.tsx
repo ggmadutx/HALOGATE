@@ -342,7 +342,7 @@ export default function HalogateAdminHelpdesk() {
  > <SelectTrigger className="w-[130px]" data-testid={`select-assign-${ticket.id}`}> <SelectValue placeholder="Assign" /> </SelectTrigger> <SelectContent> <SelectItem value="unassigned">Unassigned</SelectItem> {staffList.map((staff) => (
  <SelectItem key={staff.id} value={staff.id}> {staff.firstName || staff.email || staff.id}
  </SelectItem> ))}
- </SelectContent> </Select> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" aria-label="Ticket actions" data-testid={`button-actions-${ticket.id}`}> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setSelectedTicketId(ticket.id)} data-testid={`action-view-${ticket.id}`}> <MessageSquare className="h-4 w-4 mr-2" /> View Details
+ </SelectContent> </Select> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Ticket actions" data-testid={`button-actions-${ticket.id}`}> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setSelectedTicketId(ticket.id)} data-testid={`action-view-${ticket.id}`}> <MessageSquare className="h-4 w-4 mr-2" /> View Details
  </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem onClick={() => handleEscalate(ticket.id)} data-testid={`action-escalate-${ticket.id}`}> <ArrowUp className="h-4 w-4 mr-2" /> Escalate
  </DropdownMenuItem> <DropdownMenuSeparator /> {ticketPriorities.map((priority) => (
  <DropdownMenuItem

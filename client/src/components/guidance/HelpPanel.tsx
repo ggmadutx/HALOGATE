@@ -161,15 +161,13 @@ export function HelpButton({ pageKey }: HelpPanelProps) {
 
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button 
+      <SheetTrigger asChild><Button 
           variant="ghost" 
           size="icon"
           data-testid="button-help"
          aria-label="Help">
           <HelpCircle className="w-5 h-5" />
-        </Button>
-      </SheetTrigger>
+        </Button></SheetTrigger>
       <SheetContent>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
@@ -265,12 +263,10 @@ export function HelpButton({ pageKey }: HelpPanelProps) {
             )}
 
             <div className="pt-4 border-t">
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/support">
+              <Button asChild variant="outline" className="w-full"><Link href="/support">
                   <MessageCircle className="w-4 h-4 mr-2" />
                   Contact Support
-                </Link>
-              </Button>
+                </Link></Button>
             </div>
           </div>
         </ScrollArea>

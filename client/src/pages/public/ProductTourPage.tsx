@@ -99,7 +99,7 @@ export default function ProductTourPage() {
  ];
 
  return (
- <PublicLayout breadcrumbs={breadcrumbs}> <div data-testid="product-tour-page"> <main className="container py-16"> <div className="max-w-7xl mx-auto"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <div className="text-center mb-12"> <h1 className="text-5xl font-bold mb-4" data-testid="text-hero-title"> <span className="text-foreground">See </span> <span className="text-primary">Halogate</span> <span className="text-foreground"> in Action</span> </h1> <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">Take an interactive tour of the compliance</p> <Button
+ <PublicLayout breadcrumbs={breadcrumbs}> <div data-testid="product-tour-page"> <main className="container py-16"> <div className="max-w-7xl mx-auto"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> <div className="text-center mb-12"> <h1 className="text-5xl font-bold mb-4" data-testid="text-hero-title"> <span className="text-foreground">See </span> <span className="text-primary">Halogate</span> <span className="text-foreground"> in Action</span> </h1> <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">Take an interactive tour of the compliance</p> <Button
  size="lg"
  onClick={handleStartTour}
  className="text-lg px-8 py-6"

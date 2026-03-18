@@ -86,27 +86,23 @@ export function SupportContactModal({ trigger, open, onOpenChange }: SupportCont
               variant="outline"
               className="w-full justify-between"
               data-testid="link-guidance"
-            >
-              <Link href="/guidance" onClick={() => onOpenChange?.(false)}>
+            ><Link href="/guidance" onClick={() => onOpenChange?.(false)}>
                 <span className="flex items-center gap-2">
                   <ExternalLink className="h-4 w-4" />
                   Platform Guidance
                 </span>
-              </Link>
-            </Button>
+              </Link></Button>
             <Button
               asChild
               variant="outline"
               className="w-full justify-between"
               data-testid="link-customer-portal-manual"
-            >
-              <Link href="/customer-portal-manual" onClick={() => onOpenChange?.(false)}>
+            ><Link href="/customer-portal-manual" onClick={() => onOpenChange?.(false)}>
                 <span className="flex items-center gap-2">
                   <ExternalLink className="h-4 w-4" />
                   Customer Portal Manual
                 </span>
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         </div>
 

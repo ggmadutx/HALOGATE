@@ -316,14 +316,14 @@ export default function DiagramEditor() {
 
  if (!diagramData) {
  return (
- <div className="flex flex-col items-center justify-center h-full gap-4"> <p className="text-muted-foreground">Diagram not found</p> <Button variant="outline" asChild data-testid="button-back-to-hub"> <Link href="/diagrams"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Diagram Studio
- </Link> </Button> </div> );
+ <div className="flex flex-col items-center justify-center h-full gap-4"> <p className="text-muted-foreground">Diagram not found</p> <Button variant="outline" asChild data-testid="button-back-to-hub"><Link href="/diagrams"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Diagram Studio
+ </Link></Button> </div> );
  }
 
  const TypeIcon = config?.icon || Cog;
 
  return (
- <div className="flex flex-col" data-testid="diagram-editor-page"> <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border bg-background"> <div className="flex items-center gap-3"> <Button size="icon" variant="ghost" asChild data-testid="button-back-to-diagrams" aria-label="Go back"> <Link href="/diagrams"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <TypeIcon className="h-5 w-5 text-primary" /> <div> <h1 className="text-sm font-semibold" data-testid="text-diagram-name">{diagramData.name}</h1> <p className="text-xs text-muted-foreground">{config?.label || diagramData.type}</p> </div> </div> <div className="flex items-center gap-2"> {saveMutation.isPending && (
+ <div className="flex flex-col" data-testid="diagram-editor-page"> <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border bg-background"> <div className="flex items-center gap-3"> <Button size="icon" variant="ghost" asChild data-testid="button-back-to-diagrams" aria-label="Go back"><Link href="/diagrams"> <ArrowLeft className="h-4 w-4" /> </Link></Button> <TypeIcon className="h-5 w-5 text-primary" /> <div> <h1 className="text-sm font-semibold" data-testid="text-diagram-name">{diagramData.name}</h1> <p className="text-xs text-muted-foreground">{config?.label || diagramData.type}</p> </div> </div> <div className="flex items-center gap-2"> {saveMutation.isPending && (
  <Badge variant="outline" className="text-amber-500 border-amber-500/30"> <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Saving...
  </Badge> )}
  <Button

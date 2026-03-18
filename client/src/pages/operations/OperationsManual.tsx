@@ -1028,7 +1028,7 @@ export default function OperationsManual() {
  const CategoryIcon = category.icon;
  return (
  <AccordionItem key={category.id} value={category.id} className="border rounded-lg px-4"> <AccordionTrigger className="hover:no-underline" data-testid={`accordion-category-${category.id}`}> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-muted"> <CategoryIcon className="h-5 w-5" /> </div> <div className="text-left"> <p className="font-semibold">{category.name}</p> <p className="text-sm text-muted-foreground font-normal"> {categoryRunbooks.length} runbook{categoryRunbooks.length !== 1 ? "s" : ""}
- </p> </div> </div> </AccordionTrigger> <AccordionContent> <div className="space-y-4 pt-4"> {categoryRunbooks.map((runbook) => (
+ </p> </div> </div></AccordionTrigger> <AccordionContent> <div className="space-y-4 pt-4"> {categoryRunbooks.map((runbook) => (
  <Card key={runbook.id} className="border" data-testid={`card-runbook-${runbook.id}`}> <CardHeader className="pb-2"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base">{runbook.title}</CardTitle> <Badge variant="secondary" className="text-xs"> Updated {runbook.lastUpdated}
  </Badge> </div> <CardDescription>{runbook.description}</CardDescription> </CardHeader> <CardContent> <div className="space-y-2"> {runbook.steps.map((step) => (
  <div

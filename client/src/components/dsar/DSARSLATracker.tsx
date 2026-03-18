@@ -106,50 +106,42 @@ export function DSARSLATracker({ compact = false, onDsarClick }: DSARSLATrackerP
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="text-center p-3 rounded-md bg-green-500/10" data-testid="stat-on-track">
+              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-green-500/10" data-testid="stat-on-track">
                   <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                     {summary.onTrack}
                   </div>
                   <div className="text-xs text-muted-foreground">On Track</div>
-                </div>
-              </TooltipTrigger>
+                </div></TooltipTrigger>
               <TooltipContent>DSARs with more than 3 days remaining</TooltipContent>
             </Tooltip>
             
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="text-center p-3 rounded-md bg-amber-500/10" data-testid="stat-at-risk">
+              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-amber-500/10" data-testid="stat-at-risk">
                   <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                     {summary.atRisk}
                   </div>
                   <div className="text-xs text-muted-foreground">At Risk</div>
-                </div>
-              </TooltipTrigger>
+                </div></TooltipTrigger>
               <TooltipContent>DSARs with 3 or fewer days remaining</TooltipContent>
             </Tooltip>
             
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="text-center p-3 rounded-md bg-red-500/10" data-testid="stat-breached">
+              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-red-500/10" data-testid="stat-breached">
                   <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {summary.breached}
                   </div>
                   <div className="text-xs text-muted-foreground">Breached</div>
-                </div>
-              </TooltipTrigger>
+                </div></TooltipTrigger>
               <TooltipContent>DSARs past their deadline</TooltipContent>
             </Tooltip>
             
             <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="text-center p-3 rounded-md bg-muted" data-testid="stat-completed">
+              <TooltipTrigger asChild><div className="text-center p-3 rounded-md bg-muted" data-testid="stat-completed">
                   <div className="text-2xl font-bold">
                     {summary.completed}
                   </div>
                   <div className="text-xs text-muted-foreground">Completed</div>
-                </div>
-              </TooltipTrigger>
+                </div></TooltipTrigger>
               <TooltipContent>Successfully closed DSARs</TooltipContent>
             </Tooltip>
           </div>

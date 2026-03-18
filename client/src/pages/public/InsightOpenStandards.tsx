@@ -12,8 +12,8 @@ export default function InsightOpenStandards() {
  { label: "Insights", href: "/insights" },
  { label: "The Open Standards Opportunity" },
  ]}
- > <div className="py-12 px-4 sm:px-6" data-testid="insight-open-standards-page"> <div className="max-w-3xl mx-auto"> <Button variant="ghost" className="mb-8 -ml-4" asChild data-testid="link-back-to-insights"> <Link href="/insights"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Insights
- </Link> </Button> <article> <header className="mb-12"> <Badge className="mb-4 bg-purple-500/10 text-purple-400 border-purple-500/20" data-testid="badge-blog-type"> <Lightbulb className="mr-1 h-3 w-3" /> Blog
+ > <div className="py-12 px-4 sm:px-6" data-testid="insight-open-standards-page"> <div className="max-w-3xl mx-auto"> <Button variant="ghost" className="mb-8 -ml-4" asChild data-testid="link-back-to-insights"><Link href="/insights"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Insights
+ </Link></Button> <article> <header className="mb-12"> <Badge className="mb-4 bg-purple-500/10 text-purple-400 border-purple-500/20" data-testid="badge-blog-type"> <Lightbulb className="mr-1 h-3 w-3" /> Blog
  </Badge> <h1 className="text-3xl md:text-4xl font-bold mb-6" data-testid="text-article-title"> The Open Standards Opportunity: Why Privacy Compliance Needs an Industry-Wide Approach
  </h1> <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-6"> <span className="flex items-center gap-1"> <Clock className="h-4 w-4" /> 12 min read
  </span> <span className="flex items-center gap-1"> <Calendar className="h-4 w-4" /> February 2026
@@ -43,9 +43,9 @@ export default function InsightOpenStandards() {
  </p> <ul> <li><strong>Open control mappings</strong>: We're preparing to release our cross-framework mappings under an open license</li> <li><strong>Evidence format specification</strong>: We're documenting our approach for community input</li> <li><strong>Working group participation</strong>: We're ready to join or convene working groups on these challenges</li> </ul> <p> But we can't build this alone.
  </p> <h2>Join the Conversation</h2> <p> What standards would make your job easier? What's the first problem we should solve together? Who else should be at the table?
  </p> </div> <Card className="mt-12 bg-teal-500/5 border-teal-500/20" data-testid="card-whitepaper-cta"> <CardContent className="py-8"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6"> <div> <h3 className="text-xl font-semibold mb-2">Want the full analysis?</h3> <p className="text-gray-600 dark:text-gray-400"> Read our complete whitepaper with precedent analysis, governance models, implementation roadmaps, and 10 citations.
- </p> </div> <Button className="bg-teal-600 hover:bg-teal-700 whitespace-nowrap" asChild data-testid="button-read-whitepaper"> <Link href="/insights/open-standards-whitepaper"> <FileText className="mr-2 h-4 w-4" /> Read the Whitepaper
- </Link> </Button> </div> </CardContent> </Card> <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="outline" size="sm" data-testid="button-share"> <Share2 className="mr-2 h-4 w-4" /> Share
- </Button> <Button variant="outline" size="sm" asChild data-testid="button-contact"> <a href="mailto:standards@halogate.io"> <Mail className="mr-2 h-4 w-4" /> Contact Us
- </a> </Button> </div> <p className="text-sm text-gray-500 dark:text-gray-400"> standards@halogate.io
+ </p> </div> <Button className="bg-teal-600 hover:bg-teal-700 whitespace-nowrap" asChild data-testid="button-read-whitepaper"><Link href="/insights/open-standards-whitepaper"> <FileText className="mr-2 h-4 w-4" /> Read the Whitepaper
+ </Link></Button> </div> </CardContent> </Card> <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex items-center gap-4"> <Button variant="outline" size="sm" data-testid="button-share"> <Share2 className="mr-2 h-4 w-4" /> Share
+ </Button> <Button variant="outline" size="sm" asChild data-testid="button-contact"><a href="mailto:standards@halogate.io"> <Mail className="mr-2 h-4 w-4" /> Contact Us
+ </a></Button> </div> <p className="text-sm text-gray-500 dark:text-gray-400"> standards@halogate.io
  </p> </div> </div> </article> </div> </div> </PublicLayout> );
 }

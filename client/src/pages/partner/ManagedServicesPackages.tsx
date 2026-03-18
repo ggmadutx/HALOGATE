@@ -392,8 +392,8 @@ function ExportHistorySection() {
  size="sm"
  asChild
  data-testid={`button-download-${exp.id}`}
- > <a href={`/api/partner/exports/${exp.id}/download`}> <Download className="h-4 w-4 mr-1" /> Download
- </a> </Button> )}
+ ><a href={`/api/partner/exports/${exp.id}/download`}> <Download className="h-4 w-4 mr-1" /> Download
+ </a></Button> )}
  {(exp.status === "requested" || exp.status === "aggregating") && (
  <div className="flex items-center gap-1 text-xs text-muted-foreground"> <Loader2 className="h-3 w-3 animate-spin" /> Processing
  </div> )}
@@ -417,11 +417,11 @@ function PartnerContactSection({ branding }: { branding: PartnerBrandingConfig |
  /> ) : (
  <div className="p-4 rounded-full bg-primary/10"> <Building2 className="h-8 w-8 text-primary" /> </div> )}
  </div> <CardTitle className="text-2xl">{branding.companyName}</CardTitle> <CardDescription>Your Trusted Compliance Partner</CardDescription> </CardHeader> <CardContent> <div className="flex flex-wrap justify-center gap-4"> {branding.contactEmail && (
- <Button variant="outline" asChild data-testid="button-email-partner"> <a href={`mailto:${branding.contactEmail}`}> <Mail className="h-4 w-4 mr-2" /> {branding.contactEmail}
- </a> </Button> )}
+ <Button variant="outline" asChild data-testid="button-email-partner"><a href={`mailto:${branding.contactEmail}`}> <Mail className="h-4 w-4 mr-2" /> {branding.contactEmail}
+ </a></Button> )}
  {branding.customDomain && (
- <Button variant="outline" asChild data-testid="button-visit-partner"> <a href={`https://${branding.customDomain}`} target="_blank" rel="noopener noreferrer"> <Globe className="h-4 w-4 mr-2" /> Visit Website
- </a> </Button> )}
+ <Button variant="outline" asChild data-testid="button-visit-partner"><a href={`https://${branding.customDomain}`} target="_blank" rel="noopener noreferrer"> <Globe className="h-4 w-4 mr-2" /> Visit Website
+ </a></Button> )}
  </div> </CardContent> </Card> );
 }
 
@@ -452,7 +452,7 @@ export default function ManagedServicesPackages() {
  onRequestExport={setExportDialogPkg}
  /> ))}
  </div> </div> </section> <Separator className="max-w-7xl mx-auto" /> <section className="py-16 px-6"> <div className="max-w-5xl mx-auto"> <ExportHistorySection /> </div> </section> <Separator className="max-w-7xl mx-auto" /> <section className="py-16 px-6"> <div className="max-w-3xl mx-auto"> <div className="text-center mb-8"> <h2 className="text-3xl font-bold tracking-tight mb-4">Ready to Get Started?</h2> <p className="text-muted-foreground">Contact your partner to discuss which</p> </div> <PartnerContactSection branding={brandingConfig || null} /> {!brandingConfig && (
- <div className="text-center mt-8"> <p className="text-sm text-muted-foreground mb-4">Don't have a partner yet? Explore our</p> <Button variant="outline" asChild data-testid="button-find-partner"> <a href="/partners/showcase">Find a Partner</a> </Button> </div> )}
+ <div className="text-center mt-8"> <p className="text-sm text-muted-foreground mb-4">Don't have a partner yet? Explore our</p> <Button variant="outline" asChild data-testid="button-find-partner"><a href="/partners/showcase">Find a Partner</a></Button> </div> )}
  </div> </section> <section className="py-12 px-6 bg-muted/30"> <div className="max-w-7xl mx-auto text-center"> <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground"> <Shield className="h-4 w-4" /> <span>All managed services are powered by the Halogate compliance platform</span> </div> </div> </section> {exportDialogPkg && (
  <ExportRequestDialog
  pkg={exportDialogPkg}

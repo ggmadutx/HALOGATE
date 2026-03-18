@@ -399,8 +399,7 @@ export default function ReportBuilder() {
                         <FormItem className="flex flex-col">
                           <FormLabel>Date From</FormLabel>
                           <Popover open={dateFromOpen} onOpenChange={setDateFromOpen}>
-                            <PopoverTrigger asChild>
-                              <FormControl>
+                            <PopoverTrigger asChild><FormControl>
                                 <Button
                                   variant="outline"
                                   className="justify-start text-left font-normal"
@@ -409,8 +408,7 @@ export default function ReportBuilder() {
                                   <CalendarIcon className="w-4 h-4 mr-2" />
                                   {field.value ? format(field.value, "PPP") : "Select date"}
                                 </Button>
-                              </FormControl>
-                            </PopoverTrigger>
+                              </FormControl></PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
                               <Calendar
                                 mode="single"
@@ -434,8 +432,7 @@ export default function ReportBuilder() {
                         <FormItem className="flex flex-col">
                           <FormLabel>Date To</FormLabel>
                           <Popover open={dateToOpen} onOpenChange={setDateToOpen}>
-                            <PopoverTrigger asChild>
-                              <FormControl>
+                            <PopoverTrigger asChild><FormControl>
                                 <Button
                                   variant="outline"
                                   className="justify-start text-left font-normal"
@@ -444,8 +441,7 @@ export default function ReportBuilder() {
                                   <CalendarIcon className="w-4 h-4 mr-2" />
                                   {field.value ? format(field.value, "PPP") : "Select date"}
                                 </Button>
-                              </FormControl>
-                            </PopoverTrigger>
+                              </FormControl></PopoverTrigger>
                             <PopoverContent className="w-auto p-0" align="start">
                               <Calendar
                                 mode="single"

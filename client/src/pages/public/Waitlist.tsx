@@ -118,9 +118,9 @@ export default function Waitlist() {
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="h-10 w-10 rounded-lg object-cover"
- /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-md w-full text-center"> <div className="p-4 rounded-full bg-green-500/10 w-fit mx-auto mb-6"> <CheckCircle2 className="w-12 h-12 text-green-500" /> </div> <h1 className="text-3xl font-bold mb-4">You're on the list!</h1> <p className="text-lg text-muted-foreground mb-8">We'll notify you as soon as spots</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button asChild data-testid="button-gap-assessment"> <Link href="/gap-assessment"> Free Gap Assessment
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> <Button variant="outline" asChild data-testid="button-back-home"> <Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
- </Link> </Button> </div> </div> </main> </div> );
+ /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-md w-full text-center"> <div className="p-4 rounded-full bg-green-500/10 w-fit mx-auto mb-6"> <CheckCircle2 className="w-12 h-12 text-green-500" /> </div> <h1 className="text-3xl font-bold mb-4">You're on the list!</h1> <p className="text-lg text-muted-foreground mb-8">We'll notify you as soon as spots</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button asChild data-testid="button-gap-assessment"><Link href="/gap-assessment"> Free Gap Assessment
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> <Button variant="outline" asChild data-testid="button-back-home"><Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
+ </Link></Button> </div> </div> </main> </div> );
  }
 
  return (
@@ -128,8 +128,8 @@ export default function Waitlist() {
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="h-10 w-10 rounded-lg object-cover"
- /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-4"> <ThemeToggle /> <Button variant="outline" asChild data-testid="button-request-demo-header"> <Link href="/request-demo"> Request Demo
- </Link> </Button> </div> </div> </header> <main className="py-16 px-6"> <div className="max-w-5xl mx-auto"> <div className="grid lg:grid-cols-2 gap-12 items-start"> <div> <Badge variant="secondary" className="mb-4 gap-2"> <Clock className="w-4 h-4" /> Limited Availability
+ /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <div className="flex items-center gap-4"> <ThemeToggle /> <Button variant="outline" asChild data-testid="button-request-demo-header"><Link href="/request-demo"> Request Demo
+ </Link></Button> </div> </div> </header> <main className="py-16 px-6"> <div className="max-w-5xl mx-auto"> <div className="grid lg:grid-cols-2 gap-12 items-start"> <div> <Badge variant="secondary" className="mb-4 gap-2"> <Clock className="w-4 h-4" /> Limited Availability
  </Badge> <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight"> Join the Waitlist for{" "}
  <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent"> Guided Compliance Activation
  </span> </h1> <p className="text-lg text-muted-foreground mb-8 leading-relaxed">We're onboarding select enterprises in cohorts to</p> <div className="grid sm:grid-cols-2 gap-4 mb-8"> {benefits.map((benefit) => {
@@ -184,6 +184,6 @@ export default function Waitlist() {
  : "Something went wrong. Please try again."}
  </p> )}
 
- <DataCollectionDisclaimer variant="minimal" className="mt-3" /> </form> </Form> </CardContent> </Card> </div> <div className="mt-16 text-center"> <p className="text-muted-foreground mb-4">Need to talk to our team now?</p> <Button variant="outline" asChild data-testid="button-request-demo-bottom"> <Link href="/request-demo"> Request Enterprise Demo
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </div> </div> </main> </div> );
+ <DataCollectionDisclaimer variant="minimal" className="mt-3" /> </form> </Form> </CardContent> </Card> </div> <div className="mt-16 text-center"> <p className="text-muted-foreground mb-4">Need to talk to our team now?</p> <Button variant="outline" asChild data-testid="button-request-demo-bottom"><Link href="/request-demo"> Request Enterprise Demo
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </div> </div> </main> </div> );
 }

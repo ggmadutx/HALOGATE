@@ -161,7 +161,7 @@ export default function LiveBlockchainAnchoringDemo() {
  const networkInfo = NETWORK_INFO[selectedNetwork];
 
  return (
- <PublicLayout> <div className="min-h-screen py-16"> <div className="container mx-auto px-4 max-w-6xl"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
+ <PublicLayout> <div className="min-h-screen py-16"> <div className="container mx-auto px-4 max-w-6xl"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> {/* Header */}
  <div className="text-center mb-12"> <div className="flex flex-wrap items-center justify-center gap-2 mb-4"> <Badge variant="outline" className="border-teal-500/50 text-teal-400"> <Zap className="w-3 h-3 mr-1" /> Live Testnet Demo
  </Badge> <Badge variant="outline" className="border-green-500/50 text-green-400"> <CheckCircle className="w-3 h-3 mr-1" /> Mainnet Ready
  </Badge> </div> <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent"> Real Blockchain Evidence Anchoring
@@ -268,5 +268,5 @@ export default function LiveBlockchainAnchoringDemo() {
 
  {/* CTA */}
  <div className="mt-12 text-center"> <Card className="bg-gradient-to-br from-teal-500/10 to-cyan-500/10 border-teal-500/30 inline-block"> <CardContent className="py-8 px-12"> <div className="flex items-center justify-center gap-2 mb-4"> <Badge className="bg-green-500/20 text-green-400 border-green-500/50"> <CheckCircle className="w-3 h-3 mr-1" /> Production Ready
- </Badge> </div> <h3 className="text-2xl font-bold mb-2">Ready for Mainnet?</h3> <p className="text-muted-foreground mb-6 max-w-md">Move from testnet demos to production</p> <div className="flex flex-wrap gap-4 justify-center"> <Button asChild data-testid="button-request-mainnet-demo"> <a href="/request-demo?topic=mainnet-anchoring">Request Mainnet Demo</a> </Button> </div> </CardContent> </Card> </div> </div> </div> </PublicLayout> );
+ </Badge> </div> <h3 className="text-2xl font-bold mb-2">Ready for Mainnet?</h3> <p className="text-muted-foreground mb-6 max-w-md">Move from testnet demos to production</p> <div className="flex flex-wrap gap-4 justify-center"> <Button asChild data-testid="button-request-mainnet-demo"><a href="/request-demo?topic=mainnet-anchoring">Request Mainnet Demo</a></Button> </div> </CardContent> </Card> </div> </div> </div> </PublicLayout> );
 }

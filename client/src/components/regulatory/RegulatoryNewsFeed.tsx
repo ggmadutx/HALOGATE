@@ -329,12 +329,10 @@ export function RegulatoryNewsFeed({
                             variant="ghost"
                             asChild
                             data-testid={`link-source-${item.id}`}
-                          >
-                            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          ><a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                               Read More
                               <ExternalLink className="h-3 w-3 ml-1" />
-                            </a>
-                          </Button>
+                            </a></Button>
                         )}
                       </div>
                       
@@ -357,12 +355,10 @@ export function RegulatoryNewsFeed({
         
         {showViewAll && maxItems && filteredNews.length > maxItems && (
           <div className="mt-4 pt-4 border-t">
-            <Button variant="ghost" className="w-full" asChild>
-              <Link href="/regulatory-news" data-testid="link-view-all-news">
+            <Button variant="ghost" className="w-full" asChild><Link href="/regulatory-news" data-testid="link-view-all-news">
                 View all {filteredNews.length} regulatory updates
                 <ChevronRight className="h-4 w-4 ml-1" />
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         )}
       </CardContent>

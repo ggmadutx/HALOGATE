@@ -95,8 +95,8 @@ export default function QuestionnaireManagement() {
  size="sm"
  asChild
  data-testid={`button-download-${q.id}`}
- > <a href={`/api/security-questionnaires/${q.id}/download`} target="_blank" rel="noopener noreferrer"> <Download className="h-4 w-4 mr-1" /> Download Report
- </a> </Button> )}
+ ><a href={`/api/security-questionnaires/${q.id}/download`} target="_blank" rel="noopener noreferrer"> <Download className="h-4 w-4 mr-1" /> Download Report
+ </a></Button> )}
  </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> </div> );

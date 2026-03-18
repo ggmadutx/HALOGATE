@@ -95,8 +95,8 @@ export default function PartnerEvidenceAnchoring() {
  size="sm"
  asChild
  data-testid={`button-view-client-${client.orgId}`}
- > <Link href={`/partners/client-health?client=${client.orgId}`}> <ExternalLink className="h-4 w-4 mr-1" /> View
- </Link> </Button> </TableCell> </TableRow> ))}
+ ><Link href={`/partners/client-health?client=${client.orgId}`}> <ExternalLink className="h-4 w-4 mr-1" /> View
+ </Link></Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (
  <div className="text-center py-12 text-muted-foreground"> <Anchor className="h-12 w-12 mx-auto mb-4 opacity-30" /> <p className="text-sm">No client anchoring data available yet.</p> <p className="text-xs mt-1"> Client evidence will appear here once they begin anchoring documents.
  </p> </div> )}

@@ -225,8 +225,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
 
         <div className="space-y-3">
           <Popover open={frameworkPickerOpen} onOpenChange={setFrameworkPickerOpen}>
-            <PopoverTrigger asChild>
-              <Button
+            <PopoverTrigger asChild><Button
                 variant="outline"
                 className="w-full justify-between text-left font-normal"
                 data-testid="select-frameworks"
@@ -239,8 +238,7 @@ export function PolicyGapAnalysis({ className = "", onGapSelect }: PolicyGapAnal
                     : `${selectedFrameworks.length} framework${selectedFrameworks.length > 1 ? "s" : ""} selected`}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-              </Button>
-            </PopoverTrigger>
+              </Button></PopoverTrigger>
             <PopoverContent className="w-[380px] p-0" align="start">
               <div className="p-3 border-b">
                 <div className="flex items-center justify-between">

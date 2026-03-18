@@ -74,11 +74,9 @@ export function PageBreadcrumb({
         {showHome && (
           <>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href={homePath}>
+              <BreadcrumbLink asChild><Link href={homePath}>
                   <Home className="h-4 w-4" />
-                </Link>
-              </BreadcrumbLink>
+                </Link></BreadcrumbLink>
             </BreadcrumbItem>
             {segments.length > 0 && <BreadcrumbSeparator />}
           </>
@@ -97,12 +95,10 @@ export function PageBreadcrumb({
                     {segment.label}
                   </BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink asChild>
-                    <Link href={segment.href} className="flex items-center gap-2">
+                  <BreadcrumbLink asChild><Link href={segment.href} className="flex items-center gap-2">
                       {SegmentIcon && <SegmentIcon className="h-4 w-4" />}
                       {segment.label}
-                    </Link>
-                  </BreadcrumbLink>
+                    </Link></BreadcrumbLink>
                 )}
               </BreadcrumbItem>
               {!isLast && <BreadcrumbSeparator />}

@@ -169,14 +169,14 @@ function AlertsSection({ tasks }: { tasks: LifecycleTask[] }) {
  return (
  <Card data-testid="card-alerts"> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <AlertCircle className="w-5 h-5 text-amber-500" /> Attention Required
  </CardTitle> </CardHeader> <CardContent className="space-y-3"> {overdueTasks.length > 0 && (
- <div className="flex items-center justify-between p-3 rounded-lg bg-destructive/10 border border-destructive/20"> <div className="flex items-center gap-3"> <AlertTriangle className="w-5 h-5 text-destructive" /> <div> <p className="font-medium text-destructive">{overdueTasks.length} overdue task{overdueTasks.length > 1 ? "s" : ""}</p> <p className="text-sm text-muted-foreground">{overdueTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-overdue"> <Link href="/lifecycle"> View
- <ArrowRight className="w-4 h-4 ml-1" /> </Link> </Button> </div> )}
+ <div className="flex items-center justify-between p-3 rounded-lg bg-destructive/10 border border-destructive/20"> <div className="flex items-center gap-3"> <AlertTriangle className="w-5 h-5 text-destructive" /> <div> <p className="font-medium text-destructive">{overdueTasks.length} overdue task{overdueTasks.length > 1 ? "s" : ""}</p> <p className="text-sm text-muted-foreground">{overdueTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-overdue"><Link href="/lifecycle"> View
+ <ArrowRight className="w-4 h-4 ml-1" /> </Link></Button> </div> )}
  {upcomingTasks.length > 0 && (
- <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/20"> <div className="flex items-center gap-3"> <Calendar className="w-5 h-5 text-amber-500" /> <div> <p className="font-medium text-amber-600 dark:text-amber-400">{upcomingTasks.length} due within 7 days</p> <p className="text-sm text-muted-foreground">{upcomingTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-upcoming"> <Link href="/lifecycle"> View
- <ArrowRight className="w-4 h-4 ml-1" /> </Link> </Button> </div> )}
+ <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/20"> <div className="flex items-center gap-3"> <Calendar className="w-5 h-5 text-amber-500" /> <div> <p className="font-medium text-amber-600 dark:text-amber-400">{upcomingTasks.length} due within 7 days</p> <p className="text-sm text-muted-foreground">{upcomingTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-upcoming"><Link href="/lifecycle"> View
+ <ArrowRight className="w-4 h-4 ml-1" /> </Link></Button> </div> )}
  {inProgressTasks.length > 0 && (
- <div className="flex items-center justify-between p-3 rounded-lg bg-primary/5 border border-primary/20"> <div className="flex items-center gap-3"> <Clock className="w-5 h-5 text-primary" /> <div> <p className="font-medium">{inProgressTasks.length} in progress</p> <p className="text-sm text-muted-foreground">{inProgressTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-in-progress"> <Link href="/lifecycle"> View
- <ArrowRight className="w-4 h-4 ml-1" /> </Link> </Button> </div> )}
+ <div className="flex items-center justify-between p-3 rounded-lg bg-primary/5 border border-primary/20"> <div className="flex items-center gap-3"> <Clock className="w-5 h-5 text-primary" /> <div> <p className="font-medium">{inProgressTasks.length} in progress</p> <p className="text-sm text-muted-foreground">{inProgressTasks[0]?.title}</p> </div> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-in-progress"><Link href="/lifecycle"> View
+ <ArrowRight className="w-4 h-4 ml-1" /> </Link></Button> </div> )}
  </CardContent> </Card> );
 }
 
@@ -228,12 +228,12 @@ function QuickActions({ currentStage }: { currentStage: string }) {
 
  return (
  <Card data-testid="card-quick-actions"> <CardHeader className="pb-3"> <CardTitle className="text-lg">Quick Actions</CardTitle> <CardDescription>Common tasks for your current stage</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"> {actions.map((action) => (
- <Button key={action.href} variant="outline" className="w-full justify-start gap-2" asChild data-testid={`action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}> <Link href={action.href}> <action.icon className="w-4 h-4" /> {action.label}
- </Link> </Button> ))}
- <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-view-all-tasks"> <Link href="/lifecycle"> <Clock className="w-4 h-4" /> View All Tasks
- </Link> </Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-data-inventory"> <Link href="/data-inventory"> <Eye className="w-4 h-4" /> Data Inventory
- </Link> </Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-automation"> <Link href="/automation-hub"> <Bot className="w-4 h-4" /> Automation Rules
- </Link> </Button> </div> </CardContent> </Card> );
+ <Button key={action.href} variant="outline" className="w-full justify-start gap-2" asChild data-testid={`action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}><Link href={action.href}> <action.icon className="w-4 h-4" /> {action.label}
+ </Link></Button> ))}
+ <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-view-all-tasks"><Link href="/lifecycle"> <Clock className="w-4 h-4" /> View All Tasks
+ </Link></Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-data-inventory"><Link href="/data-inventory"> <Eye className="w-4 h-4" /> Data Inventory
+ </Link></Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-automation"><Link href="/automation-hub"> <Bot className="w-4 h-4" /> Automation Rules
+ </Link></Button> </div> </CardContent> </Card> );
 }
 
 function TaskListSection({
@@ -321,8 +321,8 @@ function TaskListSection({
 
 function NoOrgProfileState() {
  return (
- <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6"> <div className="text-center space-y-4"> <Building2 className="w-16 h-16 mx-auto text-muted-foreground" /> <h2 className="text-2xl font-semibold">No Organization Profile</h2> <p className="text-muted-foreground max-w-md">Start your privacy compliance journey by</p> </div> <Button size="lg" asChild data-testid="button-start-onboarding"> <Link href="/lifecycle/onboarding"> <Plus className="w-5 h-5 mr-2" /> Start Onboarding
- </Link> </Button> </div> );
+ <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-6"> <div className="text-center space-y-4"> <Building2 className="w-16 h-16 mx-auto text-muted-foreground" /> <h2 className="text-2xl font-semibold">No Organization Profile</h2> <p className="text-muted-foreground max-w-md">Start your privacy compliance journey by</p> </div> <Button size="lg" asChild data-testid="button-start-onboarding"><Link href="/lifecycle/onboarding"> <Plus className="w-5 h-5 mr-2" /> Start Onboarding
+ </Link></Button> </div> );
 }
 
 function DashboardSkeleton() {
@@ -430,8 +430,8 @@ export default function LifecycleDashboard() {
 
  return (
  <div className="max-w-6xl mx-auto space-y-6" data-testid="page-lifecycle-dashboard"> {/* Header */}
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 border border-primary/20"> <Building2 className="w-6 h-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-org-name">{orgProfile.name}</h1> <p className="text-sm text-muted-foreground">Privacy Compliance Program</p> </div> </div> <Button variant="outline" asChild data-testid="button-new-org"> <Link href="/lifecycle/onboarding"> <Plus className="w-4 h-4 mr-2" /> New Organization
- </Link> </Button> </div> {/* Key Metrics */}
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 border border-primary/20"> <Building2 className="w-6 h-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-org-name">{orgProfile.name}</h1> <p className="text-sm text-muted-foreground">Privacy Compliance Program</p> </div> </div> <Button variant="outline" asChild data-testid="button-new-org"><Link href="/lifecycle/onboarding"> <Plus className="w-4 h-4 mr-2" /> New Organization
+ </Link></Button> </div> {/* Key Metrics */}
  <StatGrid columns={4} data-testid="metrics-grid"> <RoundedStatCard
  label="Overall Progress"
  value={`${overallProgress}%`}
@@ -460,14 +460,14 @@ export default function LifecycleDashboard() {
  testId="metric-stage-progress"
  /> </StatGrid> {/* Security Questionnaire Prompt */}
  {(!questionnaireStatus || questionnaireStatus.status !== "completed") && (
- <Card className="border-primary/20 bg-primary/5"> <CardContent className="flex items-center justify-between gap-4 py-4"> <div className="flex items-center gap-4"> <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"> <ClipboardList className="w-5 h-5 text-primary" /> </div> <div> <h3 className="font-semibold">Complete Your Security Assessment</h3> <p className="text-sm text-muted-foreground">Answer a few questions to evaluate your</p> </div> </div> <Button asChild data-testid="button-start-questionnaire"> <Link href="/security-questionnaire"> {questionnaireStatus?.status === "in_progress" ? "Continue" : "Start Assessment"}
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </CardContent> </Card> )}
+ <Card className="border-primary/20 bg-primary/5"> <CardContent className="flex items-center justify-between gap-4 py-4"> <div className="flex items-center gap-4"> <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"> <ClipboardList className="w-5 h-5 text-primary" /> </div> <div> <h3 className="font-semibold">Complete Your Security Assessment</h3> <p className="text-sm text-muted-foreground">Answer a few questions to evaluate your</p> </div> </div> <Button asChild data-testid="button-start-questionnaire"><Link href="/security-questionnaire"> {questionnaireStatus?.status === "in_progress" ? "Continue" : "Start Assessment"}
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </CardContent> </Card> )}
 
  {/* Completed Questionnaire Summary */}
  {questionnaireStatus?.status === "completed" && questionnaireStatus.overallScore !== undefined && (
  <Card className="border-green-500/20 bg-green-500/5"> <CardContent className="flex items-center justify-between gap-4 py-4"> <div className="flex items-center gap-4"> <div className="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/10"> <CheckCircle className="w-5 h-5 text-green-600" /> </div> <div> <h3 className="font-semibold">Security Assessment Complete</h3> <p className="text-sm text-muted-foreground"> Score: {questionnaireStatus.overallScore}/100 - {questionnaireStatus.maturityLevel?.charAt(0).toUpperCase()}{questionnaireStatus.maturityLevel?.slice(1)} Maturity
- </p> </div> </div> <Button variant="outline" asChild data-testid="button-view-questionnaire"> <Link href="/security-questionnaire"> View Results
- </Link> </Button> </CardContent> </Card> )}
+ </p> </div> </div> <Button variant="outline" asChild data-testid="button-view-questionnaire"><Link href="/security-questionnaire"> View Results
+ </Link></Button> </CardContent> </Card> )}
 
  {/* Pipeline */}
  <CompliancePipeline

@@ -95,8 +95,8 @@ export default function EnterpriseSSOGuide() {
  /> <span className="font-bold text-lg tracking-tight">Halogate</span> </div> </Link> <nav className="hidden md:flex items-center gap-6"> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing"> Pricing
  </Link> <Link href="/security" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-security"> Security
  </Link> <Link href="/request-demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-demo"> Request Demo
- </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-get-started"> <a href="/login"> Get Started
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> )}
+ </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-get-started"><a href="/login"> Get Started
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </div> </header> )}
 
  <main className="max-w-5xl mx-auto px-4 py-8"> <Link href="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-6" data-testid="link-back-home"> <ArrowLeft className="w-4 h-4 mr-1" /> Back to Home
  </Link> <section className="mb-12" data-testid="section-hero"> <Badge variant="secondary" className="mb-4" data-testid="badge-enterprise"> <Building2 className="w-3 h-3 mr-1" /> Enterprise Feature
@@ -127,9 +127,9 @@ export default function EnterpriseSSOGuide() {
  </li> <li className="flex items-center gap-2 text-sm"> <CheckCircle2 className="w-4 h-4 text-green-500" /> Multiple IdP support
  </li> <li className="flex items-center gap-2 text-sm"> <CheckCircle2 className="w-4 h-4 text-green-500" /> Custom session policies
  </li> <li className="flex items-center gap-2 text-sm"> <CheckCircle2 className="w-4 h-4 text-green-500" /> White-glove onboarding
- </li> </ul> </CardContent> </Card> </div> </section> <section className="mb-12" data-testid="section-cta"> <Card className="bg-primary/5 border-primary/20"> <CardContent className="p-8 text-center"> <Zap className="w-12 h-12 text-primary mx-auto mb-4" /> <h2 className="text-2xl font-bold mb-2">Ready to Enable Enterprise SSO?</h2> <p className="text-muted-foreground mb-6 max-w-xl mx-auto">Contact our sales team to discuss your SSO</p> <div className="flex flex-wrap justify-center gap-4"> <Button asChild size="lg" data-testid="button-contact-sales"> <Link href="/request-demo"> Contact Sales
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button variant="outline" asChild size="lg" data-testid="button-view-pricing"> <Link href="/pricing"> View Pricing
- </Link> </Button> </div> </CardContent> </Card> </section> </main> {!isAuthenticated && (
+ </li> </ul> </CardContent> </Card> </div> </section> <section className="mb-12" data-testid="section-cta"> <Card className="bg-primary/5 border-primary/20"> <CardContent className="p-8 text-center"> <Zap className="w-12 h-12 text-primary mx-auto mb-4" /> <h2 className="text-2xl font-bold mb-2">Ready to Enable Enterprise SSO?</h2> <p className="text-muted-foreground mb-6 max-w-xl mx-auto">Contact our sales team to discuss your SSO</p> <div className="flex flex-wrap justify-center gap-4"> <Button asChild size="lg" data-testid="button-contact-sales"><Link href="/request-demo"> Contact Sales
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button variant="outline" asChild size="lg" data-testid="button-view-pricing"><Link href="/pricing"> View Pricing
+ </Link></Button> </div> </CardContent> </Card> </section> </main> {!isAuthenticated && (
  <footer className="border-t py-8 mt-12" data-testid="footer-marketing"> <div className="max-w-5xl mx-auto px-4"> <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6"> <Link href="/" className="flex items-center gap-2" data-testid="link-footer-logo"> <img
  src={halogateLogoUrl}
  alt="Halogate"

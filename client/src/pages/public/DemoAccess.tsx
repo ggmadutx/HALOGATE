@@ -87,7 +87,7 @@ export default function DemoAccess() {
  const meta = linkInfo?.scenarioMeta;
 
  return (
- <div className="min-h-screen flex items-center justify-center bg-background p-4" data-testid="demo-access-page"> <div className="w-full max-w-lg"> <div className="mb-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <Card className="w-full"> <CardHeader className="text-center"> <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10"> <Shield className="h-6 w-6 text-primary" /> </div> <CardTitle data-testid="text-demo-title">Halogate Demo Access</CardTitle> <CardDescription> {status === "loading" && "Validating your access link..."}
+ <div className="min-h-screen flex items-center justify-center bg-background p-4" data-testid="demo-access-page"> <div className="w-full max-w-lg"> <div className="mb-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> <Card className="w-full"> <CardHeader className="text-center"> <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10"> <Shield className="h-6 w-6 text-primary" /> </div> <CardTitle data-testid="text-demo-title">Halogate Demo Access</CardTitle> <CardDescription> {status === "loading" && "Validating your access link..."}
  {status === "valid" && `Welcome, ${linkInfo?.prospectName}`}
  {status === "invalid" && "This demo link is invalid or has expired"}
  {status === "entering" && "Setting up your demo environment..."}

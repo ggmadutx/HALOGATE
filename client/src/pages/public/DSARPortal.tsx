@@ -198,6 +198,6 @@ export default function DSARPortal() {
  </p> </div> <div> <p className="text-sm text-muted-foreground">Request Type</p> <p className="capitalize"> {selectedType?.replace("_", " ")}
  </p> </div> <div> <p className="text-sm text-muted-foreground">Expected Response Time</p> <p>Within 30 days as required by GDPR/CCPA</p> </div> </div> </CardContent> </Card> <p className="text-sm text-muted-foreground"> A confirmation email has been sent to {formData.requesterEmail}. 
  Please save your ticket number for reference.
- </p> <Button asChild data-testid="button-return-home"> <a href="/">Return to Home</a> </Button> </div> )}
+ </p> <Button asChild data-testid="button-return-home"><a href="/">Return to Home</a></Button> </div> )}
  </main> </div> );
 }

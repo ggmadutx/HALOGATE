@@ -174,8 +174,8 @@ export default function RegionalCompliance() {
  <Badge key={i} variant="outline" className="text-xs">{country}</Badge> ))}
  {framework.countries.length > 3 && (
  <Badge variant="outline" className="text-xs">+{framework.countries.length - 3}</Badge> )}
- </div> <Button variant="outline" className="w-full" data-testid={`button-view-${framework.id}`} asChild> <Link href={framework.url}> View Details
- <ArrowRight className="h-4 w-4 ml-2" /> </Link> </Button> </CardContent> </Card> );
+ </div> <Button variant="outline" className="w-full" data-testid={`button-view-${framework.id}`} asChild><Link href={framework.url}> View Details
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> </CardContent> </Card> );
  })}
  </div> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Scale className="h-5 w-5" /> Cross-Border Data Transfer Requirements
  </CardTitle> <CardDescription>Key considerations when transferring personal data</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> <div className="p-4 rounded-lg bg-muted/50"> <h4 className="font-medium mb-2">EU to Third Countries</h4> <p className="text-sm text-muted-foreground">Requires adequacy decision, SCCs, BCRs, or</p> </div> <div className="p-4 rounded-lg bg-muted/50"> <h4 className="font-medium mb-2">APAC Requirements</h4> <p className="text-sm text-muted-foreground">Varies by country: China requires security</p> </div> <div className="p-4 rounded-lg bg-muted/50"> <h4 className="font-medium mb-2">Americas</h4> <p className="text-sm text-muted-foreground">LGPD requires adequacy or contractual safeguards</p> </div> </div> </CardContent> </Card> </div> );

@@ -240,12 +240,12 @@ function GeneratedReportsTab() {
  control={form.control}
  name="dateFrom"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Date From</FormLabel> <Popover open={dateFromOpen} onOpenChange={setDateFromOpen}> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Date From</FormLabel> <Popover open={dateFromOpen} onOpenChange={setDateFromOpen}> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="justify-start text-left font-normal"
  data-testid="button-date-from"
  > <CalendarIcon className="w-4 h-4 mr-2" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={(date) => {
@@ -258,12 +258,12 @@ function GeneratedReportsTab() {
  control={form.control}
  name="dateTo"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Date To</FormLabel> <Popover open={dateToOpen} onOpenChange={setDateToOpen}> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Date To</FormLabel> <Popover open={dateToOpen} onOpenChange={setDateToOpen}> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="justify-start text-left font-normal"
  data-testid="button-date-to"
  > <CalendarIcon className="w-4 h-4 mr-2" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={(date) => {

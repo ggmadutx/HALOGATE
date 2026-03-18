@@ -349,7 +349,7 @@ export default function ComplianceCopilot() {
  size="sm"
  data-testid="button-new-chat"
  > <Plus className="h-4 w-4 mr-1" /> New Chat
- </Button> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="sm" data-testid="button-sidebar-menu"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setShowArchived(!showArchived)} data-testid="menu-toggle-archived"> <Archive className="h-4 w-4 mr-2" /> {showArchived ? "Hide Archived" : "Show Archived"}
+ </Button> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-testid="button-sidebar-menu"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setShowArchived(!showArchived)} data-testid="menu-toggle-archived"> <Archive className="h-4 w-4 mr-2" /> {showArchived ? "Hide Archived" : "Show Archived"}
  </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem
  onClick={() => setClearDialogOpen(true)}
  className="text-destructive focus:text-destructive"
@@ -400,13 +400,13 @@ export default function ComplianceCopilot() {
  <> <p className="truncate text-sm">{conv.title || "Untitled"}</p> <p className="text-[10px] text-muted-foreground truncate"> {formatDistanceToNow(new Date(conv.updatedAt), { addSuffix: true })}
  </p> </> )}
  </div> {editingTitle !== conv.id && (
- <DropdownMenu> <DropdownMenuTrigger asChild> <Button
+ <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="sm"
  className="p-0 h-auto opacity-0 group-hover/item:opacity-100 transition-opacity"
  onClick={(e) => e.stopPropagation()}
  data-testid={`button-conv-menu-${conv.id}`}
- > <MoreHorizontal className="h-3.5 w-3.5" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" className="w-40"> <DropdownMenuItem
+ > <MoreHorizontal className="h-3.5 w-3.5" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end" className="w-40"> <DropdownMenuItem
  onClick={(e) => {
  e.stopPropagation();
  setEditingTitle(conv.id);
@@ -471,7 +471,7 @@ export default function ComplianceCopilot() {
  : "Compliance Co-Pilot"}
  </h1> <p className="text-[10px] text-muted-foreground">AI-powered regulatory compliance assistant</p> </div> </div> <div className="flex items-center gap-1"> <Badge variant="secondary" className="text-[10px]" data-testid="badge-conversation-count"> {activeConversations.length} chats
  </Badge> {activeConversationId && (
- <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="sm" data-testid="button-chat-actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
+ <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-testid="button-chat-actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
  onClick={() => archiveMutation.mutate(activeConversationId)}
  data-testid="menu-archive-current"
  > <Archive className="h-4 w-4 mr-2" /> Archive this chat

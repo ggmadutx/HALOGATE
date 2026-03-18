@@ -191,12 +191,10 @@ export function OnboardingChecklist() {
                               className="mt-3 w-full justify-between group"
                               asChild
                               data-testid={`button-action-${item.id}`}
-                            >
-                              <a href={item.actionUrl}>
+                            ><a href={item.actionUrl}>
                                 {item.actionLabel || "Get Started"}
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                              </a>
-                            </Button>
+                              </a></Button>
                           )}
                         </motion.div>
                       </CollapsibleContent>

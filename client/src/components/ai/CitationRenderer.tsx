@@ -27,16 +27,14 @@ function CitationBadge({ citation }: { citation: Citation }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Badge
+      <PopoverTrigger asChild><Badge
           variant="outline"
           className="cursor-pointer inline-flex mx-0.5 no-default-active-elevate"
           data-testid={`citation-badge-${citation.regulation}-${citation.articleCode.replace(/\s+/g, "-")}`}
         >
           <BookOpen className="h-3 w-3 mr-1" />
           {citation.rawMatch}
-        </Badge>
-      </PopoverTrigger>
+        </Badge></PopoverTrigger>
       <PopoverContent className="w-64 p-3" align="start">
         <div className="space-y-3">
           <div>

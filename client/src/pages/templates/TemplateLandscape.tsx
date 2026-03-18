@@ -455,11 +455,11 @@ export default function TemplateLandscape() {
 
  return (
  <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto p-6 space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-cyan-500" /> Template Landscape
- </h1> <p className="text-muted-foreground mt-1">view of the platform's policy and</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="outline" disabled={isExporting} data-testid="button-export-templates"> {isExporting ? (
+ </h1> <p className="text-muted-foreground mt-1">view of the platform's policy and</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="outline" disabled={isExporting} data-testid="button-export-templates"> {isExporting ? (
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <Download className="h-4 w-4 mr-2" /> )}
  Export
- </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleExport('csv')} data-testid="menu-item-export-csv"> <FileSpreadsheet className="h-4 w-4 mr-2" /> Export as CSV
+ </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleExport('csv')} data-testid="menu-item-export-csv"> <FileSpreadsheet className="h-4 w-4 mr-2" /> Export as CSV
  </DropdownMenuItem> <DropdownMenuItem onClick={() => handleExport('pdf')} data-testid="menu-item-export-pdf"> <FileText className="h-4 w-4 mr-2" /> Export as PDF
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> <Button onClick={() => handleOpenBrowser()} data-testid="button-browse-templates"> <Search className="h-4 w-4 mr-2" /> Browse Templates
  </Button> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="container-stat-cards"> <StatCard
@@ -493,8 +493,8 @@ export default function TemplateLandscape() {
  /> </div> {controlsStats && (
  <Card data-testid="card-controls-library" className="bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 border-emerald-500/20"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Shield className="h-5 w-5 text-emerald-500" /> Controls Library
  </CardTitle> <CardDescription className="mt-1"> {controlsStats.total.toLocaleString()} compliance controls across {controlsStats.frameworkCount} regulatory frameworks
- </CardDescription> </div> <Button asChild data-testid="button-view-controls"> <Link href={isAdminContext ? "/halogate-admin/controls-library" : "/controls-library"}> <ExternalLink className="h-4 w-4 mr-2" /> View Controls Library
- </Link> </Button> </div> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3"> {Object.entries(controlsStats.frameworks)
+ </CardDescription> </div> <Button asChild data-testid="button-view-controls"><Link href={isAdminContext ? "/halogate-admin/controls-library" : "/controls-library"}> <ExternalLink className="h-4 w-4 mr-2" /> View Controls Library
+ </Link></Button> </div> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3"> {Object.entries(controlsStats.frameworks)
  .sort((a, b) => b[1].count - a[1].count)
  .map(([key, framework]) => (
  <div 

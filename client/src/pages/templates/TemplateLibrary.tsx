@@ -774,11 +774,11 @@ export default function TemplateLibrary() {
 
  return (
  <div className="min-h-screen bg-background" data-testid="page-template-library"> <div className="max-w-7xl mx-auto p-6 space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-amber-500" /> Template Library
- </h1> <p className="text-muted-foreground mt-1">Manage policy templates, assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="outline" disabled={isExporting} data-testid="button-export"> {isExporting ? (
+ </h1> <p className="text-muted-foreground mt-1">Manage policy templates, assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="outline" disabled={isExporting} data-testid="button-export"> {isExporting ? (
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <Download className="h-4 w-4 mr-2" /> )}
  Export
- </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleExport('csv')} data-testid="menu-item-export-csv"> <FileSpreadsheet className="h-4 w-4 mr-2" /> Export as CSV
+ </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleExport('csv')} data-testid="menu-item-export-csv"> <FileSpreadsheet className="h-4 w-4 mr-2" /> Export as CSV
  </DropdownMenuItem> <DropdownMenuItem onClick={() => handleExport('pdf')} data-testid="menu-item-export-pdf"> <FileText className="h-4 w-4 mr-2" /> Export as PDF
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> <Button onClick={() => handleOpenBrowser()} className="bg-amber-500 hover:bg-amber-600 text-white" data-testid="button-browse-templates"> <Search className="h-4 w-4 mr-2" /> Browse Templates
  </Button> </div> </div> <Tabs defaultValue="overview" className="space-y-6"> <TabsList> <TabsTrigger value="overview" data-testid="tab-overview"> <BarChart3 className="h-4 w-4 mr-2" /> Overview
@@ -891,8 +891,8 @@ export default function TemplateLibrary() {
  onCheckedChange={toggleAllDocuments}
  data-testid="checkbox-select-all-documents"
  /> <span className="text-xs text-muted-foreground">Select all</span> </div> {selectedDocumentIds.size > 0 && (
- <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="outline" size="sm" data-testid="button-bulk-actions"> <MoreHorizontal className="h-4 w-4 mr-1" /> Actions
- </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleBulkDocumentAction("approve")} data-testid="menu-item-bulk-approve"> <CheckCircle2 className="h-4 w-4 mr-2 text-emerald-500" /> Approve Selected
+ <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="outline" size="sm" data-testid="button-bulk-actions"> <MoreHorizontal className="h-4 w-4 mr-1" /> Actions
+ </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => handleBulkDocumentAction("approve")} data-testid="menu-item-bulk-approve"> <CheckCircle2 className="h-4 w-4 mr-2 text-emerald-500" /> Approve Selected
  </DropdownMenuItem> <DropdownMenuItem onClick={() => handleBulkDocumentAction("reject")} data-testid="menu-item-bulk-reject"> <XCircle className="h-4 w-4 mr-2 text-destructive" /> Reject Selected
  </DropdownMenuItem> <DropdownMenuItem onClick={() => handleBulkDocumentAction("archive")} data-testid="menu-item-bulk-archive"> <Archive className="h-4 w-4 mr-2" /> Archive Selected
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> )}
@@ -945,7 +945,7 @@ export default function TemplateLibrary() {
  className="border rounded-md px-4"
  data-testid={`accordion-section-${section.id}`}
  > <AccordionTrigger className="text-sm font-medium"> <div className="flex items-center justify-between w-full mr-2"> <span>{section.sectionTitle}</span> <Badge variant="secondary" className="text-xs"> {(section.wordCount || 0).toLocaleString()} words
- </Badge> </div> </AccordionTrigger> <AccordionContent> <div className="space-y-3"> <div className="prose prose-sm max-w-none dark:prose-invert"> <div className="whitespace-pre-wrap text-sm"> {section.content}
+ </Badge> </div></AccordionTrigger> <AccordionContent> <div className="space-y-3"> <div className="prose prose-sm max-w-none dark:prose-invert"> <div className="whitespace-pre-wrap text-sm"> {section.content}
  </div> </div> <div className="flex items-center justify-between pt-2 border-t"> <span className="text-xs text-muted-foreground"> Generated: {section.generatedAt ? format(new Date(section.generatedAt), "MMM d, yyyy h:mm a") : "N/A"}
  </span> <Button
  variant="outline"
@@ -1053,17 +1053,17 @@ export default function TemplateLibrary() {
  className="h-24 flex-col gap-2"
  onClick={() => handleOpenBrowser("policy")}
  data-testid="button-browse-policies"
- > <FileText className="h-8 w-8 text-blue-500" /> <div className="text-center"> <div className="font-medium">Policy Templates</div> <div className="text-xs text-muted-foreground">{stats?.policies.total || 0} available</div> </div> </Button> <Button 
+ > <FileText className="h-8 w-8 text-blue-500" /> <div className="text-center"> <div className="font-medium">Policy Templates</div> <div className="text-xs text-muted-foreground">{stats?.policies.total || 0} available</div> </div></Button> <Button 
  variant="outline" 
  className="h-24 flex-col gap-2"
  onClick={() => handleOpenBrowser("assessment")}
  data-testid="button-browse-assessments"
- > <ClipboardCheck className="h-8 w-8 text-purple-500" /> <div className="text-center"> <div className="font-medium">Assessment Templates</div> <div className="text-xs text-muted-foreground">{stats?.assessments.total || 0} available</div> </div> </Button> <Button 
+ > <ClipboardCheck className="h-8 w-8 text-purple-500" /> <div className="text-center"> <div className="font-medium">Assessment Templates</div> <div className="text-xs text-muted-foreground">{stats?.assessments.total || 0} available</div> </div></Button> <Button 
  variant="outline" 
  className="h-24 flex-col gap-2"
  onClick={() => handleOpenBrowser()}
  data-testid="button-browse-all"
- > <Search className="h-8 w-8 text-amber-500" /> <div className="text-center"> <div className="font-medium">Search All</div> <div className="text-xs text-muted-foreground">{totalTemplates} total templates</div> </div> </Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="publish" className="space-y-6"> <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"> <div> <h2 className="text-xl font-semibold" data-testid="heading-publish"> Publish to Customers
+ > <Search className="h-8 w-8 text-amber-500" /> <div className="text-center"> <div className="font-medium">Search All</div> <div className="text-xs text-muted-foreground">{totalTemplates} total templates</div> </div></Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="publish" className="space-y-6"> <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"> <div> <h2 className="text-xl font-semibold" data-testid="heading-publish"> Publish to Customers
  </h2> <p className="text-muted-foreground text-sm mt-1">Deploy approved templates to customer policy</p> </div> <Button 
  onClick={() => setPublishModalOpen(true)}
  className="bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -1117,13 +1117,13 @@ export default function TemplateLibrary() {
  variant={deployment.status === "active" ? "success" : "secondary"}
  > {formatDeploymentStatus(deployment.status)}
  </Badge> {deployment.status === "active" && (
- <DropdownMenu> <DropdownMenuTrigger asChild> <Button
+ <DropdownMenu> <DropdownMenuTrigger asChild><Button
  size="icon"
  aria-label="Action"
  variant="ghost"
  className="h-6 w-6"
  data-testid={`button-deployment-actions-${deployment.id}`}
-  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
+  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
  onClick={() => unpublishMutation.mutate([deployment.id])}
  disabled={unpublishMutation.isPending}
  className="text-destructive"

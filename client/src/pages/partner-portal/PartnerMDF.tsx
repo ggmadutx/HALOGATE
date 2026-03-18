@@ -135,8 +135,8 @@ type NewRequestFormData = z.infer<typeof newRequestSchema>;
 function TierUpgradeMessage() {
  return (
  <Card className="border-amber-500/30" data-testid="card-tier-upgrade"> <CardContent className="p-8"> <div className="flex flex-col items-center text-center space-y-4"> <div className="p-4 rounded-full bg-amber-500/10"> <Crown className="h-12 w-12 text-amber-500" /> </div> <div className="space-y-2"> <h2 className="text-2xl font-bold" data-testid="text-upgrade-title"> Marketing Development Funds
- </h2> <p className="text-muted-foreground max-w-md">MDF is available for Gold and Platinum tier</p> </div> <div className="flex items-center gap-2 text-sm text-muted-foreground"> <ArrowUp className="h-4 w-4" /> <span>Upgrade to Gold tier to unlock MDF benefits</span> </div> <Button variant="default" asChild data-testid="button-view-tier-progress"> <Link href="/partners/tier-progress"> <TrendingUp className="h-4 w-4 mr-2" /> View Tier Progress
- </Link> </Button> </div> </CardContent> </Card> );
+ </h2> <p className="text-muted-foreground max-w-md">MDF is available for Gold and Platinum tier</p> </div> <div className="flex items-center gap-2 text-sm text-muted-foreground"> <ArrowUp className="h-4 w-4" /> <span>Upgrade to Gold tier to unlock MDF benefits</span> </div> <Button variant="default" asChild data-testid="button-view-tier-progress"><Link href="/partners/tier-progress"> <TrendingUp className="h-4 w-4 mr-2" /> View Tier Progress
+ </Link></Button> </div> </CardContent> </Card> );
 }
 
 export default function PartnerMDF() {

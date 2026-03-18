@@ -361,8 +361,8 @@ export default function LegalBasisJustificationPage() {
  </FormDescription> </div> </FormItem> )}
  /> {form.watch("liaRequired") && (
  <div className="flex items-center gap-2 p-3 bg-amber-500/10 dark:bg-amber-500/20 rounded-md border border-amber-500/30"> <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" /> <span className="text-sm text-amber-700 dark:text-amber-400"> You should complete a Legitimate Interest Assessment before relying on this basis.
- </span> <Button variant="outline" size="sm" asChild className="ml-auto gap-1" data-testid="button-create-lia"> <Link href="/pia-templates"> <ExternalLink className="h-3 w-3" /> Create LIA
- </Link> </Button> </div> )}
+ </span> <Button variant="outline" size="sm" asChild className="ml-auto gap-1" data-testid="button-create-lia"><Link href="/pia-templates"> <ExternalLink className="h-3 w-3" /> Create LIA
+ </Link></Button> </div> )}
  </div> )}
  </div> );
  };

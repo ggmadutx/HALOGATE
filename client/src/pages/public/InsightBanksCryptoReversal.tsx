@@ -71,7 +71,7 @@ export default function InsightBanksCryptoReversal() {
  { label: "Insights", href: "/insights" },
  { label: "5 Crypto Companies Just Became Banks" },
  ]}
- > <article className="py-16 px-4 sm:px-6" data-testid="blog-banks-crypto"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> {/* Header */}
+ > <article className="py-16 px-4 sm:px-6" data-testid="blog-banks-crypto"> <div className="max-w-4xl mx-auto"> <div className="mb-6"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/insights"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> {/* Header */}
  <div className="mb-12"> <div className="mb-6 flex flex-wrap items-center gap-3"> <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20"> <BarChart3 className="mr-1 h-3 w-3" /> Analysis
  </Badge> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Clock className="h-3 w-3" /> 12 min read
  </span> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Calendar className="h-3 w-3" /> February 7, 2026
@@ -180,7 +180,7 @@ export default function InsightBanksCryptoReversal() {
  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"
  data-testid="button-occ-demo"
  asChild
- > <Link href="/demos/occ-custody-readiness"> Try the OCC Readiness Demo
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button variant="outline" data-testid="button-request-demo" asChild> <Link href="/request-demo"> Request a Demo
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </CardContent> </Card> </section> </div> </article> </PublicLayout> );
+ ><Link href="/demos/occ-custody-readiness"> Try the OCC Readiness Demo
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button variant="outline" data-testid="button-request-demo" asChild><Link href="/request-demo"> Request a Demo
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </CardContent> </Card> </section> </div> </article> </PublicLayout> );
 }

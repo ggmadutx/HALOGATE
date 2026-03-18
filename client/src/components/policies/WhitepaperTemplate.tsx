@@ -130,11 +130,9 @@ export function WhitepaperTemplate({
       <article className="py-16 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6">
-            <Button asChild variant="ghost" size="icon" data-testid="button-back" aria-label="Go back">
-              <Link href="/insights">
+            <Button asChild variant="ghost" size="icon" data-testid="button-back" aria-label="Go back"><Link href="/insights">
                 <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
           {/* Header */}
           <div className="mb-12">
@@ -197,12 +195,10 @@ export function WhitepaperTemplate({
                   <p className="font-semibold">{ctaDemo.title}</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{ctaDemo.description}</p>
                 </div>
-                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0">
-                  <Link href={ctaDemo.url}>
+                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"><Link href={ctaDemo.url}>
                     {ctaDemo.buttonText}
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
+                  </Link></Button>
               </div>
             </div>
           )}
@@ -341,17 +337,13 @@ export function WhitepaperTemplate({
                 {ctaDemo.description}
               </p>
               <div className="flex flex-wrap justify-center gap-4">
-                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0">
-                  <Link href={ctaDemo.url}>
+                <Button asChild className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white border-0"><Link href={ctaDemo.url}>
                     {ctaDemo.buttonText}
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href={ctaSecondary.url}>
+                  </Link></Button>
+                <Button asChild variant="outline"><Link href={ctaSecondary.url}>
                     {ctaSecondary.text}
-                  </Link>
-                </Button>
+                  </Link></Button>
               </div>
             </div>
           )}

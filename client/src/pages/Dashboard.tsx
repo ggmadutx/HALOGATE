@@ -163,14 +163,14 @@ function NextActionHero({
  if (isComplete) {
  return (
  <Card data-testid="hero-complete"> <CardContent className="p-6"> <div className="flex flex-col sm:flex-row sm:items-center gap-6"> <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/10 shrink-0"> <PartyPopper className="w-7 h-7 text-emerald-500" /> </div> <div className="flex-1 space-y-1"> <h2 className="text-xl font-bold"> Congratulations! Your Program is Complete
- </h2> <p className="text-muted-foreground">You've built a privacy compliance</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-view-reports"> <Link href="/reports"> View Reports
- <ArrowRight className="w-4 h-4" /> </Link> </Button> </div> </CardContent> </Card> );
+ </h2> <p className="text-muted-foreground">You've built a privacy compliance</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-view-reports"><Link href="/reports"> View Reports
+ <ArrowRight className="w-4 h-4" /> </Link></Button> </div> </CardContent> </Card> );
  }
 
  return (
  <Card data-testid="hero-next-action"> <CardContent className="p-6"> <div className="flex flex-col gap-6"> <div className="flex flex-col sm:flex-row sm:items-start gap-4"> <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 shrink-0"> <ActionIcon className="w-7 h-7 text-primary" /> </div> <div className="flex-1 space-y-2"> <div className="flex flex-wrap items-center gap-2"> <Badge variant="outline"> <Rocket className="w-3 h-3 mr-1" /> Your Next Step
- </Badge> <span className="text-sm text-muted-foreground">Phase: {phaseName}</span> </div> <h2 className="text-xl font-bold">{action.title}</h2> <p className="text-muted-foreground">{action.description}</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-continue-journey"> <Link href={action.href}> Continue
- <ArrowRight className="w-4 h-4" /> </Link> </Button> </div> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Overall Progress</span> <span className="font-medium">{overallProgress}%</span> </div> <Progress value={overallProgress} className="h-2" /> </div> </div> </CardContent> </Card> );
+ </Badge> <span className="text-sm text-muted-foreground">Phase: {phaseName}</span> </div> <h2 className="text-xl font-bold">{action.title}</h2> <p className="text-muted-foreground">{action.description}</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-continue-journey"><Link href={action.href}> Continue
+ <ArrowRight className="w-4 h-4" /> </Link></Button> </div> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Overall Progress</span> <span className="font-medium">{overallProgress}%</span> </div> <Progress value={overallProgress} className="h-2" /> </div> </div> </CardContent> </Card> );
 }
 
 function JourneyProgress({
@@ -460,8 +460,8 @@ function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }
  > <div className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/10 text-amber-500 shrink-0"> <FeatureIcon className="w-4 h-4" /> </div> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2"> <p className="text-sm font-medium truncate">{feature.label}</p> <Badge variant="secondary" className="text-xs px-1.5 py-0"> {getTierLabel(feature.tier as any)}
  </Badge> </div> <p className="text-xs text-muted-foreground truncate">{feature.description}</p> </div> <Lock className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-amber-500 transition-colors" /> </div> </Link> );
  })}
- <Button variant="outline" className="w-full mt-2" asChild data-testid="button-view-plans"> <Link href="/pricing"> View Upgrade Options
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </CardContent> </CollapsibleContent> </Card> </Collapsible> );
+ <Button variant="outline" className="w-full mt-2" asChild data-testid="button-view-plans"><Link href="/pricing"> View Upgrade Options
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </CardContent> </CollapsibleContent> </Card> </Collapsible> );
 }
 
 export default function Dashboard() {

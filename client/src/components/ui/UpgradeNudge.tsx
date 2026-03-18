@@ -192,12 +192,10 @@ export function UpgradeNudge({ config, onDismiss, onPermanentDismiss, className 
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Button asChild data-testid="button-view-pricing">
-            <Link href="/pricing">
+          <Button asChild data-testid="button-view-pricing"><Link href="/pricing">
               <Crown className="h-4 w-4 mr-2" />
               See What's Included
-            </Link>
-          </Button>
+            </Link></Button>
 
           {config.permanentDismiss && (
             <Button
@@ -300,12 +298,10 @@ export function MilestoneNudge({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Button asChild data-testid="button-view-pricing-milestone">
-            <Link href="/pricing">
+          <Button asChild data-testid="button-view-pricing-milestone"><Link href="/pricing">
               <Crown className="h-4 w-4 mr-2" />
               See What's Included
-            </Link>
-          </Button>
+            </Link></Button>
           <Button
             variant="ghost"
             size="sm"
@@ -352,12 +348,10 @@ export function DSARCapNudge({
               Professional includes unlimited DSARs with multi-jurisdiction SLA tracking and automated notifications.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-dsar">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-dsar"><Link href="/pricing">
                   Upgrade to Professional
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-dsar-nudge">
                 Maybe later
               </Button>
@@ -402,12 +396,10 @@ export function UserCapNudge({
               {nextTierLabel} supports your growing team at {nextTierPrice}.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-users">
-                <Link href={`/pricing?highlight=${nextTierSlug}`}>
+              <Button size="sm" asChild data-testid="button-upgrade-users"><Link href={`/pricing?highlight=${nextTierSlug}`}>
                   See {nextTierLabel.split(" ")[0]} Plan
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-user-nudge">
                 Maybe later
               </Button>
@@ -445,12 +437,10 @@ export function FrameworkLimitNudge({
               Professional supports 3 frameworks simultaneously — pick any combination from the full library.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-framework">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-framework"><Link href="/pricing">
                   See Professional — $54,000/yr
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-framework-nudge">
                 Maybe later
               </Button>
@@ -485,12 +475,10 @@ export function VendorLimitNudge({
               Business includes unlimited vendors with continuous risk monitoring, DPA management, and automated renewal tracking.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-vendors">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-vendors"><Link href="/pricing">
                   See Business — $108,000/yr
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-vendor-nudge">
                 Maybe later
               </Button>
@@ -529,12 +517,10 @@ export function AuditApproachingNudge({
               Business includes the full audit preparation suite — readiness scoring, pre-flight checks, auditor workspaces, and packaged evidence exports. Enough time to get ready.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-audit">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-audit"><Link href="/pricing">
                   See Audit Preparation Tools
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-audit-nudge">
                 Maybe later
               </Button>
@@ -571,12 +557,10 @@ export function EvidenceManualNudge({
               Business automates evidence collection through workflow-driven triggers — no more manual uploads. Your audit trail builds itself.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-evidence">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-evidence"><Link href="/pricing">
                   See Automated Evidence Collection
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-evidence-nudge">
                 Maybe later
               </Button>
@@ -618,12 +602,10 @@ export function ExportLimitNudge({
               Professional includes unlimited policy and evidence exports for your whole team.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-exports">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-exports"><Link href="/pricing">
                   Unlock Unlimited Exports
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               {remaining > 0 && (
                 <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-export-nudge">
                   Maybe later
@@ -668,12 +650,10 @@ export function AILimitNudge({
               Business includes 10,000 AI queries per month plus proactive AI compliance recommendations — not just answers to questions you ask.
             </p>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-upgrade-ai">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-upgrade-ai"><Link href="/pricing">
                   See Business AI Features
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               {remaining > 0 && (
                 <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-ai-nudge">
                   Maybe later
@@ -765,12 +745,10 @@ export function FeaturePreviewNudge({
           </div>
         )}
 
-        <Button asChild data-testid="button-unlock-feature">
-          <Link href="/pricing">
+        <Button asChild data-testid="button-unlock-feature"><Link href="/pricing">
             <Crown className="h-4 w-4 mr-2" />
             See {config.tier} Plan
-          </Link>
-        </Button>
+          </Link></Button>
       </CardContent>
     </Card>
   );
@@ -835,12 +813,10 @@ export function ComplexityNudge({
               <span className="text-sm">{config.benefit}</span>
             </div>
             <div className="flex items-center gap-2 mt-3">
-              <Button size="sm" asChild data-testid="button-learn-more-complexity">
-                <Link href="/pricing">
+              <Button size="sm" asChild data-testid="button-learn-more-complexity"><Link href="/pricing">
                   See {config.tier} — {config.price}
                   <ArrowRight className="h-3 w-3 ml-1" />
-                </Link>
-              </Button>
+                </Link></Button>
               <Button size="sm" variant="ghost" onClick={() => { recordDismiss(); onDismiss?.(); }} data-testid="button-dismiss-complexity-nudge">
                 Maybe later
               </Button>

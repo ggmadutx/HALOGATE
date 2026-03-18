@@ -422,7 +422,7 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  > <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> <SelectContent> {FRAMEWORKS.map((fw) => (
  <SelectItem key={fw.id} value={fw.id}> <div className="flex items-center gap-2"> <span className="font-medium">{fw.name}</span> <span className="text-muted-foreground text-xs"> {fw.description}
  </span> </div> </SelectItem> ))}
- </SelectContent> </Select> </div> <div className="grid gap-4 sm:grid-cols-2"> <div className="space-y-2"> <Label>Audit Period Start</Label> <Popover> <PopoverTrigger asChild> <Button
+ </SelectContent> </Select> </div> <div className="grid gap-4 sm:grid-cols-2"> <div className="space-y-2"> <Label>Audit Period Start</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -430,12 +430,12 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  )}
  data-testid="button-start-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {startDate ? format(startDate, "PPP") : "Pick a date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={startDate}
  onSelect={setStartDate}
  initialFocus
- /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label>Audit Period End</Label> <Popover> <PopoverTrigger asChild> <Button
+ /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label>Audit Period End</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -443,7 +443,7 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  )}
  data-testid="button-end-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {endDate ? format(endDate, "PPP") : "Pick a date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={endDate}
  onSelect={setEndDate}

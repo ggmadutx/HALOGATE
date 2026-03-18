@@ -548,13 +548,13 @@ export default function EnterpriseControls() {
  /> </div> <Select value={categoryFilter} onValueChange={setCategoryFilter}> <SelectTrigger className="w-40" data-testid="select-category-filter"> <SelectValue placeholder="Category" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Categories</SelectItem> <SelectItem value="technical">Technical</SelectItem> <SelectItem value="organizational">Organizational</SelectItem> <SelectItem value="physical">Physical</SelectItem> </SelectContent> </Select> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-40" data-testid="select-status-filter"> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Statuses</SelectItem> <SelectItem value="implemented">Implemented</SelectItem> <SelectItem value="in_progress">In Progress</SelectItem> <SelectItem value="not_started">Not Started</SelectItem> <SelectItem value="not_applicable">Not Applicable</SelectItem> </SelectContent> </Select> <Select value={regulationFilter} onValueChange={setRegulationFilter}> <SelectTrigger className="w-40" data-testid="select-regulation-filter"> <SelectValue placeholder="Regulation" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Regulations</SelectItem> {regulationsList.map(reg => (
  <SelectItem key={reg} value={reg}>{reg}</SelectItem> ))}
  </SelectContent> </Select> {hasOrgProfile && (
- <Tooltip> <TooltipTrigger asChild> <div className="flex items-center gap-2 px-3 py-2 rounded-md border bg-card"> <Switch
+ <Tooltip> <TooltipTrigger asChild><div className="flex items-center gap-2 px-3 py-2 rounded-md border bg-card"> <Switch
  id="relevant-only"
  checked={showRelevantOnly}
  onCheckedChange={setShowRelevantOnly}
  data-testid="switch-relevant-only"
  /> <label htmlFor="relevant-only" className="text-sm font-medium cursor-pointer"> Relevant Only
- </label> </div> </TooltipTrigger> <TooltipContent> <p>Show only controls applicable to your regulations: {orgRegulations.join(", ")}</p> </TooltipContent> </Tooltip> )}
+ </label> </div></TooltipTrigger> <TooltipContent> <p>Show only controls applicable to your regulations: {orgRegulations.join(", ")}</p> </TooltipContent> </Tooltip> )}
  </div> <div className="flex gap-2"> <Button
  variant={viewMode === "table" ? "default" : "outline"}
  size="icon"
@@ -628,7 +628,7 @@ export default function EnterpriseControls() {
  <Badge variant="secondary" data-testid={`badge-frameworks-${control.id}`}> <FileText className="h-3 w-3 mr-1" /> {isoMappings.length} framework{isoMappings.length !== 1 ? "s" : ""}
  </Badge> ) : (
  <span className="text-muted-foreground text-sm">Not assigned</span> )}
- </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button variant="ghost" size="icon" data-testid={`button-actions-${control.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => openControlDetail(control, false)} data-testid={`menu-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
+ </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" data-testid={`button-actions-${control.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => openControlDetail(control, false)} data-testid={`menu-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
  </DropdownMenuItem> <DropdownMenuItem onClick={() => openControlDetail(control, true)} data-testid={`menu-edit-${control.id}`}> <Edit className="h-4 w-4 mr-2" /> Edit Control
  </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem className="text-destructive" data-testid={`menu-delete-${control.id}`}> <Trash2 className="h-4 w-4 mr-2" /> Delete
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> </TableCell> </TableRow> );

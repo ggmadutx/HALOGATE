@@ -211,8 +211,8 @@ export default function PartnerProgram() {
  data-testid="img-logo-header"
  /> <span className="font-semibold text-lg">Halogate</span> </Link> <nav className="hidden md:flex items-center gap-6"> <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-home"> Home
  </Link> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing"> Pricing
- </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-login"> <a href="/login"> Sign In
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> )}
+ </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-login"><a href="/login"> Sign In
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </div> </header> )}
 
  <main> <section 
  className="relative py-20 px-4 overflow-hidden"
@@ -227,8 +227,8 @@ export default function PartnerProgram() {
  /> <div className="relative z-10 max-w-4xl mx-auto text-center"> <Badge variant="outline" className="mb-4 text-white/80 border-white/30" data-testid="badge-partner"> Partner Program
  </Badge> <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-white" data-testid="text-hero-title"> Partner with Halogate
  </h1> <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8" data-testid="text-hero-subtitle"> Earn recurring revenue helping blockchain companies achieve compliance
- </p> <Button size="lg" asChild data-testid="button-apply-hero"> <a href="#apply"> Apply to Become a Partner
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </section> <section className="py-16 px-4" data-testid="section-benefits"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-2xl md:text-3xl font-bold mb-3" data-testid="text-benefits-title"> Program Benefits
+ </p> <Button size="lg" asChild data-testid="button-apply-hero"><a href="#apply"> Apply to Become a Partner
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </section> <section className="py-16 px-4" data-testid="section-benefits"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-2xl md:text-3xl font-bold mb-3" data-testid="text-benefits-title"> Program Benefits
  </h2> <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-benefits-subtitle">Everything you need to build a successful practice</p> </div> <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" data-testid="benefits-grid"> {partnerBenefits.map((benefit, idx) => {
  const Icon = benefit.icon;
  return (

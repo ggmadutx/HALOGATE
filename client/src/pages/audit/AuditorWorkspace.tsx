@@ -248,7 +248,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  control={form.control}
  name="auditPeriodStart"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Audit Period Start</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Audit Period Start</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className={cn(
  "justify-start text-left font-normal",
@@ -256,7 +256,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  )}
  data-testid="button-start-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -266,7 +266,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  control={form.control}
  name="auditPeriodEnd"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Audit Period End</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Audit Period End</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className={cn(
  "justify-start text-left font-normal",
@@ -274,7 +274,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  )}
  data-testid="button-end-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -347,7 +347,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  <p className="text-muted-foreground text-center py-8">No control mappings available</p> ) : (
  <Accordion type="multiple" className="w-full"> {Object.entries(groupedMappings).map(([framework, frameworkMappings]) => (
  <AccordionItem key={framework} value={framework}> <AccordionTrigger data-testid={`accordion-framework-${framework}`}> <div className="flex items-center gap-2"> <Shield className="w-4 h-4" /> <span className="font-medium">{framework}</span> <Badge variant="secondary" className="ml-2"> {frameworkMappings.length} controls
- </Badge> </div> </AccordionTrigger> <AccordionContent> <div className="space-y-4 pl-6"> {frameworkMappings.map((mapping) => (
+ </Badge> </div></AccordionTrigger> <AccordionContent> <div className="space-y-4 pl-6"> {frameworkMappings.map((mapping) => (
  <Card key={mapping.id} data-testid={`card-mapping-${mapping.id}`}> <CardHeader className="py-3"> <div className="flex flex-row items-start justify-between gap-2 flex-wrap"> <div> <CardTitle className="text-sm font-medium"> {mapping.requirementId}: {mapping.title}
  </CardTitle> </div> </div> </CardHeader> <CardContent className="pt-0 space-y-3"> <div> <span className="text-xs text-muted-foreground font-medium">RCSA Control IDs:</span> <div className="flex flex-wrap gap-1 mt-1"> {mapping.rcsaControlIds.map((id) => (
  <Badge key={id} variant="outline" className="text-xs"> {id}

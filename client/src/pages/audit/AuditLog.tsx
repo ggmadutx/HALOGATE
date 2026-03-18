@@ -171,7 +171,7 @@ export default function AuditLogPage() {
  </Label> </div> <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh"> <RefreshCw className={cn("h-4 w-4 mr-2", isLoading && "animate-spin")} /> Refresh
  </Button> <Button onClick={handleExport} data-testid="button-export-csv"> <Download className="h-4 w-4 mr-2" /> Export to CSV
  </Button> </div> </div> <Card> <CardHeader className="pb-4"> <CardTitle className="text-base flex items-center gap-2"> <Filter className="h-4 w-4" /> Filters
- </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"> <div className="space-y-2"> <Label htmlFor="start-date">Start Date</Label> <Popover> <PopoverTrigger asChild> <Button
+ </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"> <div className="space-y-2"> <Label htmlFor="start-date">Start Date</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -179,7 +179,7 @@ export default function AuditLogPage() {
  )}
  data-testid="button-start-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {startDate ? format(startDate, "PP") : "Pick a date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={startDate}
  onSelect={(date) => {
@@ -187,7 +187,7 @@ export default function AuditLogPage() {
  setPage(1);
  }}
  initialFocus
- /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label htmlFor="end-date">End Date</Label> <Popover> <PopoverTrigger asChild> <Button
+ /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label htmlFor="end-date">End Date</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -195,7 +195,7 @@ export default function AuditLogPage() {
  )}
  data-testid="button-end-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {endDate ? format(endDate, "PP") : "Pick a date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={endDate}
  onSelect={(date) => {

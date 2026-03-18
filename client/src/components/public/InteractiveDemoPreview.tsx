@@ -590,12 +590,10 @@ export function InteractiveDemoPreview({
               <X className="h-4 w-4 mr-2" />
               Close Preview
             </Button>
-            <Button className="flex-1" asChild data-testid="button-try-full-demo">
-              <Link href={demoPathMap[demoId] || `/demos`}>
+            <Button className="flex-1" asChild data-testid="button-try-full-demo"><Link href={demoPathMap[demoId] || `/demos`}>
                 <ArrowRight className="h-4 w-4 mr-2" />
                 Try Full Demo
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         </div>
       </DialogContent>

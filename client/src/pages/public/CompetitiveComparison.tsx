@@ -211,7 +211,7 @@ export default function CompetitiveComparison() {
  ];
 
  const content = (
- <div className="bg-background" data-testid="comparison-page"> <main> <section className="py-16 md:py-24 px-4"> <div className="max-w-5xl mx-auto"> <div className="flex items-center gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <div className="text-center"> <Badge variant="outline" className="mb-4" data-testid="badge-comparison"> Honest Comparison
+ <div className="bg-background" data-testid="comparison-page"> <main> <section className="py-16 md:py-24 px-4"> <div className="max-w-5xl mx-auto"> <div className="flex items-center gap-4 mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> <div className="text-center"> <Badge variant="outline" className="mb-4" data-testid="badge-comparison"> Honest Comparison
  </Badge> <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6" data-testid="text-page-title"> Halogate vs. The Alternatives
  </h1> <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-8" data-testid="text-page-subtitle">A transparent comparison against traditional GRC</p> </div> </div> </section> {/* Cost Comparison - MOVED TO TOP for immediate impact */}
  <section className="py-8 px-4 border-y" data-testid="section-cost-hero"> <div className="max-w-4xl mx-auto"> <Card className="border-primary/50 overflow-hidden"> <CardHeader className="bg-muted/50 pb-4"> <CardTitle className="flex items-center gap-2 text-xl"> <AlertTriangle className="w-5 h-5 text-amber-500" /> The True Cost of Piecemeal Solutions
@@ -262,9 +262,9 @@ export default function CompetitiveComparison() {
  className="gap-2" 
  data-testid="button-cta-start"
  asChild
- > <Link href="/request-demo"> Get Started
- <ArrowRight className="w-4 h-4" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-view-demos"> <Link href="/demos"> Try Interactive Demos
- </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-view-pricing"> <a href="/pricing">View Pricing</a> </Button> </div> </div> </section> </main> <div className="max-w-7xl mx-auto px-4 py-4 border-t"> <p className="text-xs text-muted-foreground text-center">Competitor pricing based on publicly available</p> </div> </div> );
+ ><Link href="/request-demo"> Get Started
+ <ArrowRight className="w-4 h-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-view-demos"><Link href="/demos"> Try Interactive Demos
+ </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-view-pricing"><a href="/pricing">View Pricing</a></Button> </div> </div> </section> </main> <div className="max-w-7xl mx-auto px-4 py-4 border-t"> <p className="text-xs text-muted-foreground text-center">Competitor pricing based on publicly available</p> </div> </div> );
 
  if (isAuthenticated) {
  return content;

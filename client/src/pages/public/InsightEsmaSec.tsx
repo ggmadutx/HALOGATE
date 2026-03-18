@@ -264,9 +264,9 @@ export default function InsightEsmaSec() {
  </p> </div> <div> <p className="font-semibold text-sm text-gray-900 dark:text-white mb-2">Traditional Finance Entering Crypto</p> <p className="text-xs text-gray-600 dark:text-gray-400"> Banks and asset managers adding crypto services must comply with existing MiFID II/MiCA in the EU and SEC/FINRA in the US. Halogate integrates with existing GRC stacks to add crypto-specific controls without rebuilding.
  </p> </div> </div> </CardContent> </Card> <Card className="border-teal-500/30 bg-gradient-to-r from-teal-500/10 to-cyan-500/10"> <CardContent className="py-8 text-center"> <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4"> Two Regulators. One Platform. Zero Gaps.
  </h3> <p className="text-lg text-gray-700 dark:text-gray-300 mb-6"> The companies that will dominate the next era of crypto are the ones that treat compliance as a competitive advantage, not a cost center. Halogate makes dual-jurisdiction compliance a solved problem.
- </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" className="bg-gradient-to-r from-teal-600 to-teal-500" asChild data-testid="button-request-demo-bottom"> <Link href="/request-demo"> Request a Demo
- <ArrowRight className="ml-2 h-5 w-5" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-mica-guide-bottom"> <Link href="/blog/mica-authorization-casps-guide"> Read the MiCA Guide
- </Link> </Button> </div> </CardContent> </Card> </div> )},
+ </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" className="bg-gradient-to-r from-teal-600 to-teal-500" asChild data-testid="button-request-demo-bottom"><Link href="/request-demo"> Request a Demo
+ <ArrowRight className="ml-2 h-5 w-5" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-mica-guide-bottom"><Link href="/blog/mica-authorization-casps-guide"> Read the MiCA Guide
+ </Link></Button> </div> </CardContent> </Card> </div> )},
  ];
 
  return (

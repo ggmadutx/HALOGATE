@@ -78,8 +78,7 @@ export function DashboardPresetSelector() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
+      <DropdownMenuTrigger asChild><Button
           variant="ghost"
           size="sm"
           className="gap-2 h-8 px-3"
@@ -90,8 +89,7 @@ export function DashboardPresetSelector() {
             {currentPreset.label}
           </span>
           <ChevronDown className="h-3 w-3 opacity-50" />
-        </Button>
-      </DropdownMenuTrigger>
+        </Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         {ACTIVE_PRESETS.map((presetId) => {
           const preset = DASHBOARD_PRESETS[presetId];

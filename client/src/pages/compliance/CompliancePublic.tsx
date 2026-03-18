@@ -86,9 +86,9 @@ export default function CompliancePublic() {
  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-12 px-8 text-base text-white"
  data-testid="button-schedule-review"
  asChild
- > <Link href="/request-demo"> Schedule Compliance Review
- <ArrowRight className="w-5 h-5 ml-2" /> </Link> </Button> <Button size="lg" variant="outline" className="h-12 px-8 text-base border-gray-300 dark:border-white/20 hover:bg-gray-100 dark:hover:bg-white/5" data-testid="button-explore-demos" asChild> <Link href="/demos"> Explore Live Demos
- </Link> </Button> </div> </div> </section> {/* Framework Coverage */}
+ ><Link href="/request-demo"> Schedule Compliance Review
+ <ArrowRight className="w-5 h-5 ml-2" /> </Link></Button> <Button size="lg" variant="outline" className="h-12 px-8 text-base border-gray-300 dark:border-white/20 hover:bg-gray-100 dark:hover:bg-white/5" data-testid="button-explore-demos" asChild><Link href="/demos"> Explore Live Demos
+ </Link></Button> </div> </div> </section> {/* Framework Coverage */}
  <section className="py-20 px-6 bg-gray-50/50 dark:bg-white/[0.02] border-y border-gray-200 dark:border-white/5"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-16"> <h2 className="text-3xl md:text-4xl font-bold mb-4">Framework coverage</h2> <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto"> Pre-built control libraries and automated workflows for traditional and blockchain-specific regulations
  </p> </div> <div className="grid lg:grid-cols-3 gap-8"> {frameworks.map((category) => (
  <div key={category.category} className="space-y-4"> <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"> {category.category === "Blockchain & Crypto" && <Network className="w-5 h-5 text-teal-500" />}
@@ -127,7 +127,7 @@ export default function CompliancePublic() {
  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-14 px-10 text-lg text-white"
  data-testid="button-request-assessment"
  asChild
- > <Link href="/request-demo"> Request Compliance Assessment
- <ArrowRight className="w-5 h-5 ml-2" /> </Link> </Button> <Button size="lg" variant="outline" className="h-14 px-10 text-lg border-gray-300 dark:border-white/20 hover:bg-gray-100 dark:hover:bg-white/5" data-testid="button-view-pricing" asChild> <Link href="/pricing"> View Pricing
- </Link> </Button> </div> </div> </section> </PublicLayout> );
+ ><Link href="/request-demo"> Request Compliance Assessment
+ <ArrowRight className="w-5 h-5 ml-2" /> </Link></Button> <Button size="lg" variant="outline" className="h-14 px-10 text-lg border-gray-300 dark:border-white/20 hover:bg-gray-100 dark:hover:bg-white/5" data-testid="button-view-pricing" asChild><Link href="/pricing"> View Pricing
+ </Link></Button> </div> </div> </section> </PublicLayout> );
 }

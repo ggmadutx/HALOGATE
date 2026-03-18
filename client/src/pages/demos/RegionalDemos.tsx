@@ -420,8 +420,8 @@ function ScenarioCard({ scenario }: { scenario: RegionalScenario }) {
  <Badge key={reg} variant="outline" className="text-xs"> {reg}
  </Badge> ))}
  </div> <div className="mt-auto pt-3 flex gap-2"> {scenario.demoPath ? (
- <Button asChild className="flex-1" data-testid={`button-launch-demo-${scenario.id}`}> <Link href={scenario.demoPath}> <Play className="h-3.5 w-3.5 mr-1.5" /> Launch Demo
- </Link> </Button> ) : (
+ <Button asChild className="flex-1" data-testid={`button-launch-demo-${scenario.id}`}><Link href={scenario.demoPath}> <Play className="h-3.5 w-3.5 mr-1.5" /> Launch Demo
+ </Link></Button> ) : (
  <Button variant="secondary" className="flex-1" data-testid={`button-request-demo-${scenario.id}`}> <FileCheck className="h-3.5 w-3.5 mr-1.5" /> Request Demo
  </Button> )}
  </div> </CardContent> </Card> );
@@ -459,7 +459,7 @@ export default function RegionalDemos() {
  message="These demo scenarios showcase Halogate's regional compliance capabilities. No real data is created or stored."
  className="mx-6 mt-4"
  data-testid="banner-sample-regional"
- /> <div className="max-w-7xl mx-auto px-4 py-8 space-y-8"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-demos" asChild aria-label="Go back"> <Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div className="flex items-center gap-3"> <div className="p-3 rounded-lg bg-primary/10"> <Globe className="h-8 w-8 text-primary" /> </div> <div> <h1 className="text-3xl font-bold" data-testid="text-page-title"> Regional Compliance Demos
+ /> <div className="max-w-7xl mx-auto px-4 py-8 space-y-8"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div className="flex items-center gap-3"> <div className="p-3 rounded-lg bg-primary/10"> <Globe className="h-8 w-8 text-primary" /> </div> <div> <h1 className="text-3xl font-bold" data-testid="text-page-title"> Regional Compliance Demos
  </h1> <p className="text-muted-foreground">Industry-specific compliance scenarios</p> </div> </div> </div> <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"> {Object.entries(regionInfo).map(([key, info]) => (
  <Card
  key={key}
@@ -474,7 +474,7 @@ export default function RegionalDemos() {
  </TabsTrigger> <TabsTrigger value="us" data-testid="tab-us"> US ({regionCounts.us})
  </TabsTrigger> <TabsTrigger value="singapore" data-testid="tab-singapore"> SG ({regionCounts.singapore})
  </TabsTrigger> <TabsTrigger value="uae" data-testid="tab-uae"> UAE ({regionCounts.uae})
- </TabsTrigger> </TabsList> <TabsContent value="all" className="space-y-8"> <RegionSection region="eu" scenarios={euScenarios} /> <RegionSection region="uk" scenarios={ukScenarios} /> <RegionSection region="us" scenarios={usScenarios} /> <RegionSection region="singapore" scenarios={sgScenarios} /> <RegionSection region="uae" scenarios={uaeScenarios} /> </TabsContent> <TabsContent value="eu"> <RegionSection region="eu" scenarios={euScenarios} /> </TabsContent> <TabsContent value="uk"> <RegionSection region="uk" scenarios={ukScenarios} /> </TabsContent> <TabsContent value="us"> <RegionSection region="us" scenarios={usScenarios} /> </TabsContent> <TabsContent value="singapore"> <RegionSection region="singapore" scenarios={sgScenarios} /> </TabsContent> <TabsContent value="uae"> <RegionSection region="uae" scenarios={uaeScenarios} /> </TabsContent> </Tabs> <Card className="bg-muted/30" data-testid="card-cta-section"> <CardContent className="py-8 text-center"> <h2 className="text-2xl font-bold mb-2">Need a Custom Regional Demo?</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Our compliance experts can create tailored</p> <div className="flex flex-wrap justify-center gap-4"> <Button asChild data-testid="button-request-custom-demo"> <Link href="/request-demo"> Request Custom Demo
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button variant="outline" asChild data-testid="button-view-all-demos"> <Link href="/demos"> View All Demos
- </Link> </Button> </div> </CardContent> </Card> </div> </div> );
+ </TabsTrigger> </TabsList> <TabsContent value="all" className="space-y-8"> <RegionSection region="eu" scenarios={euScenarios} /> <RegionSection region="uk" scenarios={ukScenarios} /> <RegionSection region="us" scenarios={usScenarios} /> <RegionSection region="singapore" scenarios={sgScenarios} /> <RegionSection region="uae" scenarios={uaeScenarios} /> </TabsContent> <TabsContent value="eu"> <RegionSection region="eu" scenarios={euScenarios} /> </TabsContent> <TabsContent value="uk"> <RegionSection region="uk" scenarios={ukScenarios} /> </TabsContent> <TabsContent value="us"> <RegionSection region="us" scenarios={usScenarios} /> </TabsContent> <TabsContent value="singapore"> <RegionSection region="singapore" scenarios={sgScenarios} /> </TabsContent> <TabsContent value="uae"> <RegionSection region="uae" scenarios={uaeScenarios} /> </TabsContent> </Tabs> <Card className="bg-muted/30" data-testid="card-cta-section"> <CardContent className="py-8 text-center"> <h2 className="text-2xl font-bold mb-2">Need a Custom Regional Demo?</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Our compliance experts can create tailored</p> <div className="flex flex-wrap justify-center gap-4"> <Button asChild data-testid="button-request-custom-demo"><Link href="/request-demo"> Request Custom Demo
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button variant="outline" asChild data-testid="button-view-all-demos"><Link href="/demos"> View All Demos
+ </Link></Button> </div> </CardContent> </Card> </div> </div> );
 }

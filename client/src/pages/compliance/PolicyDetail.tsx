@@ -226,12 +226,12 @@ export default function PolicyDetail() {
 
  if (error || !policy) {
  return (
- <div className="space-y-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <h1 className="text-2xl font-semibold">Policy Not Found</h1> </div> <Card> <CardContent className="py-12 text-center"> <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h2 className="text-lg font-medium mb-2">Policy not found</h2> <p className="text-muted-foreground mb-4">The policy you're looking for doesn't exist or</p> <Button asChild data-testid="button-view-all-policies"> <Link href="/policies"> View All Policies
- </Link> </Button> </CardContent> </Card> </div> );
+ <div className="space-y-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"><Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link></Button> <h1 className="text-2xl font-semibold">Policy Not Found</h1> </div> <Card> <CardContent className="py-12 text-center"> <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h2 className="text-lg font-medium mb-2">Policy not found</h2> <p className="text-muted-foreground mb-4">The policy you're looking for doesn't exist or</p> <Button asChild data-testid="button-view-all-policies"><Link href="/policies"> View All Policies
+ </Link></Button> </CardContent> </Card> </div> );
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"> <Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link> </Button> <div> <h1 className="text-2xl font-semibold" data-testid="text-policy-title"> {policy.title}
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back-policies" aria-label="Go back"><Link href="/policies"> <ArrowLeft className="h-4 w-4" /> </Link></Button> <div> <h1 className="text-2xl font-semibold" data-testid="text-policy-title"> {policy.title}
  </h1> <div className="flex items-center gap-2 mt-1 flex-wrap"> <Badge variant="outline" className="text-xs"> {policyTypeLabels[policy.type] || policy.type}
  </Badge> <Badge variant="secondary" className="text-xs"> v{policy.version}
  </Badge> {policy.status && <StatusBadge status={policy.status} />}
@@ -299,11 +299,11 @@ export default function PolicyDetail() {
  </span> </div> {policy.publishedAt && (
  <div className="flex items-center gap-2 text-sm"> <Clock className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground">Published:</span> <span data-testid="text-policy-published"> {format(new Date(policy.publishedAt), "MMM d, yyyy")}
  </span> </div> )}
- </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Quick Links</CardTitle> </CardHeader> <CardContent className="space-y-2"> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild> <Link href="/policies"> <FileText className="h-4 w-4" /> All Policies
- </Link> </Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild> <Link href="/pia"> <ExternalLink className="h-4 w-4" /> Privacy Impact Assessments
- </Link> </Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild> <Link href="/dpia"> <ExternalLink className="h-4 w-4" /> Data Protection Impact
- </Link> </Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild> <Link href="/training"> <ExternalLink className="h-4 w-4" /> Training Modules
- </Link> </Button> </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Integration</CardTitle> </CardHeader> <CardContent> <p className="text-xs text-muted-foreground mb-3">Use this ID to reference this</p> <code
+ </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Quick Links</CardTitle> </CardHeader> <CardContent className="space-y-2"> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild><Link href="/policies"> <FileText className="h-4 w-4" /> All Policies
+ </Link></Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild><Link href="/pia"> <ExternalLink className="h-4 w-4" /> Privacy Impact Assessments
+ </Link></Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild><Link href="/dpia"> <ExternalLink className="h-4 w-4" /> Data Protection Impact
+ </Link></Button> <Button variant="ghost" size="sm" className="w-full justify-start gap-2" asChild><Link href="/training"> <ExternalLink className="h-4 w-4" /> Training Modules
+ </Link></Button> </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Integration</CardTitle> </CardHeader> <CardContent> <p className="text-xs text-muted-foreground mb-3">Use this ID to reference this</p> <code
  className="block p-2 bg-muted rounded text-xs break-all"
  data-testid="text-policy-id"
  > {policy.id}

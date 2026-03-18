@@ -267,9 +267,9 @@ export default function InsightSullivanPrecedent() {
  </h3> <p className="text-lg text-center text-gray-700 dark:text-gray-300 mb-6"> <em>If you were indicted tomorrow, what evidence could you present that would keep you out of jail?</em> </p> <p className="text-center text-gray-600 dark:text-gray-400 mb-4"> For most CISOs, the answer is: <strong>Not enough.</strong> </p> <p className="text-center text-gray-600 dark:text-gray-400"> Cryptographic proof changes that answer from "trust me" to "verify it yourself."
  </p> </CardContent> </Card> <Card className="border-teal-500/30 bg-gradient-to-r from-teal-500/10 to-cyan-500/10 mt-8"> <CardContent className="py-8 text-center"> <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4"> The Sullivan Precedent Is Not About Joe Sullivan
  </h3> <p className="text-lg text-gray-700 dark:text-gray-300 mb-6"> It's about what could happen to <em>you</em>.
- </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" className="bg-gradient-to-r from-teal-600 to-teal-500" asChild> <Link href="/verify"> See Cryptographic Proof in Action
- <ArrowRight className="ml-2 h-5 w-5" /> </Link> </Button> <Button size="lg" variant="outline" asChild> <Link href="/compliance-scorecard"> Take CISO Liability Assessment
- </Link> </Button> </div> </CardContent> </Card> </div> )},
+ </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" className="bg-gradient-to-r from-teal-600 to-teal-500" asChild><Link href="/verify"> See Cryptographic Proof in Action
+ <ArrowRight className="ml-2 h-5 w-5" /> </Link></Button> <Button size="lg" variant="outline" asChild><Link href="/compliance-scorecard"> Take CISO Liability Assessment
+ </Link></Button> </div> </CardContent> </Card> </div> )},
  ];
 
  return (

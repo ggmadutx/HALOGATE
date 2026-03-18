@@ -249,8 +249,8 @@ export default function Blog() {
  </Link> </CardTitle> <p className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-3 italic"> "{post.tagline}"
  </p> <CardDescription className="text-base"> {post.description}
  </CardDescription> </CardHeader> <CardContent> <div className="flex items-center justify-between"> <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1"> <Calendar className="h-3 w-3" /> {post.publishedDate}
- </span> <Button variant="ghost" size="sm" asChild data-testid={`button-read-${post.id}`}> <Link href={post.href || `/blog/${post.slug}`}> Read Guide
- <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" /> </Link> </Button> </div> </CardContent> </Card> ))}
+ </span> <Button variant="ghost" size="sm" asChild data-testid={`button-read-${post.id}`}><Link href={post.href || `/blog/${post.slug}`}> Read Guide
+ <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" /> </Link></Button> </div> </CardContent> </Card> ))}
  </div> </div> )}
 
  {/* All Posts */}
@@ -265,15 +265,15 @@ export default function Blog() {
  </span> <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1"> <Calendar className="h-3 w-3" /> {post.publishedDate}
  </span> </div> <CardTitle className="text-xl group-hover:text-purple-500 transition-colors mb-2"> <Link href={post.href || `/blog/${post.slug}`}> {post.title}
  </Link> </CardTitle> <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 italic"> "{post.tagline}"
- </p> <CardDescription>{post.description}</CardDescription> </div> <Button variant="outline" asChild className="flex-shrink-0" data-testid={`button-read-post-${post.id}`}> <Link href={post.href || `/blog/${post.slug}`}> Read Guide
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </CardHeader> </Card> ))}
+ </p> <CardDescription>{post.description}</CardDescription> </div> <Button variant="outline" asChild className="flex-shrink-0" data-testid={`button-read-post-${post.id}`}><Link href={post.href || `/blog/${post.slug}`}> Read Guide
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </CardHeader> </Card> ))}
  </div> </div> )}
 
  <Card className="mt-20 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20"> <CardContent className="p-8 text-center"> <h2 className="text-2xl font-bold mb-4"> Reading About Compliance ≠ Being Compliant
  </h2> <p className="text-lg text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto"> These guides show you the problems. Halogate solves them. Get cryptographic proof, continuous monitoring, and audit-ready evidence—automatically.
- </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild className="bg-gradient-to-r from-purple-600 to-purple-500" data-testid="button-free-assessment"> <Link href="/compliance-scorecard"> Take Free Assessment
- <ArrowRight className="ml-2 h-5 w-5" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-book-demo"> <Link href="/request-demo"> Book a Demo
- </Link> </Button> </div> </CardContent> </Card> {/* Newsletter Signup */}
+ </p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild className="bg-gradient-to-r from-purple-600 to-purple-500" data-testid="button-free-assessment"><Link href="/compliance-scorecard"> Take Free Assessment
+ <ArrowRight className="ml-2 h-5 w-5" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-book-demo"><Link href="/request-demo"> Book a Demo
+ </Link></Button> </div> </CardContent> </Card> {/* Newsletter Signup */}
  <Card className="mt-8 border-gray-200 dark:border-white/10" data-testid="card-newsletter"> <CardContent className="p-8"> <div className="flex flex-col gap-4"> <div> <h3 className="text-xl font-bold mb-2">Get New Guides in Your Inbox</h3> <p className="text-gray-600 dark:text-gray-400"> Weekly regulatory updates, compliance deep-dives, and no-BS analysis. Unsubscribe anytime.
  </p> </div> <div className="flex flex-col sm:flex-row gap-3"> <Input
  type="email"

@@ -177,7 +177,7 @@ export default function PartnerApply() {
 
  if (isSubmitted) {
  return (
- <div className="min-h-screen bg-background flex items-center justify-center p-4"> <Card className="max-w-lg w-full"> <CardContent className="pt-8 pb-8 text-center"> <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6"> <CheckCircle2 className="w-8 h-8 text-green-500" /> </div> <h1 className="text-2xl font-bold mb-2">Application Submitted!</h1> <p className="text-muted-foreground mb-6">Thank you for your interest in becoming a</p> <div className="space-y-3"> <Button asChild className="w-full" data-testid="button-back-home"> <Link href="/">Return to Homepage</Link> </Button> <Button variant="outline" asChild className="w-full" data-testid="button-partner-portal"> <Link href="/partners/portal">Visit Partner Portal</Link> </Button> </div> </CardContent> </Card> </div> );
+ <div className="min-h-screen bg-background flex items-center justify-center p-4"> <Card className="max-w-lg w-full"> <CardContent className="pt-8 pb-8 text-center"> <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6"> <CheckCircle2 className="w-8 h-8 text-green-500" /> </div> <h1 className="text-2xl font-bold mb-2">Application Submitted!</h1> <p className="text-muted-foreground mb-6">Thank you for your interest in becoming a</p> <div className="space-y-3"> <Button asChild className="w-full" data-testid="button-back-home"><Link href="/">Return to Homepage</Link></Button> <Button variant="outline" asChild className="w-full" data-testid="button-partner-portal"><Link href="/partners/portal">Visit Partner Portal</Link></Button> </div> </CardContent> </Card> </div> );
  }
 
  return (
@@ -186,10 +186,10 @@ export default function PartnerApply() {
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="relative h-10 w-10 rounded-lg object-cover"
- /> </div> <span className="font-bold text-lg tracking-tight">Halogate</span> </div> </Link> </div> <div className="flex items-center gap-3"> <ThemeToggle /> <Button variant="outline" asChild data-testid="button-partner-login"> <Link href="/partners/portal">Partner Login</Link> </Button> </div> </div> </header> )}
+ /> </div> <span className="font-bold text-lg tracking-tight">Halogate</span> </div> </Link> </div> <div className="flex items-center gap-3"> <ThemeToggle /> <Button variant="outline" asChild data-testid="button-partner-login"><Link href="/partners/portal">Partner Login</Link></Button> </div> </div> </header> )}
 
- <main className="max-w-4xl mx-auto px-4 py-8"> <div className="mb-8"> <Button variant="ghost" size="sm" asChild className="mb-4" data-testid="button-back"> <Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
- </Link> </Button> <div className="text-center mb-8"> <Badge variant="outline" className="mb-4 gap-1.5 bg-gold/10 border-gold/30 text-gold"> <Handshake className="w-3 h-3" /> Partner Application
+ <main className="max-w-4xl mx-auto px-4 py-8"> <div className="mb-8"> <Button variant="ghost" size="sm" asChild className="mb-4" data-testid="button-back"><Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
+ </Link></Button> <div className="text-center mb-8"> <Badge variant="outline" className="mb-4 gap-1.5 bg-gold/10 border-gold/30 text-gold"> <Handshake className="w-3 h-3" /> Partner Application
  </Badge> <h1 className="text-3xl font-bold mb-2">Become a Halogate Partner</h1> <p className="text-muted-foreground">Join our partner network and help</p> </div> </div> <div className="mb-8"> <div className="flex items-center justify-between mb-4"> {steps.map((step, index) => {
  const Icon = step.icon;
  const isActive = currentStep === step.id;

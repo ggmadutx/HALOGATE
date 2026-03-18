@@ -61,11 +61,9 @@ function DefaultUpgradePrompt({
           </p>
           
           <div className="flex flex-col gap-2">
-            <Button asChild className="w-full" data-testid="button-upgrade-plan">
-              <Link href="/settings?tab=billing">
+            <Button asChild className="w-full" data-testid="button-upgrade-plan"><Link href="/settings?tab=billing">
                 View Upgrade Options
-              </Link>
-            </Button>
+              </Link></Button>
             {allowPreview && onPreview && (
               <Button 
                 variant="outline" 
@@ -77,11 +75,9 @@ function DefaultUpgradePrompt({
                 Preview Feature
               </Button>
             )}
-            <Button asChild variant="ghost" className="w-full" data-testid="button-back-dashboard">
-              <Link href="/dashboard">
+            <Button asChild variant="ghost" className="w-full" data-testid="button-back-dashboard"><Link href="/dashboard">
                 Back to Dashboard
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         </CardContent>
       </Card>
@@ -114,12 +110,10 @@ function PreviewBanner({
           </Badge>
         </div>
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="secondary" className="bg-white text-amber-950 gap-1" data-testid="button-upgrade-from-preview">
-            <Link href="/pricing">
+          <Button asChild size="sm" variant="secondary" className="bg-white text-amber-950 gap-1" data-testid="button-upgrade-from-preview"><Link href="/pricing">
               <Crown className="h-3 w-3" />
               Upgrade Now
-            </Link>
-          </Button>
+            </Link></Button>
           <Button 
             size="icon" 
             variant="ghost" 

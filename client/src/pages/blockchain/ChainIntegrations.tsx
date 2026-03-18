@@ -299,15 +299,15 @@ export default function ChainIntegrations({ showHeader = true }: { showHeader?: 
  className="flex-1 w-full border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
  data-testid={`button-view-compliance-${network.id}`}
  asChild
- > <Link href="/dusk-compliance"> <Shield className="h-4 w-4 mr-2" /> Compliance
- </Link> </Button> <Button
+ ><Link href="/dusk-compliance"> <Shield className="h-4 w-4 mr-2" /> Compliance
+ </Link></Button> <Button
  variant="outline"
  size="sm"
  className="flex-1 w-full border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
  data-testid={`button-view-integration-${network.id}`}
  asChild
- > <Link href="/dusk-partnership"> <Link2 className="h-4 w-4 mr-2" /> Integration
- </Link> </Button> </div> )}
+ ><Link href="/dusk-partnership"> <Link2 className="h-4 w-4 mr-2" /> Integration
+ </Link></Button> </div> )}
  </CardContent> </Card> );
  })}
  </div> )}

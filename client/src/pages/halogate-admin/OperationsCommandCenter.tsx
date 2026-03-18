@@ -323,7 +323,7 @@ export default function OperationsCommandCenter() {
  </Button> </div> </div> {/* Critical Alerts Banner */}
  {overview && overview.alerts.critical > 0 && (
  <Card className="border-red-500/30 bg-red-500/5"> <CardContent className="p-4"> <div className="flex items-center gap-3"> <AlertTriangle className="h-5 w-5 text-red-600" /> <div className="flex-1"> <p className="font-semibold text-red-900"> {overview.alerts.critical} Critical Alert{overview.alerts.critical > 1 ? "s" : ""} Requiring Immediate Attention
- </p> <p className="text-sm text-red-700">Review and resolve critical issues below</p> </div> <Button variant="outline" className="border-red-500/30" asChild> <a href="#alerts">View Alerts</a> </Button> </div> </CardContent> </Card> )}
+ </p> <p className="text-sm text-red-700">Review and resolve critical issues below</p> </div> <Button variant="outline" className="border-red-500/30" asChild><a href="#alerts">View Alerts</a></Button> </div> </CardContent> </Card> )}
 
  {/* Key Metrics Grid */}
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"> <MetricCard
@@ -385,8 +385,8 @@ export default function OperationsCommandCenter() {
  )}
  </CardContent> </Card> {/* Customer Success */}
  <Card data-tour-step="customer-success"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <TrendingUp className="h-5 w-5 text-emerald-600" /> Customer Success
- </CardTitle> <CardDescription>Organization health and metrics</CardDescription> </div> <Button variant="outline" size="sm" asChild> <Link href="/halogate-admin/customer-health"> View All
- <ArrowUpRight className="h-3 w-3 ml-1" /> </Link> </Button> </div> </CardHeader> <CardContent className="space-y-4"> {isLoading ? (
+ </CardTitle> <CardDescription>Organization health and metrics</CardDescription> </div> <Button variant="outline" size="sm" asChild><Link href="/halogate-admin/customer-health"> View All
+ <ArrowUpRight className="h-3 w-3 ml-1" /> </Link></Button> </div> </CardHeader> <CardContent className="space-y-4"> {isLoading ? (
  <> <Skeleton className="h-16 w-full" /> <Skeleton className="h-16 w-full" /> </> ) : (
  overview && (
  <> <div className="grid grid-cols-3 gap-4"> <div className="text-center p-3 rounded-lg bg-blue-500/5 border border-blue-500/10"> <p className="text-2xl font-bold text-blue-600"> {overview.customerSuccess.activeOrganizations}
@@ -404,8 +404,8 @@ export default function OperationsCommandCenter() {
  )}
  </CardContent> </Card> {/* Partner Performance */}
  <Card data-tour-step="partner-performance"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Briefcase className="h-5 w-5 text-purple-600" /> Partner Performance
- </CardTitle> <CardDescription>Reseller and partner analytics</CardDescription> </div> <Button variant="outline" size="sm" asChild> <Link href="/halogate-admin/partners"> Manage
- <ArrowUpRight className="h-3 w-3 ml-1" /> </Link> </Button> </div> </CardHeader> <CardContent className="space-y-4"> {isLoading ? (
+ </CardTitle> <CardDescription>Reseller and partner analytics</CardDescription> </div> <Button variant="outline" size="sm" asChild><Link href="/halogate-admin/partners"> Manage
+ <ArrowUpRight className="h-3 w-3 ml-1" /> </Link></Button> </div> </CardHeader> <CardContent className="space-y-4"> {isLoading ? (
  <> <Skeleton className="h-16 w-full" /> <Skeleton className="h-16 w-full" /> </> ) : (
  overview && (
  <> <div className="grid grid-cols-2 gap-4"> <div className="p-3 rounded-lg bg-purple-500/5 border border-purple-500/10"> <p className="text-sm text-muted-foreground">Total Partners</p> <p className="text-2xl font-bold text-purple-600 mt-1"> {overview.partners.totalPartners}
@@ -483,32 +483,32 @@ export default function OperationsCommandCenter() {
  > {warmCacheMutation.isPending ? (
  <Loader2 className="h-5 w-5 animate-spin text-amber-600" /> ) : (
  <Flame className="h-5 w-5 text-amber-600" /> )}
- <span className="text-xs font-medium">Warm Cache</span> </Button> <Button
+ <span className="text-xs font-medium">Warm Cache</span></Button> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-trigger-preflight"
- > <Link href="/halogate-admin/pre-flight"> <Rocket className="h-5 w-5 text-blue-600" /> <span className="text-xs font-medium">Trigger Pre-Flight</span> </Link> </Button> <Button
+ ><Link href="/halogate-admin/pre-flight"> <Rocket className="h-5 w-5 text-blue-600" /> <span className="text-xs font-medium">Trigger Pre-Flight</span> </Link></Button> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-run-rules-check"
- > <Link href="/halogate-admin/mandatory-rules"> <ClipboardCheck className="h-5 w-5 text-emerald-600" /> <span className="text-xs font-medium">Run Rules Check</span> </Link> </Button> <Button
+ ><Link href="/halogate-admin/mandatory-rules"> <ClipboardCheck className="h-5 w-5 text-emerald-600" /> <span className="text-xs font-medium">Run Rules Check</span> </Link></Button> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-view-audit-log"
- > <Link href="/halogate-admin/audit-log"> <ScrollText className="h-5 w-5 text-slate-600" /> <span className="text-xs font-medium">View Audit Log</span> </Link> </Button> <Button
+ ><Link href="/halogate-admin/audit-log"> <ScrollText className="h-5 w-5 text-slate-600" /> <span className="text-xs font-medium">View Audit Log</span> </Link></Button> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-review-escalations"
- > <Link href="/halogate-admin/escalations"> <MessageSquareWarning className="h-5 w-5 text-red-600" /> <span className="text-xs font-medium">Review Escalations</span> </Link> </Button> <Button
+ ><Link href="/halogate-admin/escalations"> <MessageSquareWarning className="h-5 w-5 text-red-600" /> <span className="text-xs font-medium">Review Escalations</span> </Link></Button> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-cache-stats"
- > <Link href="/halogate-admin/cache-monitoring"> <HardDrive className="h-5 w-5 text-purple-600" /> <span className="text-xs font-medium">Cache Stats</span> </Link> </Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-blue-600" /> Pending Approvals
+ ><Link href="/halogate-admin/cache-monitoring"> <HardDrive className="h-5 w-5 text-purple-600" /> <span className="text-xs font-medium">Cache Stats</span> </Link></Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-blue-600" /> Pending Approvals
  </CardTitle> <CardDescription>Items awaiting review</CardDescription> </CardHeader> <CardContent> {isSummaryLoading ? (
  <div className="space-y-3"> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> </div> ) : (
  <div className="space-y-2"> {approvalItems.map((item) => (

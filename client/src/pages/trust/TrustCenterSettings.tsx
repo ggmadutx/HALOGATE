@@ -218,8 +218,8 @@ function LivePreview({
  }}
  data-testid="preview-cta-button"
  asChild
- > <Link href="/trust-center"> View Trust Center
- </Link> </Button> </div> </div> </CardContent> </Card> );
+ ><Link href="/trust-center"> View Trust Center
+ </Link></Button> </div> </div> </CardContent> </Card> );
 }
 
 function DomainVerificationSection({ 

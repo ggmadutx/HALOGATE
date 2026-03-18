@@ -532,12 +532,12 @@ function CreateInvoiceDialog({
  control={form.control}
  name="issueDate"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Issue Date</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Issue Date</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="justify-start text-left font-normal"
  data-testid="button-issue-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -548,12 +548,12 @@ function CreateInvoiceDialog({
  control={form.control}
  name="dueDate"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Due Date</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Due Date</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="justify-start text-left font-normal"
  data-testid="button-due-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -779,12 +779,12 @@ function RecordPaymentDialog({
  control={form.control}
  name="paymentDate"
  render={({ field }) => (
- <FormItem className="flex flex-col"> <FormLabel>Payment Date</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem className="flex flex-col"> <FormLabel>Payment Date</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="justify-start text-left font-normal"
  data-testid="button-payment-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Pick a date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -1365,15 +1365,15 @@ function InvoicesTab() {
  onChange={(e) => setSearchQuery(e.target.value)}
  className="pl-9 w-56"
  data-testid="input-invoices-search"
- /> </div> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-40" data-testid="select-invoice-status-filter"> <SelectValue placeholder="All statuses" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Statuses</SelectItem> <SelectItem value="draft">Draft</SelectItem> <SelectItem value="pending">Pending</SelectItem> <SelectItem value="paid">Paid</SelectItem> <SelectItem value="overdue">Overdue</SelectItem> <SelectItem value="partially_paid">Partially Paid</SelectItem> <SelectItem value="cancelled">Cancelled</SelectItem> </SelectContent> </Select> <Popover> <PopoverTrigger asChild> <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-invoices-date-from"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From Date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ /> </div> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-40" data-testid="select-invoice-status-filter"> <SelectValue placeholder="All statuses" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Statuses</SelectItem> <SelectItem value="draft">Draft</SelectItem> <SelectItem value="pending">Pending</SelectItem> <SelectItem value="paid">Paid</SelectItem> <SelectItem value="overdue">Overdue</SelectItem> <SelectItem value="partially_paid">Partially Paid</SelectItem> <SelectItem value="cancelled">Cancelled</SelectItem> </SelectContent> </Select> <Popover> <PopoverTrigger asChild><Button variant="outline" className="justify-start text-left font-normal" data-testid="button-invoices-date-from"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From Date"}
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={dateFrom}
  onSelect={setDateFrom}
  initialFocus
  data-testid="calendar-invoices-date-from"
- /> </PopoverContent> </Popover> <Popover> <PopoverTrigger asChild> <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-invoices-date-to"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateTo ? format(dateTo, "MMM d, yyyy") : "To Date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ /> </PopoverContent> </Popover> <Popover> <PopoverTrigger asChild><Button variant="outline" className="justify-start text-left font-normal" data-testid="button-invoices-date-to"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateTo ? format(dateTo, "MMM d, yyyy") : "To Date"}
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={dateTo}
  onSelect={setDateTo}
@@ -1414,12 +1414,12 @@ function InvoicesTab() {
  {invoice.status === "pending" && <Clock className="h-3 w-3 mr-1" />}
  {invoice.status === "overdue" && <AlertCircle className="h-3 w-3 mr-1" />}
  {formatStatus(invoice.status)}
- </Badge> </TableCell> <TableCell>{formatDate(invoice.createdAt)}</TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild> <Button
+ </Badge> </TableCell> <TableCell>{formatDate(invoice.createdAt)}</TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="icon"
  aria-label="More actions"
  data-testid={`button-invoice-actions-${invoice.id}`}
-  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-invoice-actions-${invoice.id}`}> {(invoice.status === "draft" || invoice.status === "pending") && (
+  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-invoice-actions-${invoice.id}`}> {(invoice.status === "draft" || invoice.status === "pending") && (
  <DropdownMenuItem
  onClick={() => sendInvoiceMutation.mutate(invoice.id)}
  disabled={sendInvoiceMutation.isPending}
@@ -1579,15 +1579,15 @@ function PaymentsTab() {
  onChange={(e) => setSearchQuery(e.target.value)}
  className="pl-9 w-56"
  data-testid="input-payments-search"
- /> </div> <Select value={methodFilter} onValueChange={setMethodFilter}> <SelectTrigger className="w-40" data-testid="select-payments-method-filter"> <SelectValue placeholder="All methods" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Methods</SelectItem> <SelectItem value="ach">ACH</SelectItem> <SelectItem value="wire">Wire</SelectItem> <SelectItem value="check">Check</SelectItem> </SelectContent> </Select> <Popover> <PopoverTrigger asChild> <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-from"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From Date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ /> </div> <Select value={methodFilter} onValueChange={setMethodFilter}> <SelectTrigger className="w-40" data-testid="select-payments-method-filter"> <SelectValue placeholder="All methods" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Methods</SelectItem> <SelectItem value="ach">ACH</SelectItem> <SelectItem value="wire">Wire</SelectItem> <SelectItem value="check">Check</SelectItem> </SelectContent> </Select> <Popover> <PopoverTrigger asChild><Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-from"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From Date"}
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={dateFrom}
  onSelect={setDateFrom}
  initialFocus
  data-testid="calendar-payments-date-from"
- /> </PopoverContent> </Popover> <Popover> <PopoverTrigger asChild> <Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-to"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateTo ? format(dateTo, "MMM d, yyyy") : "To Date"}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
+ /> </PopoverContent> </Popover> <Popover> <PopoverTrigger asChild><Button variant="outline" className="justify-start text-left font-normal" data-testid="button-payments-date-to"> <CalendarIcon className="mr-2 h-4 w-4" /> {dateTo ? format(dateTo, "MMM d, yyyy") : "To Date"}
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <CalendarComponent
  mode="single"
  selected={dateTo}
  onSelect={setDateTo}

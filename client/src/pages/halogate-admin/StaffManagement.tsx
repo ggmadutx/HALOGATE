@@ -381,12 +381,12 @@ export default function StaffManagement() {
  : "Never"}
  </TableCell> {canManageStaff && (
  <TableCell> {member.id !== currentUser.id && (
- <DropdownMenu> <DropdownMenuTrigger asChild> <Button
+ <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="icon"
  aria-label="More actions"
  data-testid={`button-actions-${member.id}`}
-  aria-label="More actions"> <MoreVertical className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-actions-${member.id}`}> <DropdownMenuItem
+  aria-label="More actions"> <MoreVertical className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-actions-${member.id}`}> <DropdownMenuItem
  onClick={() => {
  setSelectedStaff(member);
  setIsEditDialogOpen(true);

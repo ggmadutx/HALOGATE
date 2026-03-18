@@ -278,8 +278,7 @@ export function PageNavigation({
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">
               {backLabel || (parentRoute ? parentRoute.label : "Back")}
-            </span>
-          </Button>
+            </span></Button>
         )}
         
         <Breadcrumb data-testid="breadcrumb-navigation">
@@ -311,14 +310,12 @@ export function PageNavigation({
                         {crumb.label}
                       </BreadcrumbPage>
                     ) : (
-                      <BreadcrumbLink asChild>
-                        <Link 
+                      <BreadcrumbLink asChild><Link 
                           href={crumb.path}
                           data-testid={`breadcrumb-link-${crumb.label.toLowerCase().replace(/\s+/g, '-')}`}
                         >
                           {crumb.label}
-                        </Link>
-                      </BreadcrumbLink>
+                        </Link></BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
                 </Fragment>

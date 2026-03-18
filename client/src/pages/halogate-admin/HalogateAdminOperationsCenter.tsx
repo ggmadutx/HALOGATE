@@ -81,8 +81,8 @@ function TicketsTabContent() {
 
  return (
  <div className="space-y-4"> <div className="flex items-center justify-between gap-4"> <div> <h3 className="text-lg font-semibold">Support Tickets</h3> <p className="text-sm text-muted-foreground"> {openTickets.length} open tickets, {urgentTickets.length} urgent
- </p> </div> <Button asChild> <Link href="/halogate-admin/helpdesk" data-testid="link-helpdesk"> Full Helpdesk
- <ArrowUpRight className="h-4 w-4 ml-1" /> </Link> </Button> </div> {openTickets.length === 0 ? (
+ </p> </div> <Button asChild><Link href="/halogate-admin/helpdesk" data-testid="link-helpdesk"> Full Helpdesk
+ <ArrowUpRight className="h-4 w-4 ml-1" /> </Link></Button> </div> {openTickets.length === 0 ? (
  <Card className="border-emerald-500/20 bg-emerald-500/5"> <CardContent className="py-8 text-center"> <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-emerald-500" /> <p className="font-medium">All tickets resolved</p> <p className="text-sm text-muted-foreground">No open support tickets</p> </CardContent> </Card> ) : (
  <div className="space-y-2"> {openTickets.slice(0, 10).map(ticket => (
  <Card key={ticket.id} className="hover-elevate cursor-pointer" data-testid={`ticket-${ticket.id}`}> <CardContent className="p-4"> <div className="flex items-center justify-between gap-4"> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <span className="font-medium truncate">{ticket.subject}</span> {ticket.priority && ["critical", "urgent", "high"].includes(ticket.priority) && (
@@ -109,8 +109,8 @@ function DemoRequestsTabContent() {
 
  return (
  <div className="space-y-4"> <div className="flex items-center justify-between gap-4"> <div> <h3 className="text-lg font-semibold">Demo Requests</h3> <p className="text-sm text-muted-foreground"> {pendingDemos.length} pending, {demoRequests?.length || 0} total
- </p> </div> <Button asChild> <Link href="/halogate-admin/demo-requests" data-testid="link-demo-requests"> All Requests
- <ArrowUpRight className="h-4 w-4 ml-1" /> </Link> </Button> </div> {pendingDemos.length === 0 ? (
+ </p> </div> <Button asChild><Link href="/halogate-admin/demo-requests" data-testid="link-demo-requests"> All Requests
+ <ArrowUpRight className="h-4 w-4 ml-1" /> </Link></Button> </div> {pendingDemos.length === 0 ? (
  <Card className="border-emerald-500/20 bg-emerald-500/5"> <CardContent className="py-8 text-center"> <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-emerald-500" /> <p className="font-medium">All demos scheduled</p> <p className="text-sm text-muted-foreground">No pending demo requests</p> </CardContent> </Card> ) : (
  <div className="space-y-2"> {pendingDemos.slice(0, 10).map(demo => (
  <Card key={demo.id} className="hover-elevate cursor-pointer" data-testid={`demo-${demo.id}`}> <CardContent className="p-4"> <div className="flex items-center justify-between gap-4"> <div className="flex-1 min-w-0"> <p className="font-medium truncate">{demo.companyName}</p> <p className="text-sm text-muted-foreground truncate">{demo.workEmail}</p> </div> <Badge variant="secondary"> <Clock className="h-3 w-3 mr-1" /> {demo.status}
@@ -163,8 +163,8 @@ function CustomerAlertsTabContent() {
 
  return (
  <div className="space-y-4"> <div className="flex items-center justify-between gap-4"> <div> <h3 className="text-lg font-semibold">Customer Alerts</h3> <p className="text-sm text-muted-foreground"> {pendingAlerts.length} active alerts, {atRiskCustomers} at-risk customers
- </p> </div> <Button asChild> <Link href="/halogate-admin/customer-health" data-testid="link-customer-health"> Customer Health
- <ArrowUpRight className="h-4 w-4 ml-1" /> </Link> </Button> </div> {pendingAlerts.length === 0 ? (
+ </p> </div> <Button asChild><Link href="/halogate-admin/customer-health" data-testid="link-customer-health"> Customer Health
+ <ArrowUpRight className="h-4 w-4 ml-1" /> </Link></Button> </div> {pendingAlerts.length === 0 ? (
  <Card className="border-emerald-500/20 bg-emerald-500/5"> <CardContent className="py-8 text-center"> <CheckCircle2 className="h-8 w-8 mx-auto mb-2 text-emerald-500" /> <p className="font-medium">No active alerts</p> <p className="text-sm text-muted-foreground">All customers are healthy</p> </CardContent> </Card> ) : (
  <div className="space-y-2"> {pendingAlerts.slice(0, 10).map(alert => (
  <Card key={alert.id} className="hover-elevate" data-testid={`alert-${alert.id}`}> <CardContent className="p-4"> <div className="flex items-center justify-between gap-4"> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <span className="font-medium truncate">{alert.title}</span> <Badge className={getSeverityColor(alert.severity)}>{alert.severity}</Badge> </div> <p className="text-sm text-muted-foreground truncate">{alert.description}</p> </div> <div className="flex items-center gap-1 shrink-0"> {alert.status === "active" && (

@@ -182,7 +182,7 @@ export default function SalesBattlecard() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"> <Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-battlecard-title"> Sales Battlecard
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild data-testid="button-back" aria-label="Go back"><Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-battlecard-title"> Sales Battlecard
  </h1> <p className="text-muted-foreground">Competitive positioning guide for reseller partners</p> </div> </div> <Button
  variant="outline"
  onClick={handleExportPdf}

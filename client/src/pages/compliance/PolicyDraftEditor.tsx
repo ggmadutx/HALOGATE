@@ -407,8 +407,8 @@ export default function PolicyDraftEditor() {
  { label: "Policy Workspace", href: "/policy-workspace" },
  { label: "Draft Not Found" },
  ]}
- /> <Card> <CardHeader> <CardTitle>Draft Not Found</CardTitle> <CardDescription>The requested draft could not be found.</CardDescription> </CardHeader> <CardContent> <Button asChild> <Link href="/policy-workspace"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Policy Workspace
- </Link> </Button> </CardContent> </Card> </div> );
+ /> <Card> <CardHeader> <CardTitle>Draft Not Found</CardTitle> <CardDescription>The requested draft could not be found.</CardDescription> </CardHeader> <CardContent> <Button asChild><Link href="/policy-workspace"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Policy Workspace
+ </Link></Button> </CardContent> </Card> </div> );
  }
 
  const StatusIcon = statusConfig[draft.status as keyof typeof statusConfig]?.icon || Clock;
@@ -435,8 +435,8 @@ export default function PolicyDraftEditor() {
  <span className="text-sm text-muted-foreground flex items-center"> <Loader2 className="h-3 w-3 mr-1 animate-spin" /> Auto-saving...
  </span> )}
  <details className="text-xs text-muted-foreground cursor-help"> <summary className="cursor-pointer hover:text-foreground transition-colors"> ⌨️ Keyboard shortcuts
- </summary> <div className="mt-2 p-3 bg-muted/50 rounded-md border space-y-1"> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + S</span> <span>Save draft</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + Enter</span> <span>Submit/Publish</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + 1/2/3</span> <span>Switch tabs</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">Esc</span> <span>Close dialog</span> </div> </div> </details> </div> <div className="flex items-center gap-2"> <Button variant="outline" asChild> <Link href="/policy-workspace"> <ArrowLeft className="h-4 w-4 mr-2" /> Back
- </Link> </Button> <Button
+ </summary> <div className="mt-2 p-3 bg-muted/50 rounded-md border space-y-1"> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + S</span> <span>Save draft</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + Enter</span> <span>Submit/Publish</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">{navigator.platform.toUpperCase().indexOf('MAC') >= 0 ? 'Cmd' : 'Ctrl'} + 1/2/3</span> <span>Switch tabs</span> </div> <div className="flex justify-between gap-4"> <span className="font-mono">Esc</span> <span>Close dialog</span> </div> </div> </details> </div> <div className="flex items-center gap-2"> <Button variant="outline" asChild><Link href="/policy-workspace"> <ArrowLeft className="h-4 w-4 mr-2" /> Back
+ </Link></Button> <Button
  variant="outline"
  onClick={handleDelete}
  disabled={deleteDraftMutation.isPending}

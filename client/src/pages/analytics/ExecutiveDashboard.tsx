@@ -359,8 +359,8 @@ export default function ExecutiveDashboard() {
  }
 
  return (
- <div className="space-y-8" data-testid="page-executive-dashboard"> <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold tracking-tight">Executive Dashboard</h1> <p className="text-muted-foreground">High-level compliance and risk overview</p> </div> <DropdownMenu> <DropdownMenuTrigger asChild> <Button data-testid="button-export-report"> <Download className="w-4 h-4 mr-2" /> Export Report
- <ChevronDown className="w-4 h-4 ml-2" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
+ <div className="space-y-8" data-testid="page-executive-dashboard"> <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold tracking-tight">Executive Dashboard</h1> <p className="text-muted-foreground">High-level compliance and risk overview</p> </div> <DropdownMenu> <DropdownMenuTrigger asChild><Button data-testid="button-export-report"> <Download className="w-4 h-4 mr-2" /> Export Report
+ <ChevronDown className="w-4 h-4 ml-2" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem 
  onClick={() => handleExport("pdf")}
  data-testid="button-export-pdf"
  > <FileSpreadsheet className="w-4 h-4 mr-2" /> Export as PDF

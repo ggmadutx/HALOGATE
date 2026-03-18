@@ -353,12 +353,12 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  control={form.control}
  name="auditDate"
  render={({ field }) => (
- <FormItem> <FormLabel>Audit Date</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem> <FormLabel>Audit Date</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="w-full justify-start text-left font-normal"
  data-testid="input-audit-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Select date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={field.onChange}
@@ -386,12 +386,12 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  control={form.control}
  name="targetRemediationDate"
  render={({ field }) => (
- <FormItem> <FormLabel>Target Remediation Date</FormLabel> <Popover> <PopoverTrigger asChild> <FormControl> <Button
+ <FormItem> <FormLabel>Target Remediation Date</FormLabel> <Popover> <PopoverTrigger asChild><FormControl> <Button
  variant="outline"
  className="w-full justify-start text-left font-normal"
  data-testid="input-target-date"
  > <CalendarIcon className="mr-2 h-4 w-4" /> {field.value ? format(field.value, "PPP") : "Select date"}
- </Button> </FormControl> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button> </FormControl></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={field.value}
  onSelect={field.onChange}

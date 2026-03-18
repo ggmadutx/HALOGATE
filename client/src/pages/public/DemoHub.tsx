@@ -331,9 +331,9 @@ export default function DemoHub() {
  onClick={() => setTrackFilter("banking")}
  data-testid="filter-banking"
  > <Landmark className="mr-2 h-4 w-4" /> OCC & Banking
- </Button> </div> <div className="flex flex-wrap items-center justify-center gap-4"> <Button variant="outline" asChild data-testid="button-back-to-landing"> <Link href="/"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
- </Link> </Button> <Button asChild data-testid="button-request-full-demo-hero"> <Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Request Full Demo
- </Link> </Button> </div> <CryptographicProofVisual /> </div> </section> <section className="py-8 md:py-12 px-4 border-t bg-muted/30" data-testid="section-core-automation"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Zap className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-core-automation">{categoryInfo["core-automation"].title}</h2> <p className="text-muted-foreground text-sm">{categoryInfo["core-automation"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> {coreAutomationDemos.map((demo) => {
+ </Button> </div> <div className="flex flex-wrap items-center justify-center gap-4"> <Button variant="outline" asChild data-testid="button-back-to-landing"><Link href="/"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
+ </Link></Button> <Button asChild data-testid="button-request-full-demo-hero"><Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Request Full Demo
+ </Link></Button> </div> <CryptographicProofVisual /> </div> </section> <section className="py-8 md:py-12 px-4 border-t bg-muted/30" data-testid="section-core-automation"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Zap className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-core-automation">{categoryInfo["core-automation"].title}</h2> <p className="text-muted-foreground text-sm">{categoryInfo["core-automation"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> {coreAutomationDemos.map((demo) => {
  const Icon = demo.icon;
  return (
  <Card key={demo.id} className="hover-elevate flex flex-col" data-testid={`card-demo-${demo.id}`}> <CardHeader className="pb-3"> <div className="flex items-start gap-4"> <div className="p-2 rounded-lg bg-primary/10 shrink-0"> <Icon className="w-5 h-5 text-primary" /> </div> <div className="min-w-0"> <Badge variant="secondary" className="text-xs mb-2">Core Automation</Badge> <CardTitle className="text-lg leading-tight">{demo.title}</CardTitle> </div> </div> </CardHeader> <CardContent className="flex flex-col flex-1"> <CardDescription className="mb-4 flex-1">{demo.description}</CardDescription> <div className="flex gap-2"> <Button
@@ -342,8 +342,8 @@ export default function DemoHub() {
  onClick={() => setPreviewDemo(demo)}
  data-testid={`button-preview-demo-${demo.id}`}
  > <Eye className="mr-2 h-4 w-4" /> Quick Preview
- </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}> <Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
- </Link> </Button> </div> </CardContent> </Card> );
+ </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}><Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
+ </Link></Button> </div> </CardContent> </Card> );
  })}
  </div> </div> </section> <section className="py-8 md:py-12 px-4 border-t" data-testid="section-risk-management"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Shield className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-risk-management">{categoryInfo["risk-management"].title}</h2> <p className="text-muted-foreground text-sm">{categoryInfo["risk-management"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> {riskManagementDemos.map((demo) => {
  const Icon = demo.icon;
@@ -354,8 +354,8 @@ export default function DemoHub() {
  onClick={() => setPreviewDemo(demo)}
  data-testid={`button-preview-demo-${demo.id}`}
  > <Eye className="mr-2 h-4 w-4" /> Quick Preview
- </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}> <Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
- </Link> </Button> </div> </CardContent> </Card> );
+ </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}><Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
+ </Link></Button> </div> </CardContent> </Card> );
  })}
  </div> </div> </section> <section className="py-8 md:py-12 px-4 border-t bg-muted/30" data-testid="section-compliance-tools"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <ClipboardList className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-compliance-tools">{categoryInfo["compliance-tools"].title}</h2> <p className="text-muted-foreground text-sm">{categoryInfo["compliance-tools"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> {complianceToolsDemos.map((demo) => {
  const Icon = demo.icon;
@@ -366,8 +366,8 @@ export default function DemoHub() {
  onClick={() => setPreviewDemo(demo)}
  data-testid={`button-preview-demo-${demo.id}`}
  > <Eye className="mr-2 h-4 w-4" /> Quick Preview
- </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}> <Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
- </Link> </Button> </div> </CardContent> </Card> );
+ </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}><Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
+ </Link></Button> </div> </CardContent> </Card> );
  })}
  </div> </div> </section> <section className="py-8 md:py-12 px-4 border-t" data-testid="section-enterprise-integration"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <LinkIcon className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-enterprise-integration">{categoryInfo["enterprise-integration"].title}</h2> <p className="text-muted-foreground text-sm">{categoryInfo["enterprise-integration"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"> {enterpriseIntegrationDemos.map((demo) => {
  const Icon = demo.icon;
@@ -378,8 +378,8 @@ export default function DemoHub() {
  onClick={() => setPreviewDemo(demo)}
  data-testid={`button-preview-demo-${demo.id}`}
  > <Eye className="mr-2 h-4 w-4" /> Quick Preview
- </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}> <Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
- </Link> </Button> </div> </CardContent> </Card> );
+ </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}><Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
+ </Link></Button> </div> </CardContent> </Card> );
  })}
  </div> </div> </section> {bankingComplianceDemos.length > 0 && (
  <section className="py-8 md:py-12 px-4 border-t bg-muted/30" data-testid="section-banking-compliance"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-2"> <div className="p-2 rounded-lg bg-indigo-500/10 shrink-0"> <Landmark className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /> </div> <div> <div className="flex items-center gap-2"> <h2 className="text-2xl font-bold" data-testid="heading-banking-compliance">{categoryInfo["banking-compliance"].title}</h2> <Badge variant="outline" className="text-xs border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-400">New</Badge> </div> <p className="text-muted-foreground text-sm">{categoryInfo["banking-compliance"].description}</p> </div> </div> <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6"> {bankingComplianceDemos.map((demo) => {
@@ -391,14 +391,14 @@ export default function DemoHub() {
  onClick={() => setPreviewDemo(demo)}
  data-testid={`button-preview-demo-${demo.id}`}
  > <Eye className="mr-2 h-4 w-4" /> Quick Preview
- </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}> <Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
- </Link> </Button> </div> </CardContent> </Card> );
+ </Button> <Button asChild className="flex-1" data-testid={`button-try-demo-${demo.id}`}><Link href={demo.path}> <Play className="mr-2 h-4 w-4" /> Try it now
+ </Link></Button> </div> </CardContent> </Card> );
  })}
  </div> </div> </section> )}
 
- <section className="py-8 md:py-12 px-4 border-t" data-testid="section-regional-demos"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Globe className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-regional-demos">Regional Compliance Demos</h2> <p className="text-muted-foreground text-sm">Industry-specific compliance scenarios by geography</p> </div> </div> <Card className="hover-elevate" data-testid="card-regional-demos-promo"> <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-4"> <div className="flex -space-x-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-0">EU</Badge> <Badge variant="outline" className="bg-red-500/10 text-red-700 dark:text-red-400 border-0">UK</Badge> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-0">US</Badge> <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-0">SG</Badge> <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-0">UAE</Badge> </div> <div> <h3 className="font-semibold">11 Regional Scenarios</h3> <p className="text-sm text-muted-foreground">MiCA, DORA, GDPR, FCA, SOC 2, HIPAA,</p> </div> </div> <Button asChild data-testid="button-explore-regional"> <Link href="/demos/regional"> <Globe className="mr-2 h-4 w-4" /> Explore Regional Demos
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </CardContent> </Card> </div> </section> <section className="py-16 md:py-20 px-4 border-t bg-muted/30"> <div className="max-w-3xl mx-auto text-center"> <h2 className="text-2xl md:text-3xl font-bold mb-4" data-testid="text-cta-heading">Ready to Get Started?</h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Transform your privacy compliance with Halogate</p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button size="lg" asChild data-testid="button-request-demo"> <Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Get Started
- </Link> </Button> <Button 
+ <section className="py-8 md:py-12 px-4 border-t" data-testid="section-regional-demos"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Globe className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-regional-demos">Regional Compliance Demos</h2> <p className="text-muted-foreground text-sm">Industry-specific compliance scenarios by geography</p> </div> </div> <Card className="hover-elevate" data-testid="card-regional-demos-promo"> <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-4"> <div className="flex -space-x-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-0">EU</Badge> <Badge variant="outline" className="bg-red-500/10 text-red-700 dark:text-red-400 border-0">UK</Badge> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-0">US</Badge> <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-0">SG</Badge> <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-0">UAE</Badge> </div> <div> <h3 className="font-semibold">11 Regional Scenarios</h3> <p className="text-sm text-muted-foreground">MiCA, DORA, GDPR, FCA, SOC 2, HIPAA,</p> </div> </div> <Button asChild data-testid="button-explore-regional"><Link href="/demos/regional"> <Globe className="mr-2 h-4 w-4" /> Explore Regional Demos
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </CardContent> </Card> </div> </section> <section className="py-16 md:py-20 px-4 border-t bg-muted/30"> <div className="max-w-3xl mx-auto text-center"> <h2 className="text-2xl md:text-3xl font-bold mb-4" data-testid="text-cta-heading">Ready to Get Started?</h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Transform your privacy compliance with Halogate</p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button size="lg" asChild data-testid="button-request-demo"><Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Get Started
+ </Link></Button> <Button 
  size="lg" 
  variant="outline"
  className="gap-2" 

@@ -1176,8 +1176,8 @@ function ResourceCard({ item }: { item: ResourceItem }) {
  const renderAction = () => {
  if (item.actionType === "link" && item.href) {
  return (
- <Button asChild size="sm" data-testid={`button-${item.id}`}> <Link href={item.href}> {item.actionLabel}
- <ExternalLink className="ml-1 h-3 w-3" /> </Link> </Button> );
+ <Button asChild size="sm" data-testid={`button-${item.id}`}><Link href={item.href}> {item.actionLabel}
+ <ExternalLink className="ml-1 h-3 w-3" /> </Link></Button> );
  }
 
  if (item.actionType === "download") {

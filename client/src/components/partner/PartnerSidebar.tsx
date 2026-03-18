@@ -187,8 +187,7 @@ export function PartnerSidebar() {
                         isActive={isActive}
                         className={isGated ? "opacity-60" : ""}
                         data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-                      >
-                        <Link href={item.href}>
+                      ><Link href={item.href}>
                           <item.icon className="h-4 w-4" />
                           <span>{item.title}</span>
                           {isGated && (
@@ -234,24 +233,20 @@ export function PartnerSidebar() {
               className="w-full justify-start"
               asChild
               data-testid="button-switch-to-admin"
-            >
-              <Link href="/halogate-admin">
+            ><Link href="/halogate-admin">
                 <ShieldCheck className="h-4 w-4 mr-2" />
                 Admin Portal
-              </Link>
-            </Button>
+              </Link></Button>
             <Button
               variant="ghost"
               size="sm"
               className="w-full justify-start"
               asChild
               data-testid="button-switch-to-customer"
-            >
-              <Link href="/mission-control">
+            ><Link href="/mission-control">
                 <Home className="h-4 w-4 mr-2" />
                 Customer Portal
-              </Link>
-            </Button>
+              </Link></Button>
           </div>
         )}
 

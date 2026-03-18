@@ -105,9 +105,7 @@ export function PolicyHierarchyVisualization({ onLevelClick, className }: Policy
                       {level.label}
                     </span>
                     <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className={cn("h-3 w-3 opacity-70 cursor-help", level.textColor)} />
-                      </TooltipTrigger>
+                      <TooltipTrigger asChild><HelpCircle className={cn("h-3 w-3 opacity-70 cursor-help", level.textColor)} /></TooltipTrigger>
                       <TooltipContent side="right" className="max-w-xs">
                         <p>{level.description}</p>
                       </TooltipContent>
@@ -173,9 +171,7 @@ export function PolicyHierarchyVisualization({ onLevelClick, className }: Policy
                       {level.label}
                     </span>
                     <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className={cn("h-3.5 w-3.5 opacity-70 cursor-help", level.textColor)} />
-                      </TooltipTrigger>
+                      <TooltipTrigger asChild><HelpCircle className={cn("h-3.5 w-3.5 opacity-70 cursor-help", level.textColor)} /></TooltipTrigger>
                       <TooltipContent side="right" className="max-w-xs">
                         <p>{level.description}</p>
                       </TooltipContent>

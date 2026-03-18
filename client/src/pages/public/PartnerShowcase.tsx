@@ -130,10 +130,10 @@ export default function PartnerShowcase() {
  /> <span className="font-semibold text-lg">Halogate</span> </Link> <nav className="hidden md:flex items-center gap-6"> <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-home"> Home
  </Link> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing"> Pricing
  </Link> <Link href="/partner-program" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-partner-program"> Partner Program
- </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-login"> <a href="/login"> Sign In
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> )}
+ </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-login"><a href="/login"> Sign In
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </div> </header> )}
 
- <main> <div className="px-4 pt-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/partner-program"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <section 
+ <main> <div className="px-4 pt-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/partner-program"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> <section 
  className="relative py-20 px-4 overflow-hidden"
  data-testid="section-hero"
  > <div 
@@ -158,8 +158,8 @@ export default function PartnerShowcase() {
  </div> <div className="text-sm text-white/70" data-testid={`text-metric-label-${index}`}> {metric.label}
  </div> </div> );
  })}
- </div> <Button size="lg" asChild data-testid="button-apply-hero"> <Link href="/partners/apply"> Apply Now
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </section> <section className="py-16 px-4" data-testid="section-benefits"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold mb-4" data-testid="text-benefits-title"> Partner Benefits
+ </div> <Button size="lg" asChild data-testid="button-apply-hero"><Link href="/partners/apply"> Apply Now
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </section> <section className="py-16 px-4" data-testid="section-benefits"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold mb-4" data-testid="text-benefits-title"> Partner Benefits
  </h2> <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-benefits-subtitle">Everything you need to succeed as</p> </div> <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"> {partnerBenefits.map((benefit, index) => {
  const Icon = benefit.icon;
  return (
@@ -193,9 +193,9 @@ export default function PartnerShowcase() {
  </p> </div> );
  })}
  </div> </div> </section> <section className="py-16 px-4 bg-primary/5" data-testid="section-cta"> <div className="max-w-3xl mx-auto text-center"> <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6"> <Send className="w-8 h-8 text-primary" /> </div> <h2 className="text-3xl font-bold mb-4" data-testid="text-cta-title"> Ready to Partner with Halogate?
- </h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto" data-testid="text-cta-subtitle">Join our growing network of partners and start</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-apply-cta"> <Link href="/partners/apply"> Apply Now
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> <Button size="lg" variant="outline" asChild data-testid="button-learn-more"> <Link href="/partner-program"> Learn More About the Program
- </Link> </Button> </div> </div> </section> </main> <footer className="border-t py-8 px-4"> <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-3"> <img 
+ </h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto" data-testid="text-cta-subtitle">Join our growing network of partners and start</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-apply-cta"><Link href="/partners/apply"> Apply Now
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-learn-more"><Link href="/partner-program"> Learn More About the Program
+ </Link></Button> </div> </div> </section> </main> <footer className="border-t py-8 px-4"> <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-3"> <img 
  src={halogateLogoUrl} 
  alt="Halogate logo" 
  className="h-8 w-8 rounded-lg object-cover"

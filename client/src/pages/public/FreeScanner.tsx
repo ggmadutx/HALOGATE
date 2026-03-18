@@ -208,7 +208,7 @@ export default function FreeScanner() {
  ];
 
  return (
- <PublicLayout breadcrumbs={breadcrumbs}> <div className="container mx-auto px-4 py-12 max-w-6xl"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> </div> <div className="text-center mb-12"> <div className="mb-6 mx-auto"> <img 
+ <PublicLayout breadcrumbs={breadcrumbs}> <div className="container mx-auto px-4 py-12 max-w-6xl"> <div className="mb-8"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> </div> <div className="text-center mb-12"> <div className="mb-6 mx-auto"> <img 
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="w-16 h-16 mx-auto rounded-lg object-cover"
@@ -315,11 +315,11 @@ export default function FreeScanner() {
  <li key={idx} className="flex items-start gap-2"> <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" /> <span>{rec}</span> </li> ))}
  </ul> </CardContent> </Card> )}
 
- <Card className="bg-primary/5 border-primary/20"> <CardContent className="pt-6"> <p className="font-medium mb-4">{scanResult.cta.message}</p> <div className="flex gap-3"> <Button data-testid="button-request-demo-cta" asChild> <Link href="/request-demo"> Request Demo
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> <Button variant="outline" data-testid="button-view-pricing-cta" asChild> <Link href="/pricing"> View Pricing
- </Link> </Button> </div> </CardContent> </Card> </> ) : (
+ <Card className="bg-primary/5 border-primary/20"> <CardContent className="pt-6"> <p className="font-medium mb-4">{scanResult.cta.message}</p> <div className="flex gap-3"> <Button data-testid="button-request-demo-cta" asChild><Link href="/request-demo"> Request Demo
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> <Button variant="outline" data-testid="button-view-pricing-cta" asChild><Link href="/pricing"> View Pricing
+ </Link></Button> </div> </CardContent> </Card> </> ) : (
  <Card className="h-full flex items-center justify-center min-h-[400px]"> <CardContent className="text-center"> <Shield className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" /> <h3 className="text-lg font-medium mb-2">Ready to Scan</h3> <p className="text-sm text-muted-foreground max-w-sm">Upload a file or paste data to</p> </CardContent> </Card> )}
- </div> </div> <div className="mt-16 text-center"> <h2 className="text-2xl font-bold mb-4">Want automated, continuous scanning?</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Halogate provides enterprise-grade data discovery</p> <div className="flex justify-center gap-4"> <Button variant="outline" size="lg" data-testid="button-learn-more" asChild> <Link href="/features"> Learn More
- </Link> </Button> <Button size="lg" data-testid="button-get-started-footer" asChild> <Link href="/request-demo"> Get Started
- <ArrowRight className="w-4 h-4 ml-2" /> </Link> </Button> </div> </div> </div> </PublicLayout> );
+ </div> </div> <div className="mt-16 text-center"> <h2 className="text-2xl font-bold mb-4">Want automated, continuous scanning?</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Halogate provides enterprise-grade data discovery</p> <div className="flex justify-center gap-4"> <Button variant="outline" size="lg" data-testid="button-learn-more" asChild><Link href="/features"> Learn More
+ </Link></Button> <Button size="lg" data-testid="button-get-started-footer" asChild><Link href="/request-demo"> Get Started
+ <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </div> </div> </div> </PublicLayout> );
 }

@@ -746,12 +746,12 @@ export default function PartnerDocs() {
  </Button> </li> ))}
  </ul> </CardContent> </Card> ))}
  </div> </TabsContent> <TabsContent value="api" className="space-y-4"> <Card data-testid="card-api-quick-start"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5 text-primary" /> API Quick Start
- </CardTitle> <CardDescription>Get started with the Halogate API in minutes</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="p-4 rounded-lg bg-muted/50 font-mono text-sm"> <p className="text-muted-foreground mb-2"># Install the SDK</p> <p>npm install @halogate/sdk</p> <p className="text-muted-foreground mt-4 mb-2"># Initialize the client</p> <p>{`import { Halogate } from '@halogate/sdk';`}</p> <p>{`const client = new Halogate({ apiKey: 'your-api-key' });`}</p> </div> <div className="flex gap-2"> <Button asChild data-testid="button-view-full-docs"> <Link href="/partners/docs"> View Full Documentation
- <ExternalLink className="h-4 w-4 ml-2" /> </Link> </Button> <Button asChild variant="outline" data-testid="button-sdk-examples"> <Link href="/partners/docs"> SDK Examples
- </Link> </Button> </div> </CardContent> </Card> <div className="grid grid-cols-1 md:grid-cols-2 gap-6"> {apiReference.map((section) => (
+ </CardTitle> <CardDescription>Get started with the Halogate API in minutes</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="p-4 rounded-lg bg-muted/50 font-mono text-sm"> <p className="text-muted-foreground mb-2"># Install the SDK</p> <p>npm install @halogate/sdk</p> <p className="text-muted-foreground mt-4 mb-2"># Initialize the client</p> <p>{`import { Halogate } from '@halogate/sdk';`}</p> <p>{`const client = new Halogate({ apiKey: 'your-api-key' });`}</p> </div> <div className="flex gap-2"> <Button asChild data-testid="button-view-full-docs"><Link href="/partners/docs"> View Full Documentation
+ <ExternalLink className="h-4 w-4 ml-2" /> </Link></Button> <Button asChild variant="outline" data-testid="button-sdk-examples"><Link href="/partners/docs"> SDK Examples
+ </Link></Button> </div> </CardContent> </Card> <div className="grid grid-cols-1 md:grid-cols-2 gap-6"> {apiReference.map((section) => (
  <Card key={section.id} data-testid={`card-${section.id}`}> <CardHeader> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-primary/10"> <section.icon className="h-5 w-5 text-primary" /> </div> <div> <CardTitle className="text-lg">{section.title}</CardTitle> <CardDescription className="text-xs">{section.description}</CardDescription> </div> </div> </CardHeader> <CardContent> {section.href ? (
- <Button asChild variant="outline" className="w-full" data-testid={`button-${section.id}`}> <Link href={section.href}> Open Documentation
- <ArrowRight className="h-4 w-4 ml-2" /> </Link> </Button> ) : (
+ <Button asChild variant="outline" className="w-full" data-testid={`button-${section.id}`}><Link href={section.href}> Open Documentation
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> ) : (
  <ul className="space-y-2"> {section.items?.map((item) => (
  <li key={item.href}> <Button
  variant="ghost"
@@ -773,8 +773,8 @@ export default function PartnerDocs() {
  </Button> </li> ))}
  </ul> </CardContent> </Card> ))}
  </div> <Card data-testid="card-integration-hub"> <CardContent className="p-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <div className="p-3 rounded-lg bg-primary/10"> <Settings className="h-6 w-6 text-primary" /> </div> <div> <h3 className="font-semibold">Integration Hub</h3> <p className="text-sm text-muted-foreground"> Explore all available integrations and connectors
- </p> </div> </div> <Button asChild data-testid="button-explore-integrations"> <Link href="/partners/resources"> Explore Integrations
- <ArrowRight className="h-4 w-4 ml-2" /> </Link> </Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="best-practices" className="space-y-4"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {bestPractices.map((practice) => (
+ </p> </div> </div> <Button asChild data-testid="button-explore-integrations"><Link href="/partners/resources"> Explore Integrations
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="best-practices" className="space-y-4"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {bestPractices.map((practice) => (
  <Card key={practice.id} className="hover-elevate" data-testid={`card-${practice.id}`}> <CardContent className="p-6"> <div className="flex items-start gap-4"> <div className="p-2 rounded-lg bg-primary/10"> <practice.icon className="h-5 w-5 text-primary" /> </div> <div className="flex-1"> <h3 className="font-semibold mb-1">{practice.title}</h3> <p className="text-sm text-muted-foreground mb-3"> {practice.description}
  </p> <div className="flex items-center justify-between"> <Badge variant="outline" className="text-xs"> <Clock className="h-3 w-3 mr-1" /> {practice.readTime}
  </Badge> <Button
@@ -784,11 +784,11 @@ export default function PartnerDocs() {
  data-testid={`button-read-${practice.id}`}
  > Read Article
  <ArrowRight className="h-4 w-4 ml-1" /> </Button> </div> </div> </div> </CardContent> </Card> ))}
- </div> </TabsContent> </Tabs> <Card data-testid="card-support"> <CardContent className="p-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <div className="p-3 rounded-lg bg-amber-500/10"> <Lightbulb className="h-6 w-6 text-amber-500" /> </div> <div> <h3 className="font-semibold">Need Help?</h3> <p className="text-sm text-muted-foreground">Contact partner support or submit a</p> </div> </div> <div className="flex gap-2"> <Button asChild variant="outline" data-testid="button-contact-support"> <Link href="/partners/escalations"> Contact Support
- </Link> </Button> <Button
+ </div> </TabsContent> </Tabs> <Card data-testid="card-support"> <CardContent className="p-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <div className="p-3 rounded-lg bg-amber-500/10"> <Lightbulb className="h-6 w-6 text-amber-500" /> </div> <div> <h3 className="font-semibold">Need Help?</h3> <p className="text-sm text-muted-foreground">Contact partner support or submit a</p> </div> </div> <div className="flex gap-2"> <Button asChild variant="outline" data-testid="button-contact-support"><Link href="/partners/escalations"> Contact Support
+ </Link></Button> <Button
  asChild
  data-testid="button-ask-question"
- > <Link href="/partners/escalations"> Ask a Question
- </Link> </Button> </div> </div> </CardContent> </Card> <Dialog open={articleOpen} onOpenChange={setArticleOpen}> <DialogContent className="max-w-3xl"> <DialogHeader> <DialogTitle>{readingArticle?.title}</DialogTitle> <DialogDescription>{readingArticle?.readTime} read</DialogDescription> </DialogHeader> <ScrollArea className="h-[65vh] rounded-md border p-4"> <pre className="text-sm whitespace-pre-wrap font-mono text-muted-foreground leading-relaxed"> {readingArticle?.content}
+ ><Link href="/partners/escalations"> Ask a Question
+ </Link></Button> </div> </div> </CardContent> </Card> <Dialog open={articleOpen} onOpenChange={setArticleOpen}> <DialogContent className="max-w-3xl"> <DialogHeader> <DialogTitle>{readingArticle?.title}</DialogTitle> <DialogDescription>{readingArticle?.readTime} read</DialogDescription> </DialogHeader> <ScrollArea className="h-[65vh] rounded-md border p-4"> <pre className="text-sm whitespace-pre-wrap font-mono text-muted-foreground leading-relaxed"> {readingArticle?.content}
  </pre> </ScrollArea> <div className="flex justify-end pt-2"> <Button variant="outline" onClick={() => setArticleOpen(false)}>Close</Button> </div> </DialogContent> </Dialog> </div> );
 }

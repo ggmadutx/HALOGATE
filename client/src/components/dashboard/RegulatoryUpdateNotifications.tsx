@@ -132,12 +132,10 @@ export function RegulatoryUpdateNotifications() {
               {unacknowledgedUpdates.length} pending
             </Badge>
           </div>
-          <Button variant="ghost" size="sm" asChild data-testid="link-view-all-updates">
-            <Link href="/regulatory-intelligence">
+          <Button variant="ghost" size="sm" asChild data-testid="link-view-all-updates"><Link href="/regulatory-intelligence">
               View All
               <ChevronRight className="w-4 h-4 ml-1" />
-            </Link>
-          </Button>
+            </Link></Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -207,12 +205,10 @@ export function RegulatoryUpdateNotifications() {
                   )}
 
                   <div className="flex gap-2 mt-1">
-                    <Button variant="outline" size="sm" asChild data-testid={`link-framework-${update.id}`}>
-                      <Link href={`/enterprise-controls?framework=${update.id}`}>
+                    <Button variant="outline" size="sm" asChild data-testid={`link-framework-${update.id}`}><Link href={`/enterprise-controls?framework=${update.id}`}>
                         View Controls
                         <ChevronRight className="w-3 h-3 ml-1" />
-                      </Link>
-                    </Button>
+                      </Link></Button>
                   </div>
                 </div>
               </div>

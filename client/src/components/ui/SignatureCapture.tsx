@@ -294,9 +294,7 @@ export function SignatureCapture({ onSignatureComplete, typedName: initialTypedN
                       }}
                       data-testid="input-file-upload"
                     />
-                    <Button type="button" variant="outline" size="sm" asChild>
-                      <span>Browse Files</span>
-                    </Button>
+                    <Button type="button" variant="outline" size="sm" asChild><span>Browse Files</span></Button>
                   </label>
                 </div>
               )}

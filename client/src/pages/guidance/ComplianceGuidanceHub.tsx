@@ -650,14 +650,14 @@ function GuidanceDetail({ resource }: { resource: GuidanceResource }) {
 
  if (!content) {
  return (
- <div className="container mx-auto p-6 max-w-4xl"> <Button variant="ghost" asChild className="mb-6 -ml-2" data-testid="button-back-to-guides"> <Link href="/guidance"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Guidance Hub
- </Link> </Button> <Card> <CardContent className="py-12 text-center"> <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" /> <h2 className="text-xl font-semibold mb-2">Guide Details</h2> <p className="text-muted-foreground mb-4">This guide is currently being expanded</p> <Button variant="outline" asChild> <Link href="/guidance"> Browse Other Guides
- </Link> </Button> </CardContent> </Card> </div> );
+ <div className="container mx-auto p-6 max-w-4xl"> <Button variant="ghost" asChild className="mb-6 -ml-2" data-testid="button-back-to-guides"><Link href="/guidance"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Guidance Hub
+ </Link></Button> <Card> <CardContent className="py-12 text-center"> <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" /> <h2 className="text-xl font-semibold mb-2">Guide Details</h2> <p className="text-muted-foreground mb-4">This guide is currently being expanded</p> <Button variant="outline" asChild><Link href="/guidance"> Browse Other Guides
+ </Link></Button> </CardContent> </Card> </div> );
  }
 
  return (
- <div className="container mx-auto p-6 max-w-4xl"> <Button variant="ghost" asChild className="mb-6 -ml-2" data-testid="button-back-to-guides"> <Link href="/guidance"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Guidance Hub
- </Link> </Button> <div className="mb-8"> <div className="flex items-center gap-3 mb-4"> <Badge variant="outline" className="flex items-center gap-1"> <CategoryIcon className="w-3 h-3" /> {categoryInfo.label}
+ <div className="container mx-auto p-6 max-w-4xl"> <Button variant="ghost" asChild className="mb-6 -ml-2" data-testid="button-back-to-guides"><Link href="/guidance"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Guidance Hub
+ </Link></Button> <div className="mb-8"> <div className="flex items-center gap-3 mb-4"> <Badge variant="outline" className="flex items-center gap-1"> <CategoryIcon className="w-3 h-3" /> {categoryInfo.label}
  </Badge> <div className="flex items-center gap-1 text-sm text-muted-foreground"> <Clock className="w-4 h-4" /> {resource.estimatedReadTime} read
  </div> </div> <h1 className="text-3xl font-bold mb-4" data-testid="text-guide-title">{resource.title}</h1> <div className="flex flex-wrap gap-2 mb-6"> {resource.frameworks.map(fw => (
  <Badge key={fw} variant="secondary">{fw}</Badge> ))}
@@ -734,8 +734,8 @@ function PublicGuidanceView() {
  </Link> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-pricing"> Pricing
  </Link> <Link href="/compliance-guide" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-compliance-guide"> Compliance Guide
  </Link> <Link href="/guidance" className="text-sm font-medium text-foreground" data-testid="link-guidance-active"> Regulation Guides
- </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-get-started"> <a href="/login"> Get Started
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> </div> </div> </header> <main className="max-w-7xl mx-auto px-4 py-12"> <div className="text-center mb-12"> <Badge variant="secondary" className="mb-4" data-testid="badge-guides-category"> <BookOpen className="w-3 h-3 mr-1" /> Compliance Resources
+ </Link> </nav> <div className="flex items-center gap-3"> <ThemeToggle /> <Button asChild data-testid="button-get-started"><a href="/login"> Get Started
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </div> </header> <main className="max-w-7xl mx-auto px-4 py-12"> <div className="text-center mb-12"> <Badge variant="secondary" className="mb-4" data-testid="badge-guides-category"> <BookOpen className="w-3 h-3 mr-1" /> Compliance Resources
  </Badge> <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4" data-testid="heading-guides-title"> Compliance Guides & Resources
  </h1> <p className="text-lg text-muted-foreground max-w-3xl mx-auto" data-testid="text-guides-description">In-depth guides to help you understand</p> </div> <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"> {publicGuides.map((guide) => {
  const Icon = guide.icon;
@@ -746,12 +746,12 @@ function PublicGuidanceView() {
  </p> <div className="space-y-3 mb-4"> <div className="flex items-center gap-2 text-sm"> <Scale className="w-4 h-4 text-muted-foreground" /> <span className="text-muted-foreground">Max Penalty:</span> <span className="font-medium">{guide.maxPenalty}</span> </div> <div className="flex flex-wrap gap-1"> {guide.keyTopics.map((topic) => (
  <Badge key={topic} variant="secondary" className="text-xs"> {topic}
  </Badge> ))}
- </div> </div> <div className="mt-auto pt-4 border-t"> <Button asChild className="w-full" data-testid={`button-view-${guide.id}-guide`}> <Link href={guide.href}> Read Full Guide
- <ArrowRight className="ml-2 h-4 w-4" /> </Link> </Button> </div> </CardContent> </Card> );
+ </div> </div> <div className="mt-auto pt-4 border-t"> <Button asChild className="w-full" data-testid={`button-view-${guide.id}-guide`}><Link href={guide.href}> Read Full Guide
+ <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </CardContent> </Card> );
  })}
- </div> <Card className="bg-primary/5 border-primary/20" data-testid="card-cta-section"> <CardContent className="p-8 text-center"> <Shield className="w-12 h-12 text-primary mx-auto mb-4" /> <h2 className="text-2xl font-bold mb-2">Access the Full Compliance Guidance Hub</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Sign in to access technical guides,</p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button size="lg" asChild data-testid="button-login-cta"> <a href="/login"> Sign In for Full Access
- <ArrowRight className="ml-2 h-4 w-4" /> </a> </Button> <Button size="lg" variant="outline" asChild data-testid="button-request-demo"> <Link href="/request-demo"> Request Demo
- </Link> </Button> </div> </CardContent> </Card> <section className="mt-16" data-testid="section-why-compliance"> <h2 className="text-2xl font-bold text-center mb-8">Why Compliance Matters</h2> <div className="grid md:grid-cols-3 gap-6"> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <Shield className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Avoid Penalties</h3> <p className="text-sm text-muted-foreground">Non-compliance can result in significant fines,</p> </div> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <CheckCircle2 className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Build Trust</h3> <p className="text-sm text-muted-foreground">Demonstrate commitment to privacy and security to</p> </div> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <FileText className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Operations</h3> <p className="text-sm text-muted-foreground">Structured compliance programs improve data governance</p> </div> </div> </section> </main> <footer className="border-t py-8 mt-12" data-testid="footer-guidance-hub"> <div className="max-w-7xl mx-auto px-4"> <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6"> <Link href="/" className="flex items-center gap-2" data-testid="link-footer-logo"> <img src={halogateLogoUrl} alt="Halogate logo" className="h-8 w-8 rounded-lg object-cover" /> <span className="font-semibold">Halogate</span> </Link> <nav className="flex flex-wrap items-center justify-center gap-6" data-testid="nav-footer"> <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-home">Home</Link> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-pricing">Pricing</Link> <Link href="/security" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-security">Security</Link> <Link href="/request-demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-demo">Request Demo</Link> </nav> </div> <div className="text-center text-sm text-muted-foreground"> <p>These guides are for informational purposes only and do not constitute legal advice.</p> <p className="mt-2">&copy; {new Date().getFullYear()} Halogate. All rights reserved.</p> </div> </div> </footer> </div> );
+ </div> <Card className="bg-primary/5 border-primary/20" data-testid="card-cta-section"> <CardContent className="p-8 text-center"> <Shield className="w-12 h-12 text-primary mx-auto mb-4" /> <h2 className="text-2xl font-bold mb-2">Access the Full Compliance Guidance Hub</h2> <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">Sign in to access technical guides,</p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button size="lg" asChild data-testid="button-login-cta"><a href="/login"> Sign In for Full Access
+ <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> <Button size="lg" variant="outline" asChild data-testid="button-request-demo"><Link href="/request-demo"> Request Demo
+ </Link></Button> </div> </CardContent> </Card> <section className="mt-16" data-testid="section-why-compliance"> <h2 className="text-2xl font-bold text-center mb-8">Why Compliance Matters</h2> <div className="grid md:grid-cols-3 gap-6"> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <Shield className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Avoid Penalties</h3> <p className="text-sm text-muted-foreground">Non-compliance can result in significant fines,</p> </div> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <CheckCircle2 className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Build Trust</h3> <p className="text-sm text-muted-foreground">Demonstrate commitment to privacy and security to</p> </div> <div className="text-center p-6"> <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4"> <FileText className="w-6 h-6 text-primary" /> </div> <h3 className="font-semibold mb-2">Operations</h3> <p className="text-sm text-muted-foreground">Structured compliance programs improve data governance</p> </div> </div> </section> </main> <footer className="border-t py-8 mt-12" data-testid="footer-guidance-hub"> <div className="max-w-7xl mx-auto px-4"> <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6"> <Link href="/" className="flex items-center gap-2" data-testid="link-footer-logo"> <img src={halogateLogoUrl} alt="Halogate logo" className="h-8 w-8 rounded-lg object-cover" /> <span className="font-semibold">Halogate</span> </Link> <nav className="flex flex-wrap items-center justify-center gap-6" data-testid="nav-footer"> <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-home">Home</Link> <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-pricing">Pricing</Link> <Link href="/security" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-security">Security</Link> <Link href="/request-demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors" data-testid="link-footer-demo">Request Demo</Link> </nav> </div> <div className="text-center text-sm text-muted-foreground"> <p>These guides are for informational purposes only and do not constitute legal advice.</p> <p className="mt-2">&copy; {new Date().getFullYear()} Halogate. All rights reserved.</p> </div> </div> </footer> </div> );
 }
 
 export default function ComplianceGuidanceHub() {
@@ -817,12 +817,12 @@ export default function ComplianceGuidanceHub() {
  <Badge key={fw} variant="secondary" className="text-xs"> {fw}
  </Badge> ))}
  </div> {hasContent ? (
- <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}> <Link href={`/guidance/${resource.id}`}> <BookOpen className="w-3 h-3 mr-1" /> View Guide
- </Link> </Button> ) : resource.url?.startsWith('/templates') ? (
- <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}> <Link href={resource.url}> <FileText className="w-3 h-3 mr-1" /> View Template
- </Link> </Button> ) : (
- <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}> <Link href={`/guidance/${resource.id}`}> <BookOpen className="w-3 h-3 mr-1" /> View Guide
- </Link> </Button> )}
+ <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}><Link href={`/guidance/${resource.id}`}> <BookOpen className="w-3 h-3 mr-1" /> View Guide
+ </Link></Button> ) : resource.url?.startsWith('/templates') ? (
+ <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}><Link href={resource.url}> <FileText className="w-3 h-3 mr-1" /> View Template
+ </Link></Button> ) : (
+ <Button variant="outline" size="sm" asChild data-testid={`button-view-${resource.id}`}><Link href={`/guidance/${resource.id}`}> <BookOpen className="w-3 h-3 mr-1" /> View Guide
+ </Link></Button> )}
  </CardContent> </Card> );
  })}
  </div> {filteredResources.length === 0 && (
@@ -830,10 +830,10 @@ export default function ComplianceGuidanceHub() {
  </p> </CardContent> </Card> )}
 
  <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4"> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <BookOpen className="w-4 h-4" /> Request Custom Guidance
- </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Need guidance on a specific compliance topic</p> <Button variant="outline" size="sm" asChild> <Link href="/support"> Contact Support
- </Link> </Button> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <ExternalLink className="w-4 h-4" /> Regulatory Resources
- </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Access official regulatory guidance</p> <Button variant="outline" size="sm" asChild> <Link href="/regulatory-intelligence"> View Resources
- </Link> </Button> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <FileText className="w-4 h-4" /> Template Library
- </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Browse our full library of policy templates</p> <Button variant="outline" size="sm" asChild> <Link href="/policy-workspace?tab=template-library"> View Templates
- </Link> </Button> </CardContent> </Card> </div> </div> );
+ </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Need guidance on a specific compliance topic</p> <Button variant="outline" size="sm" asChild><Link href="/support"> Contact Support
+ </Link></Button> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <ExternalLink className="w-4 h-4" /> Regulatory Resources
+ </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Access official regulatory guidance</p> <Button variant="outline" size="sm" asChild><Link href="/regulatory-intelligence"> View Resources
+ </Link></Button> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <FileText className="w-4 h-4" /> Template Library
+ </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-3">Browse our full library of policy templates</p> <Button variant="outline" size="sm" asChild><Link href="/policy-workspace?tab=template-library"> View Templates
+ </Link></Button> </CardContent> </Card> </div> </div> );
 }

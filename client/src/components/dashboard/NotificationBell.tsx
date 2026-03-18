@@ -196,8 +196,7 @@ export function NotificationBell() {
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
+      <DropdownMenuTrigger asChild><Button
           variant="ghost"
           size="icon"
           className="relative"
@@ -213,8 +212,7 @@ export function NotificationBell() {
               {totalUnreadCount > 99 ? "99+" : totalUnreadCount}
             </span>
           )}
-        </Button>
-      </DropdownMenuTrigger>
+        </Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 z-[100]" data-testid="dropdown-notifications">
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b">
           <span className="font-semibold text-sm">Notifications</span>

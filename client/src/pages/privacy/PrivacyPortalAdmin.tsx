@@ -143,8 +143,8 @@ export default function PrivacyPortalAdmin() {
  </h1> <p className="text-muted-foreground mt-1">Configure and manage your public-facing DSAR</p> </div> {portalUrl && config?.portalEnabled && (
  <div className="flex items-center gap-2"> <Button variant="outline" size="sm" onClick={copyPortalUrl} data-testid="button-copy-url"> {copied ? <Check className="h-4 w-4 mr-1" /> : <Copy className="h-4 w-4 mr-1" />}
  Copy URL
- </Button> <Button variant="outline" size="sm" asChild data-testid="button-preview-portal"> <a href={portalUrl} target="_blank" rel="noopener noreferrer"> <Eye className="h-4 w-4 mr-1" /> Preview Portal
- </a> </Button> </div> )}
+ </Button> <Button variant="outline" size="sm" asChild data-testid="button-preview-portal"><a href={portalUrl} target="_blank" rel="noopener noreferrer"> <Eye className="h-4 w-4 mr-1" /> Preview Portal
+ </a></Button> </div> )}
  </div> <div className="grid gap-4 md:grid-cols-4"> <Card data-testid="card-portal-status"> <CardHeader className="pb-2"> <CardDescription>Portal Status</CardDescription> <CardTitle className="text-xl flex items-center gap-2"> {configLoading ? (
  <Skeleton className="h-6 w-24" /> ) : config?.portalEnabled ? (
  <> <CheckCircle className="h-5 w-5 text-green-500" /> Active

@@ -650,7 +650,7 @@ export default function PolicyWorkspace() {
  onClick={() => setLocation(isAdminContext ? `/halogate-admin/policies?policy=${policy.id}` : `/policies/${policy.id}`)} 
  data-testid={`button-edit-policy-${policy.id}`}
  > <Edit className="h-3 w-3 mr-1" /> Edit
- </Button> <DropdownMenu> <DropdownMenuTrigger asChild> <Button size="icon" variant="ghost" data-testid={`button-more-policy-${policy.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setSelectedPolicy(policy)} data-testid={`menu-view-policy-${policy.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
+ </Button> <DropdownMenu> <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" data-testid={`button-more-policy-${policy.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem onClick={() => setSelectedPolicy(policy)} data-testid={`menu-view-policy-${policy.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details
  </DropdownMenuItem> <DropdownMenuItem onClick={() => {
  const blob = new Blob([JSON.stringify(policy, null, 2)], { type: "application/json" });
  const url = URL.createObjectURL(blob);

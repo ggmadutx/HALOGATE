@@ -159,13 +159,9 @@ function FrameworkScoreBar({ framework }: { framework: FrameworkScore }) {
       {hasRisks && score < 60 && (
         <TooltipProvider>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button asChild size="icon" variant="ghost" className="shrink-0" data-testid={`remediate-${framework.frameworkId}`} aria-label="Copy link">
-                <Link href="/enterprise-controls">
+            <TooltipTrigger asChild><Button asChild size="icon" variant="ghost" className="shrink-0" data-testid={`remediate-${framework.frameworkId}`} aria-label="Copy link"><Link href="/enterprise-controls">
                   <AlertTriangle className="h-4 w-4 text-amber-500" />
-                </Link>
-              </Button>
-            </TooltipTrigger>
+                </Link></Button></TooltipTrigger>
             <TooltipContent>
               <p>View remediation actions</p>
             </TooltipContent>

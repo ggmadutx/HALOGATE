@@ -118,8 +118,7 @@ export function WorkflowContextPanel() {
           className="fixed right-4 bottom-20 md:top-1/2 md:bottom-auto md:-translate-y-1/2 z-50"
         >
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
+            <TooltipTrigger asChild><Button
                 size="icon"
                 variant="default"
                 className={cn(
@@ -134,8 +133,7 @@ export function WorkflowContextPanel() {
                 data-testid="workflow-panel-expand"
                aria-label="Action">
                 <ModeIcon className="h-5 w-5 text-white" />
-              </Button>
-            </TooltipTrigger>
+              </Button></TooltipTrigger>
             <TooltipContent side="left">
               <p>{config.label}</p>
               <p className="text-xs text-muted-foreground">Click to expand</p>
@@ -302,8 +300,7 @@ function WorkflowPanelContent({
                 size="sm"
                 className="w-full justify-start gap-2"
                 data-testid={`workflow-quick-link-${link.url.replace("/", "")}`}
-              >
-                <Link href={link.url}>
+              ><Link href={link.url}>
                   <LinkIcon className="h-4 w-4" />
                   {link.label}
                   {isCurrentPage && (
@@ -311,8 +308,7 @@ function WorkflowPanelContent({
                       Current
                     </Badge>
                   )}
-                </Link>
-              </Button>
+                </Link></Button>
             );
           })}
         </div>

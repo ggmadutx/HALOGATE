@@ -4686,8 +4686,8 @@ export default function Playbooks() {
  size="sm"
  asChild
  data-testid={`button-resource-${step.id}-${resourceIndex}`}
- > <a href={resource.url} target="_blank" rel="noopener noreferrer"> {resource.name}
- <ExternalLink className="h-3 w-3 ml-1" /> </a> </Button> ))}
+ ><a href={resource.url} target="_blank" rel="noopener noreferrer"> {resource.name}
+ <ExternalLink className="h-3 w-3 ml-1" /> </a></Button> ))}
  </div> </div> )}
 
  {step.platformLinks && step.platformLinks.length > 0 && (
@@ -4699,8 +4699,8 @@ export default function Playbooks() {
  size="sm"
  asChild
  data-testid={`button-platform-link-${step.id}-${linkIndex}`}
- > <a href={link.path}> {link.name}
- <ChevronRight className="h-3 w-3 ml-1" /> </a> </Button> ))}
+ ><a href={link.path}> {link.name}
+ <ChevronRight className="h-3 w-3 ml-1" /> </a></Button> ))}
  </div> </div> )}
  </div> {index < selectedPlaybook.steps.length - 1 && (
  <Separator className="mt-4" /> )}

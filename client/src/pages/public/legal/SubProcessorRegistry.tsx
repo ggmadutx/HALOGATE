@@ -138,7 +138,7 @@ export default function SubProcessorRegistry() {
 
  return (
  <PublicLayout breadcrumbs={breadcrumbs}> <div className="min-h-screen bg-[#0d1117]"> <section className="py-20 px-4 sm:px-6"> <div className="max-w-4xl mx-auto"> <Badge className="mb-6 bg-[#17B8A6]/20 text-[#64FFDA] border-[#17B8A6]/30 text-xs uppercase tracking-wide"> GDPR Article 28
- </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"> <Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link> </Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Sub-Processor Registry
+ </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Sub-Processor Registry
  </h1> </div> <p className="text-lg text-[#A0B1C0] mb-4"> Public registry of data sub-processors in accordance with GDPR Article 28(2) requirements.
  All sub-processors are contractually bound to protect your data and maintain appropriate security measures.
  </p> <p className="text-sm text-[#A0B1C0]"> <strong className="text-[#E8EEF2]">Last Updated:</strong> March 2026 | <strong className="text-[#E8EEF2]">Total Sub-Processors:</strong> {subProcessors.length}

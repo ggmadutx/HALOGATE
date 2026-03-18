@@ -299,21 +299,18 @@ export function MissionControlGrid() {
                   data-testid="button-view-grid"
                 >
                   <Grid3X3 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Grid</span>
-                </TabsTrigger>
+                  <span className="hidden sm:inline">Grid</span></TabsTrigger>
                 <TabsTrigger
                   value="expanded"
                   className="gap-1.5"
                   data-testid="button-view-expanded"
                 >
                   <Layers className="h-4 w-4" />
-                  <span className="hidden sm:inline">Expanded</span>
-                </TabsTrigger>
+                  <span className="hidden sm:inline">Expanded</span></TabsTrigger>
               </TabsList>
             </Tabs>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
+              <TooltipTrigger asChild><Button
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
@@ -321,9 +318,7 @@ export function MissionControlGrid() {
                   data-testid="button-header-help"
                 >
                   <LifeBuoy className="h-4 w-4" />
-                  <span className="sr-only">Help & Support</span>
-                </Button>
-              </TooltipTrigger>
+                  <span className="sr-only">Help & Support</span></Button></TooltipTrigger>
               <TooltipContent>
                 <p>Help & Support</p>
               </TooltipContent>

@@ -345,14 +345,14 @@ export default function OrganizationsManagement() {
  <div className="text-xs text-muted-foreground">{org.headquarters}</div> )}
  </TableCell> <TableCell> <span className="text-sm"> {INDUSTRIES.find(i => i.value === org.industry)?.label || org.industry || "-"}
  </span> </TableCell> <TableCell>{getTierBadge(org.subscriptionTier)}</TableCell> <TableCell>{getStatusBadge(org)}</TableCell> <TableCell> <span className="text-sm text-muted-foreground"> {org.createdAt ? format(new Date(org.createdAt), "MMM d, yyyy") : "-"}
- </span> </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild> <Button
+ </span> </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="icon"
  aria-label="More actions"
  data-testid={`button-actions-org-${org.id}`}
-  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem asChild data-testid={`action-view-details-${org.id}`}> <Link href={`/halogate-admin/customer-health?org=${org.id}`}> <Activity className="h-4 w-4 mr-2" /> View Health
- </Link> </DropdownMenuItem> <DropdownMenuItem asChild data-testid={`action-view-billing-${org.id}`}> <Link href={`/halogate-admin/billing?org=${org.id}`}> <DollarSign className="h-4 w-4 mr-2" /> View Billing
- </Link> </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem asChild data-testid={`action-view-org-${org.id}`}> <Link href={`/halogate-admin/onboarding?org=${org.id}`}> <FileText className="h-4 w-4 mr-2" /> View Onboarding
+  aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem asChild data-testid={`action-view-details-${org.id}`}><Link href={`/halogate-admin/customer-health?org=${org.id}`}> <Activity className="h-4 w-4 mr-2" /> View Health
+ </Link> </DropdownMenuItem> <DropdownMenuItem asChild data-testid={`action-view-billing-${org.id}`}><Link href={`/halogate-admin/billing?org=${org.id}`}> <DollarSign className="h-4 w-4 mr-2" /> View Billing
+ </Link> </DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem asChild data-testid={`action-view-org-${org.id}`}><Link href={`/halogate-admin/onboarding?org=${org.id}`}> <FileText className="h-4 w-4 mr-2" /> View Onboarding
  </Link> </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> </TableCell> </TableRow> ))}
  </TableBody> </Table> </ScrollArea> )}
  </CardContent> </Card> </div> );

@@ -98,8 +98,8 @@ export default function InvestorMetrics() {
  size="sm"
  className="border-[#64FFDA]/50 text-[#64FFDA] bg-transparent font-semibold"
  asChild
- > <a href="/" data-testid="button-return-home"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Home
- </a> </Button> </div> </div> </header> <div
+ ><a href="/" data-testid="button-return-home"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Home
+ </a></Button> </div> </div> </header> <div
  className="relative overflow-hidden py-20 md:py-28"
  style={{
  background:
@@ -151,13 +151,13 @@ export default function InvestorMetrics() {
  size="lg"
  className="bg-[#64FFDA] text-[#0A192F] hover:bg-[#64FFDA]/90 font-semibold"
  asChild
- > <a href="/request-demo" data-testid="button-request-demo"> Request Demo
- </a> </Button> <Button 
+ ><a href="/request-demo" data-testid="button-request-demo"> Request Demo
+ </a></Button> <Button 
  variant="outline" 
  size="lg"
  className="border-[#64FFDA]/50 text-[#64FFDA] bg-transparent hover:bg-[#64FFDA]/10"
  asChild
- > <a href="/pricing" data-testid="button-view-pricing"> View Pricing
- </a> </Button> </div> </CardContent> </Card> </section> </div> <footer className="border-t border-[#64FFDA]/20 py-8"> <div className="max-w-7xl mx-auto px-6 text-center"> <p className="text-slate-500 text-sm"> Halogate Enterprise Blockchain Compliance Platform
+ ><a href="/pricing" data-testid="button-view-pricing"> View Pricing
+ </a></Button> </div> </CardContent> </Card> </section> </div> <footer className="border-t border-[#64FFDA]/20 py-8"> <div className="max-w-7xl mx-auto px-6 text-center"> <p className="text-slate-500 text-sm"> Halogate Enterprise Blockchain Compliance Platform
  </p> </div> </footer> </div> );
 }

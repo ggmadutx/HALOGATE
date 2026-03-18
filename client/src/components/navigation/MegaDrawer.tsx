@@ -305,8 +305,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                         <span>{feature.title}</span>
                         <span className="ml-auto text-xs text-muted-foreground">
                           {domain.title}
-                        </span>
-                      </Button>
+                        </span></Button>
                     </Link>
                   ))}
                   {searchResults.length === 0 && (
@@ -339,8 +338,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                             className="w-full justify-start gap-3"
                           >
                             <Star className="h-4 w-4 text-yellow-500" />
-                            <span>{feature.title}</span>
-                          </Button>
+                            <span>{feature.title}</span></Button>
                         </Link>
                       ))}
                     </div>
@@ -373,8 +371,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                                   .find((f) => f.id === feature.id)?.title ||
                                 feature.id
                               }
-                            </span>
-                          </Button>
+                            </span></Button>
                         </Link>
                       ))}
                     </div>
@@ -406,8 +403,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                             <span className="font-semibold">{domain.title}</span>
                             <Badge variant="secondary" className="ml-auto">
                               {domain.features.length}
-                            </Badge>
-                          </Button></CollapsibleTrigger>
+                            </Badge></Button></CollapsibleTrigger>
                         <CollapsibleContent className="pl-6 mt-1 space-y-1">
                           {domain.features.map((feature) => {
                             const FeatureIcon = feature.icon;
@@ -425,8 +421,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
                                   className="w-full justify-start gap-3"
                                 >
                                   {FeatureIcon && <FeatureIcon className="h-4 w-4" />}
-                                  <span>{feature.title}</span>
-                                </Button>
+                                  <span>{feature.title}</span></Button>
                               </Link>
                             );
                           })}

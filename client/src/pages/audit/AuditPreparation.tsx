@@ -408,7 +408,7 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  };
 
  const renderStep4 = () => (
- <div className="space-y-6"> <div className="text-center mb-6"> <h2 className="text-xl font-semibold">Schedule Audit Dates</h2> <p className="text-muted-foreground">Set the audit period and provide</p> </div> <div className="grid gap-6 md:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-base">Audit Period</CardTitle> <CardDescription>Select the start and end dates</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label>Start Date</Label> <Popover> <PopoverTrigger asChild> <Button
+ <div className="space-y-6"> <div className="text-center mb-6"> <h2 className="text-xl font-semibold">Schedule Audit Dates</h2> <p className="text-muted-foreground">Set the audit period and provide</p> </div> <div className="grid gap-6 md:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-base">Audit Period</CardTitle> <CardDescription>Select the start and end dates</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label>Start Date</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -419,13 +419,13 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  format(schedule.auditStartDate, "PPP")
  ) : (
  <span>Select start date</span> )}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={schedule.auditStartDate || undefined}
  onSelect={(date) => setSchedule({ ...schedule, auditStartDate: date || null })
  }
  initialFocus
- /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label>End Date</Label> <Popover> <PopoverTrigger asChild> <Button
+ /> </PopoverContent> </Popover> </div> <div className="space-y-2"> <Label>End Date</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -436,7 +436,7 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  format(schedule.auditEndDate, "PPP")
  ) : (
  <span>Select end date</span> )}
- </Button> </PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
+ </Button></PopoverTrigger> <PopoverContent className="w-auto p-0" align="start"> <Calendar
  mode="single"
  selected={schedule.auditEndDate || undefined}
  onSelect={(date) => setSchedule({ ...schedule, auditEndDate: date || null })

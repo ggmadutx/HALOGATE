@@ -160,12 +160,10 @@ export function CompliancePostureScore() {
           Last assessed: {new Date(data.lastAssessmentDate).toLocaleDateString()}
         </p>
 
-        <Button variant="outline" className="w-full gap-2" asChild data-testid="button-view-posture-details">
-          <Link href="/iso-gap-analysis">
+        <Button variant="outline" className="w-full gap-2" asChild data-testid="button-view-posture-details"><Link href="/iso-gap-analysis">
             View Details
             <ArrowRight className="w-4 h-4" />
-          </Link>
-        </Button>
+          </Link></Button>
       </CardContent>
     </Card>
   );
