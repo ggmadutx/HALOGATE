@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 import {
   Table,
   TableBody,
@@ -23,6 +25,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Rocket,
   CheckCircle,
   Clock,
@@ -34,7 +43,20 @@ import {
   Eye,
   FileText,
   ExternalLink,
+  AlertTriangle,
+  ArrowRight,
+  ArrowLeftRight,
+  Gavel,
+  BookOpen,
+  Download,
+  CircleDot,
+  Info,
 } from "lucide-react";
+
+type SECTaxonomy = "security" | "commodity" | "utility" | "payment" | "hybrid" | "under_review";
+type CFTCDesignation = "commodity" | "exempt" | "not_applicable" | "under_review";
+type HoweyResult = "pass" | "fail" | "inconclusive";
+type MiCACategory = "e_money_token" | "asset_referenced_token" | "utility_token" | "other_crypto_asset";
 
 interface TokenLaunch {
   id: number;
@@ -46,6 +68,12 @@ interface TokenLaunch {
   regulatory_status: "approved" | "pending_review" | "rejected";
   securities_classification: string;
   kyc_required: boolean;
+  sec_taxonomy: SECTaxonomy;
+  cftc_designation: CFTCDesignation;
+  howey_test_result: HoweyResult;
+  sec_registration_status: string;
+  mica_category: MiCACategory;
+  cross_framework_notes: string;
 }
 
 interface TokenLaunchStats {
@@ -55,18 +83,97 @@ interface TokenLaunchStats {
   rejected: number;
 }
 
+interface SECCategory {
+  id: string;
+  label: string;
+  description: string;
+  legal_basis: string;
+  registration_paths: string[];
+  reporting: string;
+  count: number;
+}
+
+interface MiCACategory_Info {
+  id: string;
+  label: string;
+  description: string;
+  article: string;
+  requirements: string;
+  supervisor: string;
+}
+
+interface CrossFrameworkMapping {
+  sec_category: string;
+  primary_mica: string;
+  secondary_mica: string | null;
+  joint_jurisdiction: boolean;
+  notes: string;
+  conflicts: string;
+  resolution: string;
+}
+
+interface JointRuleProvision {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+}
+
+interface MappingData {
+  sec_categories: SECCategory[];
+  mica_categories: MiCACategory_Info[];
+  cross_framework_mappings: CrossFrameworkMapping[];
+  cftc_joint_rules: {
+    release: string;
+    effective_date: string;
+    key_provisions: JointRuleProvision[];
+  };
+}
+
 const statusColors = {
   approved: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-200",
   pending_review: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-200",
   rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border-red-200",
 };
 
+const secTaxonomyColors: Record<SECTaxonomy, string> = {
+  security: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border-red-200",
+  commodity: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200",
+  utility: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border-green-200",
+  payment: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-blue-200",
+  hybrid: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200",
+  under_review: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border-yellow-200",
+};
+
+const secTaxonomyLabels: Record<SECTaxonomy, string> = {
+  security: "Security",
+  commodity: "Commodity",
+  utility: "Utility",
+  payment: "Payment",
+  hybrid: "Hybrid",
+  under_review: "Under Review",
+};
+
+const howeyLabels: Record<HoweyResult, { label: string; color: string; icon: typeof CheckCircle }> = {
+  pass: { label: "Passes Howey", color: "text-red-600 dark:text-red-400", icon: AlertTriangle },
+  fail: { label: "Fails Howey", color: "text-green-600 dark:text-green-400", icon: CheckCircle },
+  inconclusive: { label: "Inconclusive", color: "text-yellow-600 dark:text-yellow-400", icon: Clock },
+};
+
+const micaLabels: Record<MiCACategory, string> = {
+  e_money_token: "E-Money Token",
+  asset_referenced_token: "Asset-Referenced Token",
+  utility_token: "Utility Token",
+  other_crypto_asset: "Other Crypto-Asset",
+};
+
 export function TokenLaunchTab() {
   const [selectedLaunch, setSelectedLaunch] = useState<TokenLaunch | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [secFilter, setSecFilter] = useState<string>("all");
   const { toast } = useToast();
-  
+
   const { data, isLoading } = useQuery<{
     launches: TokenLaunch[];
     stats: TokenLaunchStats;
@@ -76,6 +183,12 @@ export function TokenLaunchTab() {
 
   const launches = data?.launches || [];
   const stats = data?.stats;
+  const filteredLaunches = secFilter === "all" ? launches : launches.filter(l => l.sec_taxonomy === secFilter);
+
+  const secCounts = launches.reduce((acc, l) => {
+    acc[l.sec_taxonomy] = (acc[l.sec_taxonomy] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
 
   return (
     <div className="space-y-6">
@@ -86,12 +199,8 @@ export function TokenLaunchTab() {
             <Rocket className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold" data-testid="text-total-launches">
-                {stats?.total_launches}
-              </div>
+            {isLoading ? <Skeleton className="h-8 w-16" /> : (
+              <div className="text-2xl font-bold" data-testid="text-total-launches">{stats?.total_launches}</div>
             )}
           </CardContent>
         </Card>
@@ -101,12 +210,8 @@ export function TokenLaunchTab() {
             <CheckCircle className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-green-600" data-testid="text-approved-count">
-                {stats?.approved}
-              </div>
+            {isLoading ? <Skeleton className="h-8 w-16" /> : (
+              <div className="text-2xl font-bold text-green-600" data-testid="text-approved-count">{stats?.approved}</div>
             )}
           </CardContent>
         </Card>
@@ -116,12 +221,8 @@ export function TokenLaunchTab() {
             <Clock className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-yellow-600" data-testid="text-pending-count">
-                {stats?.pending}
-              </div>
+            {isLoading ? <Skeleton className="h-8 w-16" /> : (
+              <div className="text-2xl font-bold text-yellow-600" data-testid="text-pending-count">{stats?.pending}</div>
             )}
           </CardContent>
         </Card>
@@ -131,16 +232,45 @@ export function TokenLaunchTab() {
             <XCircle className="h-4 w-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-red-600" data-testid="text-rejected-count">
-                {stats?.rejected}
-              </div>
+            {isLoading ? <Skeleton className="h-8 w-16" /> : (
+              <div className="text-2xl font-bold text-red-600" data-testid="text-rejected-count">{stats?.rejected}</div>
             )}
           </CardContent>
         </Card>
       </div>
+
+      <Card data-testid="card-sec-taxonomy-breakdown">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Gavel className="h-4 w-4" />
+            SEC 5-Category Taxonomy Breakdown
+          </CardTitle>
+          <CardDescription>Classification per SEC Release 33-11412 / CFTC Joint Digital Asset Framework</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            {(["security", "commodity", "utility", "payment", "hybrid"] as SECTaxonomy[]).map(cat => (
+              <Button
+                key={cat}
+                variant={secFilter === cat ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSecFilter(secFilter === cat ? "all" : cat)}
+                data-testid={`button-filter-sec-${cat}`}
+              >
+                <Badge variant="outline" className={`${secTaxonomyColors[cat]} mr-2`}>
+                  {secCounts[cat] || 0}
+                </Badge>
+                {secTaxonomyLabels[cat]}
+              </Button>
+            ))}
+            {secFilter !== "all" && (
+              <Button variant="ghost" size="sm" onClick={() => setSecFilter("all")} data-testid="button-clear-sec-filter">
+                Clear Filter
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card data-testid="card-launches-table">
         <CardHeader>
@@ -155,11 +285,11 @@ export function TokenLaunchTab() {
               <TableRow>
                 <TableHead>Token</TableHead>
                 <TableHead>Chain</TableHead>
-                <TableHead>Type</TableHead>
                 <TableHead>Jurisdiction</TableHead>
-                <TableHead>Regulatory Status</TableHead>
-                <TableHead>Classification</TableHead>
-                <TableHead>KYC</TableHead>
+                <TableHead>SEC Taxonomy</TableHead>
+                <TableHead>Howey Test</TableHead>
+                <TableHead>MiCA Category</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -167,87 +297,67 @@ export function TokenLaunchTab() {
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-12" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-6 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-8" /></TableCell>
-                    <TableCell><Skeleton className="h-8 w-20" /></TableCell>
+                    {Array.from({ length: 8 }).map((_, j) => (
+                      <TableCell key={j}><Skeleton className="h-4 w-20" /></TableCell>
+                    ))}
                   </TableRow>
                 ))
-              ) : launches.length === 0 ? (
+              ) : filteredLaunches.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                    No token launches found
+                    {secFilter !== "all" ? `No ${secTaxonomyLabels[secFilter as SECTaxonomy]} tokens found` : "No token launches found"}
                   </TableCell>
                 </TableRow>
               ) : (
-                launches.map((launch) => (
-                  <TableRow key={launch.id} data-testid={`row-launch-${launch.id}`}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Coins className="h-4 w-4 text-muted-foreground" />
-                        <div>
-                          <p className="font-medium" data-testid={`text-token-name-${launch.id}`}>
-                            {launch.token_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground" data-testid={`text-token-symbol-${launch.id}`}>
-                            {launch.token_symbol}
-                          </p>
+                filteredLaunches.map((launch) => {
+                  const howey = howeyLabels[launch.howey_test_result];
+                  const HoweyIcon = howey.icon;
+                  return (
+                    <TableRow key={launch.id} data-testid={`row-launch-${launch.id}`}>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Coins className="h-4 w-4 text-muted-foreground" />
+                          <div>
+                            <p className="font-medium" data-testid={`text-token-name-${launch.id}`}>{launch.token_name}</p>
+                            <p className="text-xs text-muted-foreground">{launch.token_symbol}</p>
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell data-testid={`text-chain-${launch.id}`}>{launch.chain}</TableCell>
-                    <TableCell data-testid={`text-launch-type-${launch.id}`}>{launch.launch_type}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Globe className="h-3 w-3 text-muted-foreground" />
-                        <span data-testid={`text-jurisdiction-${launch.id}`}>{launch.jurisdiction}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant="outline" 
-                        className={statusColors[launch.regulatory_status]}
-                        data-testid={`badge-status-${launch.id}`}
-                      >
-                        {launch.regulatory_status.replace("_", " ")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1 text-sm">
-                        <Scale className="h-3 w-3 text-muted-foreground" />
-                        <span data-testid={`text-classification-${launch.id}`}>
-                          {launch.securities_classification}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={launch.kyc_required ? "default" : "secondary"}
-                        data-testid={`badge-kyc-${launch.id}`}
-                      >
-                        {launch.kyc_required ? "Required" : "Optional"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedLaunch(launch);
-                          setIsDetailsOpen(true);
-                        }}
-                        data-testid={`button-view-launch-${launch.id}`}
-                      >
-                        <Eye className="h-4 w-4 mr-1" />
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
+                      </TableCell>
+                      <TableCell data-testid={`text-chain-${launch.id}`}>{launch.chain}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <Globe className="h-3 w-3 text-muted-foreground" />
+                          <span data-testid={`text-jurisdiction-${launch.id}`}>{launch.jurisdiction}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={secTaxonomyColors[launch.sec_taxonomy]} data-testid={`badge-sec-${launch.id}`}>
+                          {secTaxonomyLabels[launch.sec_taxonomy]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className={`flex items-center gap-1 text-xs font-medium ${howey.color}`}>
+                          <HoweyIcon className="h-3 w-3" />
+                          <span data-testid={`text-howey-${launch.id}`}>{howey.label}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-xs" data-testid={`text-mica-${launch.id}`}>{micaLabels[launch.mica_category]}</span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={statusColors[launch.regulatory_status]} data-testid={`badge-status-${launch.id}`}>
+                          {launch.regulatory_status.replace("_", " ")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" onClick={() => { setSelectedLaunch(launch); setIsDetailsOpen(true); }} data-testid={`button-view-launch-${launch.id}`}>
+                          <Eye className="h-4 w-4 mr-1" />
+                          Analyze
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -255,33 +365,33 @@ export function TokenLaunchTab() {
       </Card>
 
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="sm:max-w-[550px]">
+        <DialogContent className="sm:max-w-[700px] max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Coins className="h-5 w-5" />
               {selectedLaunch?.token_name || "Token Details"}
             </DialogTitle>
             <DialogDescription>
-              Regulatory compliance and launch details
+              SEC/CFTC Classification & Cross-Framework Analysis
             </DialogDescription>
           </DialogHeader>
           {selectedLaunch && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Token Symbol</span>
+                  <span className="text-xs text-muted-foreground">Token Symbol</span>
                   <p className="font-mono font-medium">{selectedLaunch.token_symbol}</p>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Chain</span>
+                  <span className="text-xs text-muted-foreground">Chain</span>
                   <p className="font-medium">{selectedLaunch.chain}</p>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Launch Type</span>
+                  <span className="text-xs text-muted-foreground">Launch Type</span>
                   <p className="font-medium capitalize">{selectedLaunch.launch_type}</p>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Jurisdiction</span>
+                  <span className="text-xs text-muted-foreground">Jurisdiction</span>
                   <div className="flex items-center gap-1">
                     <Globe className="h-3 w-3 text-muted-foreground" />
                     <span className="font-medium">{selectedLaunch.jurisdiction}</span>
@@ -290,21 +400,86 @@ export function TokenLaunchTab() {
               </div>
 
               <div className="space-y-3">
+                <h4 className="font-medium flex items-center gap-2">
+                  <Gavel className="h-4 w-4" />
+                  SEC / CFTC Classification
+                </h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-md bg-muted/50">
+                    <span className="text-xs text-muted-foreground">SEC Taxonomy (33-11412)</span>
+                    <div className="mt-1">
+                      <Badge variant="outline" className={secTaxonomyColors[selectedLaunch.sec_taxonomy]}>
+                        {secTaxonomyLabels[selectedLaunch.sec_taxonomy]}
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-md bg-muted/50">
+                    <span className="text-xs text-muted-foreground">Howey Test Result</span>
+                    <div className="mt-1">
+                      {(() => {
+                        const h = howeyLabels[selectedLaunch.howey_test_result];
+                        const HIcon = h.icon;
+                        return (
+                          <div className={`flex items-center gap-1 font-medium ${h.color}`}>
+                            <HIcon className="h-4 w-4" />
+                            {h.label}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-md bg-muted/50">
+                    <span className="text-xs text-muted-foreground">CFTC Designation</span>
+                    <p className="mt-1 font-medium capitalize">{selectedLaunch.cftc_designation.replace(/_/g, " ")}</p>
+                  </div>
+                  <div className="p-3 rounded-md bg-muted/50">
+                    <span className="text-xs text-muted-foreground">SEC Registration</span>
+                    <p className="mt-1 font-medium capitalize">{selectedLaunch.sec_registration_status.replace(/_/g, " ")}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium flex items-center gap-2">
+                  <ArrowLeftRight className="h-4 w-4" />
+                  Cross-Framework Mapping
+                </h4>
+                <div className="p-3 rounded-md border border-dashed">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-center flex-1">
+                      <span className="text-xs text-muted-foreground block">SEC (US)</span>
+                      <Badge variant="outline" className={secTaxonomyColors[selectedLaunch.sec_taxonomy]}>
+                        {secTaxonomyLabels[selectedLaunch.sec_taxonomy]}
+                      </Badge>
+                    </div>
+                    <ArrowLeftRight className="h-4 w-4 text-muted-foreground mx-3" />
+                    <div className="text-center flex-1">
+                      <span className="text-xs text-muted-foreground block">MiCA (EU)</span>
+                      <Badge variant="outline">
+                        {micaLabels[selectedLaunch.mica_category]}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-3 rounded-md bg-muted/50">
+                  <span className="text-xs text-muted-foreground">Cross-Framework Analysis</span>
+                  <p className="text-sm mt-1">{selectedLaunch.cross_framework_notes}</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
                 <h4 className="font-medium">Compliance Status</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 rounded-md bg-muted/50">
-                    <span className="text-sm text-muted-foreground">Regulatory Status</span>
+                    <span className="text-xs text-muted-foreground">Regulatory Status</span>
                     <div className="mt-1">
-                      <Badge 
-                        variant="outline" 
-                        className={statusColors[selectedLaunch.regulatory_status]}
-                      >
+                      <Badge variant="outline" className={statusColors[selectedLaunch.regulatory_status]}>
                         {selectedLaunch.regulatory_status.replace("_", " ")}
                       </Badge>
                     </div>
                   </div>
                   <div className="p-3 rounded-md bg-muted/50">
-                    <span className="text-sm text-muted-foreground">KYC Requirement</span>
+                    <span className="text-xs text-muted-foreground">KYC Requirement</span>
                     <div className="mt-1">
                       <Badge variant={selectedLaunch.kyc_required ? "default" : "secondary"}>
                         {selectedLaunch.kyc_required ? "Required" : "Optional"}
@@ -312,23 +487,36 @@ export function TokenLaunchTab() {
                     </div>
                   </div>
                 </div>
-                <div className="p-3 rounded-md bg-muted/50">
-                  <span className="text-sm text-muted-foreground">Securities Classification</span>
-                  <div className="flex items-center gap-1 mt-1">
-                    <Scale className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium">{selectedLaunch.securities_classification}</span>
-                  </div>
-                </div>
               </div>
 
               <div className="flex gap-2 pt-4 border-t">
                 <Button className="flex-1" data-testid="button-edit-launch" onClick={() => setIsEditing(!isEditing)}>
                   <FileText className="h-4 w-4 mr-2" />
-                  {isEditing ? "Cancel Edit" : "Edit Details"}
+                  {isEditing ? "Cancel Edit" : "Edit Classification"}
                 </Button>
-                <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Documents
+                <Button variant="outline" data-testid="button-export-analysis" onClick={() => {
+                  const report = {
+                    token: selectedLaunch.token_name,
+                    symbol: selectedLaunch.token_symbol,
+                    sec_taxonomy: secTaxonomyLabels[selectedLaunch.sec_taxonomy],
+                    howey_test: howeyLabels[selectedLaunch.howey_test_result].label,
+                    cftc_designation: selectedLaunch.cftc_designation,
+                    sec_registration: selectedLaunch.sec_registration_status,
+                    mica_category: micaLabels[selectedLaunch.mica_category],
+                    cross_framework_analysis: selectedLaunch.cross_framework_notes,
+                    generated: new Date().toISOString(),
+                    legal_basis: "SEC Release 33-11412 / CFTC Joint Framework",
+                  };
+                  const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `${selectedLaunch.token_symbol}_sec_analysis.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Analysis
                 </Button>
               </div>
               {isEditing && selectedLaunch && (
@@ -338,10 +526,379 @@ export function TokenLaunchTab() {
                     <Input defaultValue={selectedLaunch.token_name} data-testid="input-edit-launch-name" />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-sm">Securities Classification</Label>
-                    <Input defaultValue={selectedLaunch.securities_classification} data-testid="input-edit-launch-classification" />
+                    <Label className="text-sm">SEC Taxonomy Classification</Label>
+                    <Select defaultValue={selectedLaunch.sec_taxonomy}>
+                      <SelectTrigger data-testid="select-sec-taxonomy">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="security">Security Token</SelectItem>
+                        <SelectItem value="commodity">Commodity Token</SelectItem>
+                        <SelectItem value="utility">Utility Token</SelectItem>
+                        <SelectItem value="payment">Payment Token</SelectItem>
+                        <SelectItem value="hybrid">Hybrid / Dual-Nature</SelectItem>
+                        <SelectItem value="under_review">Under Review</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Launch Updated", description: `${selectedLaunch.token_name} details saved.` }); }} data-testid="button-save-launch">Save Changes</Button>
+                  <div className="space-y-1">
+                    <Label className="text-sm">MiCA Category</Label>
+                    <Select defaultValue={selectedLaunch.mica_category}>
+                      <SelectTrigger data-testid="select-mica-category">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="e_money_token">E-Money Token (EMT)</SelectItem>
+                        <SelectItem value="asset_referenced_token">Asset-Referenced Token (ART)</SelectItem>
+                        <SelectItem value="utility_token">Utility Token</SelectItem>
+                        <SelectItem value="other_crypto_asset">Other Crypto-Asset</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Classification Updated", description: `${selectedLaunch.token_name} SEC/MiCA classification saved.` }); }} data-testid="button-save-launch">Save Classification</Button>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function CrossFrameworkMappingView() {
+  const { toast } = useToast();
+  const [selectedMapping, setSelectedMapping] = useState<CrossFrameworkMapping | null>(null);
+  const [expandedProvision, setExpandedProvision] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery<MappingData>({
+    queryKey: ["/api/sec-mica-mapping"],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Card key={i}><CardContent className="p-6"><Skeleton className="h-24 w-full" /></CardContent></Card>
+        ))}
+      </div>
+    );
+  }
+
+  if (!data) return null;
+
+  const secCatMap = Object.fromEntries(data.sec_categories.map(c => [c.id, c]));
+  const micaCatMap = Object.fromEntries(data.mica_categories.map(c => [c.id, c]));
+
+  return (
+    <div className="space-y-6">
+      <Card data-testid="card-joint-rules">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Gavel className="h-5 w-5" />
+            SEC/CFTC Joint Framework
+          </CardTitle>
+          <CardDescription>
+            {data.cftc_joint_rules.release} — Effective {data.cftc_joint_rules.effective_date}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {data.cftc_joint_rules.key_provisions.map((provision) => (
+            <div
+              key={provision.id}
+              className="p-3 rounded-md border cursor-pointer hover:bg-muted/50 transition-colors"
+              onClick={() => setExpandedProvision(expandedProvision === provision.id ? null : provision.id)}
+              data-testid={`provision-${provision.id}`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2 flex-1">
+                  <CircleDot className={`h-4 w-4 mt-0.5 shrink-0 ${provision.status === "effective" ? "text-green-500" : "text-yellow-500"}`} />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm">{provision.title}</p>
+                    {expandedProvision === provision.id && (
+                      <p className="text-sm text-muted-foreground mt-2">{provision.description}</p>
+                    )}
+                  </div>
+                </div>
+                <Badge variant={provision.status === "effective" ? "default" : "secondary"} className="shrink-0">
+                  {provision.status === "effective" ? "Effective" : "Proposed"}
+                </Badge>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card data-testid="card-sec-taxonomy">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Scale className="h-5 w-5" />
+            SEC 5-Category Digital Asset Taxonomy
+          </CardTitle>
+          <CardDescription>
+            Mandatory issuer self-classification under Release 33-11412
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {data.sec_categories.map((cat) => {
+              const mapping = data.cross_framework_mappings.find(m => m.sec_category === cat.id);
+              return (
+                <Card key={cat.id} className="border-l-4" style={{ borderLeftColor: cat.id === "security" ? "#ef4444" : cat.id === "commodity" ? "#f59e0b" : cat.id === "utility" ? "#22c55e" : cat.id === "payment" ? "#3b82f6" : "#a855f7" }} data-testid={`card-sec-category-${cat.id}`}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm">{cat.label}</CardTitle>
+                      <Badge variant="outline">{cat.count} tokens</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <p className="text-xs text-muted-foreground">{cat.description}</p>
+                    <div className="space-y-1.5">
+                      <div className="flex items-start gap-1.5">
+                        <BookOpen className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                        <span className="text-xs text-muted-foreground">{cat.legal_basis}</span>
+                      </div>
+                    </div>
+                    {mapping && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => setSelectedMapping(mapping)}
+                        data-testid={`button-view-mapping-${cat.id}`}
+                      >
+                        <ArrowLeftRight className="h-3 w-3 mr-1" />
+                        View MiCA Mapping
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="card-mica-categories">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="h-5 w-5" />
+            MiCA Asset Categories (EU)
+          </CardTitle>
+          <CardDescription>
+            Markets in Crypto-Assets Regulation classification framework
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {data.mica_categories.map((cat) => (
+              <div key={cat.id} className="p-4 rounded-lg border space-y-2" data-testid={`card-mica-${cat.id}`}>
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm">{cat.label}</h4>
+                  <Badge variant="outline" className="text-xs">{cat.article}</Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{cat.description}</p>
+                <div className="text-xs space-y-1 pt-2 border-t">
+                  <div className="flex items-start gap-1.5">
+                    <Shield className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                    <span className="text-muted-foreground">{cat.requirements}</span>
+                  </div>
+                  <div className="flex items-start gap-1.5">
+                    <Eye className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                    <span className="text-muted-foreground">{cat.supervisor}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card data-testid="card-cross-mapping-matrix">
+        <CardHeader>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <ArrowLeftRight className="h-5 w-5" />
+                SEC ↔ MiCA Cross-Framework Mapping Matrix
+              </CardTitle>
+              <CardDescription>
+                Jurisdiction equivalence analysis for dual-compliant token issuance
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const report = {
+                  title: "SEC-MiCA Cross-Framework Mapping Report",
+                  generated: new Date().toISOString(),
+                  framework: data.cftc_joint_rules.release,
+                  mappings: data.cross_framework_mappings.map(m => ({
+                    sec_category: secCatMap[m.sec_category]?.label,
+                    primary_mica_mapping: micaCatMap[m.primary_mica]?.label,
+                    secondary_mica_mapping: m.secondary_mica ? micaCatMap[m.secondary_mica]?.label : null,
+                    joint_jurisdiction: m.joint_jurisdiction,
+                    analysis: m.notes,
+                    conflicts: m.conflicts,
+                    resolution: m.resolution,
+                  })),
+                };
+                const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "sec-mica-cross-framework-mapping.json";
+                a.click();
+                URL.revokeObjectURL(url);
+                toast({ title: "Report Exported", description: "SEC↔MiCA cross-framework mapping report downloaded." });
+              }}
+              data-testid="button-export-mapping-report"
+            >
+              <Download className="h-4 w-4 mr-1" />
+              Export Report
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>SEC Category</TableHead>
+                <TableHead>Primary MiCA Mapping</TableHead>
+                <TableHead>Secondary MiCA</TableHead>
+                <TableHead>Joint Jurisdiction</TableHead>
+                <TableHead className="text-right">Details</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.cross_framework_mappings.map((mapping) => (
+                <TableRow key={mapping.sec_category} data-testid={`row-mapping-${mapping.sec_category}`}>
+                  <TableCell>
+                    <Badge variant="outline" className={secTaxonomyColors[mapping.sec_category as SECTaxonomy]}>
+                      {secCatMap[mapping.sec_category]?.label}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm font-medium">{micaCatMap[mapping.primary_mica]?.label}</span>
+                  </TableCell>
+                  <TableCell>
+                    {mapping.secondary_mica ? (
+                      <span className="text-sm text-muted-foreground">{micaCatMap[mapping.secondary_mica]?.label}</span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {mapping.joint_jurisdiction ? (
+                      <Badge variant="outline" className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border-orange-200">
+                        <AlertTriangle className="h-3 w-3 mr-1" />
+                        Joint
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">Single</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedMapping(mapping)} data-testid={`button-mapping-detail-${mapping.sec_category}`}>
+                      <Info className="h-4 w-4 mr-1" />
+                      Analyze
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Dialog open={!!selectedMapping} onOpenChange={(open) => { if (!open) setSelectedMapping(null); }}>
+        <DialogContent className="sm:max-w-[650px] max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ArrowLeftRight className="h-5 w-5" />
+              Cross-Framework Mapping Detail
+            </DialogTitle>
+            <DialogDescription>
+              {selectedMapping && secCatMap[selectedMapping.sec_category]?.label} → {selectedMapping && micaCatMap[selectedMapping.primary_mica]?.label}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedMapping && (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between p-4 rounded-lg border border-dashed">
+                <div className="text-center flex-1">
+                  <span className="text-xs text-muted-foreground block mb-1">SEC (US)</span>
+                  <Badge variant="outline" className={secTaxonomyColors[selectedMapping.sec_category as SECTaxonomy]}>
+                    {secCatMap[selectedMapping.sec_category]?.label}
+                  </Badge>
+                </div>
+                <div className="flex flex-col items-center mx-4">
+                  <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                  {selectedMapping.joint_jurisdiction && (
+                    <Badge variant="outline" className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border-orange-200 mt-1 text-xs">
+                      Joint Jurisdiction
+                    </Badge>
+                  )}
+                </div>
+                <div className="text-center flex-1">
+                  <span className="text-xs text-muted-foreground block mb-1">MiCA (EU)</span>
+                  <Badge variant="outline">{micaCatMap[selectedMapping.primary_mica]?.label}</Badge>
+                  {selectedMapping.secondary_mica && (
+                    <div className="mt-1">
+                      <Badge variant="secondary" className="text-xs">{micaCatMap[selectedMapping.secondary_mica]?.label}</Badge>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="p-3 rounded-md bg-muted/50">
+                  <span className="text-xs font-medium text-muted-foreground flex items-center gap-1 mb-1">
+                    <BookOpen className="h-3 w-3" /> Mapping Analysis
+                  </span>
+                  <p className="text-sm">{selectedMapping.notes}</p>
+                </div>
+
+                <div className="p-3 rounded-md bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30">
+                  <span className="text-xs font-medium text-red-700 dark:text-red-400 flex items-center gap-1 mb-1">
+                    <AlertTriangle className="h-3 w-3" /> Regulatory Conflicts
+                  </span>
+                  <p className="text-sm text-red-700 dark:text-red-300">{selectedMapping.conflicts}</p>
+                </div>
+
+                <div className="p-3 rounded-md bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-900/30">
+                  <span className="text-xs font-medium text-green-700 dark:text-green-400 flex items-center gap-1 mb-1">
+                    <CheckCircle className="h-3 w-3" /> Resolution Strategy
+                  </span>
+                  <p className="text-sm text-green-700 dark:text-green-300">{selectedMapping.resolution}</p>
+                </div>
+              </div>
+
+              {secCatMap[selectedMapping.sec_category] && (
+                <div className="space-y-2 pt-3 border-t">
+                  <h4 className="text-sm font-medium">SEC Registration Paths</h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {secCatMap[selectedMapping.sec_category].registration_paths.map((path, i) => (
+                      <Badge key={i} variant="outline" className="text-xs">{path}</Badge>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {secCatMap[selectedMapping.sec_category].reporting}
+                  </p>
+                </div>
+              )}
+
+              {micaCatMap[selectedMapping.primary_mica] && (
+                <div className="space-y-2 pt-3 border-t">
+                  <h4 className="text-sm font-medium">MiCA Requirements</h4>
+                  <div className="flex items-start gap-1.5">
+                    <Shield className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                    <span className="text-xs text-muted-foreground">{micaCatMap[selectedMapping.primary_mica].requirements}</span>
+                  </div>
+                  <div className="flex items-start gap-1.5">
+                    <Eye className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                    <span className="text-xs text-muted-foreground">Supervisor: {micaCatMap[selectedMapping.primary_mica].supervisor}</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -353,20 +910,7 @@ export function TokenLaunchTab() {
 }
 
 export default function TokenLaunchCompliance() {
-  const [selectedLaunch, setSelectedLaunch] = useState<TokenLaunch | null>(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const { toast } = useToast();
-  
-  const { data, isLoading } = useQuery<{
-    launches: TokenLaunch[];
-    stats: TokenLaunchStats;
-  }>({
-    queryKey: ["/api/token-launch"],
-  });
-
-  const launches = data?.launches || [];
-  const stats = data?.stats;
+  const [activeTab, setActiveTab] = useState("registry");
 
   return (
     <div className="space-y-6">
@@ -376,279 +920,30 @@ export default function TokenLaunchCompliance() {
           Token Launch Compliance
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-token-launch">
-          Regulatory oversight and compliance tracking for new token launches
+          SEC Release 33-11412 / CFTC Joint Digital Asset Framework — 5-Category Taxonomy & Cross-Framework Compliance
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card data-testid="stat-total-launches">
-          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Launches</CardTitle>
-            <Rocket className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold" data-testid="text-total-launches">
-                {stats?.total_launches}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        <Card data-testid="stat-approved">
-          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Approved</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-green-600" data-testid="text-approved-count">
-                {stats?.approved}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        <Card data-testid="stat-pending">
-          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Review</CardTitle>
-            <Clock className="h-4 w-4 text-yellow-500" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-yellow-600" data-testid="text-pending-count">
-                {stats?.pending}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        <Card data-testid="stat-rejected">
-          <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Rejected</CardTitle>
-            <XCircle className="h-4 w-4 text-red-500" />
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-red-600" data-testid="text-rejected-count">
-                {stats?.rejected}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList>
+          <TabsTrigger value="registry" data-testid="tab-registry">
+            <Shield className="h-4 w-4 mr-1" />
+            Token Registry
+          </TabsTrigger>
+          <TabsTrigger value="sec-mica-mapping" data-testid="tab-sec-mica-mapping">
+            <ArrowLeftRight className="h-4 w-4 mr-1" />
+            SEC ↔ MiCA Mapping
+          </TabsTrigger>
+        </TabsList>
 
-      <Card data-testid="card-launches-table">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Token Launch Registry
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Token</TableHead>
-                <TableHead>Chain</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Jurisdiction</TableHead>
-                <TableHead>Regulatory Status</TableHead>
-                <TableHead>Classification</TableHead>
-                <TableHead>KYC</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-12" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-6 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-8" /></TableCell>
-                    <TableCell><Skeleton className="h-8 w-20" /></TableCell>
-                  </TableRow>
-                ))
-              ) : launches.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                    No token launches found
-                  </TableCell>
-                </TableRow>
-              ) : (
-                launches.map((launch) => (
-                  <TableRow key={launch.id} data-testid={`row-launch-${launch.id}`}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Coins className="h-4 w-4 text-muted-foreground" />
-                        <div>
-                          <p className="font-medium" data-testid={`text-token-name-${launch.id}`}>
-                            {launch.token_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground" data-testid={`text-token-symbol-${launch.id}`}>
-                            {launch.token_symbol}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell data-testid={`text-chain-${launch.id}`}>{launch.chain}</TableCell>
-                    <TableCell data-testid={`text-launch-type-${launch.id}`}>{launch.launch_type}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        <Globe className="h-3 w-3 text-muted-foreground" />
-                        <span data-testid={`text-jurisdiction-${launch.id}`}>{launch.jurisdiction}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant="outline" 
-                        className={statusColors[launch.regulatory_status]}
-                        data-testid={`badge-status-${launch.id}`}
-                      >
-                        {launch.regulatory_status.replace("_", " ")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1 text-sm">
-                        <Scale className="h-3 w-3 text-muted-foreground" />
-                        <span data-testid={`text-classification-${launch.id}`}>
-                          {launch.securities_classification}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant={launch.kyc_required ? "default" : "secondary"}
-                        data-testid={`badge-kyc-${launch.id}`}
-                      >
-                        {launch.kyc_required ? "Required" : "Optional"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedLaunch(launch);
-                          setIsDetailsOpen(true);
-                        }}
-                        data-testid={`button-view-launch-${launch.id}`}
-                      >
-                        <Eye className="h-4 w-4 mr-1" />
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+        <TabsContent value="registry">
+          <TokenLaunchTab />
+        </TabsContent>
 
-      <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="sm:max-w-[550px]">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Coins className="h-5 w-5" />
-              {selectedLaunch?.token_name || "Token Details"}
-            </DialogTitle>
-            <DialogDescription>
-              Regulatory compliance and launch details
-            </DialogDescription>
-          </DialogHeader>
-          {selectedLaunch && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Token Symbol</span>
-                  <p className="font-mono font-medium">{selectedLaunch.token_symbol}</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Chain</span>
-                  <p className="font-medium">{selectedLaunch.chain}</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Launch Type</span>
-                  <p className="font-medium capitalize">{selectedLaunch.launch_type}</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-sm text-muted-foreground">Jurisdiction</span>
-                  <div className="flex items-center gap-1">
-                    <Globe className="h-3 w-3 text-muted-foreground" />
-                    <span className="font-medium">{selectedLaunch.jurisdiction}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <h4 className="font-medium">Compliance Status</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-md bg-muted/50">
-                    <span className="text-sm text-muted-foreground">Regulatory Status</span>
-                    <div className="mt-1">
-                      <Badge 
-                        variant="outline" 
-                        className={statusColors[selectedLaunch.regulatory_status]}
-                      >
-                        {selectedLaunch.regulatory_status.replace("_", " ")}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-md bg-muted/50">
-                    <span className="text-sm text-muted-foreground">KYC Requirement</span>
-                    <div className="mt-1">
-                      <Badge variant={selectedLaunch.kyc_required ? "default" : "secondary"}>
-                        {selectedLaunch.kyc_required ? "Required" : "Optional"}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-                <div className="p-3 rounded-md bg-muted/50">
-                  <span className="text-sm text-muted-foreground">Securities Classification</span>
-                  <div className="flex items-center gap-1 mt-1">
-                    <Scale className="h-4 w-4 text-muted-foreground" />
-                    <span className="font-medium">{selectedLaunch.securities_classification}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-2 pt-4 border-t">
-                <Button className="flex-1" data-testid="button-edit-launch" onClick={() => setIsEditing(!isEditing)}>
-                  <FileText className="h-4 w-4 mr-2" />
-                  {isEditing ? "Cancel Edit" : "Edit Details"}
-                </Button>
-                <Button variant="outline" data-testid="button-view-docs" onClick={() => { if (selectedLaunch) { const blob = new Blob([JSON.stringify(selectedLaunch, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${selectedLaunch.token_symbol}_launch_docs.json`; a.click(); URL.revokeObjectURL(url); } }}>
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Documents
-                </Button>
-              </div>
-              {isEditing && selectedLaunch && (
-                <div className="space-y-3 pt-4 border-t">
-                  <div className="space-y-1">
-                    <Label className="text-sm">Token Name</Label>
-                    <Input defaultValue={selectedLaunch.token_name} data-testid="input-edit-launch-name" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-sm">Securities Classification</Label>
-                    <Input defaultValue={selectedLaunch.securities_classification} data-testid="input-edit-launch-classification" />
-                  </div>
-                  <Button className="w-full" onClick={() => { setIsEditing(false); toast({ title: "Launch Updated", description: `${selectedLaunch.token_name} details saved.` }); }} data-testid="button-save-launch">Save Changes</Button>
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        <TabsContent value="sec-mica-mapping">
+          <CrossFrameworkMappingView />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
