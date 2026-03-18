@@ -744,12 +744,14 @@ export default function DataDiscovery() {
  > <SelectTrigger className="w-[130px] h-8" data-testid={`select-classification-${finding.id}`}> <SelectValue> <ClassificationBadge classification={finding.classification} /> </SelectValue> </SelectTrigger> <SelectContent> <SelectItem value="public"> <ClassificationBadge classification="public" /> </SelectItem> <SelectItem value="internal"> <ClassificationBadge classification="internal" /> </SelectItem> <SelectItem value="confidential"> <ClassificationBadge classification="confidential" /> </SelectItem> <SelectItem value="secret"> <ClassificationBadge classification="secret" /> </SelectItem> </SelectContent> </Select> </TableCell> <TableCell><SeverityBadge severity={finding.severity} /></TableCell> <TableCell><FindingStatusBadge status={finding.status} /></TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
  size="icon"
+ aria-label="Action"
  aria-label="Action" onClick={() => openAssignDialog(finding)}
  disabled={finding.status === "remediated"}
  data-testid={`button-assign-${finding.id}`}
  > <UserCheck className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  aria-label="View details" onClick={() => openDetailDialog(finding)}
  data-testid={`button-view-${finding.id}`}
  > <Eye className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}

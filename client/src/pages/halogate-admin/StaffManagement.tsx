@@ -341,6 +341,7 @@ export default function StaffManagement() {
  </CardContent> </Card> <Card data-testid="card-staff-list"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Team Members</CardTitle> <CardDescription>All platform staff with admin portal access</CardDescription> </div> <Button
  variant="outline"
  size="icon"
+ aria-label="Action"
  aria-label="Refresh" onClick={() => refetchStaff()}
  disabled={staffLoading}
  data-testid="button-refresh-staff"
@@ -383,6 +384,7 @@ export default function StaffManagement() {
  <DropdownMenu> <DropdownMenuTrigger asChild> <Button
  variant="ghost"
  size="icon"
+ aria-label="More actions"
  data-testid={`button-actions-${member.id}`}
   aria-label="More actions"> <MoreVertical className="h-4 w-4" /> </Button> </DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-actions-${member.id}`}> <DropdownMenuItem
  onClick={() => {

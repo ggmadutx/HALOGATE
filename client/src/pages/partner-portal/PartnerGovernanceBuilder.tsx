@@ -532,6 +532,7 @@ export default function PartnerGovernanceBuilder() {
  /> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeWallet(wallet.id)}
  data-testid={`button-remove-wallet-${wallet.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
@@ -560,6 +561,7 @@ export default function PartnerGovernanceBuilder() {
  /> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeMultisig(multisig.id)}
  data-testid={`button-remove-multisig-${multisig.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
@@ -587,6 +589,7 @@ export default function PartnerGovernanceBuilder() {
  </SelectContent> </Select> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeContract(contract.id)}
  data-testid={`button-remove-contract-${contract.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}

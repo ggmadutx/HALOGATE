@@ -398,17 +398,20 @@ function CertificationTrackingPage({ showHeader = true }: { showHeader?: boolean
  </div> </TableCell> <TableCell>{cert.issuer}</TableCell> <TableCell><StatusBadge status={status} /></TableCell> <TableCell>{format(new Date(cert.issueDate), "MMM d, yyyy")}</TableCell> <TableCell>{format(new Date(cert.expiryDate), "MMM d, yyyy")}</TableCell> <TableCell> <span className={daysLeft < 0 ? "text-red-500" : daysLeft <= 30 ? "text-yellow-500" : ""}> {daysLeft < 0 ? `${Math.abs(daysLeft)} overdue` : `${daysLeft} days`}
  </span> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  aria-label="Upload" onClick={() => handleUploadEvidence(cert.id)}
  data-testid={`button-upload-${cert.id}`}
  > <Upload className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Upload" 
  aria-label="Upload" onClick={() => openEditDialog(cert)}
  data-testid={`button-edit-${cert.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Edit" 
  aria-label="Upload" onClick={() => deleteMutation.mutate(cert.id)}
  data-testid={`button-delete-${cert.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );

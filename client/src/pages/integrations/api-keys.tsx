@@ -351,6 +351,7 @@ function ShowKeyDialog({
  </code> <Button
  variant="outline"
  size="icon"
+ aria-label="Action"
  onClick={handleCopy}
  data-testid="button-copy-key"
   aria-label="Copy"> {copied ? (

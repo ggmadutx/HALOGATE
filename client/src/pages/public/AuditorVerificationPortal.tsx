@@ -527,6 +527,7 @@ export default function AuditorVerificationPortal() {
  </p> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Issued</p> <p className="text-sm text-[#E8EEF2]" data-testid="text-result-issued"> {heroSearchResult.issuedAt ? new Date(heroSearchResult.issuedAt).toLocaleDateString() : "N/A"}
  </p> </div> </CardContent> </Card> </div> <div className="flex items-center gap-2 p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54]" data-testid="text-shareable-link"> <Link2 className="w-4 h-4 text-[#A0B1C0] flex-shrink-0" /> <span className="text-xs text-[#A0B1C0]">Shareable verification link:</span> <code className="text-xs font-mono text-[#64FFDA] truncate flex-1">{getShareableLink()}</code> <Button
  size="icon"
+ aria-label="Copy link"
  variant="ghost"
  aria-label="Confirm" onClick={() => copyToClipboard(getShareableLink())}
  className="flex-shrink-0"
@@ -789,6 +790,7 @@ export default function AuditorVerificationPortal() {
  </p> <div className="space-y-3"> <h3 className="text-[#E8EEF2] font-medium text-sm">How to use the offline script</h3> <div className="space-y-4"> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">1</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Download the Verification Package</p> <p>Use the "Certificate ID" tab above to look up a certificate, then click "Download Verification Package" to save the full proof chain JSON. This package contains the document hash, tenant proof path, meta proof path, and Bitcoin anchor details.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">2</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Obtain the verification script</p> <p>Request <code className="text-[#64FFDA] bg-[#0d1117] px-1.5 py-0.5 rounded text-xs">verify-evidence.cjs</code> from your Halogate contact. The script is a single file with zero external dependencies.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">3</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Run the verification</p> <p>Open a terminal and run one of the following commands:</p> <div className="mt-2 space-y-2"> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a full verification package (recommended):</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --package verification-package.json
  </code> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
  aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
@@ -797,6 +799,7 @@ export default function AuditorVerificationPortal() {
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a certificate file:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --certificate certificate.json
  </code> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
  aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --certificate certificate.json")}
@@ -805,6 +808,7 @@ export default function AuditorVerificationPortal() {
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a document file against a proof:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --file document.pdf --proof proof.json
  </code> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
  aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}

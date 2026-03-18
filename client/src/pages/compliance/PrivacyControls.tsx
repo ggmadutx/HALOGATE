@@ -509,12 +509,14 @@ function EvidenceListView({
  <> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  title="View"
  data-testid={`button-view-evidence-${item.id}`}
  aria-label="View details" onClick={() => window.open(item.artifactPath || "", "_blank")}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="View details"
  title="Download"
  data-testid={`button-download-evidence-${item.id}`}
  aria-label="Download" onClick={() => toast({ title: "Downloading", description: `Downloading evidence file:${item.fileName}` })}

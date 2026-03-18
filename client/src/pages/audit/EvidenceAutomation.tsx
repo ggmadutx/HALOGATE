@@ -582,6 +582,7 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
  > {formatStatus(scheduleStatus)}
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Loading" onClick={() => executeScheduleMutation.mutate(schedule.id)}
  disabled={executeScheduleMutation.isPending}
@@ -591,11 +592,13 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
  <Play className="h-4 w-4" /> )}
  </Button> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Loading" onClick={() => handleEditSchedule(schedule)}
  data-testid={`button-edit-schedule-${schedule.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="Edit"
  variant="ghost"
  aria-label="Loading" onClick={() => deleteScheduleMutation.mutate(schedule.id)}
  disabled={deleteScheduleMutation.isPending}

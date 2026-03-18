@@ -329,18 +329,21 @@ export default function PartnerAuditorAccess() {
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Action" onClick={() => handleExtendAccess(auditor.id)}
  title="Extend Access"
  data-testid={`button-extend-${auditor.id}`}
  > <CalendarPlus className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Action" onClick={() => handleRevokeAccess(auditor.id)}
  title="Revoke Access"
  data-testid={`button-revoke-${auditor.id}`}
  > <XCircle className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="Close"
  aria-label="Action" onClick={() => setActivityLogOpen(true)}
  title="View Activity Log"
  data-testid={`button-activity-${auditor.id}`}

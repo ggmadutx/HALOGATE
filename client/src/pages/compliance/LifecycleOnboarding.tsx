@@ -2420,7 +2420,8 @@ export default function LifecycleOnboarding() {
  onClick={(e) => e.stopPropagation()}
  > <CardHeader className="text-center pb-2"> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  className="absolute top-2 right-2"
  onClick={handleExitPopupDismiss}
  aria-label="Close popup"
@@ -2458,7 +2459,8 @@ export default function LifecycleOnboarding() {
  onClick={(e) => e.stopPropagation()}
  > <CardHeader className="text-center pb-2"> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  className="absolute top-2 right-2"
  aria-label="Close" onClick={() => setShowFastTrackModal(false)}
  aria-label="Close modal"

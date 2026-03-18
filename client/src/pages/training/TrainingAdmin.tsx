@@ -299,6 +299,7 @@ export default function TrainingAdmin() {
  <span>Created: {format(new Date(assignment.createdAt!), "PP")}</span> </div> </div> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => deleteAssignmentMutation.mutate(assignment.id)}
  disabled={deleteAssignmentMutation.isPending}
  data-testid={`button-delete-assignment-${assignment.id}`}

@@ -175,6 +175,7 @@ export default function PartnerDemoAccess() {
  </td> <td className="py-3 pr-4"> <StatusBadge status={status} /> </td> <td className="py-3"> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Copy" onClick={() => handleCopyLink(entry.link.token)}
  disabled={status === "revoked"}
  data-testid={`partner-button-copy-link-${entry.link.id}`}
@@ -239,6 +240,7 @@ export default function PartnerDemoAccess() {
  /> <Button
  variant="outline"
  size="icon"
+ aria-label="Action"
  aria-label="Copy" onClick={() => {
  if (newLink?.url) {
  navigator.clipboard.writeText(newLink.url).then(() => {

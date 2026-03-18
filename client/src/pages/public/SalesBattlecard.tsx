@@ -205,6 +205,7 @@ export default function SalesBattlecard() {
  </Badge> <Button 
  variant="ghost" 
  size="icon"
+ aria-label="Action"
  aria-label="Copy" onClick={() => copyToClipboard(diff.pitch)}
  className="opacity-0 group-hover:opacity-100 transition-opacity"
  > <Copy className="h-4 w-4" /> </Button> </div> <CardTitle className="flex items-center gap-2"> <Icon className={`h-5 w-5 ${diff.color}`} /> {diff.title}
@@ -232,6 +233,7 @@ export default function SalesBattlecard() {
  </CardTitle> </div> <Button 
  variant="ghost" 
  size="icon"
+ aria-label="Action"
  aria-label="Copy" onClick={() => copyToClipboard(handler.response)}
  className="opacity-0 group-hover:opacity-100 transition-opacity"
  > <Copy className="h-4 w-4" /> </Button> </div> </CardHeader> <CardContent> <div className="flex items-start gap-3 pl-12"> <div className="p-2 rounded-md bg-green-500/10"> <Icon className="h-5 w-5 text-green-500" /> </div> <p className="text-sm text-muted-foreground"> {handler.response}

@@ -97,6 +97,7 @@ export default function AuditorVerificationGuide() {
  </p> <div className="space-y-4"> <div className="flex items-start gap-3"> <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xs font-bold flex-shrink-0 mt-0.5">1</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Prerequisites</p> <p>Install <a href="https://nodejs.org" target="_blank" rel="noreferrer" className="text-[#64FFDA] hover:underline">Node.js v18+</a> on your machine. No other software is required.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xs font-bold flex-shrink-0 mt-0.5">2</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Obtain the verification script and package</p> <p>Request <code className="text-[#64FFDA] bg-[#0d1117] px-1.5 py-0.5 rounded text-xs">verify-evidence.cjs</code> from your Halogate contact, along with the verification package JSON for the evidence you wish to verify.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xs font-bold flex-shrink-0 mt-0.5">3</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-2">Run the verification</p> <div className="space-y-3"> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a verification package:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --package verification-package.json
  </code> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
  aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
@@ -105,6 +106,7 @@ export default function AuditorVerificationGuide() {
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a document file against its proof:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --file document.pdf --proof proof.json
  </code> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
  aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}

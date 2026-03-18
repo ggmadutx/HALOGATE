@@ -501,6 +501,7 @@ export default function ClientEscalations() {
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button 
  variant="ghost" 
  size="icon"
+ aria-label="Action"
  aria-label="View details" onClick={() => setSelectedEscalation(escalation)}
  data-testid={`button-view-${escalation.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" aria-label="Action" onClick={() => {

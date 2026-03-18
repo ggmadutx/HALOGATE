@@ -363,6 +363,7 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  type="button"
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeAlternative(index)}
  data-testid={`button-remove-alternative-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
@@ -436,6 +437,7 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  type="button"
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeSafeguard(index)}
  data-testid={`button-remove-safeguard-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
@@ -587,6 +589,7 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="View details" onClick={() => handleViewLia(lia)}
  data-testid={`button-view-lia-${lia.id}`}
  > <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}

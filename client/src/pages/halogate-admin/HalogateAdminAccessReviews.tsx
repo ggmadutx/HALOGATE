@@ -341,6 +341,7 @@ function CampaignDetailsDialog({
  </TableCell> <TableCell> <div className="flex items-center justify-end gap-1"> {cert.decision === "pending" ? (
  <> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-green-600"
  aria-label="Action" onClick={() => handleDecision(cert.id, "certified")}
@@ -348,6 +349,7 @@ function CampaignDetailsDialog({
  data-testid={`button-certify-staff-${cert.id}`}
  > <ShieldCheck className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="Verified"
  variant="ghost"
  className="text-red-600"
  aria-label="Action" onClick={() => handleDecision(cert.id, "revoked")}
@@ -355,6 +357,7 @@ function CampaignDetailsDialog({
  data-testid={`button-revoke-staff-${cert.id}`}
  > <ShieldX className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="text-purple-600"
  aria-label="Edit" onClick={() => handleDecision(cert.id, "modified")}
@@ -362,6 +365,7 @@ function CampaignDetailsDialog({
  data-testid={`button-modify-staff-${cert.id}`}
  > <Edit3 className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="Edit"
  variant="ghost"
  className="text-amber-600"
  aria-label="Action" onClick={() => handleDecision(cert.id, "escalated")}

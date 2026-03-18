@@ -450,6 +450,7 @@ export default function HalogateAdminHelpdesk() {
  onClick={handleAddComment}
  disabled={!newComment.trim() || addCommentMutation.isPending}
  size="icon"
+ aria-label="Action"
  className="self-end"
  data-testid="button-send-comment"
   aria-label="Send"> <Send className="h-4 w-4" /> </Button> </div> </div> )}

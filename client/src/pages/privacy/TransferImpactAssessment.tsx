@@ -667,16 +667,19 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  </p> </div> </TableCell> <TableCell data-testid={`text-tia-country-${tia.id}`}>{tia.importerCountry}</TableCell> <TableCell> <RiskBadge risk={tia.overallRisk} /> </TableCell> <TableCell> <StatusBadge status={tia.transferApproved ? "approved" : "pending_review"} /> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="View details" onClick={() => setViewingTia(tia)}
  data-testid={`button-view-${tia.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="View details"
  aria-label="View details" onClick={() => handleEdit(tia)}
  data-testid={`button-edit-${tia.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="Edit"
  aria-label="View details" onClick={() => deleteMutation.mutate(tia.id)}
  data-testid={`button-delete-${tia.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}

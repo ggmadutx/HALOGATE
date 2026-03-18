@@ -653,6 +653,7 @@ export default function DSARManagement() {
  </div> </TableCell> <TableCell> <StatusBadge status={dsar.status as any} /> </TableCell> <TableCell className="text-right"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="View details" onClick={() => {
  setSelectedDsar(dsar);
  setResponseNotes(dsar.responseNotes || "");

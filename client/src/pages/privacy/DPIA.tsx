@@ -943,6 +943,7 @@ export default function DPIA() {
  <Badge className={statusColors[dpia.status || "draft"]}> {statusLabels[dpia.status || "draft"]}
  </Badge> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="View details" onClick={() => {
  setSelectedDpia(dpia);
@@ -951,6 +952,7 @@ export default function DPIA() {
  data-testid={`button-view-dpia-${dpia.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="View details"
  variant="ghost"
  aria-label="View details" onClick={() => handleExport(dpia.id)}
  data-testid={`button-export-dpia-${dpia.id}`}

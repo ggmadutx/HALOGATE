@@ -680,6 +680,7 @@ function ConnectionsTable({
  : "Never"}
  </TableCell> <TableCell> <div className="flex justify-end gap-1"> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Loading" onClick={() => onTest(connection.id)}
  disabled={testingId === connection.id}
@@ -689,6 +690,7 @@ function ConnectionsTable({
  <Play className="h-4 w-4" /> )}
  </Button> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Loading" onClick={() => onSync(connection.id)}
  disabled={syncingId === connection.id}
@@ -698,11 +700,13 @@ function ConnectionsTable({
  <RefreshCw className="h-4 w-4" /> )}
  </Button> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Loading" onClick={() => onEdit(connection)}
  data-testid={`button-edit-${connection.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="Edit"
  variant="ghost"
  aria-label="Loading" onClick={() => onDelete(connection)}
  data-testid={`button-delete-${connection.id}`}

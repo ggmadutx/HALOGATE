@@ -81,6 +81,7 @@ export default function VerifyWidgetDemo() {
  </CardTitle> <CardDescription>Drop two tags into any HTML page</CardDescription> </CardHeader> <CardContent className="space-y-3"> <div className="relative"> <pre className="text-sm bg-muted rounded-lg p-4 overflow-x-auto font-mono whitespace-pre"> {SNIPPET_DIV(certId)}
  </pre> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="absolute top-2 right-2"
  aria-label="Copy" onClick={() => copy(SNIPPET_DIV(certId), "single")}
@@ -92,6 +93,7 @@ export default function VerifyWidgetDemo() {
  </CardDescription> </CardHeader> <CardContent className="space-y-3"> <div className="relative"> <pre className="text-sm bg-muted rounded-lg p-4 overflow-x-auto font-mono whitespace-pre"> {SNIPPET_MULTI}
  </pre> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="absolute top-2 right-2"
  aria-label="Copy" onClick={() => copy(SNIPPET_MULTI, "multi")}

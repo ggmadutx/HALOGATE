@@ -558,11 +558,13 @@ export default function EnterpriseControls() {
  </div> <div className="flex gap-2"> <Button
  variant={viewMode === "table" ? "default" : "outline"}
  size="icon"
+ aria-label="Action"
  aria-label="Action" onClick={() => setViewMode("table")}
  data-testid="button-view-table"
  > <List className="h-4 w-4" /> </Button> <Button
  variant={viewMode === "grid" ? "default" : "outline"}
  size="icon"
+ aria-label="List view"
  aria-label="Action" onClick={() => setViewMode("grid")}
  data-testid="button-view-grid"
  > <Grid3X3 className="h-4 w-4" /> </Button> </div> </div> {/* Bulk Actions Bar */}
@@ -772,6 +774,7 @@ function ControlFormFields({ form, regulatoryFields, isoFields, appendRegulatory
  type="button"
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeRegulatory(index)}
  data-testid={`button-remove-reg-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}
@@ -805,6 +808,7 @@ function ControlFormFields({ form, regulatoryFields, isoFields, appendRegulatory
  type="button"
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Delete" onClick={() => removeIso(index)}
  data-testid={`button-remove-framework-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> ))}

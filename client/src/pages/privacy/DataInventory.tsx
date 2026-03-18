@@ -220,11 +220,13 @@ export default function DataInventory() {
  </TableCell> <TableCell className="text-right"> <div className="flex justify-end gap-1"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="Edit" onClick={() => handleEdit(item)}
  data-testid={`button-edit-inventory-${item.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
+ aria-label="Edit"
  aria-label="Edit" onClick={() => deleteMutation.mutate(item.id)}
  data-testid={`button-delete-inventory-${item.id}`}
  aria-label={`Delete inventory item ${item.name}`}

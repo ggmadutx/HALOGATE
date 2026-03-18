@@ -523,7 +523,8 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  aria-label="Action" onClick={() => handleLinkEvidence(item)}
  data-testid={`button-link-${item.id}`}
  > <Link2 className="h-4 w-4" /> </Button> <Button 
- size="icon" 
+ size="icon"
+ aria-label="Copy link" 
  variant="ghost"
  aria-label="Action" onClick={() => deleteEvidenceMutation.mutate(item.id)}
  data-testid={`button-delete-${item.id}`}

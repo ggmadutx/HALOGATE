@@ -279,7 +279,8 @@ export default function ResellerClientForm() {
  > <CheckCircle2 className="h-10 w-10 text-primary" /> </div> <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-success-title"> Client Submitted Successfully
  </h1> <p className="text-lg text-muted-foreground mb-6" data-testid="text-success-message">Your client submission has been received</p> <Card className="mb-8" data-testid="card-submission-number"> <CardContent className="pt-6"> <div className="flex items-center justify-center gap-3"> <span className="text-sm text-muted-foreground">Submission Reference:</span> <code className="text-lg font-mono font-semibold bg-muted px-3 py-1 rounded" data-testid="text-submission-number"> {submissionNumber}
  </code> <Button 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  variant="ghost" 
  onClick={copySubmissionNumber}
  data-testid="button-copy-submission"

@@ -446,7 +446,8 @@ export default function MicaDora() {
  <TableRow key={obligation.id} data-testid={`row-obligation-${obligation.id}`}> <TableCell className="font-medium">{obligation.title}</TableCell> <TableCell> <Badge variant="outline" className="uppercase">{obligation.regulation}</Badge> </TableCell> <TableCell className="text-muted-foreground">{obligation.articleReference}</TableCell> <TableCell> <ComplianceStatusBadge status={obligation.status} /> </TableCell> <TableCell className="text-muted-foreground"> {obligation.dueDate ? format(new Date(obligation.dueDate), "MMM d, yyyy") : "-"}
  </TableCell> <TableCell className="text-muted-foreground">{obligation.assignedTo || "-"}</TableCell> <TableCell className="text-right"> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  aria-label="Edit" onClick={() => handleEditObligation(obligation)}
  data-testid={`button-edit-obligation-${obligation.id}`}
  > <Edit className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}

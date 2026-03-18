@@ -260,6 +260,7 @@ function AuditScheduleTab() {
  <XCircle className="h-5 w-5 text-muted-foreground" /> )}
  </TableCell> <TableCell> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Edit" onClick={() => { setEditAudit(audit); setEditOpen(true); }}
  data-testid={`button-edit-schedule-${audit.id}`}
@@ -301,6 +302,7 @@ function AuditDetailsTab() {
  > {statusLabel(audit.status)}
  </Badge> </div> <div className="flex items-center gap-2"> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Edit" onClick={(e) => { e.stopPropagation(); setEditAudit(audit); setEditOpen(true); }}
  data-testid={`button-edit-audit-${audit.id}`}

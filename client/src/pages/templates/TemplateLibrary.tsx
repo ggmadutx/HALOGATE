@@ -1119,6 +1119,7 @@ export default function TemplateLibrary() {
  </Badge> {deployment.status === "active" && (
  <DropdownMenu> <DropdownMenuTrigger asChild> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  className="h-6 w-6"
  data-testid={`button-deployment-actions-${deployment.id}`}

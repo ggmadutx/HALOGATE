@@ -301,12 +301,14 @@ export default function ConsentPreferenceCenter() {
  <TableRow key={pref.id} data-testid={`row-consent-${pref.id}`}> <TableCell className="font-medium">{pref.dataSubjectId}</TableCell> <TableCell>{pref.email || "-"}</TableCell> <TableCell><StatusBadge status={getConsentStatus(pref)} /></TableCell> <TableCell className="capitalize">{pref.collectionMethod?.replace("_", " ") || "-"}</TableCell> <TableCell> {pref.lastUpdatedAt ? format(new Date(pref.lastUpdatedAt), "MMM d, yyyy") : "-"}
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="Action" 
  aria-label="View details" onClick={() => handleView(pref)}
  data-testid={`button-view-${pref.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
- size="icon" 
+ size="icon"
+ aria-label="View details" 
  aria-label="View details" onClick={() => handleEdit(pref)}
  data-testid={`button-edit-${pref.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}

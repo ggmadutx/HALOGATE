@@ -196,6 +196,7 @@ function FrameworkCard({
  </p> <div className="grid grid-cols-3 gap-2 text-center"> <div className="p-2 rounded bg-slate-50 dark:bg-slate-800"> <p className="text-lg font-bold">{framework.controlCount}</p> <p className="text-[10px] text-muted-foreground">Controls</p> </div> <div className="p-2 rounded bg-emerald-50 dark:bg-emerald-900/20"> <p className="text-lg font-bold text-emerald-600">{framework.implementedCount}</p> <p className="text-[10px] text-muted-foreground">Implemented</p> </div> <div className="p-2 rounded bg-amber-50 dark:bg-amber-900/20"> <p className="text-lg font-bold text-amber-600">{framework.inProgressCount}</p> <p className="text-[10px] text-muted-foreground">In Progress</p> </div> </div> <div className="mt-3"> <div className="flex items-center justify-between text-xs mb-1"> <span className="text-muted-foreground">Compliance</span> <span className="font-medium">{framework.compliancePercentage}%</span> </div> <Progress value={framework.compliancePercentage} className="h-1.5" /> </div> </div> <Button
  variant="outline"
  size="icon"
+ aria-label="Action"
  aria-label="Action" onClick={() => onReseed(framework.id)}
  disabled={isReseeding}
  data-testid={`button-reseed-${framework.id}`}

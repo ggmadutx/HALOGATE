@@ -389,6 +389,7 @@ export default function InternalAuditManagement() {
  </TableCell> <TableCell> <Badge variant="outline" className={PLAN_STATUS_COLORS[plan.status] || ""} data-testid={`badge-plan-status-${plan.id}`}> {plan.status}
  </Badge> </TableCell> <TableCell> <Badge variant="outline" data-testid={`badge-findings-count-${plan.id}`}>{plan.findingsCount}</Badge> </TableCell> <TableCell> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="Expand" onClick={() => setExpandedPlanId(isExpanded ? null : plan.id)}
  data-testid={`button-expand-plan-${plan.id}`}

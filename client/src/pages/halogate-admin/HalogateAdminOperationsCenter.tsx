@@ -170,12 +170,14 @@ function CustomerAlertsTabContent() {
  <Card key={alert.id} className="hover-elevate" data-testid={`alert-${alert.id}`}> <CardContent className="p-4"> <div className="flex items-center justify-between gap-4"> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <span className="font-medium truncate">{alert.title}</span> <Badge className={getSeverityColor(alert.severity)}>{alert.severity}</Badge> </div> <p className="text-sm text-muted-foreground truncate">{alert.description}</p> </div> <div className="flex items-center gap-1 shrink-0"> {alert.status === "active" && (
  <> <Button
  size="icon"
+ aria-label="Action"
  variant="ghost"
  aria-label="View details" onClick={() => acknowledgeAlertMutation.mutate(alert.id)}
  disabled={acknowledgeAlertMutation.isPending}
  title="Acknowledge"
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
+ aria-label="View details"
  variant="ghost"
  aria-label="View details" onClick={() => resolveAlertMutation.mutate(alert.id)}
  disabled={resolveAlertMutation.isPending}

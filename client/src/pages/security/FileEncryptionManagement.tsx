@@ -329,6 +329,7 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
+ aria-label="Action"
  aria-label="View document" onClick={() => {
  setSelectedRotation(rotation);
  setDetailsDialogOpen(true);
