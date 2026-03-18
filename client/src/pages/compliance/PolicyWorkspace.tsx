@@ -747,8 +747,8 @@ export default function PolicyWorkspace() {
  }}
  data-testid="button-compare-versions"
  > <GitBranch className="h-4 w-4 mr-2" /> Compare Versions
- </Button> <div className="flex gap-2"> <Button variant="outline" onClick={() => setSelectedPolicy(null)}>Close</Button> <Button asChild data-testid="button-edit-policy"> <Link href={`/policies/${selectedPolicy.id}`}> <Edit className="h-4 w-4 mr-2" /> Edit Policy
- </Link> </Button> </div> </div> </div> )}
+ </Button> <div className="flex gap-2"> <Button variant="outline" onClick={() => setSelectedPolicy(null)}>Close</Button> <Button data-testid="button-edit-policy" onClick={() => setLocation(`/policies/${selectedPolicy.id}`)}> <Edit className="h-4 w-4 mr-2" /> Edit Policy
+ </Button> </div> </div> </div> )}
  </DialogContent> </Dialog> <Dialog open={!!selectedTemplate} onOpenChange={() => setSelectedTemplate(null)}> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>{selectedTemplate?.name}</DialogTitle> <DialogDescription> {selectedTemplate?.description}
  </DialogDescription> </DialogHeader> {selectedTemplate && (
  <div className="space-y-4"> <div className="grid grid-cols-2 gap-4"> <div> <p className="text-sm text-muted-foreground">Category</p> <p className="font-medium">{selectedTemplate.category}</p> </div> <div> <p className="text-sm text-muted-foreground">Framework</p> <Badge variant="outline">{selectedTemplate.framework}</Badge> </div> <div> <p className="text-sm text-muted-foreground">Complexity</p> <Badge className={complexityColors[selectedTemplate.complexity]}>{selectedTemplate.complexity}</Badge> </div> <div> <p className="text-sm text-muted-foreground">Sections</p> <p className="font-medium">{selectedTemplate.sections}</p> </div> </div> <div className="flex justify-end gap-2"> <Button variant="outline" onClick={() => setSelectedTemplate(null)}>Cancel</Button> <Button onClick={() => handleCreateFromTemplate(selectedTemplate)} disabled={createDraftMutation.isPending} data-testid="button-use-template"> {createDraftMutation.isPending ? (
