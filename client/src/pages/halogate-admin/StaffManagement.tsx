@@ -13,7 +13,7 @@ import {
  DialogFooter,
  DialogHeader,
  DialogTitle,
- DialogTrigger} from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
  Select,
  SelectContent,
@@ -254,8 +254,8 @@ export default function StaffManagement() {
 
  return (
  <div className="space-y-6" data-testid="staff-management-page"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-staff-title">Platform Staff Management</h1> <p className="text-muted-foreground">Manage internal Halogate team access to the</p> </div> {canManageStaff && (
- <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-add-staff"> <UserPlus className="h-4 w-4 mr-2" /> Add Staff Member
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Staff Member</DialogTitle> <DialogDescription> Add a new team member to the Halogate admin portal
+ <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}><Button data-testid="button-add-staff" onClick={() => setIsAddDialogOpen(true)}><UserPlus className="h-4 w-4 mr-2" /> Add Staff Member
+ </Button><DialogContent> <DialogHeader> <DialogTitle>Add Staff Member</DialogTitle> <DialogDescription> Add a new team member to the Halogate admin portal
  </DialogDescription> </DialogHeader> <div className="grid gap-4 py-4"> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="firstName">First Name</Label> <Input
  id="firstName"
  value={newStaff.firstName}

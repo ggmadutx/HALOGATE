@@ -14,7 +14,7 @@ import {
  DialogFooter,
  DialogHeader,
  DialogTitle,
- DialogTrigger} from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
  Select,
  SelectContent,
@@ -235,8 +235,8 @@ export default function OrganizationsManagement() {
  };
 
  return (
- <div className="space-y-6" data-testid="organizations-management-page"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Organizations</h1> <p className="text-muted-foreground">Manage customer organizations</p> </div> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild> <Button data-testid="button-create-org"> <Plus className="h-4 w-4 mr-2" /> Create Organization
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create New Organization</DialogTitle> <DialogDescription> Add a new customer organization. A billing account will be automatically created.
+ <div className="space-y-6" data-testid="organizations-management-page"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Organizations</h1> <p className="text-muted-foreground">Manage customer organizations</p> </div> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}><Button data-testid="button-create-org" onClick={() => setCreateDialogOpen(true)}><Plus className="h-4 w-4 mr-2" /> Create Organization
+ </Button><DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create New Organization</DialogTitle> <DialogDescription> Add a new customer organization. A billing account will be automatically created.
  </DialogDescription> </DialogHeader> <form onSubmit={handleSubmit}> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="org-name">Organization Name *</Label> <Input
  id="org-name"
  placeholder="Acme Corp"

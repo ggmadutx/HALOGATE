@@ -178,10 +178,10 @@ export default function AdminSettings() {
  disabled={savePlatformMutation.isPending}
  data-testid="button-save-settings"
  > <Save className="h-4 w-4 mr-2" /> {savePlatformMutation.isPending ? "Saving..." : "Save All Changes"}
- </Button> </div> </div> <div className="grid gap-6 lg:grid-cols-2"> <Card data-testid="card-platform-settings"> <CardHeader> <CardTitle>Platform Settings</CardTitle> <CardDescription>Core platform configuration and limits</CardDescription> </CardHeader> <CardContent className="space-y-6"> <div className="flex items-center justify-between p-4 rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800"> <div className="flex items-center gap-3"> <AlertTriangle className="h-5 w-5 text-amber-600" /> <div> <Label className="text-sm font-medium">Maintenance Mode</Label> <p className="text-xs text-muted-foreground">Temporarily disable platform access</p> </div> </div> <AlertDialog> <AlertDialogTrigger asChild> <Switch
+ </Button> </div> </div> <div className="grid gap-6 lg:grid-cols-2"> <Card data-testid="card-platform-settings"> <CardHeader> <CardTitle>Platform Settings</CardTitle> <CardDescription>Core platform configuration and limits</CardDescription> </CardHeader> <CardContent className="space-y-6"> <div className="flex items-center justify-between p-4 rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800"> <div className="flex items-center gap-3"> <AlertTriangle className="h-5 w-5 text-amber-600" /> <div> <Label className="text-sm font-medium">Maintenance Mode</Label> <p className="text-xs text-muted-foreground">Temporarily disable platform access</p> </div> </div> <AlertDialog><AlertDialogTrigger asChild><Switch
  checked={platformSettings.maintenanceMode}
  data-testid="switch-maintenance-mode"
- /> </AlertDialogTrigger> <AlertDialogContent> <AlertDialogHeader> <AlertDialogTitle> {platformSettings.maintenanceMode ? "Disable Maintenance Mode?" : "Enable Maintenance Mode?"}
+ /></AlertDialogTrigger><AlertDialogContent> <AlertDialogHeader> <AlertDialogTitle> {platformSettings.maintenanceMode ? "Disable Maintenance Mode?" : "Enable Maintenance Mode?"}
  </AlertDialogTitle> <AlertDialogDescription> {platformSettings.maintenanceMode
  ? "This will restore access to all users."
  : "This will prevent all users from accessing the platform. Only administrators will have access."}

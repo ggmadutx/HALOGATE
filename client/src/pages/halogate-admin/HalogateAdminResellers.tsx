@@ -21,7 +21,7 @@ import {
  DialogFooter,
  DialogHeader,
  DialogTitle,
- DialogTrigger} from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
  Select,
  SelectContent,
@@ -249,8 +249,8 @@ function PartnersTab() {
  const totalSeats = partners.reduce((sum, p) => sum + (p.activeSeats || 0), 0);
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-end gap-4 flex-wrap"> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild> <Button data-testid="button-add-partner"> <Plus className="h-4 w-4 mr-2" /> Add Partner
- </Button> </DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Add Reseller Partner</DialogTitle> <DialogDescription> Create a new reseller partner account with a unique partner code.
+ <div className="space-y-6"> <div className="flex items-center justify-end gap-4 flex-wrap"> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}><Button data-testid="button-add-partner" onClick={() => setIsCreateOpen(true)}><Plus className="h-4 w-4 mr-2" /> Add Partner
+ </Button><DialogContent> <DialogHeader> <DialogTitle>Add Reseller Partner</DialogTitle> <DialogDescription> Create a new reseller partner account with a unique partner code.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="companyName">Company Name</Label> <Input
  id="companyName"
  value={newPartner.companyName}

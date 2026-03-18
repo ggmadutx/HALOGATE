@@ -19,7 +19,7 @@ import {
  DialogFooter,
  DialogHeader,
  DialogTitle,
- DialogTrigger} from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
  Select,
  SelectContent,
@@ -165,8 +165,8 @@ function CreateCampaignDialog({ onSuccess }: { onSuccess: () => void }) {
  }});
 
  return (
- <Dialog open={open} onOpenChange={setOpen}> <DialogTrigger asChild> <Button data-testid="button-create-staff-campaign"> <Plus className="h-4 w-4 mr-2" /> New Staff Campaign
- </Button> </DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Staff Access Review Campaign</DialogTitle> <DialogDescription> Set up a new campaign to review Halogate staff access permissions.
+ <Dialog open={open} onOpenChange={setOpen}><Button data-testid="button-create-staff-campaign" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-2" /> New Staff Campaign
+ </Button><DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Staff Access Review Campaign</DialogTitle> <DialogDescription> Set up a new campaign to review Halogate staff access permissions.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="staff-campaign-name">Campaign Name</Label> <Input
  id="staff-campaign-name"
  data-testid="input-staff-campaign-name"
