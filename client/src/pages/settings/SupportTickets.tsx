@@ -582,7 +582,7 @@ function SupportTicketsTab() {
  });
 
  const openQuickTicket = (category: string) => {
- form.reset({ subject: "" category: category as any, priority: "medium" });
+ form.reset({ subject: "", category: category as any, priority: "medium" });
  setIsCreateDialogOpen(true);
  };
 
