@@ -70,8 +70,7 @@ import {
  DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import {
  Collapsible,
- CollapsibleContent,
- CollapsibleTrigger} from "@/components/ui/collapsible";
+ CollapsibleContent} from "@/components/ui/collapsible";
 import { format, formatDistanceToNow } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -525,10 +524,10 @@ export default function PolicyWorkspace() {
  <div className="w-px h-4 bg-border" /> <div className="flex items-center gap-2" data-testid="metric-templates"> <Copy className="h-4 w-4 text-blue-500" /> <span className="text-sm">{totalTemplates} Templates</span> </div> {draftCount > 0 && (
  <div className="flex items-center gap-2" data-testid="metric-drafts"> <FileEdit className="h-4 w-4 text-purple-500" /> <span className="text-sm">{draftCount} Work in Progress</span> </div> )}
  </div> <div className="flex flex-col gap-6"> {/* Collapsible Document Hierarchy - collapsed by default */}
- <Collapsible open={hierarchyExpanded} onOpenChange={setHierarchyExpanded}> <Card> <CollapsibleTrigger asChild> <CardHeader className="cursor-pointer hover-elevate py-3"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <Layers className="h-4 w-4 text-primary" /> <CardTitle className="text-sm font-medium">Document Hierarchy</CardTitle> <Badge variant="outline" className="text-xs">Reference</Badge> </div> <div className="flex items-center gap-2 text-muted-foreground"> <span className="text-xs">{hierarchyExpanded ? "Hide" : "Show"} pyramid</span> {hierarchyExpanded ? (
+ <Collapsible open={hierarchyExpanded} onOpenChange={setHierarchyExpanded}> <Card> <CardHeader className="cursor-pointer hover-elevate py-3" onClick={() => setHierarchyExpanded(!hierarchyExpanded)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setHierarchyExpanded(!hierarchyExpanded); } }}> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <Layers className="h-4 w-4 text-primary" /> <CardTitle className="text-sm font-medium">Document Hierarchy</CardTitle> <Badge variant="outline" className="text-xs">Reference</Badge> </div> <div className="flex items-center gap-2 text-muted-foreground"> <span className="text-xs">{hierarchyExpanded ? "Hide" : "Show"} pyramid</span> {hierarchyExpanded ? (
  <ChevronDown className="h-4 w-4" /> ) : (
  <ChevronRight className="h-4 w-4" /> )}
- </div> </div> </CardHeader> </CollapsibleTrigger> <CollapsibleContent> <CardContent className="pt-0"> <PolicyHierarchyVisualization 
+ </div> </div> </CardHeader> <CollapsibleContent> <CardContent className="pt-0"> <PolicyHierarchyVisualization 
  onLevelClick={(level) => {
  setActiveTab("templates");
  }}

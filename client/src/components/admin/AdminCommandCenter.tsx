@@ -498,7 +498,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Share" onClick={() => setShareOpen(true)}
+                onClick={() => setShareOpen(true)}
                 data-testid="button-admin-share-access"
                 aria-label="Share platform access"
               >

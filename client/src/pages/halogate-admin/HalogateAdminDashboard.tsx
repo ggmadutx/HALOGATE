@@ -418,8 +418,8 @@ function RecentActivityTable() {
  }
 
  return (
- <div className="overflow-x-auto"> <table className="w-full text-sm" data-testid="table-recent-activity"> <thead> <tr className="border-b"> <th className="text-left py-2 pr-4 font-medium text-muted-foreground">Item</th> <th className="text-left py-2 pr-4 font-medium text-muted-foreground">Status</th> <th className="text-left py-2 pr-4 font-medium text-muted-foreground">Control</th> <th className="text-left py-2 font-medium text-muted-foreground">Date</th> </tr> </thead> <tbody> {items.map((entry: any, i: number) => (
- <tr key={entry.id || i} className="border-b last:border-0" data-testid={`row-activity-${i}`}> <td className="py-2.5 pr-4"> <span className="font-medium">{entry.title || entry.name || "Evidence Item"}</span> </td> <td className="py-2.5 pr-4"> <Badge
+ <div className="overflow-x-auto"><table className="w-full text-sm" data-testid="table-recent-activity"><thead><tr className="border-b"><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Item</th><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Status</th><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Control</th><th className="text-left py-2 font-medium text-muted-foreground">Date</th></tr></thead><tbody>{items.map((entry: any, i: number) => (
+ <tr key={entry.id || i} className="border-b last:border-0" data-testid={`row-activity-${i}`}><td className="py-2.5 pr-4"><span className="font-medium">{entry.title || entry.name || "Evidence Item"}</span></td><td className="py-2.5 pr-4"><Badge
  variant="outline"
  className={cn(
  "rounded-full text-xs",
@@ -429,15 +429,11 @@ function RecentActivityTable() {
  ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
  : ""
  )}
- > {entry.status || "---"}
- </Badge> </td> <td className="py-2.5 pr-4 text-muted-foreground"> {entry.controlId || entry.framework || "---"}
- </td> <td className="py-2.5 text-muted-foreground whitespace-nowrap"> {entry.createdAt || entry.updatedAt
+ >{entry.status || "---"}</Badge></td><td className="py-2.5 pr-4 text-muted-foreground">{entry.controlId || entry.framework || "---"}</td><td className="py-2.5 text-muted-foreground whitespace-nowrap">{entry.createdAt || entry.updatedAt
  ? new Date(entry.createdAt || entry.updatedAt).toLocaleDateString("en-US", {
  month: "short",
  day: "numeric",
  hour: "2-digit",
  minute: "2-digit"})
- : "---"}
- </td> </tr> ))}
- </tbody> </table> </div> );
+ : "---"}</td></tr> ))}</tbody></table></div> );
 }
