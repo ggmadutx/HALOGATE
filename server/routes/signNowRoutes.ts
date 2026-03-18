@@ -47,7 +47,7 @@ function getOrgProfileId(req: Request): string | null {
 router.post("/api/esign/signnow/send", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
-    const orgProfileId = getOrgProfileId(req) || req.body.orgProfileId;
+    const orgProfileId = getOrgProfileId(req);
     if (!orgProfileId) {
       return res.status(403).json({ error: "Tenant context required" });
     }

@@ -225,7 +225,7 @@ function extractSnippet(content: string, maxLength: number = 300): string {
  */
 function generateAlertId(source: string, date: string): string {
   const hash = require('crypto')
-    .createHash('md5')
+    .createHash('sha256')
     .update(`${source}-${date}`)
     .digest('hex')
     .substring(0, 8);

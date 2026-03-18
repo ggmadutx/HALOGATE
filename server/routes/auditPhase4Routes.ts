@@ -718,7 +718,7 @@ export function registerAuditPhase4Routes(app: Express): void {
   // ============================================================================
 
   app.post("/api/phase4/seed", asyncHandler(async (req: Request, res: Response) => {
-    const orgProfileId = req.body.orgProfileId || "test-org-phase4";
+    const orgProfileId = (req as any).user?.orgProfileId || "test-org-phase4";
     try {
       logger.info("Seeding Phase 4 demo data", { orgProfileId });
 

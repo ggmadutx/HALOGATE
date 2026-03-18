@@ -1964,7 +1964,7 @@ export function registerComplianceContentRoutes(app: Express): void {
     }
     
     const userId = (req as any).user?.id;
-    const organizationId = (req as any).user?.organizationId || req.body.organizationId;
+    const organizationId = (req as any).user?.organizationId || (req as any).user?.orgProfileId;
     
     if (!userId) {
       res.status(401).json({ error: "User not authenticated" });

@@ -409,7 +409,7 @@ export function registerInterconnectednessRoutes(app: Express) {
       const [run] = await db.insert(workflowOrchestrationRuns)
         .values({
           orchestrationId: req.params.id,
-          orgProfileId: req.body.orgProfileId || null,
+          orgProfileId: (req as any).user?.orgProfileId || null,
           status: "running",
           totalSteps: steps.length,
           triggerData: req.body.triggerData || null,

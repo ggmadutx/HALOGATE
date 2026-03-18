@@ -2915,7 +2915,7 @@ QUIZ TOPICS:
       const user = req.user as any;
       const userId = user?.claims?.sub;
       const dbUser = await storage.getUser(userId);
-      const orgProfileId = req.body.orgProfileId || dbUser?.orgProfileId;
+      const orgProfileId = dbUser?.orgProfileId;
 
       if (!orgProfileId) {
         return res.status(400).json({ error: "Organization profile ID required" });
