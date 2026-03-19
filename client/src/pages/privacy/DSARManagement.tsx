@@ -323,7 +323,7 @@ export default function DSARManagement() {
  variant: "destructive"});
  }});
 
- const [createForm, setCreateForm] = useState({ type: "access" as const, requesterName: "", requesterEmail: "" jurisdiction: "gdpr", walletAddress: "" });
+ const [createForm, setCreateForm] = useState({ type: "access" as const, requesterName: "", requesterEmail: "", jurisdiction: "gdpr", walletAddress: "" });
 
  const createMutation = useMutation({
  mutationFn: async (data: typeof createForm) => {
@@ -332,7 +332,7 @@ export default function DSARManagement() {
  onSuccess: () => {
  queryClient.invalidateQueries({ queryKey: ["/api/dsar"] });
  setShowCreateDialog(false);
- setCreateForm({ type: "access", requesterName: "", requesterEmail: "" jurisdiction: "gdpr", walletAddress: "" });
+ setCreateForm({ type: "access", requesterName: "", requesterEmail: "", jurisdiction: "gdpr", walletAddress: "" });
  toast({ title: "DSAR Created", description: "New data subject request created." });
  },
  onError: () => {

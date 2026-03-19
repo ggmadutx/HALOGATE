@@ -495,7 +495,7 @@ export default function LegalBasisJustificationPage() {
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : !filteredJustifications?.length ? (
  <div className="text-center py-12"> <Scale className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" /> <h3 className="text-lg font-medium">No justifications found</h3> <p className="text-muted-foreground mt-1"> {searchQuery 
- ? "Try adjusting your search criteria" : "Create
+ ? "Try adjusting your search criteria" : "Create a new legal basis justification to get started."}
  </p> </div> ) : (
  <div className="rounded-md border"> <Table> <TableHeader> <TableRow> <TableHead>Processing Activity</TableHead> <TableHead>Legal Basis</TableHead> <TableHead className="hidden md:table-cell">Justification</TableHead> <TableHead>Status</TableHead> <TableHead className="hidden lg:table-cell">Next Review</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredJustifications.map((justification) => (
  <TableRow key={justification.id} data-testid={`row-justification-${justification.id}`}> <TableCell className="font-medium"> {justification.processingActivityName}

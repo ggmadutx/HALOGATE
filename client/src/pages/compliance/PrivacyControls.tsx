@@ -165,7 +165,7 @@ export default function PrivacyControls() {
  queryClient.invalidateQueries({ queryKey: ["/api/privacy-controls"] });
  toast({
  title: "Privacy Controls Matrix Seeded",
- description: `Added${data.added}industry-standard controls across${Object.keys(data.byDomain || {}`});
+ description: `Added ${data.added} industry-standard controls across ${Object.keys(data.byDomain || {}).length} domains`});
  },
  onError: () => {
  toast({

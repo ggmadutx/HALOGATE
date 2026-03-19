@@ -316,7 +316,7 @@ function ComplianceEvidencePortalInner({ showPageChrome = true }: { showPageChro
  </SelectItem> ))}
  </SelectContent> </Select> </div> {filteredEvidence.length === 0 ? (
  <div className="text-center py-12" data-testid="no-evidence-message"> <Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" /> <h3 className="text-lg font-semibold mb-2">No Evidence Found</h3> <p className="text-muted-foreground"> {searchQuery || networkFilter !== "all" || typeFilter !== "all"
- ? "Try adjusting your filters to see more
+ ? "Try adjusting your filters to see more results." : "No evidence records have been collected yet."}
  </p> </div> ) : (
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"> {filteredEvidence.map((evidence) => (
  <EvidenceCard key={evidence.id} evidence={evidence} /> ))}

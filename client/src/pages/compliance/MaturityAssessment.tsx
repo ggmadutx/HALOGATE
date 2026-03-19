@@ -572,7 +572,7 @@ function MaturityAssessmentContent({ showHeader = true }: { showHeader?: boolean
  onClick={() => setSelectedAssessment(assessment.id)}
  data-testid={`card-assessment-${assessment.id}`}
  > <CardHeader className="flex flex-row items-start justify-between gap-4"> <div className="flex-1"> <CardTitle className="text-base">{assessment.assessmentNumber}</CardTitle> <CardDescription className="flex items-center gap-1.5 mt-1"> <Calendar className="w-3.5 h-3.5" /> {assessment.assessmentDate
- ? format(new Date(assessment.assessmentDate), "MMM d, yyyy") : format(new
+ ? format(new Date(assessment.assessmentDate), "MMM d, yyyy") : "Not set"}
  </CardDescription> </div> {getStatusBadge(assessment.status)}
  </CardHeader> <CardContent> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <TrendingUp className="w-4 h-4 text-muted-foreground" /> <span className="text-sm text-muted-foreground">Overall Score</span> </div> <Badge className={getScoreColor(assessment.overallScore)}> {assessment.overallScore ?? "—"}/5
  </Badge> </div> {assessment.status === "completed" && assessment.overallScore && (

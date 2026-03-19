@@ -295,7 +295,7 @@ export default function ConsentPreferenceCenter() {
  <Skeleton key={i} className="h-12 w-full" /> ))}
  </div> ) : filteredPreferences.length === 0 ? (
  <div className="p-12 text-center"> <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h3 className="text-lg font-medium">No consent records found</h3> <p className="text-muted-foreground mt-1"> {searchQuery || statusFilter !== "all" 
- ? "Try adjusting your search or filters" :
+ ? "Try adjusting your search or filters" : "No consent preference records yet."}
  </p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Data Subject</TableHead> <TableHead>Email</TableHead> <TableHead>Status</TableHead> <TableHead>Collection Method</TableHead> <TableHead>Last Updated</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredPreferences.map((pref) => (
  <TableRow key={pref.id} data-testid={`row-consent-${pref.id}`}> <TableCell className="font-medium">{pref.dataSubjectId}</TableCell> <TableCell>{pref.email || "-"}</TableCell> <TableCell><StatusBadge status={getConsentStatus(pref)} /></TableCell> <TableCell className="capitalize">{pref.collectionMethod?.replace("_", " ") || "-"}</TableCell> <TableCell> {pref.lastUpdatedAt ? format(new Date(pref.lastUpdatedAt), "MMM d, yyyy") : "-"}

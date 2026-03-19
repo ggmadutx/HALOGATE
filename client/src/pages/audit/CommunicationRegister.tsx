@@ -36,7 +36,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 const emptyForm = {
  subject: "", type: "Internal", audience: "", frequency: "Ad-hoc",
- owner: "" method: "", lastCommunicatedDate: "",
+ owner: "", method: "", lastCommunicatedDate: "",
  nextScheduledDate: "", status: "Pending", content: ""};
 
 export function CommunicationRegisterTab() {

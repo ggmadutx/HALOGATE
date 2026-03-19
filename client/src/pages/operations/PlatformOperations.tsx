@@ -139,7 +139,7 @@ function OperationsCenterContent() {
  queryClient.invalidateQueries({ queryKey: ["/api/platform/operations/known-issues"] });
  queryClient.invalidateQueries({ queryKey: ["/api/platform/operations/status"] });
  toast({ title: "Known issue added" });
- setNewIssue({ title: "" severity: "low", workaround: "" });
+ setNewIssue({ title: "", severity: "low", workaround: "" });
  },
  onError: () => {
  toast({ title: "Failed to add known issue", variant: "destructive" });

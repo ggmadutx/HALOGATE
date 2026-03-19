@@ -624,7 +624,7 @@ export default function VendorManagement() {
  })}
  </TableBody> </Table> </div> ) : (
  <div className="text-center py-12"> <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h3 className="text-lg font-medium mb-1">No vendors found</h3> <p className="text-muted-foreground mb-4"> {searchQuery || riskFilter !== "all" || categoryFilter !== "all" || dpaStatusFilter !== "all"
- ? "Try adjusting your filters" : "Get started
+ ? "Try adjusting your filters" : "Get started by adding your first vendor."}
  </p> {!searchQuery && riskFilter === "all" && categoryFilter === "all" && dpaStatusFilter === "all" && (
  <Button onClick={() => setIsAddDialogOpen(true)}> <Plus className="h-4 w-4 mr-2" /> Add Vendor
  </Button> )}

@@ -330,7 +330,7 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
  onError: () => toast({ title: "Failed to finalize report", variant: "destructive" })});
 
  const resetFindingForm = () => {
- setFindingForm({ type: "observation", clauseRef: "", controlRef: "" evidence: "", recommendation: "", riskRating: "medium", status: "open" });
+ setFindingForm({ type: "observation", clauseRef: "", controlRef: "", evidence: "", recommendation: "", riskRating: "medium", status: "open" });
  };
 
  const handleEditFinding = (finding: ReportFinding) => {

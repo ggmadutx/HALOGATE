@@ -53,7 +53,7 @@ const TYPE_ICONS: Record<string, any> = {
 
 const initialFormData = {
  assetId: "", name: "", type: "Hardware", classification: "Internal", owner: "",
- location: "" status: "Active", riskLevel: "Medium",
+ location: "", status: "Active", riskLevel: "Medium",
  valueToOrganization: "", handlingRequirements: ""};
 
 export function AssetRegisterTab() {

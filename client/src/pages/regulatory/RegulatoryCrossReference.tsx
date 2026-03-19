@@ -245,6 +245,7 @@ export default function RegulatoryCrossReference() {
  <Card> <CardContent className="flex flex-col items-center justify-center py-12"> <Scale className="h-12 w-12 text-muted-foreground mb-4" /> <h3 className="text-lg font-medium mb-2"> {crossReferences?.length === 0 ? "Loading Cross-References..." : "No Cross-References Found"}
  </h3> <p className="text-muted-foreground text-center"> {crossReferences?.length === 0 
  ? "Regulatory cross-reference data will be automatically populated."
+ : "Try adjusting your search or filter criteria."}
  </p> </CardContent> </Card> ) : (
  <div className="space-y-4"> <p className="text-sm text-muted-foreground" data-testid="text-results-count"> Showing {filteredCrossReferences.length} of {crossReferences?.length || 0} cross-references
  </p> {filteredCrossReferences.map(cr => (

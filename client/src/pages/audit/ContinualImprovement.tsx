@@ -39,7 +39,7 @@ const PRIORITY_COLORS: Record<string, string> = {
  Low: "bg-green-500/10 text-green-700 dark:text-green-400"};
 
 const emptyForm = {
- title: "", source: "", category: "" currentState: "",
+ title: "", source: "", category: "", currentState: "",
  proposedImprovement: "", expectedBenefit: "", owner: "", priority: "Medium",
  status: "Identified", targetDate: "", completedDate: "", actualOutcome: ""};
 

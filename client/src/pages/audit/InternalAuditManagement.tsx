@@ -181,7 +181,7 @@ export default function InternalAuditManagement() {
  const { toast } = useToast();
 
  const [programForm, setProgramForm] = useState({
- name: "" scope: "", year: new Date().getFullYear(),
+ name: "", scope: "", year: new Date().getFullYear(),
  status: "planned" as string, frequency: "annual" as string, orgProfileId: "org-1"});
  const [planForm, setPlanForm] = useState({
  programId: "", name: "", objective: "", scope: "", auditors: "",
@@ -191,7 +191,7 @@ export default function InternalAuditManagement() {
  clauseRef: "", controlRef: "", severity: "medium" as string,
  rootCause: "", evidence: "", status: "open" as string, assignee: "", dueDate: "", orgProfileId: "org-1"});
  const [caForm, setCAForm] = useState({
- findingId: "" actionType: "corrective" as string,
+ findingId: "", actionType: "corrective" as string,
  owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1"});
 
  const { data: dashboard, isLoading: dashLoading } = useQuery<DashboardStats>({
@@ -230,7 +230,7 @@ export default function InternalAuditManagement() {
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/programs"] });
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/dashboard"] });
  setIsProgramDialogOpen(false);
- setProgramForm({ name: "" scope: "", year: new Date().getFullYear(), status: "planned", frequency: "annual", orgProfileId: "org-1" });
+ setProgramForm({ name: "", scope: "", year: new Date().getFullYear(), status: "planned", frequency: "annual", orgProfileId: "org-1" });
  toast({ title: "Program created successfully" });
  },
  onError: () => toast({ title: "Failed to create program", variant: "destructive" })});
@@ -252,7 +252,7 @@ export default function InternalAuditManagement() {
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/findings"] });
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/dashboard"] });
  setIsFindingDialogOpen(false);
- setFindingForm({ planId: "", type: "observation", title: "" clauseRef: "", controlRef: "", severity: "medium", rootCause: "", evidence: "", status: "open", assignee: "", dueDate: "", orgProfileId: "org-1" });
+ setFindingForm({ planId: "", type: "observation", title: "", clauseRef: "", controlRef: "", severity: "medium", rootCause: "", evidence: "", status: "open", assignee: "", dueDate: "", orgProfileId: "org-1" });
  toast({ title: "Finding created successfully" });
  },
  onError: () => toast({ title: "Failed to create finding", variant: "destructive" })});
@@ -274,7 +274,7 @@ export default function InternalAuditManagement() {
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/corrective-actions"] });
  queryClient.invalidateQueries({ queryKey: ["/api/internal-audits/dashboard"] });
  setIsCADialogOpen(false);
- setCAForm({ findingId: "" actionType: "corrective", owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1" });
+ setCAForm({ findingId: "", actionType: "corrective", owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1" });
  toast({ title: "Corrective action created successfully" });
  },
  onError: () => toast({ title: "Failed to create corrective action", variant: "destructive" })});
@@ -362,7 +362,7 @@ export default function InternalAuditManagement() {
  > <div className="min-w-0 flex-1"> <p className="font-medium text-sm truncate">{ca.description}</p> <p className="text-xs text-muted-foreground">{ca.owner} - Due: {formatDate(ca.dueDate)}</p> </div> <Badge variant="outline" className={CA_STATUS_COLORS[ca.status] || ""}>{ca.status}</Badge> </div> ))}
  </CardContent> </Card> </TabsContent> {/* ===== PROGRAMS TAB ===== */}
  <TabsContent value="programs" className="space-y-4"> <div className="flex flex-wrap items-center justify-between gap-4"> <h2 className="text-lg font-semibold">Audit Programs</h2> <Button
- onClick={() => { setProgramForm({ name: "" scope: "", year: new Date().getFullYear(), status: "planned", frequency: "annual", orgProfileId: "org-1" }); setIsProgramDialogOpen(true); }}
+ onClick={() => { setProgramForm({ name: "", scope: "", year: new Date().getFullYear(), status: "planned", frequency: "annual", orgProfileId: "org-1" }); setIsProgramDialogOpen(true); }}
  data-testid="button-create-program"
  > <Plus className="h-4 w-4 mr-2" />Create Program
  </Button> </div> {programsLoading ? (
@@ -413,7 +413,7 @@ export default function InternalAuditManagement() {
  <TabsContent value="findings" className="space-y-4"> <div className="flex flex-wrap items-center justify-between gap-4"> <h2 className="text-lg font-semibold">Audit Findings</h2> <Button
  onClick={() => {
  setEditingFinding(null);
- setFindingForm({ planId: plans?.[0]?.id || "", type: "observation", title: "" clauseRef: "", controlRef: "", severity: "medium", rootCause: "", evidence: "", status: "open", assignee: "", dueDate: "", orgProfileId: "org-1" });
+ setFindingForm({ planId: plans?.[0]?.id || "", type: "observation", title: "", clauseRef: "", controlRef: "", severity: "medium", rootCause: "", evidence: "", status: "open", assignee: "", dueDate: "", orgProfileId: "org-1" });
  setIsFindingDialogOpen(true);
  }}
  data-testid="button-create-finding"
@@ -432,7 +432,7 @@ export default function InternalAuditManagement() {
  </TabsContent> {/* ===== CORRECTIVE ACTIONS TAB ===== */}
  <TabsContent value="corrective-actions" className="space-y-4"> <div className="flex flex-wrap items-center justify-between gap-4"> <h2 className="text-lg font-semibold">Corrective Actions</h2> <Button
  onClick={() => {
- setCAForm({ findingId: findings?.[0]?.id || "" actionType: "corrective", owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1" });
+ setCAForm({ findingId: findings?.[0]?.id || "", actionType: "corrective", owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1" });
  setIsCADialogOpen(true);
  }}
  data-testid="button-create-ca"

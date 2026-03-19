@@ -135,7 +135,7 @@ export default function AutomationRulesManager() {
  onSuccess: () => {
  queryClient.invalidateQueries({ queryKey: ["/api/automation-rules"] });
  setShowCreateDialog(false);
- setNewRule({ name: "" triggerType: "dsar_sla_breach", actionType: "send_notification" });
+ setNewRule({ name: "", triggerType: "dsar_sla_breach", actionType: "send_notification" });
  }});
 
  const toggleMutation = useMutation({

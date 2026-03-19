@@ -1073,7 +1073,7 @@ export default function MicaDoraIncidents() {
  </TableCell> <TableCell> <NcaDeadlineCountdown deadline={incident.ncaNotificationDue} /> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> ) : (
  <div className="text-center py-12"> <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" /> <h3 className="text-lg font-medium">No incidents found</h3> <p className="text-muted-foreground mt-1"> {phaseFilter !== "all" || classificationFilter !== "all" || priorityFilter !== "all"
- ? "Try adjusting your filters" : "Click 'Report
+ ? "Try adjusting your filters" : "Click 'Report Incident' to log a new incident."}
  </p> </div> )}
  </CardContent> </Card> <Dialog open={isCreateDialogOpen} onOpenChange={handleDialogClose}> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-create-incident"> <DialogHeader> <DialogTitle>{isEditing ? "Edit Incident" : "Report New Incident"}</DialogTitle> <DialogDescription> {isEditing 
  ? "Update incident details" 

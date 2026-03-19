@@ -543,7 +543,8 @@ export default function PolicyDraftEditor() {
  <TabsTrigger value="compare"> <GitBranch className="h-4 w-4 mr-2" /> Compare
  </TabsTrigger> )}
  </TabsList> <TabsContent value="edit" className="space-y-4"> <Card> <CardHeader> <CardTitle>Edit Draft</CardTitle> <CardDescription> {draft.policyId
- ? "Make changes to create a new version
+ ? "Make changes to create a new version"
+ : "Create a new policy draft"}
  </CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label htmlFor="title">Policy Title *</Label> <Input
  id="title"
  value={title}
