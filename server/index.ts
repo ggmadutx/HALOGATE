@@ -119,6 +119,10 @@ app.use(
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(cookieParser());
 
+app.get("/__healthz", (_req, res) => {
+  res.status(200).json({ status: "ok", ts: Date.now() });
+});
+
 app.use('/api', createRateLimit({
   windowMs: 15 * 60 * 1000,
   max: 200,
@@ -183,8 +187,19 @@ app.use((req, res, next) => {
   next();
 });
 
+const port = parseInt(process.env.PORT || "5000", 10);
+httpServer.listen(
+  {
+    port,
+    host: "0.0.0.0",
+    reusePort: true,
+  },
+  () => {
+    log(`serving on port ${port}`);
+  }
+);
+
 (async () => {
-  // Test database connection early with retry before heavy initialization
   const { testConnection } = await import("./db");
   const dbConnected = await testConnection(3);
   if (!dbConnected) {
@@ -193,15 +208,11 @@ app.use((req, res, next) => {
   
   await registerRoutes(httpServer, app);
 
-  // Real-time anchor confirmation push via WebSocket
   const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');
   initAnchorWebSocketServer(httpServer);
 
-  // Apply global tenant isolation middleware after auth is set up
-  // This ensures tenant context is available for all authenticated API routes
   app.use(globalTenantIsolationMiddleware);
 
-  // Sentry error handler must be after routes but before other error handlers
   app.use(sentryErrorHandler());
 
   app.use(errorLoggingMiddleware);
@@ -247,9 +258,6 @@ app.use((req, res, next) => {
     }
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (process.env.NODE_ENV === "production") {
     serveStatic(app);
   } else {
@@ -257,21 +265,6 @@ app.use((req, res, next) => {
     await setupVite(httpServer, app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    async () => {
-      log(`serving on port ${port}`);
-      
-      // Initialize cache system first (logs to console for early visibility)
       const cacheResult = await cache.initialize();
       log(`[Cache] ${cacheResult.message} (Layer: ${cacheResult.activeLayer})`);
 
@@ -362,9 +355,9 @@ app.use((req, res, next) => {
       // Start the unified scheduler to run all registered jobs
       startUnifiedScheduler();
       
-      const schedulerStatus = unifiedJobScheduler.getStatus();
-      logger.info(`✅ Unified Job Scheduler started in ${schedulerStatus.mode} mode`);
-      logger.info(`   Jobs registered: ${schedulerStatus.totalJobs} (${schedulerStatus.enabledJobs} enabled, ${schedulerStatus.disabledJobs} disabled)`);
-    },
-  );
+  const schedulerStatus = unifiedJobScheduler.getStatus();
+  logger.info(`Unified Job Scheduler started in ${schedulerStatus.mode} mode`);
+  logger.info(`Jobs registered: ${schedulerStatus.totalJobs} (${schedulerStatus.enabledJobs} enabled, ${schedulerStatus.disabledJobs} disabled)`);
+
+  log("[STARTUP] Full initialization complete");
 })();
