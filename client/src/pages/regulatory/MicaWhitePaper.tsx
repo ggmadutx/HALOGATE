@@ -76,7 +76,7 @@ export default function MicaWhitePaper() {
  setIsCreateOpen(false);
  toast({
  title: "White Paper Created",
- description: "Your new MiCA compliant white paper has been"});
+ description: "Your new MiCA-compliant white paper has been created and is ready for editing."});
  }});
 
  const form = useForm({
@@ -125,7 +125,7 @@ export default function MicaWhitePaper() {
 
  return (
  <div className="flex-1 overflow-auto p-8 space-y-8 bg-background"> <div className="flex flex-col gap-2"> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title"> MiCA White Paper Generator
- </h1> <p className="text-muted-foreground text-lg">Author</p> </div> <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"> <Card className="hover-elevate"> <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-1"> <CardTitle className="text-sm font-medium">Total White Papers</CardTitle> <FileText className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> {isLoadingWhitePapers ? (
+ </h1> <p className="text-muted-foreground text-lg">Author, review, and submit MiCA-compliant crypto-asset white papers with iXBRL tagging</p> </div> <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"> <Card className="hover-elevate"> <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-1"> <CardTitle className="text-sm font-medium">Total White Papers</CardTitle> <FileText className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> {isLoadingWhitePapers ? (
  <Skeleton className="h-7 w-12" /> ) : (
  <div className="text-2xl font-bold" data-testid="text-total-white-papers"> {stats.total}
  </div> )}
@@ -167,7 +167,7 @@ export default function MicaWhitePaper() {
  </Button> </form> </Form> </DialogContent> </Dialog> </div> <TabsContent value="white-papers" className="space-y-4"> {isLoadingWhitePapers ? (
  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map(i => <Skeleton key={i} className="h-[200px] w-full" />)}
  </div> ) : !whitePapers || whitePapers.length === 0 ? (
- <Card className="border-dashed flex flex-col items-center justify-center py-20 text-center"> <FileText className="h-12 w-12 text-muted-foreground mb-4 opacity-20" /> <h3 className="text-lg font-semibold">No White Papers Found</h3> <p className="text-muted-foreground max-w-sm mx-auto mb-6">Start by creating your first MiCA compliant white</p> <Button variant="outline" onClick={() => setIsCreateOpen(true)}> <Plus className="mr-2 h-4 w-4" /> Create Your First White Paper
+ <Card className="border-dashed flex flex-col items-center justify-center py-20 text-center"> <FileText className="h-12 w-12 text-muted-foreground mb-4 opacity-20" /> <h3 className="text-lg font-semibold">No White Papers Found</h3> <p className="text-muted-foreground max-w-sm mx-auto mb-6">Start by creating your first MiCA-compliant white paper to begin the regulatory disclosure process.</p> <Button variant="outline" onClick={() => setIsCreateOpen(true)}> <Plus className="mr-2 h-4 w-4" /> Create Your First White Paper
  </Button> </Card> ) : (
  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"> {whitePapers.map((paper) => (
  <Card key={paper.id} className="hover-elevate group" data-testid={`card-white-paper-${paper.id}`}> <CardHeader className="flex flex-row items-start justify-between space-y-0 gap-1 pb-2"> <div className="space-y-1"> <CardTitle className="text-lg line-clamp-1" data-testid={`text-paper-title-${paper.id}`}> {paper.title}
@@ -189,16 +189,16 @@ export default function MicaWhitePaper() {
  > View Details
  <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" /> </Button> </CardContent> </Card> ))}
  </div> )}
- </TabsContent> <TabsContent value="marketing" className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-1"> <div className="space-y-1"> <CardTitle>Marketing Communication Reviews</CardTitle> <CardDescription>Ensure your marketing materials comply with</CardDescription> </div> </CardHeader> <CardContent> {isLoadingReviews ? (
+ </TabsContent> <TabsContent value="marketing" className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-1"> <div className="space-y-1"> <CardTitle>Marketing Communication Reviews</CardTitle> <CardDescription>Ensure your marketing materials comply with MiCA Art. 7 disclosure requirements before publication</CardDescription> </div> </CardHeader> <CardContent> {isLoadingReviews ? (
  <div className="space-y-2"> {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-12 w-full" />)}
  </div> ) : !marketingReviews || marketingReviews.length === 0 ? (
- <div className="py-20 text-center flex flex-col items-center"> <BarChart3 className="h-12 w-12 text-muted-foreground mb-4 opacity-20" /> <h3 className="text-lg font-semibold">No Reviews Found</h3> <p className="text-muted-foreground max-w-sm mx-auto">Any marketing communications linked to your white</p> </div> ) : (
+ <div className="py-20 text-center flex flex-col items-center"> <BarChart3 className="h-12 w-12 text-muted-foreground mb-4 opacity-20" /> <h3 className="text-lg font-semibold">No Reviews Found</h3> <p className="text-muted-foreground max-w-sm mx-auto">Marketing communications linked to your white papers will appear here for compliance review.</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Material Title</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Reviewer</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {marketingReviews.map((review) => (
  <TableRow key={review.id} data-testid={`row-marketing-review-${review.id}`}> <TableCell className="font-medium" data-testid={`text-review-title-${review.id}`}> {review.contentSummary || "Untitled Material"}
  </TableCell> <TableCell data-testid={`text-review-type-${review.id}`}> {review.communicationType}
  </TableCell> <TableCell data-testid={`badge-review-status-${review.id}`}> <Badge variant={review.reviewStatus === "approved" ? "default" : "secondary"}> {review.reviewStatus || "pending"}
  </Badge> </TableCell> <TableCell className="text-muted-foreground text-sm" data-testid={`text-reviewer-${review.id}`}> Internal Reviewer
- </TableCell> <TableCell className="text-right"> <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`} onClick={() => toast({ title: "Review Details", description: `Opening review by${review.reviewer}` })}> View
+ </TableCell> <TableCell className="text-right"> <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`} onClick={() => toast({ title: "Review Details", description: `Opening review by ${review.reviewer}` })}> View
  </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> </TabsContent> </Tabs> <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}> <DialogContent className="sm:max-w-[600px]"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> {selectedPaper?.title || "White Paper Details"}
@@ -215,7 +215,7 @@ export default function MicaWhitePaper() {
  const url = URL.createObjectURL(blob);
  const a = document.createElement("a"); a.href = url; a.download = `${selectedPaper.tokenSymbol}_whitepaper.json`; a.click();
  URL.revokeObjectURL(url);
- toast({ title: "Exported", description: `${selectedPaper.tokenSymbol}white paper downloaded` });
+ toast({ title: "Exported", description: `${selectedPaper.tokenSymbol} white paper downloaded` });
  }}
  data-testid="button-download-paper"
  > <Download className="h-4 w-4 mr-2" /> Export
