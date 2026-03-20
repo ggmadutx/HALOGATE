@@ -19,6 +19,15 @@ interface InsightItem {
 
 const insights: InsightItem[] = [
  {
+ id: "13",
+ title: "The Missing Cartography: Five Passages from US Operations to EU Authorization",
+ description: "A practical map of the licensing mechanisms available to US digital asset companies seeking EU market access under MiCA — answering Antonio Batalla's call for the cartography that Layer 5 left undrawn.",
+ type: "whitepaper" as const,
+ slug: "transatlantic-cartography",
+ readTime: "30 min read",
+ publishedDate: "March 2026",
+ featured: true},
+ {
  id: "12",
  title: "Merkle Trees in Audit Preparation & Defense",
  description: "How cryptographic evidence structures transform compliance",
