@@ -16,7 +16,8 @@ import {
 import {
  Building2, Shield, CheckCircle, Clock, AlertTriangle, XCircle, Users,
  Calculator, Globe, Timer, FileCheck, Landmark, ArrowRight, Send,
- Network, Calendar, MapPin, FileText, Percent, Plus, Pencil, Trash2} from "lucide-react";
+ Network, Calendar, MapPin, FileText, Percent, Plus, Pencil, Trash2,
+ Download, BookOpen, ShieldCheck, RefreshCw} from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -109,6 +110,136 @@ function CountdownTimer({ deadline }: { deadline: string }) {
  </span> </div> );
 }
 
+interface OrderBookRecord {
+ id: number;
+ recordType: string;
+ orderId: string;
+ tradeId: string | null;
+ dti: string;
+ dtiName: string | null;
+ tradingPairBase: string | null;
+ tradingPairQuote: string | null;
+ clientLei: string | null;
+ clientName: string | null;
+ clientType: string | null;
+ side: string;
+ orderType: string;
+ price: string | null;
+ quantity: string;
+ executedQuantity: string | null;
+ executedPrice: string | null;
+ currency: string | null;
+ orderStatus: string;
+ orderTimestamp: string;
+ executionTimestamp: string | null;
+ cancellationTimestamp: string | null;
+ venue: string | null;
+ venueProductCode: string | null;
+ sequenceNumber: number | null;
+ validationStatus: string | null;
+ validationErrors: string[] | null;
+ esmaSchemaVersion: string | null;
+ reportingPeriod: string | null;
+ submittedToNca: boolean;
+}
+
+interface OrderBookStats {
+ totalRecords: number;
+ orders: number;
+ trades: number;
+ validated: number;
+ pendingValidation: number;
+ failed: number;
+ submittedToNca: number;
+ validationRate: number;
+}
+
+function EsmaOrderBookTab() {
+ const { toast } = useToast();
+ const { data: records, isLoading } = useQuery<OrderBookRecord[]>({ queryKey: ["/api/casp-esma/order-book"] });
+ const { data: stats } = useQuery<OrderBookStats>({ queryKey: ["/api/casp-esma/order-book/stats"] });
+
+ const validateMutation = useMutation({
+   mutationFn: async () => apiRequest("POST", "/api/casp-esma/order-book/validate"),
+   onSuccess: (data: any) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/casp-esma/order-book"] });
+     queryClient.invalidateQueries({ queryKey: ["/api/casp-esma/order-book/stats"] });
+     toast({ title: "Validation Complete", description: `${data.validated} valid, ${data.failed} failed of ${data.total} records` });
+   },
+   onError: () => toast({ title: "Validation Failed", variant: "destructive" }),
+ });
+
+ const handleExport = async () => {
+   try {
+     const response = await fetch("/api/casp-esma/order-book/export", { credentials: "include" });
+     if (!response.ok) throw new Error("Export failed");
+     const blob = await response.blob();
+     const url = URL.createObjectURL(blob);
+     const a = document.createElement("a");
+     a.href = url;
+     a.download = `esma-order-book-${new Date().toISOString().split("T")[0]}.json`;
+     document.body.appendChild(a);
+     a.click();
+     document.body.removeChild(a);
+     URL.revokeObjectURL(url);
+     toast({ title: "Export Downloaded", description: "ESMA-compliant JSON exported successfully" });
+   } catch {
+     toast({ title: "Export Failed", variant: "destructive" });
+   }
+ };
+
+ const allRecords = records || [];
+ const s = stats || { totalRecords: 0, orders: 0, trades: 0, validated: 0, pendingValidation: 0, failed: 0, submittedToNca: 0, validationRate: 0 };
+
+ const sideColor = (side: string) => side === "buy" ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400";
+ const validationColor = (status: string | null) => {
+   if (status === "valid") return "bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-400";
+   if (status === "failed") return "bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400";
+   return "bg-yellow-500/10 dark:bg-yellow-500/20 text-yellow-700 dark:text-yellow-400";
+ };
+
+ return (
+   <div className="space-y-6">
+     <div className="grid gap-4 md:grid-cols-4">
+       <Card data-testid="card-ob-total"><CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Total Records</CardTitle><BookOpen className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-2xl font-bold" data-testid="text-ob-total">{s.totalRecords}</div><p className="text-xs text-muted-foreground">{s.orders} orders, {s.trades} trades</p></CardContent></Card>
+       <Card data-testid="card-ob-validated"><CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Validated</CardTitle><ShieldCheck className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-2xl font-bold" data-testid="text-ob-validated">{s.validated}</div><p className="text-xs text-muted-foreground">{s.validationRate}% validation rate</p></CardContent></Card>
+       <Card data-testid="card-ob-pending"><CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Pending Validation</CardTitle><Clock className="h-4 w-4 text-yellow-600" /></CardHeader><CardContent><div className="text-2xl font-bold" data-testid="text-ob-pending">{s.pendingValidation}</div><p className="text-xs text-muted-foreground">{s.failed} failed validation</p></CardContent></Card>
+       <Card data-testid="card-ob-submitted"><CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"><CardTitle className="text-sm font-medium">NCA Submitted</CardTitle><Send className="h-4 w-4 text-purple-600" /></CardHeader><CardContent><div className="text-2xl font-bold" data-testid="text-ob-submitted">{s.submittedToNca}</div><p className="text-xs text-muted-foreground">Records submitted to authority</p></CardContent></Card>
+     </div>
+     <Card>
+       <CardHeader>
+         <div className="flex items-center justify-between">
+           <div><CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5" /> ESMA Order Book Records</CardTitle><CardDescription>MiCA Art. 68 record-keeping — ISO 20022 / ISO 24165 (DTI) / ISO 17442 (LEI)</CardDescription></div>
+           <div className="flex gap-2">
+             <Button variant="outline" size="sm" onClick={() => validateMutation.mutate()} disabled={validateMutation.isPending} data-testid="button-validate-ob"><RefreshCw className={`h-4 w-4 mr-2 ${validateMutation.isPending ? "animate-spin" : ""}`} />Validate All</Button>
+             <Button size="sm" onClick={handleExport} data-testid="button-export-ob"><Download className="h-4 w-4 mr-2" />Export ESMA JSON</Button>
+           </div>
+         </div>
+       </CardHeader>
+       <CardContent>{isLoading ? (
+         <div className="space-y-3">{[1, 2, 3].map((i) => (<Skeleton key={i} className="h-12" />))}</div>
+       ) : allRecords.length === 0 ? (
+         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground"><BookOpen className="h-12 w-12 mb-3 opacity-40" /><p className="font-medium">No order book records</p><p className="text-sm">ESMA order book records will appear here once trading data is imported</p></div>
+       ) : (
+         <Table><TableHeader><TableRow><TableHead>Seq</TableHead><TableHead>Type</TableHead><TableHead>Order ID</TableHead><TableHead>Instrument (DTI)</TableHead><TableHead>Pair</TableHead><TableHead>Client</TableHead><TableHead>Side</TableHead><TableHead>Order Type</TableHead><TableHead>Qty</TableHead><TableHead>Price</TableHead><TableHead>Status</TableHead><TableHead>Validation</TableHead><TableHead>Timestamp</TableHead></TableRow></TableHeader><TableBody>{allRecords.map((r) => (
+           <TableRow key={r.id} data-testid={`row-ob-${r.id}`}><TableCell className="text-muted-foreground text-xs">{r.sequenceNumber}</TableCell><TableCell><Badge variant="outline" className={r.recordType === "trade" ? "bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400" : ""}>{r.recordType}</Badge></TableCell><TableCell className="font-mono text-xs">{r.orderId}{r.tradeId && <><br /><span className="text-muted-foreground">{r.tradeId}</span></>}</TableCell><TableCell><div className="text-sm font-medium">{r.dtiName || r.dti}</div><div className="text-xs text-muted-foreground font-mono">{r.dti}</div></TableCell><TableCell>{r.tradingPairBase && r.tradingPairQuote ? `${r.tradingPairBase}/${r.tradingPairQuote}` : "-"}</TableCell><TableCell><div className="text-sm">{r.clientName || "-"}</div>{r.clientLei && <div className="text-xs text-muted-foreground font-mono">LEI: {r.clientLei}</div>}{r.clientType && <Badge variant="outline" className="text-xs mt-0.5">{r.clientType === "legal_entity" ? "Legal Entity" : "Natural Person"}</Badge>}</TableCell><TableCell><span className={`font-medium uppercase ${sideColor(r.side)}`}>{r.side}</span></TableCell><TableCell className="capitalize">{r.orderType}</TableCell><TableCell className="font-mono text-sm">{Number(r.quantity).toLocaleString(undefined, { maximumFractionDigits: 4 })}</TableCell><TableCell className="font-mono text-sm">{r.executedPrice ? `${Number(r.executedPrice).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${r.currency}` : r.price ? `${Number(r.price).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${r.currency}` : "-"}</TableCell><TableCell><StatusBadge status={r.orderStatus} /></TableCell><TableCell><Badge variant="outline" className={validationColor(r.validationStatus)}>{r.validationStatus === "valid" ? <><ShieldCheck className="h-3 w-3 mr-1" />Valid</> : r.validationStatus === "failed" ? <><XCircle className="h-3 w-3 mr-1" />Failed</> : <><Clock className="h-3 w-3 mr-1" />Pending</>}</Badge>{r.validationErrors && Array.isArray(r.validationErrors) && r.validationErrors.length > 0 && <div className="text-xs text-red-600 dark:text-red-400 mt-1 max-w-[200px]">{(r.validationErrors as string[]).join("; ")}</div>}</TableCell><TableCell className="text-xs text-muted-foreground whitespace-nowrap">{format(new Date(r.orderTimestamp), "MMM d, HH:mm:ss")}{r.executionTimestamp && <div className="text-green-600 dark:text-green-400">Exec: {format(new Date(r.executionTimestamp), "HH:mm:ss.SSS")}</div>}</TableCell></TableRow>
+         ))}</TableBody></Table>
+       )}</CardContent>
+     </Card>
+     <Card>
+       <CardHeader><CardTitle className="text-sm">ESMA Export Format</CardTitle></CardHeader>
+       <CardContent>
+         <div className="grid gap-4 md:grid-cols-3">
+           <div className="p-3 rounded-md border"><div className="flex items-center gap-2 mb-2"><FileText className="h-4 w-4 text-blue-600" /><span className="font-medium text-sm">ISO 20022</span></div><p className="text-xs text-muted-foreground">Message format methodology for structured order/trade data</p></div>
+           <div className="p-3 rounded-md border"><div className="flex items-center gap-2 mb-2"><Shield className="h-4 w-4 text-green-600" /><span className="font-medium text-sm">ISO 24165 (DTI)</span></div><p className="text-xs text-muted-foreground">Digital Token Identifier for crypto-asset identification</p></div>
+           <div className="p-3 rounded-md border"><div className="flex items-center gap-2 mb-2"><Building2 className="h-4 w-4 text-purple-600" /><span className="font-medium text-sm">ISO 17442 (LEI)</span></div><p className="text-xs text-muted-foreground">Legal Entity Identifier for institutional client identification</p></div>
+         </div>
+       </CardContent>
+     </Card>
+   </div>
+ );
+}
+
 export default function CaspLicensing() {
  const { toast } = useToast();
  const [activeTab, setActiveTab] = useState("licenses");
@@ -185,6 +316,7 @@ export default function CaspLicensing() {
  </TabsTrigger> <TabsTrigger value="esma-register" data-testid="tab-esma-register"> <FileText className="h-4 w-4 mr-2" /> ESMA Register
  </TabsTrigger> <TabsTrigger value="travel-rule" data-testid="tab-travel-rule"> <Send className="h-4 w-4 mr-2" /> Travel Rule
  </TabsTrigger> <TabsTrigger value="transitional" data-testid="tab-transitional"> <Calendar className="h-4 w-4 mr-2" /> Transitional Deadlines
+ </TabsTrigger> <TabsTrigger value="order-book" data-testid="tab-order-book"> <BookOpen className="h-4 w-4 mr-2" /> ESMA Order Book
  </TabsTrigger> </TabsList> <TabsContent value="licenses" className="mt-6"> {licensesLoading ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-64" /> ))}
@@ -279,6 +411,6 @@ export default function CaspLicensing() {
  </TableCell> </TableRow> );
  })}
  </TableBody> </Table> )}
- </CardContent> </Card> </TabsContent> </Tabs> {/* Related Tools */}
+ </CardContent> </Card> </TabsContent> <TabsContent value="order-book" className="mt-6"> <EsmaOrderBookTab /> </TabsContent> </Tabs> {/* Related Tools */}
  <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Explore connected compliance features</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU regulatory compliance</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/enterprise-controls"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-enterprise-controls"> <div><p className="font-medium">Enterprise Controls</p><p className="text-sm text-muted-foreground">Security control management</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/audit-center"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-audit-center"> <div><p className="font-medium">Audit Center</p><p className="text-sm text-muted-foreground">Audit preparation & tracking</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regulator-submissions"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regulator-submissions"> <div><p className="font-medium">Regulatory Filings</p><p className="text-sm text-muted-foreground">Submission management</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
 }

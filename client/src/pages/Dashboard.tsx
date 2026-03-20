@@ -464,6 +464,58 @@ function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }
  <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </CardContent> </CollapsibleContent> </Card> </Collapsible> );
 }
 
+function MicaDeadlineBanner() {
+ const micaDeadline = new Date("2026-07-01T00:00:00Z");
+ const now = new Date();
+ const diffMs = micaDeadline.getTime() - now.getTime();
+ const totalDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+ const weeks = Math.floor(totalDays / 7);
+ const days = totalDays % 7;
+ const isUrgent = totalDays <= 60;
+ const isWarning = totalDays <= 120;
+
+ if (totalDays <= 0) return null;
+
+ const urgencyClass = isUrgent
+   ? "border-red-500/40 bg-red-500/5 dark:border-red-500/30 dark:bg-red-500/10"
+   : isWarning
+   ? "border-yellow-500/40 bg-yellow-500/5 dark:border-yellow-500/30 dark:bg-yellow-500/10"
+   : "border-blue-500/30 bg-blue-500/5 dark:border-blue-500/20 dark:bg-blue-500/10";
+
+ const textClass = isUrgent
+   ? "text-red-700 dark:text-red-400"
+   : isWarning
+   ? "text-yellow-700 dark:text-yellow-400"
+   : "text-blue-700 dark:text-blue-400";
+
+ const numberClass = isUrgent
+   ? "text-red-600 dark:text-red-400"
+   : isWarning
+   ? "text-yellow-600 dark:text-yellow-400"
+   : "text-blue-600 dark:text-blue-400";
+
+ return (
+   <div className={`flex items-center justify-between gap-4 p-4 rounded-lg border ${urgencyClass}`} data-testid="banner-mica-deadline">
+     <div className="flex items-center gap-3">
+       <div className={`flex items-center justify-center w-10 h-10 rounded-full ${isUrgent ? "bg-red-500/10" : isWarning ? "bg-yellow-500/10" : "bg-blue-500/10"}`}>
+         {isUrgent ? <AlertTriangle className={`w-5 h-5 ${numberClass}`} /> : <Shield className={`w-5 h-5 ${numberClass}`} />}
+       </div>
+       <div>
+         <p className={`text-sm font-semibold ${textClass}`} data-testid="text-mica-deadline-label">MiCA Absolute Compliance Deadline</p>
+         <p className="text-xs text-muted-foreground">EU Markets in Crypto-Assets Regulation — July 1, 2026</p>
+       </div>
+     </div>
+     <div className="flex items-center gap-4">
+       <div className="text-right">
+         <p className={`text-2xl font-bold tabular-nums ${numberClass}`} data-testid="text-mica-days-remaining">{totalDays}</p>
+         <p className="text-xs text-muted-foreground">{weeks}w {days}d remaining</p>
+       </div>
+       <Button size="sm" variant={isUrgent ? "destructive" : "outline"} data-testid="button-mica-readiness" asChild><Link href="/casp-licensing">Check Readiness <ArrowRight className="w-3 h-3 ml-1" /></Link></Button>
+     </div>
+   </div>
+ );
+}
+
 export default function Dashboard() {
  const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
  
@@ -589,7 +641,7 @@ export default function Dashboard() {
  </p> </div> </div> <RestartTourButton
  isCompleted={dashboardTour.isCompleted}
  onRestart={dashboardTour.restartTour}
- /> </div> <div data-tour-step="dashboard-getting-started"> <NextActionHero
+ /> </div> <MicaDeadlineBanner /> <div data-tour-step="dashboard-getting-started"> <NextActionHero
  currentPhase={currentPhase.id}
  overallProgress={overallProgress}
  phaseName={currentPhase.label}

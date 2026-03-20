@@ -8,6 +8,7 @@ import {
   esmaRegisterEntries,
   travelRuleComplianceRecords,
   caspTransitionalDeadlines,
+  esmaOrderBookRecords,
 } from "@shared/schema-casp-esma";
 import { asyncHandler } from "../asyncHandler";
 
@@ -358,6 +359,233 @@ export function registerCaspEsmaRoutes(app: Express): void {
     } catch (error) {
       logger.error("Failed to update CASP transitional deadline", { error });
       res.status(500).json({ error: "Failed to update CASP transitional deadline" });
+    }
+  }));
+
+  // ============================================================================
+  // ESMA Order Book Records (MiCA Art. 68 — ISO 20022 JSON Schema)
+  // ============================================================================
+
+  app.get("/api/casp-esma/order-book", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const results = await db.select().from(esmaOrderBookRecords)
+        .where(eq(esmaOrderBookRecords.orgProfileId, orgProfileId))
+        .orderBy(asc(esmaOrderBookRecords.orderTimestamp));
+      res.json(results);
+    } catch (error) {
+      logger.error("Failed to fetch ESMA order book records", { error });
+      res.status(500).json({ error: "Failed to fetch ESMA order book records" });
+    }
+  }));
+
+  app.get("/api/casp-esma/order-book/stats", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const all = await db.select().from(esmaOrderBookRecords)
+        .where(eq(esmaOrderBookRecords.orgProfileId, orgProfileId));
+
+      const totalRecords = all.length;
+      const orders = all.filter(r => r.recordType === "order").length;
+      const trades = all.filter(r => r.recordType === "trade").length;
+      const validated = all.filter(r => r.validationStatus === "valid").length;
+      const pendingValidation = all.filter(r => r.validationStatus === "pending").length;
+      const failed = all.filter(r => r.validationStatus === "failed").length;
+      const submittedToNca = all.filter(r => r.submittedToNca).length;
+      const validationRate = totalRecords > 0 ? Math.round((validated / totalRecords) * 100) : 0;
+
+      res.json({ totalRecords, orders, trades, validated, pendingValidation, failed, submittedToNca, validationRate });
+    } catch (error) {
+      logger.error("Failed to fetch ESMA order book stats", { error });
+      res.status(500).json({ error: "Failed to fetch ESMA order book stats" });
+    }
+  }));
+
+  app.post("/api/casp-esma/order-book", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const [created] = await db.insert(esmaOrderBookRecords).values({
+        ...req.body,
+        orgProfileId,
+      }).returning();
+      logger.info("ESMA order book record created", { id: created.id, orgProfileId });
+      res.status(201).json(created);
+    } catch (error) {
+      logger.error("Failed to create ESMA order book record", { error });
+      res.status(500).json({ error: "Failed to create ESMA order book record" });
+    }
+  }));
+
+  app.post("/api/casp-esma/order-book/validate", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const all = await db.select().from(esmaOrderBookRecords)
+        .where(eq(esmaOrderBookRecords.orgProfileId, orgProfileId));
+
+      let validatedCount = 0;
+      let failedCount = 0;
+      for (const record of all) {
+        const errors: string[] = [];
+        if (!record.dti || record.dti.length < 3) errors.push("DTI identifier missing or invalid (ISO 24165)");
+        if (!record.orderId) errors.push("Order ID required");
+        if (!record.side || !["buy", "sell"].includes(record.side)) errors.push("Side must be 'buy' or 'sell'");
+        if (!record.quantity || Number(record.quantity) <= 0) errors.push("Quantity must be positive");
+        if (!record.orderTimestamp) errors.push("Order timestamp required");
+        if (record.recordType === "trade" && !record.tradeId) errors.push("Trade ID required for trade records");
+        if (record.recordType === "trade" && !record.executionTimestamp) errors.push("Execution timestamp required for trades");
+        if (record.clientType === "legal_entity" && (!record.clientLei || record.clientLei.length !== 20)) {
+          errors.push("LEI required for legal entity clients (ISO 17442, 20 chars)");
+        }
+
+        const status = errors.length === 0 ? "valid" : "failed";
+        if (status === "valid") validatedCount++; else failedCount++;
+
+        await db.update(esmaOrderBookRecords)
+          .set({
+            validationStatus: status,
+            validationErrors: errors.length > 0 ? errors : null,
+            updatedAt: new Date(),
+          })
+          .where(and(eq(esmaOrderBookRecords.id, record.id), eq(esmaOrderBookRecords.orgProfileId, orgProfileId)));
+      }
+
+      logger.info("ESMA order book validation complete", { orgProfileId, validatedCount, failedCount });
+      res.json({ total: all.length, validated: validatedCount, failed: failedCount });
+    } catch (error) {
+      logger.error("Failed to validate ESMA order book records", { error });
+      res.status(500).json({ error: "Failed to validate ESMA order book records" });
+    }
+  }));
+
+  app.get("/api/casp-esma/order-book/export", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const records = await db.select().from(esmaOrderBookRecords)
+        .where(eq(esmaOrderBookRecords.orgProfileId, orgProfileId))
+        .orderBy(asc(esmaOrderBookRecords.sequenceNumber));
+
+      const esmaExport = {
+        header: {
+          messageType: "MiCA_OrderBookRecords",
+          schemaVersion: "1.0.0",
+          methodology: "ISO_20022",
+          generatedAt: new Date().toISOString(),
+          reportingEntity: orgProfileId,
+          recordCount: records.length,
+          reportingPeriod: records[0]?.reportingPeriod || null,
+        },
+        orderBookRecords: records.map((r, idx) => ({
+          sequenceNumber: r.sequenceNumber || idx + 1,
+          recordType: r.recordType,
+          orderId: r.orderId,
+          tradeId: r.tradeId || null,
+          instrument: {
+            dti: r.dti,
+            dtiName: r.dtiName || null,
+            tradingPair: r.tradingPairBase && r.tradingPairQuote
+              ? { base: r.tradingPairBase, quote: r.tradingPairQuote }
+              : null,
+            venueProductCode: r.venueProductCode || null,
+          },
+          client: {
+            lei: r.clientLei || null,
+            name: r.clientName || null,
+            type: r.clientType || null,
+          },
+          orderDetails: {
+            side: r.side,
+            type: r.orderType,
+            price: r.price ? Number(r.price) : null,
+            quantity: Number(r.quantity),
+            currency: r.currency,
+            status: r.orderStatus,
+          },
+          execution: r.recordType === "trade" ? {
+            executedQuantity: r.executedQuantity ? Number(r.executedQuantity) : null,
+            executedPrice: r.executedPrice ? Number(r.executedPrice) : null,
+            executionTimestamp: r.executionTimestamp?.toISOString() || null,
+          } : null,
+          timestamps: {
+            orderReceived: r.orderTimestamp.toISOString(),
+            executed: r.executionTimestamp?.toISOString() || null,
+            cancelled: r.cancellationTimestamp?.toISOString() || null,
+          },
+          venue: r.venue || null,
+          validation: {
+            status: r.validationStatus,
+            errors: r.validationErrors || [],
+          },
+        })),
+        metadata: {
+          esmaSchemaVersion: "1.0.0",
+          isoCompliance: {
+            tokenIdentification: "ISO_24165_DTI",
+            entityIdentification: "ISO_17442_LEI",
+            messageFormat: "ISO_20022",
+          },
+          regulatoryReference: "MiCA_Art68_RTS_OrderBookRecordKeeping",
+        },
+      };
+
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Disposition", `attachment; filename="esma-order-book-${new Date().toISOString().split("T")[0]}.json"`);
+      res.json(esmaExport);
+    } catch (error) {
+      logger.error("Failed to export ESMA order book JSON", { error });
+      res.status(500).json({ error: "Failed to export ESMA order book JSON" });
+    }
+  }));
+
+  app.patch("/api/casp-esma/order-book/:id", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const id = parseInt(req.params.id);
+      const [existing] = await db.select().from(esmaOrderBookRecords)
+        .where(and(eq(esmaOrderBookRecords.id, id), eq(esmaOrderBookRecords.orgProfileId, orgProfileId)));
+
+      if (!existing) {
+        return res.status(404).json({ error: "Order book record not found" });
+      }
+
+      const [updated] = await db.update(esmaOrderBookRecords)
+        .set({ ...req.body, updatedAt: new Date() })
+        .where(and(eq(esmaOrderBookRecords.id, id), eq(esmaOrderBookRecords.orgProfileId, orgProfileId)))
+        .returning();
+
+      logger.info("ESMA order book record updated", { id, orgProfileId });
+      res.json(updated);
+    } catch (error) {
+      logger.error("Failed to update ESMA order book record", { error });
+      res.status(500).json({ error: "Failed to update ESMA order book record" });
+    }
+  }));
+
+  app.delete("/api/casp-esma/order-book/:id", asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = await getOrgId(req, res);
+    if (!orgProfileId) return;
+    try {
+      const id = parseInt(req.params.id);
+      const [existing] = await db.select().from(esmaOrderBookRecords)
+        .where(and(eq(esmaOrderBookRecords.id, id), eq(esmaOrderBookRecords.orgProfileId, orgProfileId)));
+
+      if (!existing) {
+        return res.status(404).json({ error: "Order book record not found" });
+      }
+
+      await db.delete(esmaOrderBookRecords)
+        .where(and(eq(esmaOrderBookRecords.id, id), eq(esmaOrderBookRecords.orgProfileId, orgProfileId)));
+
+      logger.info("ESMA order book record deleted", { id, orgProfileId });
+      res.json({ success: true });
+    } catch (error) {
+      logger.error("Failed to delete ESMA order book record", { error });
+      res.status(500).json({ error: "Failed to delete ESMA order book record" });
     }
   }));
 

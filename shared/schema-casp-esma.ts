@@ -1,4 +1,4 @@
-import { pgTable, varchar, text, boolean, timestamp, serial, integer, date } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, boolean, timestamp, serial, integer, date, numeric, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -95,3 +95,44 @@ export const caspTransitionalDeadlines = pgTable("casp_transitional_deadlines", 
 export const insertCaspTransitionalDeadlineSchema = createInsertSchema(caspTransitionalDeadlines).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertCaspTransitionalDeadline = z.infer<typeof insertCaspTransitionalDeadlineSchema>;
 export type CaspTransitionalDeadline = typeof caspTransitionalDeadlines.$inferSelect;
+
+export const esmaOrderBookRecords = pgTable("esma_order_book_records", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  recordType: varchar("record_type", { length: 20 }).notNull().default("order"),
+  orderId: varchar("order_id", { length: 100 }).notNull(),
+  tradeId: varchar("trade_id", { length: 100 }),
+  dti: varchar("dti", { length: 50 }).notNull(),
+  dtiName: varchar("dti_name", { length: 255 }),
+  tradingPairBase: varchar("trading_pair_base", { length: 50 }),
+  tradingPairQuote: varchar("trading_pair_quote", { length: 50 }),
+  clientLei: varchar("client_lei", { length: 20 }),
+  clientName: varchar("client_name", { length: 255 }),
+  clientType: varchar("client_type", { length: 50 }),
+  side: varchar("side", { length: 10 }).notNull(),
+  orderType: varchar("order_type", { length: 30 }).notNull(),
+  price: numeric("price", { precision: 28, scale: 10 }),
+  quantity: numeric("quantity", { precision: 28, scale: 10 }).notNull(),
+  executedQuantity: numeric("executed_quantity", { precision: 28, scale: 10 }),
+  executedPrice: numeric("executed_price", { precision: 28, scale: 10 }),
+  currency: varchar("currency", { length: 10 }).default("EUR"),
+  orderStatus: varchar("order_status", { length: 30 }).notNull().default("new"),
+  orderTimestamp: timestamp("order_timestamp").notNull(),
+  executionTimestamp: timestamp("execution_timestamp"),
+  cancellationTimestamp: timestamp("cancellation_timestamp"),
+  venue: varchar("venue", { length: 100 }),
+  venueProductCode: varchar("venue_product_code", { length: 100 }),
+  sequenceNumber: integer("sequence_number"),
+  validationStatus: varchar("validation_status", { length: 30 }).default("pending"),
+  validationErrors: jsonb("validation_errors"),
+  esmaSchemaVersion: varchar("esma_schema_version", { length: 20 }).default("1.0.0"),
+  reportingPeriod: varchar("reporting_period", { length: 20 }),
+  submittedToNca: boolean("submitted_to_nca").default(false),
+  ncaSubmissionDate: timestamp("nca_submission_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertEsmaOrderBookRecordSchema = createInsertSchema(esmaOrderBookRecords).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertEsmaOrderBookRecord = z.infer<typeof insertEsmaOrderBookRecordSchema>;
+export type EsmaOrderBookRecord = typeof esmaOrderBookRecords.$inferSelect;
