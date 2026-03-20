@@ -36,7 +36,7 @@ import {
 export default function InsightTransatlanticCartography() {
   useEffect(() => {
     const title = "The Missing Cartography: Five Passages from US Operations to EU Authorization";
-    const description = "A practical map of the licensing mechanisms available to US digital asset companies seeking EU market access under MiCA — the cartography Antonio Batalla called for.";
+    const description = "A practical map of the licensing mechanisms available to US digital asset companies seeking EU market access under MiCA — the cartography Antonio A. Batalla called for.";
     const url = "https://halogate.io/insights/transatlantic-cartography";
     const image = "/og-insights.jpg";
 
@@ -161,10 +161,10 @@ export default function InsightTransatlanticCartography() {
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">— Antonio A. Batalla, <a href="https://www.linkedin.com/pulse/new-digression-when-stack-travels-business-model-cannot-batalla-wddve/" target="_blank" rel="noopener noreferrer" className="text-teal-600 dark:text-teal-400 hover:underline">A New Digression</a>, March 2026</p>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio Batalla's response to our Layer 5 paper was, characteristically, both generous and precise. He accepted the central thesis — that a stack can travel but a business model may not — while identifying exactly where the analysis needed to go next. His phrase was deliberate: the asymmetry "remains orphaned of proper cartography." We can see where the journey ends. We have not yet drawn the routes.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This paper accepts that challenge. It is not a revision of Layer 5. Layer 5 established that the legal perimeter is non-portable and that no amount of technical excellence can substitute for regulatory authorization. Antonio agreed, adding that "a strong stack is an advantage; it is not a passport." Both observations remain correct. What was missing — and what Antonio rightly demanded — was the practical cartography: not whether the journey is hard, but which routes actually exist.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio A. Batalla's response to our Layer 5 paper was, characteristically, both generous and precise. He accepted the central thesis — that a stack can travel but a business model may not — while identifying exactly where the analysis needed to go next. His phrase was deliberate: the asymmetry "remains orphaned of proper cartography." We can see where the journey ends. We have not yet drawn the routes.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This paper accepts that challenge. It is not a revision of Layer 5. Layer 5 established that the legal perimeter is non-portable and that no amount of technical excellence can substitute for regulatory authorization. Antonio A. Batalla agreed, adding that "a strong stack is an advantage; it is not a passport." Both observations remain correct. What was missing — and what Antonio A. Batalla rightly demanded — was the practical cartography: not whether the journey is hard, but which routes actually exist.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">What follows is an attempt to draw that map. We identify five distinct passages available to US digital asset companies seeking EU market access under MiCA. Each passage has different requirements, timelines, capital costs, risk profiles, and strategic implications. None of them is simple. None of them can be automated. But all of them are navigable — and the choice between them is itself a strategic decision that shapes the firm's European future.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio also made a distinction that deserves emphasis: the difference between market access and market presence. We adopt that distinction here. This paper maps the passages to market access — the legal and regulatory routes to authorization. Market presence — the commercial, cultural, and operational work of actually building a European business — is a separate cartography that deserves its own treatment.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio A. Batalla also made a distinction that deserves emphasis: the difference between market access and market presence. We adopt that distinction here. This paper maps the passages to market access — the legal and regulatory routes to authorization. Market presence — the commercial, cultural, and operational work of actually building a European business — is a separate cartography that deserves its own treatment.</p>
         </div>
       ),
     },
@@ -174,7 +174,7 @@ export default function InsightTransatlanticCartography() {
       title: "Why Cartography, Not Strategy",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The word "cartography" is not decorative. Antonio chose it deliberately, and it carries a specific implication that distinguishes this exercise from strategic consulting or regulatory guidance.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The word "cartography" is not decorative. Antonio A. Batalla chose it deliberately, and it carries a specific implication that distinguishes this exercise from strategic consulting or regulatory guidance.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">A strategy tells you what to do. A map shows you what exists. The distinction matters because the transatlantic licensing landscape is not a single optimization problem with a single optimal solution. It is a terrain with multiple viable routes, each suited to different starting positions, risk tolerances, capital structures, and business models. A firm with $50M in venture backing and an existing OCC trust charter faces a different landscape than a 15-person DeFi protocol looking to formalize its European user base. Both need maps. Neither needs the other's strategy.</p>
           <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
             <CardContent className="py-6">
@@ -204,7 +204,7 @@ export default function InsightTransatlanticCartography() {
               </div>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Each passage is examined below in detail: what it requires, who it suits, where it leads, and what it costs. But first, a caveat that Antonio would insist upon: this cartography is drawn as of March 2026. MiCA's Level 2 and Level 3 regulatory technical standards are still being finalized. NCA practices are still crystallizing. The GENIUS Act remains in legislative flux. The map will need revision. What matters now is that the map exists at all.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Each passage is examined below in detail: what it requires, who it suits, where it leads, and what it costs. But first, a caveat that Antonio A. Batalla would insist upon: this cartography is drawn as of March 2026. MiCA's Level 2 and Level 3 regulatory technical standards are still being finalized. NCA practices are still crystallizing. The GENIUS Act remains in legislative flux. The map will need revision. What matters now is that the map exists at all.</p>
         </div>
       ),
     },
@@ -261,7 +261,7 @@ export default function InsightTransatlanticCartography() {
             </CardContent>
           </Card>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed"><strong>Best suited for:</strong> Well-capitalized firms with a clear European business case, willingness to invest EUR 350K–1.3M in Year 1, and a long-term commitment to the EU market. This is the passage for firms building a permanent European presence — not testing the waters.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed"><strong>What the stack buys you:</strong> This is where Antonio's framing proves most precise. A mature compliance stack — Layers 1 through 3 of the architecture we described in the earlier papers — does not replace the NCA application. But it materially accelerates the pre-submission preparation. Evidence systems, control frameworks, governance patterns, and risk assessment methodologies that have been validated by US auditors translate structurally to MiCA requirements. The firm is not starting from a blank page. It is adapting an existing architecture to a new regulatory dialect. That adaptation is still expensive. But it is meaningfully less expensive than building from zero.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed"><strong>What the stack buys you:</strong> This is where Antonio A. Batalla's framing proves most precise. A mature compliance stack — Layers 1 through 3 of the architecture we described in the earlier papers — does not replace the NCA application. But it materially accelerates the pre-submission preparation. Evidence systems, control frameworks, governance patterns, and risk assessment methodologies that have been validated by US auditors translate structurally to MiCA requirements. The firm is not starting from a blank page. It is adapting an existing architecture to a new regulatory dialect. That adaptation is still expensive. But it is meaningfully less expensive than building from zero.</p>
         </div>
       ),
     },
@@ -279,7 +279,7 @@ export default function InsightTransatlanticCartography() {
               <p className="text-sm text-gray-700 dark:text-gray-300">Acquire a controlling stake in an entity that already holds MiCA CASP authorization (or a grandfathered national license in transition to MiCA). Inherit the authorization, the supervisory relationship, the EU legal entity, and — critically — the institutional memory of having navigated the licensing process.</p>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This is the passage that moves fastest, and it is the one that most directly addresses the timing problem Antonio identified. A direct NCA application, properly executed, takes 6 to 18 months. An acquisition can close in 3 to 9 months — because the authorization already exists. What the acquirer purchases is not just a license. It is a supervisory history, a governance structure that has already passed NCA scrutiny, and a set of institutional relationships that would take years to build organically.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This is the passage that moves fastest, and it is the one that most directly addresses the timing problem Antonio A. Batalla identified. A direct NCA application, properly executed, takes 6 to 18 months. An acquisition can close in 3 to 9 months — because the authorization already exists. What the acquirer purchases is not just a license. It is a supervisory history, a governance structure that has already passed NCA scrutiny, and a set of institutional relationships that would take years to build organically.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The passage is not without complications. MiCA Article 83 requires notification to the NCA of any proposed acquisition of a qualifying holding in a CASP (typically 10% or more of capital or voting rights). The NCA has up to 60 working days to assess the acquisition and may oppose it if the acquirer fails fitness-and-propriety tests, if the acquisition would compromise the CASP's sound and prudent management, or if there are reasonable grounds to suspect money laundering or terrorist financing connections.</p>
           <div className="grid md:grid-cols-2 gap-6">
             <Card className="border-green-500/20 bg-green-500/5">
@@ -330,7 +330,7 @@ export default function InsightTransatlanticCartography() {
               <p className="text-sm text-gray-700 dark:text-gray-300">Enter the EU market through a contractual arrangement with an already-authorized CASP. The licensed partner provides the regulatory perimeter — the authorization, the NCA relationship, the EU entity structure. The US firm provides technology, liquidity, or operational capability. The arrangement may take the form of a white-label agreement, an outsourcing relationship, or a joint venture.</p>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This is the passage for firms that are not yet ready to commit the capital or timeline required by Passages I or II — but want European market exposure while they build toward full authorization. It is also the passage that most directly tests Antonio's distinction between market access and market presence.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This is the passage for firms that are not yet ready to commit the capital or timeline required by Passages I or II — but want European market exposure while they build toward full authorization. It is also the passage that most directly tests Antonio A. Batalla's distinction between market access and market presence.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The licensed CASP provides what the US firm cannot produce on its own: regulatory authorization. The US firm operates under the partner's license, subject to the partner's compliance framework, and within the partner's supervisory perimeter. From the NCA's perspective, the licensed CASP remains the regulated entity. The US firm is a service provider — potentially an outsourced or delegated function under DORA's third-party ICT framework.</p>
           <Card className="border-amber-500/20 bg-amber-500/5">
             <CardContent className="py-5">
@@ -511,7 +511,7 @@ export default function InsightTransatlanticCartography() {
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Whichever passage a firm chooses (except Passage III, which depends on the partner's NCA), it must eventually confront the NCA selection problem: which member state should serve as the home jurisdiction? This decision is binding. Once authorized, the home NCA is the firm's primary supervisor. The choice shapes regulatory culture, supervisory intensity, application timeline, and the quality of the ongoing supervisory relationship.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio's earlier work noted the risk of NCA interpretation variance — what some practitioners call "gold-plating," where NCAs impose requirements beyond MiCA's minimums. That risk is real, and it varies materially by jurisdiction.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio A. Batalla's earlier work noted the risk of NCA interpretation variance — what some practitioners call "gold-plating," where NCAs impose requirements beyond MiCA's minimums. That risk is real, and it varies materially by jurisdiction.</p>
           <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
             <CardContent className="py-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
@@ -539,7 +539,7 @@ export default function InsightTransatlanticCartography() {
               </div>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The critical insight — one that Antonio's cartography metaphor captures precisely — is that NCA selection is not forum shopping. It is route selection. A firm that chooses Lithuania for speed must accept a different supervisory culture than one that chooses Germany for institutional credibility. Both routes lead to MiCA authorization with EU-wide passporting rights. But the journey shapes the firm's relationship with European regulation in ways that persist long after authorization is granted.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The critical insight — one that Antonio A. Batalla's cartography metaphor captures precisely — is that NCA selection is not forum shopping. It is route selection. A firm that chooses Lithuania for speed must accept a different supervisory culture than one that chooses Germany for institutional credibility. Both routes lead to MiCA authorization with EU-wide passporting rights. But the journey shapes the firm's relationship with European regulation in ways that persist long after authorization is granted.</p>
         </div>
       ),
     },
@@ -549,7 +549,7 @@ export default function InsightTransatlanticCartography() {
       title: "What the Stack Actually Buys You",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio's formulation — "a strong stack is an advantage; it is not a passport" — is the correct frame. But it is worth being precise about what the advantage actually consists of, because the value is real even if the limitation is fundamental.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio A. Batalla's formulation — "a strong stack is an advantage; it is not a passport" — is the correct frame. But it is worth being precise about what the advantage actually consists of, because the value is real even if the limitation is fundamental.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">A US firm with a mature compliance stack — meaning operational Layers 1 through 3 as described in the earlier papers — arrives at any of the five passages with specific, quantifiable advantages:</p>
           <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
@@ -587,7 +587,7 @@ export default function InsightTransatlanticCartography() {
       title: "From Coastline to Interior",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio said we could see the coastline but the map was incomplete. This paper has attempted to draw five routes from that coastline into the interior — from the recognition that Layer 5 is non-portable to the practical mechanisms by which US firms can actually navigate the EU licensing perimeter.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Antonio A. Batalla said we could see the coastline but the map was incomplete. This paper has attempted to draw five routes from that coastline into the interior — from the recognition that Layer 5 is non-portable to the practical mechanisms by which US firms can actually navigate the EU licensing perimeter.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The cartography is, by nature, provisional. MiCA's regulatory technical standards are still being finalized by ESMA and EBA. NCA practices are crystallizing in real time as the first wave of CASP applications moves through the system. The GENIUS Act's ultimate shape will affect how Passage V interacts with bilateral stablecoin regulation. The map will need updates. But the terrain is now visible enough to navigate.</p>
           <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
             <CardContent className="py-6">
@@ -598,7 +598,7 @@ export default function InsightTransatlanticCartography() {
                 {[
                   "There are five distinct passages from US operations to EU authorization — not one. The choice between them is a strategic decision with long-term consequences.",
                   "Each passage has a different cost structure, timeline, risk profile, and strategic implication. The \"right\" passage depends on the firm's starting position, not on abstract regulatory analysis.",
-                  "A mature compliance stack materially accelerates every passage — but it substitutes for none of them. Antonio's formulation holds: it is an advantage, not a passport.",
+                  "A mature compliance stack materially accelerates every passage — but it substitutes for none of them. Antonio A. Batalla's formulation holds: it is an advantage, not a passport.",
                   "NCA selection is not forum shopping. It is route selection. The choice of home supervisor shapes the firm's European regulatory experience for years.",
                   "The passages are not mutually exclusive. Firms can combine them — partnership for speed, direct authorization for permanence, transitional rights for continuity.",
                   "The cartography is provisional. It will require revision as Level 2 and Level 3 measures crystallize and NCA practices mature.",
@@ -613,9 +613,9 @@ export default function InsightTransatlanticCartography() {
           </Card>
           <div className="mt-8 p-6 rounded-xl bg-gradient-to-r from-teal-500/10 to-indigo-500/10 border border-teal-500/20">
             <h4 className="font-bold text-gray-900 dark:text-white mb-3 text-lg">An Ongoing Conversation</h4>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">This exchange with Antonio Batalla has now produced three connected papers: the original <a href="/blog/dora-mica-unified-compliance-stack" className="text-teal-600 dark:text-teal-400 hover:underline">DORA-MiCA Compliance Stack</a>, the <a href="/insights/layer-5-fragmentation" className="text-teal-600 dark:text-teal-400 hover:underline">Layer 5 analysis</a>, and now this cartography. Each has been sharpened by the other's critique. That is how serious regulatory analysis should work — not as pronouncement, but as dialogue.</p>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">Antonio's observation that "the most interesting work begins precisely where that distinction stops being theoretical" is, in our view, the right frame for what comes next. The five passages described here are the beginning of a practical cartography, not its completion. The interior — the operational, commercial, and cultural work of building genuine European market presence — remains to be mapped.</p>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed italic">We said a stack can travel. Antonio agreed, but added: it is not a passport. We now say: here are the five passages where the passport is actually issued. The firms that navigate them successfully will define the next chapter of transatlantic digital asset markets. The conversation continues.</p>
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">This exchange with Antonio A. Batalla has now produced three connected papers: the original <a href="/blog/dora-mica-unified-compliance-stack" className="text-teal-600 dark:text-teal-400 hover:underline">DORA-MiCA Compliance Stack</a>, the <a href="/insights/layer-5-fragmentation" className="text-teal-600 dark:text-teal-400 hover:underline">Layer 5 analysis</a>, and now this cartography. Each has been sharpened by the other's critique. That is how serious regulatory analysis should work — not as pronouncement, but as dialogue.</p>
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">Antonio A. Batalla's observation that "the most interesting work begins precisely where that distinction stops being theoretical" is, in our view, the right frame for what comes next. The five passages described here are the beginning of a practical cartography, not its completion. The interior — the operational, commercial, and cultural work of building genuine European market presence — remains to be mapped.</p>
+            <p className="text-gray-700 dark:text-gray-300 leading-relaxed italic">We said a stack can travel. Antonio A. Batalla agreed, but added: it is not a passport. We now say: here are the five passages where the passport is actually issued. The firms that navigate them successfully will define the next chapter of transatlantic digital asset markets. The conversation continues.</p>
           </div>
           <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
             <CardContent className="py-6">
@@ -633,14 +633,14 @@ export default function InsightTransatlanticCartography() {
   return (
     <WhitepaperTemplate
       title="The Missing Cartography: Five Passages from US Operations to EU Authorization"
-      tagline="A practical map of the licensing mechanisms available to US digital asset companies seeking EU market access under MiCA — answering Antonio Batalla's call for the cartography that Layer 5 left undrawn."
+      tagline="A practical map of the licensing mechanisms available to US digital asset companies seeking EU market access under MiCA — answering Antonio A. Batalla's call for the cartography that Layer 5 left undrawn."
       readTime="30 min read"
       publishedDate="March 2026"
       abstract={
         <div className="space-y-4">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">In March 2026, Antonio A. Batalla responded to our Layer 5 analysis with a precise observation: the transatlantic licensing asymmetry "remains orphaned of proper cartography." We could see the coastline — the non-portability of business models, the gap between technical compliance and regulatory authorization, the directional asymmetry of the Atlantic crossing — but the map was incomplete. We had established that the journey was hard. We had not drawn the routes.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">This paper accepts that challenge. It identifies five distinct passages available to US digital asset companies seeking EU market access under MiCA: direct NCA authorization, acquisition of an authorized EU entity, strategic partnership with a licensed CASP, transitional regime navigation, and the EMI–CASP dual license for stablecoin-adjacent business models. Each passage has different requirements, timelines, capital costs, and strategic implications. None can be automated. All can be navigated.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The paper also examines the NCA selection problem — the choice of home member state supervisor that shapes the firm's European regulatory experience — and quantifies what a mature compliance stack actually buys at each passage. Antonio's formulation holds throughout: a strong stack is an advantage; it is not a passport. But the advantage is real, measurable, and passage-specific.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The paper also examines the NCA selection problem — the choice of home member state supervisor that shapes the firm's European regulatory experience — and quantifies what a mature compliance stack actually buys at each passage. Antonio A. Batalla's formulation holds throughout: a strong stack is an advantage; it is not a passport. But the advantage is real, measurable, and passage-specific.</p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed italic">This is the third paper in an ongoing exchange between Halogate and Antonio A. Batalla (Structures for Complexity) on transatlantic digital asset regulation.</p>
         </div>
       }
