@@ -1,18 +1,17 @@
-const CACHE_NAME = 'halogate-v1';
-const STATIC_CACHE_NAME = 'halogate-static-v1';
-const DYNAMIC_CACHE_NAME = 'halogate-dynamic-v1';
+const CACHE_VERSION = '2';
+const STATIC_CACHE_NAME = 'halogate-static-v' + CACHE_VERSION;
+const DYNAMIC_CACHE_NAME = 'halogate-dynamic-v' + CACHE_VERSION;
 
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.png'
 ];
 
 const CACHE_STRATEGIES = {
   cacheFirst: ['fonts.googleapis.com', 'fonts.gstatic.com', '.woff2', '.woff', '.ttf'],
-  networkFirst: ['/api/'],
-  staleWhileRevalidate: ['.js', '.css', '.png', '.jpg', '.svg', '.ico']
+  networkFirst: ['/api/', '.html'],
+  staleWhileRevalidate: ['.png', '.jpg', '.svg', '.ico']
 };
 
 self.addEventListener('install', (event) => {
@@ -48,6 +47,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (request.method !== 'GET') {
+    return;
+  }
+
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(networkFirst(request));
     return;
   }
 
@@ -102,7 +106,7 @@ async function networkFirst(request) {
     }
     
     if (request.destination === 'document') {
-      return caches.match('/index.html');
+      return caches.match('/');
     }
     
     return new Response(JSON.stringify({ error: 'Offline', message: 'You are currently offline' }), {
