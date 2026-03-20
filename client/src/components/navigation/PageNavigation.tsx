@@ -23,12 +23,12 @@ const customerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/lifecycle/onboarding", label: "Onboarding", parent: "/command-center" },
   { path: "/lifecycle", label: "Lifecycle Dashboard", parent: "/command-center" },
   { path: "/policy-workspace", label: "Policy Workspace", parent: "/command-center" },
-  { path: "/controls", label: "Controls Library", parent: "/command-center" },
+  { path: "/enterprise-controls", label: "Controls Library", parent: "/command-center" },
   { path: "/data-inventory", label: "Data Inventory", parent: "/command-center" },
   { path: "/data-discovery", label: "Data Discovery", parent: "/command-center" },
   { path: "/data-redaction", label: "Data Redaction", parent: "/command-center" },
   { path: "/consent-hub", label: "Consent Hub", parent: "/command-center" },
-  { path: "/privacy-portal", label: "Privacy Portal", parent: "/command-center" },
+  { path: "/privacy-portal-admin", label: "Privacy Portal", parent: "/command-center" },
   { path: "/biometric-privacy", label: "Biometric Privacy", parent: "/command-center" },
   { path: "/incident-hub", label: "Incident Hub", parent: "/command-center" },
   { path: "/autonomous-agents", label: "Autonomous Agents", parent: "/command-center" },
@@ -70,7 +70,7 @@ const customerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/guides/gdpr", label: "GDPR Guide", parent: "/command-center" },
   { path: "/guides/ccpa", label: "CCPA Guide", parent: "/command-center" },
   { path: "/guides/hipaa", label: "HIPAA Guide", parent: "/command-center" },
-  { path: "/portal-analytics", label: "Analytics", parent: "/command-center" },
+  { path: "/halogate-admin/portal-analytics", label: "Analytics", parent: "/command-center" },
   { path: "/security-questionnaire", label: "Security Questionnaire", parent: "/command-center" },
 ];
 

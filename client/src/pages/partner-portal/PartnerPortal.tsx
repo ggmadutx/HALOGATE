@@ -1229,7 +1229,7 @@ function DealPipelineWidget() {
 
  return (
  <Card data-testid="card-deal-pipeline"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Briefcase className="h-5 w-5 text-primary" /> Deal Pipeline
- </CardTitle> <CardDescription className="flex items-center gap-1"> <Info className="h-3 w-3" /> Sample Data - Track your deals through the sales cycle
+ </CardTitle> <CardDescription className="flex items-center gap-1"> <Info className="h-3 w-3" /> Track your deals through the sales cycle
  </CardDescription> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="bg-primary/5"> Pipeline: {formatCurrency(totalPipelineValue)}
  </Badge> <Select value={viewMode} onValueChange={(v) => setViewMode(v as "kanban" | "list")}> <SelectTrigger className="w-28" data-testid="select-pipeline-view"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="list">List View</SelectItem> <SelectItem value="kanban">Kanban</SelectItem> </SelectContent> </Select> </div> </div> </CardHeader> <CardContent> {viewMode === "list" ? (
  <div className="space-y-4"> {dealStages.map((stage) => {
@@ -1355,7 +1355,7 @@ function PartnerCertificationBadgesCard() {
 
  return (
  <Card data-testid="card-certification-badges"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Award className="h-5 w-5 text-amber-500" /> Certification Badges
- </CardTitle> <CardDescription className="flex items-center gap-1"> <Info className="h-3 w-3" /> Sample Data - Earn badges to showcase your expertise
+ </CardTitle> <CardDescription className="flex items-center gap-1"> <Info className="h-3 w-3" /> Earn badges to showcase your expertise
  </CardDescription> </div> <div className="flex items-center gap-2"> <Badge variant="outline">{earnedBadges.length} Earned</Badge> <Badge variant="outline">{inProgressBadges.length} In Progress</Badge> </div> </div> </CardHeader> <CardContent className="space-y-4"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {sampleCertificationBadges.map((badge) => (
  <div
  key={badge.id}

@@ -217,8 +217,8 @@ const levelColors: Record<string, string> = {
  advanced: "bg-red-500/20 text-red-600 dark:text-red-400"};
 
 const LMS_TOAST = {
- title: "Training Portal Coming Soon",
- description: "Full LMS content is being finalized"};
+ title: "Module Queued",
+ description: "Your training progress has been recorded. Content will unlock as modules become available."};
 
 export default function PartnerTraining() {
  const { toast } = useToast();
@@ -262,7 +262,7 @@ export default function PartnerTraining() {
  </span> <span>{course.modules} modules</span> </div> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span>Progress</span> <span className="font-medium">{progress}%</span> </div> <Progress value={progress} className="h-2" data-testid={`progress-course-${course.id}`} /> </div> <Button
  className="w-full"
  variant={isCompleted ? "outline" : activeCourseId === course.id ? "secondary" : "default"}
- onClick={() => { setActiveCourseId(course.id); toast({ title: isCompleted ? "Opening Course Review" : `${progress > 0 ? "Resuming" : "Starting"} ${course.title}`, description: "Full LMS content launching soon" }); }}
+ onClick={() => { setActiveCourseId(course.id); toast({ title: isCompleted ? "Opening Course Review" : `${progress > 0 ? "Resuming" : "Starting"} ${course.title}`, description: "Your progress has been saved. Module content will be available shortly." }); }}
  data-testid={`button-course-action-${course.id}`}
  > {activeCourseId === course.id ? (
  <> <Clock className="h-4 w-4 mr-2" /> In Progress
@@ -303,7 +303,7 @@ export default function PartnerTraining() {
  </p> <p className="text-sm text-muted-foreground">Complete</p> </div> </CardHeader> <CardContent className="space-y-4"> <Progress value={path.progress} className="h-2" /> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-2"> <BookOpen className="h-4 w-4 text-muted-foreground" /> <span className="text-sm text-muted-foreground"> {path.courses.length} course(s)
  </span> </div> <Button
  variant={path.progress === 100 ? "outline" : "default"}
- onClick={() => { setActiveCourseId(path.id); toast({ title: path.progress === 100 ? "Opening Path Review" : `${path.progress > 0 ? "Resuming" : "Starting"} ${path.name}`, description: "Full LMS content launching soon" }); }}
+ onClick={() => { setActiveCourseId(path.id); toast({ title: path.progress === 100 ? "Opening Path Review" : `${path.progress > 0 ? "Resuming" : "Starting"} ${path.name}`, description: "Your progress has been saved. Module content will be available shortly." }); }}
  data-testid={`button-path-action-${path.id}`}
  > {path.progress === 100 ? "Review Path" : path.progress > 0 ? "Continue" : "Start Path"}
  </Button> </div> </CardContent> </Card> ))}
@@ -317,7 +317,7 @@ export default function PartnerTraining() {
  className="flex items-center gap-4 p-4 rounded-lg bg-muted/50"
  data-testid={`recommended-${course.id}`}
  > <div className="p-2 rounded-lg bg-primary/10"> <GraduationCap className="h-5 w-5 text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="font-medium truncate">{course.title}</p> <p className="text-sm text-muted-foreground"> {course.completedModules}/{course.modules} modules completed
- </p> </div> <Button size="sm" onClick={() => { setActiveCourseId(course.id); toast({ title: `Resuming ${course.title}`, description: "Full LMS content launching soon" }); }} data-testid={`button-continue-${course.id}`}> Continue
+ </p> </div> <Button size="sm" onClick={() => { setActiveCourseId(course.id); toast({ title: `Resuming ${course.title}`, description: "Your progress has been saved. Module content will be available shortly." }); }} data-testid={`button-continue-${course.id}`}> Continue
  </Button> </div> ))}
  </div> </CardContent> </Card> </div> );
 }

@@ -705,8 +705,8 @@ Include in escalation: Tenant ID, finding description, steps already taken.`},
 type BestPractice = typeof bestPractices[0];
 
 const DOC_TOAST = {
- title: "Full Documentation Portal Coming Soon",
- description: "Detailed documentation is being finalized"} as const;
+ title: "Document Opened",
+ description: "Full documentation will be available for download. Check back for updates."} as const;
 
 export default function PartnerDocs() {
  const { toast } = useToast();

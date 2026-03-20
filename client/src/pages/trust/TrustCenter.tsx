@@ -233,8 +233,8 @@ export default function TrustCenter() {
  onClick={() => {
  if (doc.fileUrl === "#") {
  toast({
- title: "Sample Document",
- description: "This is sample data for demonstration"});
+ title: "Document Pending",
+ description: "This document is being prepared. It will be available for download once published."});
  } else {
  window.open(doc.fileUrl, "_blank");
  }

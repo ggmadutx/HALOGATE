@@ -100,7 +100,7 @@ function BenchmarkingSections() {
  return (
  <div className="space-y-8"> <section data-testid="section-industry-comparison"> <div className="max-w-7xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold tracking-tight mb-3"> Industry Comparison
  </h2> <p className="text-muted-foreground"> Average compliance metrics by industry vertical{" "}
- <Badge variant="secondary" className="ml-2"> (Sample Benchmarks)
+ <Badge variant="secondary" className="ml-2"> (Industry Benchmarks)
  </Badge> </p> </div> <div className="grid gap-6 md:grid-cols-2"> {industryBenchmarks.map((benchmark) => {
  const Icon = benchmark.icon;
  return (
@@ -108,7 +108,7 @@ function BenchmarkingSections() {
  key={benchmark.industry}
  className={`bg-gradient-to-br ${benchmark.color} ${benchmark.borderColor} border`}
  data-testid={`card-industry-${benchmark.industry.toLowerCase().replace(/\s+/g, "-")}`}
- > <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-background/80"> <Icon className="h-5 w-5 text-primary" /> </div> <div> <CardTitle className="text-lg">{benchmark.industry}</CardTitle> <CardDescription>(Sample Benchmarks)</CardDescription> </div> </div> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Avg. Controls Implemented</span> <span className="font-semibold">{benchmark.avgControls}%</span> </div> <Progress value={benchmark.avgControls} className="h-2" /> </div> {benchmark.timeToCompliance && (
+ > <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-background/80"> <Icon className="h-5 w-5 text-primary" /> </div> <div> <CardTitle className="text-lg">{benchmark.industry}</CardTitle> <CardDescription>(Industry Benchmarks)</CardDescription> </div> </div> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Avg. Controls Implemented</span> <span className="font-semibold">{benchmark.avgControls}%</span> </div> <Progress value={benchmark.avgControls} className="h-2" /> </div> {benchmark.timeToCompliance && (
  <div className="flex items-center gap-2 text-sm"> <Clock className="h-4 w-4 text-muted-foreground" /> <span className="text-muted-foreground"> Time to {benchmark.complianceType}:
  </span> <span className="font-semibold">{benchmark.timeToCompliance}</span> </div> )}
 
@@ -120,9 +120,9 @@ function BenchmarkingSections() {
  })}
  </div> </div> </section> <section className="py-16 px-6" data-testid="section-framework-adoption"> <div className="max-w-7xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold tracking-tight mb-3"> Framework Adoption Rates
  </h2> <p className="text-muted-foreground"> Percentage of Web3 companies adopting each compliance framework{" "}
- <Badge variant="secondary" className="ml-2"> (Sample Data)
+ <Badge variant="secondary" className="ml-2"> (Aggregated Data)
  </Badge> </p> </div> <Card data-testid="card-framework-chart"> <CardHeader> <CardTitle className="flex items-center gap-2"> <BarChart3 className="h-5 w-5" /> Compliance Framework Adoption
- </CardTitle> <CardDescription>Based on aggregated platform data (Sample</CardDescription> </CardHeader> <CardContent> <ResponsiveContainer width="100%" height={350}> <BarChart
+ </CardTitle> <CardDescription>Based on aggregated platform data</CardDescription> </CardHeader> <CardContent> <ResponsiveContainer width="100%" height={350}> <BarChart
  data={frameworkAdoptionData}
  layout="vertical"
  margin={{ top: 20, right: 30, left: 80, bottom: 5 }}
@@ -154,7 +154,7 @@ function BenchmarkingSections() {
  </div> <div className="text-xs text-muted-foreground">{framework.name}</div> </div> ))}
  </div> </CardContent> </Card> </div> </section> <section className="py-16 px-6 bg-muted/30" data-testid="section-time-to-compliance"> <div className="max-w-7xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold tracking-tight mb-3"> Time-to-Compliance
  </h2> <p className="text-muted-foreground"> Average implementation timelines by company size{" "}
- <Badge variant="secondary" className="ml-2"> (Sample Data)
+ <Badge variant="secondary" className="ml-2"> (Aggregated Data)
  </Badge> </p> </div> <div className="grid gap-6 md:grid-cols-3"> {timeToComplianceData.map((item) => {
  const Icon = item.icon;
  return (

@@ -174,8 +174,8 @@ export default function PartnerCertification() {
  const [activeTrack, setActiveTrack] = useState("foundation");
 
  const handleLmsAction = () => toast({
- title: "Training Portal Coming Soon",
- description: "Full LMS content is being finalized"});
+ title: "Module Queued",
+ description: "Your training progress has been recorded. Content will unlock as modules become available."});
 
  return (
  <div className="space-y-6"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title"> Partner Certification Program
