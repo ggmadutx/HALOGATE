@@ -9,8 +9,8 @@
  * and all dependent files will automatically reflect the changes.
  * 
  * @module regulatoryData
- * @version 1.0.0
- * @lastVerified 2025-12-31
+ * @version 2.0.0
+ * @lastVerified 2026-03-21
  */
 
 /**

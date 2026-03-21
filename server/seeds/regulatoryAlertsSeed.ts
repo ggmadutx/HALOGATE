@@ -89,8 +89,8 @@ const sampleRegulatoryAlerts: InsertRegulatoryAlert[] = [
   // ISO 27001 Updates
   {
     regulation: "iso_27001",
-    title: "ISO 27001:2022 Transition Deadline Approaching - Action Required",
-    summary: "Organizations certified to ISO 27001:2013 must transition to the 2022 version by October 2025. Key changes include 11 new controls covering threat intelligence, cloud security, ICT readiness for business continuity, and physical security monitoring. Begin gap assessment immediately.",
+    title: "ISO 27001:2022 Transition Deadline Passed - Compliance Required",
+    summary: "Organizations certified to ISO 27001:2013 were required to transition to the 2022 version by October 2025. Key changes include 11 new controls covering threat intelligence, cloud security, ICT readiness for business continuity, and physical security monitoring. Organizations that have not transitioned must take immediate action.",
     impactLevel: "critical",
     effectiveDate: new Date("2025-10-31"),
     sourceUrl: "https://www.iso.org/standard/27001",
@@ -115,8 +115,8 @@ const sampleRegulatoryAlerts: InsertRegulatoryAlert[] = [
   // DORA Updates
   {
     regulation: "dora",
-    title: "DORA Compliance: ICT Risk Management Framework Requirements",
-    summary: "Financial entities must implement comprehensive ICT risk management frameworks under DORA by January 2025. Requirements include third-party risk assessment, incident classification and reporting, digital operational resilience testing, and threat-led penetration testing for significant entities.",
+    title: "DORA Compliance: ICT Risk Management Framework Now Enforced",
+    summary: "Financial entities must have comprehensive ICT risk management frameworks under DORA, effective January 2025. Requirements include third-party risk assessment, incident classification and reporting, digital operational resilience testing, and threat-led penetration testing for significant entities.",
     impactLevel: "critical",
     effectiveDate: new Date("2025-01-17"),
     sourceUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554",

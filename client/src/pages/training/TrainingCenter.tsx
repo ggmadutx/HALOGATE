@@ -77,10 +77,10 @@ const learningPaths: LearningPath[] = [
  description: "Required annual training for GDPR, CCPA, HIPAA compliance",
  icon: Award,
  color: "text-red-500",
- modules: ["annual-privacy-2025", "security-awareness-essentials"],
+ modules: ["annual-privacy-2026", "security-awareness-essentials"],
  estimatedHours: 2,
  badge: {
- name: "Compliance Certified 2025",
+ name: "Compliance Certified 2026",
  icon: Award,
  color: "bg-red-500"}},
  {

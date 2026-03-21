@@ -160,8 +160,8 @@ export const GLOBAL_REGULATIONS: Record<string, {
     breachWindow: 72,
     shredRequired: true,
   },
-  NDPR: {
-    name: "Nigeria Data Protection Regulation",
+  NDPA: {
+    name: "Nigeria Data Protection Act 2023",
     region: "Africa",
     scope: "Protects Nigerian citizens regardless of where data is processed",
     halogateChallenge: "Extraterritorial Reach: Must track data subjects by citizenship not location",
@@ -418,7 +418,7 @@ export const GLOBAL_REGULATIONS: Record<string, {
   DPA_NG: {
     name: "Nigeria Data Protection Act 2023",
     region: "Africa",
-    scope: "Nigerian citizens with NDPC oversight (supersedes NDPR)",
+    scope: "Nigerian citizens with NDPC oversight (supersedes former NDPR)",
     halogateChallenge: "NDPC Registration: Requires registration with Nigeria Data Protection Commission",
     consentModel: "opt_in",
     dataLocalization: "medium",
@@ -642,9 +642,9 @@ const POLICY_TEMPLATES: Record<string, { title: string; type: string; regulation
     { title: "South Africa Privacy Notice", type: "external_privacy", regulations: ["POPIA"] },
     { title: "Direct Marketing Consent Policy", type: "external_privacy", regulations: ["POPIA"] },
   ],
-  NDPR: [
-    { title: "Nigeria Data Protection Notice", type: "external_privacy", regulations: ["NDPR"] },
-    { title: "Nigerian Citizen Data Handling", type: "internal_data_protection", regulations: ["NDPR"] },
+  NDPA: [
+    { title: "Nigeria Data Protection Notice", type: "external_privacy", regulations: ["NDPA"] },
+    { title: "Nigerian Citizen Data Handling", type: "internal_data_protection", regulations: ["NDPA"] },
   ],
   PDPL: [
     { title: "Middle East Data Localization Policy", type: "data_retention", regulations: ["PDPL"] },
@@ -841,7 +841,7 @@ const CONTROL_DOMAINS: Record<string, string[]> = {
   "Privacy Act AU": ["individual_rights", "governance"],
   // Africa & Middle East
   POPIA: ["governance", "individual_rights", "consent_management"],
-  NDPR: ["governance", "data_management"],
+  NDPA: ["governance", "data_management"],
   PDPL: ["data_transfers", "data_management", "security"],
   // Frameworks
   SOC2: ["governance", "security", "data_management", "incident_management"],

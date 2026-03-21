@@ -50,7 +50,6 @@ import {
  CheckCircle2,
  XCircle,
  AlertCircle,
- Scan,
  MapPin,
  Play,
  Eye,
@@ -58,7 +57,6 @@ import {
  Settings,
  RefreshCw} from "lucide-react";
 import type { CookieCategory, ConsentRecord, CookieScanner, GeoConsentRule } from "@shared/schema";
-import { insertCookieCategorySchema } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";
 import {

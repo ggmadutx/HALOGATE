@@ -64,7 +64,7 @@ const deadlines: Deadline[] = [
  region: "European Union",
  penalty: "Up to EUR 10M or 5% of annual turnover",
  affectedEntities: ["Banks", "Crypto Exchanges", "Payment Providers", "Investment Firms"],
- status: "imminent",
+ status: "active",
  icon: Shield,
  requirements: [
  "ICT risk management framework",
@@ -87,7 +87,7 @@ const deadlines: Deadline[] = [
  region: "European Union",
  penalty: "Up to EUR 5M or 3% of annual turnover",
  affectedEntities: ["Crypto Exchanges", "Custodians", "Stablecoin Issuers", "Token Issuers"],
- status: "upcoming",
+ status: "active",
  icon: Coins,
  requirements: [
  "CASP authorization application",
@@ -110,7 +110,7 @@ const deadlines: Deadline[] = [
  region: "Global (FATF Members)",
  penalty: "License revocation, criminal penalties",
  affectedEntities: ["VASPs", "Crypto Exchanges", "Custodians"],
- status: "overdue",
+ status: "active",
  icon: Globe,
  requirements: [
  "Originator information collection",
@@ -133,7 +133,7 @@ const deadlines: Deadline[] = [
  region: "European Union",
  penalty: "Up to EUR 35M or 7% of global turnover",
  affectedEntities: ["AI System Providers", "Financial Institutions using AI", "Crypto firms with AI"],
- status: "upcoming",
+ status: "active",
  icon: Zap,
  requirements: [
  "AI risk classification",
@@ -156,7 +156,7 @@ const deadlines: Deadline[] = [
  region: "United States",
  penalty: "Enforcement actions, fines, registration revocation",
  affectedEntities: ["Investment Advisors", "Crypto Custodians", "Digital Asset Platforms"],
- status: "upcoming",
+ status: "active",
  icon: Building2,
  requirements: [
  "Qualified custodian requirements",

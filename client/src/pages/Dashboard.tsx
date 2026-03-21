@@ -28,9 +28,9 @@ import {
  Bot,
  Workflow,
  Brain,
- Blocks,
  Crown,
- CalendarDays} from "lucide-react";
+ CalendarDays,
+ Blocks} from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
 import { MilestoneNudge } from "@/components/ui/UpgradeNudge";
