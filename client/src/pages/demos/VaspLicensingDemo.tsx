@@ -79,6 +79,9 @@ const JURISDICTIONS = [
  { id: "US_FINCEN", name: "US/FinCEN", region: "Americas", flag: "US" },
  { id: "JP_JFSA", name: "Japan/JFSA", region: "Asia-Pacific", flag: "JP" },
  { id: "CH_FINMA", name: "Switzerland/FINMA", region: "Europe", flag: "CH" },
+ { id: "NG_SEC", name: "Nigeria/SEC", region: "Africa", flag: "NG" },
+ { id: "KE_CBK", name: "Kenya/CBK-CMA", region: "Africa", flag: "KE" },
+ { id: "ZA_FSCA", name: "South Africa/FSCA", region: "Africa", flag: "ZA" },
 ];
 
 function CodeBlock({ data, title }: { data: any; title?: string }) {

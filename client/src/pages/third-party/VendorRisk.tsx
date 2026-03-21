@@ -132,6 +132,10 @@ const JURISDICTIONS = [
  "Japan",
  "Brazil",
  "India",
+ "Nigeria",
+ "Kenya",
+ "South Africa",
+ "Ghana",
 ];
 
 const ASSESSMENT_TYPES = [

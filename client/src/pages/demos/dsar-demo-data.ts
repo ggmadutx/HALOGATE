@@ -48,6 +48,9 @@ export const JURISDICTIONS = [
   { id: "lgpd", name: "Brazil (LGPD)", deadline: 15, color: "bg-green-500/10 text-green-700" },
   { id: "pipeda", name: "Canada (PIPEDA)", deadline: 30, color: "bg-red-500/10 text-red-700" },
   { id: "popia", name: "South Africa (POPIA)", deadline: 30, color: "bg-orange-500/10 text-orange-700" },
+  { id: "ndpa", name: "Nigeria (NDPA)", deadline: 30, color: "bg-teal-500/10 text-teal-700" },
+  { id: "ke-dpa", name: "Kenya (KE-DPA)", deadline: 30, color: "bg-amber-500/10 text-amber-700" },
+  { id: "gh-dpa", name: "Ghana (GH-DPA)", deadline: 30, color: "bg-lime-500/10 text-lime-700" },
 ];
 
 export const CONNECTED_SYSTEMS = [

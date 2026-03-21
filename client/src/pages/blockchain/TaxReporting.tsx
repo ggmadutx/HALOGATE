@@ -155,6 +155,10 @@ const JURISDICTIONS = [
  { code: "JP", name: "Japan" },
  { code: "AU", name: "Australia" },
  { code: "CA", name: "Canada" },
+ { code: "NG", name: "Nigeria" },
+ { code: "KE", name: "Kenya" },
+ { code: "ZA", name: "South Africa" },
+ { code: "GH", name: "Ghana" },
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();

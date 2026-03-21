@@ -104,6 +104,10 @@ const JURISDICTIONS = [
  { value: "pdpa_singapore", label: "PDPA (Singapore)" },
  { value: "appi", label: "APPI (Japan)" },
  { value: "pipeda", label: "PIPEDA (Canada)" },
+ { value: "ndpa", label: "NDPA (Nigeria)" },
+ { value: "ke-dpa", label: "KE-DPA (Kenya)" },
+ { value: "popia", label: "POPIA (South Africa)" },
+ { value: "gh-dpa", label: "GH-DPA (Ghana)" },
 ];
 
 const incidentFormSchema = z.object({
