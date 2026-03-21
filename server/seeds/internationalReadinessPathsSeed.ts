@@ -1495,6 +1495,313 @@ const generateActionItems = (milestoneId: string): Omit<InsertPlaybookActionItem
 };
 
 // ============================================
+// 6. NIGERIA SEC/NDPA READINESS PATH
+// ============================================
+
+const nigeriaNdpaReadinessPath: InsertReadinessPath = {
+  frameworkId: 1,
+  businessType: "crypto_exchange",
+  name: "Nigeria SEC ARIP + NDPA Crypto Licensing Readiness Path (Sample)",
+  description: "Comprehensive 9-month readiness path for crypto businesses seeking SEC Nigeria VASP registration under the ARIP Rules 2024 and NDPA data protection compliance. Covers SEC licensing, NFIU AML/CFT requirements, NDPC data protection registration, and technology infrastructure audits. Sample path aligned with Nigerian regulatory requirements for virtual asset service providers.",
+  totalEstimatedDays: 270,
+  difficulty: "advanced",
+  prerequisites: ["Nigerian CAC-registered entity", "Business operations defined", "Compliance team designated", "Minimum NGN 500M capital identified"],
+  isActive: true,
+};
+
+const nigeriaNdpaScenario = {
+  id: "nigeria-sec-ndpa-readiness-001",
+  name: "Nigeria SEC ARIP + NDPA Licensing Playbook (Sample)",
+  description: "Step-by-step playbook for obtaining SEC Nigeria VASP registration and achieving NDPA compliance. Covers ARIP application, AML/CFT program development, NDPC registration, and technology infrastructure audit.",
+  companyType: "crypto_exchange",
+  userCount: 30,
+  durationMonths: 9,
+  targetMarkets: ["Nigeria", "West Africa"],
+  currentChallenges: ["sec-arip-registration", "ndpa-compliance", "nfiu-aml", "technology-audit"],
+  status: "not_started",
+};
+
+const nigeriaNdpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
+  {
+    scenarioId: "nigeria-sec-ndpa-readiness-001",
+    name: "Pre-Application Assessment & Entity Setup",
+    codename: "ASSESS",
+    description: "Conduct readiness assessment, confirm CAC registration, and determine VASP license category under SEC ARIP Rules.",
+    focus: "Entity readiness and regulatory gap analysis",
+    monthStart: 1,
+    monthEnd: 2,
+    orderIndex: 1,
+    status: "not_started",
+  },
+  {
+    scenarioId: "nigeria-sec-ndpa-readiness-001",
+    name: "AML/CFT Program Development (NFIU)",
+    codename: "AML",
+    description: "Develop comprehensive AML/CFT framework per NFIU requirements including CDD, transaction monitoring, STR filing, and travel rule implementation.",
+    focus: "Anti-money laundering controls and NFIU compliance",
+    monthStart: 2,
+    monthEnd: 4,
+    orderIndex: 2,
+    status: "not_started",
+  },
+  {
+    scenarioId: "nigeria-sec-ndpa-readiness-001",
+    name: "NDPA Data Protection Compliance",
+    codename: "NDPA",
+    description: "Implement Nigeria Data Protection Act requirements including NDPC registration, consent management, data subject rights procedures, and breach notification framework.",
+    focus: "Data protection and NDPC registration",
+    monthStart: 3,
+    monthEnd: 5,
+    orderIndex: 3,
+    status: "not_started",
+  },
+  {
+    scenarioId: "nigeria-sec-ndpa-readiness-001",
+    name: "Technology Infrastructure & Security Audit",
+    codename: "TECH",
+    description: "Prepare technology infrastructure for SEC audit requirements including cybersecurity framework, custody systems, and infrastructure resilience testing.",
+    focus: "Technology audit readiness and cybersecurity",
+    monthStart: 5,
+    monthEnd: 7,
+    orderIndex: 4,
+    status: "not_started",
+  },
+  {
+    scenarioId: "nigeria-sec-ndpa-readiness-001",
+    name: "SEC ARIP Application & Submission",
+    codename: "SUBMIT",
+    description: "Compile and submit complete SEC ARIP application with supporting documentation, capital adequacy proof, insurance bonds, and board resolutions.",
+    focus: "Application compilation and SEC submission",
+    monthStart: 7,
+    monthEnd: 9,
+    orderIndex: 5,
+    status: "not_started",
+  },
+];
+
+const generateNigeriaNdpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+  const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
+    1: [
+      { phaseId, name: "Confirm CAC Registration Status", description: "Verify Company registration with Corporate Affairs Commission and ensure compliance with SEC entity requirements.", expectedOutcome: "Confirmed CAC registration with required share capital structure", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Complete ARIP Gap Analysis", description: "Conduct gap analysis against SEC ARIP Rules 2024 requirements for VASP registration.", expectedOutcome: "Gap analysis report with prioritized remediation roadmap", linkedFeature: "/compliance-gap-assessment", orderIndex: 2, status: "not_started" },
+      { phaseId, name: "Capital Adequacy Assessment", description: "Verify minimum NGN 500M capital requirement and prepare proof of funds documentation.", expectedOutcome: "Capital adequacy documentation package ready", linkedFeature: "/regional-compliance", orderIndex: 3, status: "not_started" },
+    ],
+    2: [
+      { phaseId, name: "Develop AML/CFT Policy (NFIU)", description: "Create AML/CFT policy aligned with NFIU requirements and SEC ARIP anti-money laundering provisions.", expectedOutcome: "Board-approved AML/CFT policy document", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Implement CDD/KYC Procedures", description: "Design customer due diligence and Know Your Customer procedures per NFIU and SEC requirements.", expectedOutcome: "CDD/KYC procedures documented and operationalized", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+      { phaseId, name: "Set Up Transaction Monitoring", description: "Implement transaction monitoring and STR filing infrastructure for NFIU compliance.", expectedOutcome: "Transaction monitoring system operational with STR workflow", linkedFeature: "/blockchain", orderIndex: 3, status: "not_started" },
+    ],
+    3: [
+      { phaseId, name: "Register with NDPC", description: "Complete registration with Nigeria Data Protection Commission as data controller.", expectedOutcome: "NDPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Implement Consent Management", description: "Deploy consent management framework for user data collection per NDPA requirements.", expectedOutcome: "Consent management system with audit trail", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
+      { phaseId, name: "Establish Breach Notification Process", description: "Create 72-hour breach notification procedure per NDPA Article 40 requirements.", expectedOutcome: "Breach notification SOP with contact templates", linkedFeature: "/breach-management", orderIndex: 3, status: "not_started" },
+    ],
+    4: [
+      { phaseId, name: "Cybersecurity Framework Implementation", description: "Implement cybersecurity controls per SEC technology audit requirements.", expectedOutcome: "Documented cybersecurity framework with evidence", linkedFeature: "/evidence", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Custody System Audit Preparation", description: "Prepare custody and asset segregation systems for SEC technology infrastructure audit.", expectedOutcome: "Custody system documentation and test results", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+    ],
+    5: [
+      { phaseId, name: "Compile Application Package", description: "Assemble all required documents including business plan, compliance policies, and financial statements for SEC submission.", expectedOutcome: "Complete ARIP application package ready for submission", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Board Resolution & Final Sign-off", description: "Obtain board resolution approving VASP registration application and designating compliance officers.", expectedOutcome: "Signed board resolution and authorized signatory documentation", linkedFeature: "/policies", orderIndex: 2, status: "not_started" },
+    ],
+  };
+  return milestonesByPhase[phaseIndex] || [];
+};
+
+// ============================================
+// 7. SOUTH AFRICA FSCA/POPIA READINESS PATH
+// ============================================
+
+const southAfricaFscaReadinessPath: InsertReadinessPath = {
+  frameworkId: 1,
+  businessType: "crypto_exchange",
+  name: "South Africa FSCA + POPIA Crypto Licensing Readiness Path (Sample)",
+  description: "Comprehensive 6-month readiness path for crypto businesses seeking FSCA FAIS license for crypto asset services and POPIA compliance in South Africa. Covers FAIS licensing, FIC Act AML requirements, POPIA data protection, and Information Regulator registration. Sample path aligned with FSCA regulatory requirements.",
+  totalEstimatedDays: 180,
+  difficulty: "intermediate",
+  prerequisites: ["South African CIPC-registered entity", "Key Individual identified for RE exam", "Minimum ZAR 1M capital available", "Professional indemnity insurance arranged"],
+  isActive: true,
+};
+
+const southAfricaFscaScenario = {
+  id: "south-africa-fsca-popia-readiness-001",
+  name: "South Africa FSCA + POPIA Licensing Playbook (Sample)",
+  description: "Step-by-step playbook for obtaining FSCA FAIS license for crypto asset services and achieving POPIA compliance. Covers FAIS application, FIC Act AML program, POPIA implementation, and Information Regulator registration.",
+  companyType: "crypto_exchange",
+  userCount: 25,
+  durationMonths: 6,
+  targetMarkets: ["South Africa", "Southern Africa"],
+  currentChallenges: ["fsca-fais-license", "popia-compliance", "fic-aml", "re-examination"],
+  status: "not_started",
+};
+
+const southAfricaFscaPhases: Omit<InsertPlaybookPhase, "id">[] = [
+  {
+    scenarioId: "south-africa-fsca-popia-readiness-001",
+    name: "Key Individual Preparation & RE Exam",
+    codename: "KI-PREP",
+    description: "Prepare Key Individual for Regulatory Examination (RE) and confirm FAIS license category requirements.",
+    focus: "Key Individual qualification and license category determination",
+    monthStart: 1,
+    monthEnd: 2,
+    orderIndex: 1,
+    status: "not_started",
+  },
+  {
+    scenarioId: "south-africa-fsca-popia-readiness-001",
+    name: "FIC Act AML/CFT Program",
+    codename: "FIC",
+    description: "Develop FIC Act-compliant AML/CFT program including risk management, CDD procedures, and STR filing processes.",
+    focus: "FIC Act compliance and AML controls",
+    monthStart: 2,
+    monthEnd: 3,
+    orderIndex: 2,
+    status: "not_started",
+  },
+  {
+    scenarioId: "south-africa-fsca-popia-readiness-001",
+    name: "POPIA Implementation",
+    codename: "POPIA",
+    description: "Implement POPIA requirements including Information Officer registration, consent management, and data subject participation mechanisms.",
+    focus: "Data protection and Information Regulator compliance",
+    monthStart: 2,
+    monthEnd: 4,
+    orderIndex: 3,
+    status: "not_started",
+  },
+  {
+    scenarioId: "south-africa-fsca-popia-readiness-001",
+    name: "FAIS License Application",
+    codename: "FAIS",
+    description: "Compile and submit FAIS Category I license application for crypto asset services with all supporting documentation.",
+    focus: "License application and FSCA submission",
+    monthStart: 4,
+    monthEnd: 6,
+    orderIndex: 4,
+    status: "not_started",
+  },
+];
+
+const generateSouthAfricaFscaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+  const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
+    1: [
+      { phaseId, name: "RE Exam Registration & Study", description: "Register Key Individual for FSCA Regulatory Examination and begin study program.", expectedOutcome: "RE exam scheduled with structured study plan", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Determine FAIS License Category", description: "Confirm Category I license requirements for crypto asset advisory and intermediary services.", expectedOutcome: "License category confirmed with requirements checklist", linkedFeature: "/compliance-gap-assessment", orderIndex: 2, status: "not_started" },
+    ],
+    2: [
+      { phaseId, name: "Develop FIC Act Risk Program", description: "Create Risk Management and Compliance Programme (RMCP) per FIC Act requirements.", expectedOutcome: "Board-approved RMCP document filed with FIC", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Implement Travel Rule (ZAR 25K)", description: "Set up travel rule compliance for transactions exceeding ZAR 25,000 threshold per FIC Act.", expectedOutcome: "Travel rule system operational with threshold monitoring", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+    ],
+    3: [
+      { phaseId, name: "Register Information Officer", description: "Register Information Officer with Information Regulator as required by POPIA Section 55.", expectedOutcome: "Information Officer registration confirmed", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Implement Data Subject Rights", description: "Deploy data subject access request handling per POPIA Section 23 participation rights.", expectedOutcome: "DSAR handling process with SLA tracking", linkedFeature: "/dsar-management", orderIndex: 2, status: "not_started" },
+      { phaseId, name: "POPIA Breach Notification Setup", description: "Establish breach notification process to Information Regulator and affected data subjects.", expectedOutcome: "Breach notification SOP with IR contact details", linkedFeature: "/breach-management", orderIndex: 3, status: "not_started" },
+    ],
+    4: [
+      { phaseId, name: "Compile FAIS Application", description: "Assemble complete FAIS license application with financial statements, PI insurance, and compliance documentation.", expectedOutcome: "Complete FAIS application package submitted to FSCA", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "CPD Program Setup", description: "Establish Continuous Professional Development program for Key Individual and representatives.", expectedOutcome: "CPD tracking system with annual hour requirements documented", linkedFeature: "/training", orderIndex: 2, status: "not_started" },
+    ],
+  };
+  return milestonesByPhase[phaseIndex] || [];
+};
+
+// ============================================
+// 8. KENYA VASP/DPA READINESS PATH
+// ============================================
+
+const kenyaDpaReadinessPath: InsertReadinessPath = {
+  frameworkId: 1,
+  businessType: "crypto_exchange",
+  name: "Kenya VASP Act + DPA Crypto Licensing Readiness Path (Sample)",
+  description: "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Kenya's VASP Act 2025 and DPA 2019 compliance. Covers CBK/CMA registration, POCAMLA AML requirements, ODPC data protection registration, and the 10% excise duty on crypto transaction fees. Sample path aligned with Kenyan regulatory requirements.",
+  totalEstimatedDays: 180,
+  difficulty: "intermediate",
+  prerequisites: ["Kenyan registered entity", "Compliance officer designated", "Capital adequacy confirmed", "Legal counsel engaged"],
+  isActive: true,
+};
+
+const kenyaDpaScenario = {
+  id: "kenya-vasp-dpa-readiness-001",
+  name: "Kenya VASP Act + DPA Licensing Playbook (Sample)",
+  description: "Step-by-step playbook for obtaining VASP license under Kenya's regulatory framework and achieving DPA 2019 compliance. Covers VASP registration, POCAMLA AML program, ODPC registration, and excise duty implementation.",
+  companyType: "crypto_exchange",
+  userCount: 20,
+  durationMonths: 6,
+  targetMarkets: ["Kenya", "East Africa"],
+  currentChallenges: ["vasp-licensing", "dpa-compliance", "pocamla-aml", "excise-duty"],
+  status: "not_started",
+};
+
+const kenyaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
+  {
+    scenarioId: "kenya-vasp-dpa-readiness-001",
+    name: "Regulatory Assessment & Entity Review",
+    codename: "ASSESS",
+    description: "Conduct readiness assessment, confirm entity registration requirements, and determine VASP license category under the VASP Act 2025.",
+    focus: "Regulatory gap analysis and entity compliance",
+    monthStart: 1,
+    monthEnd: 2,
+    orderIndex: 1,
+    status: "not_started",
+  },
+  {
+    scenarioId: "kenya-vasp-dpa-readiness-001",
+    name: "POCAMLA AML/CFT Program",
+    codename: "AML",
+    description: "Develop AML/CFT program compliant with POCAMLA 2009 including CDD, transaction monitoring, and FRC reporting.",
+    focus: "Anti-money laundering and FRC compliance",
+    monthStart: 2,
+    monthEnd: 3,
+    orderIndex: 2,
+    status: "not_started",
+  },
+  {
+    scenarioId: "kenya-vasp-dpa-readiness-001",
+    name: "DPA 2019 Compliance & ODPC Registration",
+    codename: "DPA",
+    description: "Implement Kenya DPA 2019 requirements including ODPC registration, consent management, and data protection officer appointment.",
+    focus: "Data protection and ODPC compliance",
+    monthStart: 3,
+    monthEnd: 4,
+    orderIndex: 3,
+    status: "not_started",
+  },
+  {
+    scenarioId: "kenya-vasp-dpa-readiness-001",
+    name: "VASP License Application & Excise Duty",
+    codename: "LICENSE",
+    description: "Submit VASP license application and implement 10% excise duty collection on crypto transaction fees per Finance Act provisions.",
+    focus: "License submission and tax compliance",
+    monthStart: 4,
+    monthEnd: 6,
+    orderIndex: 4,
+    status: "not_started",
+  },
+];
+
+const generateKenyaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+  const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
+    1: [
+      { phaseId, name: "VASP Act Gap Analysis", description: "Conduct comprehensive gap analysis against VASP Act 2025 licensing requirements.", expectedOutcome: "Gap analysis report with remediation plan", linkedFeature: "/compliance-gap-assessment", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Fit & Proper Assessment", description: "Prepare directors for fit and proper declarations required by CBK/CMA.", expectedOutcome: "Director declarations and Certificates of Good Conduct obtained", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+    ],
+    2: [
+      { phaseId, name: "POCAMLA AML Policy", description: "Create AML/CFT policy aligned with POCAMLA 2009 and FRC reporting requirements.", expectedOutcome: "Board-approved AML/CFT policy with FRC filing procedures", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Travel Rule Implementation", description: "Implement travel rule compliance for all virtual asset transfers per FRC guidance.", expectedOutcome: "Travel rule system with originator/beneficiary data collection", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+    ],
+    3: [
+      { phaseId, name: "ODPC Registration", description: "Register as data controller/processor with the Office of the Data Protection Commissioner.", expectedOutcome: "ODPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "DPA Consent Framework", description: "Implement consent management per DPA 2019 requirements for user data collection.", expectedOutcome: "Consent management system operational", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
+    ],
+    4: [
+      { phaseId, name: "VASP License Submission", description: "Compile and submit complete VASP license application to CBK/CMA.", expectedOutcome: "License application submitted with acknowledgment received", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Excise Duty Integration", description: "Implement 10% excise duty calculation and collection on crypto transaction fees per Finance Act.", expectedOutcome: "Excise duty collection system with KRA reporting", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+    ],
+  };
+  return milestonesByPhase[phaseIndex] || [];
+};
+
+// ============================================
 // FRAMEWORK LOOKUP/CREATION HELPER
 // ============================================
 
@@ -1591,6 +1898,38 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
 
     logger.info(`[Seed] Framework IDs - Singapore: ${singaporeFrameworkId}, UAE: ${uaeFrameworkId}, Hong Kong: ${hongKongFrameworkId}, Japan: ${japanFrameworkId}, APAC Combined: ${apacCombinedFrameworkId}`);
 
+    const nigeriaFrameworkId = await getOrCreateFramework(
+      "NG-SEC-NDPA",
+      "Nigeria SEC ARIP + NDPA",
+      "blockchain_specific",
+      "Nigerian regulatory framework combining SEC ARIP Rules 2024 for VASP registration and Nigeria Data Protection Act 2023 compliance.",
+      "Nigeria",
+      9,
+      80
+    );
+
+    const southAfricaFrameworkId = await getOrCreateFramework(
+      "ZA-FSCA-POPIA",
+      "South Africa FSCA FAIS + POPIA",
+      "blockchain_specific",
+      "South African regulatory framework combining FSCA FAIS licensing for crypto asset services and Protection of Personal Information Act compliance.",
+      "South Africa",
+      6,
+      82
+    );
+
+    const kenyaFrameworkId = await getOrCreateFramework(
+      "KE-VASP-DPA",
+      "Kenya VASP Act + DPA 2019",
+      "blockchain_specific",
+      "Kenyan regulatory framework combining VASP Act 2025 licensing requirements and Data Protection Act 2019 compliance for crypto businesses.",
+      "Kenya",
+      6,
+      68
+    );
+
+    logger.info(`[Seed] African Framework IDs - Nigeria: ${nigeriaFrameworkId}, South Africa: ${southAfricaFrameworkId}, Kenya: ${kenyaFrameworkId}`);
+
     // ============================================
     // SEED READINESS PATHS
     // ============================================
@@ -1624,6 +1963,24 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
         scenario: apacExpansionScenario, 
         phases: apacExpansionPhases, 
         milestoneGenerator: generateApacExpansionMilestones 
+      },
+      { 
+        path: { ...nigeriaNdpaReadinessPath, frameworkId: nigeriaFrameworkId }, 
+        scenario: nigeriaNdpaScenario, 
+        phases: nigeriaNdpaPhases, 
+        milestoneGenerator: generateNigeriaNdpaMilestones 
+      },
+      { 
+        path: { ...southAfricaFscaReadinessPath, frameworkId: southAfricaFrameworkId }, 
+        scenario: southAfricaFscaScenario, 
+        phases: southAfricaFscaPhases, 
+        milestoneGenerator: generateSouthAfricaFscaMilestones 
+      },
+      { 
+        path: { ...kenyaDpaReadinessPath, frameworkId: kenyaFrameworkId }, 
+        scenario: kenyaDpaScenario, 
+        phases: kenyaDpaPhases, 
+        milestoneGenerator: generateKenyaDpaMilestones 
       },
     ];
 
@@ -1691,7 +2048,7 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       }
     }
 
-    logger.info("[Seed] International Readiness Paths (APAC) seeding complete.");
+    logger.info("[Seed] International Readiness Paths (APAC + Africa) seeding complete.");
   } catch (error) {
     logger.error("[Seed] Error seeding International Readiness Paths:", error);
     throw error;

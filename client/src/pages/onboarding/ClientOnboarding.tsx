@@ -73,6 +73,11 @@ const FRAMEWORKS = [
  { id: "casp_esma", label: "CASP/ESMA", description: "Crypto-Asset Service Provider Regulation", category: "regulatory" as const },
  { id: "genius_act", label: "GENIUS Act", description: "US Stablecoin Regulation Framework", category: "financial" as const },
  { id: "occ_banking", label: "OCC Banking", description: "Office of Comptroller of Currency Standards", category: "financial" as const },
+ { id: "ndpa", label: "NDPA", description: "Nigeria Data Protection Act 2023", category: "privacy" as const },
+ { id: "popia", label: "POPIA", description: "South Africa Protection of Personal Information Act", category: "privacy" as const },
+ { id: "ke_dpa", label: "Kenya DPA", description: "Kenya Data Protection Act 2019", category: "privacy" as const },
+ { id: "ng_sec_vasp", label: "Nigeria SEC VASP", description: "SEC ARIP Registration for Virtual Asset Providers", category: "regulatory" as const },
+ { id: "za_fsca", label: "FSCA Crypto", description: "South Africa Financial Sector Conduct Authority", category: "regulatory" as const },
 ];
 
 const JURISDICTIONS = [
@@ -89,6 +94,10 @@ const JURISDICTIONS = [
  { id: "uae", label: "UAE (VARA/DFSA)", frameworks: ["iso27001", "casp_esma"] },
  { id: "cayman_islands", label: "Cayman Islands", frameworks: ["iso27001", "occ_banking"] },
  { id: "bermuda", label: "Bermuda (BMA)", frameworks: ["iso27001", "casp_esma"] },
+ { id: "nigeria", label: "Nigeria (SEC/NDPC)", frameworks: ["ndpa", "ng_sec_vasp", "iso27001"] },
+ { id: "south_africa", label: "South Africa (FSCA/InfoReg)", frameworks: ["popia", "za_fsca", "iso27001"] },
+ { id: "kenya", label: "Kenya (CBK/ODPC)", frameworks: ["ke_dpa", "iso27001"] },
+ { id: "ghana", label: "Ghana (DPC)", frameworks: ["iso27001"] },
 ];
 
 const MATURITY_LEVELS = [

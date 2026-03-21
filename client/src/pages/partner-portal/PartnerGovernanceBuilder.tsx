@@ -119,6 +119,10 @@ const jurisdictions = [
  { value: "singapore", label: "Singapore" },
  { value: "switzerland", label: "Switzerland" },
  { value: "uae", label: "UAE" },
+ { value: "nigeria", label: "Nigeria" },
+ { value: "south_africa", label: "South Africa" },
+ { value: "kenya", label: "Kenya" },
+ { value: "ghana", label: "Ghana" },
 ];
 
 const regulatoryFrameworks = [
@@ -130,6 +134,11 @@ const regulatoryFrameworks = [
  { id: "vasp", label: "VASP Requirements", description: "Virtual Asset Service Provider" },
  { id: "travel-rule", label: "Travel Rule", description: "FATF Travel Rule Compliance" },
  { id: "defi-custom", label: "Custom DeFi Framework", description: "Custom framework for DeFi protocols" },
+ { id: "ndpa", label: "NDPA (Nigeria)", description: "Nigeria Data Protection Act 2023" },
+ { id: "popia", label: "POPIA (South Africa)", description: "Protection of Personal Information Act" },
+ { id: "ke-dpa", label: "KE-DPA (Kenya)", description: "Kenya Data Protection Act 2019" },
+ { id: "ng-sec-vasp", label: "Nigeria SEC VASP", description: "SEC ARIP Registration Requirements" },
+ { id: "za-fsca", label: "FSCA Crypto (SA)", description: "Financial Sector Conduct Authority Crypto Declaration" },
 ];
 
 const industryVerticals = [

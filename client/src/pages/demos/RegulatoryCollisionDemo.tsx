@@ -79,6 +79,9 @@ const initialRegulations: Regulation[] = [
  { id: "hipaa", name: "Health Insurance Portability and Accountability Act", shortName: "HIPAA", jurisdiction: "United States", selected: false, icon: Shield },
  { id: "mica", name: "Markets in Crypto-Assets Regulation", shortName: "MiCA", jurisdiction: "European Union", selected: false, icon: Scale },
  { id: "dora", name: "Digital Operational Resilience Act", shortName: "DORA", jurisdiction: "European Union", selected: false, icon: Lock },
+ { id: "ndpa", name: "Nigeria Data Protection Act", shortName: "NDPA", jurisdiction: "Nigeria", selected: false, icon: Globe },
+ { id: "popia", name: "Protection of Personal Information Act", shortName: "POPIA", jurisdiction: "South Africa", selected: false, icon: Globe },
+ { id: "ke-dpa", name: "Kenya Data Protection Act", shortName: "KE-DPA", jurisdiction: "Kenya", selected: false, icon: Globe },
 ];
 
 const collisionDatabase: Collision[] = [

@@ -47,6 +47,9 @@ const JURISDICTION_THRESHOLDS = [
  { jurisdiction: "South Korea", currency: "KRW", threshold: 1000000, notes: "FSC regulation (approx. $750)" },
  { jurisdiction: "Switzerland", currency: "CHF", threshold: 1000, notes: "FINMA guidance" },
  { jurisdiction: "Canada", currency: "CAD", threshold: 1000, notes: "FINTRAC amendments" },
+ { jurisdiction: "South Africa", currency: "ZAR", threshold: 25000, notes: "FIC Act / FSCA crypto declaration" },
+ { jurisdiction: "Nigeria", currency: "NGN", threshold: 0, notes: "SEC ARIP / NFIU travel rule — no de minimis" },
+ { jurisdiction: "Kenya", currency: "KES", threshold: 0, notes: "FRC / VASP Act 2025 — no threshold specified" },
 ];
 
 interface Transfer {

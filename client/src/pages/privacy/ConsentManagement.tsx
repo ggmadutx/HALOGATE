@@ -105,6 +105,9 @@ const FRAMEWORK_COLORS: Record<string, { bg: string; text: string }> = {
  ccpa: { bg: "bg-purple-500/10 dark:bg-purple-500/20", text: "text-purple-700 dark:text-purple-400" },
  lgpd: { bg: "bg-green-500/10 dark:bg-green-500/20", text: "text-green-700 dark:text-green-400" },
  popia: { bg: "bg-orange-500/10 dark:bg-orange-500/20", text: "text-orange-700 dark:text-orange-400" },
+ ndpa: { bg: "bg-teal-500/10 dark:bg-teal-500/20", text: "text-teal-700 dark:text-teal-400" },
+ "ke-dpa": { bg: "bg-amber-500/10 dark:bg-amber-500/20", text: "text-amber-700 dark:text-amber-400" },
+ "gh-dpa": { bg: "bg-lime-500/10 dark:bg-lime-500/20", text: "text-lime-700 dark:text-lime-400" },
  custom: { bg: "bg-muted", text: "text-muted-foreground" }};
 
 const CONSENT_MODEL_COLORS: Record<string, { bg: string; text: string }> = {
@@ -131,7 +134,7 @@ const scannerFormSchema = z.object({
 const geoRuleFormSchema = z.object({
  regionCode: z.string().min(1, "Region code is required"),
  regionName: z.string().optional(),
- framework: z.enum(["gdpr", "ccpa", "lgpd", "popia", "custom"]).default("custom"),
+ framework: z.enum(["gdpr", "ccpa", "lgpd", "popia", "ndpa", "ke-dpa", "gh-dpa", "custom"]).default("custom"),
  consentModel: z.enum(["opt_in", "opt_out", "notice_only"]).default("opt_in"),
  priority: z.number().int().min(0).default(0)});
 
@@ -479,7 +482,7 @@ export default function ConsentManagement() {
  geoRuleForm.reset({
  regionCode: rule.regionCode,
  regionName: rule.regionName || "",
- framework: rule.framework as "gdpr" | "ccpa" | "lgpd" | "popia" | "custom",
+ framework: rule.framework as "gdpr" | "ccpa" | "lgpd" | "popia" | "ndpa" | "ke-dpa" | "gh-dpa" | "custom",
  consentModel: rule.consentModel as "opt_in" | "opt_out" | "notice_only",
  priority: rule.priority || 0});
  setIsGeoRuleDialogOpen(true);
@@ -1017,7 +1020,7 @@ export default function ConsentManagement() {
  control={geoRuleForm.control}
  name="framework"
  render={({ field }) => (
- <FormItem> <FormLabel>Framework</FormLabel> <Select onValueChange={field.onChange} value={field.value}> <FormControl> <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> </FormControl> <SelectContent> <SelectItem value="gdpr">GDPR</SelectItem> <SelectItem value="ccpa">CCPA</SelectItem> <SelectItem value="lgpd">LGPD</SelectItem> <SelectItem value="popia">POPIA</SelectItem> <SelectItem value="custom">Custom</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )}
+ <FormItem> <FormLabel>Framework</FormLabel> <Select onValueChange={field.onChange} value={field.value}> <FormControl> <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> </FormControl> <SelectContent> <SelectItem value="gdpr">GDPR</SelectItem> <SelectItem value="ccpa">CCPA</SelectItem> <SelectItem value="lgpd">LGPD</SelectItem> <SelectItem value="popia">POPIA</SelectItem> <SelectItem value="ndpa">NDPA (Nigeria)</SelectItem> <SelectItem value="ke-dpa">KE-DPA (Kenya)</SelectItem> <SelectItem value="gh-dpa">GH-DPA (Ghana)</SelectItem> <SelectItem value="custom">Custom</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )}
  /> <FormField
  control={geoRuleForm.control}
  name="consentModel"

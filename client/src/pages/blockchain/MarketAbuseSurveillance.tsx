@@ -283,6 +283,24 @@ const SEED_SAR_FILINGS: SarFiling[] = [
  status: "draft",
  submittedAt: null,
  jurisdiction: "EU - MiCA"},
+ {
+ id: "sar-004",
+ referenceNumber: "SAR-2026-00148",
+ alertId: "alert-003",
+ filingType: "STR",
+ status: "submitted",
+ submittedAt: "2026-01-06T09:00:00Z",
+ jurisdiction: "NG - SEC/NFIU",
+ narrative: "Suspicious layered transactions through unregistered VASP originating from high-risk wallet cluster..."},
+ {
+ id: "sar-005",
+ referenceNumber: "SAR-2026-00151",
+ alertId: "alert-005",
+ filingType: "STR",
+ status: "draft",
+ submittedAt: null,
+ jurisdiction: "ZA - FIC/FSCA",
+ narrative: "Unusual cross-border transfer pattern exceeding ZAR 25K threshold without travel rule data..."},
 ];
 
 const SEED_INVESTIGATIONS: Investigation[] = [

@@ -58,6 +58,7 @@ export type FrameworkRegion =
   | 'apac'
   | 'latam'
   | 'mena'
+  | 'africa'
   | 'us-state';
 
 /**
@@ -89,7 +90,8 @@ export type BusinessType =
   | 'saas_provider'
   | 'consulting'
   | 'retail'
-  | 'government_contractor';
+  | 'government_contractor'
+  | 'fintech';
 
 /**
  * All regulatory frameworks supported by the platform
@@ -386,6 +388,135 @@ export const REGULATORY_FRAMEWORKS: Framework[] = [
     renewalPeriod: 'Ongoing conformity assessment',
     enforcementBody: 'National AI Authorities and European AI Office',
     maxPenalty: '€35M or 7% of global annual turnover'
+  },
+
+  // African Privacy & Data Protection Frameworks
+  {
+    id: 'ng-ndpa',
+    name: 'Nigeria Data Protection Act 2023',
+    shortName: 'NDPA',
+    region: 'africa',
+    effectiveDate: '2023-06-12',
+    description: 'Nigeria\'s comprehensive data protection law establishing the Nigeria Data Protection Commission (NDPC) and setting requirements for processing personal data of Nigerian residents, including data breach notification, data subject rights, and cross-border transfer restrictions.',
+    keyRequirements: [
+      'Data controller/processor registration with NDPC',
+      'Lawful basis for processing personal data',
+      'Data subject rights (access, rectification, deletion)',
+      'Data breach notification within 72 hours',
+      'Data Protection Impact Assessments',
+      'Cross-border transfer adequacy assessment',
+      'Consent management and record-keeping',
+      'Data Protection Officer appointment',
+      'Annual compliance audit filing'
+    ],
+    controlCount: 45,
+    applicableBusinessTypes: ['crypto_exchange', 'fintech', 'technology_company', 'payment_processor'],
+    category: 'privacy',
+    certificationRequired: false,
+    enforcementBody: 'Nigeria Data Protection Commission (NDPC)',
+    maxPenalty: 'NGN 10M or 2% of annual gross revenue'
+  },
+  {
+    id: 'za-popia',
+    name: 'South Africa Protection of Personal Information Act',
+    shortName: 'POPIA',
+    region: 'africa',
+    effectiveDate: '2021-07-01',
+    description: 'South Africa\'s comprehensive data protection law modeled on EU GDPR principles, governing the processing of personal information by public and private bodies, enforced by the Information Regulator.',
+    keyRequirements: [
+      'Conditions for lawful processing',
+      'Data subject participation rights',
+      'Information Officer registration',
+      'Security safeguards for personal information',
+      'Prior authorization for special personal information',
+      'Cross-border transfer restrictions',
+      'Direct marketing consent requirements',
+      'Data breach notification to Information Regulator',
+      'Processing limitation and purpose specification'
+    ],
+    controlCount: 52,
+    applicableBusinessTypes: ['crypto_exchange', 'fintech', 'technology_company', 'financial_institution'],
+    category: 'privacy',
+    certificationRequired: false,
+    enforcementBody: 'Information Regulator (South Africa)',
+    maxPenalty: 'ZAR 10M fine or imprisonment up to 10 years'
+  },
+  {
+    id: 'ke-dpa',
+    name: 'Kenya Data Protection Act 2019',
+    shortName: 'KE-DPA',
+    region: 'africa',
+    effectiveDate: '2019-11-08',
+    description: 'Kenya\'s data protection legislation establishing the Office of the Data Protection Commissioner (ODPC) and governing the collection, processing, and storage of personal data within Kenya.',
+    keyRequirements: [
+      'Data controller/processor registration with ODPC',
+      'Consent requirements for data collection',
+      'Data subject rights (access, correction, deletion)',
+      'Data breach notification obligations',
+      'Data Protection Impact Assessments',
+      'Cross-border data transfer safeguards',
+      'Appointment of Data Protection Officer',
+      'Data processing agreements with third parties',
+      'Record-keeping for processing activities'
+    ],
+    controlCount: 38,
+    applicableBusinessTypes: ['crypto_exchange', 'fintech', 'technology_company', 'payment_processor'],
+    category: 'privacy',
+    certificationRequired: false,
+    enforcementBody: 'Office of the Data Protection Commissioner (ODPC)',
+    maxPenalty: 'KES 5M or 1% of annual turnover'
+  },
+  {
+    id: 'ng-sec-vasp',
+    name: 'Nigeria SEC ARIP VASP Rules 2024',
+    shortName: 'NG-SEC VASP',
+    region: 'africa',
+    effectiveDate: '2024-06-01',
+    description: 'SEC Nigeria rules on issuance, offering, and custody of digital assets, establishing registration and operational requirements for Virtual Asset Service Providers operating in Nigeria.',
+    keyRequirements: [
+      'SEC VASP registration and licensing',
+      'Minimum capital requirements (NGN 500M)',
+      'AML/CFT program per NFIU requirements',
+      'Custody and segregation of client assets',
+      'Technology infrastructure audit',
+      'Insurance/fidelity bond coverage',
+      'Monthly regulatory reporting',
+      'Market conduct and fair dealing rules',
+      'Investor protection mechanisms'
+    ],
+    controlCount: 35,
+    applicableBusinessTypes: ['crypto_exchange', 'custodian', 'defi_protocol'],
+    category: 'blockchain',
+    certificationRequired: true,
+    renewalPeriod: 'Annual renewal with SEC',
+    enforcementBody: 'Securities and Exchange Commission Nigeria',
+    maxPenalty: 'License revocation + NGN 25M fine'
+  },
+  {
+    id: 'za-fsca',
+    name: 'South Africa FSCA Crypto Declaration',
+    shortName: 'ZA-FSCA',
+    region: 'africa',
+    effectiveDate: '2022-10-19',
+    description: 'FSCA declaration of crypto assets as financial products under the FAIS Act, requiring crypto service providers to obtain FAIS licenses and comply with FIC Act AML obligations.',
+    keyRequirements: [
+      'FAIS Category I license application',
+      'Key Individual RE examination',
+      'Capital adequacy requirements (ZAR 1M+)',
+      'Professional indemnity insurance',
+      'FIC Act compliance (AML/CFT)',
+      'Travel Rule (ZAR 25,000 threshold)',
+      'Continuous Professional Development',
+      'FSCA conduct standards compliance',
+      'Client asset segregation'
+    ],
+    controlCount: 30,
+    applicableBusinessTypes: ['crypto_exchange', 'custodian', 'payment_processor'],
+    category: 'blockchain',
+    certificationRequired: true,
+    renewalPeriod: 'Annual FAIS license renewal',
+    enforcementBody: 'Financial Sector Conduct Authority (FSCA)',
+    maxPenalty: 'License revocation + ZAR 10M administrative penalty'
   }
 ];
 
@@ -593,6 +724,7 @@ export const REGION_DISPLAY_NAMES: Record<FrameworkRegion, string> = {
   apac: 'Asia-Pacific',
   latam: 'Latin America',
   mena: 'Middle East & North Africa',
+  africa: 'Sub-Saharan Africa',
   'us-state': 'US State'
 };
 
@@ -781,6 +913,7 @@ export function getFrameworkStats(): {
     apac: 0,
     latam: 0,
     mena: 0,
+    africa: 0,
     'us-state': 0
   };
 
