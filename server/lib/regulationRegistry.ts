@@ -326,6 +326,98 @@ REGULATION_REGISTRY.set("POPIA", {
   },
 });
 
+REGULATION_REGISTRY.set("NDPA", {
+  name: "Nigeria Data Protection Act 2023",
+  description: "Nigerian data protection law (replacing NDPR 2019) – Sections 1-64",
+  maxArticleNum: 64,
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+    /\bPart\s+([IVX]+)/gi,
+  ],
+  validate(code: string): boolean {
+    const m = code.match(/(\d+)/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      return num >= 1 && num <= 64;
+    }
+    return true;
+  },
+});
+
+REGULATION_REGISTRY.set("KE-DPA", {
+  name: "Kenya Data Protection Act 2019",
+  description: "Kenyan data protection law – Sections 1-72",
+  maxArticleNum: 72,
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+  ],
+  validate(code: string): boolean {
+    const m = code.match(/(\d+)/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      return num >= 1 && num <= 72;
+    }
+    return false;
+  },
+});
+
+REGULATION_REGISTRY.set("GH-DPA", {
+  name: "Ghana Data Protection Act 2012 (Act 843)",
+  description: "Ghanaian data protection law – Sections 1-64",
+  maxArticleNum: 64,
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+  ],
+  validate(code: string): boolean {
+    const m = code.match(/(\d+)/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      return num >= 1 && num <= 64;
+    }
+    return false;
+  },
+});
+
+REGULATION_REGISTRY.set("NG-SEC-VASP", {
+  name: "Nigeria SEC VASP/ARIP Licensing",
+  description: "SEC Nigeria virtual asset service provider regulations under ISA 2025",
+  validPatterns: [
+    /\b(?:Rule|Regulation|Sec\.?|Section)\s*(\d{1,3})/gi,
+  ],
+});
+
+REGULATION_REGISTRY.set("KE-VASP", {
+  name: "Kenya VASP Act 2025",
+  description: "Kenya virtual asset service provider regulation under CBK/CMA dual oversight",
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+  ],
+});
+
+REGULATION_REGISTRY.set("ZA-FSCA", {
+  name: "South Africa FSCA Crypto Asset Licensing",
+  description: "FSCA regulation of crypto assets under General Notice 1350 and FAIS Act",
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?|Notice)\s*(\d{1,4})/gi,
+  ],
+});
+
+REGULATION_REGISTRY.set("AU-AI-Strategy", {
+  name: "AU Continental AI Strategy",
+  description: "African Union Continental AI Strategy endorsed July 2024",
+  validPatterns: [
+    /\b(?:Principle|Pillar|Goal|Section)\s*(\d{1,2})/gi,
+  ],
+});
+
+REGULATION_REGISTRY.set("NG-AI-Commission", {
+  name: "Nigeria AI Commission Bill (Senate Bill 731)",
+  description: "Nigerian AI governance bill – passed first reading February 2025",
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+  ],
+});
+
 // ---------------------------------------------------------------------------
 // Aliases so we can resolve common alternative names
 // ---------------------------------------------------------------------------
@@ -349,6 +441,16 @@ const REGULATION_ALIASES: Record<string, string> = {
   "AI ACT": "EU_AI_Act",
   "NIS 2": "NIS2",
   "MICA": "MiCA",
+  "NDPR": "NDPA",
+  "NIGERIA DATA PROTECTION ACT": "NDPA",
+  "KENYA DPA": "KE-DPA",
+  "KENYA DATA PROTECTION ACT": "KE-DPA",
+  "GHANA DPA": "GH-DPA",
+  "GHANA DATA PROTECTION ACT": "GH-DPA",
+  "FSCA": "ZA-FSCA",
+  "AU AI STRATEGY": "AU-AI-Strategy",
+  "AFRICAN UNION AI": "AU-AI-Strategy",
+  "NIGERIA AI COMMISSION": "NG-AI-Commission",
 };
 
 /**
@@ -464,6 +566,12 @@ export function extractCitations(text: string): ExtractedCitation[] {
     { regulation: "APPI", regex: /\bAPPI\s+Art(?:icle)?\.?\s*(\d{1,3})/gi },
 
     { regulation: "POPIA", regex: /\bPOPIA\s+(?:Section|§)\s*(\d{1,3})/gi },
+
+    { regulation: "NDPA", regex: /\bNDPA\s+(?:Section|§|Sec\.?)\s*(\d{1,3})/gi },
+    { regulation: "NDPA", regex: /\bNDPR\s+(?:Section|§|Sec\.?)\s*(\d{1,3})/gi },
+    { regulation: "KE-DPA", regex: /\bKeny(?:a|an)\s+DPA\s+(?:Section|§)\s*(\d{1,3})/gi },
+    { regulation: "GH-DPA", regex: /\bGhan(?:a|aian)\s+DPA\s+(?:Section|§)\s*(\d{1,3})/gi },
+    { regulation: "ZA-FSCA", regex: /\bFSCA\s+(?:Section|Notice|§)\s*(\d{1,4})/gi },
 
     // Generic "Art. N" or "Article N" when preceded by a known regulation name
     { regulation: "__generic__", regex: /\b(GDPR|MiCA|DORA|NIS2|LGPD|APPI)\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi },

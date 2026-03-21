@@ -334,7 +334,7 @@ export function registerUserProfileRoutes(app: Express): void {
           Europe: ["GDPR", "EU AI Act", "DMA/DSA", "ePrivacy", "MiCA"],
           Americas: ["CCPA", "MODPA", "Law 25", "LGPD"],
           "Asia-Pacific": ["PIPL", "DPDPA", "APPI", "Privacy Act AU"],
-          "Africa & Middle East": ["POPIA", "NDPR", "PDPL"],
+          "Africa & Middle East": ["POPIA", "NDPA", "KE-DPA", "GH-DPA", "NG-SEC-VASP", "KE-VASP", "ZA-FSCA", "AU-AI-Strategy", "NG-AI-Commission", "PDPL"],
           Frameworks: ["SOC2", "ISO 27001"],
         }
       });

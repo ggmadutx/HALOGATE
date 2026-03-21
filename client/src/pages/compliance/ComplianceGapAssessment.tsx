@@ -109,7 +109,7 @@ const regionOptions = [
  { value: "uk", label: "United Kingdom", regulations: ["UK GDPR", "FCA Rules"] },
  { value: "asia", label: "Asia Pacific", regulations: ["PDPA", "PIPL"] },
  { value: "latam", label: "Latin America", regulations: ["LGPD", "Local Laws"] },
- { value: "mena", label: "Middle East & Africa", regulations: ["VARA", "DIFC"] },
+ { value: "mena", label: "Middle East & Africa", regulations: ["VARA", "DIFC", "NDPA", "KE-DPA", "GH-DPA", "POPIA", "ZA-FSCA"] },
  { value: "global", label: "Global Operations", regulations: ["All Major Frameworks"] },
 ];
 

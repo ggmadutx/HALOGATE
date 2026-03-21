@@ -98,6 +98,18 @@ import {
   US_REGULATORY_CONTROL_SUMMARY,
 } from "./us-regulatory-frameworks";
 import {
+  NIGERIA_NDPA_CONTROLS,
+  KENYA_DPA_CONTROLS,
+  GHANA_DPA_CONTROLS,
+  NIGERIA_SEC_VASP_CONTROLS,
+  KENYA_VASP_CONTROLS,
+  SOUTH_AFRICA_FSCA_CONTROLS,
+  AU_AI_STRATEGY_CONTROLS,
+  NIGERIA_AI_COMMISSION_CONTROLS,
+  ALL_AFRICA_CONTROLS,
+  AFRICA_CONTROL_SUMMARY,
+} from "./africa-frameworks";
+import {
   NIST_800_57_CONTROLS,
   OCC_INTERPRETIVE_LETTER_CONTROLS,
   CFR_PART_9_CONTROLS,
@@ -167,6 +179,14 @@ export const ALL_CONTROLS: Record<string, ControlDefinition[]> = {
   "OCC-Heightened": OCC_HEIGHTENED_STANDARDS_CONTROLS as unknown as ControlDefinition[],
   "US-Consumer": US_CONSUMER_COMPLIANCE_CONTROLS as unknown as ControlDefinition[],
   "OCC-SSDA": OCC_SAFETY_SOUNDNESS_DA_CONTROLS as unknown as ControlDefinition[],
+  "NG-NDPA": NIGERIA_NDPA_CONTROLS as unknown as ControlDefinition[],
+  "KE-DPA": KENYA_DPA_CONTROLS as unknown as ControlDefinition[],
+  "GH-DPA": GHANA_DPA_CONTROLS as unknown as ControlDefinition[],
+  "NG-SEC-VASP": NIGERIA_SEC_VASP_CONTROLS as unknown as ControlDefinition[],
+  "KE-VASP": KENYA_VASP_CONTROLS as unknown as ControlDefinition[],
+  "ZA-FSCA": SOUTH_AFRICA_FSCA_CONTROLS as unknown as ControlDefinition[],
+  "AU-AI-Strategy": AU_AI_STRATEGY_CONTROLS as unknown as ControlDefinition[],
+  "NG-AI-Commission": NIGERIA_AI_COMMISSION_CONTROLS as unknown as ControlDefinition[],
 };
 
 export function getAllControlsFlat(): ControlDefinition[] {
@@ -289,4 +309,14 @@ export {
   OCC_SAFETY_SOUNDNESS_DA_CONTROLS,
   ALL_OCC_BANKING_CONTROLS,
   OCC_BANKING_CONTROL_SUMMARY,
+  NIGERIA_NDPA_CONTROLS,
+  KENYA_DPA_CONTROLS,
+  GHANA_DPA_CONTROLS,
+  NIGERIA_SEC_VASP_CONTROLS,
+  KENYA_VASP_CONTROLS,
+  SOUTH_AFRICA_FSCA_CONTROLS,
+  AU_AI_STRATEGY_CONTROLS,
+  NIGERIA_AI_COMMISSION_CONTROLS,
+  ALL_AFRICA_CONTROLS,
+  AFRICA_CONTROL_SUMMARY,
 };

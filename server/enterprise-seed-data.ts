@@ -611,6 +611,123 @@ export const regulatoryHierarchySeedData: Omit<InsertRegulatoryHierarchy, "orgPr
     isActive: true,
   },
 
+  // National Level - Nigeria NDPA 2023
+  {
+    regulationCode: "NDPA",
+    regulationName: "Nigeria Data Protection Act 2023",
+    regulationType: "privacy",
+    hierarchyLevel: "national",
+    jurisdiction: "Nigeria",
+    effectiveDate: new Date("2023-06-12"),
+    derivedFrom: "Nigerian Constitution Section 37 (right to privacy)",
+    constitutionalBasis: "Constitutional right to privacy and family life under Section 37",
+    keyArticles: [
+      {
+        article: "Part IV",
+        title: "Rights of Data Subjects",
+        summary: "Comprehensive data subject rights including access, rectification, erasure, restriction, portability, and objection",
+        requirements: ["30-day response timeline", "Identity verification", "Machine-readable portability", "Documented refusal grounds"]
+      },
+      {
+        article: "Section 40",
+        title: "Data Breach Notification",
+        summary: "Mandatory breach notification within 72 hours to NDPC and affected data subjects",
+        requirements: ["72-hour NDPC notification", "Data subject notification without undue delay", "Breach register maintenance", "Post-breach analysis"]
+      },
+      {
+        article: "Section 34",
+        title: "Cross-Border Transfer of Personal Data",
+        summary: "International transfer safeguards including adequacy, BCRs, and SCCs",
+        requirements: ["Adequacy assessment", "Standard contractual clauses", "Binding corporate rules", "Transfer impact assessment"]
+      },
+      {
+        article: "Section 29",
+        title: "Data Protection Impact Assessment",
+        summary: "DPIA required for high-risk processing activities",
+        requirements: ["Systematic assessment", "Risk identification and mitigation", "NDPC consultation for high residual risk"]
+      }
+    ],
+    enforcementBody: "Nigeria Data Protection Commission (NDPC)",
+    maxPenalty: "NGN 10 million or 2% of annual gross revenue (whichever is greater)",
+    isActive: true,
+  },
+
+  // National Level - Kenya DPA 2019
+  {
+    regulationCode: "KE-DPA",
+    regulationName: "Kenya Data Protection Act 2019",
+    regulationType: "privacy",
+    hierarchyLevel: "national",
+    jurisdiction: "Kenya",
+    effectiveDate: new Date("2019-11-08"),
+    derivedFrom: "Constitution of Kenya 2010, Article 31 (right to privacy)",
+    constitutionalBasis: "Constitutional right to privacy under Article 31 of the Bill of Rights",
+    keyArticles: [
+      {
+        article: "Sections 26-30",
+        title: "Rights of Data Subjects",
+        summary: "Data subject rights including access, rectification, deletion, restriction, portability, and objection",
+        requirements: ["30-day response timeline", "Data portability in electronic format", "Objection to automated decisions"]
+      },
+      {
+        article: "Section 43",
+        title: "Notification of Data Breach",
+        summary: "Mandatory breach notification to ODPC within 72 hours",
+        requirements: ["72-hour ODPC notification", "Data subject notification", "Breach documentation", "Post-incident review"]
+      },
+      {
+        article: "Section 48",
+        title: "Transfer of Personal Data Outside Kenya",
+        summary: "Cross-border transfer only to adequate jurisdictions or with appropriate safeguards",
+        requirements: ["Adequacy assessment", "ODPC approval where required", "Appropriate safeguards", "Annual review"]
+      },
+      {
+        article: "Section 31",
+        title: "Data Protection Impact Assessment",
+        summary: "DPIA required for high-risk processing including profiling and large-scale processing",
+        requirements: ["Necessity and proportionality assessment", "Risk analysis", "ODPC consultation for high residual risk"]
+      }
+    ],
+    enforcementBody: "Office of the Data Protection Commissioner (ODPC)",
+    maxPenalty: "KES 5 million or 1% of annual turnover (whichever is lower)",
+    isActive: true,
+  },
+
+  // National Level - Ghana DPA 2012
+  {
+    regulationCode: "GH-DPA",
+    regulationName: "Ghana Data Protection Act 2012 (Act 843)",
+    regulationType: "privacy",
+    hierarchyLevel: "national",
+    jurisdiction: "Ghana",
+    effectiveDate: new Date("2012-10-16"),
+    derivedFrom: "Constitution of Ghana 1992, Article 18(2) (privacy of correspondence)",
+    constitutionalBasis: "Constitutional protection of privacy and personal correspondence",
+    keyArticles: [
+      {
+        article: "Sections 17-23",
+        title: "Data Protection Principles",
+        summary: "Eight principles: accountability, lawfulness, purpose specification, compatibility, quality, openness, security, participation",
+        requirements: ["Principle compliance", "Documentation", "Regular review"]
+      },
+      {
+        article: "Section 24",
+        title: "Rights of Data Subjects",
+        summary: "Access, correction, and objection rights",
+        requirements: ["Access requests", "Correction mechanisms", "Objection processing"]
+      },
+      {
+        article: "Section 36",
+        title: "Cross-Border Transfers",
+        summary: "Transfer only to countries with comparable data protection",
+        requirements: ["Comparable protection assessment", "Commission approval", "Contractual safeguards"]
+      }
+    ],
+    enforcementBody: "Data Protection Commission (Ghana)",
+    maxPenalty: "GHS 1,500–3,000 fine and/or imprisonment of 1-2 years",
+    isActive: true,
+  },
+
   // ==========================================
   // MIDDLE EAST & NORTH AFRICA
   // ==========================================
@@ -2738,6 +2855,102 @@ export const regulatoryCrossReferenceSeedData: InsertRegulatoryCrossReference[] 
     equivalenceLevel: "exact",
     differences: "Substantially equivalent. Both require correction and third-party notification.",
     additionalRequirements: "POPIA: Inform recipients of corrections. GDPR: Same requirement.",
+    implementationGuidance: "Single correction process satisfies both regulations",
+  },
+
+  // Right to Access - GDPR ↔ NDPA Nigeria
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 15",
+    sourceRequirement: "Right of access",
+    sourceDescription: "Right to obtain confirmation and access to personal data",
+    targetRegulation: "NDPA",
+    targetArticle: "Part IV",
+    targetRequirement: "Right to access personal data",
+    targetDescription: "Data subject may request access to personal data processed by controller",
+    equivalenceLevel: "substantial",
+    differences: "NDPA: 30-day response. GDPR: 1 month. Both modeled on same GDPR framework. NDPA requires identity verification.",
+    additionalRequirements: "NDPA annual audit through licensed DPCO may cover access procedures",
+    implementationGuidance: "Align with 30-day response to satisfy both GDPR and NDPA timelines",
+  },
+
+  // Right to Erasure - GDPR ↔ NDPA Nigeria
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 17",
+    sourceRequirement: "Right to erasure",
+    sourceDescription: "Right to have personal data erased in specific circumstances",
+    targetRegulation: "NDPA",
+    targetArticle: "Part IV",
+    targetRequirement: "Right to deletion of personal data",
+    targetDescription: "Data subject may request erasure when data no longer necessary or consent withdrawn",
+    equivalenceLevel: "substantial",
+    differences: "NDPA closely mirrors GDPR erasure rights. NDPA adds data localization consideration — deletion must cover local copies.",
+    additionalRequirements: "NDPA deletion must include data stored under data localization requirements",
+    implementationGuidance: "Apply GDPR-standard erasure with additional verification of locally stored copies",
+  },
+
+  // Right to Correction - GDPR ↔ NDPA Nigeria
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 16",
+    sourceRequirement: "Right to rectification",
+    sourceDescription: "Right to have inaccurate data corrected",
+    targetRegulation: "NDPA",
+    targetArticle: "Part IV",
+    targetRequirement: "Right to correction of personal data",
+    targetDescription: "Data subject may request correction of inaccurate or incomplete data",
+    equivalenceLevel: "exact",
+    differences: "Substantially equivalent. Both require correction within response timeline.",
+    additionalRequirements: "NDPA: Notify third parties of corrections",
+    implementationGuidance: "Single correction process with third-party notification satisfies both",
+  },
+
+  // Right to Access - GDPR ↔ Kenya DPA
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 15",
+    sourceRequirement: "Right of access",
+    sourceDescription: "Right to obtain confirmation and copy of personal data",
+    targetRegulation: "KE-DPA",
+    targetArticle: "Section 26",
+    targetRequirement: "Right to access personal data",
+    targetDescription: "Data subject entitled to request access to personal data held by controller",
+    equivalenceLevel: "substantial",
+    differences: "Kenya DPA: 30-day response. GDPR: 1 month. Kenya DPA includes right to information about cross-border transfers.",
+    additionalRequirements: "Kenya DPA access response must include information about data recipients",
+    implementationGuidance: "30-day access process with recipient disclosure satisfies both",
+  },
+
+  // Right to Erasure - GDPR ↔ Kenya DPA
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 17",
+    sourceRequirement: "Right to erasure",
+    sourceDescription: "Right to have personal data erased",
+    targetRegulation: "KE-DPA",
+    targetArticle: "Section 28",
+    targetRequirement: "Right to deletion of personal data",
+    targetDescription: "Data subject may request deletion when data no longer necessary for original purpose",
+    equivalenceLevel: "substantial",
+    differences: "Kenya DPA erasure grounds align closely with GDPR. Both include consent withdrawal and unlawful processing.",
+    additionalRequirements: "Kenya DPA: Controller must notify third parties of deletion",
+    implementationGuidance: "Apply GDPR-standard erasure process to cover both jurisdictions",
+  },
+
+  // Right to Correction - GDPR ↔ Kenya DPA
+  {
+    sourceRegulation: "GDPR",
+    sourceArticle: "Article 16",
+    sourceRequirement: "Right to rectification",
+    sourceDescription: "Right to have inaccurate data corrected",
+    targetRegulation: "KE-DPA",
+    targetArticle: "Section 27",
+    targetRequirement: "Right to correction of personal data",
+    targetDescription: "Data subject may request correction of inaccurate, misleading, or incomplete data",
+    equivalenceLevel: "exact",
+    differences: "Kenya DPA includes 'misleading' as additional correction ground beyond GDPR.",
+    additionalRequirements: "Kenya DPA: Notify third parties of corrections",
     implementationGuidance: "Single correction process satisfies both regulations",
   },
 

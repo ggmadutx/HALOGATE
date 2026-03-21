@@ -133,7 +133,7 @@ const JURISDICTIONS = [
  "United States", "Canada (Quebec)", "Brazil",
  "European Union", "United Kingdom", "Switzerland",
  "China", "India", "Japan", "Singapore", "Hong Kong", "Australia",
- "South Africa", "Nigeria", "Saudi Arabia", "UAE",
+ "South Africa", "Nigeria", "Kenya", "Ghana", "Saudi Arabia", "UAE",
 ];
 
 const JURISDICTION_FRAMEWORK_SUGGESTIONS: Record<string, { frameworks: string[]; description: string }> = {
@@ -186,8 +186,16 @@ const JURISDICTION_FRAMEWORK_SUGGESTIONS: Record<string, { frameworks: string[];
  description: "South African operations require POPIA compliance for data"
  },
  "Nigeria": {
- frameworks: ["NDPR"],
- description: "Nigerian operations require NDPR compliance with extraterritorial application"
+ frameworks: ["NDPA", "NG-SEC-VASP", "NG-AI-Commission"],
+ description: "Nigerian operations require NDPA 2023 compliance (replacing NDPR), SEC ARIP for VASPs, and AI Commission governance"
+ },
+ "Kenya": {
+ frameworks: ["KE-DPA", "KE-VASP"],
+ description: "Kenyan operations require DPA 2019 compliance (ODPC registration) and VASP Act 2025 for crypto services (CBK/CMA dual registration)"
+ },
+ "Ghana": {
+ frameworks: ["GH-DPA"],
+ description: "Ghanaian operations require Data Protection Act 2012 compliance with Data Protection Commission registration"
  },
  "Saudi Arabia": {
  frameworks: ["PDPL"],
@@ -242,7 +250,14 @@ const REGULATIONS_BY_REGION = {
  ],
  "Africa & Middle East": [
  { value: "POPIA", label: "POPIA (South Africa)", pivot: "Direct Marketing" },
- { value: "NDPR", label: "NDPR (Nigeria)", pivot: "Extraterritorial" },
+ { value: "NDPA", label: "NDPA (Nigeria)", pivot: "NDPC Registration" },
+ { value: "KE-DPA", label: "DPA (Kenya)", pivot: "ODPC Registration" },
+ { value: "GH-DPA", label: "DPA (Ghana)", pivot: "DPC Registration" },
+ { value: "NG-SEC-VASP", label: "SEC ARIP (Nigeria VASP)", pivot: "₦30M Registration" },
+ { value: "KE-VASP", label: "VASP Act (Kenya)", pivot: "CBK/CMA Dual Reg" },
+ { value: "ZA-FSCA", label: "FSCA Crypto (South Africa)", pivot: "FSP License" },
+ { value: "AU-AI-Strategy", label: "AU AI Strategy (Continental)", pivot: "Ethical AI" },
+ { value: "NG-AI-Commission", label: "AI Commission (Nigeria)", pivot: "Risk Classification" },
  { value: "PDPL", label: "PDPL (Saudi/Qatar)", pivot: "Data Localization" },
  { value: "VARA", label: "VARA (UAE Dubai)", pivot: "Virtual Asset Regulation" },
  { value: "ADGM FSRA", label: "ADGM FSRA (UAE Abu Dhabi)", pivot: "Financial Free Zone" },

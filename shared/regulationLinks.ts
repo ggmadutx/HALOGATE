@@ -147,6 +147,55 @@ export const REGULATION_LINKS: Record<string, RegulationLink> = {
     internalRoute: "/regional-compliance",
     externalUrl: "https://popia.co.za/",
   },
+  NDPA: {
+    code: "NDPA",
+    name: "Nigeria Data Protection Act 2023",
+    internalRoute: "/regional-compliance",
+    externalUrl: "https://ndpc.gov.ng/Files/Nigeria_Data_Protection_Act_2023.pdf",
+    articleUrlTemplate: "https://ndpc.gov.ng/Files/Nigeria_Data_Protection_Act_2023.pdf#section{article}",
+  },
+  "KE-DPA": {
+    code: "KE-DPA",
+    name: "Kenya Data Protection Act 2019",
+    internalRoute: "/regional-compliance",
+    externalUrl: "http://kenyalaw.org/kl/fileadmin/pdfdownloads/Acts/2019/TheDataProtectionAct__No24of2019.pdf",
+  },
+  "GH-DPA": {
+    code: "GH-DPA",
+    name: "Ghana Data Protection Act 2012 (Act 843)",
+    internalRoute: "/regional-compliance",
+    externalUrl: "https://www.dataprotection.org.gh/data-protection-act",
+  },
+  "NG-SEC-VASP": {
+    code: "NG-SEC-VASP",
+    name: "Nigeria SEC VASP/ARIP Licensing",
+    internalRoute: "/compliance-processes",
+    externalUrl: "https://sec.gov.ng/regulation/rules-on-virtual-assets/",
+  },
+  "KE-VASP": {
+    code: "KE-VASP",
+    name: "Kenya VASP Act 2025",
+    internalRoute: "/compliance-processes",
+    externalUrl: "https://www.centralbank.go.ke/virtual-assets/",
+  },
+  "ZA-FSCA": {
+    code: "ZA-FSCA",
+    name: "South Africa FSCA Crypto Asset Licensing",
+    internalRoute: "/compliance-processes",
+    externalUrl: "https://www.fsca.co.za/Regulatory%20Frameworks/Pages/Crypto-Assets.aspx",
+  },
+  "AU-AI-Strategy": {
+    code: "AU-AI-Strategy",
+    name: "AU Continental AI Strategy",
+    internalRoute: "/compliance-processes",
+    externalUrl: "https://au.int/en/documents/20240714/continental-ai-strategy",
+  },
+  "NG-AI-Commission": {
+    code: "NG-AI-Commission",
+    name: "Nigeria AI Commission Bill (Senate Bill 731)",
+    internalRoute: "/compliance-processes",
+    externalUrl: "https://nassnig.org/document/detail/1231",
+  },
 };
 
 export interface ParsedCitation {
