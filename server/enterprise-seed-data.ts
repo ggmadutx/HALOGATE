@@ -3668,6 +3668,132 @@ An Indian fintech company operating a digital lending platform discovered a secu
     isActive: true,
   },
 
+  // NDPA - Nigeria
+  {
+    regulation: "NDPA",
+    jurisdiction: "Nigeria",
+    authorityNotificationHours: 72,
+    individualNotificationHours: null,
+    extensionAllowed: false,
+    extensionConditions: "No extension — 72-hour deadline is absolute under Section 40 of the NDPA",
+    notificationThreshold: "Personal data breach that poses risk of harm to data subjects including risk to rights and freedoms",
+    riskAssessmentRequired: true,
+    requiredContent: [
+      { field: "breach_description", description: "Description of the nature of the personal data breach", mandatory: true },
+      { field: "dpo_contact", description: "Contact details of the Data Protection Officer", mandatory: true },
+      { field: "consequences", description: "Description of likely consequences of the breach", mandatory: true },
+      { field: "measures_taken", description: "Measures taken or proposed to address the breach and mitigate effects", mandatory: true },
+      { field: "data_categories", description: "Categories and approximate number of data subjects and records affected", mandatory: true },
+    ],
+    authorityName: "Nigeria Data Protection Commission (NDPC)",
+    authorityUrl: "https://ndpc.gov.ng/",
+    notificationMethod: "online_portal",
+    penaltyForNonCompliance: "Up to NGN 10 million or 2% of annual gross revenue (whichever is greater)",
+    incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (NDPA Section 40):
+1. Detection and Initial Assessment (Hours 0-4): Immediately detect and contain the breach. Assess whether personal data of data subjects in Nigeria is affected. Document the exact discovery timestamp as this triggers the 72-hour NDPC notification window. Preserve all forensic evidence and system logs.
+2. Triage and Severity Classification (Hours 4-8): Classify breach severity based on data categories affected (sensitive personal data, financial data, identification documents). Assess the volume of data subjects affected and determine if data localization requirements mean locally stored data was compromised.
+3. Internal Escalation (Hours 8-16): Notify Data Protection Officer (mandatory), CISO, legal counsel, and executive leadership. Convene incident response team. Engage licensed Data Protection Compliance Organization (DPCO) if annual audit is due. Document all internal communications.
+4. Regulatory Analysis (Hours 16-24): Apply NDPA Section 40 risk threshold to determine notification obligation. Assess whether breach poses risk to rights and freedoms of data subjects. Determine if cross-border transfer implications exist under Section 34.
+5. NDPC Notification (Hours 24-72): Prepare and submit notification to NDPC via designated portal. Include all mandatory content: breach description, DPO contact, likely consequences, remedial measures, and data categories/volumes affected. If full information unavailable, provide in phases without delay.
+6. Data Subject Notification (Without Undue Delay): Notify affected data subjects of the breach in clear, plain language. Communicate via appropriate channels (email, SMS, or published notice). Include DPO contact details and recommended protective measures. Provide information in English and relevant local languages.
+7. Remediation and Recovery (Ongoing): Implement technical and organizational measures to address root cause. Update privacy by design controls per Section 28. Document all remediation actions with evidence. Review data localization compliance for affected data.
+8. Post-Incident Review (Days 30-60): Conduct comprehensive lessons learned analysis. Update DPIA for affected processing activities. Prepare for potential NDPC investigation. Include incident findings in next annual DPCO audit report.`,
+    evidenceRequirements: `- Incident detection timestamp and initial assessment documentation
+- Data categories affected with scope analysis (data subject count)
+- NDPC notification submission confirmation via designated portal
+- DPO notification records with timestamp
+- Data subject notification records with delivery confirmation in relevant languages
+- Remedial measures implementation log with technical evidence
+- Data localization compliance review for affected data
+- Post-incident review report with annual audit integration documentation`,
+    exampleScenario: `EXAMPLE SCENARIO:
+A Nigerian fintech company operating a digital wallet platform discovered a database intrusion that exposed personal data including names, BVN (Bank Verification Number) references, phone numbers, and transaction histories for approximately 45,000 data subjects. The breach was detected at 09:00 WAT when the security team identified anomalous database queries. Within 4 hours, the vulnerability was patched and the team confirmed unauthorized data extraction. The DPO was immediately notified and convened an emergency response meeting. Given the presence of financial identifiers (BVN references), the breach was classified as high severity. The company verified that locally stored data copies were also affected, triggering data localization review. Within 48 hours (well ahead of the 72-hour deadline), they submitted comprehensive notification to the NDPC including breach description, DPO contact details, likely consequences (identity fraud, unauthorized financial transactions), and remedial measures (database hardening, enhanced access controls, credential rotation). Affected data subjects received SMS and email notifications in English and Hausa, recommending they monitor their financial accounts and report suspicious activity. The company engaged their licensed DPCO to include the incident in the next annual audit. The NDPC acknowledged the timely notification. Post-incident, the company implemented database activity monitoring, API rate limiting, and mandatory security reviews for all data processing systems.`,
+    isActive: true,
+  },
+
+  // Kenya DPA - Kenya
+  {
+    regulation: "KE-DPA",
+    jurisdiction: "Kenya",
+    authorityNotificationHours: 72,
+    individualNotificationHours: null,
+    extensionAllowed: false,
+    extensionConditions: "No extension — 72-hour deadline under Section 43 is mandatory",
+    notificationThreshold: "Personal data breach that is likely to result in risk to the rights and freedoms of a data subject",
+    riskAssessmentRequired: true,
+    requiredContent: [
+      { field: "breach_description", description: "Nature of the personal data breach", mandatory: true },
+      { field: "dpo_contact", description: "Contact details of the Data Protection Officer or data controller contact point", mandatory: true },
+      { field: "consequences", description: "Likely consequences of the breach", mandatory: true },
+      { field: "measures_taken", description: "Measures taken or proposed to address the breach", mandatory: true },
+      { field: "affected_count", description: "Approximate number of data subjects and records affected", mandatory: true },
+    ],
+    authorityName: "Office of the Data Protection Commissioner (ODPC)",
+    authorityUrl: "https://odpc.go.ke/",
+    notificationMethod: "email",
+    penaltyForNonCompliance: "Up to KES 5 million or 1% of annual turnover (whichever is lower)",
+    incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (Kenya DPA Section 43):
+1. Detection and Initial Assessment (Hours 0-4): Immediately detect and contain the security breach. Assess whether personal data of data subjects in Kenya is affected. Document the exact discovery timestamp as this triggers the 72-hour ODPC notification window. Preserve all forensic evidence.
+2. Triage and Severity Classification (Hours 4-8): Classify breach severity based on data categories affected. Determine if sensitive personal data (health, biometric, genetic, ethnic origin) is involved per Section 35. Assess scope of affected data subjects and likelihood of harm.
+3. Internal Escalation (Hours 8-16): Notify DPO, Information Security Officer, legal counsel, and executive leadership. Activate incident response team. If financial data is involved, consider parallel notification to Central Bank of Kenya (CBK). Document all internal communications.
+4. Regulatory Analysis (Hours 16-24): Apply Section 43 risk threshold to determine ODPC notification obligation. Assess whether breach is "likely to result in risk to the rights and freedoms of a data subject." Consider whether cross-border transfer to non-adequate jurisdictions amplifies risk under Section 48.
+5. ODPC Notification (Hours 24-72): Submit breach notification to ODPC via email to the designated address. Include all mandatory content per Section 43: breach description, DPO contact, consequences, measures taken, and number of affected data subjects. If complete information unavailable, provide in phases.
+6. Data Subject Notification (Without Undue Delay): Notify affected data subjects via email, SMS, or public notice. Communicate in clear language in English and Swahili as appropriate. Include recommended protective measures and DPO contact information.
+7. Remediation and Recovery (Ongoing): Implement technical and organizational measures to address root cause. Review and strengthen security safeguards per Section 41. Document all remediation actions. Assess data processing agreement compliance for any processors involved.
+8. Post-Incident Review (Days 30-60): Conduct comprehensive lessons learned analysis. Update DPIA for affected processing activities per Section 31. Prepare for potential ODPC investigation. Maintain all documentation for regulatory inspection.`,
+    evidenceRequirements: `- Incident detection timestamp and initial assessment documentation
+- Data categories affected with scope analysis (data subject count)
+- ODPC notification email with delivery confirmation
+- DPO notification records with timestamp
+- Data subject notification records in English and Swahili
+- Remedial measures implementation log with technical evidence
+- Cross-border transfer impact review (if applicable)
+- Post-incident review report with DPIA update documentation`,
+    exampleScenario: `EXAMPLE SCENARIO:
+A Kenyan mobile money platform integrated with cryptocurrency services discovered unauthorized access to their customer database containing names, national ID numbers, M-Pesa transaction references, and KYC documents for approximately 28,000 data subjects. The breach was detected at 14:00 EAT when intrusion detection systems flagged unusual data export patterns. Within 3 hours, the security team confirmed unauthorized access via a compromised API credential and revoked the credential. The DPO convened an emergency response team and classified the breach as high severity due to national ID number exposure. Given the financial services nexus, the team also prepared parallel notification to CBK. Within 36 hours (ahead of the 72-hour deadline), the company submitted ODPC notification via email including breach description, DPO contact, likely consequences (identity theft, fraudulent M-Pesa transactions), and remedial measures (API credential rotation, enhanced monitoring, access control review). Affected customers received SMS notifications in English and Swahili, recommending they monitor M-Pesa accounts and verify any unusual transactions. The ODPC acknowledged the notification and commended the timely response. Post-incident, the company implemented OAuth 2.0 for all API authentication, conducted penetration testing, and updated their DPIA to include enhanced API security controls.`,
+    isActive: true,
+  },
+
+  // Ghana DPA - Ghana
+  {
+    regulation: "GH-DPA",
+    jurisdiction: "Ghana",
+    authorityNotificationHours: null,
+    individualNotificationHours: null,
+    extensionAllowed: true,
+    extensionConditions: "Notification timeline not prescriptively defined; must be as soon as practicable after discovery",
+    notificationThreshold: "Security compromise that affects the integrity or confidentiality of personal data",
+    riskAssessmentRequired: true,
+    requiredContent: [
+      { field: "breach_description", description: "Description of the security compromise and data affected", mandatory: true },
+      { field: "contact_details", description: "Contact details of the data controller", mandatory: true },
+      { field: "measures_taken", description: "Steps taken to address the compromise and mitigate harm", mandatory: true },
+      { field: "recommendations", description: "Recommendations for data subjects to protect themselves", mandatory: false },
+    ],
+    authorityName: "Data Protection Commission (Ghana)",
+    authorityUrl: "https://dataprotection.org.gh/",
+    notificationMethod: "email",
+    penaltyForNonCompliance: "GHS 1,500–3,000 fine and/or imprisonment of 1-2 years",
+    incidentResponseProcedure: `INCIDENT RESPONSE PROCEDURE (Ghana DPA Act 843):
+1. Detection and Initial Assessment (Hours 0-8): Detect and contain the security compromise. Assess whether personal data processed under the Ghana Data Protection Act is affected. Document discovery timestamp and begin scope assessment. Preserve all forensic evidence.
+2. Triage and Severity Classification (Hours 8-24): Classify breach severity based on the eight data protection principles (accountability, lawfulness, purpose specification, compatibility, quality, openness, security, participation). Determine if the breach involves sensitive personal data (health, criminal, financial). Assess number of affected individuals.
+3. Internal Escalation (Hours 24-48): Notify Information Security Officer, legal counsel, and executive management. Activate incident response procedures. If the organization is registered with the Data Protection Commission, prepare notification materials. Assess whether criminal conduct is involved requiring Ghana Police Service notification.
+4. Data Protection Commission Notification (As Soon as Practicable): Submit notification to the Data Protection Commission via email or designated channel. Include description of compromise, data controller contact details, measures taken, and recommendations for data subjects. While no strict timeline is prescribed, best practice is notification within 72 hours aligned with international standards.
+5. Data Subject Notification (As Appropriate): Notify affected data subjects via appropriate channels. Communicate in English and relevant local languages. Provide recommendations for self-protection and data controller contact information.
+6. Remediation and Recovery (Ongoing): Implement technical and organizational measures addressing root cause. Review compliance with the eight data protection principles. Document all remediation actions with implementation evidence.
+7. Post-Incident Review (Days 30-60): Conduct lessons learned analysis. Review and update registration with Data Protection Commission if processing activities have changed. Maintain all documentation for potential Commission inspection.`,
+    evidenceRequirements: `- Incident detection timestamp and initial assessment documentation
+- Scope analysis documenting data categories and affected individuals
+- Data Protection Commission notification with delivery confirmation
+- Internal escalation records and incident response team documentation
+- Data subject notification records (if applicable)
+- Remedial measures implementation log with technical evidence
+- Post-incident review report and principles compliance assessment`,
+    exampleScenario: `EXAMPLE SCENARIO:
+A Ghanaian fintech company operating in mobile financial services discovered that a phishing attack had compromised an employee's email account, exposing customer data including names, Ghana Card numbers, phone numbers, and account balances for approximately 12,000 data subjects. The breach was detected at 10:00 GMT when the compromised account showed unusual forwarding rules. Within 6 hours, IT security disabled the account, revoked all sessions, and confirmed the extent of data exposure. The company's data protection team classified the breach as high severity due to Ghana Card number exposure. Following best practice aligned with international 72-hour standards, the company notified the Data Protection Commission within 48 hours, providing a comprehensive report including the nature of the compromise, number of affected individuals, measures taken (account lockdown, credential reset, enhanced email security), and recommendations for affected customers. Customers received SMS notifications in English recommending they monitor their financial accounts and verify any unusual communications. The Data Protection Commission acknowledged the notification. Post-incident, the company implemented mandatory multi-factor authentication for all employee email accounts, deployed advanced phishing detection, and conducted organization-wide security awareness training.`,
+    isActive: true,
+  },
+
   // POPIA - South Africa
   {
     regulation: "POPIA",

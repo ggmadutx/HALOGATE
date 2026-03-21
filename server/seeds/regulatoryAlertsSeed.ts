@@ -149,6 +149,72 @@ const sampleRegulatoryAlerts: InsertRegulatoryAlert[] = [
     effectiveDate: new Date("2025-11-01"),
     sourceUrl: "https://iapp.org/news/privacy-perspectives",
   },
+
+  // Africa Regulatory Updates
+  {
+    regulation: "privacy",
+    title: "NDPC Nigeria Issues First Enforcement Action Under NDPA 2023",
+    summary: "The Nigeria Data Protection Commission has issued its first enforcement action under the Nigeria Data Protection Act 2023, fining a major telecommunications company NGN 5 million for failure to implement adequate breach notification procedures. This signals active enforcement of the NDPA and organizations processing personal data in Nigeria should review their compliance posture, particularly breach notification readiness under Section 40.",
+    impactLevel: "high",
+    effectiveDate: new Date("2026-01-20"),
+    sourceUrl: "https://ndpc.gov.ng/enforcement",
+  },
+  {
+    regulation: "privacy",
+    title: "NDPC Releases Updated Data Protection Compliance Organization (DPCO) Guidelines",
+    summary: "The Nigeria Data Protection Commission has published revised guidelines for licensed Data Protection Compliance Organizations conducting annual data protection audits. The updated guidelines include enhanced requirements for auditing cross-border data transfers, data localization compliance, and automated decision-making safeguards under the NDPA. Organizations must ensure their DPCO engagements cover these expanded areas.",
+    impactLevel: "medium",
+    effectiveDate: new Date("2025-11-15"),
+    sourceUrl: "https://ndpc.gov.ng/guidelines",
+  },
+  {
+    regulation: "privacy",
+    title: "Kenya ODPC Issues Guidance on VASP Data Protection Obligations",
+    summary: "The Office of the Data Protection Commissioner of Kenya has released sector-specific guidance addressing data protection obligations for Virtual Asset Service Providers operating under the VASP Act 2025. The guidance clarifies requirements for KYC data retention periods, cross-border transfer safeguards for transaction data, and DPIA requirements for blockchain-based processing. VASPs must align their privacy programs with both the DPA 2019 and VASP Act 2025.",
+    impactLevel: "high",
+    effectiveDate: new Date("2026-02-10"),
+    sourceUrl: "https://odpc.go.ke/guidance",
+  },
+  {
+    regulation: "privacy",
+    title: "South Africa Information Regulator Issues Record POPIA Penalty of ZAR 5 Million",
+    summary: "The South African Information Regulator has imposed a ZAR 5 million fine on a financial services company for systemic failures in processing personal information under POPIA. The penalty highlights non-compliance with Section 19 (security safeguards) and Section 22 (breach notification). The Regulator emphasized that organizations must implement proactive security measures and timely breach notification procedures.",
+    impactLevel: "critical",
+    effectiveDate: new Date("2025-12-05"),
+    sourceUrl: "https://inforegulator.org.za/enforcement",
+  },
+  {
+    regulation: "financial",
+    title: "Nigeria SEC Publishes Updated ARIP Framework for Digital Asset Platforms",
+    summary: "The Securities and Exchange Commission of Nigeria has released an updated Accelerated Regulatory Incubation Program framework with revised capital requirements and enhanced reporting obligations for virtual asset service providers. Key changes include strengthened travel rule implementation, enhanced monthly reporting requirements, and new custody standards for client digital assets. Existing ARIP registrants have 90 days to comply with the updated framework.",
+    impactLevel: "high",
+    effectiveDate: new Date("2026-03-01"),
+    sourceUrl: "https://sec.gov.ng/digital-assets",
+  },
+  {
+    regulation: "financial",
+    title: "FSCA South Africa Updates Crypto Asset Declaration with Enhanced AML Requirements",
+    summary: "The Financial Sector Conduct Authority has updated its crypto asset declaration under the FAIS Act, introducing enhanced AML/CFT requirements specifically addressing South Africa's FATF mutual evaluation action items. FSP license holders offering crypto asset services must implement strengthened beneficial ownership verification via CIPC and enhanced travel rule compliance at the ZAR 25,000 threshold. A 6-month compliance transition period applies.",
+    impactLevel: "high",
+    effectiveDate: new Date("2026-01-15"),
+    sourceUrl: "https://www.fsca.co.za/regulatory-framework",
+  },
+  {
+    regulation: "ai_governance",
+    title: "African Union Releases Continental AI Governance Implementation Roadmap",
+    summary: "The African Union has published a detailed implementation roadmap for its Continental AI Strategy, establishing timelines for member states to develop national AI governance frameworks. The roadmap includes requirements for algorithmic bias audits, AI impact assessments, and data sovereignty provisions. Organizations deploying AI systems across African markets should monitor national implementation timelines and prepare for emerging AI governance requirements.",
+    impactLevel: "medium",
+    effectiveDate: new Date("2025-10-20"),
+    sourceUrl: "https://au.int/en/digital-transformation",
+  },
+  {
+    regulation: "privacy",
+    title: "Ghana Data Protection Commission Launches Online Registration Portal",
+    summary: "The Ghana Data Protection Commission has launched an online portal for data controller and processor registration under the Data Protection Act 2012 (Act 843). All organizations processing personal data of individuals in Ghana must complete registration through the portal. The Commission has also announced plans for enhanced enforcement activities and published updated guidance on the eight data protection principles.",
+    impactLevel: "medium",
+    effectiveDate: new Date("2026-02-28"),
+    sourceUrl: "https://dataprotection.org.gh/registration",
+  },
 ];
 
 export async function seedRegulatoryAlerts(): Promise<{ seeded: number; skipped: number }> {

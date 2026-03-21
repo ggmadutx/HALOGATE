@@ -575,6 +575,58 @@ const REGULATORY_SOURCES: RegulatorySource[] = [
     region: "Germany",
     rssUrl: "https://www.bsi.bund.de/SiteGlobals/Functions/RSSFeed/RSSNewsfeed/RSSNewsfeed.xml",
   },
+
+  // ============================================
+  // AFRICA SOURCES
+  // ============================================
+  {
+    id: "ndpc_ng",
+    name: "NDPC Nigeria (Data Protection)",
+    url: "https://ndpc.gov.ng",
+    type: "rss",
+    region: "Nigeria",
+    rssUrl: "https://ndpc.gov.ng/rss/news.xml",
+  },
+  {
+    id: "sec_ng",
+    name: "SEC Nigeria (Securities/VASP)",
+    url: "https://sec.gov.ng",
+    type: "rss",
+    region: "Nigeria",
+    rssUrl: "https://sec.gov.ng/rss/news.xml",
+  },
+  {
+    id: "odpc_ke",
+    name: "ODPC Kenya (Data Protection)",
+    url: "https://odpc.go.ke",
+    type: "rss",
+    region: "Kenya",
+    rssUrl: "https://odpc.go.ke/rss/news.xml",
+  },
+  {
+    id: "info_reg_za",
+    name: "Information Regulator (South Africa)",
+    url: "https://inforegulator.org.za",
+    type: "rss",
+    region: "South Africa",
+    rssUrl: "https://inforegulator.org.za/rss/news.xml",
+  },
+  {
+    id: "fsca_za",
+    name: "FSCA South Africa (Financial/Crypto)",
+    url: "https://www.fsca.co.za",
+    type: "rss",
+    region: "South Africa",
+    rssUrl: "https://www.fsca.co.za/rss/news.xml",
+  },
+  {
+    id: "dpc_gh",
+    name: "Data Protection Commission (Ghana)",
+    url: "https://dataprotection.org.gh",
+    type: "rss",
+    region: "Ghana",
+    rssUrl: "https://dataprotection.org.gh/rss/news.xml",
+  },
 ];
 
 // Must match regulationTypeEnum in shared/schema.ts

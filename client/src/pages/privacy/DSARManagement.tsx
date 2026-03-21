@@ -76,6 +76,10 @@ const JURISDICTION_CONFIG: Record<string, { label: string; days: number; extende
  cpa: { label: "CPA (Colorado)", days: 45, extendedDays: 90 },
  ctdpa: { label: "CTDPA (Connecticut)", days: 45, extendedDays: 90 },
  ucpa: { label: "UCPA (Utah)", days: 45, extendedDays: 90 },
+ ndpa: { label: "NDPA (Nigeria)", days: 30, extendedDays: 60 },
+ "ke-dpa": { label: "KE-DPA (Kenya)", days: 30, extendedDays: 60 },
+ popia: { label: "POPIA (South Africa)", days: 30, extendedDays: 60 },
+ "gh-dpa": { label: "GH-DPA (Ghana)", days: 30, extendedDays: 60 },
  other: { label: "Other", days: 30, extendedDays: 60 }};
 
 const getDeadlineDays = (jurisdiction: string, isExtended: boolean = false): number => {

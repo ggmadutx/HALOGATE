@@ -861,17 +861,25 @@ function getJurisdictionDeadlineDays(jurisdiction: string, isExtended: boolean =
     cpa: 45,
     ctdpa: 45,
     ucpa: 45,
+    ndpa: 30,
+    "ke-dpa": 30,
+    popia: 30,
+    "gh-dpa": 30,
   };
 
   const extensionDays: Record<string, number> = {
-    gdpr: 60, // 30 + 30
+    gdpr: 60,
     uk_gdpr: 60,
-    ccpa: 90, // 45 + 45
+    ccpa: 90,
     cpra: 90,
     vcdpa: 90,
     cpa: 90,
     ctdpa: 90,
     ucpa: 90,
+    ndpa: 60,
+    "ke-dpa": 60,
+    popia: 60,
+    "gh-dpa": 60,
   };
 
   const days = baseDays[jurisdiction.toLowerCase()] || 30;

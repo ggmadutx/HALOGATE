@@ -151,6 +151,46 @@ const FRAMEWORK_MAPPINGS: Record<string, { id: string; name: string; domains: st
     name: "DORA",
     domains: ["security_incident", "logging", "access_control", "vendor_risk", "key_management"],
   },
+  "ng-ndpa": {
+    id: "ng-ndpa",
+    name: "Nigeria NDPA",
+    domains: ["data_protection", "consent_management", "retention", "access_control", "encryption"],
+  },
+  "ke-dpa": {
+    id: "ke-dpa",
+    name: "Kenya DPA",
+    domains: ["data_protection", "consent_management", "retention", "access_control", "encryption"],
+  },
+  "gh-dpa": {
+    id: "gh-dpa",
+    name: "Ghana DPA",
+    domains: ["data_protection", "consent_management", "retention", "access_control"],
+  },
+  "ng-sec-vasp": {
+    id: "ng-sec-vasp",
+    name: "Nigeria SEC VASP",
+    domains: ["access_control", "encryption", "logging", "key_management", "code_security"],
+  },
+  "ke-vasp": {
+    id: "ke-vasp",
+    name: "Kenya VASP",
+    domains: ["access_control", "encryption", "logging", "key_management"],
+  },
+  "za-fsca": {
+    id: "za-fsca",
+    name: "South Africa FSCA",
+    domains: ["access_control", "encryption", "logging", "key_management", "vendor_risk"],
+  },
+  "au-ai-strategy": {
+    id: "au-ai-strategy",
+    name: "AU AI Strategy",
+    domains: ["data_protection", "access_control", "logging", "vendor_risk"],
+  },
+  "ng-ai-commission": {
+    id: "ng-ai-commission",
+    name: "Nigeria AI Commission",
+    domains: ["data_protection", "access_control", "logging", "security_incident"],
+  },
 };
 
 const AUTOMATABLE_DOMAINS = new Set([

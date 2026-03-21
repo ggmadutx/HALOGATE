@@ -54,6 +54,10 @@ const JURISDICTION_CONFIG: Record<string, { label: string; days: number }> = {
   cpa: { label: "CPA", days: 45 },
   ctdpa: { label: "CTDPA", days: 45 },
   ucpa: { label: "UCPA", days: 45 },
+  ndpa: { label: "NDPA (Nigeria)", days: 30 },
+  "ke-dpa": { label: "KE-DPA (Kenya)", days: 30 },
+  popia: { label: "POPIA (South Africa)", days: 30 },
+  "gh-dpa": { label: "GH-DPA (Ghana)", days: 30 },
   other: { label: "Other", days: 30 },
 };
 

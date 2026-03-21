@@ -12,6 +12,7 @@ import { SMART_CONTRACT_RCSA_CONTROLS } from "./smart-contract-rcsa";
 import { SOC2_RCSA_CONTROLS } from "./soc2-rcsa";
 import { STABLECOIN_RCSA_CONTROLS } from "./stablecoin-rcsa";
 import { TRAVEL_RULE_RCSA_CONTROLS } from "./travel-rule-rcsa";
+import { REGIONAL_AFRICA_RCSA_CONTROLS } from "./regional-africa-rcsa";
 import { VASP_READINESS_RCSA_CONTROLS } from "./vasp-readiness-rcsa";
 
 export const ALL_RCSA_CONTROLS = [
@@ -29,6 +30,7 @@ export const ALL_RCSA_CONTROLS = [
   ...SOC2_RCSA_CONTROLS,
   ...STABLECOIN_RCSA_CONTROLS,
   ...TRAVEL_RULE_RCSA_CONTROLS,
+  ...REGIONAL_AFRICA_RCSA_CONTROLS,
   ...VASP_READINESS_RCSA_CONTROLS,
 ];
 
