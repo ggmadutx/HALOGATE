@@ -301,6 +301,24 @@ const SEED_SAR_FILINGS: SarFiling[] = [
  submittedAt: null,
  jurisdiction: "ZA - FIC/FSCA",
  narrative: "Unusual cross-border transfer pattern exceeding ZAR 25K threshold without travel rule data..."},
+ {
+ id: "sar-006",
+ referenceNumber: "SAR-2026-00155",
+ alertId: "alert-002",
+ filingType: "STR",
+ status: "submitted",
+ submittedAt: "2026-01-08T11:00:00Z",
+ jurisdiction: "KE - FRC/CMA",
+ narrative: "Suspicious high-frequency trading activity on Kenyan-licensed exchange exceeding normal volume thresholds by 400%..."},
+ {
+ id: "sar-007",
+ referenceNumber: "SAR-2026-00158",
+ alertId: "alert-004",
+ filingType: "STR",
+ status: "draft",
+ submittedAt: null,
+ jurisdiction: "GH - FIC/SEC",
+ narrative: "Potential wash trading pattern detected on Ghana-registered digital asset platform involving linked wallets..."},
 ];
 
 const SEED_INVESTIGATIONS: Investigation[] = [

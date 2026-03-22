@@ -1802,6 +1802,102 @@ const generateKenyaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<I
 };
 
 // ============================================
+// GHANA SEC/BoG + DPA 2012 READINESS PATH
+// ============================================
+
+const ghanaDpaReadinessPath: InsertReadinessPath = {
+  frameworkId: 1,
+  businessType: "crypto_exchange",
+  name: "Ghana SEC/BoG + DPA 2012 Crypto Licensing Readiness Path (Sample)",
+  description: "Comprehensive 6-month readiness path for crypto businesses seeking licensing under Ghana's SEC Digital Asset Guidelines and Bank of Ghana Electronic Money Issuers Rules. Covers SEC registration, FIC Ghana AML requirements, Data Protection Commission registration under DPA 2012, and BoG no-objection processes. Sample path aligned with Ghanaian regulatory requirements.",
+  totalEstimatedDays: 180,
+  difficulty: "intermediate",
+  prerequisites: ["Ghana-registered entity (Registrar General)", "Compliance officer designated", "Capital adequacy confirmed (GHS 2M minimum)", "Legal counsel with SEC Ghana experience engaged"],
+  isActive: true,
+};
+
+const ghanaDpaScenario = {
+  id: "ghana-sec-dpa-readiness-001",
+  name: "Ghana SEC/BoG + DPA Licensing Playbook (Sample)",
+  description: "Step-by-step playbook for obtaining digital asset exchange license under Ghana's SEC Guidelines and achieving DPA 2012 compliance. Covers SEC registration, Bank of Ghana no-objection, FIC Ghana AML program, and Data Protection Commission registration.",
+  companyType: "crypto_exchange",
+  userCount: 15,
+  durationMonths: 6,
+  targetMarkets: ["Ghana", "West Africa"],
+  currentChallenges: ["sec-licensing", "dpa-compliance", "fic-aml", "bog-approval"],
+  status: "not_started",
+};
+
+const ghanaDpaPhases: Omit<InsertPlaybookPhase, "id">[] = [
+  {
+    scenarioId: "ghana-sec-dpa-readiness-001",
+    name: "Regulatory Landscape Assessment & Entity Review",
+    codename: "ASSESS",
+    description: "Conduct gap analysis against SEC Ghana Digital Asset Guidelines and Bank of Ghana requirements. Confirm entity registration and capital adequacy.",
+    focus: "Regulatory gap analysis and entity compliance",
+    monthStart: 1,
+    monthEnd: 2,
+    orderIndex: 1,
+    status: "not_started",
+  },
+  {
+    scenarioId: "ghana-sec-dpa-readiness-001",
+    name: "FIC Ghana AML/CFT Program",
+    codename: "AML",
+    description: "Develop AML/CFT program compliant with Anti-Money Laundering Act 2020 including CDD, transaction monitoring, and FIC Ghana STR filing.",
+    focus: "Anti-money laundering and FIC Ghana compliance",
+    monthStart: 2,
+    monthEnd: 3,
+    orderIndex: 2,
+    status: "not_started",
+  },
+  {
+    scenarioId: "ghana-sec-dpa-readiness-001",
+    name: "DPA 2012 Compliance & Data Protection Commission Registration",
+    codename: "DPA",
+    description: "Implement Ghana Data Protection Act 2012 requirements including Data Protection Commission registration, consent management, and data controller obligations.",
+    focus: "Data protection and DPC registration",
+    monthStart: 3,
+    monthEnd: 4,
+    orderIndex: 3,
+    status: "not_started",
+  },
+  {
+    scenarioId: "ghana-sec-dpa-readiness-001",
+    name: "SEC License Application & BoG No-Objection",
+    codename: "LICENSE",
+    description: "Compile and submit SEC Ghana digital asset exchange license application and obtain Bank of Ghana no-objection letter.",
+    focus: "License submission and BoG coordination",
+    monthStart: 4,
+    monthEnd: 6,
+    orderIndex: 4,
+    status: "not_started",
+  },
+];
+
+const generateGhanaDpaMilestones = (phaseId: string, phaseIndex: number): Omit<InsertPlaybookMilestone, "id">[] => {
+  const milestonesByPhase: Record<number, Omit<InsertPlaybookMilestone, "id">[]> = {
+    1: [
+      { phaseId, name: "SEC Ghana Gap Analysis", description: "Conduct comprehensive gap analysis against SEC Digital Asset Guidelines and BoG Electronic Money Issuers Rules.", expectedOutcome: "Gap analysis report with remediation plan covering SEC and BoG requirements", linkedFeature: "/compliance-gap-assessment", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Fit & Proper Assessment", description: "Prepare directors for fit and proper declarations required by SEC Ghana and BoG.", expectedOutcome: "Director declarations and Ghana Police Service clearance certificates obtained", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+    ],
+    2: [
+      { phaseId, name: "FIC Ghana AML Policy", description: "Create AML/CFT policy aligned with Anti-Money Laundering Act 2020 and FIC Ghana reporting requirements.", expectedOutcome: "Board-approved AML/CFT policy with FIC Ghana STR filing procedures", linkedFeature: "/policies", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Travel Rule Implementation", description: "Implement travel rule compliance for all virtual asset transfers per FIC Ghana guidance — no de minimis threshold.", expectedOutcome: "Travel rule system with originator/beneficiary data collection for all transfers", linkedFeature: "/blockchain", orderIndex: 2, status: "not_started" },
+    ],
+    3: [
+      { phaseId, name: "Data Protection Commission Registration", description: "Register as data controller with the Data Protection Commission under DPA 2012.", expectedOutcome: "DPC registration certificate obtained", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "DPA 2012 Consent Framework", description: "Implement consent management per DPA 2012 requirements for user data collection on the exchange platform.", expectedOutcome: "Consent management system with DPA 2012 compliant notices operational", linkedFeature: "/consent-management", orderIndex: 2, status: "not_started" },
+    ],
+    4: [
+      { phaseId, name: "SEC Ghana License Submission", description: "Compile and submit complete digital asset exchange license application to SEC Ghana.", expectedOutcome: "License application submitted with acknowledgment received from SEC", linkedFeature: "/regional-compliance", orderIndex: 1, status: "not_started" },
+      { phaseId, name: "Bank of Ghana No-Objection", description: "Coordinate with BoG to obtain no-objection letter required for digital asset operations involving GHS.", expectedOutcome: "BoG no-objection letter obtained and filed with SEC application", linkedFeature: "/regional-compliance", orderIndex: 2, status: "not_started" },
+    ],
+  };
+  return milestonesByPhase[phaseIndex] || [];
+};
+
+// ============================================
 // FRAMEWORK LOOKUP/CREATION HELPER
 // ============================================
 
@@ -1928,7 +2024,17 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
       68
     );
 
-    logger.info(`[Seed] African Framework IDs - Nigeria: ${nigeriaFrameworkId}, South Africa: ${southAfricaFrameworkId}, Kenya: ${kenyaFrameworkId}`);
+    const ghanaFrameworkId = await getOrCreateFramework(
+      "GH-SEC-DPA",
+      "Ghana SEC/BoG + DPA 2012",
+      "blockchain_specific",
+      "Ghanaian regulatory framework combining SEC Digital Asset Guidelines, Bank of Ghana Electronic Money Issuers Rules, and Data Protection Act 2012 compliance.",
+      "Ghana",
+      6,
+      65
+    );
+
+    logger.info(`[Seed] African Framework IDs - Nigeria: ${nigeriaFrameworkId}, South Africa: ${southAfricaFrameworkId}, Kenya: ${kenyaFrameworkId}, Ghana: ${ghanaFrameworkId}`);
 
     // ============================================
     // SEED READINESS PATHS
@@ -1981,6 +2087,12 @@ export async function seedInternationalReadinessPaths(): Promise<void> {
         scenario: kenyaDpaScenario, 
         phases: kenyaDpaPhases, 
         milestoneGenerator: generateKenyaDpaMilestones 
+      },
+      { 
+        path: { ...ghanaDpaReadinessPath, frameworkId: ghanaFrameworkId }, 
+        scenario: ghanaDpaScenario, 
+        phases: ghanaDpaPhases, 
+        milestoneGenerator: generateGhanaDpaMilestones 
       },
     ];
 

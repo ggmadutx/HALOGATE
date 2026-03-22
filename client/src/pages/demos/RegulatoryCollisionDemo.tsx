@@ -82,6 +82,7 @@ const initialRegulations: Regulation[] = [
  { id: "ndpa", name: "Nigeria Data Protection Act", shortName: "NDPA", jurisdiction: "Nigeria", selected: false, icon: Globe },
  { id: "popia", name: "Protection of Personal Information Act", shortName: "POPIA", jurisdiction: "South Africa", selected: false, icon: Globe },
  { id: "ke-dpa", name: "Kenya Data Protection Act", shortName: "KE-DPA", jurisdiction: "Kenya", selected: false, icon: Globe },
+ { id: "gh-dpa", name: "Ghana Data Protection Act", shortName: "GH-DPA", jurisdiction: "Ghana", selected: false, icon: Globe },
 ];
 
 const collisionDatabase: Collision[] = [
@@ -164,6 +165,36 @@ const collisionDatabase: Collision[] = [
  severity: "medium",
  category: "Governance",
  technicalImpact: "Multiple DPO appointments may be required for full compliance"
+ },
+ {
+ id: "col-9",
+ regulation1: "GH-DPA",
+ regulation2: "GDPR",
+ conflictTitle: "Cross-Border Transfer Adequacy Gaps",
+ conflictDescription: "Ghana DPA 2012 restricts cross-border transfers to countries with adequate data protection, but its adequacy assessment criteria differ from GDPR's — creating dual compliance obligations for organizations transferring data between Ghana and the EU.",
+ severity: "high",
+ category: "Data Residency",
+ technicalImpact: "Must maintain separate adequacy assessments under both frameworks for the same data flows"
+ },
+ {
+ id: "col-10",
+ regulation1: "GH-DPA",
+ regulation2: "NDPA",
+ conflictTitle: "West Africa Consent Standard Divergence",
+ conflictDescription: "Ghana DPA 2012 and Nigeria NDPA 2023 have different consent requirements — NDPA mandates explicit consent with specific granularity while DPA 2012 uses broader consent categories, creating compliance gaps for platforms operating in both West African markets.",
+ severity: "medium",
+ category: "Consent Framework",
+ technicalImpact: "Consent mechanisms must support both consent standards simultaneously for West African operations"
+ },
+ {
+ id: "col-11",
+ regulation1: "GH-DPA",
+ regulation2: "Blockchain",
+ conflictTitle: "DPA 2012 Data Correction vs On-Chain Permanence",
+ conflictDescription: "Ghana DPA 2012 Section 20 grants data subjects the right to correct inaccurate personal data, which conflicts with blockchain immutability where recorded data cannot be altered after confirmation.",
+ severity: "critical",
+ category: "Data Deletion",
+ technicalImpact: "On-chain personal data linked to Ghanaian users requires off-chain correction mechanisms with on-chain references"
  }
 ];
 
@@ -285,6 +316,51 @@ const resolutionStrategies: ResolutionStrategy[] = [
  "Appoint regional DPOs with clear mandates",
  "Implement coordination and escalation protocols",
  "Deploy unified compliance dashboard"
+ ],
+ applied: false
+ },
+ {
+ id: "res-9",
+ collisionId: "col-9",
+ name: "Dual Adequacy Assessment Engine",
+ description: "Implement parallel adequacy assessments for both Ghana DPA and GDPR",
+ technicalApproach: "Create automated adequacy assessment engine that evaluates destination countries against both Ghana DPC and EU Commission criteria. Apply the most restrictive outcome as the governing standard.",
+ controls: ["Dual Adequacy Registry", "Transfer Impact Assessment", "Standard Contractual Clauses"],
+ implementationSteps: [
+ "Map all cross-border data flows involving Ghana and EU",
+ "Build dual adequacy assessment criteria engine",
+ "Implement automated transfer impact assessments",
+ "Deploy SCCs meeting both DPA 2012 and GDPR requirements"
+ ],
+ applied: false
+ },
+ {
+ id: "res-10",
+ collisionId: "col-10",
+ name: "West Africa Consent Harmonization Layer",
+ description: "Deploy unified consent framework covering Ghana and Nigeria standards",
+ technicalApproach: "Implement consent abstraction layer that captures NDPA-level granular consent (the stricter standard) and maps it to DPA 2012 broader categories. Present jurisdiction-appropriate consent UIs while maintaining a single source of truth.",
+ controls: ["Consent Granularity Mapping", "Jurisdiction-Aware UI", "Consent Audit Trail"],
+ implementationSteps: [
+ "Analyze consent requirement differences between DPA 2012 and NDPA",
+ "Implement granular consent capture meeting NDPA standard",
+ "Create DPA 2012 consent category rollup from granular records",
+ "Deploy jurisdiction-detection for consent UI presentation"
+ ],
+ applied: false
+ },
+ {
+ id: "res-11",
+ collisionId: "col-11",
+ name: "Off-Chain Correction Registry",
+ description: "Maintain off-chain correction registry linked to on-chain references",
+ technicalApproach: "Store mutable personal data off-chain with correction capabilities. Record immutable hash references on-chain. When correction is requested, update off-chain data and record new hash commitment on-chain with correction metadata.",
+ controls: ["Correction Request Workflow", "Hash Commitment Updates", "Correction Audit Trail"],
+ implementationSteps: [
+ "Separate mutable personal data from on-chain storage",
+ "Implement correction request workflow per DPA 2012 Section 20",
+ "Create hash re-commitment process for corrected data",
+ "Deploy correction audit trail with blockchain anchoring"
  ],
  applied: false
  }

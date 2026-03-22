@@ -290,6 +290,32 @@ const JURISDICTION_DETAILS: Record<string, {
     amlRequirements: ["FIC registration", "FICA compliance", "Travel Rule (ZAR 25,000 threshold)", "Sanctions screening", "STR filing to FIC"],
     fitProperRequirements: ["SAPS clearance certificate", "RE exam certification", "No FSB/FSCA debarment", "Fit & proper declaration", "Continuous Professional Development credits"],
   },
+  GH_SEC: {
+    name: "Ghana/SEC-BoG",
+    region: "Africa",
+    regulator: "Securities and Exchange Commission Ghana / Bank of Ghana",
+    framework: "SEC Ghana Digital Asset Guidelines / Bank of Ghana Electronic Money Issuers Rules",
+    licenseTypes: ["Digital Asset Exchange License", "Digital Asset Custody License"],
+    estimatedTimeline: "4-8 months",
+    complexity: "MEDIUM",
+    capitalRequirement: "GHS 2,000,000+",
+    minimumCapital: 2000000,
+    currency: "GHS",
+    requiredDocuments: [
+      { id: "gh-1", name: "SEC Ghana License Application", category: "Regulatory", required: true },
+      { id: "gh-2", name: "Registrar General Certificate of Incorporation", category: "Corporate", required: true },
+      { id: "gh-3", name: "Business Plan with 3-Year Financial Projections", category: "Corporate", required: true },
+      { id: "gh-4", name: "AML/CFT Compliance Program", category: "Compliance", required: true },
+      { id: "gh-5", name: "Ghana DPA 2012 Compliance Framework", category: "Privacy", required: true },
+      { id: "gh-6", name: "Information Security and Cybersecurity Policy", category: "Technical", required: true },
+      { id: "gh-7", name: "Proof of Minimum Capital (GHS 2M)", category: "Financial", required: true },
+      { id: "gh-8", name: "Audited Financial Statements", category: "Financial", required: true },
+      { id: "gh-9", name: "Fit & Proper Declarations for Directors", category: "Governance", required: true },
+      { id: "gh-10", name: "Bank of Ghana No-Objection Letter", category: "Regulatory", required: true },
+    ],
+    amlRequirements: ["FIC Ghana registration", "Anti-Money Laundering Act 2020 compliance", "Know Your Customer procedures", "STR filing to Financial Intelligence Centre", "Sanctions screening against UN/AU lists"],
+    fitProperRequirements: ["Ghana Police Service clearance", "Professional qualifications verification", "No SEC Ghana disqualification", "Directors' fit & proper assessment", "Minimum 5 years relevant experience for key persons"],
+  },
 };
 
 const CRYPTO_SERVICES = [

@@ -467,6 +467,30 @@ export const REGULATORY_FRAMEWORKS: Framework[] = [
     maxPenalty: 'KES 5M or 1% of annual turnover'
   },
   {
+    id: 'gh-dpa',
+    name: 'Ghana Data Protection Act 2012',
+    shortName: 'GH-DPA',
+    region: 'africa',
+    effectiveDate: '2012-10-16',
+    description: 'Ghana\'s data protection legislation (Act 843) establishing the Data Protection Commission and governing the collection, processing, and storage of personal data within Ghana. One of the earliest comprehensive data protection laws in West Africa.',
+    keyRequirements: [
+      'Data Protection Commission registration',
+      'Data controller/processor obligations',
+      'Consent requirements for data collection',
+      'Data subject rights (access, correction)',
+      'Cross-border data transfer restrictions',
+      'Data security safeguards',
+      'Record-keeping for processing activities',
+      'Breach notification procedures'
+    ],
+    controlCount: 32,
+    applicableBusinessTypes: ['crypto_exchange', 'fintech', 'technology_company', 'payment_processor'],
+    category: 'privacy',
+    certificationRequired: false,
+    enforcementBody: 'Data Protection Commission (DPC)',
+    maxPenalty: 'GHS 36,000 fine and/or 2 years imprisonment'
+  },
+  {
     id: 'ng-sec-vasp',
     name: 'Nigeria SEC ARIP VASP Rules 2024',
     shortName: 'NG-SEC VASP',
@@ -710,6 +734,161 @@ export const CONTROL_MAPPINGS: ControlMapping[] = [
     targetControlId: '164.308(a)(6)',
     targetControlName: 'Security Incident Procedures',
     mappingStrength: 'full'
+  },
+
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.6',
+    sourceControlName: 'Lawfulness of processing',
+    targetFramework: 'ng-ndpa',
+    targetControlId: 'S.25',
+    targetControlName: 'Lawful basis for processing',
+    mappingStrength: 'full',
+    notes: 'NDPA Section 25 mirrors GDPR Article 6 lawful basis requirements'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.17',
+    sourceControlName: 'Right to erasure',
+    targetFramework: 'ng-ndpa',
+    targetControlId: 'S.36',
+    targetControlName: 'Right to deletion',
+    mappingStrength: 'full',
+    notes: 'NDPA provides equivalent deletion rights under Section 36'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.33',
+    sourceControlName: 'Notification of breach to supervisory authority',
+    targetFramework: 'ng-ndpa',
+    targetControlId: 'S.40',
+    targetControlName: 'Breach notification to NDPC',
+    mappingStrength: 'partial',
+    notes: 'NDPA requires 72-hour notification to NDPC; GDPR to SA — similar but different authority'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.35',
+    sourceControlName: 'Data Protection Impact Assessment',
+    targetFramework: 'ng-ndpa',
+    targetControlId: 'S.28',
+    targetControlName: 'Data protection impact assessment',
+    mappingStrength: 'full',
+    notes: 'NDPA Section 28 aligns with GDPR DPIA requirements'
+  },
+
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.5',
+    sourceControlName: 'Principles of processing',
+    targetFramework: 'za-popia',
+    targetControlId: 'S.4',
+    targetControlName: 'Conditions for lawful processing',
+    mappingStrength: 'full',
+    notes: 'POPIA 8 conditions map to GDPR Article 5 principles'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.15',
+    sourceControlName: 'Right of access',
+    targetFramework: 'za-popia',
+    targetControlId: 'S.23',
+    targetControlName: 'Access to personal information',
+    mappingStrength: 'full',
+    notes: 'POPIA Section 23 provides equivalent data subject access rights'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.33',
+    sourceControlName: 'Notification of breach to supervisory authority',
+    targetFramework: 'za-popia',
+    targetControlId: 'S.22',
+    targetControlName: 'Notification of security compromises',
+    mappingStrength: 'full',
+    notes: 'POPIA Section 22 requires notification to Information Regulator and data subjects'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.37',
+    sourceControlName: 'Designation of DPO',
+    targetFramework: 'za-popia',
+    targetControlId: 'S.55',
+    targetControlName: 'Information Officer registration',
+    mappingStrength: 'partial',
+    notes: 'POPIA requires Information Officer registration with the Regulator; broader scope than GDPR DPO'
+  },
+
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.6',
+    sourceControlName: 'Lawfulness of processing',
+    targetFramework: 'ke-dpa',
+    targetControlId: 'S.25',
+    targetControlName: 'Principles of processing',
+    mappingStrength: 'full',
+    notes: 'Kenya DPA Section 25 processing principles closely follow GDPR Article 6'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.15',
+    sourceControlName: 'Right of access',
+    targetFramework: 'ke-dpa',
+    targetControlId: 'S.26',
+    targetControlName: 'Rights of data subjects',
+    mappingStrength: 'full',
+    notes: 'Kenya DPA Section 26 provides GDPR-equivalent data subject access rights'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.33',
+    sourceControlName: 'Notification of breach to supervisory authority',
+    targetFramework: 'ke-dpa',
+    targetControlId: 'S.43',
+    targetControlName: 'Notification of data breach',
+    mappingStrength: 'partial',
+    notes: 'Kenya DPA requires 72-hour notification to ODPC; aligned with GDPR timeline'
+  },
+
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.5',
+    sourceControlName: 'Principles of processing',
+    targetFramework: 'gh-dpa',
+    targetControlId: 'S.17',
+    targetControlName: 'Data protection principles',
+    mappingStrength: 'partial',
+    notes: 'Ghana DPA 2012 principles predate GDPR but cover similar ground; less prescriptive'
+  },
+  {
+    sourceFramework: 'gdpr',
+    sourceControlId: 'Art.15',
+    sourceControlName: 'Right of access',
+    targetFramework: 'gh-dpa',
+    targetControlId: 'S.20',
+    targetControlName: 'Right of access to personal data',
+    mappingStrength: 'partial',
+    notes: 'Ghana DPA provides access rights but with fewer procedural safeguards than GDPR'
+  },
+
+  {
+    sourceFramework: 'ng-ndpa',
+    sourceControlId: 'S.25',
+    sourceControlName: 'Lawful basis for processing',
+    targetFramework: 'za-popia',
+    targetControlId: 'S.4',
+    targetControlName: 'Conditions for lawful processing',
+    mappingStrength: 'full',
+    notes: 'Direct alignment between NDPA and POPIA lawful processing conditions'
+  },
+  {
+    sourceFramework: 'ng-ndpa',
+    sourceControlId: 'S.40',
+    sourceControlName: 'Breach notification to NDPC',
+    targetFramework: 'ke-dpa',
+    targetControlId: 'S.43',
+    targetControlName: 'Notification of data breach',
+    mappingStrength: 'full',
+    notes: 'Both require 72-hour notification; enables unified Africa breach workflow'
   }
 ];
 
