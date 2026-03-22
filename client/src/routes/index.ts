@@ -1,4 +1,5 @@
-import { lazy, ComponentType } from "react";
+import { ComponentType } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import type { PremiumFeature } from "@shared/schema";
 
 export type RouteCategory = "public" | "authenticated" | "admin" | "partner";

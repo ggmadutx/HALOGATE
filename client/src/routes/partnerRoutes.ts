@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import type { RouteConfig } from "./index";
 
 const PartnerPortal = lazy(() => import("@/pages/partner-portal/PartnerPortal"));
