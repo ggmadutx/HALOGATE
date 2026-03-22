@@ -303,8 +303,10 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           onOpenMegaDrawer={() => setMegaDrawerOpen(true)}
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
-        <main id="main-content" className="flex-1 overflow-auto" role="main">
-          {children}
+        <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
+          <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
+            {children}
+          </div>
         </main>
       </div>
       <ShareAccessDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen} />

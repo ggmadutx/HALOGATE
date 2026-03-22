@@ -66,7 +66,7 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
         <div className="flex h-screen w-full">
           <PartnerSidebar />
           <div className="flex flex-col flex-1 overflow-hidden bg-background">
-            <header className="flex items-center justify-between gap-4 px-4 py-3 border-b bg-background sticky top-0 z-50">
+            <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
               <div className="flex items-center gap-3">
                 <SidebarTrigger data-testid="button-partner-sidebar-toggle" aria-label="Toggle sidebar navigation" />
                 <div className="hidden sm:block">
@@ -78,10 +78,12 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
                 <ThemeToggle />
               </div>
             </header>
-            <main id="main-content" className="flex-1 overflow-auto p-4 sm:p-6 bg-background" role="main">
+            <main id="main-content" className="flex-1 overflow-auto p-4 sm:p-6 bg-muted/30 dark:bg-background" role="main">
               <PageNavigation className="mb-4" />
               <ErrorBoundary>
-                {children}
+                <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
+                  {children}
+                </div>
               </ErrorBoundary>
             </main>
           </div>

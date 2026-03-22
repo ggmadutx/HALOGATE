@@ -259,7 +259,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   return (
     <div className="admin-theme flex flex-col min-h-screen bg-background">
       <header
-        className="sticky top-0 z-50 flex items-center justify-between gap-2 md:gap-4 px-3 md:px-4 py-3 border-b bg-sidebar border-border"
+        className="sticky top-0 z-50 flex items-center justify-between gap-2 md:gap-4 px-3 md:px-4 h-14 border-b bg-sidebar/95 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 border-border"
         data-testid="header-systems-bar"
       >
         <div className="flex items-center gap-2 md:gap-3">
@@ -602,11 +602,13 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       </nav>
 
       <main 
-        className="flex-1 overflow-auto p-4 md:p-6 bg-background" 
+        className="flex-1 overflow-auto p-4 md:p-6 bg-muted/30 dark:bg-background" 
         data-testid="main-workspace"
       >
         <PageNavigation className="mb-4" />
-        {children}
+        <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
+          {children}
+        </div>
       </main>
 
       <ShareAccessDialog open={shareOpen} onOpenChange={setShareOpen} />

@@ -46,10 +46,10 @@ html {
   --accent-warm-foreground: 38 92% 98%;
   --surface-light: 220 14% 97%;
   --surface-light-foreground: 210 29% 17%;
-  --border: 220 13% 90%;
+  --border: 220 13% 91%;
   --card: 0 0% 100%;
   --card-foreground: 210 29% 17%;
-  --card-border: 220 13% 90%;
+  --card-border: 220 14% 92%;
   --sidebar: 0 0% 100%;
   --sidebar-foreground: 210 29% 17%;
   --sidebar-border: 220 13% 90%;
@@ -84,12 +84,12 @@ html {
   --radius: .5rem;
   --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.03);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.08), 0 6px 6px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.10);
-  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.10), 0 8px 16px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.12), 0 12px 24px rgba(0, 0, 0, 0.06);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -142,10 +142,10 @@ html {
   --accent-warm-foreground: 42 92% 10%;
   --surface-light: 220 14% 96%;
   --surface-light-foreground: 220 15% 20%;
-  --border: 215 50% 20%;
-  --card: 215 55% 14%;
+  --border: 215 40% 18%;
+  --card: 215 50% 13%;
   --card-foreground: 220 10% 92%;
-  --card-border: 220 18% 18%;
+  --card-border: 215 35% 16%;
   --sidebar: 220 20% 8%;
   --sidebar-foreground: 220 10% 90%;
   --sidebar-border: 220 18% 18%;
@@ -176,12 +176,12 @@ html {
   --chart-5: 38 92% 60%;
   --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.35), 0 6px 6px rgba(0, 0, 0, 0.25);
-  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.4);
-  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(100, 255, 218, 0.03);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(100, 255, 218, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(100, 255, 218, 0.04);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(100, 255, 218, 0.05);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(100, 255, 218, 0.05);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(100, 255, 218, 0.06);
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -834,6 +834,67 @@ select:focus-visible {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header :where(h1, .page-title) {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.page-header :where(.page-description) {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-header :where(h1, .page-title) {
+    font-size: 1.75rem;
+  }
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0.6), hsl(var(--primary) / 0.3));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+.glass-surface {
+  background: hsl(var(--card) / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass-surface {
+  background: hsl(var(--card) / 0.6);
+}
+
+.mono-data {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
 }
 
 .markdown-content h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.75rem; line-height: 1.3; }
