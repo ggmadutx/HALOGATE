@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { PublicLayout } from "@/components/public/PublicLayout";
 import {
  Network,
  Activity,
@@ -160,10 +161,10 @@ function CategorySection({ category, networks }: { category: keyof typeof CATEGO
 }
 
 export function ChainNetworksDashboardContent() {
- return <ChainNetworksDashboard showHeader={false} />;
+ return <ChainNetworksDashboard showHeader={false} showPublicLayout={false} />;
 }
 
-export default function ChainNetworksDashboard({ showHeader = true }: { showHeader?: boolean } = {}) {
+export default function ChainNetworksDashboard({ showHeader = true, showPublicLayout = true }: { showHeader?: boolean; showPublicLayout?: boolean } = {}) {
  const [searchQuery, setSearchQuery] = useState("");
  const [activeTab, setActiveTab] = useState<string>("all");
  const [showTestnets, setShowTestnets] = useState(true);
@@ -203,7 +204,7 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
  testnets: testnets.length};
  }, [showTestnets]);
 
- return (
+ const content = (
  <div className={showHeader ? "flex flex-col h-full p-6 space-y-6" : "space-y-6"} data-testid="page-chain-networks-dashboard"> {showHeader && (
  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"> <div> <h1 className="text-2xl font-bold tracking-tight">Chain Evidence Mesh</h1> <p className="text-muted-foreground">Multi-chain blockchain connectivity</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" size="sm" data-testid="button-refresh-networks" onClick={() => window.location.reload()}> <RefreshCw className="h-4 w-4 mr-2" /> Refresh Status
  </Button> </div> </div> )}
@@ -243,4 +244,14 @@ export default function ChainNetworksDashboard({ showHeader = true }: { showHead
  <div className="flex flex-col items-center justify-center py-12 text-center"> <Network className="h-12 w-12 text-muted-foreground/50 mb-4" /> <h3 className="text-lg font-medium">No networks found</h3> <p className="text-sm text-muted-foreground mt-1"> Try adjusting your search query or filter criteria
  </p> </div> )}
  </div> </ScrollArea> </div> );
+
+ if (showPublicLayout) {
+  return (
+   <PublicLayout breadcrumbs={[{ label: "Networks" }]}>
+    <div className="py-8 px-4 sm:px-6 max-w-7xl mx-auto">{content}</div>
+   </PublicLayout>
+  );
+ }
+
+ return content;
 }
