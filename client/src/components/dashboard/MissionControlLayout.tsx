@@ -24,6 +24,7 @@ import {
   domainMeta,
   type FeatureDomain,
 } from "@/lib/featureRegistry";
+import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
 import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
@@ -219,7 +220,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
           <Search className="h-4 w-4" />
           <span>Search...</span>
           <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-            <span className="text-xs">⌘</span>K
+            <span className="text-xs">{typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'}</span>K
           </kbd></Button>
 
         <Button
@@ -303,6 +304,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           onOpenMegaDrawer={() => setMegaDrawerOpen(true)}
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
+        <FeatureDiscoveryBar />
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}

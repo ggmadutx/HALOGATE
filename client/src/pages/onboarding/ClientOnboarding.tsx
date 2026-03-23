@@ -35,9 +35,10 @@ import {
  Mail,
  HelpCircle,
  FileText,
- MessageSquare,
  ChevronDown,
- Headphones} from "lucide-react";
+ BookOpen,
+ Bot,
+ Zap} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
@@ -241,36 +242,6 @@ const FRAMEWORK_REQUIRED_DOCUMENTS: Record<string, { name: string; description: 
  ],
 };
 
-const ONBOARDING_FAQ = [
- {
-  question: "What if I don't know which frameworks apply to my business?",
-  answer: "Start by selecting your operating jurisdictions — we'll automatically recommend the relevant frameworks. If you're still unsure, you can choose 'Talk to Support' for a guided consultation."
- },
- {
-  question: "Can I do this myself without a compliance consultant?",
-  answer: "Absolutely. Each framework includes a list of required documents with clear descriptions. Many organizations successfully complete self-assessments using our guided workflows, templates, and AI-powered document generation tools."
- },
- {
-  question: "What documents will I need to provide?",
-  answer: "It depends on the frameworks you select. Once you choose your frameworks, we'll show you exactly what's needed — each document comes with a plain-language description so you know what it is and why it matters."
- },
- {
-  question: "How long does the onboarding process take?",
-  answer: "The initial setup wizard takes about 10-15 minutes. After that, completing your compliance program depends on your organization's size and the number of frameworks — typically 2-8 weeks for a basic program."
- },
- {
-  question: "Can I add more frameworks later?",
-  answer: "Yes. You can add or remove frameworks at any time from your compliance dashboard. Your existing evidence and controls will automatically map to new frameworks where applicable."
- },
- {
-  question: "What if I already have some of these documents?",
-  answer: "Great — you can upload existing documents during the Evidence Setup step. Our system will analyze them against framework requirements and tell you what's already covered and what gaps remain."
- },
- {
-  question: "Do I need separate assessments for each framework?",
-  answer: "No — many frameworks share similar requirements. Halogate automatically maps your controls and evidence across frameworks, so work done for one often satisfies requirements in others."
- },
-];
 
 const RISK_QUESTIONS = [
  { id: "eu_data", question: "Do you process personal data of EU citizens?", riskWeight: 2 },
@@ -693,7 +664,7 @@ function RegulatoryScopeStep({ data, orgData, update, toggle }: {
  </div> </div>
 
  {data.selectedFrameworks.length > 0 && (
- <div className="space-y-3"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Required Assessment Documents</Label> </div> <p className="text-sm text-muted-foreground">Based on your selected frameworks, here are the documents you'll need to prepare or provide. Don't worry — Halogate can help you generate many of these.</p> <Accordion type="multiple" className="w-full"> {data.selectedFrameworks.map((fwId) => {
+ <div className="space-y-3"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Required Assessment Documents</Label> </div> <p className="text-sm text-muted-foreground">Based on your selected frameworks, here are the documents you'll need to prepare or provide. Halogate can generate many of these automatically — visit the <Link href="/policy-workspace" className="text-primary underline underline-offset-2" data-testid="link-template-library">Template Library</Link> after onboarding.</p> <Accordion type="multiple" className="w-full"> {data.selectedFrameworks.map((fwId) => {
  const fw = FRAMEWORKS.find((x) => x.id === fwId);
  const docs = FRAMEWORK_REQUIRED_DOCUMENTS[fwId];
  if (!fw || !docs) return null;
@@ -705,11 +676,7 @@ function RegulatoryScopeStep({ data, orgData, update, toggle }: {
  })}
  </Accordion> </div> )}
 
- <div className="p-4 rounded-md border bg-muted/20 space-y-3"> <div className="flex items-center gap-2"> <HelpCircle className="h-4 w-4 text-primary" /> <span className="text-sm font-semibold">Not sure where to start?</span> </div> <p className="text-sm text-muted-foreground">Choose the option that works best for you:</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"> <div className="p-3 rounded-md border bg-background space-y-2"> <div className="flex items-center gap-2"> <Shield className="h-4 w-4 text-emerald-600" /> <span className="text-sm font-medium">Self-Assessment</span> </div> <p className="text-xs text-muted-foreground">Continue through this wizard — we'll guide you step by step with document templates, AI-powered drafting, and clear checklists.</p> <Badge variant="secondary" className="text-xs">You're already on this path</Badge> </div> <a href="mailto:support@halogate.co?subject=Compliance%20Assessment%20Assistance" className="p-3 rounded-md border bg-background space-y-2 hover:border-primary/50 transition-colors block" data-testid="link-talk-to-support"> <div className="flex items-center gap-2"> <Headphones className="h-4 w-4 text-blue-600" /> <span className="text-sm font-medium">Talk to Support</span> </div> <p className="text-xs text-muted-foreground">Prefer hands-on help? Our compliance team can walk you through the entire process and help you prepare your documents.</p> <Badge variant="outline" className="text-xs">Get expert guidance</Badge> </a> </div> </div>
-
- <div className="space-y-3"> <div className="flex items-center gap-2"> <MessageSquare className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Frequently Asked Questions</Label> </div> <Accordion type="single" collapsible className="w-full"> {ONBOARDING_FAQ.map((faq, idx) => (
- <AccordionItem key={idx} value={`faq-${idx}`} data-testid={`faq-item-${idx}`}> <AccordionTrigger className="text-sm text-left">{faq.question}</AccordionTrigger> <AccordionContent> <p className="text-sm text-muted-foreground">{faq.answer}</p> </AccordionContent> </AccordionItem> ))}
- </Accordion> </div>
+ <div className="p-4 rounded-md border bg-muted/20 space-y-3"> <div className="flex items-center gap-2"> <HelpCircle className="h-4 w-4 text-primary" /> <span className="text-sm font-semibold">Need help along the way?</span> </div> <p className="text-sm text-muted-foreground">These tools are available to you at any time during and after onboarding.</p> <div className="grid grid-cols-1 sm:grid-cols-3 gap-3"> <Link href="/support" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-help-center"> <div className="flex items-center gap-2"> <BookOpen className="h-4 w-4 text-blue-600" /> <span className="text-sm font-medium">Help Center</span> </div> <p className="text-xs text-muted-foreground">Knowledge base, guides, and support tickets</p> </Link> <Link href="/policy-workspace" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-policy-workspace"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-emerald-600" /> <span className="text-sm font-medium">Template Library</span> </div> <p className="text-xs text-muted-foreground">AI-powered document generation for your frameworks</p> </Link> <Link href="/ai-assistant" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-ai-copilot"> <div className="flex items-center gap-2"> <Bot className="h-4 w-4 text-purple-600" /> <span className="text-sm font-medium">AI Copilot</span> </div> <p className="text-xs text-muted-foreground">Ask questions about compliance in plain language</p> </Link> </div> <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1"> <Zap className="h-3 w-3" /> <span>Tip: Press {typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'} anytime to search all features instantly</span> </div> </div>
 
  </div> );
 }
