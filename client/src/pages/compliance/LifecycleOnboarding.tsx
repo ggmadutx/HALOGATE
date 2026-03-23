@@ -212,86 +212,86 @@ const JURISDICTION_FRAMEWORK_SUGGESTIONS: Record<string, { frameworks: string[];
 
 const REGULATIONS_BY_REGION = {
  Europe: [
- { value: "GDPR", label: "GDPR (EU)", pivot: "Right to Erasure" },
- { value: "EU AI Act", label: "EU AI Act", pivot: "Algorithmic Transparency" },
- { value: "DMA/DSA", label: "DMA/DSA", pivot: "Consent Gating" },
- { value: "ePrivacy", label: "ePrivacy Directive", pivot: "Cookie Gating" },
- { value: "MiCA", label: "MiCA", pivot: "Wallet Attribution" },
- { value: "DORA", label: "DORA", pivot: "Operational Resilience" },
- { value: "FADP", label: "FADP (Switzerland)", pivot: "Swiss Data Protection" },
- { value: "FINMA", label: "FINMA (Switzerland)", pivot: "Swiss Financial Regulation" },
+ { value: "GDPR", label: "GDPR (EU)", pivot: "Right to Erasure", help: "Required if you collect or process personal data from anyone in the EU" },
+ { value: "EU AI Act", label: "EU AI Act", pivot: "Algorithmic Transparency", help: "Applies if you deploy or develop AI/ML systems used in the EU" },
+ { value: "DMA/DSA", label: "DMA/DSA", pivot: "Consent Gating", help: "Applies to digital platforms and marketplaces serving EU users" },
+ { value: "ePrivacy", label: "ePrivacy Directive", pivot: "Cookie Gating", help: "Required if your website or app uses cookies or tracks EU visitors" },
+ { value: "MiCA", label: "MiCA", pivot: "Wallet Attribution", help: "Required for crypto asset services, token issuers, or exchanges in the EU" },
+ { value: "DORA", label: "DORA", pivot: "Operational Resilience", help: "Applies to financial entities and their ICT providers operating in the EU" },
+ { value: "FADP", label: "FADP (Switzerland)", pivot: "Swiss Data Protection", help: "Required if you handle personal data of people in Switzerland" },
+ { value: "FINMA", label: "FINMA (Switzerland)", pivot: "Swiss Financial Regulation", help: "Applies to financial services, banking, or crypto businesses in Switzerland" },
  ],
  "United Kingdom": [
- { value: "UK GDPR", label: "UK GDPR + DPA 2018", pivot: "ICO Compliance" },
- { value: "FCA Crypto", label: "FCA Cryptoasset Rules", pivot: "FCA Registration" },
- { value: "FCA CASS", label: "FCA CASS", pivot: "Client Asset Custody" },
- { value: "FCA SYSC", label: "FCA SYSC", pivot: "SM&CR Governance" },
- { value: "UK MLR", label: "UK MLR 2017", pivot: "AML Compliance" },
- { value: "UK NIS", label: "UK NIS Regulations", pivot: "Critical Infrastructure" },
+ { value: "UK GDPR", label: "UK GDPR + DPA 2018", pivot: "ICO Compliance", help: "Required if you handle personal data from anyone in the UK" },
+ { value: "FCA Crypto", label: "FCA Cryptoasset Rules", pivot: "FCA Registration", help: "Required for crypto businesses marketing to or operating in the UK" },
+ { value: "FCA CASS", label: "FCA CASS", pivot: "Client Asset Custody", help: "Applies if you hold or control client money or assets in the UK" },
+ { value: "FCA SYSC", label: "FCA SYSC", pivot: "SM&CR Governance", help: "Required for FCA-regulated firms needing senior management accountability" },
+ { value: "UK MLR", label: "UK MLR 2017", pivot: "AML Compliance", help: "Anti-money laundering rules for UK financial and crypto businesses" },
+ { value: "UK NIS", label: "UK NIS Regulations", pivot: "Critical Infrastructure", help: "Applies to essential service providers and digital infrastructure in the UK" },
  ],
  Americas: [
- { value: "CCPA", label: "CCPA/CPRA (California)", pivot: "Opt-Out Rights" },
- { value: "MODPA", label: "MODPA (Maryland)", pivot: "Vault Isolation" },
- { value: "Law 25", label: "Law 25 (Quebec)", pivot: "Automated PIAs" },
- { value: "LGPD", label: "LGPD (Brazil)", pivot: "Local DPO" },
- { value: "HIPAA", label: "HIPAA (US Healthcare)", pivot: "PHI Protection" },
+ { value: "CCPA", label: "CCPA/CPRA (California)", pivot: "Opt-Out Rights", help: "Required if you collect personal data from California residents" },
+ { value: "MODPA", label: "MODPA (Maryland)", pivot: "Vault Isolation", help: "Applies if you process personal data of Maryland residents" },
+ { value: "Law 25", label: "Law 25 (Quebec)", pivot: "Automated PIAs", help: "Required for businesses handling personal info of Quebec residents" },
+ { value: "LGPD", label: "LGPD (Brazil)", pivot: "Local DPO", help: "Required if you process personal data of individuals in Brazil" },
+ { value: "HIPAA", label: "HIPAA (US Healthcare)", pivot: "PHI Protection", help: "Required if you handle health records or work with US healthcare providers" },
  ],
  "Asia-Pacific": [
- { value: "PIPL", label: "PIPL (China)", pivot: "Data Residency" },
- { value: "DPDPA", label: "DPDPA (India)", pivot: "72-Hour Breach" },
- { value: "APPI", label: "APPI (Japan)", pivot: "Pseudonymization" },
- { value: "FSA Japan", label: "FSA (Japan)", pivot: "Crypto Exchange Registration" },
- { value: "Privacy Act AU", label: "Privacy Act (Australia)", pivot: "DSAR Management" },
- { value: "ASIC", label: "ASIC (Australia)", pivot: "Financial Services Licensing" },
- { value: "MAS PSA", label: "MAS PSA (Singapore)", pivot: "Payment Services Licensing" },
- { value: "PDPA SG", label: "PDPA (Singapore)", pivot: "Data Protection Obligations" },
- { value: "HK-SFC", label: "HK-SFC (Hong Kong)", pivot: "Virtual Asset Licensing" },
- { value: "HK-PDPO", label: "HK-PDPO (Hong Kong)", pivot: "Personal Data Privacy" },
+ { value: "PIPL", label: "PIPL (China)", pivot: "Data Residency", help: "Required if you process personal data of individuals in China" },
+ { value: "DPDPA", label: "DPDPA (India)", pivot: "72-Hour Breach", help: "Applies if you handle personal data of individuals in India" },
+ { value: "APPI", label: "APPI (Japan)", pivot: "Pseudonymization", help: "Required if you process personal information of people in Japan" },
+ { value: "FSA Japan", label: "FSA (Japan)", pivot: "Crypto Exchange Registration", help: "Required for crypto exchanges and financial services operating in Japan" },
+ { value: "Privacy Act AU", label: "Privacy Act (Australia)", pivot: "DSAR Management", help: "Applies to businesses handling personal data in Australia" },
+ { value: "ASIC", label: "ASIC (Australia)", pivot: "Financial Services Licensing", help: "Required for financial services and crypto businesses in Australia" },
+ { value: "MAS PSA", label: "MAS PSA (Singapore)", pivot: "Payment Services Licensing", help: "Required for payment and crypto services operating in Singapore" },
+ { value: "PDPA SG", label: "PDPA (Singapore)", pivot: "Data Protection Obligations", help: "Applies if you collect or use personal data in Singapore" },
+ { value: "HK-SFC", label: "HK-SFC (Hong Kong)", pivot: "Virtual Asset Licensing", help: "Required for virtual asset trading platforms in Hong Kong" },
+ { value: "HK-PDPO", label: "HK-PDPO (Hong Kong)", pivot: "Personal Data Privacy", help: "Applies if you handle personal data of individuals in Hong Kong" },
  ],
  "Africa & Middle East": [
- { value: "POPIA", label: "POPIA (South Africa)", pivot: "Direct Marketing" },
- { value: "NDPA", label: "NDPA (Nigeria)", pivot: "NDPC Registration" },
- { value: "KE-DPA", label: "DPA (Kenya)", pivot: "ODPC Registration" },
- { value: "GH-DPA", label: "DPA (Ghana)", pivot: "DPC Registration" },
- { value: "NG-SEC-VASP", label: "SEC ARIP (Nigeria VASP)", pivot: "₦30M Registration" },
- { value: "KE-VASP", label: "VASP Act (Kenya)", pivot: "CBK/CMA Dual Reg" },
- { value: "ZA-FSCA", label: "FSCA Crypto (South Africa)", pivot: "FSP License" },
- { value: "AU-AI-Strategy", label: "AU AI Strategy (Continental)", pivot: "Ethical AI" },
- { value: "NG-AI-Commission", label: "AI Commission (Nigeria)", pivot: "Risk Classification" },
- { value: "PDPL", label: "PDPL (Saudi/Qatar)", pivot: "Data Localization" },
- { value: "VARA", label: "VARA (UAE Dubai)", pivot: "Virtual Asset Regulation" },
- { value: "ADGM FSRA", label: "ADGM FSRA (UAE Abu Dhabi)", pivot: "Financial Free Zone" },
+ { value: "POPIA", label: "POPIA (South Africa)", pivot: "Direct Marketing", help: "Required if you process personal data of people in South Africa" },
+ { value: "NDPA", label: "NDPA (Nigeria)", pivot: "NDPC Registration", help: "Required for businesses handling personal data of Nigerian residents" },
+ { value: "KE-DPA", label: "DPA (Kenya)", pivot: "ODPC Registration", help: "Applies if you process personal data of individuals in Kenya" },
+ { value: "GH-DPA", label: "DPA (Ghana)", pivot: "DPC Registration", help: "Required if you handle personal data of people in Ghana" },
+ { value: "NG-SEC-VASP", label: "SEC ARIP (Nigeria VASP)", pivot: "₦30M Registration", help: "Required for virtual asset service providers operating in Nigeria" },
+ { value: "KE-VASP", label: "VASP Act (Kenya)", pivot: "CBK/CMA Dual Reg", help: "Required for crypto and virtual asset businesses operating in Kenya" },
+ { value: "ZA-FSCA", label: "FSCA Crypto (South Africa)", pivot: "FSP License", help: "Required for crypto asset providers doing business in South Africa" },
+ { value: "AU-AI-Strategy", label: "AU AI Strategy (Continental)", pivot: "Ethical AI", help: "Recommended if you deploy AI systems across African markets" },
+ { value: "NG-AI-Commission", label: "AI Commission (Nigeria)", pivot: "Risk Classification", help: "Applies if you develop or deploy AI systems in Nigeria" },
+ { value: "PDPL", label: "PDPL (Saudi/Qatar)", pivot: "Data Localization", help: "Required if you handle personal data in Saudi Arabia or Qatar" },
+ { value: "VARA", label: "VARA (UAE Dubai)", pivot: "Virtual Asset Regulation", help: "Required for virtual asset businesses operating in Dubai" },
+ { value: "ADGM FSRA", label: "ADGM FSRA (UAE Abu Dhabi)", pivot: "Financial Free Zone", help: "Applies to financial and crypto firms in the Abu Dhabi free zone" },
  ],
  Frameworks: [
- { value: "SOC2", label: "SOC 2 Type II", pivot: "Continuous Monitoring" },
- { value: "ISO 27001", label: "ISO 27001", pivot: "ISMS" },
+ { value: "SOC2", label: "SOC 2 Type II", pivot: "Continuous Monitoring", help: "Recommended if enterprise customers or partners require security audits" },
+ { value: "ISO 27001", label: "ISO 27001", pivot: "ISMS", help: "International standard for information security - often required by enterprise clients" },
  ]};
 
 const DATA_CATEGORIES = [
- { value: "personal_identifiers", label: "Personal Identifiers (Name, SSN, DOB)" },
- { value: "contact_info", label: "Contact Information (Email, Phone, Address)" },
- { value: "financial_data", label: "Financial Data (Bank Accounts, Credit Cards)" },
- { value: "health_records", label: "Health Records (PHI, Medical History)" },
- { value: "employment_data", label: "Employment Data (HR Records, Payroll)" },
- { value: "customer_data", label: "Customer Data (Orders, Preferences)" },
- { value: "biometric_data", label: "Biometric Data (Fingerprints, Face ID)" },
- { value: "ip_addresses", label: "IP Addresses & Device Data" },
- { value: "kyc_data", label: "KYC/AML Data (ID Verification)" },
- { value: "wallet_addresses", label: "Wallet Addresses (Web3)" },
- { value: "transaction_history", label: "Transaction History (Web3)" },
- { value: "private_keys", label: "Private Keys / Seed Phrases (Web3)" },
- { value: "children_data", label: "Children's Data (COPPA Protected)" },
- { value: "sensitive_categories", label: "Special Categories (Race, Religion, Political)" },
+ { value: "personal_identifiers", label: "Personal Identifiers (Name, SSN, DOB)", help: "Names, social security numbers, dates of birth, or government IDs" },
+ { value: "contact_info", label: "Contact Information (Email, Phone, Address)", help: "Email addresses, phone numbers, or physical addresses of users or customers" },
+ { value: "financial_data", label: "Financial Data (Bank Accounts, Credit Cards)", help: "Bank account details, credit card numbers, or payment information" },
+ { value: "health_records", label: "Health Records (PHI, Medical History)", help: "Medical records, insurance info, or any health-related data (triggers HIPAA)" },
+ { value: "employment_data", label: "Employment Data (HR Records, Payroll)", help: "Employee records, salary data, performance reviews, or HR documents" },
+ { value: "customer_data", label: "Customer Data (Orders, Preferences)", help: "Purchase history, account preferences, or customer support interactions" },
+ { value: "biometric_data", label: "Biometric Data (Fingerprints, Face ID)", help: "Fingerprints, facial recognition, voice prints, or retina scans" },
+ { value: "ip_addresses", label: "IP Addresses & Device Data", help: "IP addresses, browser fingerprints, device IDs, or tracking cookies" },
+ { value: "kyc_data", label: "KYC/AML Data (ID Verification)", help: "Identity verification documents, proof of address, or sanctions screening data" },
+ { value: "wallet_addresses", label: "Wallet Addresses (Web3)", help: "Blockchain wallet addresses that could be linked to real identities" },
+ { value: "transaction_history", label: "Transaction History (Web3)", help: "On-chain or off-chain transaction records tied to users" },
+ { value: "private_keys", label: "Private Keys / Seed Phrases (Web3)", help: "Cryptographic keys or seed phrases stored on behalf of users" },
+ { value: "children_data", label: "Children's Data (COPPA Protected)", help: "Any data from users under 13 (triggers COPPA/special protections)" },
+ { value: "sensitive_categories", label: "Special Categories (Race, Religion, Political)", help: "Racial or ethnic origin, political opinions, religious beliefs, or union membership" },
 ];
 const PRIORITY_AREAS = [
- { value: "dsar_management", label: "DSAR Management" },
- { value: "incident_response", label: "Incident Response" },
- { value: "consent_management", label: "Consent Management" },
- { value: "data_inventory", label: "Data Inventory" },
- { value: "policy_library", label: "Policy Library" },
- { value: "training", label: "Training" },
- { value: "key_management", label: "Key Management" },
- { value: "vendor_management", label: "Vendor Management" },
+ { value: "dsar_management", label: "DSAR Management", help: "Handle data access, deletion, and portability requests from users" },
+ { value: "incident_response", label: "Incident Response", help: "Detect, respond to, and report data breaches within required timelines" },
+ { value: "consent_management", label: "Consent Management", help: "Track and manage user consent for data collection and processing" },
+ { value: "data_inventory", label: "Data Inventory", help: "Map what personal data you collect, where it's stored, and how it flows" },
+ { value: "policy_library", label: "Policy Library", help: "Create and maintain privacy policies, procedures, and internal guidelines" },
+ { value: "training", label: "Training", help: "Educate your team on privacy practices and compliance requirements" },
+ { value: "key_management", label: "Key Management", help: "Manage encryption keys, rotation schedules, and cryptographic operations" },
+ { value: "vendor_management", label: "Vendor Management", help: "Assess and monitor third-party vendors who handle your data" },
 ];
 
 const COMPANY_TYPES = [
@@ -1292,11 +1292,12 @@ export default function LifecycleOnboarding() {
  </div> </div> </div> </div> ))}
  </div> </AlertDescription> </Alert> </div> )}
 
- <FormField
+ <Alert className="bg-muted/50 border-muted-foreground/20"> <HelpCircle className="h-4 w-4" /> <AlertTitle>Not sure which regulations apply to you?</AlertTitle> <AlertDescription className="text-sm"> Regulations are typically determined by <span className="font-medium">where your users are located</span> and <span className="font-medium">what type of data you handle</span>. Start by selecting the jurisdictions above - we will suggest the most relevant frameworks automatically. You can also read the description under each option below.
+ </AlertDescription> </Alert> <FormField
  control={form.control}
  name="regulations"
  render={({ field }) => (
- <FormItem> <FormLabel>Applicable Regulations *</FormLabel> <FormDescription> Select all regulations that apply. Each has a unique "Halogate Pivot" - the specific technical compliance challenge.
+ <FormItem> <FormLabel>Applicable Regulations & Frameworks *</FormLabel> <FormDescription> Select all that match where you operate and what kind of data you handle. Each option includes a brief description to help you decide.
  </FormDescription> <div className="space-y-4 mt-3"> {Object.entries(REGULATIONS_BY_REGION).map(([region, regs]) => (
  <div key={region} className="space-y-2"> <h4 className="text-sm font-medium text-muted-foreground">{region}</h4> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {regs.map((reg) => (
  <CheckboxOption
@@ -1304,7 +1305,7 @@ export default function LifecycleOnboarding() {
  checked={regulationsArr.includes(reg.value)}
  onChange={() => field.onChange(toggleArrayValue(regulationsArr, reg.value))}
  label={reg.label}
- description={`Pivot: ${reg.pivot}`}
+ description={reg.help}
  testId={`checkbox-regulation-${reg.value.toLowerCase().replace(/[\s/]/g, "-")}`}
  /> ))}
  </div> </div> ))}
@@ -1396,12 +1397,13 @@ export default function LifecycleOnboarding() {
  control={form.control}
  name="dataCategories"
  render={({ field }) => (
- <FormItem> <FormLabel>Data Categories *</FormLabel> <FormDescription>Select all types of data your organization processes</FormDescription> <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2"> {DATA_CATEGORIES.map((cat) => (
+ <FormItem> <FormLabel>Data Categories *</FormLabel> <FormDescription>Which types of personal or sensitive data does your organization collect, store, or process? This helps determine which regulations and controls apply to you.</FormDescription> <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"> {DATA_CATEGORIES.map((cat) => (
  <CheckboxOption
  key={cat.value}
  checked={dataCategoriesArr.includes(cat.value)}
  onChange={() => field.onChange(toggleArrayValue(dataCategoriesArr, cat.value))}
  label={cat.label}
+ description={cat.help}
  testId={`checkbox-data-${cat.value}`}
  /> ))}
  </div> <FormMessage /> </FormItem> )}
@@ -1497,12 +1499,13 @@ export default function LifecycleOnboarding() {
  control={form.control}
  name="priorityAreas"
  render={({ field }) => (
- <FormItem> <FormLabel>Priority Areas *</FormLabel> <FormDescription>Select your top priority areas for the privacy program</FormDescription> <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2"> {PRIORITY_AREAS.map((area) => (
+ <FormItem> <FormLabel>Priority Areas *</FormLabel> <FormDescription>Choose the areas most important to your organization. Each area becomes a focus of your compliance program.</FormDescription> <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"> {PRIORITY_AREAS.map((area) => (
  <CheckboxOption
  key={area.value}
  checked={priorityAreasArr.includes(area.value)}
  onChange={() => field.onChange(toggleArrayValue(priorityAreasArr, area.value))}
  label={area.label}
+ description={area.help}
  testId={`checkbox-priority-${area.value}`}
  /> ))}
  </div> <FormMessage /> </FormItem> )}
@@ -1613,12 +1616,13 @@ export default function LifecycleOnboarding() {
  control={form.control}
  name="priorityAreas"
  render={({ field }) => (
- <FormItem> <FormLabel>Priority Areas *</FormLabel> <FormDescription>Select your top priority areas for the privacy program</FormDescription> <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2"> {PRIORITY_AREAS.map((area) => (
+ <FormItem> <FormLabel>Priority Areas *</FormLabel> <FormDescription>Choose the areas most important to your organization. Each area becomes a focus of your compliance program.</FormDescription> <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2"> {PRIORITY_AREAS.map((area) => (
  <CheckboxOption
  key={area.value}
  checked={priorityAreasArr.includes(area.value)}
  onChange={() => field.onChange(toggleArrayValue(priorityAreasArr, area.value))}
  label={area.label}
+ description={area.help}
  testId={`checkbox-priority-${area.value}`}
  /> ))}
  </div> <FormMessage /> </FormItem> )}
