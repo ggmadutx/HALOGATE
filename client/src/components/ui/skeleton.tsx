@@ -6,6 +6,9 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      role="status"
+      aria-label="Loading"
+      aria-busy="true"
       className={cn("animate-pulse rounded-md bg-muted", className)}
       {...props}
     />

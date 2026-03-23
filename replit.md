@@ -58,3 +58,13 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Monitoring (optional)**: Sentry (error tracking), PagerDuty (alerting)
+
+## Design System
+-   **Design Token Layers**: Layer 1 (CSS tokens + shared components), Layer 2 (layout shell consistency), Layer 3 (WCAG accessibility). All three layers complete.
+-   **Layout Shells**: All 3 portals (Main App, Admin, Partner) use consistent `h-14` headers with `backdrop-blur` progressive enhancement, `bg-muted/30` content area differentiation in light mode, and `animate-in fade-in` page entrance animations with `flex flex-col min-h-full` to preserve full-height child layouts.
+-   **Skip-to-Content**: All 3 portal layouts have keyboard-accessible skip-to-content links (`a.skip-to-content`).
+-   **CSS Utility Classes**: `.page-header` (responsive title presets with `:where()` low-specificity), `.stat-card` (hover gradient accent bar), `.glass-surface` (frosted glass backdrop-blur), `.mono-data` (monospace data display).
+-   **Shared Component Tokens**: Card (`hover:shadow-md` transition, `text-lg` title), Badge (`font-medium`, opacity-based semantic variants), Table (uppercase `text-xs tracking-wider` headers, `bg-muted/40` header bg), Skeleton (`role="status"`, `aria-busy`), Toaster (`aria-live="polite"`), Input/Textarea (`transition-colors`).
+-   **Tailwind Animations**: `slide-up-fade` (0.4s ease-out), `scale-in` (0.2s ease-out) in `tailwind.config.ts`.
+-   **Shadow System**: Light mode uses richer layered shadows; dark mode uses teal-glow accent rings. Defined in `index.css` `:root` and `.dark` CSS custom properties.
+-   **Reduced Motion**: Global `prefers-reduced-motion: reduce` disables all animations and transitions.

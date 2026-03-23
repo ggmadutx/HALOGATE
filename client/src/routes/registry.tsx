@@ -66,6 +66,9 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
         <div className="flex h-screen w-full">
           <PartnerSidebar />
           <div className="flex flex-col flex-1 overflow-hidden bg-background">
+            <a href="#main-content" className="skip-to-content">
+              Skip to main content
+            </a>
             <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
               <div className="flex items-center gap-3">
                 <SidebarTrigger data-testid="button-partner-sidebar-toggle" aria-label="Toggle sidebar navigation" />

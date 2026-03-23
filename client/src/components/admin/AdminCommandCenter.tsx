@@ -258,6 +258,9 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
 
   return (
     <div className="admin-theme flex flex-col min-h-screen bg-background">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
       <header
         className="sticky top-0 z-50 flex items-center justify-between gap-2 md:gap-4 px-3 md:px-4 h-14 border-b bg-sidebar/95 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 border-border"
         data-testid="header-systems-bar"
@@ -602,6 +605,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       </nav>
 
       <main 
+        id="main-content"
         className="flex-1 overflow-auto p-4 md:p-6 bg-muted/30 dark:bg-background" 
         data-testid="main-workspace"
       >
