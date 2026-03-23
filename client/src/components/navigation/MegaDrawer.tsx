@@ -438,7 +438,7 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
           <div className="p-4 border-t">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Zap className="h-3 w-3" />
-              <span>Press Cmd+K for quick access</span>
+              <span>Press {typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'} for quick access</span>
             </div>
           </div>
         </div>

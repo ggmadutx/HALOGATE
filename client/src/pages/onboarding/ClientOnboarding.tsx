@@ -16,6 +16,7 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { Link } from "wouter";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
  Check,
  ArrowRight,
@@ -31,7 +32,12 @@ import {
  Scale,
  Plus,
  Trash2,
- Mail} from "lucide-react";
+ Mail,
+ HelpCircle,
+ FileText,
+ MessageSquare,
+ ChevronDown,
+ Headphones} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
@@ -118,6 +124,152 @@ const PRIORITY_AREAS = [
  { value: "Change Management", help: "Control and document changes to systems and processes" },
  { value: "Audit & Monitoring", help: "Continuously monitor systems and maintain audit trails" },
  { value: "Employee Training", help: "Educate staff on security policies and compliance duties" },
+];
+
+const FRAMEWORK_REQUIRED_DOCUMENTS: Record<string, { name: string; description: string }[]> = {
+ iso27001: [
+  { name: "Information Security Policy", description: "Your organization's overarching policy defining security objectives and commitments" },
+  { name: "Risk Assessment Report", description: "Documented analysis of information security risks and how you plan to address them" },
+  { name: "Statement of Applicability (SoA)", description: "List of all ISO 27001 controls with justification for which are included or excluded" },
+  { name: "Asset Inventory", description: "Register of all information assets (systems, data, hardware) and their owners" },
+  { name: "Business Continuity Plan", description: "Plan for maintaining operations during disruptions such as outages or disasters" },
+  { name: "Access Control Policy", description: "Rules defining who can access what systems and data, and how access is granted" },
+ ],
+ iso27701: [
+  { name: "Privacy Information Management Policy", description: "Policy describing how your organization manages personal data privacy" },
+  { name: "Data Processing Records (ROPA)", description: "Record of all processing activities — what data you collect, why, and how" },
+  { name: "Privacy Impact Assessment (PIA)", description: "Assessment of privacy risks when launching new products or processing activities" },
+  { name: "Data Subject Rights Procedures", description: "Documented process for handling access, deletion, and correction requests" },
+ ],
+ gdpr: [
+  { name: "Privacy Policy / Privacy Notice", description: "Public-facing document explaining how you collect and use personal data" },
+  { name: "Data Processing Agreement (DPA)", description: "Contract with any third party that processes personal data on your behalf" },
+  { name: "Record of Processing Activities (ROPA)", description: "Internal register of all data processing activities with purposes and legal bases" },
+  { name: "Data Protection Impact Assessment (DPIA)", description: "Required for high-risk processing — assesses impact on individuals' privacy" },
+  { name: "Cookie / Consent Policy", description: "Documentation of how you obtain and manage user consent for data collection" },
+  { name: "Breach Notification Procedure", description: "Step-by-step plan for reporting data breaches within the 72-hour GDPR deadline" },
+ ],
+ mica: [
+  { name: "White Paper / Crypto-Asset Description", description: "Detailed description of the crypto-asset, its technology, and associated risks" },
+  { name: "Business Plan", description: "Description of how your crypto-asset service operates and generates revenue" },
+  { name: "Governance Arrangements", description: "Documentation of internal governance, decision-making, and conflict-of-interest policies" },
+  { name: "AML/KYC Policies", description: "Policies for customer identity verification and anti-money laundering compliance" },
+  { name: "Reserve Asset Documentation", description: "Proof and audit of assets backing stablecoins or asset-referenced tokens" },
+ ],
+ soc2: [
+  { name: "System Description", description: "Overview of your system boundaries, components, and how you deliver services" },
+  { name: "Control Descriptions", description: "Documentation of each security control you have in place and how it works" },
+  { name: "Risk Assessment", description: "Analysis of risks to your system and evidence of how those risks are managed" },
+  { name: "Security Policies", description: "Written policies covering areas like access control, encryption, and incident response" },
+  { name: "Monitoring Evidence", description: "Logs, dashboards, and reports showing that your controls are operating effectively" },
+ ],
+ hipaa: [
+  { name: "HIPAA Privacy Policy", description: "Policy describing how you protect patient health information (PHI)" },
+  { name: "Security Risk Assessment", description: "Documented evaluation of threats to electronic protected health information (ePHI)" },
+  { name: "Business Associate Agreements (BAAs)", description: "Contracts with vendors who have access to protected health information" },
+  { name: "Workforce Training Records", description: "Evidence that staff have been trained on HIPAA requirements and data handling" },
+  { name: "Breach Notification Procedures", description: "Plan for notifying affected individuals and HHS in the event of a breach" },
+ ],
+ pci_dss: [
+  { name: "Self-Assessment Questionnaire (SAQ)", description: "Standardized form to evaluate your compliance with PCI DSS requirements" },
+  { name: "Network Diagram", description: "Diagram showing how cardholder data flows through your systems and networks" },
+  { name: "Vulnerability Scan Reports", description: "Results from approved scanning vendors (ASVs) testing for security weaknesses" },
+  { name: "Encryption Documentation", description: "Evidence of how cardholder data is encrypted in transit and at rest" },
+ ],
+ nist: [
+  { name: "Current Security Profile", description: "Assessment of your current cybersecurity posture mapped to NIST categories" },
+  { name: "Target Security Profile", description: "Your desired cybersecurity state with gap analysis from the current profile" },
+  { name: "Incident Response Plan", description: "Documented procedure for detecting, analyzing, and responding to cyber incidents" },
+  { name: "Risk Register", description: "Catalog of identified cybersecurity risks with likelihood and impact ratings" },
+ ],
+ ccpa: [
+  { name: "Privacy Policy (California-specific)", description: "Notice to California consumers about data collection and their rights" },
+  { name: "Do Not Sell Page / Opt-Out Mechanism", description: "Mechanism allowing consumers to opt out of the sale of their personal information" },
+  { name: "Data Inventory", description: "Catalog of what personal information you collect about California consumers" },
+  { name: "DSAR Response Procedures", description: "Process for responding to consumer requests to access, delete, or correct their data" },
+ ],
+ dora: [
+  { name: "ICT Risk Management Framework", description: "Framework for identifying and managing risks to your technology systems" },
+  { name: "Digital Operational Resilience Testing Plan", description: "Plan for regularly testing your systems' ability to withstand disruptions" },
+  { name: "Third-Party ICT Risk Policy", description: "Policy for managing risks from technology vendors and service providers" },
+  { name: "Incident Classification & Reporting Procedures", description: "Criteria for classifying ICT incidents and reporting major ones to regulators" },
+ ],
+ casp_esma: [
+  { name: "CASP Registration Application", description: "Formal application to register as a crypto-asset service provider" },
+  { name: "Organizational Chart & Governance", description: "Structure showing management, compliance officers, and reporting lines" },
+  { name: "Client Asset Safeguarding Policy", description: "How you protect and segregate client funds and crypto-assets" },
+  { name: "Complaints Handling Procedure", description: "Process for receiving, tracking, and resolving client complaints" },
+ ],
+ genius_act: [
+  { name: "Stablecoin Reserve Documentation", description: "Evidence of reserves backing your stablecoin — composition, valuation, and custody" },
+  { name: "Redemption Policy", description: "Terms and process for holders to redeem stablecoins for underlying assets" },
+  { name: "Monthly Reserve Attestation", description: "Regular third-party verification that reserves match outstanding stablecoin supply" },
+ ],
+ occ_banking: [
+  { name: "Banking Charter Application", description: "Application materials for national bank charter or special-purpose charter" },
+  { name: "Capital & Liquidity Plan", description: "Plan showing you have sufficient capital and liquidity to operate safely" },
+  { name: "BSA/AML Compliance Program", description: "Program for Bank Secrecy Act compliance including suspicious activity monitoring" },
+  { name: "Community Reinvestment Plan", description: "Plan demonstrating how you serve the financial needs of your community" },
+ ],
+ ndpa: [
+  { name: "Data Protection Policy", description: "Policy describing how your organization protects personal data under Nigerian law" },
+  { name: "Data Protection Impact Assessment", description: "Risk assessment for data processing activities that may affect Nigerian citizens" },
+  { name: "Annual Data Audit Report", description: "Yearly report filed with NDPC summarizing your data processing activities" },
+  { name: "Data Processing Agreement", description: "Contract with third parties who process personal data on your behalf" },
+ ],
+ popia: [
+  { name: "POPIA Privacy Policy", description: "Notice to data subjects about how their personal information is processed" },
+  { name: "Information Officer Registration", description: "Registration of your Information Officer with the South Africa Information Regulator" },
+  { name: "PAIA Manual (Section 51)", description: "Manual required under PAIA describing what records your organization holds" },
+  { name: "Consent Management Records", description: "Records of how and when consent was obtained from data subjects" },
+ ],
+ ke_dpa: [
+  { name: "Data Protection Policy", description: "Policy complying with Kenya's Data Protection Act 2019 requirements" },
+  { name: "Data Controller/Processor Registration", description: "Registration with Kenya's Office of the Data Protection Commissioner" },
+  { name: "Data Protection Impact Assessment", description: "Assessment required before processing sensitive personal data" },
+ ],
+ ng_sec_vasp: [
+  { name: "VASP Registration Application", description: "Application to Nigeria's SEC under the ARIP framework for virtual asset providers" },
+  { name: "AML/CFT Compliance Program", description: "Anti-money laundering program meeting SEC and NFIU requirements" },
+  { name: "Technology Risk Assessment", description: "Assessment of technology risks specific to your virtual asset operations" },
+  { name: "Client Asset Segregation Policy", description: "Policy for keeping client assets separate from your own operational funds" },
+ ],
+ za_fsca: [
+  { name: "FSCA License Application", description: "Application to South Africa's FSCA for authorization as a financial service provider" },
+  { name: "Fit & Proper Requirements", description: "Evidence that key individuals meet FSCA's competence and integrity requirements" },
+  { name: "Risk Management Plan", description: "Plan for managing financial, operational, and compliance risks" },
+ ],
+};
+
+const ONBOARDING_FAQ = [
+ {
+  question: "What if I don't know which frameworks apply to my business?",
+  answer: "Start by selecting your operating jurisdictions — we'll automatically recommend the relevant frameworks. If you're still unsure, you can choose 'Talk to Support' for a guided consultation."
+ },
+ {
+  question: "Can I do this myself without a compliance consultant?",
+  answer: "Absolutely. Each framework includes a list of required documents with clear descriptions. Many organizations successfully complete self-assessments using our guided workflows, templates, and AI-powered document generation tools."
+ },
+ {
+  question: "What documents will I need to provide?",
+  answer: "It depends on the frameworks you select. Once you choose your frameworks, we'll show you exactly what's needed — each document comes with a plain-language description so you know what it is and why it matters."
+ },
+ {
+  question: "How long does the onboarding process take?",
+  answer: "The initial setup wizard takes about 10-15 minutes. After that, completing your compliance program depends on your organization's size and the number of frameworks — typically 2-8 weeks for a basic program."
+ },
+ {
+  question: "Can I add more frameworks later?",
+  answer: "Yes. You can add or remove frameworks at any time from your compliance dashboard. Your existing evidence and controls will automatically map to new frameworks where applicable."
+ },
+ {
+  question: "What if I already have some of these documents?",
+  answer: "Great — you can upload existing documents during the Evidence Setup step. Our system will analyze them against framework requirements and tell you what's already covered and what gaps remain."
+ },
+ {
+  question: "Do I need separate assessments for each framework?",
+  answer: "No — many frameworks share similar requirements. Halogate automatically maps your controls and evidence across frameworks, so work done for one often satisfies requirements in others."
+ },
 ];
 
 const RISK_QUESTIONS = [
@@ -526,7 +678,7 @@ function RegulatoryScopeStep({ data, orgData, update, toggle }: {
  })}
  </div> </div> )}
 
- <div className="space-y-3"> <Label>Select Frameworks to Include *</Label> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {FRAMEWORKS.map((fw) => {
+ <div className="space-y-3"> <Label>Select Frameworks to Include *</Label> <p className="text-sm text-muted-foreground">Choose the frameworks you want to be assessed on. Select any framework to see the documents you'll need.</p> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {FRAMEWORKS.map((fw) => {
  const isApplicable = applicableFrameworkIds.has(fw.id);
  return (
  <div key={fw.id} className={`flex items-start gap-3 p-3 rounded-md ${isApplicable ? "bg-blue-50/50 dark:bg-blue-900/10" : "bg-muted/30"}`}> <Checkbox
@@ -538,7 +690,28 @@ function RegulatoryScopeStep({ data, orgData, update, toggle }: {
  {isApplicable && <Badge variant="secondary" className="text-xs">Recommended</Badge>}
  </div> <div className="text-xs text-muted-foreground">{fw.description}</div> </Label> </div> );
  })}
- </div> </div> </div> );
+ </div> </div>
+
+ {data.selectedFrameworks.length > 0 && (
+ <div className="space-y-3"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Required Assessment Documents</Label> </div> <p className="text-sm text-muted-foreground">Based on your selected frameworks, here are the documents you'll need to prepare or provide. Don't worry — Halogate can help you generate many of these.</p> <Accordion type="multiple" className="w-full"> {data.selectedFrameworks.map((fwId) => {
+ const fw = FRAMEWORKS.find((x) => x.id === fwId);
+ const docs = FRAMEWORK_REQUIRED_DOCUMENTS[fwId];
+ if (!fw || !docs) return null;
+ return (
+ <AccordionItem key={fwId} value={fwId} data-testid={`accordion-docs-${fwId}`}> <AccordionTrigger className="text-sm"> <div className="flex items-center gap-2"> <Badge variant="outline" className="text-xs">{docs.length} docs</Badge> {fw.label} — Required Documents
+ </div> </AccordionTrigger> <AccordionContent> <div className="space-y-2 pl-1"> {docs.map((doc, idx) => (
+ <div key={idx} className="flex items-start gap-3 p-2 rounded bg-muted/30"> <FileText className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" /> <div> <p className="text-sm font-medium">{doc.name}</p> <p className="text-xs text-muted-foreground">{doc.description}</p> </div> </div> ))}
+ </div> </AccordionContent> </AccordionItem> );
+ })}
+ </Accordion> </div> )}
+
+ <div className="p-4 rounded-md border bg-muted/20 space-y-3"> <div className="flex items-center gap-2"> <HelpCircle className="h-4 w-4 text-primary" /> <span className="text-sm font-semibold">Not sure where to start?</span> </div> <p className="text-sm text-muted-foreground">Choose the option that works best for you:</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"> <div className="p-3 rounded-md border bg-background space-y-2"> <div className="flex items-center gap-2"> <Shield className="h-4 w-4 text-emerald-600" /> <span className="text-sm font-medium">Self-Assessment</span> </div> <p className="text-xs text-muted-foreground">Continue through this wizard — we'll guide you step by step with document templates, AI-powered drafting, and clear checklists.</p> <Badge variant="secondary" className="text-xs">You're already on this path</Badge> </div> <a href="mailto:support@halogate.co?subject=Compliance%20Assessment%20Assistance" className="p-3 rounded-md border bg-background space-y-2 hover:border-primary/50 transition-colors block" data-testid="link-talk-to-support"> <div className="flex items-center gap-2"> <Headphones className="h-4 w-4 text-blue-600" /> <span className="text-sm font-medium">Talk to Support</span> </div> <p className="text-xs text-muted-foreground">Prefer hands-on help? Our compliance team can walk you through the entire process and help you prepare your documents.</p> <Badge variant="outline" className="text-xs">Get expert guidance</Badge> </a> </div> </div>
+
+ <div className="space-y-3"> <div className="flex items-center gap-2"> <MessageSquare className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Frequently Asked Questions</Label> </div> <Accordion type="single" collapsible className="w-full"> {ONBOARDING_FAQ.map((faq, idx) => (
+ <AccordionItem key={idx} value={`faq-${idx}`} data-testid={`faq-item-${idx}`}> <AccordionTrigger className="text-sm text-left">{faq.question}</AccordionTrigger> <AccordionContent> <p className="text-sm text-muted-foreground">{faq.answer}</p> </AccordionContent> </AccordionItem> ))}
+ </Accordion> </div>
+
+ </div> );
 }
 
 function ComplianceProgramStep({ data, update, toggle }: {
