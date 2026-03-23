@@ -86,28 +86,43 @@ const RISK_LEVELS = [
 ];
 
 const DATA_CATEGORIES = [
- "Personal Identifiers", "Contact Information", "Financial Data", "Health Records",
- "Biometric Data", "Government IDs", "Login Credentials", "Payment Cards",
- "Location Data", "IP Addresses", "Wallet Addresses", "KYC Documents",
+ { value: "Personal Identifiers", help: "Names, SSNs, dates of birth, or government-issued IDs" },
+ { value: "Contact Information", help: "Email addresses, phone numbers, or physical addresses" },
+ { value: "Financial Data", help: "Bank accounts, investment records, or salary information" },
+ { value: "Health Records", help: "Medical history, diagnoses, prescriptions, or insurance data" },
+ { value: "Biometric Data", help: "Fingerprints, facial recognition, or voice prints" },
+ { value: "Government IDs", help: "Passports, driver's licenses, or national ID numbers" },
+ { value: "Login Credentials", help: "Usernames, passwords, security questions, or API keys" },
+ { value: "Payment Cards", help: "Credit/debit card numbers, CVVs, or expiration dates" },
+ { value: "Location Data", help: "GPS coordinates, check-in history, or travel patterns" },
+ { value: "IP Addresses", help: "IP addresses, device fingerprints, or browser data" },
+ { value: "Wallet Addresses", help: "Blockchain wallet addresses linked to user identities" },
+ { value: "KYC Documents", help: "Identity verification docs, proof of address, or selfies" },
 ];
 
 const DATA_SUBJECT_CATEGORIES = [
- "Customers", "Employees", "Contractors", "Partners", "Vendors", "Prospects", "Minors",
+ { value: "Customers", help: "End users or clients of your products and services" },
+ { value: "Employees", help: "Full-time or part-time staff members" },
+ { value: "Contractors", help: "Freelancers, consultants, or temporary workers" },
+ { value: "Partners", help: "Business partners, affiliates, or joint venture members" },
+ { value: "Vendors", help: "Suppliers, service providers, or third-party processors" },
+ { value: "Prospects", help: "Potential customers or leads in your sales pipeline" },
+ { value: "Minors", help: "Individuals under 18 (triggers additional protections)" },
 ];
 
 const JURISDICTIONS = [
- { value: "gdpr", label: "GDPR (EU)" },
- { value: "uk_gdpr", label: "UK GDPR" },
- { value: "ccpa", label: "CCPA (California)" },
- { value: "lgpd", label: "LGPD (Brazil)" },
- { value: "pipl", label: "PIPL (China)" },
- { value: "pdpa_singapore", label: "PDPA (Singapore)" },
- { value: "appi", label: "APPI (Japan)" },
- { value: "pipeda", label: "PIPEDA (Canada)" },
- { value: "ndpa", label: "NDPA (Nigeria)" },
- { value: "ke-dpa", label: "KE-DPA (Kenya)" },
- { value: "popia", label: "POPIA (South Africa)" },
- { value: "gh-dpa", label: "GH-DPA (Ghana)" },
+ { value: "gdpr", label: "GDPR (EU)", help: "72-hour notification to supervisory authority" },
+ { value: "uk_gdpr", label: "UK GDPR", help: "72-hour notification to ICO" },
+ { value: "ccpa", label: "CCPA (California)", help: "Notification to affected California residents" },
+ { value: "lgpd", label: "LGPD (Brazil)", help: "Notification to ANPD within reasonable time" },
+ { value: "pipl", label: "PIPL (China)", help: "Immediate notification to CAC and affected individuals" },
+ { value: "pdpa_singapore", label: "PDPA (Singapore)", help: "3-day notification to PDPC if significant harm" },
+ { value: "appi", label: "APPI (Japan)", help: "Prompt notification to PPC and affected individuals" },
+ { value: "pipeda", label: "PIPEDA (Canada)", help: "Report to OPC if real risk of significant harm" },
+ { value: "ndpa", label: "NDPA (Nigeria)", help: "72-hour notification to NDPC" },
+ { value: "ke-dpa", label: "KE-DPA (Kenya)", help: "72-hour notification to ODPC" },
+ { value: "popia", label: "POPIA (South Africa)", help: "Notification to Information Regulator as soon as possible" },
+ { value: "gh-dpa", label: "GH-DPA (Ghana)", help: "Notification to Data Protection Commission" },
 ];
 
 const incidentFormSchema = z.object({
@@ -645,11 +660,12 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
  control={form.control}
  name="jurisdictionsAffected"
  render={({ field }) => (
- <FormItem> <FormLabel>Jurisdictions Affected</FormLabel> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {JURISDICTIONS.map((j) => (
+ <FormItem> <FormLabel>Jurisdictions Affected</FormLabel> <p className="text-xs text-muted-foreground mb-1">Select all jurisdictions where affected individuals are located.</p> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {JURISDICTIONS.map((j) => (
  <Badge
  key={j.value}
  variant={field.value?.includes(j.value) ? "default" : "outline"}
  className="cursor-pointer"
+ title={j.help}
  onClick={() => {
  const current = field.value || [];
  if (current.includes(j.value)) {
@@ -666,42 +682,44 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
  control={form.control}
  name="dataCategories"
  render={({ field }) => (
- <FormItem className="md:col-span-2"> <FormLabel>Data Categories Affected</FormLabel> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {DATA_CATEGORIES.map((cat) => (
+ <FormItem className="md:col-span-2"> <FormLabel>Data Categories Affected</FormLabel> <p className="text-xs text-muted-foreground mb-1">What types of data were exposed or compromised?</p> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {DATA_CATEGORIES.map((cat) => (
  <Badge
- key={cat}
- variant={field.value?.includes(cat) ? "default" : "outline"}
+ key={cat.value}
+ variant={field.value?.includes(cat.value) ? "default" : "outline"}
  className="cursor-pointer"
+ title={cat.help}
  onClick={() => {
  const current = field.value || [];
- if (current.includes(cat)) {
- field.onChange(current.filter((v) => v !== cat));
+ if (current.includes(cat.value)) {
+ field.onChange(current.filter((v) => v !== cat.value));
  } else {
- field.onChange([...current, cat]);
+ field.onChange([...current, cat.value]);
  }
  }}
- data-testid={`badge-category-${cat.replace(/\s+/g, "-").toLowerCase()}`}
- > {cat}
+ data-testid={`badge-category-${cat.value.replace(/\s+/g, "-").toLowerCase()}`}
+ > {cat.value}
  </Badge> ))}
  </div> <FormMessage /> </FormItem> )}
  /> <FormField
  control={form.control}
  name="dataSubjectCategories"
  render={({ field }) => (
- <FormItem className="md:col-span-2"> <FormLabel>Data Subject Categories</FormLabel> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {DATA_SUBJECT_CATEGORIES.map((cat) => (
+ <FormItem className="md:col-span-2"> <FormLabel>Data Subject Categories</FormLabel> <p className="text-xs text-muted-foreground mb-1">Who was affected by this incident?</p> <div className="flex flex-wrap gap-2 p-3 border rounded-md min-h-[42px]"> {DATA_SUBJECT_CATEGORIES.map((cat) => (
  <Badge
- key={cat}
- variant={field.value?.includes(cat) ? "default" : "outline"}
+ key={cat.value}
+ variant={field.value?.includes(cat.value) ? "default" : "outline"}
  className="cursor-pointer"
+ title={cat.help}
  onClick={() => {
  const current = field.value || [];
- if (current.includes(cat)) {
- field.onChange(current.filter((v) => v !== cat));
+ if (current.includes(cat.value)) {
+ field.onChange(current.filter((v) => v !== cat.value));
  } else {
- field.onChange([...current, cat]);
+ field.onChange([...current, cat.value]);
  }
  }}
- data-testid={`badge-subject-${cat.toLowerCase()}`}
- > {cat}
+ data-testid={`badge-subject-${cat.value.toLowerCase()}`}
+ > {cat.value}
  </Badge> ))}
  </div> <FormMessage /> </FormItem> )}
  /> </div> <Separator /> <h4 className="font-medium">Risk Assessment</h4> <div className="grid gap-6 md:grid-cols-2"> <FormField

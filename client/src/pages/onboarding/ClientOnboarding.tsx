@@ -108,9 +108,16 @@ const MATURITY_LEVELS = [
 ];
 
 const PRIORITY_AREAS = [
- "Data Protection", "Access Control", "Incident Response", "Business Continuity",
- "Vendor Management", "Asset Management", "Network Security", "Change Management",
- "Audit & Monitoring", "Employee Training",
+ { value: "Data Protection", help: "Safeguard personal and sensitive data across your systems" },
+ { value: "Access Control", help: "Manage who can access systems, data, and resources" },
+ { value: "Incident Response", help: "Detect, respond to, and recover from security incidents" },
+ { value: "Business Continuity", help: "Keep operations running during disruptions or disasters" },
+ { value: "Vendor Management", help: "Assess and monitor third-party risk and compliance" },
+ { value: "Asset Management", help: "Track and protect hardware, software, and data assets" },
+ { value: "Network Security", help: "Protect network infrastructure from threats and intrusions" },
+ { value: "Change Management", help: "Control and document changes to systems and processes" },
+ { value: "Audit & Monitoring", help: "Continuously monitor systems and maintain audit trails" },
+ { value: "Employee Training", help: "Educate staff on security policies and compliance duties" },
 ];
 
 const RISK_QUESTIONS = [
@@ -542,13 +549,14 @@ function ComplianceProgramStep({ data, update, toggle }: {
  return (
  <div className="space-y-5"> <div className="space-y-3"> <Label>Compliance Maturity Level *</Label> <RadioGroup value={data.maturityLevel} onValueChange={(v) => update("maturityLevel", v)}> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {MATURITY_LEVELS.map((level) => (
  <div key={level.value} className={`flex items-start gap-3 p-4 rounded-md border transition-colors ${data.maturityLevel === level.value ? "border-primary bg-primary/5" : "border-transparent bg-muted/30"}`}> <RadioGroupItem value={level.value} id={`ml-${level.value}`} data-testid={`radio-maturity-${level.value}`} /> <Label htmlFor={`ml-${level.value}`} className="cursor-pointer"> <div className="font-medium text-sm">{level.label}</div> <div className="text-xs text-muted-foreground">{level.description}</div> </Label> </div> ))}
- </div> </RadioGroup> </div> <div className="space-y-3"> <Label>Priority Areas *</Label> <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"> {PRIORITY_AREAS.map((area) => (
- <div key={area} className="flex items-center gap-3 p-3 rounded-md bg-muted/30"> <Checkbox
- id={`pa-${area}`}
- checked={data.priorityAreas.includes(area)}
- onCheckedChange={() => toggle("priorityAreas", area)}
- data-testid={`checkbox-priority-${area.toLowerCase().replace(/\s+/g, "-")}`}
- /> <Label htmlFor={`pa-${area}`} className="cursor-pointer text-sm">{area}</Label> </div> ))}
+ </div> </RadioGroup> </div> <div className="space-y-3"> <Label>Priority Areas *</Label> <p className="text-sm text-muted-foreground">Choose the areas most important to your organization's compliance goals.</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"> {PRIORITY_AREAS.map((area) => (
+ <div key={area.value} className="flex items-start gap-3 p-3 rounded-md bg-muted/30"> <Checkbox
+ id={`pa-${area.value}`}
+ checked={data.priorityAreas.includes(area.value)}
+ onCheckedChange={() => toggle("priorityAreas", area.value)}
+ data-testid={`checkbox-priority-${area.value.toLowerCase().replace(/\s+/g, "-")}`}
+ className="mt-0.5"
+ /> <Label htmlFor={`pa-${area.value}`} className="cursor-pointer"> <span className="text-sm font-medium block">{area.value}</span> <span className="text-xs text-muted-foreground block">{area.help}</span> </Label> </div> ))}
  </div> </div> <div className="space-y-3"> <Label>Estimated Timeline *</Label> <RadioGroup value={data.timeline} onValueChange={(v) => update("timeline", v)}> <div className="flex gap-3 flex-wrap"> {[
  { value: "3_months", label: "3 Months" },
  { value: "6_months", label: "6 Months" },

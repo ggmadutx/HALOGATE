@@ -26,22 +26,22 @@ import {
  Send} from "lucide-react";
 
 const DATA_CATEGORIES = [
- { key: "policies", label: "Policies & Governance" },
- { key: "controls", label: "Security & Privacy Controls" },
- { key: "evidence", label: "Evidence Library" },
- { key: "risk_assessments", label: "Risk Assessments" },
- { key: "audit_findings", label: "Audit Findings" },
- { key: "training_records", label: "Training Records" },
- { key: "dsar_history", label: "DSAR History" },
- { key: "vendor_registry", label: "Vendor Management" },
- { key: "data_inventory", label: "Data Inventory" },
- { key: "consent_records", label: "Consent Records" },
- { key: "capa", label: "CAPA Register" },
- { key: "bcdr", label: "Business Continuity" },
- { key: "incidents", label: "Incident Register" },
- { key: "privacy_controls", label: "Privacy Controls" },
- { key: "assessments", label: "Compliance Assessments" },
- { key: "documents", label: "Documents & Certificates" },
+ { key: "policies", label: "Policies & Governance", help: "All approved policies, procedures, and governance documents" },
+ { key: "controls", label: "Security & Privacy Controls", help: "Control definitions, implementation status, and test results" },
+ { key: "evidence", label: "Evidence Library", help: "Uploaded evidence files, screenshots, and attestations" },
+ { key: "risk_assessments", label: "Risk Assessments", help: "Risk registers, impact assessments, and mitigation plans" },
+ { key: "audit_findings", label: "Audit Findings", help: "Internal and external audit results and remediation tracking" },
+ { key: "training_records", label: "Training Records", help: "Employee training completions, scores, and certifications" },
+ { key: "dsar_history", label: "DSAR History", help: "Data subject access request logs and response records" },
+ { key: "vendor_registry", label: "Vendor Management", help: "Third-party vendor assessments, contracts, and risk ratings" },
+ { key: "data_inventory", label: "Data Inventory", help: "Records of all personal data collected, stored, and processed" },
+ { key: "consent_records", label: "Consent Records", help: "User consent logs, preferences, and opt-in/opt-out history" },
+ { key: "capa", label: "CAPA Register", help: "Corrective and preventive action items and their resolution" },
+ { key: "bcdr", label: "Business Continuity", help: "Disaster recovery plans, backup records, and test results" },
+ { key: "incidents", label: "Incident Register", help: "Security and privacy incident reports and response timelines" },
+ { key: "privacy_controls", label: "Privacy Controls", help: "Privacy-specific controls, PIAs, and DPIAs" },
+ { key: "assessments", label: "Compliance Assessments", help: "Framework compliance scores, gap analysis, and readiness checks" },
+ { key: "documents", label: "Documents & Certificates", help: "Certificates, signed agreements, and regulatory filings" },
 ];
 
 interface TenantExport {
@@ -235,13 +235,14 @@ export default function AdminDataTransfers() {
  onCheckedChange={handleSelectAll}
  data-testid="checkbox-select-all"
  /> <label htmlFor="admin-select-all" className="text-sm font-medium cursor-pointer"> Select All ({selectedCategories.length}/{DATA_CATEGORIES.length})
- </label> </div> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"> {DATA_CATEGORIES.map((category) => (
- <div key={category.key} className="flex items-center gap-2"> <Checkbox
+ </label> </div> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"> {DATA_CATEGORIES.map((category) => (
+ <div key={category.key} className="flex items-start gap-2"> <Checkbox
  id={`admin-cat-${category.key}`}
  checked={selectedCategories.includes(category.key)}
  onCheckedChange={() => handleToggleCategory(category.key)}
  data-testid={`checkbox-category-${category.key}`}
- /> <label htmlFor={`admin-cat-${category.key}`} className="text-sm cursor-pointer"> {category.label}
+ className="mt-0.5"
+ /> <label htmlFor={`admin-cat-${category.key}`} className="cursor-pointer"> <span className="text-sm font-medium block">{category.label}</span> <span className="text-xs text-muted-foreground block">{category.help}</span>
  </label> </div> ))}
  </div> </div> <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-4"> <p className="text-sm text-muted-foreground flex items-start gap-2"> <Info className="h-4 w-4 mt-0.5 shrink-0" /> Export will be generated in the background. Download link expires after 72 hours. All actions are audit-logged.
  </p> <Button
