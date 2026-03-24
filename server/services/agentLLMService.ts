@@ -6,7 +6,7 @@ const anthropic = new Anthropic({
 });
 
 const MODEL = "claude-sonnet-4-5-20250514";
-const MAX_TOKENS = 1024;
+const MAX_TOKENS = 1536;
 
 interface CacheEntry {
   result: string;
@@ -19,6 +19,24 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 let tokenBucket = { tokens: 10, lastRefill: Date.now() };
 const BUCKET_CAPACITY = 10;
 const REFILL_RATE_PER_MIN = 5;
+
+interface UsageStats {
+  totalCalls: number;
+  llmCalls: number;
+  cacheHits: number;
+  rateLimited: number;
+  fallbacks: number;
+  lastCallAt: Date | null;
+}
+
+const usageStats: UsageStats = {
+  totalCalls: 0,
+  llmCalls: 0,
+  cacheHits: 0,
+  rateLimited: 0,
+  fallbacks: 0,
+  lastCallAt: null,
+};
 
 function refillBucket(): void {
   const now = Date.now();
@@ -68,15 +86,15 @@ export type AgentAnalysisType =
   | "vendor_risk";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
-  breach_sentinel: `You are a cybersecurity breach detection analyst. Given pre-filtered security indicators, provide a concise expert analysis explaining WHY each indicator is concerning, its potential impact, and prioritized remediation steps. Be specific about attack vectors and business risk. Keep each analysis to 2-3 sentences.`,
+  breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
 
-  risk_assessment: `You are a compliance risk assessment specialist. Given pre-filtered control gaps across compliance frameworks (SOC 2, ISO 27001, GDPR, NIST CSF, PCI DSS, HIPAA), explain WHY each gap is significant, what regulatory consequences it could trigger, and the business impact of non-remediation. Keep each analysis to 2-3 sentences.`,
+  risk_assessment: `You are a compliance risk assessment specialist for an enterprise compliance platform. Given real control gaps from organization data across compliance frameworks (SOC 2, ISO 27001, GDPR, NIST CSF, PCI DSS, HIPAA), explain WHY each gap is significant, assess the severity, and provide specific context-aware remediation steps tied to regulatory requirements.`,
 
-  control_drift: `You are a security configuration management specialist. Given pre-filtered configuration drift detections, explain WHY each drift is dangerous, what attack surface it exposes, and the compliance implications. Be specific about the risk delta between expected and actual states. Keep each analysis to 2-3 sentences.`,
+  control_drift: `You are a security configuration management specialist for an enterprise compliance platform. Given real configuration drift detections from organization data, explain WHY each drift is dangerous, assess the severity, and provide specific context-aware remediation steps. Be specific about the risk delta between expected and actual states.`,
 
-  policy_monitor: `You are a corporate policy compliance specialist. Given pre-filtered policy compliance gaps, explain WHY each gap matters for organizational risk posture, what regulatory exposure it creates, and recommended enforcement actions. Keep each analysis to 2-3 sentences.`,
+  policy_monitor: `You are a corporate policy compliance specialist for an enterprise compliance platform. Given real policy compliance data from the organization, explain WHY each gap matters, assess the severity, and provide specific context-aware remediation steps tied to regulatory obligations.`,
 
-  vendor_risk: `You are a third-party risk management specialist. Given pre-filtered vendor risk indicators, explain WHY each vendor risk is concerning, what supply chain or data processing risks exist, and recommended mitigation actions. Keep each analysis to 2-3 sentences.`,
+  vendor_risk: `You are a third-party risk management specialist for an enterprise compliance platform. Given real vendor risk data from the organization, explain WHY each vendor risk is concerning, assess the severity, and provide specific context-aware remediation steps for supply chain and data processing risks.`,
 };
 
 export interface AnalysisRequest {
@@ -88,6 +106,8 @@ export interface AnalysisRequest {
 export interface EnrichedFinding {
   originalIndex: number;
   analysis: string;
+  suggestedSeverity?: string;
+  remediationSteps?: string[];
 }
 
 export interface AnalysisResult {
@@ -97,6 +117,9 @@ export interface AnalysisResult {
 }
 
 export async function analyzeFindings(request: AnalysisRequest): Promise<AnalysisResult> {
+  usageStats.totalCalls++;
+  usageStats.lastCallAt = new Date();
+
   if (!request.findings.length) {
     return { enrichedFindings: [], fromCache: false, llmUsed: false };
   }
@@ -107,6 +130,7 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
   pruneCache();
   const cached = analysisCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
+    usageStats.cacheHits++;
     logger.info(`[AgentLLM] Cache hit for ${request.agentType}`);
     try {
       const parsed = JSON.parse(cached.result) as EnrichedFinding[];
@@ -117,28 +141,16 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
   }
 
   if (!consumeToken()) {
+    usageStats.rateLimited++;
     logger.warn(`[AgentLLM] Rate limited for ${request.agentType}, using fallback`);
-    return {
-      enrichedFindings: request.findings.map((_, i) => ({
-        originalIndex: i,
-        analysis: "",
-      })),
-      fromCache: false,
-      llmUsed: false,
-    };
+    return buildFallback(request.findings);
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
   if (!apiKey) {
+    usageStats.fallbacks++;
     logger.warn(`[AgentLLM] No Anthropic API key available, using fallback`);
-    return {
-      enrichedFindings: request.findings.map((_, i) => ({
-        originalIndex: i,
-        analysis: "",
-      })),
-      fromCache: false,
-      llmUsed: false,
-    };
+    return buildFallback(request.findings);
   }
 
   try {
@@ -146,13 +158,24 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
       .map((f, i) => `Finding ${i + 1}: ${JSON.stringify(f)}`)
       .join("\n\n");
 
-    const userPrompt = `Analyze the following ${request.findings.length} pre-filtered compliance/security finding(s). For each finding, provide a "WHY this matters" analysis.
+    const contextClause = request.orgContext
+      ? `\n\nOrganization context: ${request.orgContext}`
+      : "";
+
+    const userPrompt = `Analyze the following ${request.findings.length} compliance/security finding(s) from real organization data.${contextClause}
 
 ${findingsText}
 
+For each finding, provide:
+1. A "WHY this matters" analysis (2-3 sentences, specific and actionable)
+2. A suggested severity level (critical, high, medium, or low)
+3. Context-aware remediation steps (2-4 specific actions)
+
 Respond with a JSON array where each element has:
 - "index": the 0-based finding number
-- "analysis": your expert WHY explanation (2-3 sentences, specific and actionable)
+- "analysis": your expert WHY explanation
+- "suggestedSeverity": one of "critical", "high", "medium", "low"
+- "remediationSteps": array of specific remediation action strings
 
 Return ONLY the JSON array, no other text.`;
 
@@ -170,23 +193,24 @@ Return ONLY the JSON array, no other text.`;
 
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (!jsonMatch) {
+      usageStats.fallbacks++;
       logger.warn(`[AgentLLM] Could not parse LLM response for ${request.agentType}`);
-      return {
-        enrichedFindings: request.findings.map((_, i) => ({
-          originalIndex: i,
-          analysis: "",
-        })),
-        fromCache: false,
-        llmUsed: false,
-      };
+      return buildFallback(request.findings);
     }
 
-    const parsed = JSON.parse(jsonMatch[0]) as { index: number; analysis: string }[];
+    const parsed = JSON.parse(jsonMatch[0]) as {
+      index: number;
+      analysis: string;
+      suggestedSeverity?: string;
+      remediationSteps?: string[];
+    }[];
     const enrichedFindings: EnrichedFinding[] = request.findings.map((_, i) => {
       const match = parsed.find((p) => p.index === i);
       return {
         originalIndex: i,
         analysis: match?.analysis || "",
+        suggestedSeverity: match?.suggestedSeverity,
+        remediationSteps: match?.remediationSteps,
       };
     });
 
@@ -195,32 +219,39 @@ Return ONLY the JSON array, no other text.`;
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
 
+    usageStats.llmCalls++;
     logger.info(`[AgentLLM] LLM analysis complete for ${request.agentType}: ${enrichedFindings.length} findings enriched`);
     return { enrichedFindings, fromCache: false, llmUsed: true };
   } catch (error) {
+    usageStats.fallbacks++;
     const msg = error instanceof Error ? error.message : "Unknown error";
     logger.error(`[AgentLLM] LLM analysis failed for ${request.agentType}: ${msg}`);
-    return {
-      enrichedFindings: request.findings.map((_, i) => ({
-        originalIndex: i,
-        analysis: "",
-      })),
-      fromCache: false,
-      llmUsed: false,
-    };
+    return buildFallback(request.findings);
   }
+}
+
+function buildFallback(findings: Record<string, unknown>[]): AnalysisResult {
+  return {
+    enrichedFindings: findings.map((_, i) => ({
+      originalIndex: i,
+      analysis: "",
+    })),
+    fromCache: false,
+    llmUsed: false,
+  };
 }
 
 export function clearCache(): void {
   analysisCache.clear();
 }
 
-export function getCacheStats(): { size: number; capacity: number; tokensRemaining: number } {
+export function getUsageStats(): UsageStats & { cacheSize: number; bucketCapacity: number; tokensRemaining: number } {
   pruneCache();
   refillBucket();
   return {
-    size: analysisCache.size,
-    capacity: BUCKET_CAPACITY,
+    ...usageStats,
+    cacheSize: analysisCache.size,
+    bucketCapacity: BUCKET_CAPACITY,
     tokensRemaining: Math.floor(tokenBucket.tokens),
   };
 }

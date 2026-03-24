@@ -20,7 +20,9 @@ import {
  Activity,
  Zap,
  Target,
- RefreshCw
+ RefreshCw,
+ Brain,
+ Database
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -107,6 +109,8 @@ function getAgentIcon(type: string) {
  case 'breach_sentinel': return Shield;
  case 'risk_assessment': return Target;
  case 'control_drift': return Activity;
+ case 'policy_monitor': return Eye;
+ case 'vendor_risk': return AlertTriangle;
  default: return Bot;
  }
 }
@@ -218,6 +222,21 @@ export default function AutonomousAgents() {
 
  const { data: metricsData, isLoading: metricsLoading } = useQuery<{ success: boolean; data: AggregateMetrics }>({
  queryKey: ['/api/agents/metrics/aggregate']});
+
+ const { data: llmStatsData } = useQuery<{ success: boolean; data: {
+  totalCalls: number;
+  llmCalls: number;
+  cacheHits: number;
+  rateLimited: number;
+  fallbacks: number;
+  lastCallAt: string | null;
+  cacheSize: number;
+  bucketCapacity: number;
+  tokensRemaining: number;
+ } }>({
+  queryKey: ['/api/agents/llm/usage-stats'],
+  refetchInterval: 30000,
+ });
 
  const runAgentMutation = useMutation({
  mutationFn: async (agentId: string) => {
@@ -382,7 +401,33 @@ export default function AutonomousAgents() {
  subtitle="Auto-remediation rate"
  testId="stat-compliance-improvement"
  /> </StatGrid> ) : null}
- </section> <section className="space-y-4" data-testid="section-agents"> <h2 className="text-lg font-semibold">Agent Cards</h2> {agentsLoading ? (
+ </section> {llmStatsData?.data && (
+ <section className="space-y-4" data-testid="section-llm-stats"> <h2 className="text-lg font-semibold">AI Analysis Engine</h2> <StatGrid> <RoundedStatCard
+  label="LLM Calls"
+  value={llmStatsData.data.llmCalls.toString()}
+  icon={Brain}
+  subtitle={`${llmStatsData.data.totalCalls} total analysis requests`}
+  testId="stat-llm-calls"
+ /> <RoundedStatCard
+  label="Cache Hits"
+  value={llmStatsData.data.cacheHits.toString()}
+  icon={Database}
+  subtitle={`${llmStatsData.data.cacheSize} cached entries`}
+  testId="stat-cache-hits"
+ /> <RoundedStatCard
+  label="Rate Limited"
+  value={llmStatsData.data.rateLimited.toString()}
+  icon={Clock}
+  subtitle={`${llmStatsData.data.tokensRemaining}/${llmStatsData.data.bucketCapacity} tokens remaining`}
+  testId="stat-rate-limited"
+ /> <RoundedStatCard
+  label="Fallbacks"
+  value={llmStatsData.data.fallbacks.toString()}
+  icon={AlertCircle}
+  subtitle={llmStatsData.data.lastCallAt ? `Last call: ${formatDistanceToNow(new Date(llmStatsData.data.lastCallAt), { addSuffix: true })}` : 'No calls yet'}
+  testId="stat-fallbacks"
+ /> </StatGrid> </section> )}
+ <section className="space-y-4" data-testid="section-agents"> <h2 className="text-lg font-semibold">Agent Cards</h2> {agentsLoading ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map(i => (
  <Skeleton key={i} className="h-64" /> ))}
  </div> ) : (

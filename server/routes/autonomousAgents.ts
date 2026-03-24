@@ -13,6 +13,7 @@ import {
   resolveAlert as resolveAgentAlert,
   dismissAlert as dismissAgentAlert,
 } from "../autonomousAgents";
+import { getUsageStats } from "../services/agentLLMService";
 
 export function registerAutonomousAgentRoutes(app: Express): void {
 
@@ -137,6 +138,16 @@ export function registerAutonomousAgentRoutes(app: Express): void {
     } catch (error: any) {
       logger.error("Error dismissing alert:", error);
       res.status(500).json({ error: error.message || "Failed to dismiss alert" });
+    }
+  }));
+
+  app.get("/api/agents/llm/usage-stats", isAuthenticated, asyncHandler(async (_req: Request, res: Response) => {
+    try {
+      const stats = getUsageStats();
+      res.json({ success: true, data: stats });
+    } catch (error: any) {
+      logger.error("Error fetching LLM usage stats:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch LLM usage stats" });
     }
   }));
 }
