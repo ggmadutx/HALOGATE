@@ -159,7 +159,8 @@ export function MissionControlGrid() {
   const [viewMode, setViewMode] = useState<"grid" | "expanded">("grid");
   const [isSetupWizardOpen, setIsSetupWizardOpen] = useState(false);
   const [showQuickStart, setShowQuickStart] = useState(false);
-  const [showDomainZones, setShowDomainZones] = useState(true);
+  const [showCoreCapabilities, setShowCoreCapabilities] = useState(false);
+  const [showDomainZones, setShowDomainZones] = useState(false);
 
   const {
     preferences,
@@ -272,7 +273,7 @@ export function MissionControlGrid() {
   const hasPriorityActions = priorityActions.length > 0;
 
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-4">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -421,14 +422,30 @@ export function MissionControlGrid() {
         />
       </div>
 
-      <div data-tour-step="core-capabilities">
-        <CoreCapabilities />
-      </div>
+      <Collapsible open={showCoreCapabilities} onOpenChange={setShowCoreCapabilities}>
+        <CollapsibleTrigger asChild><Button
+            variant="outline"
+            className="w-full justify-between h-auto py-3 px-5"
+            data-testid="button-core-capabilities"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              <Layers className="h-4 w-4" />
+              Core GRC Capabilities
+              <span className="text-xs text-muted-foreground font-normal">18 tools across 5 pillars</span>
+            </span>
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showCoreCapabilities && "rotate-180")} />
+          </Button></CollapsibleTrigger>
+        <CollapsibleContent className="mt-3">
+          <div data-tour-step="core-capabilities">
+            <CoreCapabilities />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <Collapsible open={showDomainZones} onOpenChange={setShowDomainZones}>
         <CollapsibleTrigger asChild><Button
             variant="outline"
-            className="w-full justify-between h-auto py-4 px-5"
+            className="w-full justify-between h-auto py-3 px-5"
             data-testid="button-browse-features"
           >
             <span className="flex items-center gap-2 font-medium">
@@ -440,7 +457,7 @@ export function MissionControlGrid() {
             </span>
             <ChevronDown className={cn("h-4 w-4 transition-transform", showDomainZones && "rotate-180")} />
           </Button></CollapsibleTrigger>
-        <CollapsibleContent className="mt-4">
+        <CollapsibleContent className="mt-3">
           <div
             className={cn(
               "grid gap-4",

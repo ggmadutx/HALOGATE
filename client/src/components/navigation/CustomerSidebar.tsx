@@ -177,9 +177,9 @@ const EXPANDED_KEY = "halogate_sidebar_expanded";
 function getStoredFavorites(): string[] {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : ["dashboard", "dsar", "incidents", "controls", "audit-hub"];
+    return stored ? JSON.parse(stored) : ["dsar", "incidents", "controls", "audit-hub"];
   } catch {
-    return ["dashboard", "dsar", "incidents", "controls", "audit-hub"];
+    return ["dsar", "incidents", "controls", "audit-hub"];
   }
 }
 

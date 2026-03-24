@@ -35,21 +35,17 @@ export default function ProgramStatusWidget() {
   // No program generated yet
   if (!program) {
     return (
-      <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/10 to-purple-500/10">
-        <CardContent className="py-6">
-          <div className="flex items-center gap-4">
-            <div className="flex-shrink-0">
-              <Rocket className="h-12 w-12 text-blue-600" />
+      <Card className="border-blue-500/20 bg-gradient-to-r from-blue-500/5 to-purple-500/5">
+        <CardContent className="py-3 px-4">
+          <div className="flex items-center gap-3">
+            <Rocket className="h-8 w-8 text-blue-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-sm">Build Your Compliance Program</h3>
+              <p className="text-xs text-muted-foreground">15-min assessment for a custom roadmap with 40+ tasks</p>
             </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-lg mb-1">Build Your Compliance Program</h3>
-              <p className="text-sm text-muted-foreground mb-3">
-                Complete our 15-minute assessment and get a custom compliance roadmap with 40+ prioritized tasks
-              </p>
-              <Button onClick={() => navigate('/security-questionnaire')} className="w-full sm:w-auto">
-                Start Assessment →
-              </Button>
-            </div>
+            <Button size="sm" onClick={() => navigate('/security-questionnaire')} className="shrink-0">
+              Start →
+            </Button>
           </div>
         </CardContent>
       </Card>

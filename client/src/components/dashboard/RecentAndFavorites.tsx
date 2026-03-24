@@ -44,14 +44,13 @@ export function RecentAndFavorites({
   if (favorites.length === 0 && recent.length === 0) {
     return (
       <Card className="border-dashed">
-        <CardContent className="py-8 text-center">
-          <Star className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-          <p className="text-sm text-muted-foreground">
-            Star your most-used features for quick access
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Use any feature and it will appear here, or star it for permanent access
-          </p>
+        <CardContent className="py-4">
+          <div className="flex items-center gap-3">
+            <Star className="h-5 w-5 text-muted-foreground/40 shrink-0" />
+            <p className="text-sm text-muted-foreground">
+              Star your most-used features for quick access, or use any feature and it will appear here.
+            </p>
+          </div>
         </CardContent>
       </Card>
     );
