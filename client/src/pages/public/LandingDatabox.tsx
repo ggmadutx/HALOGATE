@@ -41,8 +41,8 @@ const features = [
     id: "controls",
     label: "Pre-Built Controls",
     icon: ClipboardCheck,
-    description: "2,000+ controls mapped across 75+ frameworks. One control satisfies multiple requirements. Skip the blank page problem.",
-    bullets: ["SOC 2, MiCA, DORA covered", "One control, many frameworks", "Skip the blank page problem"],
+    description: "2,000+ controls mapped across 75+ frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.",
+    bullets: ["One control = multiple regulations", "75+ frameworks, one dashboard", "MiCA + GDPR + OCC + NDPA + more"],
     image: controlsLibraryImg,
   },
   {
@@ -95,15 +95,15 @@ const features = [
 
 const personas = [
   {
-    title: "Founders",
-    subtitle: "Stop dreading the compliance question",
-    pain: "Have an answer when investors ask about SOC 2",
-    icon: Briefcase,
+    title: "Web3 Founders",
+    subtitle: "Expand globally without compliance chaos",
+    pain: "MiCA + DORA + OCC + NDPA, all in one dashboard",
+    icon: Brain,
   },
   {
-    title: "Legal & Counsel",
-    subtitle: "Sleep better before audits",
-    pain: "Audit trails that actually hold up",
+    title: "Compliance Officers",
+    subtitle: "Multi-framework mapping made real",
+    pain: "One control, many jurisdictions. No tool switching.",
     icon: Gavel,
   },
   {
@@ -119,10 +119,10 @@ const personas = [
     icon: Building2,
   },
   {
-    title: "Compliance Teams",
-    subtitle: "Focus on strategy, not spreadsheets",
-    pain: "One control, many frameworks",
-    icon: Settings2,
+    title: "Legal & Counsel",
+    subtitle: "Sleep better before audits",
+    pain: "Audit trails that actually hold up",
+    icon: Briefcase,
   },
 ];
 
@@ -183,9 +183,9 @@ export default function LandingDatabox() {
     { label: "Features", href: "#features", isAnchor: true },
     { label: "Verify", href: "/verify", isAnchor: false },
     { label: "Networks", href: "/chain-networks", isAnchor: false },
+    { label: "Security", href: "/security", isAnchor: false },
     { label: "Trust Center", href: "/trust", isAnchor: false },
     { label: "Insights", href: "/insights", isAnchor: false },
-    { label: "Security", href: "/security", isAnchor: false },
     { label: "Pricing", href: "/pricing", isAnchor: false },
     { label: "Live Demos", href: "/demos", isAnchor: false },
   ];
@@ -265,13 +265,10 @@ export default function LandingDatabox() {
             <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">FOR CRYPTO COMPANIES & REGULATED FINANCIAL INSTITUTIONS</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"Your investors asked about "}
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>SOC 2.</span>
+            {"Blockchain compliance "}
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>auditor-ready.</span>
             <br />
-            {"Your regulators asked about "}
-            <span style={{ background: "linear-gradient(135deg, #818cf8 0%, #6366f1 50%, #a78bfa 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>OCC.</span>
-            <br />
-            <span className="text-gray-500 dark:text-gray-400">Now what?</span>
+            <span className="text-gray-500 dark:text-gray-400">Across every jurisdiction.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
             Get audit-ready across 75+ frameworks — whether you're navigating MiCA, GDPR, or OCC custody requirements.
