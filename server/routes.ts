@@ -734,8 +734,8 @@ export async function registerRoutes(
     logger.warn("[Auth] Setup failed, continuing without auth:", errMsg);
   }
 
-  app.post("/api/client-error", (req, res) => {
-    const fs = require("fs");
+  app.post("/api/client-error", async (req, res) => {
+    const fs = await import("fs");
     const errorData = `[${new Date().toISOString()}] CLIENT ERROR:\n${JSON.stringify(req.body, null, 2)}\n---\n`;
     fs.appendFileSync("/tmp/client-errors.log", errorData);
     logger.error("[CLIENT CRASH] Error logged to /tmp/client-errors.log");

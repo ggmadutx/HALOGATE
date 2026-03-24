@@ -43,6 +43,20 @@ export class ErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
 
+    try {
+      fetch("/api/client-error", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "ErrorBoundary",
+          message: error?.message || String(error),
+          name: error?.name,
+          stack: error?.stack?.substring(0, 2000),
+          componentStack: errorInfo?.componentStack?.substring(0, 2000),
+        }),
+      }).catch(() => {});
+    } catch (_) {}
+
     const isChunkError =
       error.message.includes("Failed to fetch dynamically imported module") ||
       error.message.includes("Importing a module script failed") ||
