@@ -6,3 +6,9 @@ id = "Q1RFc1NsX8X4ZNnJx3az7"
 uri = "file://docs/YC_REAPPLICATION_STRATEGY.md"
 type = "text"
 title = "Halogate YC Reapplication Strategy"
+
+[[outputs]]
+id = "7RpXdpbTFwjlRq6KYmjHS"
+uri = "file://.local/customer-portal-ux-review.md"
+type = "text"
+title = "Halogate Customer Portal — Full UI/UX Assessment"
