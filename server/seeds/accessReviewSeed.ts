@@ -18,6 +18,8 @@ import {
 import { eq, sql } from "drizzle-orm";
 import { logger } from "../logger";
 
+const MAIN_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
+
 type CampaignSeedData = Omit<InsertAccessReviewCampaign, "id" | "createdAt" | "updatedAt" | "completedAt">;
 
 interface CertificationTemplate {
@@ -37,9 +39,9 @@ interface CertificationTemplate {
 
 const ACCESS_REVIEW_CAMPAIGNS: CampaignSeedData[] = [
   {
-    orgProfileId: null,
+    orgProfileId: MAIN_ORG_ID,
     name: "Q4 2025 Quarterly Access Review",
-    description: "Standard quarterly review of all user access across the organization. Ensures access levels remain appropriate and aligned with current job responsibilities.",
+    description: "Standard quarterly review of all user access across the organization. Ensures access levels remain appropriate and aligned with current job responsibilities. Required under SOC 2 CC6.1 and ISO 27001 A.5.18.",
     reviewType: "quarterly",
     scope: "all_users",
     scopeFilter: null,
@@ -56,9 +58,9 @@ const ACCESS_REVIEW_CAMPAIGNS: CampaignSeedData[] = [
     isAdminPortal: false,
   },
   {
-    orgProfileId: null,
+    orgProfileId: MAIN_ORG_ID,
     name: "Privileged Access Audit",
-    description: "Critical review of all privileged and administrative access. Focus on service accounts, admin roles, and elevated permissions.",
+    description: "Critical review of all privileged and administrative access. Focus on service accounts, admin roles, and elevated permissions. Aligned with SOC 2 CC6.3 and MiCA Article 68 governance requirements.",
     reviewType: "ad_hoc",
     scope: "role",
     scopeFilter: { roles: ["admin", "compliance_officer", "dpo", "security_architect"] },
@@ -75,9 +77,9 @@ const ACCESS_REVIEW_CAMPAIGNS: CampaignSeedData[] = [
     isAdminPortal: false,
   },
   {
-    orgProfileId: null,
+    orgProfileId: MAIN_ORG_ID,
     name: "Annual Access Certification 2026",
-    description: "Comprehensive annual review required for SOC 2 compliance. All active users must be certified by their managers.",
+    description: "Comprehensive annual review required for SOC 2 compliance. All active users must be certified by their managers. Satisfies SOC 2 CC6.1-CC6.3 and DORA Article 9 requirements.",
     reviewType: "annual",
     scope: "all_users",
     scopeFilter: null,
@@ -132,9 +134,9 @@ const ACCESS_REVIEW_CAMPAIGNS: CampaignSeedData[] = [
     isAdminPortal: true,
   },
   {
-    orgProfileId: null,
+    orgProfileId: MAIN_ORG_ID,
     name: "Inactive Users Review - Engineering",
-    description: "Review of users with no login activity in the past 90 days. Focus on Engineering department to ensure proper offboarding.",
+    description: "Review of users with no login activity in the past 90 days. Focus on Engineering department to ensure proper offboarding. SOC 2 CC6.2 requirement for timely access revocation.",
     reviewType: "ad_hoc",
     scope: "department",
     scopeFilter: { department: "Engineering", inactiveDays: 90 },
