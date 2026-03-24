@@ -79,9 +79,16 @@ export default function MicaWhitePaper() {
  onSuccess: () => {
  queryClient.invalidateQueries({ queryKey: ['/api/mica/white-papers'] });
  setIsCreateOpen(false);
+ form.reset();
  toast({
  title: "White Paper Created",
  description: "Your new MiCA-compliant white paper has been created and is ready for editing."});
+ },
+ onError: (error: any) => {
+ toast({
+ title: "Error",
+ description: error?.message || "Failed to create white paper. Please try again.",
+ variant: "destructive"});
  }});
 
  const form = useForm({
@@ -102,7 +109,7 @@ export default function MicaWhitePaper() {
  : 0,
  inReview: whitePapers.filter(wp => wp.status === "review").length};
 
- const getStatusBadge = (status: string) => {
+ const getStatusBadge = (status: string | null | undefined) => {
  switch (status) {
  case "approved":
  return <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" data-testid={`badge-status-${status}`}>Approved</Badge>;
@@ -115,7 +122,8 @@ export default function MicaWhitePaper() {
  }
  };
 
- const getTokenTypeBadge = (type: string) => {
+ const getTokenTypeBadge = (type: string | null | undefined) => {
+ if (!type) return <Badge variant="outline" data-testid="badge-token-type-unknown">Unknown</Badge>;
  switch (type.toLowerCase()) {
  case "utility":
  return <Badge variant="outline" className="border-blue-200 text-blue-700" data-testid="badge-token-type-utility">Utility Token</Badge>;
@@ -294,7 +302,7 @@ export default function MicaWhitePaper() {
  </TableCell> <TableCell data-testid={`text-review-type-${review.id}`}> {review.communicationType}
  </TableCell> <TableCell data-testid={`badge-review-status-${review.id}`}> <Badge variant={review.reviewStatus === "approved" ? "default" : "secondary"}> {review.reviewStatus || "pending"}
  </Badge> </TableCell> <TableCell className="text-muted-foreground text-sm" data-testid={`text-reviewer-${review.id}`}> Internal Reviewer
- </TableCell> <TableCell className="text-right"> <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`} onClick={() => toast({ title: "Review Details", description: `Opening review by ${review.reviewer}` })}> View
+ </TableCell> <TableCell className="text-right"> <Button variant="ghost" size="sm" data-testid={`button-view-review-${review.id}`} onClick={() => toast({ title: "Review Details", description: `Opening review details for ${review.communicationType || "this material"}` })}> View
  </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> </TabsContent> </Tabs> <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}> <DialogContent className="sm:max-w-[600px]"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> {selectedPaper?.title || "White Paper Details"}
