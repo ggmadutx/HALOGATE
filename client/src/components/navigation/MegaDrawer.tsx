@@ -20,6 +20,7 @@ import {
   BarChart3,
   Settings,
   Target,
+  LayoutGrid,
 } from "lucide-react";
 import {
   Collapsible,
@@ -435,7 +436,13 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
           </ScrollArea>
 
           {/* Footer */}
-          <div className="p-4 border-t">
+          <div className="p-4 border-t space-y-2">
+            <Link href="/features" onClick={onClose}>
+              <Button variant="outline" size="sm" className="w-full justify-start gap-2 text-xs" data-testid="link-feature-hub">
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Browse All Features
+              </Button>
+            </Link>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Zap className="h-3 w-3" />
               <span>Press {typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'} for quick access</span>

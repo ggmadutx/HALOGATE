@@ -144,7 +144,7 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild><Link 
-                      href="/mission-control" 
+                      href={`/features/${currentFeature.domain}`} 
                       className={cn("flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-md border", domainColors[currentFeature.domain])}
                     >
                       {domainInfo.title}

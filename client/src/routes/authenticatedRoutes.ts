@@ -194,8 +194,11 @@ const ISO27701GapAnalysis = lazy(() => import("@/pages/compliance/ISO27701GapAna
 const AuditReportBuilder = lazy(() => import("@/pages/audit/AuditReportBuilder"));
 const InternalAuditManagement = lazy(() => import("@/pages/audit/InternalAuditManagement"));
 const EvidenceAnchoring = lazy(() => import("@/pages/compliance/EvidenceAnchoring"));
+const FeatureHub = lazy(() => import("@/pages/navigation/FeatureHub"));
 
 export const authenticatedRoutes: RouteConfig[] = [
+  { path: "/features/:domainId", component: FeatureHub, category: "authenticated", requiresAuth: true },
+  { path: "/features", component: FeatureHub, category: "authenticated", requiresAuth: true },
   { path: "/lifecycle/onboarding", component: LifecycleOnboarding, category: "authenticated", requiresAuth: true },
   { path: "/onboarding", component: ClientOnboardingWizard, category: "authenticated", requiresAuth: true },
   { path: "/lifecycle/blueprint/:id", component: ProgramBlueprint, category: "authenticated", requiresAuth: true },
