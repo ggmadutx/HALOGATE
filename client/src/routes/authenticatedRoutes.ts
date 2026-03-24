@@ -32,6 +32,7 @@ const UnifiedProgress = lazy(() => import("@/pages/compliance/UnifiedProgress"))
 const AutomationHub = lazy(() => import("@/pages/operations/AutomationHub"));
 const AutomationStudio = lazy(() => import("@/pages/operations/AutomationStudio"));
 const AutonomousAgents = lazy(() => import("@/pages/operations/AutonomousAgents"));
+const ValidationDashboard = lazy(() => import("@/pages/operations/ValidationDashboard"));
 const PredictiveComplianceAgent = lazy(() => import("@/pages/operations/PredictiveComplianceAgent"));
 const LifecycleOnboarding = lazy(() => import("@/pages/compliance/LifecycleOnboarding"));
 const First30Days = lazy(() => import("@/pages/compliance/First30Days"));
@@ -247,6 +248,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/automation-hub", component: AutomationHub, category: "authenticated", requiresAuth: true },
   { path: "/automation-studio", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/automation-hub?tab=studio" },
   { path: "/autonomous-agents", component: AutonomousAgents, category: "authenticated", requiresAuth: true },
+  { path: "/validation-dashboard", component: ValidationDashboard, category: "authenticated", requiresAuth: true },
   { path: "/predictive-agent", component: PredictiveComplianceAgent, category: "authenticated", requiresAuth: true },
   { path: "/unified-progress", component: UnifiedProgress, category: "authenticated", requiresAuth: true },
   { path: "/regulatory-intelligence", component: RegulatoryIntelligence, category: "authenticated", requiresAuth: true, premiumFeature: "regulatory_intelligence" },

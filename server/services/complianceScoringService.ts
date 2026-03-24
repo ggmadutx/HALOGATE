@@ -1,22 +1,28 @@
 /**
- * Compliance Scoring Service
+ * Compliance Scoring Service — Enhanced Multi-Factor Engine
  * 
- * Calculates real-time compliance scores based on:
- * - Control implementation status
- * - Evidence upload completeness
- * - Automation coverage
+ * 6-factor weighted scoring formula:
+ * - Control Implementation (40%): Weighted by criticality, with penalties for failed controls
+ * - Evidence Completeness (20%): With freshness decay (stale evidence penalized)
+ * - Automation Coverage (10%): Automated/verified controls vs automatable
+ * - Policy Currency (10%): Policy review status and freshness
+ * - Vendor Risk Posture (10%): Vendor assessment completeness and risk levels
+ * - Incident Response (10%): Open incident count and resolution velocity
  * 
- * Uses a weighted scoring formula:
- * - Base score = (implemented controls / total controls) * 60
- * - Evidence bonus = (evidence complete / required evidence) * 25
- * - Automation bonus = (automated controls / automatable controls) * 15
- * - Final score = Base + Evidence + Automation (max 100)
+ * Additionally produces:
+ * - Maturity Level (Initial/Developing/Defined/Managed/Optimizing)
+ * - Trend Delta (score change over configurable period)
+ * - Real industry benchmarks computed from platform-wide org data
  */
 
 import { db } from "../db";
 import { privacyControls, controlEvidence, complianceScoreHistory } from "@shared/schema";
-import { eq, and, sql, inArray, desc, gte } from "drizzle-orm";
+import { policies } from "@shared/schema/training";
+import { vendorRegistry, incidents } from "@shared/schema/compliance";
+import { eq, and, sql, inArray, desc, gte, count as drizzleCount, lt } from "drizzle-orm";
 import { logger } from "../logger";
+
+export type MaturityLevel = 'initial' | 'developing' | 'defined' | 'managed' | 'optimizing';
 
 export interface ComplianceScoreBreakdown {
   score: number;
@@ -31,6 +37,11 @@ export interface ComplianceScoreBreakdown {
     baseScore: number;
     evidenceBonus: number;
     automationBonus: number;
+    policyCurrency: number;
+    vendorRiskPosture: number;
+    incidentResponse: number;
+    failedControlPenalty: number;
+    evidenceFreshnessDecay: number;
   };
   controlsByStatus: {
     verified: number;
@@ -40,6 +51,10 @@ export interface ComplianceScoreBreakdown {
     failed: number;
   };
   riskFactors: string[];
+  maturityLevel: MaturityLevel;
+  maturityLabel: string;
+  trendDelta: number | null;
+  trendDirection: 'improving' | 'stable' | 'declining' | null;
 }
 
 export interface FrameworkScore {
@@ -201,6 +216,150 @@ const AUTOMATABLE_DOMAINS = new Set([
   "code_security",
 ]);
 
+const MATURITY_THRESHOLDS: { min: number; level: MaturityLevel; label: string }[] = [
+  { min: 85, level: 'optimizing', label: 'Optimizing' },
+  { min: 70, level: 'managed', label: 'Managed' },
+  { min: 50, level: 'defined', label: 'Defined' },
+  { min: 25, level: 'developing', label: 'Developing' },
+  { min: 0, level: 'initial', label: 'Initial' },
+];
+
+function getMaturityLevel(score: number): { level: MaturityLevel; label: string } {
+  for (const t of MATURITY_THRESHOLDS) {
+    if (score >= t.min) return { level: t.level, label: t.label };
+  }
+  return { level: 'initial', label: 'Initial' };
+}
+
+function getTrendDirection(delta: number | null): 'improving' | 'stable' | 'declining' | null {
+  if (delta === null) return null;
+  if (delta > 2) return 'improving';
+  if (delta < -2) return 'declining';
+  return 'stable';
+}
+
+const EVIDENCE_FRESHNESS_THRESHOLDS = {
+  fresh: 30,
+  current: 90,
+  aging: 180,
+};
+
+function evidenceFreshnessMultiplier(daysSinceUpload: number): number {
+  if (daysSinceUpload <= EVIDENCE_FRESHNESS_THRESHOLDS.fresh) return 1.0;
+  if (daysSinceUpload <= EVIDENCE_FRESHNESS_THRESHOLDS.current) return 0.85;
+  if (daysSinceUpload <= EVIDENCE_FRESHNESS_THRESHOLDS.aging) return 0.6;
+  return 0.3;
+}
+
+interface OrgContextFactors {
+  policyCurrency: number;
+  vendorRiskPosture: number;
+  incidentResponse: number;
+  policyDetails: { total: number; current: number; overdue: number };
+  vendorDetails: { total: number; assessed: number; highRisk: number };
+  incidentDetails: { open: number; resolved30d: number };
+}
+
+async function getOrgContextFactors(orgId: string): Promise<OrgContextFactors> {
+  const result: OrgContextFactors = {
+    policyCurrency: 10,
+    vendorRiskPosture: 10,
+    incidentResponse: 10,
+    policyDetails: { total: 0, current: 0, overdue: 0 },
+    vendorDetails: { total: 0, assessed: 0, highRisk: 0 },
+    incidentDetails: { open: 0, resolved30d: 0 },
+  };
+
+  try {
+    const orgPolicies = await db.select({
+      id: policies.id,
+      status: policies.status,
+      nextReviewDate: policies.nextReviewDate,
+      reviewFrequencyMonths: policies.reviewFrequencyMonths,
+    })
+    .from(policies)
+    .where(eq(policies.orgProfileId, orgId));
+
+    const now = new Date();
+    result.policyDetails.total = orgPolicies.length;
+
+    if (orgPolicies.length > 0) {
+      for (const p of orgPolicies) {
+        const isActive = p.status === 'active' || p.status === 'approved' || p.status === 'published';
+        const isOverdue = p.nextReviewDate && new Date(p.nextReviewDate) < now;
+        if (isActive && !isOverdue) result.policyDetails.current++;
+        if (isOverdue) result.policyDetails.overdue++;
+      }
+      result.policyCurrency = (result.policyDetails.current / orgPolicies.length) * 10;
+    }
+  } catch {
+    logger.debug("[ScoringEngine] Policy data unavailable for org context scoring");
+  }
+
+  try {
+    const orgVendors = await db.select({
+      id: vendorRegistry.id,
+      riskLevel: vendorRegistry.riskLevel,
+      lastRiskAssessmentAt: vendorRegistry.lastRiskAssessmentAt,
+      riskScore: vendorRegistry.riskScore,
+      questionnaireStatus: vendorRegistry.questionnaireStatus,
+    })
+    .from(vendorRegistry)
+    .where(eq(vendorRegistry.orgProfileId, orgId));
+
+    result.vendorDetails.total = orgVendors.length;
+
+    if (orgVendors.length > 0) {
+      for (const v of orgVendors) {
+        if (v.lastRiskAssessmentAt || v.questionnaireStatus === 'completed') {
+          result.vendorDetails.assessed++;
+        }
+        if (v.riskLevel === 'critical' || v.riskLevel === 'high') {
+          result.vendorDetails.highRisk++;
+        }
+      }
+      const assessmentRatio = result.vendorDetails.assessed / orgVendors.length;
+      const highRiskPenalty = result.vendorDetails.highRisk > 0
+        ? Math.min(result.vendorDetails.highRisk * 0.5, 3)
+        : 0;
+      result.vendorRiskPosture = Math.max(0, assessmentRatio * 10 - highRiskPenalty);
+    }
+  } catch {
+    logger.debug("[ScoringEngine] Vendor data unavailable for org context scoring");
+  }
+
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const openIncidents = await db.select({ cnt: drizzleCount() })
+      .from(incidents)
+      .where(and(
+        eq(incidents.orgProfileId, orgId),
+        sql`${incidents.status} IN ('open', 'investigating')`
+      ));
+
+    const resolvedRecent = await db.select({ cnt: drizzleCount() })
+      .from(incidents)
+      .where(and(
+        eq(incidents.orgProfileId, orgId),
+        eq(incidents.status, 'resolved'),
+        gte(incidents.resolvedAt, thirtyDaysAgo)
+      ));
+
+    result.incidentDetails.open = Number(openIncidents[0]?.cnt || 0);
+    result.incidentDetails.resolved30d = Number(resolvedRecent[0]?.cnt || 0);
+
+    const openPenalty = Math.min(result.incidentDetails.open * 1.5, 8);
+    const resolutionBonus = Math.min(result.incidentDetails.resolved30d * 0.5, 3);
+    result.incidentResponse = Math.max(0, Math.min(10, 10 - openPenalty + resolutionBonus));
+  } catch {
+    logger.debug("[ScoringEngine] Incident data unavailable for org context scoring");
+  }
+
+  return result;
+}
+
 function getCacheKey(orgId: string, frameworkId?: string): string {
   return frameworkId ? `${orgId}:${frameworkId}` : `${orgId}:all`;
 }
@@ -286,6 +445,7 @@ interface ControlWithEvidence {
   evidenceRequired: string[] | null;
   frameworkMapping: string | null;
   evidenceCount: number;
+  lastEvidenceDate: Date | null;
 }
 
 async function getControlsWithEvidence(orgId: string, frameworkId?: string): Promise<ControlWithEvidence[]> {
@@ -318,56 +478,74 @@ async function getControlsWithEvidence(orgId: string, frameworkId?: string): Pro
     return [];
   }
 
-  const evidenceCounts = await db
+  const evidenceAgg = await db
     .select({
       controlId: controlEvidence.controlId,
       count: sql<number>`count(*)::int`.as("count"),
+      lastDate: sql<Date>`max(${controlEvidence.createdAt})`.as("last_date"),
     })
     .from(controlEvidence)
     .where(inArray(controlEvidence.controlId, controlIds))
     .groupBy(controlEvidence.controlId);
 
-  const evidenceMap = new Map(evidenceCounts.map(e => [e.controlId, e.count]));
+  const evidenceMap = new Map(evidenceAgg.map(e => [e.controlId, { count: e.count, lastDate: e.lastDate }]));
 
-  return controls.map(control => ({
-    ...control,
-    evidenceCount: evidenceMap.get(control.id) || 0,
-  }));
+  return controls.map(control => {
+    const ev = evidenceMap.get(control.id);
+    return {
+      ...control,
+      evidenceCount: ev?.count || 0,
+      lastEvidenceDate: ev?.lastDate || null,
+    };
+  });
 }
 
-function calculateScore(controls: ControlWithEvidence[]): ComplianceScoreBreakdown {
+function calculateScore(
+  controls: ControlWithEvidence[],
+  contextFactors?: OrgContextFactors
+): ComplianceScoreBreakdown {
   const now = new Date();
+  const emptyBreakdown: ComplianceScoreBreakdown = {
+    score: 0,
+    controlsTotal: 0,
+    controlsImplemented: 0,
+    evidenceComplete: 0,
+    automationCoverage: 0,
+    lastCalculated: now,
+    breakdown: {
+      baseScore: 0,
+      evidenceBonus: 0,
+      automationBonus: 0,
+      policyCurrency: 0,
+      vendorRiskPosture: 0,
+      incidentResponse: 0,
+      failedControlPenalty: 0,
+      evidenceFreshnessDecay: 0,
+    },
+    controlsByStatus: {
+      verified: 0,
+      implemented: 0,
+      in_progress: 0,
+      not_implemented: 0,
+      failed: 0,
+    },
+    riskFactors: ["No controls defined for this framework"],
+    maturityLevel: 'initial',
+    maturityLabel: 'Initial',
+    trendDelta: null,
+    trendDirection: null,
+  };
 
-  if (controls.length === 0) {
-    return {
-      score: 0,
-      controlsTotal: 0,
-      controlsImplemented: 0,
-      evidenceComplete: 0,
-      automationCoverage: 0,
-      lastCalculated: now,
-      breakdown: {
-        baseScore: 0,
-        evidenceBonus: 0,
-        automationBonus: 0,
-      },
-      controlsByStatus: {
-        verified: 0,
-        implemented: 0,
-        in_progress: 0,
-        not_implemented: 0,
-        failed: 0,
-      },
-      riskFactors: ["No controls defined for this framework"],
-    };
-  }
+  if (controls.length === 0) return emptyBreakdown;
 
   let totalWeight = 0;
   let implementedWeight = 0;
   let totalEvidenceRequired = 0;
   let evidenceProvided = 0;
+  let freshEvidenceProvided = 0;
   let automatableControls = 0;
   let automatedControls = 0;
+  let failedCriticalWeight = 0;
 
   const statusCounts = {
     verified: 0,
@@ -392,12 +570,20 @@ function calculateScore(controls: ControlWithEvidence[]): ComplianceScoreBreakdo
       implementedWeight += weight;
     } else if (status === "in_progress") {
       implementedWeight += weight * 0.5;
+    } else if (status === "failed") {
+      failedCriticalWeight += weight * 0.3;
     }
 
     const requiredEvidence = control.evidenceRequired || [];
     const requiredCount = Math.max(requiredEvidence.length, 1);
     totalEvidenceRequired += requiredCount;
-    evidenceProvided += Math.min(control.evidenceCount, requiredCount);
+    const provided = Math.min(control.evidenceCount, requiredCount);
+    evidenceProvided += provided;
+
+    const daysSinceUpdate = control.lastEvidenceDate
+      ? Math.floor((now.getTime() - new Date(control.lastEvidenceDate).getTime()) / (1000 * 60 * 60 * 24))
+      : 365;
+    freshEvidenceProvided += provided * evidenceFreshnessMultiplier(daysSinceUpdate);
 
     if (isAutomatable(control.domain)) {
       automatableControls++;
@@ -411,34 +597,64 @@ function calculateScore(controls: ControlWithEvidence[]): ComplianceScoreBreakdo
     }
   }
 
-  const baseScore = totalWeight > 0 ? (implementedWeight / totalWeight) * 60 : 0;
+  const baseScore = totalWeight > 0 ? (implementedWeight / totalWeight) * 40 : 0;
 
-  const evidenceBonus = totalEvidenceRequired > 0
-    ? (evidenceProvided / totalEvidenceRequired) * 25
+  const failedPenalty = totalWeight > 0 ? (failedCriticalWeight / totalWeight) * 10 : 0;
+
+  const rawEvidenceBonus = totalEvidenceRequired > 0
+    ? (evidenceProvided / totalEvidenceRequired) * 20
     : 0;
+
+  const freshnessDecay = totalEvidenceRequired > 0 && evidenceProvided > 0
+    ? ((evidenceProvided - freshEvidenceProvided) / evidenceProvided) * rawEvidenceBonus * 0.3
+    : 0;
+
+  const evidenceBonus = rawEvidenceBonus - freshnessDecay;
 
   const automationBonus = automatableControls > 0
-    ? (automatedControls / automatableControls) * 15
+    ? (automatedControls / automatableControls) * 10
     : 0;
 
-  const rawScore = baseScore + evidenceBonus + automationBonus;
-  const finalScore = Math.min(Math.round(rawScore * 10) / 10, 100);
+  const policyCurrency = contextFactors?.policyCurrency ?? 10;
+  const vendorRiskPosture = contextFactors?.vendorRiskPosture ?? 10;
+  const incidentResponse = contextFactors?.incidentResponse ?? 10;
+
+  const rawScore = baseScore - failedPenalty + evidenceBonus + automationBonus
+    + policyCurrency + vendorRiskPosture + incidentResponse;
+  const finalScore = Math.min(Math.max(Math.round(rawScore * 10) / 10, 0), 100);
 
   if (statusCounts.failed > 0) {
-    riskFactors.push(`${statusCounts.failed} control(s) in failed state`);
+    riskFactors.push(`${statusCounts.failed} control(s) in failed state — active penalty applied`);
   }
-  if (evidenceProvided / totalEvidenceRequired < 0.5) {
+  if (totalEvidenceRequired > 0 && evidenceProvided / totalEvidenceRequired < 0.5) {
     riskFactors.push("Less than 50% of required evidence has been uploaded");
   }
-  if (automatedControls / automatableControls < 0.3 && automatableControls > 0) {
-    riskFactors.push("Low automation coverage - consider enabling continuous monitoring");
+  if (freshnessDecay > 1) {
+    riskFactors.push("Stale evidence detected — freshness decay applied to evidence score");
   }
+  if (automatableControls > 0 && automatedControls / automatableControls < 0.3) {
+    riskFactors.push("Low automation coverage — consider enabling continuous monitoring");
+  }
+  if (contextFactors) {
+    if (contextFactors.policyDetails.overdue > 0) {
+      riskFactors.push(`${contextFactors.policyDetails.overdue} policy/policies overdue for review`);
+    }
+    if (contextFactors.vendorDetails.highRisk > 0) {
+      riskFactors.push(`${contextFactors.vendorDetails.highRisk} high/critical risk vendor(s) identified`);
+    }
+    if (contextFactors.incidentDetails.open > 0) {
+      riskFactors.push(`${contextFactors.incidentDetails.open} open incident(s) requiring resolution`);
+    }
+  }
+
+  const maturity = getMaturityLevel(finalScore);
 
   return {
     score: finalScore,
     controlsTotal: controls.length,
     controlsImplemented: statusCounts.verified + statusCounts.implemented,
-    evidenceComplete: Math.round((evidenceProvided / totalEvidenceRequired) * 100),
+    evidenceComplete: totalEvidenceRequired > 0
+      ? Math.round((evidenceProvided / totalEvidenceRequired) * 100) : 0,
     automationCoverage: automatableControls > 0
       ? Math.round((automatedControls / automatableControls) * 100)
       : 0,
@@ -447,10 +663,42 @@ function calculateScore(controls: ControlWithEvidence[]): ComplianceScoreBreakdo
       baseScore: Math.round(baseScore * 10) / 10,
       evidenceBonus: Math.round(evidenceBonus * 10) / 10,
       automationBonus: Math.round(automationBonus * 10) / 10,
+      policyCurrency: Math.round(policyCurrency * 10) / 10,
+      vendorRiskPosture: Math.round(vendorRiskPosture * 10) / 10,
+      incidentResponse: Math.round(incidentResponse * 10) / 10,
+      failedControlPenalty: Math.round(failedPenalty * 10) / 10,
+      evidenceFreshnessDecay: Math.round(freshnessDecay * 10) / 10,
     },
     controlsByStatus: statusCounts,
-    riskFactors: riskFactors.slice(0, 5),
+    riskFactors: riskFactors.slice(0, 8),
+    maturityLevel: maturity.level,
+    maturityLabel: maturity.label,
+    trendDelta: null,
+    trendDirection: null,
   };
+}
+
+async function computeTrendDelta(orgId: string, frameworkId: string): Promise<number | null> {
+  try {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const history = await db
+      .select({ score: complianceScoreHistory.score })
+      .from(complianceScoreHistory)
+      .where(and(
+        eq(complianceScoreHistory.orgId, orgId),
+        eq(complianceScoreHistory.frameworkId, frameworkId),
+        gte(complianceScoreHistory.recordedAt, thirtyDaysAgo)
+      ))
+      .orderBy(complianceScoreHistory.recordedAt)
+      .limit(1);
+
+    if (history.length === 0) return null;
+    return parseFloat(history[0].score);
+  } catch {
+    return null;
+  }
 }
 
 export async function getComplianceScore(
@@ -463,8 +711,12 @@ export async function getComplianceScore(
     return cached;
   }
 
-  const controls = await getControlsWithEvidence(orgId, frameworkId);
-  const score = calculateScore(controls);
+  const [controls, contextFactors] = await Promise.all([
+    getControlsWithEvidence(orgId, frameworkId),
+    getOrgContextFactors(orgId),
+  ]);
+
+  const score = calculateScore(controls, contextFactors);
 
   const framework = FRAMEWORK_MAPPINGS[frameworkId.toLowerCase()];
   if (framework) {
@@ -473,6 +725,12 @@ export async function getComplianceScore(
   } else {
     score.frameworkId = frameworkId;
     score.frameworkName = frameworkId.toUpperCase();
+  }
+
+  const oldScore = await computeTrendDelta(orgId, frameworkId);
+  if (oldScore !== null) {
+    score.trendDelta = Math.round((score.score - oldScore) * 10) / 10;
+    score.trendDirection = getTrendDirection(score.trendDelta);
   }
 
   setCache(cacheKey, score);
@@ -486,7 +744,10 @@ export async function getAllComplianceScores(orgId: string): Promise<OrgComplian
     return cached;
   }
 
-  const allControls = await getControlsWithEvidence(orgId);
+  const [allControls, contextFactors] = await Promise.all([
+    getControlsWithEvidence(orgId),
+    getOrgContextFactors(orgId),
+  ]);
 
   const controlsByFramework = new Map<string, ControlWithEvidence[]>();
   
@@ -504,7 +765,7 @@ export async function getAllComplianceScores(orgId: string): Promise<OrgComplian
   let totalWeight = 0;
 
   for (const [frameworkId, controls] of controlsByFramework.entries()) {
-    const score = calculateScore(controls);
+    const score = calculateScore(controls, contextFactors);
     const framework = FRAMEWORK_MAPPINGS[frameworkId];
     score.frameworkId = framework.id;
     score.frameworkName = framework.name;
@@ -692,15 +953,60 @@ export async function getScoreHistory(
   }));
 }
 
-export function getIndustryBenchmarks(): IndustryBenchmark[] {
-  return Object.entries(FRAMEWORK_MAPPINGS).map(([id, framework]) => ({
-    frameworkId: id,
-    frameworkName: framework.name,
-    industryAverage: 72,
-    percentile25: 51,
-    percentile50: 67,
-    percentile75: 83,
-  }));
+export async function getIndustryBenchmarks(): Promise<IndustryBenchmark[]> {
+  try {
+    const recentScores = await db
+      .select({
+        frameworkId: complianceScoreHistory.frameworkId,
+        score: complianceScoreHistory.score,
+      })
+      .from(complianceScoreHistory)
+      .where(gte(complianceScoreHistory.recordedAt, new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)))
+      .orderBy(complianceScoreHistory.frameworkId);
+
+    const byFramework = new Map<string, number[]>();
+    for (const row of recentScores) {
+      const scores = byFramework.get(row.frameworkId) || [];
+      scores.push(parseFloat(row.score));
+      byFramework.set(row.frameworkId, scores);
+    }
+
+    return Object.entries(FRAMEWORK_MAPPINGS).map(([id, framework]) => {
+      const scores = byFramework.get(id);
+      if (!scores || scores.length < 3) {
+        return {
+          frameworkId: id,
+          frameworkName: framework.name,
+          industryAverage: 72,
+          percentile25: 51,
+          percentile50: 67,
+          percentile75: 83,
+        };
+      }
+      scores.sort((a, b) => a - b);
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const p25 = scores[Math.floor(scores.length * 0.25)];
+      const p50 = scores[Math.floor(scores.length * 0.5)];
+      const p75 = scores[Math.floor(scores.length * 0.75)];
+      return {
+        frameworkId: id,
+        frameworkName: framework.name,
+        industryAverage: avg,
+        percentile25: Math.round(p25),
+        percentile50: Math.round(p50),
+        percentile75: Math.round(p75),
+      };
+    });
+  } catch {
+    return Object.entries(FRAMEWORK_MAPPINGS).map(([id, framework]) => ({
+      frameworkId: id,
+      frameworkName: framework.name,
+      industryAverage: 72,
+      percentile25: 51,
+      percentile50: 67,
+      percentile75: 83,
+    }));
+  }
 }
 
 export async function getComplianceScoreWithRecording(

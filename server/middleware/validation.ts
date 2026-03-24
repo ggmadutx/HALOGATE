@@ -230,6 +230,123 @@ export const assessControlSchema = z.object({
   completionDate: z.coerce.date().optional(),
 });
 
+const vendorBaseSchema = z.object({
+  name: z.string().min(2).max(200),
+  riskLevel: z.enum(["critical", "high", "medium", "low"]).optional(),
+  status: z.enum(["pending_review", "approved", "active", "suspended", "terminated"]).optional(),
+  dataTypesProcessed: z.array(z.string().max(100)).optional(),
+  processingPurposes: z.array(z.string().max(200)).optional(),
+  dataVolume: z.enum(["low", "medium", "high"]).optional(),
+  retentionPeriod: z.string().max(100).optional(),
+  certifications: z.array(z.string().max(100)).optional(),
+  contractStartDate: z.coerce.date().optional(),
+  contractEndDate: z.coerce.date().optional(),
+  contractValue: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(),
+  slaResponseTimeHours: z.number().int().min(1).max(720).optional(),
+  slaResolutionTimeHours: z.number().int().min(1).max(2160).optional(),
+  slaUptimePercentage: z.string().regex(/^\d{1,3}(\.\d{1,2})?$/).optional(),
+});
+
+export const vendorCreateSchema = vendorBaseSchema.refine(
+  (data) => {
+    if (data.contractStartDate && data.contractEndDate) {
+      return data.contractEndDate > data.contractStartDate;
+    }
+    return true;
+  },
+  { message: "Contract end date must be after start date", path: ["contractEndDate"] }
+);
+
+export const vendorUpdateSchema = vendorBaseSchema.partial();
+
+export const riskAssessmentSchema = z.object({
+  title: z.string().min(5).max(300),
+  description: z.string().max(5000).optional(),
+  category: z.string().max(100).optional(),
+  likelihood: z.number().int().min(1).max(5).optional(),
+  impact: z.number().int().min(1).max(5).optional(),
+  riskScore: z.number().min(0).max(25).optional(),
+  mitigationStrategy: z.string().max(5000).optional(),
+  status: z.enum(["identified", "assessed", "mitigated", "accepted", "closed"]).optional(),
+});
+
+export const controlUpdateSchema = z.object({
+  status: z.enum(["not_implemented", "partially_implemented", "implemented", "not_applicable"]).optional(),
+  implementationNotes: z.string().max(5000).optional(),
+  evidenceDescription: z.string().max(2000).optional(),
+  assignedTo: z.string().max(200).optional(),
+  dueDate: z.coerce.date().optional(),
+  testingFrequency: z.enum(["monthly", "quarterly", "semi-annually", "annually"]).optional(),
+});
+
+export const incidentCreateSchema = z.object({
+  title: z.string().min(5).max(300),
+  description: z.string().min(10).max(10000),
+  severity: z.enum(["critical", "high", "medium", "low"]),
+  type: z.string().max(100).optional(),
+  affectedSystems: z.array(z.string().max(200)).optional(),
+  affectedDataSubjects: z.number().int().min(0).optional(),
+  containmentActions: z.string().max(5000).optional(),
+  status: z.enum(["detected", "investigating", "contained", "resolved", "closed"]).optional(),
+});
+
+export const incidentUpdateSchema = incidentCreateSchema.partial();
+
+export const agentThresholdsSchema = z.object({
+  breach_sentinel: z.object({
+    maxUnresolvedIncidents: z.number().int().min(1).max(100).optional(),
+    criticalSeverityThreshold: z.number().int().min(1).max(50).optional(),
+  }).optional(),
+  risk_assessment: z.object({
+    maxHighRiskItems: z.number().int().min(1).max(100).optional(),
+    assessmentStaleDays: z.number().int().min(1).max(365).optional(),
+  }).optional(),
+  control_drift: z.object({
+    maxDriftedControls: z.number().int().min(1).max(100).optional(),
+    complianceThresholdPercent: z.number().min(0).max(100).optional(),
+  }).optional(),
+});
+
+export const billingAccountSchema = z.object({
+  isBusinessCustomer: z.boolean(),
+  companyName: z.string().max(200).optional(),
+  billingEmail: z.string().email().optional(),
+  companyAddress: z.string().max(500).optional(),
+  city: z.string().max(100).optional(),
+  stateProvince: z.string().max(100).optional(),
+  postalCode: z.string().max(20).optional(),
+  countryCode: z.string().length(2).optional(),
+  taxIdType: z.enum(["EU_VAT", "UK_VAT", "US_EIN", "OTHER"]).optional(),
+  taxId: z.string().max(50).optional(),
+});
+
+export const vatValidationSchema = z.object({
+  countryCode: z.string().length(2),
+  vatNumber: z.string().min(5).max(20),
+  taxIdType: z.enum(["EU_VAT", "UK_VAT"]),
+});
+
+export const documentVersionSchema = z.object({
+  documentId: z.string().max(100),
+  version: z.string().regex(/^\d+\.\d+(\.\d+)?$/),
+  content: z.string().min(1).max(100000),
+  changeDescription: z.string().max(2000).optional(),
+  author: z.string().max(200).optional(),
+});
+
+export const orgIdParamSchema = z.object({
+  orgId: z.string().min(1).max(100),
+});
+
+export const scoringQuerySchema = z.object({
+  framework: z.string().max(100).optional(),
+});
+
+export const trendQuerySchema = z.object({
+  framework: z.string().max(100).optional(),
+  days: z.coerce.number().int().min(1).max(365).optional(),
+});
+
 /**
  * Security validation helpers
  */

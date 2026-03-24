@@ -8,6 +8,8 @@
 import { Router } from "express";
 import { autonomousChainAgents, type AgentType } from "../services/autonomousChainAgents";
 import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
+import { validateBody } from "../middleware/validation";
+import { agentThresholdsSchema } from "../middleware/validation";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 
@@ -138,7 +140,7 @@ router.get("/thresholds", isAuthenticated, requirePlatformRole(), asyncHandler(a
  * PATCH /api/chain-agents/thresholds
  * Update detection thresholds (partial update)
  */
-router.patch("/thresholds", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
+router.patch("/thresholds", isAuthenticated, requirePlatformRole(), validateBody(agentThresholdsSchema), asyncHandler(async (req, res) => {
   try {
     const updates = req.body;
     const updated = autonomousChainAgents.updateThresholds(updates);

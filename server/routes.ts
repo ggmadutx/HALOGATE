@@ -247,6 +247,7 @@ import { registerAuditReportBuilderRoutes } from "./routes/auditReportBuilderRou
 import { registerGapImplementationRoutes } from "./routes/gap-implementations-routes";
 import { registerComprehensiveProgramRoutes } from "./routes/comprehensiveProgram";
 import auditReadinessRouter from "./routes/auditReadiness";
+import validationRouter from "./routes/validation";
 import { ismsRoleDescriptionsRouter, orgChartArtifactsRouter, backgroundChecksRouter } from "./routes/auditReadinessRoutes";
 import auditPackageRouter from "./routes/auditPackage";
 import preFlightCheckRouter from "./routes/preFlightCheck";
@@ -887,6 +888,8 @@ export async function registerRoutes(
   app.use("/api/predictive-agent", isAuthenticated, predictiveAgentRoutes);
   app.use("/api/integrations/hub", isAuthenticated, integrationConnectorsRoutes);
   app.use("/api/security", isAuthenticated, securityScanRouter);
+
+  app.use("/api/validation", isAuthenticated, validationRouter);
 
   // Enhanced Health Check Endpoint with multiple database probes
   app.get("/api/health", asyncHandler(async (req: Request, res: Response) => {

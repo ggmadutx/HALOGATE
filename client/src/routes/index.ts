@@ -224,6 +224,7 @@ export const protectedRedirectPaths = [
   "/unified-progress",
   "/custody-outsourcing",
   "/responsibility-allocation",
+  "/validation-dashboard",
   "/vendor-management",
   "/vendor-risk",
   "/vulnerability-management",
