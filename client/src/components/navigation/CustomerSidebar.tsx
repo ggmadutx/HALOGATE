@@ -362,7 +362,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                         <SidebarMenuButton
                           asChild
                           isActive={active}
-                          tooltip={item.title}
                           data-testid={`nav-fav-${item.id}`}
                         >
                           <Link href={item.href}>
@@ -395,7 +394,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                             <SidebarMenuButton
                               asChild
                               isActive={active}
-                              tooltip={item.title}
                               data-testid={`nav-${item.id}`}
                             >
                               <Link href={item.href}>
@@ -509,7 +507,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                   <SidebarMenuButton
                     asChild
                     isActive={isActive("/settings")}
-                    tooltip="Settings"
                     data-testid="nav-settings"
                   >
                     <Link href="/settings">
