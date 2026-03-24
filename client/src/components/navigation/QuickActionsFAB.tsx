@@ -75,16 +75,18 @@ export function QuickActionsFAB() {
           >
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
-                  asChild
-                  size="icon"
-                  className={cn("h-11 w-11 rounded-full shadow-lg", action.color)}
+                <Link
+                  href={action.href}
+                  onClick={() => setIsOpen(false)}
+                  aria-label={action.label}
+                  className={cn(
+                    "inline-flex items-center justify-center h-11 w-11 rounded-full shadow-lg",
+                    action.color
+                  )}
                   data-testid={`fab-${action.id}`}
                 >
-                  <Link href={action.href} onClick={() => setIsOpen(false)} aria-label={action.label}>
-                    <Icon className="h-5 w-5" />
-                  </Link>
-                </Button>
+                  <Icon className="h-5 w-5" />
+                </Link>
               </TooltipTrigger>
               <TooltipContent side="left">{action.label}</TooltipContent>
             </Tooltip>
