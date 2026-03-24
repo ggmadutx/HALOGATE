@@ -1,10 +1,10 @@
 /**
  * PCI DSS v4.0 RCSA-Enhanced Control Templates
  * 
- * This file contains 48 Risk Control Self-Assessment (RCSA) enhanced controls
+ * This file contains 53 Risk Control Self-Assessment (RCSA) enhanced controls
  * mapped to the PCI DSS v4.0 Requirements:
  * 
- * Requirement 1: Network Security Controls (4 controls)
+ * Requirement 1: Network Security Controls (5 controls)
  * Requirement 2: Secure Configurations (4 controls)
  * Requirement 3: Stored Data Protection (5 controls)
  * Requirement 4: Data in Transit (4 controls)
@@ -211,6 +211,68 @@ export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
     frequency: "annual",
     automationLevel: "partial",
     maturityLevel: "defined"
+  }),
+
+  createPCIDSSControl({
+    controlId: "PCI-R1.4",
+    category: "Network Security",
+    subcategory: "Requirement 1: Network Security Controls",
+    title: "Wireless Network Security Controls",
+    controlStatement: {
+      who: "Network Security Team and Wireless Infrastructure Team",
+      what: "Implement NSCs between all wireless networks and the CDE, regardless of whether the wireless network is a CDE component, denying or controlling only necessary traffic",
+      when: "Upon wireless network deployment; reviewed quarterly; wireless surveys quarterly",
+      how: "Through firewall rules between wireless and CDE segments, WPA3/WPA2-Enterprise enforcement, wireless IDS/IPS, and quarterly rogue AP detection scans",
+      evidence: [
+        "Firewall rules between wireless and CDE segments",
+        "Wireless network architecture diagrams",
+        "Quarterly wireless survey and rogue AP detection reports",
+        "WPA3/WPA2-Enterprise configuration evidence",
+        "Wireless traffic restriction verification records"
+      ]
+    },
+    controlType: "preventive",
+    riskScoring: {
+      inherentLikelihood: 3,
+      inherentImpact: 5,
+      controlEffectiveness: 4,
+      residualLikelihood: 2,
+      residualImpact: 4
+    },
+    testProcedures: [
+      {
+        procedureId: "PCI-R1.4-T1",
+        description: "Verify NSC rules restrict wireless-to-CDE traffic to only necessary connections",
+        testType: "inspection",
+        sampleSize: "All wireless-to-CDE firewall rules",
+        frequency: "quarterly",
+        automatable: true
+      },
+      {
+        procedureId: "PCI-R1.4-T2",
+        description: "Conduct quarterly rogue AP detection scan across all CDE-adjacent locations",
+        testType: "reperformance",
+        sampleSize: "All physical locations with CDE presence",
+        frequency: "quarterly",
+        automatable: true
+      },
+      {
+        procedureId: "PCI-R1.4-T3",
+        description: "Test wireless network isolation by attempting CDE access from wireless segment",
+        testType: "reperformance",
+        sampleSize: "3 wireless access points",
+        frequency: "quarterly",
+        automatable: true
+      }
+    ],
+    regulationMappings: ["ISO27001 A.13.1.1", "NIST CSF PR.AC-5", "SOC2 CC6.6"],
+    industryRelevance: ["retail", "hospitality", "payment_processing", "healthcare"],
+    priority: "critical",
+    implementationGuidance: "Treat all wireless networks as untrusted by default. Deploy WIDS/WIPS for continuous monitoring. Implement 802.1X authentication for all authorized wireless access. Segment wireless networks using dedicated VLANs.",
+    controlOwner: "Network Security Manager",
+    frequency: "quarterly",
+    automationLevel: "partial",
+    maturityLevel: "managed"
   }),
 
   createPCIDSSControl({
