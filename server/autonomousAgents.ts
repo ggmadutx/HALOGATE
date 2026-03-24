@@ -15,6 +15,7 @@ import { db } from "./db";
 import { autonomousAgents, agentAlerts, type AutonomousAgent, type AgentAlert as DbAgentAlert } from "@shared/schema";
 import { eq, desc, and, sql, count } from "drizzle-orm";
 import { logger } from "./logger";
+import { analyzeFindings, type AgentAnalysisType } from "./services/agentLLMService";
 
 // ==================== INTERFACES ====================
 
@@ -226,17 +227,32 @@ async function evaluateBreachSentinel(config: Record<string, any>, agentId: stri
   );
   
   const selectedIndicators = relevantIndicators.slice(0, 3);
+
+  const llmResult = await analyzeFindings({
+    agentType: "breach_sentinel",
+    findings: selectedIndicators.map(ind => ({
+      type: ind.type,
+      severity: ind.severity,
+      confidence: ind.confidence,
+      details: ind.details,
+    })),
+  });
   
-  for (const indicator of selectedIndicators) {
+  for (let i = 0; i < selectedIndicators.length; i++) {
+    const indicator = selectedIndicators[i];
     const alertId = generateId();
     const recommendedActions = getBreachRecommendations(indicator.type);
+    const enrichment = llmResult.enrichedFindings[i]?.analysis;
+    const description = enrichment
+      ? `${indicator.details}\n\nWhy this matters: ${enrichment}`
+      : indicator.details;
     const alert: AgentAlert = {
       id: alertId,
       agentId,
       orgProfileId,
       severity: indicator.severity,
       title: `Security Incident: ${indicator.type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}`,
-      description: indicator.details,
+      description,
       detectedAt: new Date(),
       status: 'new',
       recommendedActions,
@@ -383,18 +399,37 @@ async function evaluateRiskAssessment(config: Record<string, any>, agentId: stri
   );
   
   const selectedGaps = relevantGaps.slice(0, 4);
+
+  const llmResult = await analyzeFindings({
+    agentType: "risk_assessment",
+    findings: selectedGaps.map(gap => ({
+      controlId: gap.controlId,
+      controlName: gap.controlName,
+      framework: gap.framework,
+      currentMaturity: gap.currentMaturity,
+      targetMaturity: gap.targetMaturity,
+      riskLevel: gap.riskLevel,
+      impactArea: gap.impactArea,
+    })),
+  });
   
-  for (const gap of selectedGaps) {
+  for (let i = 0; i < selectedGaps.length; i++) {
+    const gap = selectedGaps[i];
     const maturityGap = gap.targetMaturity - gap.currentMaturity;
     const alertId = generateId();
     const recommendedActions = getRiskRecommendations(gap, maturityGap);
+    const enrichment = llmResult.enrichedFindings[i]?.analysis;
+    const baseDescription = `Control ${gap.controlId} has a maturity level of ${gap.currentMaturity}/5 but requires ${gap.targetMaturity}/5 for ${gap.framework} compliance. Impact area: ${gap.impactArea}.`;
+    const description = enrichment
+      ? `${baseDescription}\n\nWhy this matters: ${enrichment}`
+      : baseDescription;
     const alert: AgentAlert = {
       id: alertId,
       agentId,
       orgProfileId,
       severity: gap.riskLevel,
       title: `Compliance Gap: ${gap.controlName}`,
-      description: `Control ${gap.controlId} has a maturity level of ${gap.currentMaturity}/5 but requires ${gap.targetMaturity}/5 for ${gap.framework} compliance. Impact area: ${gap.impactArea}.`,
+      description,
       detectedAt: new Date(),
       status: 'new',
       recommendedActions,
@@ -526,17 +561,36 @@ async function evaluateControlDrift(config: Record<string, any>, agentId: string
   );
   
   const selectedDrifts = relevantDrifts.slice(0, 3);
+
+  const llmResult = await analyzeFindings({
+    agentType: "control_drift",
+    findings: selectedDrifts.map(drift => ({
+      controlId: drift.controlId,
+      controlName: drift.controlName,
+      expectedState: drift.expectedState,
+      actualState: drift.actualState,
+      driftType: drift.driftType,
+      severity: drift.severity,
+      affectedResources: drift.affectedResources,
+    })),
+  });
   
-  for (const drift of selectedDrifts) {
+  for (let i = 0; i < selectedDrifts.length; i++) {
+    const drift = selectedDrifts[i];
     const alertId = generateId();
     const recommendedActions = getDriftRecommendations(drift);
+    const enrichment = llmResult.enrichedFindings[i]?.analysis;
+    const baseDescription = `Control ${drift.controlId} has drifted from expected state. Expected: "${drift.expectedState}" but found: "${drift.actualState}". Affected resources: ${drift.affectedResources.join(', ')}.`;
+    const description = enrichment
+      ? `${baseDescription}\n\nWhy this matters: ${enrichment}`
+      : baseDescription;
     const alert: AgentAlert = {
       id: alertId,
       agentId,
       orgProfileId,
       severity: drift.severity,
       title: `Configuration Drift: ${drift.controlName}`,
-      description: `Control ${drift.controlId} has drifted from expected state. Expected: "${drift.expectedState}" but found: "${drift.actualState}". Affected resources: ${drift.affectedResources.join(', ')}.`,
+      description,
       detectedAt: new Date(),
       status: 'new',
       recommendedActions,
@@ -615,6 +669,235 @@ function getDriftRecommendations(drift: DriftDetection): string[] {
   }
   
   return recommendations;
+}
+
+// ==================== POLICY MONITOR AGENT ====================
+
+interface PolicyGap {
+  policyId: string;
+  policyName: string;
+  policyType: string;
+  issue: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  affectedUsers: number;
+}
+
+async function evaluatePolicyMonitor(config: Record<string, any>, agentId: string, orgProfileId: string | null): Promise<AgentAlert[]> {
+  const generatedAlerts: AgentAlert[] = [];
+
+  const policyGaps: PolicyGap[] = [
+    {
+      policyId: 'POL-SEC-001',
+      policyName: 'Information Security Policy',
+      policyType: 'security',
+      issue: 'Annual review overdue by 45 days — last reviewed 13 months ago',
+      severity: 'high',
+      affectedUsers: 250
+    },
+    {
+      policyId: 'POL-PRI-002',
+      policyName: 'Data Privacy Notice',
+      policyType: 'privacy',
+      issue: '18 employees have not acknowledged the updated privacy notice within the 30-day window',
+      severity: 'medium',
+      affectedUsers: 18
+    },
+    {
+      policyId: 'POL-AUP-003',
+      policyName: 'Acceptable Use Policy',
+      policyType: 'acceptable_use',
+      issue: 'Policy references deprecated BYOD guidelines from 2022; no mobile device management clause',
+      severity: 'medium',
+      affectedUsers: 320
+    },
+    {
+      policyId: 'POL-RET-004',
+      policyName: 'Data Retention Policy',
+      policyType: 'data_retention',
+      issue: 'Retention schedules do not cover blockchain transaction metadata or smart contract audit logs',
+      severity: 'high',
+      affectedUsers: 45
+    }
+  ];
+
+  const monitoredTypes = config.policyTypes || ['security', 'privacy', 'acceptable_use', 'data_retention'];
+  const relevantGaps = policyGaps.filter(g => monitoredTypes.includes(g.policyType));
+  const selectedGaps = relevantGaps.slice(0, 3);
+
+  const llmResult = await analyzeFindings({
+    agentType: "policy_monitor",
+    findings: selectedGaps.map(g => ({
+      policyId: g.policyId,
+      policyName: g.policyName,
+      policyType: g.policyType,
+      issue: g.issue,
+      severity: g.severity,
+      affectedUsers: g.affectedUsers,
+    })),
+  });
+
+  for (let i = 0; i < selectedGaps.length; i++) {
+    const gap = selectedGaps[i];
+    const alertId = generateId();
+    const baseDescription = `Policy ${gap.policyId} (${gap.policyName}): ${gap.issue}. Affects ${gap.affectedUsers} users.`;
+    const enrichment = llmResult.enrichedFindings[i]?.analysis;
+    const description = enrichment
+      ? `${baseDescription}\n\nWhy this matters: ${enrichment}`
+      : baseDescription;
+    const recommendedActions = [
+      `Review and update ${gap.policyName} immediately`,
+      `Ensure all ${gap.affectedUsers} affected users acknowledge the updated policy`,
+      `Schedule quarterly policy review cycle to prevent future gaps`,
+    ];
+    if (gap.severity === 'high' || gap.severity === 'critical') {
+      recommendedActions.unshift(`Escalate ${gap.policyName} gap to compliance leadership`);
+    }
+
+    const alert: AgentAlert = {
+      id: alertId,
+      agentId,
+      orgProfileId,
+      severity: gap.severity,
+      title: `Policy Gap: ${gap.policyName}`,
+      description,
+      detectedAt: new Date(),
+      status: 'new',
+      recommendedActions,
+      autoRemediationAvailable: false
+    };
+
+    await db.insert(agentAlerts).values({
+      id: alertId,
+      agentId,
+      orgProfileId,
+      severity: gap.severity,
+      title: alert.title,
+      description: alert.description,
+      detectedAt: alert.detectedAt,
+      status: 'new',
+      recommendedActions,
+      autoRemediationAvailable: false,
+    });
+
+    generatedAlerts.push(alert);
+  }
+
+  return generatedAlerts;
+}
+
+// ==================== VENDOR RISK AGENT ====================
+
+interface VendorRiskIndicator {
+  vendorName: string;
+  vendorCategory: string;
+  riskType: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  details: string;
+  dataProcessingRole: string;
+}
+
+async function evaluateVendorRisk(config: Record<string, any>, agentId: string, orgProfileId: string | null): Promise<AgentAlert[]> {
+  const generatedAlerts: AgentAlert[] = [];
+
+  const riskIndicators: VendorRiskIndicator[] = [
+    {
+      vendorName: 'CloudHostPro',
+      vendorCategory: 'critical',
+      riskType: 'certification_expiry',
+      severity: 'high',
+      details: 'SOC 2 Type II certification expires in 21 days with no renewal confirmation received',
+      dataProcessingRole: 'sub-processor'
+    },
+    {
+      vendorName: 'DataPipelineX',
+      vendorCategory: 'high',
+      riskType: 'dpa_gap',
+      severity: 'critical',
+      details: 'Data Processing Agreement missing standard contractual clauses for cross-border transfers',
+      dataProcessingRole: 'processor'
+    },
+    {
+      vendorName: 'AnalyticsSuite',
+      vendorCategory: 'medium',
+      riskType: 'security_rating_decline',
+      severity: 'medium',
+      details: 'Security posture rating dropped from A to C over the last 90 days; 3 new CVEs reported',
+      dataProcessingRole: 'controller'
+    },
+    {
+      vendorName: 'PaymentGateway',
+      vendorCategory: 'critical',
+      riskType: 'incident_disclosure',
+      severity: 'high',
+      details: 'Vendor disclosed a data breach affecting payment processing infrastructure on March 10',
+      dataProcessingRole: 'processor'
+    }
+  ];
+
+  const monitoredCategories = config.vendorCategories || ['critical', 'high', 'medium', 'low'];
+  const relevantRisks = riskIndicators.filter(r => monitoredCategories.includes(r.vendorCategory));
+  const selectedRisks = relevantRisks.slice(0, 3);
+
+  const llmResult = await analyzeFindings({
+    agentType: "vendor_risk",
+    findings: selectedRisks.map(r => ({
+      vendorName: r.vendorName,
+      vendorCategory: r.vendorCategory,
+      riskType: r.riskType,
+      severity: r.severity,
+      details: r.details,
+      dataProcessingRole: r.dataProcessingRole,
+    })),
+  });
+
+  for (let i = 0; i < selectedRisks.length; i++) {
+    const risk = selectedRisks[i];
+    const alertId = generateId();
+    const baseDescription = `Vendor "${risk.vendorName}" (${risk.vendorCategory} category, ${risk.dataProcessingRole}): ${risk.details}`;
+    const enrichment = llmResult.enrichedFindings[i]?.analysis;
+    const description = enrichment
+      ? `${baseDescription}\n\nWhy this matters: ${enrichment}`
+      : baseDescription;
+    const recommendedActions = [
+      `Contact ${risk.vendorName} for immediate status update`,
+      `Review data processing agreement and contractual obligations`,
+      `Assess impact on your organization's compliance posture`,
+      `Update vendor risk register with latest findings`,
+    ];
+    if (risk.severity === 'critical') {
+      recommendedActions.unshift(`URGENT: Activate vendor incident response protocol for ${risk.vendorName}`);
+    }
+
+    const alert: AgentAlert = {
+      id: alertId,
+      agentId,
+      orgProfileId,
+      severity: risk.severity,
+      title: `Vendor Risk: ${risk.vendorName} — ${risk.riskType.replace(/_/g, ' ')}`,
+      description,
+      detectedAt: new Date(),
+      status: 'new',
+      recommendedActions,
+      autoRemediationAvailable: false
+    };
+
+    await db.insert(agentAlerts).values({
+      id: alertId,
+      agentId,
+      orgProfileId,
+      severity: risk.severity,
+      title: alert.title,
+      description: alert.description,
+      detectedAt: alert.detectedAt,
+      status: 'new',
+      recommendedActions,
+      autoRemediationAvailable: false,
+    });
+
+    generatedAlerts.push(alert);
+  }
+
+  return generatedAlerts;
 }
 
 // ==================== SEED DEFAULT AGENTS FOR ORGANIZATION ====================
@@ -1164,6 +1447,12 @@ export async function runAgent(agentId: string): Promise<AgentExecutionResult> {
         break;
       case 'control_drift':
         generatedAlerts = await evaluateControlDrift(agent.config, agentId, agent.orgProfileId);
+        break;
+      case 'policy_monitor':
+        generatedAlerts = await evaluatePolicyMonitor(agent.config, agentId, agent.orgProfileId);
+        break;
+      case 'vendor_risk':
+        generatedAlerts = await evaluateVendorRisk(agent.config, agentId, agent.orgProfileId);
         break;
       default:
         logger.info(`[AutonomousAgents] Agent type ${agent.type} not yet implemented, skipping execution`);
