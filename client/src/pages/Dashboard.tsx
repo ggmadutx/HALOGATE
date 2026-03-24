@@ -35,6 +35,7 @@ import {
  Trophy,
  Activity,
  Sparkles,
+ Settings,
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
@@ -49,7 +50,6 @@ import {
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
-import { QuickActionsFAB } from "@/components/navigation/QuickActionsFAB";
 import {
   Tooltip,
   TooltipContent,
@@ -362,82 +362,219 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
   );
 }
 
+interface MetricDefinition {
+  id: string;
+  label: string;
+  getValue: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string | number;
+  href: string;
+  icon: React.ElementType;
+  getColor: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string;
+  getBgColor: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string;
+  getTrend?: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string | undefined;
+}
+
+const METRIC_OPTIONS: MetricDefinition[] = [
+  {
+    id: "active-dsars",
+    label: "Active DSARs",
+    getValue: (s) => s?.activeDsars ?? 0,
+    href: "/dsar",
+    icon: Users,
+    getColor: () => "text-blue-500",
+    getBgColor: () => "bg-blue-500/10",
+    getTrend: (s) => s?.activeDsars === 0 ? "None pending" : undefined,
+  },
+  {
+    id: "open-incidents",
+    label: "Open Incidents",
+    getValue: (s) => s?.openIncidents ?? 0,
+    href: "/incident-hub",
+    icon: AlertTriangle,
+    getColor: (s) => (s?.openIncidents ?? 0) > 0 ? "text-red-500" : "text-emerald-500",
+    getBgColor: (s) => (s?.openIncidents ?? 0) > 0 ? "bg-red-500/10" : "bg-emerald-500/10",
+    getTrend: (s) => s?.openIncidents === 0 ? "All clear" : undefined,
+  },
+  {
+    id: "training",
+    label: "Training",
+    getValue: (s) => `${s?.trainingCompletion ?? 0}%`,
+    href: "/training",
+    icon: GraduationCap,
+    getColor: () => "text-violet-500",
+    getBgColor: () => "bg-violet-500/10",
+    getTrend: () => "completion",
+  },
+  {
+    id: "data-assets",
+    label: "Data Assets",
+    getValue: (s) => s?.dataCategories ?? 0,
+    href: "/data-inventory",
+    icon: Database,
+    getColor: () => "text-amber-500",
+    getBgColor: () => "bg-amber-500/10",
+    getTrend: (s) => s?.dataCategories === 0 ? "Not inventoried" : undefined,
+  },
+  {
+    id: "early-warnings",
+    label: "Early Warnings",
+    getValue: (_, extras) => extras?.predictiveAlertCount ?? 0,
+    href: "/lifecycle",
+    icon: Brain,
+    getColor: (_, extras) => (extras?.predictiveAlertCount ?? 0) > 0 ? "text-orange-500" : "text-emerald-500",
+    getBgColor: (_, extras) => (extras?.predictiveAlertCount ?? 0) > 0 ? "bg-orange-500/10" : "bg-emerald-500/10",
+    getTrend: (_, extras) => (extras?.predictiveAlertCount ?? 0) === 0 ? "All clear" : "predictive alerts",
+  },
+  {
+    id: "total-users",
+    label: "Team Members",
+    getValue: (s) => s?.totalUsers ?? 0,
+    href: "/settings",
+    icon: Users,
+    getColor: () => "text-cyan-500",
+    getBgColor: () => "bg-cyan-500/10",
+  },
+  {
+    id: "encryption-keys",
+    label: "Encryption Keys",
+    getValue: (s) => s?.encryptionKeys ?? 0,
+    href: "/crypto-shredding",
+    icon: Lock,
+    getColor: () => "text-emerald-500",
+    getBgColor: () => "bg-emerald-500/10",
+  },
+  {
+    id: "pending-assessments",
+    label: "Pending PIAs",
+    getValue: (s) => s?.pendingDpias ?? 0,
+    href: "/pia",
+    icon: FileCheck,
+    getColor: (s) => (s?.pendingDpias ?? 0) > 0 ? "text-amber-500" : "text-emerald-500",
+    getBgColor: (s) => (s?.pendingDpias ?? 0) > 0 ? "bg-amber-500/10" : "bg-emerald-500/10",
+    getTrend: (s) => s?.pendingDpias === 0 ? "All clear" : undefined,
+  },
+];
+
+const DEFAULT_METRICS = ["active-dsars", "open-incidents", "training", "data-assets", "early-warnings"];
+const METRICS_PREF_KEY = "halogate_dashboard_metrics";
+
+function getStoredMetrics(): string[] {
+  try {
+    const stored = localStorage.getItem(METRICS_PREF_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+    return DEFAULT_METRICS;
+  } catch {
+    return DEFAULT_METRICS;
+  }
+}
+
 function KeyMetrics({ stats, predictiveAlertCount }: { stats?: DashboardStats; predictiveAlertCount: number }) {
-  const metrics = [
-    {
-      label: "Active DSARs",
-      value: stats?.activeDsars ?? 0,
-      href: "/dsar",
-      icon: Users,
-      color: "text-blue-500",
-      bgColor: "bg-blue-500/10",
-      trend: stats?.activeDsars === 0 ? "None pending" : undefined,
-    },
-    {
-      label: "Open Incidents",
-      value: stats?.openIncidents ?? 0,
-      href: "/incident-hub",
-      icon: AlertTriangle,
-      color: (stats?.openIncidents ?? 0) > 0 ? "text-red-500" : "text-emerald-500",
-      bgColor: (stats?.openIncidents ?? 0) > 0 ? "bg-red-500/10" : "bg-emerald-500/10",
-      trend: stats?.openIncidents === 0 ? "All clear" : undefined,
-    },
-    {
-      label: "Training",
-      value: `${stats?.trainingCompletion ?? 0}%`,
-      href: "/training",
-      icon: GraduationCap,
-      color: "text-violet-500",
-      bgColor: "bg-violet-500/10",
-      trend: "completion",
-    },
-    {
-      label: "Data Assets",
-      value: stats?.dataCategories ?? 0,
-      href: "/data-inventory",
-      icon: Database,
-      color: "text-amber-500",
-      bgColor: "bg-amber-500/10",
-      trend: stats?.dataCategories === 0 ? "Not inventoried" : undefined,
-    },
-    {
-      label: "Early Warnings",
-      value: predictiveAlertCount,
-      href: "/lifecycle",
-      icon: Brain,
-      color: predictiveAlertCount > 0 ? "text-orange-500" : "text-emerald-500",
-      bgColor: predictiveAlertCount > 0 ? "bg-orange-500/10" : "bg-emerald-500/10",
-      trend: predictiveAlertCount === 0 ? "All clear" : "predictive alerts",
-    },
-  ];
+  const [selectedMetricIds, setSelectedMetricIds] = useState<string[]>(getStoredMetrics);
+  const [isCustomizing, setIsCustomizing] = useState(false);
+
+  const extras = { predictiveAlertCount };
+
+  const activeMetrics = selectedMetricIds
+    .map(id => METRIC_OPTIONS.find(m => m.id === id))
+    .filter(Boolean) as MetricDefinition[];
+
+  const toggleMetric = (id: string) => {
+    setSelectedMetricIds(prev => {
+      let next: string[];
+      if (prev.includes(id)) {
+        if (prev.length <= 3) return prev;
+        next = prev.filter(m => m !== id);
+      } else {
+        if (prev.length >= 7) return prev;
+        next = [...prev, id];
+      }
+      localStorage.setItem(METRICS_PREF_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" data-testid="key-metrics">
-      {metrics.map((metric) => {
-        const Icon = metric.icon;
-        return (
-          <Link href={metric.href} key={metric.label}>
-            <Card className="hover:shadow-md hover:border-primary/20 transition-all cursor-pointer group">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <div className={cn("flex items-center justify-center w-9 h-9 rounded-lg shrink-0", metric.bgColor)}>
-                    <Icon className={cn("h-4 w-4", metric.color)} />
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-medium text-muted-foreground">Key Metrics</h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+          onClick={() => setIsCustomizing(!isCustomizing)}
+          data-testid="button-customize-metrics"
+        >
+          <Settings className="h-3 w-3" />
+          {isCustomizing ? "Done" : "Customize"}
+        </Button>
+      </div>
+
+      {isCustomizing && (
+        <Card className="p-3 mb-2">
+          <p className="text-xs text-muted-foreground mb-2">Choose 3–7 metrics to display (currently {selectedMetricIds.length})</p>
+          <div className="flex flex-wrap gap-2">
+            {METRIC_OPTIONS.map((metric) => {
+              const isSelected = selectedMetricIds.includes(metric.id);
+              const Icon = metric.icon;
+              return (
+                <button
+                  key={metric.id}
+                  onClick={() => toggleMetric(metric.id)}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
+                    isSelected
+                      ? "bg-primary/10 border-primary/30 text-primary"
+                      : "bg-muted/50 border-transparent text-muted-foreground hover:border-border"
+                  )}
+                  data-testid={`metric-toggle-${metric.id}`}
+                >
+                  <Icon className="h-3 w-3" />
+                  {metric.label}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      <div className={cn(
+        "grid gap-3",
+        activeMetrics.length <= 4 ? "grid-cols-2 sm:grid-cols-4" :
+        activeMetrics.length <= 5 ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" :
+        activeMetrics.length <= 6 ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" :
+        "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+      )} data-testid="key-metrics">
+        {activeMetrics.map((metric) => {
+          const Icon = metric.icon;
+          const color = metric.getColor(stats, extras);
+          const bgColor = metric.getBgColor(stats, extras);
+          const trend = metric.getTrend?.(stats, extras);
+          return (
+            <Link href={metric.href} key={metric.id}>
+              <Card className="hover:shadow-md hover:border-primary/20 transition-all cursor-pointer group">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className={cn("flex items-center justify-center w-9 h-9 rounded-lg shrink-0", bgColor)}>
+                      <Icon className={cn("h-4 w-4", color)} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={cn("text-xl font-bold tabular-nums", color)} data-testid={`metric-${metric.id}`}>
+                        {metric.getValue(stats, extras)}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">{metric.label}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className={cn("text-xl font-bold tabular-nums", metric.color)} data-testid={`metric-${metric.label.toLowerCase().replace(/\s+/g, "-")}`}>
-                      {metric.value}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground truncate">{metric.label}</p>
-                  </div>
-                </div>
-                {metric.trend && (
-                  <p className="text-[10px] text-muted-foreground mt-2 truncate">{metric.trend}</p>
-                )}
-              </CardContent>
-            </Card>
-          </Link>
-        );
-      })}
+                  {trend && (
+                    <p className="text-[10px] text-muted-foreground mt-2 truncate">{trend}</p>
+                  )}
+                </CardContent>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -700,24 +837,15 @@ export default function Dashboard() {
     return name ? `${timeGreeting}, ${name}` : timeGreeting;
   }, [user?.firstName, user?.email]);
 
-  const healthScore = useMemo(() => {
-    if (!stats) return 0;
-    let score = 70;
-    if (stats.openIncidents === 0) score += 10;
-    if (stats.activeDsars === 0) score += 5;
-    if (stats.trainingCompletion >= 80) score += 10;
-    if (stats.dataCategories > 0) score += 5;
-    score = Math.min(100, Math.max(0, score + (overallProgress > 50 ? 5 : 0)));
-    return score;
-  }, [stats, overallProgress]);
+  const { data: healthData } = useQuery<{ score: number; breakdown: Record<string, number> }>({
+    queryKey: ["/api/dashboard/health-score"],
+  });
+  const healthScore = healthData?.score ?? 0;
 
-  const streakDays = useMemo(() => {
-    if (!stats) return 0;
-    if (stats.openIncidents > 0) return 0;
-    const baseDate = orgProfile?.createdAt ? new Date(orgProfile.createdAt) : new Date();
-    const daysSinceCreation = Math.floor((Date.now() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
-    return Math.min(daysSinceCreation, 365);
-  }, [stats, orgProfile?.createdAt]);
+  const { data: streakData } = useQuery<{ streakDays: number; active: boolean }>({
+    queryKey: ["/api/dashboard/streak"],
+  });
+  const streakDays = streakData?.streakDays ?? 0;
 
   if (statsLoading) {
     return (
@@ -812,7 +940,6 @@ export default function Dashboard() {
         <AIInsightsSummary />
       </div>
 
-      <QuickActionsFAB />
     </div>
   );
 }

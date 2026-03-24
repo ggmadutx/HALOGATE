@@ -51,6 +51,12 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **RCSA Templates**: 15+ RCSA template files for various compliance standards.
 -   **Route Organization**: Route files are organized in `server/routes/` with key extracted files for specific functionalities and shared middleware.
 -   **Design System**: Employs a three-layer design token system (CSS tokens + shared components, layout shell consistency, WCAG accessibility). Consistent `h-14` headers, `backdrop-blur` progressive enhancement, `bg-muted/30` content area differentiation, and `animate-in fade-in` page entrance animations. Includes keyboard-accessible skip-to-content links and various utility CSS classes. Components use shared tokens for consistent styling (e.g., Card, Badge, Table). Tailwind animations (`slide-up-fade`, `scale-in`) and a comprehensive shadow system are implemented. Global `prefers-reduced-motion: reduce` disables all animations and transitions.
+-   **QuickActionsFAB**: Lives in `MissionControlLayoutInner` (not Dashboard) — renders on all authenticated pages globally.
+-   **Dashboard Health Score**: Server-side computed at `/api/dashboard/health-score` (cached 5 min). Formula: base 40 + incidents(15) + DSARs(10) + training(15) + inventory(5) + journey(10) + policies(5).
+-   **Dashboard Streak**: Server-side at `/api/dashboard/streak` — queries last resolved incident date; falls back to org creation date.
+-   **Customizable Metrics**: Dashboard key metrics are user-customizable (3–7 from 8 options). Stored in localStorage key `halogate_dashboard_metrics`. Metric definitions in `METRIC_OPTIONS` array in Dashboard.tsx.
+-   **Sidebar Search**: CustomerSidebar has real-time search/filter. Hides favorites, nav groups, and bottom actions during search. Stored in `searchQuery` state.
+-   **Keyboard Shortcuts**: Extended in `KeyboardShortcuts.tsx` — g+s (Incidents), g+a (Audit), g+e (Evidence), g+v (Vendors), g+b (Blockchain), g+c (Compliance Calendar) plus existing shortcuts.
 
 ## External Dependencies
 -   **Database**: PostgreSQL

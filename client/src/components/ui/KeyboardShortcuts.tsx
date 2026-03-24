@@ -29,6 +29,12 @@ const shortcutCategories: ShortcutCategory[] = [
       { keys: ["g", "i"], description: "Go to Data Inventory" },
       { keys: ["g", "r"], description: "Go to DSARs" },
       { keys: ["g", "t"], description: "Go to Training" },
+      { keys: ["g", "s"], description: "Go to Incidents" },
+      { keys: ["g", "a"], description: "Go to Audit Workspace" },
+      { keys: ["g", "e"], description: "Go to Evidence Hub" },
+      { keys: ["g", "v"], description: "Go to Vendors" },
+      { keys: ["g", "b"], description: "Go to Blockchain Hub" },
+      { keys: ["g", "c"], description: "Go to Compliance Calendar" },
     ],
   },
   {
@@ -101,6 +107,36 @@ export function KeyboardShortcuts() {
     if (sequence === "gt") {
       resetSequence();
       setLocation("/training");
+      return true;
+    }
+    if (sequence === "gs") {
+      resetSequence();
+      setLocation("/incident-hub");
+      return true;
+    }
+    if (sequence === "ga") {
+      resetSequence();
+      setLocation("/audit-workspace-hub");
+      return true;
+    }
+    if (sequence === "ge") {
+      resetSequence();
+      setLocation("/evidence-hub");
+      return true;
+    }
+    if (sequence === "gv") {
+      resetSequence();
+      setLocation("/vendor-management");
+      return true;
+    }
+    if (sequence === "gb") {
+      resetSequence();
+      setLocation("/blockchain-hub");
+      return true;
+    }
+    if (sequence === "gc") {
+      resetSequence();
+      setLocation("/compliance-calendar");
       return true;
     }
     

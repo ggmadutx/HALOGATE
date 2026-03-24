@@ -311,6 +311,137 @@ export function registerResellerPipelineRoutes(app: Express): void {
   });
 
 
+  app.get("/api/dashboard/health-score", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      if (!userId) return res.status(401).json({ error: "User not authenticated" });
+
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+      if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization associated with user" });
+      }
+
+      const isPlatformAdmin = !!req.tenantContext?.isPlatformAdmin;
+      const scopedOrgId = isPlatformAdmin ? undefined : orgProfileId;
+      const cacheKey = `dashboard:health-score:${isPlatformAdmin ? 'platform-admin' : orgProfileId}`;
+      const cached = await cache.get<any>(cacheKey);
+      if (cached) return res.json(cached);
+      const [incidents, dsars, inventory, roadmapTasks, trainingModules, allTrainingProgress, policies] = await Promise.all([
+        storage.getIncidents(scopedOrgId),
+        storage.getDsarRequests(scopedOrgId),
+        storage.getDataInventory(scopedOrgId),
+        storage.getRoadmapTasks(scopedOrgId),
+        storage.getTrainingModules(),
+        storage.getAllTrainingProgress(scopedOrgId),
+        storage.getPolicies(scopedOrgId),
+      ]);
+
+      const openIncidents = incidents.filter((i) => i.status === "open").length;
+      const activeDsars = dsars.filter((d) => d.status === "pending" || d.status === "in_progress").length;
+      const totalTasks = roadmapTasks.length;
+      const completedTasks = roadmapTasks.filter((t) => t.isCompleted).length;
+      const journeyProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+      const users = await storage.getAllUsers(scopedOrgId);
+      const totalModules = trainingModules.length;
+      let trainingCompletion = 0;
+      if (totalModules > 0 && users.length > 0) {
+        const completedProgress = allTrainingProgress.filter((p) => p.status === "completed").length;
+        trainingCompletion = Math.round((completedProgress / (totalModules * users.length)) * 100);
+      }
+
+      let score = 40;
+      if (openIncidents === 0) score += 15;
+      else if (openIncidents <= 2) score += 5;
+      if (activeDsars === 0) score += 10;
+      else if (activeDsars <= 3) score += 5;
+      if (trainingCompletion >= 90) score += 15;
+      else if (trainingCompletion >= 70) score += 10;
+      else if (trainingCompletion >= 50) score += 5;
+      if (inventory.length > 0) score += 5;
+      if (journeyProgress >= 80) score += 10;
+      else if (journeyProgress >= 50) score += 5;
+      if (policies.length >= 10) score += 5;
+      else if (policies.length >= 5) score += 3;
+
+      score = Math.min(100, Math.max(0, score));
+
+      const breakdown = {
+        incidents: openIncidents === 0 ? 15 : openIncidents <= 2 ? 5 : 0,
+        dsars: activeDsars === 0 ? 10 : activeDsars <= 3 ? 5 : 0,
+        training: trainingCompletion >= 90 ? 15 : trainingCompletion >= 70 ? 10 : trainingCompletion >= 50 ? 5 : 0,
+        dataInventory: inventory.length > 0 ? 5 : 0,
+        journeyProgress: journeyProgress >= 80 ? 10 : journeyProgress >= 50 ? 5 : 0,
+        policies: policies.length >= 10 ? 5 : policies.length >= 5 ? 3 : 0,
+      };
+
+      const result = { score, breakdown, openIncidents, activeDsars, trainingCompletion, journeyProgress, policyCount: policies.length, dataAssetCount: inventory.length };
+      await cache.set(cacheKey, result, { ttl: 300 });
+      res.json(result);
+    } catch (error) {
+      logger.error("Error computing health score:", error);
+      res.status(500).json({ error: "Failed to compute health score" });
+    }
+  });
+
+  app.get("/api/dashboard/streak", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      if (!userId) return res.status(401).json({ error: "User not authenticated" });
+
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+      if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization associated with user" });
+      }
+
+      const isPlatformAdmin = !!req.tenantContext?.isPlatformAdmin;
+      const scopedOrgId = isPlatformAdmin ? undefined : orgProfileId;
+      const cacheKey = `dashboard:streak:${isPlatformAdmin ? 'platform-admin' : orgProfileId}`;
+      const cached = await cache.get<any>(cacheKey);
+      if (cached) return res.json(cached);
+      const incidents = await storage.getIncidents(scopedOrgId);
+
+      const openIncidents = incidents.filter((i) => i.status === "open");
+      if (openIncidents.length > 0) {
+        const result = { streakDays: 0, streakType: "incident_free", active: false };
+        await cache.set(cacheKey, result, { ttl: 300 });
+        return res.json(result);
+      }
+
+      const resolvedIncidents = incidents
+        .filter((i) => i.status === "resolved" || i.status === "closed")
+        .sort((a, b) => {
+          const dateA = a.resolvedAt || a.updatedAt || a.createdAt;
+          const dateB = b.resolvedAt || b.updatedAt || b.createdAt;
+          return new Date(dateB || 0).getTime() - new Date(dateA || 0).getTime();
+        });
+
+      let streakDays = 0;
+      if (resolvedIncidents.length > 0) {
+        const lastResolved = resolvedIncidents[0];
+        const resolvedDate = new Date(lastResolved.resolvedAt || lastResolved.updatedAt || lastResolved.createdAt || Date.now());
+        streakDays = Math.floor((Date.now() - resolvedDate.getTime()) / (1000 * 60 * 60 * 24));
+      } else if (orgProfileId) {
+        const orgProfile = await storage.getOrgProfile(orgProfileId);
+        if (orgProfile?.createdAt) {
+          streakDays = Math.floor((Date.now() - new Date(orgProfile.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+        }
+      }
+
+      streakDays = Math.min(streakDays, 999);
+      const result = { streakDays, streakType: "incident_free", active: true };
+      await cache.set(cacheKey, result, { ttl: 300 });
+      res.json(result);
+    } catch (error) {
+      logger.error("Error computing streak:", error);
+      res.status(500).json({ error: "Failed to compute streak" });
+    }
+  });
+
   // Smart Contract Audit Demo Routes - Using Service Layer
   app.post("/api/smart-contract-audit-demo/submit", asyncHandler(async (req: Request, res: Response) => {
     try {

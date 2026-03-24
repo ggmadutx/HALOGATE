@@ -22,6 +22,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -205,6 +206,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
     () => new Set(getStoredExpanded())
   );
+  const [searchQuery, setSearchQuery] = useState("");
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
@@ -227,6 +229,15 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
       .map((id) => allItems.find((item) => item.id === id))
       .filter(Boolean) as NavItem[];
   }, [favorites, allItems]);
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return null;
+    const q = searchQuery.toLowerCase();
+    return allItems.filter(item =>
+      item.title.toLowerCase().includes(q) ||
+      item.id.toLowerCase().includes(q)
+    );
+  }, [searchQuery, allItems]);
 
   const toggleFavorite = (itemId: string) => {
     setFavorites((prev) => {
@@ -281,7 +292,60 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
 
       <SidebarContent>
         <ScrollArea className="flex-1">
-          {favoriteItems.length > 0 && (
+          {!isCollapsed && (
+            <div className="px-3 pt-2 pb-1">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <Input
+                  placeholder="Filter..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-8 pl-8 text-sm bg-muted/50 border-none focus-visible:ring-1"
+                  data-testid="input-sidebar-search"
+                />
+              </div>
+            </div>
+          )}
+
+          {searchResults && searchResults.length > 0 && (
+            <SidebarGroup>
+              {!isCollapsed && (
+                <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
+                  Results ({searchResults.length})
+                </SidebarGroupLabel>
+              )}
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {searchResults.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={active}
+                          data-testid={`nav-search-${item.id}`}
+                        >
+                          <Link href={item.href} onClick={() => setSearchQuery("")}>
+                            <Icon className="h-4 w-4" />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
+          {searchResults && searchResults.length === 0 && (
+            <div className="px-4 py-6 text-center text-sm text-muted-foreground" data-testid="sidebar-no-results">
+              No features match "{searchQuery}"
+            </div>
+          )}
+
+          {!searchResults && favoriteItems.length > 0 && (
             <SidebarGroup>
               {!isCollapsed && (
                 <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
@@ -314,7 +378,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
             </SidebarGroup>
           )}
 
-          {sidebarNavGroups.map((group) => {
+          {!searchResults && sidebarNavGroups.map((group) => {
             const GroupIcon = group.icon;
             const isExpanded = expandedGroups.has(group.id);
 
@@ -427,6 +491,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
             );
           })}
 
+          {!searchResults && (
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -456,6 +521,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+          )}
         </ScrollArea>
       </SidebarContent>
 

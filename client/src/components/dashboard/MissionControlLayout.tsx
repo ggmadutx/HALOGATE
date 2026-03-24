@@ -7,6 +7,7 @@ import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 import { MegaDrawer } from "@/components/navigation/MegaDrawer";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
+import { QuickActionsFAB } from "@/components/navigation/QuickActionsFAB";
 import { Button } from "@/components/ui/button";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import {
@@ -266,6 +267,7 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
           </div>
         </main>
       </div>
+      <QuickActionsFAB />
       <ShareAccessDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen} />
       <WorkflowContextPanel />
     </>
