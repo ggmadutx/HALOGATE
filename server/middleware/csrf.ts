@@ -102,6 +102,9 @@ export function validateCsrfToken(): RequestHandler {
       
       // Replit auth special route
       "/__replauth",
+
+      // Client-side error reporting (temporary debug)
+      "/api/client-error",
     ];
     
     if (safeRoutes.some(route => req.path.startsWith(route))) {
