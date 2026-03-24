@@ -12,6 +12,9 @@ import {
   type InsertAuditExportRequest,
 } from "@shared/schema";
 
+type AuditFramework = "soc2_type1" | "soc2_type2" | "iso27001" | "iso27701" | "pci_dss" | "hipaa" | "gdpr" | "ccpa" | "custom";
+const VALID_FRAMEWORKS: ReadonlySet<string> = new Set<string>(["soc2_type1", "soc2_type2", "iso27001", "iso27701", "pci_dss", "hipaa", "gdpr", "ccpa", "custom"]);
+
 export async function getEvidencePackages(orgProfileId: string): Promise<EvidencePackage[]> {
   return db.select().from(evidencePackages)
     .where(eq(evidencePackages.orgProfileId, orgProfileId))
@@ -67,9 +70,10 @@ export async function updateAuditExportRequest(id: string, data: Partial<AuditEx
 }
 
 export async function getAuditControlMappingsDb(framework?: string): Promise<AuditControlMapping[]> {
-  if (framework) {
+  if (framework && VALID_FRAMEWORKS.has(framework)) {
+    const validFramework = framework as AuditFramework;
     return db.select().from(auditControlMappings)
-      .where(eq(auditControlMappings.framework, framework as any));
+      .where(eq(auditControlMappings.framework, validFramework));
   }
   return db.select().from(auditControlMappings);
 }

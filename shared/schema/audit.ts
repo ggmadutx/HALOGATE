@@ -1271,7 +1271,7 @@ export type InsertGovernanceSignoff = z.infer<typeof insertGovernanceSignoffSche
 
 export const auditExportRequests = pgTable("audit_export_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   packageId: varchar("package_id"),
   format: varchar("format").default("pdf"),
   template: varchar("template"),
