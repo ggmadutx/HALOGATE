@@ -239,6 +239,7 @@ export default function ComplianceCalendar() {
  mutationFn: async (data: EventFormValues) => {
  const payload = {
  ...data,
+ assignedTo: data.assignedTo || null,
  startDate: new Date(data.startDate).toISOString(),
  endDate: data.endDate ? new Date(data.endDate).toISOString() : null};
  return apiRequest("POST", "/api/calendar/events", payload);
@@ -271,6 +272,7 @@ export default function ComplianceCalendar() {
  const { id, ...payload } = data;
  return apiRequest("PATCH", `/api/calendar/events/${id}`, {
  ...payload,
+ assignedTo: payload.assignedTo || null,
  startDate: new Date(payload.startDate).toISOString(),
  endDate: payload.endDate ? new Date(payload.endDate).toISOString() : null});
  },

@@ -119,7 +119,16 @@ app.get("/api/calendar/events/:id", isAuthenticated, async (req: Request, res: R
 // POST /api/calendar/events - Create event
 app.post("/api/calendar/events", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertComplianceEventSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const event = await storage.createComplianceEvent(req.body);
+    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
+    const eventData = {
+      ...req.body,
+      orgProfileId,
+      assignedTo: req.body.assignedTo || null,
+    };
+    const event = await storage.createComplianceEvent(eventData);
     res.status(201).json(event);
   } catch (error) {
     logger.error("Error creating compliance event:", error);
@@ -130,8 +139,20 @@ app.post("/api/calendar/events", isAuthenticated, requireRole("admin", "complian
 // PATCH /api/calendar/events/:id - Update event
 app.patch("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
+    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
     const { id } = req.params;
-    const updated = await storage.updateComplianceEvent(id, req.body);
+    const existing = await storage.getComplianceEvent(id);
+    if (!existing || existing.orgProfileId !== orgProfileId) {
+      return res.status(404).json({ error: "Event not found" });
+    }
+    const updateData = {
+      ...req.body,
+      assignedTo: req.body.assignedTo || null,
+    };
+    const updated = await storage.updateComplianceEvent(id, updateData);
     if (!updated) {
       return res.status(404).json({ error: "Event not found" });
     }
@@ -145,7 +166,15 @@ app.patch("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "hal
 // DELETE /api/calendar/events/:id - Delete event
 app.delete("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
   try {
+    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
     const { id } = req.params;
+    const existing = await storage.getComplianceEvent(id);
+    if (!existing || existing.orgProfileId !== orgProfileId) {
+      return res.status(404).json({ error: "Event not found" });
+    }
     await storage.deleteComplianceEvent(id);
     res.json({ success: true });
   } catch (error) {
