@@ -2060,8 +2060,8 @@ export interface IStorage {
   getEvidencePackages(orgProfileId: string): Promise<EvidencePackage[]>;
   getEvidencePackage(id: string): Promise<EvidencePackage | undefined>;
   createEvidencePackage(data: InsertEvidencePackage): Promise<EvidencePackage>;
-  updateEvidencePackage(id: string, data: Partial<EvidencePackage>): Promise<EvidencePackage | undefined>;
-  deleteEvidencePackage(id: string): Promise<void>;
+  updateEvidencePackage(id: string, data: Partial<EvidencePackage>, orgProfileId?: string): Promise<EvidencePackage | undefined>;
+  deleteEvidencePackage(id: string, orgProfileId?: string): Promise<void>;
 
   getAuditExportRequests(orgProfileId: string): Promise<AuditExportRequest[]>;
   getAuditExportRequest(id: string): Promise<AuditExportRequest | undefined>;

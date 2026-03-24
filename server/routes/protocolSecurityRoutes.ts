@@ -478,7 +478,8 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       if (!existing || existing.orgProfileId !== orgProfileId) {
         return res.status(404).json({ error: "Evidence package not found" });
       }
-      const pkg = await storage.updateEvidencePackage(req.params.id, req.body);
+      const { id: _id, orgProfileId: _org, createdAt: _ca, ...safeUpdates } = req.body;
+      const pkg = await storage.updateEvidencePackage(req.params.id, safeUpdates, orgProfileId);
       if (!pkg) {
         return res.status(404).json({ error: "Evidence package not found" });
       }
@@ -497,7 +498,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
       if (!existing || existing.orgProfileId !== orgProfileId) {
         return res.status(404).json({ error: "Evidence package not found" });
       }
-      await storage.deleteEvidencePackage(req.params.id);
+      await storage.deleteEvidencePackage(req.params.id, orgProfileId);
       res.json({ success: true });
     } catch (error) {
       logger.error("Error deleting evidence package:", error);

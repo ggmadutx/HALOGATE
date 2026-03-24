@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import {
   evidencePackages,
   auditControlMappings,
@@ -32,16 +32,23 @@ export async function createEvidencePackage(data: InsertEvidencePackage): Promis
   return pkg;
 }
 
-export async function updateEvidencePackage(id: string, data: Partial<EvidencePackage>): Promise<EvidencePackage | undefined> {
+export async function updateEvidencePackage(id: string, data: Partial<EvidencePackage>, orgProfileId?: string): Promise<EvidencePackage | undefined> {
+  const { id: _id, orgProfileId: _org, createdAt: _ca, ...safeData } = data;
+  const conditions = orgProfileId
+    ? and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId))
+    : eq(evidencePackages.id, id);
   const [pkg] = await db.update(evidencePackages)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(evidencePackages.id, id))
+    .set({ ...safeData, updatedAt: new Date() })
+    .where(conditions)
     .returning();
   return pkg;
 }
 
-export async function deleteEvidencePackage(id: string): Promise<void> {
-  await db.delete(evidencePackages).where(eq(evidencePackages.id, id));
+export async function deleteEvidencePackage(id: string, orgProfileId?: string): Promise<void> {
+  const conditions = orgProfileId
+    ? and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId))
+    : eq(evidencePackages.id, id);
+  await db.delete(evidencePackages).where(conditions);
 }
 
 export async function getAuditExportRequests(orgProfileId: string): Promise<AuditExportRequest[]> {
