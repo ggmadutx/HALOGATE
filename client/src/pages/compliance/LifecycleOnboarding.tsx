@@ -2020,7 +2020,7 @@ export default function LifecycleOnboarding() {
  {(file.status === "processing" || file.status === "uploading") && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
  {file.status === "pending" && <CircleDot className="h-3 w-3 mr-1" />}
  {file.status === "error" && <XCircle className="h-3 w-3 mr-1" />}
- {file.status === "uploading" ? "Uploading" : file.status.charAt(0).toUpperCase() + file.status.slice(1)}
+ {file.status === "uploading" ? "Uploading" : (file.status || "unknown").charAt(0).toUpperCase() + (file.status || "unknown").slice(1)}
  </Badge> {file.status !== "processing" && file.status !== "uploading" && (
  <Button
  variant="ghost"
@@ -2108,7 +2108,7 @@ export default function LifecycleOnboarding() {
  : "secondary"
  }
  className="text-xs shrink-0"
- > {finding.status.toUpperCase()}
+ > {(finding.status || "unknown").toUpperCase()}
  </Badge> <div className="flex-1"> <div className="font-medium"> <span className="font-mono text-xs text-muted-foreground"> {finding.id}
  </span>{" "}
  {finding.control}

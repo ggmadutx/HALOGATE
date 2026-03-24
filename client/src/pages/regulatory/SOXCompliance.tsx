@@ -194,11 +194,11 @@ export default function SOXCompliance() {
  <div className="text-center py-8 text-muted-foreground">Loading conflicts...</div> ) : openSodConflicts.length === 0 ? (
  <div className="text-center py-12"> <CheckCircle2 className="h-12 w-12 mx-auto text-green-500 mb-4" /> <h3 className="text-lg font-medium">No Open SoD Conflicts</h3> <p className="text-muted-foreground mt-2">All segregation of duties conflicts have been</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Severity</TableHead> <TableHead>Conflicting Functions</TableHead> <TableHead>User</TableHead> <TableHead>Status</TableHead> <TableHead>Detected</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {openSodConflicts.map((conflict) => (
- <TableRow key={conflict.id}> <TableCell> <Badge className={severityColors[conflict.severity]}> {conflict.severity.toUpperCase()}
+ <TableRow key={conflict.id}> <TableCell> <Badge className={severityColors[conflict.severity]}> {(conflict.severity || "unknown").toUpperCase()}
  </Badge> </TableCell> <TableCell> <div className="max-w-sm"> <div className="font-medium"> {conflict.function1} + {conflict.function2}
  </div> <div className="text-xs text-muted-foreground"> {conflict.conflictDescription}
  </div> </div> </TableCell> <TableCell className="font-medium"> {conflict.userName || "Unknown"}
- </TableCell> <TableCell> <Badge variant="outline"> {conflict.status.replace("_", " ")}
+ </TableCell> <TableCell> <Badge variant="outline"> {(conflict.status || "unknown").replace("_", " ")}
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {new Date(conflict.detectedAt).toLocaleDateString()}
  </TableCell> <TableCell> <Dialog> <DialogTrigger asChild><Button size="sm" variant="outline"> Remediate
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Remediate SoD Conflict</DialogTitle> <DialogDescription> Document the remediation plan for this conflict

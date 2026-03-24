@@ -169,7 +169,7 @@ export default function RuntimeMonitoring() {
  </p> </div> </div> <div className="flex items-center gap-2"> <Badge className={riskColors[alert.severity]} variant="outline"> {alert.severity}
  </Badge> <Badge className={statusColors[alert.status]} variant="outline"> {alert.status === "resolved" && <CheckCircle className="h-3 w-3 mr-1" />}
  {alert.status === "active" && <AlertTriangle className="h-3 w-3 mr-1" />}
- {alert.status.replace("_", " ")}
+ {(alert.status || "unknown").replace("_", " ")}
  </Badge> </div> </div> <p className="text-sm text-muted-foreground mb-2"> {alert.description}
  </p> <div className="flex items-center justify-between text-sm text-muted-foreground"> <div className="flex items-center gap-2"> {alert.transactionHash && (
  <span className="font-mono text-xs"> TX: {alert.transactionHash.slice(0, 12)}...

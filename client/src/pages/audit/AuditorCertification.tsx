@@ -117,8 +117,8 @@ function AuditorCertificationInner() {
 
  const filteredAuditors = auditors.filter((auditor) => {
  const matchesSearch =
- auditor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
- auditor.firm.toLowerCase().includes(searchQuery.toLowerCase());
+ auditor.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+ auditor.firm?.toLowerCase().includes(searchQuery.toLowerCase());
  const matchesLevel = levelFilter === "all" || auditor.certificationLevel === levelFilter;
  const matchesSpecialization =
  specializationFilter === "all" || auditor.specializations.includes(specializationFilter);

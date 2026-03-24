@@ -205,9 +205,9 @@ export default function IntegrationDirectory() {
  if (searchQuery.trim()) {
  const query = searchQuery.toLowerCase();
  result = result.filter(
- i => i.name.toLowerCase().includes(query) ||
- i.description.toLowerCase().includes(query) ||
- i.categoryLabel.toLowerCase().includes(query)
+ i => (i.name || "").toLowerCase().includes(query) ||
+ (i.description || "").toLowerCase().includes(query) ||
+ (i.categoryLabel || "").toLowerCase().includes(query)
  );
  }
 

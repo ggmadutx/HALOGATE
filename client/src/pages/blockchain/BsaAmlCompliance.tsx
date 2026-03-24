@@ -486,7 +486,7 @@ function SanctionsScreeningTab() {
                     <TableCell className="text-muted-foreground text-sm">{format(new Date(result.screenedDate), "MMM d, yyyy")}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={`capitalize ${result.status === "confirmed_match" ? "bg-red-500/10 text-red-700 dark:text-red-400" : result.status === "false_positive" ? "bg-green-500/10 text-green-700 dark:text-green-400" : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"}`}>
-                        {result.status.replace("_", " ")}
+                        {(result.status || "unknown").replace("_", " ")}
                       </Badge>
                     </TableCell>
                     <TableCell className="max-w-[200px] truncate text-xs text-muted-foreground">{result.details}</TableCell>
@@ -589,7 +589,7 @@ function ProgramDocumentsTab() {
                     )}
                   </div>
                   {doc ? (
-                    <Badge variant="outline" className={`${statusColors[doc.status]} capitalize text-xs`}>{doc.status.replace("_", " ")}</Badge>
+                    <Badge variant="outline" className={`${statusColors[doc.status]} capitalize text-xs`}>{(doc.status || "unknown").replace("_", " ")}</Badge>
                   ) : (
                     <Badge variant="outline" className="text-xs">Missing</Badge>
                   )}
@@ -627,7 +627,7 @@ function ProgramDocumentsTab() {
                     <TableCell className="text-muted-foreground text-sm">{format(new Date(doc.lastReviewDate), "MMM d, yyyy")}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">{format(new Date(doc.nextReviewDate), "MMM d, yyyy")}</TableCell>
                     <TableCell className="text-sm">{doc.approvedBy || "—"}</TableCell>
-                    <TableCell><Badge variant="outline" className={`${statusColors[doc.status]} capitalize text-xs`}>{doc.status.replace("_", " ")}</Badge></TableCell>
+                    <TableCell><Badge variant="outline" className={`${statusColors[doc.status]} capitalize text-xs`}>{(doc.status || "unknown").replace("_", " ")}</Badge></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

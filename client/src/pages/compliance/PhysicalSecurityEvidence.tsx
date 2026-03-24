@@ -60,8 +60,8 @@ function LoadingSkeleton() {
  </CardContent> </Card> </div> );
 }
 
-function responsibilityBadgeVariant(model: string): "default" | "destructive" | "secondary" | "outline" {
- switch (model.toLowerCase()) {
+function responsibilityBadgeVariant(model: string | null | undefined): "default" | "destructive" | "secondary" | "outline" {
+ switch ((model || "").toLowerCase()) {
  case "provider": return "default";
  case "shared": return "secondary";
  case "customer": return "outline";
@@ -69,8 +69,8 @@ function responsibilityBadgeVariant(model: string): "default" | "destructive" | 
  }
 }
 
-function responsibilityColor(model: string): string {
- switch (model.toLowerCase()) {
+function responsibilityColor(model: string | null | undefined): string {
+ switch ((model || "").toLowerCase()) {
  case "provider": return "text-green-600 dark:text-green-400";
  case "shared": return "text-amber-600 dark:text-amber-400";
  case "customer": return "text-blue-600 dark:text-blue-400";
@@ -78,8 +78,8 @@ function responsibilityColor(model: string): string {
  }
 }
 
-function verificationBadgeVariant(status: string): "default" | "destructive" | "secondary" | "outline" {
- switch (status.toLowerCase()) {
+function verificationBadgeVariant(status: string | null | undefined): "default" | "destructive" | "secondary" | "outline" {
+ switch ((status || "").toLowerCase()) {
  case "verified": return "default";
  case "pending": return "outline";
  case "expired": return "destructive";
@@ -124,9 +124,9 @@ function SharedResponsibilityTab() {
 
  if (isLoading) return <LoadingSkeleton />;
 
- const providerControls = controls.filter((c) => c.responsibilityModel.toLowerCase() === "provider");
- const sharedControls = controls.filter((c) => c.responsibilityModel.toLowerCase() === "shared");
- const customerControls = controls.filter((c) => c.responsibilityModel.toLowerCase() === "customer");
+ const providerControls = controls.filter((c) => c.responsibilityModel?.toLowerCase() === "provider");
+ const sharedControls = controls.filter((c) => c.responsibilityModel?.toLowerCase() === "shared");
+ const customerControls = controls.filter((c) => c.responsibilityModel?.toLowerCase() === "customer");
 
  const groups = [
  { label: "Provider-Managed Controls", controls: providerControls, icon: Server, color: "text-green-600 dark:text-green-400" },

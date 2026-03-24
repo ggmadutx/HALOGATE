@@ -64,8 +64,8 @@ const RESOURCE_TYPES = [
  { value: "user", label: "User" },
 ];
 
-function getActionBadgeVariant(action: string): "default" | "secondary" | "destructive" | "outline" {
- switch (action.toLowerCase()) {
+function getActionBadgeVariant(action: string | null | undefined): "default" | "secondary" | "destructive" | "outline" {
+ switch ((action || "").toLowerCase()) {
  case "create":
  case "login":
  return "default";
@@ -82,8 +82,8 @@ function getActionBadgeVariant(action: string): "default" | "secondary" | "destr
  }
 }
 
-function getActionBadgeClass(action: string): string {
- switch (action.toLowerCase()) {
+function getActionBadgeClass(action: string | null | undefined): string {
+ switch ((action || "").toLowerCase()) {
  case "create":
  case "login":
  return "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30";

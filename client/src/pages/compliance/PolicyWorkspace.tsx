@@ -633,7 +633,7 @@ export default function PolicyWorkspace() {
  onCheckedChange={() => togglePolicySelection(policy.id)}
  aria-label={`Select ${policy.title}`}
  data-testid={`checkbox-policy-${policy.id}`}
- /> </TableCell> <TableCell className="font-medium">{policy.title}</TableCell> <TableCell> <span className="text-muted-foreground">{formatPolicyType(policy.type)}</span> </TableCell> <TableCell> <Badge className={statusColors[policy.status] || ""}> {policy.status.replace("_", " ").replace(/\b\w/g, l => l.toUpperCase())}
+ /> </TableCell> <TableCell className="font-medium">{policy.title}</TableCell> <TableCell> <span className="text-muted-foreground">{formatPolicyType(policy.type)}</span> </TableCell> <TableCell> <Badge className={statusColors[policy.status] || ""}> {(policy.status || "unknown").replace("_", " ").replace(/\b\w/g, l => l.toUpperCase())}
  </Badge> </TableCell> <TableCell className="text-muted-foreground">{policy.version}</TableCell> <TableCell> {(policy.frameworks || []).length > 0 ? (
  <div className="flex gap-1 flex-wrap"> {(policy.frameworks || []).slice(0, 2).map(fw => (
  <Badge key={fw} variant="outline" className="text-xs">{fw}</Badge> ))}
@@ -708,7 +708,7 @@ export default function PolicyWorkspace() {
  <div className="text-center py-12 text-muted-foreground"> <FileEdit className="h-12 w-12 mx-auto mb-4 opacity-30" /> <p>No drafts in progress.</p> <p className="text-sm mt-2">Create a new draft from a template to get started.</p> </div> ) : (
  <div className="space-y-4"> {drafts.map(draft => (
  <Card key={draft.id} data-testid={`card-draft-${draft.id}`}> <CardContent className="pt-4"> <div className="flex items-start justify-between gap-4"> <div> <p className="font-medium">{draft.title}</p> <p className="text-sm text-muted-foreground">{formatPolicyType(draft.type)}</p> <div className="flex items-center gap-2 mt-2"> <User className="h-3 w-3" /> <span className="text-xs">{draft.author}</span> <Calendar className="h-3 w-3 ml-2" /> <span className="text-xs"> {draft.createdAt ? formatDistanceToNow(new Date(draft.createdAt), { addSuffix: true }) : ""}
- </span> </div> </div> <div className="flex flex-col items-end gap-2"> <Badge className={statusColors[draft.status] || ""}> {draft.status.replace("_", " ")}
+ </span> </div> </div> <div className="flex flex-col items-end gap-2"> <Badge className={statusColors[draft.status] || ""}> {(draft.status || "unknown").replace("_", " ")}
  </Badge> <div className="flex gap-1"> <Button size="sm" variant="ghost" data-testid={`button-edit-draft-${draft.id}`} onClick={() => toast({ title: "Editing Draft", description: `Opening${draft.title}for editing` })}> <Edit className="h-4 w-4 mr-1" /> Edit
  </Button> <Button 
  size="sm" 

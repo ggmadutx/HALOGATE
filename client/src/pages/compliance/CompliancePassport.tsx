@@ -148,7 +148,7 @@ export default function CompliancePassport() {
  className="p-4 rounded-md border"
  data-testid={`passport-accepted-${passport.id}`}
  > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <Building2 className="h-5 w-5" /> </div> <div> <p className="font-medium">{passport.passportName}</p> <p className="text-sm text-muted-foreground"> From: {passport.issuingOrganization}
- </p> </div> </div> <Badge className={statusColors[passport.status]} variant="outline"> {passport.status.replace("_", " ")}
+ </p> </div> </div> <Badge className={statusColors[passport.status]} variant="outline"> {(passport.status || "unknown").replace("_", " ")}
  </Badge> </div> <div className="flex flex-wrap gap-1 mb-3"> {passport.frameworks.map((framework, idx) => (
  <Badge key={idx} variant="secondary" className="text-xs"> {framework}
  </Badge> ))}

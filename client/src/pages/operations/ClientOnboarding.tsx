@@ -1078,7 +1078,7 @@ export default function ClientOnboarding() {
  key={ticket.id}
  className="p-4 rounded-lg border"
  data-testid={`card-ticket-${ticket.id}`}
- > <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex-1"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <p className="font-medium">{ticket.title}</p> <TicketPriorityBadge priority={ticket.priority} /> <TicketStatusBadge status={ticket.status} /> </div> <p className="text-sm text-muted-foreground mb-2">{ticket.description}</p> <div className="flex items-center gap-4 text-xs text-muted-foreground"> <span>Client: {ticket.clientName}</span> <span>Source: {ticket.sourceType.toUpperCase()}</span> <span>Created {formatDistanceToNow(new Date(ticket.createdAt))} ago</span> </div> </div> <div className="flex items-center gap-2"> {ticket.status === "open" && (
+ > <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex-1"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <p className="font-medium">{ticket.title}</p> <TicketPriorityBadge priority={ticket.priority} /> <TicketStatusBadge status={ticket.status} /> </div> <p className="text-sm text-muted-foreground mb-2">{ticket.description}</p> <div className="flex items-center gap-4 text-xs text-muted-foreground"> <span>Client: {ticket.clientName}</span> <span>Source: {(ticket.sourceType || "").toUpperCase()}</span> <span>Created {formatDistanceToNow(new Date(ticket.createdAt))} ago</span> </div> </div> <div className="flex items-center gap-2"> {ticket.status === "open" && (
  <Button
  size="sm"
  variant="outline"
@@ -1119,7 +1119,7 @@ export default function ClientOnboarding() {
  }}
  data-testid={`card-onboarding-${onboarding.id}`}
  > <CardContent className="p-3"> <div className="flex items-start justify-between gap-2 mb-2"> <div className="font-medium text-sm truncate">{onboarding.clientName}</div> <Badge className={`text-xs ${tierColors[onboarding.slaTier]}`}> {onboarding.slaTier}
- </Badge> </div> <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2 flex-wrap"> <Badge variant="outline" className={statusColors[onboarding.status]}> {onboarding.status.replace("_", " ")}
+ </Badge> </div> <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2 flex-wrap"> <Badge variant="outline" className={statusColors[onboarding.status]}> {(onboarding.status || "unknown").replace("_", " ")}
  </Badge> <Badge variant="outline" className="text-xs"> {onboarding.source === "partner" ? (
  <><Users className="h-3 w-3 mr-1" />Partner</> ) : (
  <><Building2 className="h-3 w-3 mr-1" />Direct</> )}
@@ -1131,8 +1131,8 @@ export default function ClientOnboarding() {
  );
  })()}
  </div> </ScrollArea> </div> <div className="flex-1 overflow-auto"> {selectedOnboarding ? (
- <div className="p-6 space-y-6"> <div className="flex items-start justify-between gap-4"> <div> <div className="flex items-center gap-3"> <h2 className="text-xl font-semibold" data-testid="text-selected-client">{selectedOnboarding.clientName}</h2> <Badge className={tierColors[selectedOnboarding.slaTier]}> {selectedOnboarding.slaTier.toUpperCase()}
- </Badge> <Badge variant="outline" className={statusColors[selectedOnboarding.status]}> {selectedOnboarding.status.replace("_", " ")}
+ <div className="p-6 space-y-6"> <div className="flex items-start justify-between gap-4"> <div> <div className="flex items-center gap-3"> <h2 className="text-xl font-semibold" data-testid="text-selected-client">{selectedOnboarding.clientName}</h2> <Badge className={tierColors[selectedOnboarding.slaTier]}> {(selectedOnboarding.slaTier || "standard").toUpperCase()}
+ </Badge> <Badge variant="outline" className={statusColors[selectedOnboarding.status]}> {(selectedOnboarding.status || "unknown").replace("_", " ")}
  </Badge> </div> <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground flex-wrap"> <span className="flex items-center gap-1"> {selectedOnboarding.source === "partner" ? (
  <><Users className="w-4 h-4" />Partner Referred</> ) : (
  <><Building2 className="w-4 h-4" />Direct Sale</> )}

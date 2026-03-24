@@ -440,7 +440,7 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
  const jurisdictions = incident.jurisdictionsAffected as string[];
  return jurisdictions
  .map((j) => {
- const req = requirements.find((r) => r.jurisdiction.toLowerCase() === j.toLowerCase());
+ const req = requirements.find((r) => (r.jurisdiction || "").toLowerCase() === j.toLowerCase());
  if (!req) return null;
  return calculateDeadlineInfo(incident, req);
  })

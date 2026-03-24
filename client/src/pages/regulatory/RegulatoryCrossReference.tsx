@@ -146,10 +146,10 @@ export default function RegulatoryCrossReference() {
  
  return crossReferences.filter(cr => {
  const matchesSearch = searchQuery === "" || 
- cr.sourceRequirement.toLowerCase().includes(searchQuery.toLowerCase()) ||
- cr.targetRequirement.toLowerCase().includes(searchQuery.toLowerCase()) ||
- cr.sourceArticle.toLowerCase().includes(searchQuery.toLowerCase()) ||
- cr.targetArticle.toLowerCase().includes(searchQuery.toLowerCase());
+ cr.sourceRequirement?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+ cr.targetRequirement?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+ cr.sourceArticle?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+ cr.targetArticle?.toLowerCase().includes(searchQuery.toLowerCase());
  
  const matchesSource = sourceFilter === "all" || cr.sourceRegulation === sourceFilter;
  const matchesTarget = targetFilter === "all" || cr.targetRegulation === targetFilter;

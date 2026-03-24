@@ -378,8 +378,8 @@ export default function RemediationDashboard() {
  <div className="mt-3 p-2 rounded bg-red-500/10 border border-red-500/20"> <p className="text-xs text-red-400 font-medium">Blockers:</p> <ul className="text-xs text-red-300 mt-1"> {(item.blockers || []).map((b, i) => (
  <li key={i}>- {b}</li> ))}
  </ul> </div> )}
- </div> </div> </div> <div className="flex flex-col gap-3 lg:w-64"> <div className="flex items-center gap-2"> <Badge className={getSeverityColor(item.severity)}> {item.severity.toUpperCase()}
- </Badge> <Badge className={getStatusColor(item.status)}> {item.status.replace("_", " ").toUpperCase()}
+ </div> </div> </div> <div className="flex flex-col gap-3 lg:w-64"> <div className="flex items-center gap-2"> <Badge className={getSeverityColor(item.severity)}> {(item.severity || "unknown").toUpperCase()}
+ </Badge> <Badge className={getStatusColor(item.status)}> {(item.status || "unknown").replace("_", " ").toUpperCase()}
  </Badge> </div> <div> <div className="flex items-center justify-between text-xs mb-1"> <span className="text-muted-foreground">Progress</span> <span className="font-medium">{item.progress}%</span> </div> <Progress value={item.progress} /> </div> <div className="flex items-center gap-2"> <Button variant="outline" size="sm" className="flex-1" data-testid={`button-view-${item.id}`} onClick={() => setSelectedItem(selectedItem === item.id ? null : item.id)}> View Details
  </Button> <Button size="sm" variant="ghost" data-testid={`button-update-${item.id}`} onClick={() => { setItemProgress(prev => ({ ...prev, [item.id]: Math.min(100, (prev[item.id] ?? item.progress) + 10) })); toast({ title: "Progress Updated", description: `${item.title}— progress:${Math.min(100, (itemProgress[item.id] ?? item.progress) + 10)}%` }); }}> <ArrowRight className="h-4 w-4" /> </Button> </div> </div> </div> </CardContent> </Card> ))}
 

@@ -347,7 +347,7 @@ export default function ClientRecordDetail() {
  <div key={comm.id} className="flex items-center justify-between p-3 bg-card/30 rounded-lg"> <div className="flex items-center gap-3"> {comm.type === "email" && <Mail className="w-5 h-5 text-blue-400" />}
  {comm.type === "sms" && <MessageSquare className="w-5 h-5 text-green-400" />}
  {comm.type === "phone" && <Phone className="w-5 h-5 text-yellow-400" />}
- <div> <p className="font-medium">{comm.subject}</p> <p className="text-sm text-muted-foreground"> {comm.type.toUpperCase()} • {new Date(comm.date).toLocaleDateString()}
+ <div> <p className="font-medium">{comm.subject}</p> <p className="text-sm text-muted-foreground"> {(comm.type || "").toUpperCase()} • {new Date(comm.date).toLocaleDateString()}
  </p> </div> </div> <Badge className={comm.status === "delivered" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}> {comm.status}
  </Badge> </div> ))}
  </div> </CardContent> </Card> </TabsContent> {/* Compliance Tab */}

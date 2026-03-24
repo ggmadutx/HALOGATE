@@ -302,7 +302,7 @@ function UsRegistrationTab() {
                    <TableCell className="font-mono text-xs">{reg.registrationNumber || "—"}</TableCell>
                    <TableCell className="text-sm">${reg.feesPaid.toLocaleString()}</TableCell>
                    <TableCell>
-                     <Badge variant="outline" className={`${statusColors[reg.status]} capitalize`}>{reg.status.replace(/_/g, " ")}</Badge>
+                     <Badge variant="outline" className={`${statusColors[reg.status]} capitalize`}>{(reg.status || "unknown").replace(/_/g, " ")}</Badge>
                    </TableCell>
                  </TableRow>
                ))}

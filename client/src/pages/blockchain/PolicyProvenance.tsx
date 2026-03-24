@@ -110,7 +110,7 @@ export default function PolicyProvenance() {
  data-testid={`policy-${policy.id}`}
  > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <FileText className="h-5 w-5" /> </div> <div> <p className="font-medium">{policy.policyName}</p> <div className="flex items-center gap-2 mt-1"> <Badge variant="outline" className="text-xs"> <Tag className="h-3 w-3 mr-1" /> v{policy.currentVersion}
  </Badge> <span className="text-xs text-muted-foreground"> {policy.totalVersions} version{policy.totalVersions !== 1 ? "s" : ""}
- </span> </div> </div> </div> <Badge className={statusColors[policy.status]} variant="outline"> {policy.status.replace("_", " ")}
+ </span> </div> </div> </div> <Badge className={statusColors[policy.status]} variant="outline"> {(policy.status || "unknown").replace("_", " ")}
  </Badge> </div> <div className="flex flex-wrap gap-1 mb-3"> <Badge variant="secondary" className="text-xs"> {policy.category}
  </Badge> {policy.frameworks.map((framework, idx) => (
  <Badge key={idx} variant="outline" className="text-xs"> {framework}

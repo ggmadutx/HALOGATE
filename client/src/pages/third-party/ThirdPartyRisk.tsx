@@ -509,7 +509,7 @@ export function ThirdPartyRiskTab() {
  <p className="text-muted-foreground text-sm py-4 text-center">No questionnaires sent</p> ) : (
  <div className="space-y-2"> {questionnaires?.map(questionnaire => (
  <Card key={questionnaire.id}> <CardContent className="pt-4"> <div className="flex items-center justify-between"> <div> <p className="font-medium">{questionnaire.templateName}</p> <p className="text-xs text-muted-foreground"> Sent: {questionnaire.sentDate ? format(new Date(questionnaire.sentDate), "MMM d, yyyy") : "Not sent"}
- </p> </div> <Badge variant="outline" className="capitalize">{questionnaire.status.replace(/_/g, " ")}</Badge> </div> </CardContent> </Card> ))}
+ </p> </div> <Badge variant="outline" className="capitalize">{(questionnaire.status || "unknown").replace(/_/g, " ")}</Badge> </div> </CardContent> </Card> ))}
  </div> )}
  </TabsContent> </Tabs> )}
  </SheetContent> </Sheet> {/* Related Tools */}

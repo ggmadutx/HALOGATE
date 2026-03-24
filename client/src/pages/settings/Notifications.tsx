@@ -362,7 +362,7 @@ export default function Notifications() {
  </DialogDescription> </DialogHeader> {selectedNotification && (
  <div className="space-y-4"> <div className="flex items-center gap-2 flex-wrap"> <Badge variant="outline"> {typeLabels[selectedNotification.notificationType || "system"]}
  </Badge> {selectedNotification.type === "regulatory" && selectedNotification.regulation && (
- <Badge variant="secondary"> {selectedNotification.regulation.toUpperCase()}
+ <Badge variant="secondary"> {(selectedNotification.regulation || "").toUpperCase()}
  </Badge> )}
  {selectedNotification.impactLevel && (
  <Badge className={severityColors[selectedNotification.severity || "info"]}> {selectedNotification.impactLevel} impact

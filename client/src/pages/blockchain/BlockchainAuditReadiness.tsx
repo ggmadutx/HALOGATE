@@ -601,7 +601,7 @@ export default function BlockchainAuditReadiness({ showHeader = true }: { showHe
  className="flex items-center gap-4 p-3 rounded-lg border"
  data-testid={`timeline-phase-${item.id}`}
  > <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary font-semibold text-sm"> {index + 1}
- </div> <div className="flex-1"> <p className="font-medium">{item.phase}</p> <p className="text-sm text-muted-foreground">{item.weeks}</p> </div> <Badge className={getStatusColor(item.status)}> {item.status.replace("_", " ")}
+ </div> <div className="flex-1"> <p className="font-medium">{item.phase}</p> <p className="text-sm text-muted-foreground">{item.weeks}</p> </div> <Badge className={getStatusColor(item.status)}> {(item.status || "unknown").replace("_", " ")}
  </Badge> </div> ))}
  </div> <div className="p-4 rounded-lg bg-muted/50"> <div className="flex items-center justify-between gap-4"> <div> <p className="font-medium">Total Estimated Time</p> <p className="text-sm text-muted-foreground">From start to final report</p> </div> <p className="text-2xl font-bold">6-10 weeks</p> </div> </div> </CardContent> </Card> </div> </TabsContent> <TabsContent value="remediation" className="space-y-4"> <Card> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle>Remediation Tracker</CardTitle> <CardDescription>Track audit findings and their remediation</CardDescription> </div> <div className="flex gap-2"> <Badge className="bg-red-500 text-white"> {remediations.filter((r) => r.status === "open").length} Open
  </Badge> <Badge className="bg-blue-500 text-white"> {remediations.filter((r) => r.status === "in_progress").length} In Progress
@@ -611,9 +611,9 @@ export default function BlockchainAuditReadiness({ showHeader = true }: { showHe
  key={item.id}
  className="p-4 rounded-lg border space-y-3"
  data-testid={`remediation-item-${item.id}`}
- > <div className="flex items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Badge className={getSeverityColor(item.severity)}> {item.severity.toUpperCase()}
+ > <div className="flex items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Badge className={getSeverityColor(item.severity)}> {(item.severity || "unknown").toUpperCase()}
  </Badge> <div> <p className="font-medium">{item.title}</p> <p className="text-sm text-muted-foreground mt-1"> {item.description}
- </p> </div> </div> <Badge className={getStatusColor(item.status)}> {item.status.replace("_", " ")}
+ </p> </div> </div> <Badge className={getStatusColor(item.status)}> {(item.status || "unknown").replace("_", " ")}
  </Badge> </div> <div className="flex items-center gap-4 text-sm text-muted-foreground"> {item.cweId && (
  <span className="flex items-center gap-1"> <Code className="h-3 w-3" /> {item.cweId}
  </span> )}

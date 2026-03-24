@@ -131,7 +131,7 @@ export function L2ControlsTab() {
  key={network.id}
  className="p-4 rounded-md border"
  data-testid={`network-${network.id}`}
- > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <Blocks className="h-5 w-5" /> </div> <div> <p className="font-medium">{network.name}</p> <Badge className={networkTypeColors[network.type]} variant="outline"> {network.type.toUpperCase()}
+ > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <Blocks className="h-5 w-5" /> </div> <div> <p className="font-medium">{network.name}</p> <Badge className={networkTypeColors[network.type]} variant="outline"> {(network.type || "").toUpperCase()}
  </Badge> </div> </div> <div className="flex items-center gap-2"> <Badge className={sequencerStatusColors[network.sequencerStatus]} variant="outline"> <Activity className="h-3 w-3 mr-1" /> {network.sequencerStatus}
  </Badge> <Badge className={regulatoryStatusColors[network.regulatoryStatus]} variant="outline"> {network.regulatoryStatus === "compliant" && <CheckCircle className="h-3 w-3 mr-1" />}
  {network.regulatoryStatus === "pending" && <Clock className="h-3 w-3 mr-1" />}

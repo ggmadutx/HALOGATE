@@ -215,7 +215,7 @@ export default function PreFlightAuditCheck() {
  queryClient.invalidateQueries({ queryKey: ["/api/audit-readiness-checks"] });
  toast({
  title: "Pre-Flight Check Complete",
- description: `Readiness:${mapped.overallReadiness}% -${mapped.status.replace("_", " ")}`});
+ description: `Readiness:${mapped.overallReadiness}% -${(mapped.status || "unknown").replace("_", " ")}`});
  },
  onError: (error) => {
  toast({

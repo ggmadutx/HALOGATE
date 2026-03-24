@@ -250,7 +250,7 @@ export default function AIRecommendations() {
  filteredRecommendations.map((rec) => {
  const CategoryIcon = categoryIcons[rec.category] || Lightbulb;
  return (
- <Card key={rec.id} className="hover:shadow-md transition-shadow"> <CardContent className="p-6"> <div className="flex items-start justify-between gap-4"> <div className="flex items-start gap-4 flex-1"> <div className="p-3 rounded-lg bg-primary/10"> <CategoryIcon className="h-6 w-6 text-primary" /> </div> <div className="flex-1"> <div className="flex items-center gap-2 flex-wrap mb-2"> <Badge variant={typeColors[rec.type]}>{rec.type.toUpperCase()}</Badge> <Badge variant="outline">{rec.category}</Badge> <Badge variant="outline" className={effortColors[rec.effort]}> <Clock className="h-3 w-3 mr-1" /> {rec.estimatedTime}
+ <Card key={rec.id} className="hover:shadow-md transition-shadow"> <CardContent className="p-6"> <div className="flex items-start justify-between gap-4"> <div className="flex items-start gap-4 flex-1"> <div className="p-3 rounded-lg bg-primary/10"> <CategoryIcon className="h-6 w-6 text-primary" /> </div> <div className="flex-1"> <div className="flex items-center gap-2 flex-wrap mb-2"> <Badge variant={typeColors[rec.type]}>{(rec.type || "").toUpperCase()}</Badge> <Badge variant="outline">{rec.category}</Badge> <Badge variant="outline" className={effortColors[rec.effort]}> <Clock className="h-3 w-3 mr-1" /> {rec.estimatedTime}
  </Badge> {rec.tags.map((tag, i) => (
  <Badge key={i} variant="secondary" className="text-xs"> {tag}
  </Badge> ))}

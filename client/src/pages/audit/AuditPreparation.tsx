@@ -138,8 +138,8 @@ const WIZARD_STEPS = [
  { id: 5, title: "Review & Submit", description: "Confirm and finalize" },
 ];
 
-const getCategoryIcon = (name: string) => {
- switch (name.toLowerCase()) {
+const getCategoryIcon = (name: string | null | undefined) => {
+ switch ((name || "").toLowerCase()) {
  case "policies":
  return FileText;
  case "controls":

@@ -126,7 +126,7 @@ function AuditorScorecardInner() {
  key={engagement.id}
  className="p-4 rounded-md border"
  data-testid={`engagement-${engagement.id}`}
- > <div className="flex items-start justify-between gap-2 mb-2"> <div> <p className="font-medium">{engagement.auditorFirmName}</p> <p className="text-sm text-muted-foreground">{engagement.engagementType}</p> </div> <Badge className={statusColors[engagement.status]} variant="outline"> {engagement.status.replace("_", " ")}
+ > <div className="flex items-start justify-between gap-2 mb-2"> <div> <p className="font-medium">{engagement.auditorFirmName}</p> <p className="text-sm text-muted-foreground">{engagement.engagementType}</p> </div> <Badge className={statusColors[engagement.status]} variant="outline"> {(engagement.status || "unknown").replace("_", " ")}
  </Badge> </div> <p className="text-sm text-muted-foreground mb-3">{engagement.scope}</p> <div className="flex items-center gap-4 text-sm"> <span className="flex items-center gap-1"> <Calendar className="h-3 w-3" /> {format(new Date(engagement.startDate), "MMM d, yyyy")}
  {engagement.endDate && ` - ${format(new Date(engagement.endDate), "MMM d, yyyy")}`}
  </span> <span className="flex items-center gap-1"> <FileText className="h-3 w-3" /> {engagement.findingsCount} findings

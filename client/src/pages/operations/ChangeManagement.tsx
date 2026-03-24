@@ -219,8 +219,8 @@ export default function ChangeManagement() {
  <TableRow key={change.id}> <TableCell className="font-medium"> {change.changeNumber}
  </TableCell> <TableCell> <div className="max-w-xs"> <div className="font-medium">{change.title}</div> <div className="text-xs text-muted-foreground line-clamp-1"> {change.description}
  </div> </div> </TableCell> <TableCell> <Badge variant="outline"> {changeTypeLabels[change.changeType]}
- </Badge> </TableCell> <TableCell> <Badge className={riskColors[change.riskLevel]}> {change.riskLevel.toUpperCase()}
- </Badge> </TableCell> <TableCell> <Badge className={statusColors[change.status]}> {change.status.replace(/_/g, " ").toUpperCase()}
+ </Badge> </TableCell> <TableCell> <Badge className={riskColors[change.riskLevel]}> {(change.riskLevel || "unknown").toUpperCase()}
+ </Badge> </TableCell> <TableCell> <Badge className={statusColors[change.status]}> {(change.status || "unknown").replace(/_/g, " ").toUpperCase()}
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {new Date(change.requestedAt).toLocaleDateString()}
  </TableCell> <TableCell> <Select
  onValueChange={(value) => {

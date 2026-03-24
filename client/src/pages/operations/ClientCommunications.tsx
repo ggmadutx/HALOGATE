@@ -445,7 +445,7 @@ export default function ClientCommunications() {
  key={ticket.id}
  className="p-4 rounded-lg border"
  data-testid={`card-ticket-${ticket.id}`}
- > <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex-1"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <p className="font-medium">{ticket.title}</p> <TicketPriorityBadge priority={ticket.priority} /> <TicketStatusBadge status={ticket.status} /> </div> <p className="text-sm text-muted-foreground mb-2">{ticket.description}</p> <div className="flex items-center gap-4 text-xs text-muted-foreground"> <span>Client: {ticket.clientName}</span> <span>Source: {ticket.sourceType.toUpperCase()}</span> <span>Created {formatDistanceToNow(new Date(ticket.createdAt))} ago</span> </div> </div> <div className="flex items-center gap-2"> {ticket.status === "open" && (
+ > <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex-1"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <p className="font-medium">{ticket.title}</p> <TicketPriorityBadge priority={ticket.priority} /> <TicketStatusBadge status={ticket.status} /> </div> <p className="text-sm text-muted-foreground mb-2">{ticket.description}</p> <div className="flex items-center gap-4 text-xs text-muted-foreground"> <span>Client: {ticket.clientName}</span> <span>Source: {(ticket.sourceType || "").toUpperCase()}</span> <span>Created {formatDistanceToNow(new Date(ticket.createdAt))} ago</span> </div> </div> <div className="flex items-center gap-2"> {ticket.status === "open" && (
  <Button
  size="sm"
  variant="outline"

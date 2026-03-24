@@ -196,7 +196,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  <div
  key={blocker.id}
  className="flex items-start justify-between p-3 bg-white rounded-lg border border-red-200"
- > <div className="flex-1"> <div className="flex items-center gap-2 mb-1"> <Badge variant="destructive">{blocker.severity.toUpperCase()}</Badge> <Badge variant="outline">{blocker.category}</Badge> </div> <h4 className="font-semibold">{blocker.title}</h4> <p className="text-sm text-muted-foreground">{blocker.description}</p> </div> <Button
+ > <div className="flex-1"> <div className="flex items-center gap-2 mb-1"> <Badge variant="destructive">{(blocker.severity || "unknown").toUpperCase()}</Badge> <Badge variant="outline">{blocker.category}</Badge> </div> <h4 className="font-semibold">{blocker.title}</h4> <p className="text-sm text-muted-foreground">{blocker.description}</p> </div> <Button
  variant="outline"
  size="sm"
  onClick={() => navigate(blocker.link)}

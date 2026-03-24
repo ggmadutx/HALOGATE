@@ -354,7 +354,7 @@ function ReadinessDashboardTab() {
  ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-0"
  : ""
  }
- > {path.status.replace("_", " ")}
+ > {(path.status || "unknown").replace("_", " ")}
  </Badge> </div> </CardContent> </Card> ))
  ) : (
  <Card className="col-span-2"> <CardContent className="py-12 text-center text-muted-foreground"> <Target className="h-12 w-12 mx-auto mb-4 text-muted-foreground/30" /> <p>No readiness paths configured</p> <p className="text-sm">Start by setting up your compliance pathways</p> <Button variant="outline" className="mt-4" data-testid="button-setup-paths" asChild><Link href="/readiness-paths"> Set Up Readiness Paths

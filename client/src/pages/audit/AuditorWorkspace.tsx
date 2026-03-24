@@ -307,7 +307,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  onClick={() => setSelectedPackage(pkg)}
  data-testid={`card-package-${pkg.id}`}
  > <CardHeader className="pb-2"> <div className="flex flex-row items-start justify-between gap-2 flex-wrap"> <CardTitle className="text-lg">{pkg.name}</CardTitle> <Badge variant={getStatusBadgeVariant(pkg.status)} className="capitalize"> {getStatusIcon(pkg.status)}
- <span className="ml-1">{pkg.status.replace(/_/g, " ")}</span> </Badge> </div> <CardDescription className="flex flex-row items-center gap-2 flex-wrap"> <Badge variant="outline" className="text-xs"> <Shield className="w-3 h-3 mr-1" /> {getFrameworkLabel(pkg.type)}
+ <span className="ml-1">{(pkg.status || "unknown").replace(/_/g, " ")}</span> </Badge> </div> <CardDescription className="flex flex-row items-center gap-2 flex-wrap"> <Badge variant="outline" className="text-xs"> <Shield className="w-3 h-3 mr-1" /> {getFrameworkLabel(pkg.type)}
  </Badge> </CardDescription> </CardHeader> <CardContent className="space-y-3"> {pkg.auditPeriodStart && pkg.auditPeriodEnd && (
  <div className="flex items-center gap-2 text-sm text-muted-foreground"> <CalendarIcon className="w-4 h-4" /> <span> {format(new Date(pkg.auditPeriodStart), "MMM d, yyyy")} -{" "}
  {format(new Date(pkg.auditPeriodEnd), "MMM d, yyyy")}
