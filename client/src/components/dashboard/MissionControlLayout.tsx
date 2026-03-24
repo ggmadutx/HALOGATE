@@ -6,6 +6,7 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 import { MegaDrawer } from "@/components/navigation/MegaDrawer";
+import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { Button } from "@/components/ui/button";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import {
@@ -14,8 +15,9 @@ import {
   ChevronRight,
   Search,
   Home,
-  Menu,
   Share2,
+  PanelLeftClose,
+  PanelLeft,
 } from "lucide-react";
 import { ShareAccessDialog } from "@/components/share/ShareAccessDialog";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
@@ -24,8 +26,6 @@ import {
   domainMeta,
   type FeatureDomain,
 } from "@/lib/featureRegistry";
-import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
-import NextSteps from "@/components/navigation/NextSteps";
 import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
@@ -40,6 +40,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 
 const domainColors: Record<FeatureDomain, string> = {
   blockchain_web3: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
@@ -51,27 +56,20 @@ const domainColors: Record<FeatureDomain, string> = {
 
 interface MissionControlHeaderProps {
   onOpenCommand: () => void;
-  onOpenMegaDrawer: () => void;
   onOpenShareDialog: () => void;
 }
 
-function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDialog }: MissionControlHeaderProps) {
+function MissionControlHeader({ onOpenCommand, onOpenShareDialog }: MissionControlHeaderProps) {
   const { user, isAuthenticated } = useAuth();
   const showAdminLink = isPlatformStaff(user);
   const [location, setLocation] = useLocation();
 
-  // Find current feature
   const currentFeature = featureRegistry.find(f => f.url === location);
-  
-  // Determine if we're on a sub-page (not dashboard or mission control)
   const isSubPage = location !== "/dashboard" && location !== "/mission-control" && location !== "/";
-  
-  // Get domain info for breadcrumb
   const currentDomain = currentFeature?.domain;
   const domainInfo = currentDomain ? domainMeta[currentDomain] : null;
 
   const handleBack = () => {
-    // If we have browser history, go back; otherwise go to dashboard
     if (window.history.length > 1) {
       window.history.back();
     } else {
@@ -80,96 +78,71 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
   };
 
   return (
-    <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50" role="banner">
+    <header className="flex items-center justify-between gap-3 px-3 h-12 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40" role="banner">
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <Tooltip>
-          <TooltipTrigger asChild><Button
-              variant="ghost"
-              size="icon"
-              onClick={onOpenMegaDrawer}
-              data-testid="button-open-mega-drawer"
-              aria-label="Open navigation menu"
-              className="shrink-0"
-            >
-              <Menu className="h-5 w-5" />
-            </Button></TooltipTrigger>
-          <TooltipContent>Navigation Menu</TooltipContent>
-        </Tooltip>
+        <SidebarTrigger data-testid="button-toggle-sidebar" aria-label="Toggle sidebar" className="shrink-0" />
 
         {isSubPage && (
           <Tooltip>
-            <TooltipTrigger asChild><Button
+            <TooltipTrigger asChild>
+              <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleBack}
                 data-testid="button-back"
                 aria-label="Go back"
-                className="shrink-0"
+                className="shrink-0 h-8 w-8"
               >
-                <ChevronLeft className="h-5 w-5" />
-              </Button></TooltipTrigger>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
             <TooltipContent>Go back</TooltipContent>
           </Tooltip>
         )}
 
         <Breadcrumb className="hidden sm:flex min-w-0">
-          <BreadcrumbList className="flex-wrap">
+          <BreadcrumbList className="flex-wrap gap-1">
             <BreadcrumbItem>
-              <BreadcrumbLink asChild><Link href="/mission-control" className="flex items-center gap-1.5">
-                  <img
-                    src={halogateLogoUrl}
-                    alt="Halogate"
-                    className="h-6 w-6 rounded-md object-cover"
-                  />
-                  <span className="hidden md:inline font-medium">Halogate</span>
-                </Link></BreadcrumbLink>
-            </BreadcrumbItem>
-            
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              {location === "/mission-control" || location === "/" ? (
-                <BreadcrumbPage className="flex items-center gap-1.5">
+              <BreadcrumbLink asChild>
+                <Link href="/dashboard" className="flex items-center gap-1.5">
                   <Home className="h-3.5 w-3.5" />
-                  <span>Home</span>
-                </BreadcrumbPage>
-              ) : (
-                <BreadcrumbLink asChild><Link href="/mission-control" className="flex items-center gap-1.5">
-                    <Home className="h-3.5 w-3.5" />
-                    <span>Home</span>
-                  </Link></BreadcrumbLink>
-              )}
+                  <span className="text-sm">Home</span>
+                </Link>
+              </BreadcrumbLink>
             </BreadcrumbItem>
-            
+
             {currentFeature && domainInfo && currentFeature.domain !== "system_services" && currentFeature.id !== "dashboard" && currentFeature.id !== "mission_control" && (
               <>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild><Link 
+                  <BreadcrumbLink asChild>
+                    <Link 
                       href={`/features/${currentFeature.domain}`} 
                       className={cn("flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-md border", domainColors[currentFeature.domain])}
                     >
                       {domainInfo.title}
-                    </Link></BreadcrumbLink>
+                    </Link>
+                  </BreadcrumbLink>
                 </BreadcrumbItem>
               </>
             )}
-            
+
             {currentFeature && currentFeature.id !== "dashboard" && currentFeature.id !== "mission_control" && (
               <>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="truncate max-w-[200px]">
+                  <BreadcrumbPage className="truncate max-w-[200px] text-sm">
                     {currentFeature.shortTitle || currentFeature.title}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               </>
             )}
-            
+
             {!currentFeature && location !== "/dashboard" && location !== "/" && (
               <>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage className="truncate max-w-[200px]">
+                  <BreadcrumbPage className="truncate max-w-[200px] text-sm">
                     {location.split("/").pop()?.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") || "Page"}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
@@ -178,74 +151,55 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Mobile: Show logo > Home > current page */}
         <div className="flex sm:hidden items-center gap-1.5 min-w-0">
-          <Link href="/mission-control">
-            <img
-              src={halogateLogoUrl}
-              alt="Halogate"
-              className="h-7 w-7 rounded-md object-cover shrink-0"
-            />
-          </Link>
-          <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-          {location === "/mission-control" || location === "/" ? (
-            <span className="text-sm font-medium flex items-center gap-1">
-              <Home className="h-3.5 w-3.5" />
-              Home
-            </span>
+          {currentFeature && currentFeature.id !== "dashboard" && currentFeature.id !== "mission_control" ? (
+            <span className="text-sm font-medium truncate">{currentFeature.shortTitle || currentFeature.title}</span>
           ) : (
-            <>
-              <Link href="/mission-control" className="text-sm text-muted-foreground flex items-center gap-1">
-                <Home className="h-3.5 w-3.5" />
-                Home
-              </Link>
-              {currentFeature && currentFeature.id !== "mission_control" && (
-                <>
-                  <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
-                  <span className="text-sm font-medium truncate">{currentFeature.shortTitle || currentFeature.title}</span>
-                </>
-              )}
-            </>
+            <span className="text-sm font-medium">Home</span>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="sm"
-          className="gap-2 text-muted-foreground hidden sm:flex"
+          className="gap-2 text-muted-foreground hidden sm:flex h-8 text-xs"
           onClick={onOpenCommand}
           data-testid="button-open-command"
         >
-          <Search className="h-4 w-4" />
+          <Search className="h-3.5 w-3.5" />
           <span>Search...</span>
-          <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-            <span className="text-xs">{typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'}</span>K
-          </kbd></Button>
+          <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-0.5 rounded border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground">
+            <span>{typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'}</span>K
+          </kbd>
+        </Button>
 
         <Button
           variant="ghost"
           size="icon"
-          className="sm:hidden"
+          className="sm:hidden h-8 w-8"
           onClick={onOpenCommand}
           data-testid="button-open-command-mobile"
           aria-label="Search"
         >
-          <Search className="h-5 w-5" />
+          <Search className="h-4 w-4" />
         </Button>
 
         {isAuthenticated && (
           <Tooltip>
-            <TooltipTrigger asChild><Button
+            <TooltipTrigger asChild>
+              <Button
                 variant="ghost"
                 size="icon"
                 onClick={onOpenShareDialog}
                 data-testid="button-share-access"
                 aria-label="Share platform access"
+                className="h-8 w-8"
               >
-                <Share2 className="h-5 w-5" />
-              </Button></TooltipTrigger>
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
             <TooltipContent>Share Access</TooltipContent>
           </Tooltip>
         )}
@@ -255,12 +209,14 @@ function MissionControlHeader({ onOpenCommand, onOpenMegaDrawer, onOpenShareDial
             asChild
             variant="outline"
             size="sm"
-            className="gap-2"
+            className="gap-1.5 h-8 text-xs"
             data-testid="button-admin-view"
-          ><Link href="/halogate-admin">
-              <Command className="h-4 w-4" />
+          >
+            <Link href="/halogate-admin">
+              <Command className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Admin</span>
-            </Link></Button>
+            </Link>
+          </Button>
         )}
 
         <NotificationBell />
@@ -274,12 +230,11 @@ interface MissionControlLayoutProps {
   children: React.ReactNode;
 }
 
-export function MissionControlLayout({ children }: MissionControlLayoutProps) {
+function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
   const [commandOpen, setCommandOpen] = useState(false);
   const [megaDrawerOpen, setMegaDrawerOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
-  // Listen for Ctrl+K to open command palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
@@ -299,14 +254,12 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
-      <div className="flex flex-col h-screen w-full">
+      <CustomerSidebar onOpenMegaDrawer={() => setMegaDrawerOpen(true)} />
+      <div className="flex flex-col flex-1 overflow-hidden">
         <MissionControlHeader
           onOpenCommand={() => setCommandOpen(true)}
-          onOpenMegaDrawer={() => setMegaDrawerOpen(true)}
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
-        <FeatureDiscoveryBar />
-        <NextSteps />
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}
@@ -314,8 +267,22 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
         </main>
       </div>
       <ShareAccessDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen} />
-      {/* WorkflowContextPanel uses fixed/absolute positioning and renders as overlay */}
       <WorkflowContextPanel />
     </>
+  );
+}
+
+export function MissionControlLayout({ children }: MissionControlLayoutProps) {
+  const sidebarStyle = {
+    "--sidebar-width": "16rem",
+    "--sidebar-width-icon": "3rem",
+  };
+
+  return (
+    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+      <div className="flex h-screen w-full">
+        <MissionControlLayoutInner>{children}</MissionControlLayoutInner>
+      </div>
+    </SidebarProvider>
   );
 }

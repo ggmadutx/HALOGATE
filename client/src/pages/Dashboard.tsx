@@ -30,7 +30,12 @@ import {
  Brain,
  Crown,
  CalendarDays,
- Blocks} from "lucide-react";
+ Blocks,
+ Flame,
+ Trophy,
+ Activity,
+ Sparkles,
+} from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
 import { MilestoneNudge } from "@/components/ui/UpgradeNudge";
@@ -39,30 +44,23 @@ import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { useFeatureAccess, getTierLabel, type PremiumFeature } from "@/hooks/use-entitlements";
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
-import { RealTimeComplianceWidget } from "@/components/dashboard/RealTimeComplianceWidget";
-import { RegulatoryUpdateNotifications } from "@/components/dashboard/RegulatoryUpdateNotifications";
-import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
 import {
  Collapsible,
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
-import OnboardingNudgesWidget from "@/components/guidance/OnboardingNudgesWidget";
-import { TodaysFocusWidget } from "@/components/dashboard/TodaysFocusWidget";
-import { CompliancePostureScore } from "@/components/dashboard/CompliancePostureScore";
-import { ControlEffectivenessRollup } from "@/components/dashboard/ControlEffectivenessRollup";
-import { RiskHeatmap } from "@/components/dashboard/RiskHeatmap";
-import { AuditReadinessIndicator } from "@/components/dashboard/AuditReadinessIndicator";
-import { ComplianceNerveCenter } from "@/components/dashboard/ComplianceNerveCenter";
-import { PredictiveInsightsWidget } from "@/components/dashboard/PredictiveInsightsWidget";
+import { QuickActionsFAB } from "@/components/navigation/QuickActionsFAB";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
-// Human-readable priority labels
 const priorityLabels: Record<string, string> = {
  high: "High",
  medium: "Medium",
  low: "Low"};
 
-// Human-readable deadline type labels
 const deadlineTypeLabels: Record<string, string> = {
  compliance_audit: "Compliance Audit",
  policy_review: "Policy Review",
@@ -73,17 +71,14 @@ const deadlineTypeLabels: Record<string, string> = {
  risk_assessment: "Risk Assessment",
  dsar_deadline: "DSAR Deadline"};
 
-// Format raw type values to human-readable labels
 const formatDeadlineType = (type: string): string => {
  if (deadlineTypeLabels[type]) return deadlineTypeLabels[type];
- // Fallback: convert snake_case to Title Case
  return type
  .split("_")
  .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
  .join(" ");
 };
 
-// Format priority to human-readable label
 const formatPriority = (priority: string): string => {
  return priorityLabels[priority] || priority.charAt(0).toUpperCase() + priority.slice(1);
 };
@@ -116,562 +111,708 @@ const journeyPhases = [
  { id: "verification", label: "Certification", icon: CheckCircle2 },
 ];
 
-const nextActionSuggestions: Record<string, { title: string; description: string; href: string; icon: React.ElementType }> = {
- discovery: {
- title: "Map Your Data Landscape",
- description: "Start by inventorying your data assets to understand",
- href: "/data-inventory",
- icon: Database},
- policy_legal: {
- title: "Build Your Privacy Framework",
- description: "Create essential policies and establish your legal basis",
- href: "/policies",
- icon: FileCheck},
- technical: {
- title: "Implement Security Controls",
- description: "Set up technical safeguards and connect your existing",
- href: "/enterprise-controls",
- icon: Shield},
- operationalization: {
- title: "Operationalize Your Program",
- description: "Configure workflows for DSARs, consent, and vendor management",
- href: "/dsar",
- icon: Zap},
- testing: {
- title: "Validate & Train",
- description: "Run audits and ensure your team is trained",
- href: "/audit-center",
- icon: Target},
- verification: {
- title: "Gather Evidence for Certification",
- description: "Compile your evidence library and prepare for compliance",
- href: "/evidence-library",
- icon: CheckCircle2}};
+function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }) {
+  const radius = (size - 12) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const progress = (score / 100) * circumference;
+  const color = score >= 80 ? "text-emerald-500" : score >= 60 ? "text-amber-500" : "text-red-500";
+  const strokeColor = score >= 80 ? "stroke-emerald-500" : score >= 60 ? "stroke-amber-500" : "stroke-red-500";
 
-function NextActionHero({
- currentPhase,
- overallProgress,
- phaseName}: {
- currentPhase: string;
- overallProgress: number;
- phaseName: string;
+  return (
+    <div className="relative inline-flex items-center justify-center" data-testid="health-score-ring">
+      <svg width={size} height={size} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="6"
+          className="text-muted/30"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference - progress}
+          className={cn(strokeColor, "transition-all duration-1000 ease-out")}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className={cn("text-2xl font-bold tabular-nums", color)} data-testid="text-health-score">{score}</span>
+        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Health</span>
+      </div>
+    </div>
+  );
+}
+
+function StreakCounter({ days }: { days: number }) {
+  if (days <= 0) return null;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/20" data-testid="streak-counter">
+          <Flame className="h-4 w-4 text-orange-500" />
+          <span className="text-sm font-semibold text-orange-600 dark:text-orange-400 tabular-nums">{days}</span>
+          <span className="text-xs text-muted-foreground">day streak</span>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>Consecutive days with no compliance gaps</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ProgressMilestone({ progress, phases, getPhaseProgress }: {
+  progress: number;
+  phases: typeof journeyPhases;
+  getPhaseProgress: (id: string) => number;
 }) {
- const action = nextActionSuggestions[currentPhase] || nextActionSuggestions.discovery;
- const ActionIcon = action.icon;
- const isComplete = overallProgress === 100;
+  const completedPhases = phases.filter(p => getPhaseProgress(p.id) === 100).length;
+  const [isExpanded, setIsExpanded] = useState(false);
 
- if (isComplete) {
- return (
- <Card data-testid="hero-complete"> <CardContent className="p-6"> <div className="flex flex-col sm:flex-row sm:items-center gap-6"> <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/10 shrink-0"> <PartyPopper className="w-7 h-7 text-emerald-500" /> </div> <div className="flex-1 space-y-1"> <h2 className="text-xl font-bold"> Congratulations! Your Program is Complete
- </h2> <p className="text-muted-foreground">You've built a privacy compliance</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-view-reports"><Link href="/reports"> View Reports
- <ArrowRight className="w-4 h-4" /> </Link></Button> </div> </CardContent> </Card> );
- }
-
- return (
- <Card data-testid="hero-next-action"> <CardContent className="p-6"> <div className="flex flex-col gap-6"> <div className="flex flex-col sm:flex-row sm:items-start gap-4"> <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 shrink-0"> <ActionIcon className="w-7 h-7 text-primary" /> </div> <div className="flex-1 space-y-2"> <div className="flex flex-wrap items-center gap-2"> <Badge variant="outline"> <Rocket className="w-3 h-3 mr-1" /> Your Next Step
- </Badge> <span className="text-sm text-muted-foreground">Phase: {phaseName}</span> </div> <h2 className="text-xl font-bold">{action.title}</h2> <p className="text-muted-foreground">{action.description}</p> </div> <Button asChild size="lg" className="gap-2 shrink-0" data-testid="button-continue-journey"><Link href={action.href}> Continue
- <ArrowRight className="w-4 h-4" /> </Link></Button> </div> <div className="space-y-2"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Overall Progress</span> <span className="font-medium">{overallProgress}%</span> </div> <Progress value={overallProgress} className="h-2" /> </div> </div> </CardContent> </Card> );
+  return (
+    <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+      <Card data-testid="card-journey-progress">
+        <CollapsibleTrigger asChild>
+          <CardHeader className="pb-3 cursor-pointer hover:bg-accent/50 transition-colors rounded-t-lg" data-testid="button-toggle-journey">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10">
+                  <Trophy className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-sm font-semibold">Program Journey</CardTitle>
+                  <p className="text-xs text-muted-foreground">{completedPhases}/{phases.length} phases complete</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <Progress value={progress} className="h-2 w-24" />
+                  <span className="text-sm font-medium tabular-nums">{progress}%</span>
+                </div>
+                <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} />
+              </div>
+            </div>
+          </CardHeader>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {phases.map((phase) => {
+                const phaseProgress = getPhaseProgress(phase.id);
+                const isComplete = phaseProgress === 100;
+                const Icon = phase.icon;
+                return (
+                  <div
+                    key={phase.id}
+                    className={cn(
+                      "flex flex-col items-center gap-2 p-3 rounded-lg border transition-all",
+                      isComplete ? "border-emerald-500/30 bg-emerald-500/5" : "border-border"
+                    )}
+                    data-testid={`journey-phase-${phase.id}`}
+                  >
+                    <div className={cn(
+                      "flex items-center justify-center w-8 h-8 rounded-full",
+                      isComplete ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground"
+                    )}>
+                      {isComplete ? <CheckCircle2 className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
+                    </div>
+                    <span className="text-xs font-medium text-center">{phase.label}</span>
+                    <span className="text-[10px] text-muted-foreground tabular-nums">{phaseProgress}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
+  );
 }
 
-function JourneyProgress({
- phases,
- getPhaseProgress,
- currentPhaseId,
- overallProgress}: {
- phases: typeof journeyPhases;
- getPhaseProgress: (id: string) => number;
- currentPhaseId: string;
- overallProgress: number;
-}) {
- const [isExpanded, setIsExpanded] = useState(true);
- const completedPhases = phases.filter(p => getPhaseProgress(p.id) === 100).length;
+function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats; upcomingDeadlines: UpcomingDeadline[] }) {
+  const items: { title: string; description: string; href: string; icon: React.ElementType; priority: "high" | "medium" | "low"; typeLabel?: string }[] = [];
 
- return (
- <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-journey-progress"> <CollapsibleTrigger asChild><CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-journey"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <TrendingUp className="w-4 h-4 text-primary" /> Compliance Journey
- </CardTitle> <div className="flex items-center gap-2"> <Badge variant="secondary" className="text-xs"> {completedPhases}/{phases.length} Complete
- </Badge> <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} /> </div> </div> {!isExpanded && (
- <div className="flex items-center gap-2 mt-2"> <Progress value={overallProgress} className="h-2 flex-1" /> <span className="text-sm font-medium text-muted-foreground">{overallProgress}%</span> </div> )}
- </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-3 pt-0"> {phases.map((phase, index) => {
- const progress = getPhaseProgress(phase.id);
- const isComplete = progress === 100;
- const isCurrent = phase.id === currentPhaseId;
+  if (stats?.openIncidents && stats.openIncidents > 0) {
+    items.push({
+      title: `${stats.openIncidents} Open Incident${stats.openIncidents > 1 ? "s" : ""}`,
+      description: "Review and respond to security incidents",
+      href: "/incident-hub",
+      icon: AlertTriangle,
+      priority: "high"
+    });
+  }
 
- return (
- <div
- key={phase.id}
- className={cn(
- "flex items-center gap-3 p-2 rounded-lg transition-colors duration-200",
- isCurrent && "bg-primary/5"
- )}
- data-testid={`journey-phase-${phase.id}`}
- > <div
- className={cn(
- "flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold shrink-0 transition-all duration-300",
- isComplete && "bg-emerald-500 text-white",
- isCurrent && "bg-primary text-primary-foreground animate-pulse",
- !isComplete && !isCurrent && "bg-muted text-muted-foreground"
- )}
- > {isComplete ? <CheckCircle2 className="w-4 h-4" /> : index + 1}
- </div> <div className="flex-1 min-w-0"> <div className="flex items-center justify-between gap-2"> <span className={`text-sm font-medium truncate ${isComplete ? "text-emerald-600 dark:text-emerald-400" : ""}`}> {phase.label}
- </span> <span className="text-xs text-muted-foreground shrink-0">{progress}%</span> </div> <Progress value={progress} className="h-1.5 mt-1" /> </div> </div> );
- })}
- </CardContent> </CollapsibleContent> </Card> </Collapsible> );
+  if (stats?.activeDsars && stats.activeDsars > 0) {
+    items.push({
+      title: `${stats.activeDsars} Active DSAR${stats.activeDsars > 1 ? "s" : ""}`,
+      description: "Subject access requests awaiting action",
+      href: "/dsar",
+      icon: Users,
+      priority: "medium"
+    });
+  }
+
+  if (stats?.pendingDpias && stats.pendingDpias > 0) {
+    items.push({
+      title: `${stats.pendingDpias} Pending Assessment${stats.pendingDpias > 1 ? "s" : ""}`,
+      description: "Privacy impact assessments need review",
+      href: "/pia",
+      icon: FileCheck,
+      priority: "medium"
+    });
+  }
+
+  if (stats?.trainingCompletion !== undefined && stats.trainingCompletion < 100) {
+    items.push({
+      title: `Training ${stats.trainingCompletion}% Complete`,
+      description: "Complete required privacy training modules",
+      href: "/training",
+      icon: GraduationCap,
+      priority: "low"
+    });
+  }
+
+  upcomingDeadlines.slice(0, 3).forEach((deadline) => {
+    const typeLabel = formatDeadlineType(deadline.type);
+    items.push({
+      title: deadline.title || typeLabel,
+      description: `Due: ${new Date(deadline.dueDate).toLocaleDateString()}`,
+      href: "/compliance-calendar",
+      icon: Clock,
+      priority: deadline.priority,
+      typeLabel
+    });
+  });
+
+  if (items.length === 0) {
+    return (
+      <Card data-testid="card-all-clear" className="border-emerald-500/20">
+        <CardContent className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 shrink-0">
+              <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-emerald-600 dark:text-emerald-400">All Clear</h3>
+              <p className="text-sm text-muted-foreground">No items need immediate attention. Great work!</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const priorityOrder = { high: 0, medium: 1, low: 2 };
+  const sorted = [...items].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+  return (
+    <Card data-testid="card-action-items">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Activity className="w-4 h-4 text-primary" />
+            Action Items
+          </CardTitle>
+          <Badge variant="secondary" className="tabular-nums">{items.length}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-1">
+        {sorted.slice(0, 6).map((item, index) => {
+          const ItemIcon = item.icon;
+          const priorityColors = {
+            high: "border-l-red-500",
+            medium: "border-l-amber-500",
+            low: "border-l-blue-500"
+          };
+          return (
+            <Link href={item.href} key={index}>
+              <div
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-lg border-l-2 hover:bg-accent/50 transition-all group",
+                  priorityColors[item.priority]
+                )}
+                data-testid={`action-item-${index}`}
+              >
+                <div className={cn(
+                  "flex items-center justify-center w-8 h-8 rounded-lg shrink-0",
+                  item.priority === "high" ? "bg-red-500/10 text-red-500"
+                    : item.priority === "medium" ? "bg-amber-500/10 text-amber-500"
+                    : "bg-blue-500/10 text-blue-500"
+                )}>
+                  <ItemIcon className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{item.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {item.typeLabel ? `${item.typeLabel} · ` : ""}{item.description}
+                  </p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </Link>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
 }
 
-function NeedsAttentionCard({
- stats,
- upcomingDeadlines}: {
- stats?: DashboardStats;
- upcomingDeadlines: UpcomingDeadline[];
-}) {
- const attentionItems: { title: string; description: string; href: string; icon: React.ElementType; priority: "high" | "medium" | "low"; typeLabel?: string }[] = [];
+function KeyMetrics({ stats, predictiveAlertCount }: { stats?: DashboardStats; predictiveAlertCount: number }) {
+  const metrics = [
+    {
+      label: "Active DSARs",
+      value: stats?.activeDsars ?? 0,
+      href: "/dsar",
+      icon: Users,
+      color: "text-blue-500",
+      bgColor: "bg-blue-500/10",
+      trend: stats?.activeDsars === 0 ? "None pending" : undefined,
+    },
+    {
+      label: "Open Incidents",
+      value: stats?.openIncidents ?? 0,
+      href: "/incident-hub",
+      icon: AlertTriangle,
+      color: (stats?.openIncidents ?? 0) > 0 ? "text-red-500" : "text-emerald-500",
+      bgColor: (stats?.openIncidents ?? 0) > 0 ? "bg-red-500/10" : "bg-emerald-500/10",
+      trend: stats?.openIncidents === 0 ? "All clear" : undefined,
+    },
+    {
+      label: "Training",
+      value: `${stats?.trainingCompletion ?? 0}%`,
+      href: "/training",
+      icon: GraduationCap,
+      color: "text-violet-500",
+      bgColor: "bg-violet-500/10",
+      trend: "completion",
+    },
+    {
+      label: "Data Assets",
+      value: stats?.dataCategories ?? 0,
+      href: "/data-inventory",
+      icon: Database,
+      color: "text-amber-500",
+      bgColor: "bg-amber-500/10",
+      trend: stats?.dataCategories === 0 ? "Not inventoried" : undefined,
+    },
+    {
+      label: "Early Warnings",
+      value: predictiveAlertCount,
+      href: "/lifecycle",
+      icon: Brain,
+      color: predictiveAlertCount > 0 ? "text-orange-500" : "text-emerald-500",
+      bgColor: predictiveAlertCount > 0 ? "bg-orange-500/10" : "bg-emerald-500/10",
+      trend: predictiveAlertCount === 0 ? "All clear" : "predictive alerts",
+    },
+  ];
 
- if (stats?.openIncidents && stats.openIncidents > 0) {
- attentionItems.push({
- title: `${stats.openIncidents} Open Incident${stats.openIncidents > 1 ? "s" : ""}`,
- description: "Review and respond to security incidents",
- href: "/incident-hub",
- icon: AlertTriangle,
- priority: "high"});
- }
-
- if (stats?.activeDsars && stats.activeDsars > 0) {
- attentionItems.push({
- title: `${stats.activeDsars} Active DSAR${stats.activeDsars > 1 ? "s" : ""}`,
- description: "Subject access requests awaiting action",
- href: "/dsar",
- icon: Users,
- priority: "medium"});
- }
-
- if (stats?.trainingCompletion !== undefined && stats.trainingCompletion < 100) {
- attentionItems.push({
- title: `Training ${stats.trainingCompletion}% Complete`,
- description: "Complete required privacy training modules",
- href: "/training",
- icon: GraduationCap,
- priority: "low"});
- }
-
- upcomingDeadlines.slice(0, 2).forEach((deadline) => {
- const typeLabel = formatDeadlineType(deadline.type);
- attentionItems.push({
- title: deadline.title || typeLabel,
- description: `Due:${new Date(deadline.dueDate).toLocaleDateString()}`,
- href: "/compliance-calendar",
- icon: Clock,
- priority: deadline.priority,
- typeLabel});
- });
-
- if (attentionItems.length === 0) {
- return (
- <Card data-testid="card-all-clear"> <CardContent className="p-6 text-center"> <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full bg-emerald-500/10"> <CheckCircle2 className="w-6 h-6 text-emerald-500" /> </div> <h3 className="font-semibold text-emerald-600 dark:text-emerald-400">All Clear</h3> <p className="text-sm text-muted-foreground mt-1">No items need immediate attention</p> </CardContent> </Card> );
- }
-
- return (
- <Card data-testid="card-needs-attention"> <CardHeader className="pb-3"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <AlertCircle className="w-4 h-4 text-amber-500" /> Needs Attention
- <Badge variant="secondary" className="ml-auto">{attentionItems.length}</Badge> </CardTitle> </CardHeader> <CardContent className="space-y-2"> {attentionItems.slice(0, 4).map((item, index) => {
- const ItemIcon = item.icon;
- const priorityColors = {
- high: "bg-red-500/10 text-red-600 dark:text-red-400",
- medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
- low: "bg-muted text-muted-foreground"};
- return (
- <Link href={item.href} key={index}> <div
- className="flex items-center gap-3 p-3 rounded-lg transition-colors hover-elevate"
- data-testid={`attention-item-${index}`}
- > <div
- className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${
- item.priority === "high"
- ? "bg-red-500/10 text-red-500"
- : item.priority === "medium"
- ? "bg-amber-500/10 text-amber-500"
- : "bg-muted text-muted-foreground"
- }`}
- > <ItemIcon className="w-4 h-4" /> </div> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2"> <p className="text-sm font-medium truncate">{item.title}</p> <Badge variant="outline" className={`text-xs shrink-0 ${priorityColors[item.priority]}`}> {formatPriority(item.priority)}
- </Badge> </div> <p className="text-xs text-muted-foreground truncate"> {item.typeLabel ? `${item.typeLabel} • ` : ""}{item.description}
- </p> </div> <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" /> </div> </Link> );
- })}
- </CardContent> </Card> );
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" data-testid="key-metrics">
+      {metrics.map((metric) => {
+        const Icon = metric.icon;
+        return (
+          <Link href={metric.href} key={metric.label}>
+            <Card className="hover:shadow-md hover:border-primary/20 transition-all cursor-pointer group">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className={cn("flex items-center justify-center w-9 h-9 rounded-lg shrink-0", metric.bgColor)}>
+                    <Icon className={cn("h-4 w-4", metric.color)} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className={cn("text-xl font-bold tabular-nums", metric.color)} data-testid={`metric-${metric.label.toLowerCase().replace(/\s+/g, "-")}`}>
+                      {metric.value}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">{metric.label}</p>
+                  </div>
+                </div>
+                {metric.trend && (
+                  <p className="text-[10px] text-muted-foreground mt-2 truncate">{metric.trend}</p>
+                )}
+              </CardContent>
+            </Card>
+          </Link>
+        );
+      })}
+    </div>
+  );
 }
 
-function QuickStatsRow({ stats, hasData, predictiveAlertCount }: { stats?: DashboardStats; hasData?: boolean; predictiveAlertCount?: number }) {
- // Show actual values when data exists, show "—" placeholder only when explicitly no data
- const getValue = (value: number | undefined, suffix?: string) => {
- if (value === undefined && !hasData) return "—";
- const numValue = value ?? 0;
- return suffix ? `${numValue}${suffix}` : numValue;
- };
-
- const alertCount = predictiveAlertCount ?? 0;
-
- const items = [
- {
- label: "Active DSARs",
- value: getValue(stats?.activeDsars),
- href: "/dsar",
- icon: Users,
- color: "text-blue-500",
- bgColor: "bg-blue-500/10",
- subtitle: stats?.activeDsars === 0 ? "None pending" : undefined},
- {
- label: "Open Incidents",
- value: getValue(stats?.openIncidents),
- href: "/incident-hub",
- icon: AlertTriangle,
- color: stats?.openIncidents ? "text-red-500" : "text-emerald-500",
- bgColor: stats?.openIncidents ? "bg-red-500/10" : "bg-emerald-500/10",
- subtitle: stats?.openIncidents === 0 ? "All clear" : undefined},
- {
- label: "Training",
- value: getValue(stats?.trainingCompletion, "%"),
- href: "/training",
- icon: GraduationCap,
- color: "text-violet-500",
- bgColor: "bg-violet-500/10",
- subtitle: "completion"},
- {
- label: "Data Assets",
- value: getValue(stats?.dataCategories),
- href: "/data-inventory",
- icon: Database,
- color: "text-amber-500",
- bgColor: "bg-amber-500/10",
- subtitle: stats?.dataCategories === 0 ? "Not inventoried" : undefined},
- {
- label: "Early Warnings",
- value: alertCount,
- href: "/lifecycle",
- icon: Brain,
- color: alertCount > 0 ? "text-orange-500" : "text-emerald-500",
- bgColor: alertCount > 0 ? "bg-orange-500/10" : "bg-emerald-500/10",
- subtitle: alertCount === 0 ? "All clear" : "predictive alerts"},
- ];
-
- return (
- <StatGrid columns={5}> {items.map((item) => (
- <RoundedStatCard
- key={item.label}
- label={item.label}
- value={item.value}
- href={item.href}
- icon={item.icon}
- color={item.color}
- bgColor={item.bgColor}
- subtitle={item.subtitle}
- testId={`stat-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
- /> ))}
- </StatGrid> );
-}
-
-// Premium features available for upgrade
-const premiumFeatures: { 
- feature: PremiumFeature; 
- label: string; 
- description: string; 
- href: string; 
- icon: React.ElementType;
- tier: string;
-}[] = [
- { 
- feature: "ai_assistant", 
- label: "AI Compliance Assistant", 
- description: "Get intelligent guidance on compliance questions",
- href: "/ai-assistant",
- icon: Bot,
- tier: "starter"
- },
- { 
- feature: "regulatory_intelligence", 
- label: "Regulatory Intelligence", 
- description: "Track regulatory changes and updates",
- href: "/regulatory-intelligence",
- icon: Brain,
- tier: "starter"
- },
- { 
- feature: "ai_governance", 
- label: "AI Governance", 
- description: "Manage AI risk and EU AI Act compliance",
- href: "/ai-governance",
- icon: Shield,
- tier: "professional"
- },
- { 
- feature: "advanced_workflows", 
- label: "Advanced Workflows", 
- description: "Build custom automation workflows",
- href: "/automation-hub?tab=workflows",
- icon: Workflow,
- tier: "professional"
- },
- { 
- feature: "blockchain_analytics", 
- label: "Blockchain Analytics", 
- description: "Track on-chain data and privacy",
- href: "/blockchain-hub",
- icon: Blocks,
- tier: "professional"
- },
- { 
- feature: "privacy_ops", 
- label: "Privacy Operations Center", 
- description: "Unified privacy operations dashboard",
- href: "/privacy-ops",
- icon: Zap,
- tier: "enterprise"
- },
-];
-
-function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }) {
- const { user } = useAuth();
- const [isExpanded, setIsExpanded] = useState(false);
- 
- // Platform staff see all features as unlocked
- if (isPlatformStaff(user)) {
- return null;
- }
- 
- // Filter to show features that are NOT accessible on the current tier
- const lockedFeatures = premiumFeatures.filter(f => {
- const tierHierarchy = ["diy", "starter", "professional", "enterprise", "custom"];
- const userTierIndex = tierHierarchy.indexOf(subscriptionTier || "diy");
- const featureTierIndex = tierHierarchy.indexOf(f.tier);
- return userTierIndex < featureTierIndex;
- });
- 
- if (lockedFeatures.length === 0) {
- return null;
- }
- 
- // Show only 3 locked features max
- const displayFeatures = lockedFeatures.slice(0, 3);
- 
- return (
- <Collapsible open={isExpanded} onOpenChange={setIsExpanded}> <Card data-testid="card-premium-features"> <CollapsibleTrigger asChild><CardHeader className="pb-3 cursor-pointer hover-elevate rounded-t-lg" data-testid="button-toggle-premium"> <div className="flex items-center justify-between gap-2"> <CardTitle className="text-base font-semibold flex items-center gap-2"> <Crown className="w-4 h-4 text-amber-500" /> Unlock Premium Features
- </CardTitle> <div className="flex items-center gap-2"> <Badge variant="secondary" className="text-xs"> {lockedFeatures.length} Available
- </Badge> <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} /> </div> </div> <CardDescription>Upgrade your plan to access advanced</CardDescription> </CardHeader></CollapsibleTrigger> <CollapsibleContent> <CardContent className="space-y-2 pt-0"> {displayFeatures.map((feature) => {
- const FeatureIcon = feature.icon;
- return (
- <Link href={feature.href} key={feature.feature}> <div
- className="flex items-center gap-3 p-3 rounded-lg transition-colors hover:bg-muted/50 group"
- data-testid={`premium-feature-${feature.feature}`}
- > <div className="flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/10 text-amber-500 shrink-0"> <FeatureIcon className="w-4 h-4" /> </div> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2"> <p className="text-sm font-medium truncate">{feature.label}</p> <Badge variant="secondary" className="text-xs px-1.5 py-0"> {getTierLabel(feature.tier as any)}
- </Badge> </div> <p className="text-xs text-muted-foreground truncate">{feature.description}</p> </div> <Lock className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-amber-500 transition-colors" /> </div> </Link> );
- })}
- <Button variant="outline" className="w-full mt-2" asChild data-testid="button-view-plans"><Link href="/pricing"> View Upgrade Options
- <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> </CardContent> </CollapsibleContent> </Card> </Collapsible> );
+function AIInsightsSummary() {
+  return (
+    <Card data-testid="card-ai-insights">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base font-semibold flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-violet-500" />
+          AI Insights
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <AIRecommendationsWidget />
+      </CardContent>
+    </Card>
+  );
 }
 
 function MicaDeadlineBanner() {
- const micaDeadline = new Date("2026-07-01T00:00:00Z");
- const now = new Date();
- const diffMs = micaDeadline.getTime() - now.getTime();
- const totalDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
- const weeks = Math.floor(totalDays / 7);
- const days = totalDays % 7;
- const isUrgent = totalDays <= 60;
- const isWarning = totalDays <= 120;
+  const micaDeadline = new Date("2026-07-01T00:00:00Z");
+  const now = new Date();
+  const diffMs = micaDeadline.getTime() - now.getTime();
+  const totalDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  const weeks = Math.floor(totalDays / 7);
+  const days = totalDays % 7;
+  const isUrgent = totalDays <= 60;
+  const isWarning = totalDays <= 120;
 
- if (totalDays <= 0) return null;
+  if (totalDays <= 0) return null;
 
- const urgencyClass = isUrgent
-   ? "border-red-500/40 bg-red-500/5 dark:border-red-500/30 dark:bg-red-500/10"
-   : isWarning
-   ? "border-yellow-500/40 bg-yellow-500/5 dark:border-yellow-500/30 dark:bg-yellow-500/10"
-   : "border-blue-500/30 bg-blue-500/5 dark:border-blue-500/20 dark:bg-blue-500/10";
+  const urgencyClass = isUrgent
+    ? "border-red-500/40 bg-red-500/5 dark:border-red-500/30 dark:bg-red-500/10"
+    : isWarning
+    ? "border-yellow-500/40 bg-yellow-500/5 dark:border-yellow-500/30 dark:bg-yellow-500/10"
+    : "border-blue-500/30 bg-blue-500/5 dark:border-blue-500/20 dark:bg-blue-500/10";
 
- const textClass = isUrgent
-   ? "text-red-700 dark:text-red-400"
-   : isWarning
-   ? "text-yellow-700 dark:text-yellow-400"
-   : "text-blue-700 dark:text-blue-400";
+  const numberClass = isUrgent
+    ? "text-red-600 dark:text-red-400"
+    : isWarning
+    ? "text-yellow-600 dark:text-yellow-400"
+    : "text-blue-600 dark:text-blue-400";
 
- const numberClass = isUrgent
-   ? "text-red-600 dark:text-red-400"
-   : isWarning
-   ? "text-yellow-600 dark:text-yellow-400"
-   : "text-blue-600 dark:text-blue-400";
+  return (
+    <div className={`flex items-center justify-between gap-4 p-3 rounded-lg border ${urgencyClass}`} data-testid="banner-mica-deadline">
+      <div className="flex items-center gap-3">
+        <div className={`flex items-center justify-center w-8 h-8 rounded-full ${isUrgent ? "bg-red-500/10" : isWarning ? "bg-yellow-500/10" : "bg-blue-500/10"}`}>
+          {isUrgent ? <AlertTriangle className={`w-4 h-4 ${numberClass}`} /> : <Shield className={`w-4 h-4 ${numberClass}`} />}
+        </div>
+        <div>
+          <p className={`text-sm font-medium ${numberClass}`} data-testid="text-mica-deadline-label">MiCA Deadline</p>
+          <p className="text-xs text-muted-foreground">July 1, 2026</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="text-right">
+          <p className={`text-lg font-bold tabular-nums ${numberClass}`} data-testid="text-mica-days-remaining">{totalDays}</p>
+          <p className="text-[10px] text-muted-foreground">{weeks}w {days}d</p>
+        </div>
+        <Button size="sm" variant={isUrgent ? "destructive" : "outline"} className="h-8 text-xs" data-testid="button-mica-readiness" asChild>
+          <Link href="/casp-licensing">Check <ArrowRight className="w-3 h-3 ml-1" /></Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
 
- return (
-   <div className={`flex items-center justify-between gap-4 p-4 rounded-lg border ${urgencyClass}`} data-testid="banner-mica-deadline">
-     <div className="flex items-center gap-3">
-       <div className={`flex items-center justify-center w-10 h-10 rounded-full ${isUrgent ? "bg-red-500/10" : isWarning ? "bg-yellow-500/10" : "bg-blue-500/10"}`}>
-         {isUrgent ? <AlertTriangle className={`w-5 h-5 ${numberClass}`} /> : <Shield className={`w-5 h-5 ${numberClass}`} />}
-       </div>
-       <div>
-         <p className={`text-sm font-semibold ${textClass}`} data-testid="text-mica-deadline-label">MiCA Absolute Compliance Deadline</p>
-         <p className="text-xs text-muted-foreground">EU Markets in Crypto-Assets Regulation — July 1, 2026</p>
-       </div>
-     </div>
-     <div className="flex items-center gap-4">
-       <div className="text-right">
-         <p className={`text-2xl font-bold tabular-nums ${numberClass}`} data-testid="text-mica-days-remaining">{totalDays}</p>
-         <p className="text-xs text-muted-foreground">{weeks}w {days}d remaining</p>
-       </div>
-       <Button size="sm" variant={isUrgent ? "destructive" : "outline"} data-testid="button-mica-readiness" asChild><Link href="/casp-licensing">Check Readiness <ArrowRight className="w-3 h-3 ml-1" /></Link></Button>
-     </div>
-   </div>
- );
+const premiumFeatures: {
+  feature: PremiumFeature;
+  label: string;
+  description: string;
+  href: string;
+  icon: React.ElementType;
+  tier: string;
+}[] = [
+  { feature: "ai_assistant", label: "AI Compliance Assistant", description: "Get intelligent guidance on compliance questions", href: "/ai-assistant", icon: Bot, tier: "starter" },
+  { feature: "regulatory_intelligence", label: "Regulatory Intelligence", description: "Track regulatory changes and updates", href: "/regulatory-intelligence", icon: Brain, tier: "starter" },
+  { feature: "ai_governance", label: "AI Governance", description: "Manage AI risk and EU AI Act compliance", href: "/ai-governance", icon: Shield, tier: "professional" },
+  { feature: "advanced_workflows", label: "Advanced Workflows", description: "Build custom automation workflows", href: "/automation-hub?tab=workflows", icon: Workflow, tier: "professional" },
+  { feature: "blockchain_analytics", label: "Blockchain Analytics", description: "Track on-chain data and privacy", href: "/blockchain-hub", icon: Blocks, tier: "professional" },
+  { feature: "privacy_ops", label: "Privacy Operations Center", description: "Unified privacy operations dashboard", href: "/privacy-ops", icon: Zap, tier: "enterprise" },
+];
+
+function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }) {
+  const { user } = useAuth();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  if (isPlatformStaff(user)) return null;
+
+  const lockedFeatures = premiumFeatures.filter(f => {
+    const tierHierarchy = ["diy", "starter", "professional", "enterprise", "custom"];
+    const userTierIndex = tierHierarchy.indexOf(subscriptionTier || "diy");
+    const featureTierIndex = tierHierarchy.indexOf(f.tier);
+    return userTierIndex < featureTierIndex;
+  });
+
+  if (lockedFeatures.length === 0) return null;
+
+  const displayFeatures = lockedFeatures.slice(0, 3);
+
+  return (
+    <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+      <Card data-testid="card-premium-features">
+        <CollapsibleTrigger asChild>
+          <CardHeader className="pb-3 cursor-pointer hover:bg-accent/50 transition-colors rounded-t-lg" data-testid="button-toggle-premium">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Crown className="w-4 h-4 text-amber-500" />
+                Unlock Premium
+              </CardTitle>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs">{lockedFeatures.length}</Badge>
+                <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} />
+              </div>
+            </div>
+          </CardHeader>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <CardContent className="space-y-2 pt-0">
+            {displayFeatures.map((feature) => {
+              const FeatureIcon = feature.icon;
+              return (
+                <Link href={feature.href} key={feature.feature}>
+                  <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent/50 transition-colors group" data-testid={`premium-feature-${feature.feature}`}>
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 shrink-0">
+                      <FeatureIcon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{feature.label}</p>
+                      <p className="text-xs text-muted-foreground truncate">{feature.description}</p>
+                    </div>
+                    <Lock className="w-4 h-4 text-muted-foreground shrink-0 group-hover:text-amber-500 transition-colors" />
+                  </div>
+                </Link>
+              );
+            })}
+            <Button variant="outline" className="w-full mt-2" asChild data-testid="button-view-plans">
+              <Link href="/pricing">View Plans <ArrowRight className="w-4 h-4 ml-2" /></Link>
+            </Button>
+          </CardContent>
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
+  );
 }
 
 export default function Dashboard() {
- const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
- 
- const dashboardTour = useTour({
- tourId: tourConfigs.dashboard.id,
- steps: tourConfigs.dashboard.steps,
- autoStart: true});
+  const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
 
- const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
- queryKey: ["/api/dashboard/stats"]});
+  const dashboardTour = useTour({
+    tourId: tourConfigs.dashboard.id,
+    steps: tourConfigs.dashboard.steps,
+    autoStart: true
+  });
 
- const { data: predictiveData } = useQuery<{ tasks: any[]; summary: Record<string, number> }>({
- queryKey: ["/api/predictive/insights"]});
- const predictiveAlertCount = predictiveData?.tasks?.length ?? 0;
+  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
+    queryKey: ["/api/dashboard/stats"]
+  });
 
- const { data: roadmapTasks } = useQuery<RoadmapTask[]>({
- queryKey: ["/api/roadmap"]});
+  const { data: predictiveData } = useQuery<{ tasks: any[]; summary: Record<string, number> }>({
+    queryKey: ["/api/predictive/insights"]
+  });
+  const predictiveAlertCount = predictiveData?.tasks?.length ?? 0;
 
- const { data: orgProfile } = useQuery<OrgProfile>({
- queryKey: ["/api/org-profile"]});
+  const { data: roadmapTasks } = useQuery<RoadmapTask[]>({
+    queryKey: ["/api/roadmap"]
+  });
 
- const dismissNudgePermanentlyMutation = useMutation({
- mutationFn: async () => {
- return apiRequest("POST", "/api/org-profile/dismiss-nudge-permanently", { nudgeId: "milestone_celebration" });
- },
- onSuccess: () => {
- queryClient.invalidateQueries({ queryKey: ["/api/org-profile"] });
- setShowMilestoneNudge(false);
- }});
+  const { data: orgProfile } = useQuery<OrgProfile>({
+    queryKey: ["/api/org-profile"]
+  });
 
- const recordNudgeShownMutation = useMutation({
- mutationFn: async () => {
- return apiRequest("POST", "/api/org-profile/nudge-shown");
- },
- onSuccess: () => {
- queryClient.invalidateQueries({ queryKey: ["/api/org-profile"] });
- }});
+  const dismissNudgePermanentlyMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/org-profile/dismiss-nudge-permanently", { nudgeId: "milestone_celebration" });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/org-profile"] });
+      setShowMilestoneNudge(false);
+    }
+  });
 
- const getPhaseProgress = (phaseId: string) => {
- if (!roadmapTasks) return 0;
- const phaseTasks = roadmapTasks.filter((t) => t.phase === phaseId);
- if (phaseTasks.length === 0) return 0;
- const completed = phaseTasks.filter((t) => t.isCompleted).length;
- return Math.round((completed / phaseTasks.length) * 100);
- };
+  const recordNudgeShownMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/org-profile/nudge-shown");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/org-profile"] });
+    }
+  });
 
- const currentPhaseIndex = journeyPhases.findIndex((phase) => getPhaseProgress(phase.id) < 100);
- const currentPhase = currentPhaseIndex >= 0 ? journeyPhases[currentPhaseIndex] : journeyPhases[journeyPhases.length - 1];
- const overallProgress = Math.round(
- journeyPhases.reduce((acc, phase) => acc + getPhaseProgress(phase.id), 0) / journeyPhases.length
- );
+  const getPhaseProgress = (phaseId: string) => {
+    if (!roadmapTasks) return 0;
+    const phaseTasks = roadmapTasks.filter((t) => t.phase === phaseId);
+    if (phaseTasks.length === 0) return 0;
+    const completed = phaseTasks.filter((t) => t.isCompleted).length;
+    return Math.round((completed / phaseTasks.length) * 100);
+  };
 
- const isDIYTier = orgProfile?.onboardingMode === "manual" && orgProfile?.subscriptionTier === "diy";
- const policiesCount = orgProfile?.regulations?.length || 0;
- const regulationsCount = orgProfile?.regulations?.length || 0;
+  const currentPhaseIndex = journeyPhases.findIndex((phase) => getPhaseProgress(phase.id) < 100);
+  const currentPhase = currentPhaseIndex >= 0 ? journeyPhases[currentPhaseIndex] : journeyPhases[journeyPhases.length - 1];
+  const overallProgress = Math.round(
+    journeyPhases.reduce((acc, phase) => acc + getPhaseProgress(phase.id), 0) / journeyPhases.length
+  );
 
- const accountAge = orgProfile?.createdAt
- ? (new Date().getTime() - new Date(orgProfile.createdAt).getTime()) / (1000 * 60 * 60 * 24)
- : 0;
- const nudgeGracePeriodPassed = accountAge >= 7;
+  const isDIYTier = orgProfile?.onboardingMode === "manual" && orgProfile?.subscriptionTier === "diy";
+  const policiesCount = orgProfile?.regulations?.length || 0;
+  const regulationsCount = orgProfile?.regulations?.length || 0;
 
- const lastNudgeShown = orgProfile?.lastNudgeShownAt ? new Date(orgProfile.lastNudgeShownAt) : null;
- const hoursSinceLastNudge = lastNudgeShown
- ? (new Date().getTime() - lastNudgeShown.getTime()) / (1000 * 60 * 60)
- : Infinity;
- const nudgeCooldownPassed = hoursSinceLastNudge >= 24;
+  const accountAge = orgProfile?.createdAt
+    ? (new Date().getTime() - new Date(orgProfile.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+    : 0;
+  const nudgeGracePeriodPassed = accountAge >= 7;
 
- const shouldShowMilestoneNudge =
- isDIYTier &&
- showMilestoneNudge &&
- policiesCount >= 5 &&
- nudgeGracePeriodPassed &&
- nudgeCooldownPassed &&
- !orgProfile?.nudgesDismissedPermanently?.includes("milestone_celebration");
+  const lastNudgeShown = orgProfile?.lastNudgeShownAt ? new Date(orgProfile.lastNudgeShownAt) : null;
+  const hoursSinceLastNudge = lastNudgeShown
+    ? (new Date().getTime() - lastNudgeShown.getTime()) / (1000 * 60 * 60)
+    : Infinity;
+  const nudgeCooldownPassed = hoursSinceLastNudge >= 24;
 
- const upcomingDeadlines = useMemo((): UpcomingDeadline[] => {
- if (!predictiveData?.tasks) return [];
- return predictiveData.tasks
- .filter((t: any) => t.dueDate)
- .slice(0, 5)
- .map((t: any) => ({
- id: t.id ?? t.sourceEntityType,
- title: t.title,
- dueDate: t.dueDate as string,
- type: t.sourceEntityType ?? "compliance_audit",
- priority: (t.priority === "critical" ? "high" : t.priority) as "high" | "medium" | "low"}));
- }, [predictiveData]);
+  const shouldShowMilestoneNudge =
+    isDIYTier &&
+    showMilestoneNudge &&
+    policiesCount >= 5 &&
+    nudgeGracePeriodPassed &&
+    nudgeCooldownPassed &&
+    !orgProfile?.nudgesDismissedPermanently?.includes("milestone_celebration");
 
- const { user } = useAuth();
+  const upcomingDeadlines = useMemo((): UpcomingDeadline[] => {
+    if (!predictiveData?.tasks) return [];
+    return predictiveData.tasks
+      .filter((t: any) => t.dueDate)
+      .slice(0, 5)
+      .map((t: any) => ({
+        id: t.id ?? t.sourceEntityType,
+        title: t.title,
+        dueDate: t.dueDate as string,
+        type: t.sourceEntityType ?? "compliance_audit",
+        priority: (t.priority === "critical" ? "high" : t.priority) as "high" | "medium" | "low"
+      }));
+  }, [predictiveData]);
 
- const formattedDate = useMemo(() => {
- const now = new Date();
- return now.toLocaleDateString("en-US", {
- weekday: "long",
- year: "numeric",
- month: "long",
- day: "numeric"});
- }, []);
+  const { user } = useAuth();
 
- const greeting = useMemo(() => {
- const name = user?.firstName || user?.email?.split("@")[0];
- return name ? `Welcome back, ${name}` : "Welcome back";
- }, [user?.firstName, user?.email]);
+  const formattedDate = useMemo(() => {
+    const now = new Date();
+    return now.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+  }, []);
 
- if (statsLoading) {
- return (
- <div className="space-y-6" data-testid="page-dashboard-loading"> <div className="space-y-1"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-5 w-48" /> </div> <Skeleton className="h-40 w-full rounded-xl" /> <div className="grid gap-4 sm:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
- <Skeleton key={i} className="h-32 rounded-xl" /> ))}
- </div> <div className="grid gap-6 lg:grid-cols-3"> <Skeleton className="h-64 lg:col-span-2 rounded-xl" /> <Skeleton className="h-64 rounded-xl" /> </div> <Skeleton className="h-72 rounded-xl" /> </div> );
- }
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    const timeGreeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    const name = user?.firstName || user?.email?.split("@")[0];
+    return name ? `${timeGreeting}, ${name}` : timeGreeting;
+  }, [user?.firstName, user?.email]);
 
- return (
- <div className="space-y-6" data-testid="page-dashboard"> <GuidedTour
- isActive={dashboardTour.isActive}
- currentStep={dashboardTour.currentStep}
- currentStepData={dashboardTour.currentStepData}
- totalSteps={dashboardTour.totalSteps}
- onNext={dashboardTour.nextStep}
- onPrev={dashboardTour.prevStep}
- onSkip={dashboardTour.skipTour}
- onEnd={dashboardTour.endTour}
- /> <div className="flex items-center justify-between gap-4" data-tour-step="dashboard-overview"> <div> <h1 className="text-2xl font-semibold" data-testid="text-welcome-greeting">{greeting}</h1> <div className="flex items-center gap-2 mt-1"> <CalendarDays className="w-4 h-4 text-muted-foreground" /> <p className="text-sm text-muted-foreground" data-testid="text-current-date"> {formattedDate}
- </p> </div> </div> <RestartTourButton
- isCompleted={dashboardTour.isCompleted}
- onRestart={dashboardTour.restartTour}
- /> </div> <MicaDeadlineBanner /> <div data-tour-step="dashboard-getting-started"> <NextActionHero
- currentPhase={currentPhase.id}
- overallProgress={overallProgress}
- phaseName={currentPhase.label}
- /> </div> {shouldShowMilestoneNudge && (
- <MilestoneNudge
- policiesCount={policiesCount}
- regulationsCount={regulationsCount}
- onDismiss={() => {
- recordNudgeShownMutation.mutate();
- setShowMilestoneNudge(false);
- }}
- onPermanentDismiss={() => {
- recordNudgeShownMutation.mutate();
- dismissNudgePermanentlyMutation.mutate();
- }}
- /> )}
+  const healthScore = useMemo(() => {
+    if (!stats) return 0;
+    let score = 70;
+    if (stats.openIncidents === 0) score += 10;
+    if (stats.activeDsars === 0) score += 5;
+    if (stats.trainingCompletion >= 80) score += 10;
+    if (stats.dataCategories > 0) score += 5;
+    score = Math.min(100, Math.max(0, score + (overallProgress > 50 ? 5 : 0)));
+    return score;
+  }, [stats, overallProgress]);
 
- <div data-tour-step="dashboard-widgets"> <QuickStatsRow stats={stats} hasData={!!stats} predictiveAlertCount={predictiveAlertCount} /> </div> <ComplianceNerveCenter /> <PredictiveInsightsWidget /> <RegulatoryUpdateNotifications /> <TodaysFocusWidget /> {/* Show onboarding nudges for users who haven't completed setup */}
- {overallProgress < 100 && (
- <div className="grid gap-6 lg:grid-cols-3"> <div className="lg:col-span-2"> <AIRecommendationsWidget /> </div> <OnboardingNudgesWidget /> </div> )}
+  const streakDays = useMemo(() => {
+    if (!stats) return 0;
+    if (stats.openIncidents > 0) return 0;
+    const baseDate = orgProfile?.createdAt ? new Date(orgProfile.createdAt) : new Date();
+    const daysSinceCreation = Math.floor((Date.now() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.min(daysSinceCreation, 365);
+  }, [stats, orgProfile?.createdAt]);
 
- {/* Show AI recommendations for completed users */}
- {overallProgress >= 100 && (
- <AIRecommendationsWidget /> )}
+  if (statsLoading) {
+    return (
+      <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard-loading">
+        <div className="flex items-center justify-between">
+          <div className="space-y-1">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <Skeleton className="h-24 w-24 rounded-full" />
+        </div>
+        <div className="grid gap-3 grid-cols-5">
+          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <Skeleton className="h-64 lg:col-span-3 rounded-xl" />
+          <Skeleton className="h-64 lg:col-span-2 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
 
- <div className="grid gap-6 lg:grid-cols-3" data-tour-step="dashboard-compliance"> <div className="lg:col-span-2"> <RealTimeComplianceWidget orgId={orgProfile?.id} /> </div> <NeedsAttentionCard stats={stats} upcomingDeadlines={upcomingDeadlines} /> </div> <div data-tour-step="dashboard-actions"> <JourneyProgress
- phases={journeyPhases}
- getPhaseProgress={getPhaseProgress}
- currentPhaseId={currentPhase.id}
- overallProgress={overallProgress}
- /> </div> <div className="space-y-4" data-testid="section-compliance-posture-risk"> <h2 className="text-lg font-semibold flex items-center gap-2"> <Shield className="w-5 h-5 text-primary" /> Compliance Posture & Risk
- </h2> <div className="grid gap-6 lg:grid-cols-3"> <CompliancePostureScore /> <ControlEffectivenessRollup /> <AuditReadinessIndicator /> </div> <RiskHeatmap /> </div> <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} /> </div> );
+  return (
+    <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard">
+      <GuidedTour
+        isActive={dashboardTour.isActive}
+        currentStep={dashboardTour.currentStep}
+        currentStepData={dashboardTour.currentStepData}
+        totalSteps={dashboardTour.totalSteps}
+        onNext={dashboardTour.nextStep}
+        onPrev={dashboardTour.prevStep}
+        onSkip={dashboardTour.skipTour}
+        onEnd={dashboardTour.endTour}
+      />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-tour-step="dashboard-overview">
+        <div className="space-y-1 min-w-0">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight truncate" data-testid="text-welcome-greeting">{greeting}</h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+              <p className="text-sm" data-testid="text-current-date">{formattedDate}</p>
+            </div>
+            <StreakCounter days={streakDays} />
+          </div>
+        </div>
+        <div className="flex items-center gap-4 shrink-0">
+          <HealthScoreRing score={healthScore} />
+          <RestartTourButton
+            isCompleted={dashboardTour.isCompleted}
+            onRestart={dashboardTour.restartTour}
+          />
+        </div>
+      </div>
+
+      <MicaDeadlineBanner />
+
+      {shouldShowMilestoneNudge && (
+        <MilestoneNudge
+          policiesCount={policiesCount}
+          regulationsCount={regulationsCount}
+          onDismiss={() => {
+            recordNudgeShownMutation.mutate();
+            setShowMilestoneNudge(false);
+          }}
+          onPermanentDismiss={() => {
+            recordNudgeShownMutation.mutate();
+            dismissNudgePermanentlyMutation.mutate();
+          }}
+        />
+      )}
+
+      <div data-tour-step="dashboard-widgets">
+        <KeyMetrics stats={stats} predictiveAlertCount={predictiveAlertCount} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-compliance">
+        <div className="lg:col-span-3">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+        </div>
+        <div className="lg:col-span-2 space-y-6">
+          <ProgressMilestone
+            progress={overallProgress}
+            phases={journeyPhases}
+            getPhaseProgress={getPhaseProgress}
+          />
+          <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
+        </div>
+      </div>
+
+      <div data-tour-step="dashboard-actions">
+        <AIInsightsSummary />
+      </div>
+
+      <QuickActionsFAB />
+    </div>
+  );
 }
