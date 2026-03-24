@@ -363,10 +363,11 @@ export function registerGapImplementationRoutes(app: Express) {
         .select()
         .from(vendorRegistry)
         .where(eq(vendorRegistry.orgProfileId, orgProfileId))
-        .orderBy(vendorRegistry.vendorName);
+        .orderBy(vendorRegistry.name);
 
       res.json(vendorList);
-    } catch (error) {
+    } catch (error: any) {
+      logger.error(`[Vendors] List error: ${error.message}`);
       res.status(500).json({ error: "Failed to fetch vendors" });
     }
   }));
@@ -378,12 +379,13 @@ export function registerGapImplementationRoutes(app: Express) {
       if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
 
       const [vendor] = await db
-        .insert(vendors)
+        .insert(vendorRegistry)
         .values({ ...req.body, orgProfileId })
         .returning();
 
       res.json(vendor);
-    } catch (error) {
+    } catch (error: any) {
+      logger.error(`[Vendors] Create error: ${error.message}`);
       res.status(500).json({ error: "Failed to create vendor" });
     }
   }));

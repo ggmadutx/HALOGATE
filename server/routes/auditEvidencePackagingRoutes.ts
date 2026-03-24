@@ -1,6 +1,5 @@
 import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
-import { apiSuccess, apiError } from "../utils/apiResponse";
 import { auditEvidencePackagingService } from "../services/auditEvidencePackagingService";
 import { seedAuditEvidencePackageData } from "../seeds/auditEvidencePackagingSeed";
 import { asyncHandler } from "../asyncHandler";
@@ -12,7 +11,7 @@ function getOrgProfileId(req: Request): string | null {
 
 function requireAuth(req: Request, res: Response): boolean {
   if (!req.isAuthenticated()) {
-    res.status(401).json(apiError("Unauthorized"));
+    res.status(401).json({ error: "Unauthorized" });
     return false;
   }
   return true;
@@ -20,12 +19,17 @@ function requireAuth(req: Request, res: Response): boolean {
 
 async function getOrgId(req: Request, res: Response): Promise<number | null> {
   if (!requireAuth(req, res)) return null;
-  const orgProfileId = getOrgProfileId(req);
-  if (!orgProfileId) {
-    res.status(403).json(apiError("No organization profile found"));
+  const orgProfileIdStr = getOrgProfileId(req);
+  if (!orgProfileIdStr) {
+    res.status(403).json({ error: "No organization profile found" });
     return null;
   }
-  return parseInt(orgProfileId, 10);
+  const orgProfileId = parseInt(orgProfileIdStr, 10);
+  if (isNaN(orgProfileId)) {
+    res.status(400).json({ error: "Invalid organization profile ID" });
+    return null;
+  }
+  return orgProfileId;
 }
 
 export function registerAuditEvidencePackagingRoutes(app: Express): void {
@@ -46,10 +50,10 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
         frameworkScope
       );
 
-      res.json(apiSuccess(result, "Evidence package generated successfully"));
+      res.json({ success: true, data: result });
     } catch (error: any) {
       logger.error(`[AuditEvidencePackaging] Generate error: ${error.message}`);
-      res.status(500).json(apiError("Failed to generate evidence package", error.message));
+      res.status(500).json({ error: "Failed to generate evidence package" });
     }
   }));
 
@@ -59,10 +63,10 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       if (orgProfileId === null) return;
 
       const packages = await auditEvidencePackagingService.getPackages(orgProfileId);
-      res.json(apiSuccess(packages));
+      res.json({ success: true, data: packages });
     } catch (error: any) {
       logger.error(`[AuditEvidencePackaging] List error: ${error.message}`);
-      res.status(500).json(apiError("Failed to list evidence packages", error.message));
+      res.status(500).json({ error: "Failed to list evidence packages" });
     }
   }));
 
@@ -73,13 +77,13 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
 
       const pkg = await auditEvidencePackagingService.getPackageById(req.params.id);
       if (!pkg || pkg.orgProfileId !== orgProfileId) {
-        return res.status(404).json(apiError("Evidence package not found"));
+        return res.status(404).json({ error: "Evidence package not found" });
       }
 
-      res.json(apiSuccess(pkg));
+      res.json({ success: true, data: pkg });
     } catch (error: any) {
       logger.error(`[AuditEvidencePackaging] Get package error: ${error.message}`);
-      res.status(500).json(apiError("Failed to get evidence package", error.message));
+      res.status(500).json({ error: "Failed to get evidence package" });
     }
   }));
 
@@ -90,7 +94,7 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
 
       const result = await auditEvidencePackagingService.getPackageDownload(req.params.id, orgProfileId);
       if (!result) {
-        return res.status(404).json(apiError("Evidence package not found or not ready for download"));
+        return res.status(404).json({ error: "Evidence package not found or not ready for download" });
       }
 
       res.setHeader("Content-Type", "application/json");
@@ -98,7 +102,7 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
       res.json(result);
     } catch (error: any) {
       logger.error(`[AuditEvidencePackaging] Download error: ${error.message}`);
-      res.status(500).json(apiError("Failed to download evidence package", error.message));
+      res.status(500).json({ error: "Failed to download evidence package" });
     }
   }));
 
@@ -109,13 +113,13 @@ export function registerAuditEvidencePackagingRoutes(app: Express): void {
 
       const pkg = await auditEvidencePackagingService.getLatestPackage(orgProfileId);
       if (!pkg) {
-        return res.status(404).json(apiError("No evidence packages found"));
+        return res.status(404).json({ error: "No evidence packages found" });
       }
 
-      res.json(apiSuccess(pkg));
+      res.json({ success: true, data: pkg });
     } catch (error: any) {
       logger.error(`[AuditEvidencePackaging] Latest error: ${error.message}`);
-      res.status(500).json(apiError("Failed to get latest evidence package", error.message));
+      res.status(500).json({ error: "Failed to get latest evidence package" });
     }
   }));
 
