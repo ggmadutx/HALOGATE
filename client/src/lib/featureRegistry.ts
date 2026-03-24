@@ -176,20 +176,20 @@ export const domainMeta: Record<FeatureDomain, { title: string; description: str
     color: "cyan"
   },
   program_core: {
-    title: "Program Core",
-    description: "Essential privacy program management",
+    title: "Privacy & Data Rights",
+    description: "DSARs, consent, policies, data inventory, and incident response",
     icon: Shield,
     color: "blue"
   },
   automation_intelligence: {
-    title: "Automation & Intelligence",
-    description: "AI-powered compliance automation",
+    title: "AI & Automation",
+    description: "AI copilot, governance, workflow automation, and analytics",
     icon: Brain,
     color: "purple"
   },
   governance_evidence: {
-    title: "Governance & Evidence",
-    description: "Audit readiness, certifications, and regulatory filings",
+    title: "Audit & Certification",
+    description: "Audit readiness, evidence, controls, certifications, and regulatory filings",
     icon: Gavel,
     color: "emerald"
   },

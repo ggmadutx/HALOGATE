@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useRoute } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,9 @@ import {
   clusterMeta,
   getFeaturesByDomain,
   searchFeatures,
+  featureRegistry,
   type FeatureDomain,
+  type Feature,
 } from "@/lib/featureRegistry";
 import {
   ArrowRight,
@@ -19,6 +22,8 @@ import {
   ChevronRight,
   LayoutGrid,
   ArrowLeft,
+  Compass,
+  Lightbulb,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +50,118 @@ const domainBg: Record<FeatureDomain, string> = {
   governance_evidence: "bg-emerald-500/10",
   system_services: "bg-slate-500/10",
 };
+
+const FRAMEWORK_FEATURE_MAP: Record<string, string[]> = {
+  "GDPR": ["dsars", "consent", "policies", "crypto_shredding", "data_landscape", "incident_hub"],
+  "UK GDPR": ["dsars", "consent", "policies", "data_landscape", "incident_hub"],
+  "CCPA": ["dsars", "consent", "policies", "data_landscape", "privacy_portal"],
+  "CCPA/CPRA": ["dsars", "consent", "policies", "data_landscape", "privacy_portal"],
+  "MiCA": ["mica_dora", "casp_licensing", "mica_white_papers", "stablecoin_reserves", "market_surveillance"],
+  "DORA": ["mica_dora", "controls_risk", "bcdr_testing", "change_management", "incident_hub"],
+  "ISO 27001": ["audit_hub", "evidence_hub", "controls_risk", "soa", "internal_audit", "management_review", "iso_clause_mapping", "asset_register"],
+  "ISO 27701": ["audit_hub", "evidence_hub", "controls_risk", "iso_clause_mapping", "dsars", "consent"],
+  "SOC 2": ["audit_hub", "evidence_hub", "controls_risk", "remediation_capa", "internal_audit"],
+  "SOC2": ["audit_hub", "evidence_hub", "controls_risk", "remediation_capa", "internal_audit"],
+  "HIPAA": ["healthcare_governance", "incident_hub", "training_competence", "controls_risk", "evidence_hub"],
+  "PCI DSS": ["controls_risk", "vulnerability_management", "change_management", "evidence_hub"],
+  "PCI_DSS": ["controls_risk", "vulnerability_management", "change_management", "evidence_hub"],
+  "NIS2": ["incident_hub", "controls_risk", "vulnerability_management", "bcdr_testing"],
+  "NIS 2": ["incident_hub", "controls_risk", "vulnerability_management", "bcdr_testing"],
+  "SOX": ["sox_compliance", "controls_risk", "change_management", "internal_audit"],
+  "EU AI Act": ["ai_governance", "ai_copilot", "controls_risk"],
+  "AI Governance": ["ai_governance", "ai_copilot", "controls_risk"],
+  "NG-NDPA": ["dsars", "consent", "data_landscape", "incident_hub", "policies"],
+  "KE-DPA": ["dsars", "consent", "data_landscape", "incident_hub"],
+  "ZA-POPIA": ["dsars", "consent", "data_landscape", "incident_hub", "policies"],
+  "LGPD": ["dsars", "consent", "data_landscape", "regulatory_ops"],
+  "FCA SYSC": ["controls_risk", "incident_hub", "internal_audit"],
+  "FCA Crypto": ["mica_dora", "controls_risk", "market_surveillance"],
+  "FCA CASS": ["controls_risk", "evidence_hub"],
+  "UK MLR": ["controls_risk", "incident_hub"],
+  "NIST CSF": ["controls_risk", "evidence_hub", "vulnerability_management", "incident_hub"],
+  "ePrivacy": ["consent", "data_landscape", "policies"],
+};
+
+const DOMAIN_GETTING_STARTED: Record<FeatureDomain, { text: string; featureId: string } | null> = {
+  blockchain_web3: { text: "Start with MiCA & DORA compliance to set up your regulatory foundation", featureId: "mica_dora" },
+  program_core: { text: "Begin with your Data Inventory to map what data you hold and where it flows", featureId: "data_landscape" },
+  automation_intelligence: { text: "Try the AI Copilot to get instant answers to compliance questions", featureId: "ai_copilot" },
+  governance_evidence: { text: "Run a Gap Assessment first to see where you stand", featureId: "controls_risk" },
+  system_services: null,
+};
+
+function useOrgProfile() {
+  return useQuery<any>({ queryKey: ["/api/org-profile"] });
+}
+
+function RecommendedSection() {
+  const { data: orgProfile } = useOrgProfile();
+  const frameworks: string[] = orgProfile?.regulations || [];
+
+  const recommendations = useMemo(() => {
+    if (frameworks.length === 0) return [];
+
+    const featureScores = new Map<string, number>();
+    for (const fw of frameworks) {
+      const mapped = FRAMEWORK_FEATURE_MAP[fw] || [];
+      for (const featureId of mapped) {
+        featureScores.set(featureId, (featureScores.get(featureId) || 0) + 1);
+      }
+    }
+
+    const scored = [...featureScores.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+
+    const results: Feature[] = [];
+    for (const [featureId] of scored) {
+      const feature = featureRegistry.find(f => f.id === featureId);
+      if (feature) results.push(feature);
+    }
+    return results;
+  }, [frameworks]);
+
+  if (recommendations.length === 0) return null;
+
+  return (
+    <div className="mb-8" data-testid="section-recommended">
+      <div className="flex items-center gap-2 mb-4">
+        <Compass className="h-4 w-4 text-primary" />
+        <h2 className="font-semibold text-sm">Recommended for You</h2>
+        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+          Based on {frameworks.length} framework{frameworks.length !== 1 ? "s" : ""}
+        </Badge>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {recommendations.map(feature => {
+          const Icon = feature.icon;
+          return (
+            <Link key={feature.id} href={feature.url}>
+              <Card
+                className="border bg-card hover:bg-accent/50 hover:shadow-sm transition-all duration-200 cursor-pointer group h-full"
+                data-testid={`card-recommended-${feature.id}`}
+              >
+                <CardContent className="p-4 flex items-start gap-3">
+                  <div className={cn("h-9 w-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5", domainBg[feature.domain])}>
+                    {Icon && <Icon className={cn("h-4 w-4", domainAccents[feature.domain])} />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-medium text-sm">{feature.shortTitle}</span>
+                      {feature.new && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">New</Badge>}
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{feature.description}</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
+                </CardContent>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function FeatureHubIndex() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,47 +252,51 @@ function FeatureHubIndex() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {domains.map(domain => {
-                const Icon = domainMeta[domain.id as FeatureDomain].icon;
-                return (
-                  <Link key={domain.id} href={`/features/${domain.id}`}>
-                    <Card
-                      className={cn(
-                        "border bg-gradient-to-br transition-all duration-200 cursor-pointer group hover:shadow-md",
-                        domainGradients[domain.id as FeatureDomain]
-                      )}
-                      data-testid={`card-domain-${domain.id}`}
-                    >
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center", domainBg[domain.id as FeatureDomain])}>
-                            {Icon && <Icon className={cn("h-6 w-6", domainAccents[domain.id as FeatureDomain])} />}
+            <>
+              <RecommendedSection />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {domains.map(domain => {
+                  const Icon = domainMeta[domain.id as FeatureDomain].icon;
+                  return (
+                    <Link key={domain.id} href={`/features/${domain.id}`}>
+                      <Card
+                        className={cn(
+                          "border bg-gradient-to-br transition-all duration-200 cursor-pointer group hover:shadow-md",
+                          domainGradients[domain.id as FeatureDomain]
+                        )}
+                        data-testid={`card-domain-${domain.id}`}
+                      >
+                        <CardContent className="p-6">
+                          <div className="flex items-start justify-between mb-4">
+                            <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center", domainBg[domain.id as FeatureDomain])}>
+                              {Icon && <Icon className={cn("h-6 w-6", domainAccents[domain.id as FeatureDomain])} />}
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
-                        </div>
-                        <h2 className="font-semibold text-lg mb-1">{domain.title}</h2>
-                        <p className="text-sm text-muted-foreground mb-4">{domain.description}</p>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                          <span>{domain.clusterCount} categories</span>
-                          <span className="text-border">|</span>
-                          <span>{domain.featureCount} features</span>
-                          {domain.newCount > 0 && (
-                            <>
-                              <span className="text-border">|</span>
-                              <span className="flex items-center gap-1">
-                                <Sparkles className="h-3 w-3 text-amber-500" />
-                                {domain.newCount} new
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
+                          <h2 className="font-semibold text-lg mb-1">{domain.title}</h2>
+                          <p className="text-sm text-muted-foreground mb-4">{domain.description}</p>
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                            <span>{domain.clusterCount} categories</span>
+                            <span className="text-border">|</span>
+                            <span>{domain.featureCount} features</span>
+                            {domain.newCount > 0 && (
+                              <>
+                                <span className="text-border">|</span>
+                                <span className="flex items-center gap-1">
+                                  <Sparkles className="h-3 w-3 text-amber-500" />
+                                  {domain.newCount} new
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -186,6 +307,7 @@ function FeatureHubIndex() {
 function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
   const domain = domainMeta[domainId];
   const DomainIcon = domain?.icon;
+  const gettingStarted = DOMAIN_GETTING_STARTED[domainId];
 
   const clusters = useMemo(() => {
     const domainFeatures = getFeaturesByDomain(domainId);
@@ -196,6 +318,10 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
       return { id: clusterId, ...meta, features: clusterFeatures };
     });
   }, [domainId]);
+
+  const startFeature = gettingStarted
+    ? featureRegistry.find(f => f.id === gettingStarted.featureId)
+    : null;
 
   if (!domain) {
     return (
@@ -232,6 +358,27 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
 
       <div className="flex-1 px-6 py-8">
         <div className="max-w-5xl mx-auto space-y-8">
+          {gettingStarted && startFeature && (
+            <Link href={startFeature.url}>
+              <div
+                className={cn(
+                  "flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all hover:shadow-sm",
+                  "bg-gradient-to-r from-primary/5 to-transparent border-primary/20 hover:border-primary/40"
+                )}
+                data-testid="banner-getting-started"
+              >
+                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <Lightbulb className="h-4 w-4 text-primary" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">Getting Started</p>
+                  <p className="text-xs text-muted-foreground">{gettingStarted.text}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-primary shrink-0" />
+              </div>
+            </Link>
+          )}
+
           {clusters.map(cluster => (
             <div key={cluster.id} data-testid={`section-cluster-${cluster.id}`}>
               <div className="flex items-center gap-2 mb-4">
