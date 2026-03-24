@@ -193,11 +193,10 @@ async function evaluateBreachSentinel(config: Record<string, any>, agentId: stri
   const indicators: BreachIndicator[] = [];
 
   try {
-    const conditions = [];
-    if (orgProfileId) {
-      conditions.push(eq(incidents.orgProfileId, orgProfileId));
-    }
-    conditions.push(or(eq(incidents.status, 'open'), eq(incidents.status, 'investigating')) as any);
+    const statusFilter = or(eq(incidents.status, 'open'), eq(incidents.status, 'investigating'));
+    const whereClause = orgProfileId
+      ? and(eq(incidents.orgProfileId, orgProfileId), statusFilter)
+      : statusFilter;
 
     const recentIncidents = await db.select({
       id: incidents.id,
@@ -209,7 +208,7 @@ async function evaluateBreachSentinel(config: Record<string, any>, agentId: stri
       createdAt: incidents.createdAt,
     })
     .from(incidents)
-    .where(conditions.length > 1 ? and(...conditions) : conditions[0])
+    .where(whereClause)
     .orderBy(desc(incidents.createdAt))
     .limit(10);
 
