@@ -32,7 +32,7 @@ export function createPCIDSSControl(
 
 export const PCI_DSS_RCSA_CONTROLS: RCSAEnhancedControl[] = [
   // ============================================================================
-  // REQUIREMENT 1: INSTALL AND MAINTAIN NETWORK SECURITY CONTROLS (4 Controls)
+  // REQUIREMENT 1: INSTALL AND MAINTAIN NETWORK SECURITY CONTROLS (5 Controls)
   // ============================================================================
 
   createPCIDSSControl({
