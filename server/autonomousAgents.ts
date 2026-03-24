@@ -817,7 +817,7 @@ async function evaluatePolicyMonitor(config: Record<string, any>, agentId: strin
     if (monitoredTypes.includes(g.policyType)) return true;
     if (monitoredTypes.includes('security') && g.policyType.toLowerCase().includes('security')) return true;
     if (monitoredTypes.includes('privacy') && g.policyType.toLowerCase().includes('privacy')) return true;
-    return true;
+    return false;
   });
   const selectedGaps = filteredGaps.slice(0, 3);
   if (selectedGaps.length === 0) return generatedAlerts;
