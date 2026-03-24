@@ -266,6 +266,185 @@ export function TokenLaunchTab() {
  </DialogContent> </Dialog> </div> );
 }
 
+export function BlockchainMaturityAssessment() {
+ const { toast } = useToast();
+
+ type MaturityStatus = "mature" | "expected_to_mature" | "non_mature";
+
+ interface MaturityCriterion {
+   id: string;
+   category: string;
+   criterion: string;
+   description: string;
+   met: boolean;
+   weight: number;
+   evidence: string;
+ }
+
+ const { data, isLoading } = useQuery<{
+   criteria: MaturityCriterion[];
+   overallStatus: MaturityStatus;
+   score: number;
+   exemptionPath: string;
+ }>({
+   queryKey: ["/api/token-launch/maturity-assessment"],
+ });
+
+ const criteria = data?.criteria || [
+   { id: "gov_1", category: "Decentralized Governance", criterion: "No single entity controls >20% governance power", description: "Governance token distribution is sufficiently decentralized", met: false, weight: 20, evidence: "" },
+   { id: "gov_2", category: "Decentralized Governance", criterion: "On-chain governance mechanism operational", description: "Token holders can propose and vote on protocol changes", met: false, weight: 15, evidence: "" },
+   { id: "gov_3", category: "Decentralized Governance", criterion: "Governance participation rate >5%", description: "Active governance engagement from token holder community", met: false, weight: 10, evidence: "" },
+   { id: "net_1", category: "Network Decentralization", criterion: "No single entity operates >33% of validators/nodes", description: "Network consensus is not controlled by a single party", met: false, weight: 20, evidence: "" },
+   { id: "net_2", category: "Network Decentralization", criterion: "Transparent and permissionless consensus", description: "Anyone can participate in block production or validation", met: false, weight: 15, evidence: "" },
+   { id: "fn_1", category: "Functional Maturity", criterion: "Network operational >12 months", description: "The blockchain has been running continuously for at least one year", met: false, weight: 10, evidence: "" },
+   { id: "fn_2", category: "Functional Maturity", criterion: "Primary use is not investment/speculation", description: "The token has demonstrable utility beyond price appreciation", met: false, weight: 10, evidence: "" },
+ ];
+
+ const score = data?.score || 0;
+ const overallStatus = data?.overallStatus || "non_mature";
+
+ const statusLabels: Record<MaturityStatus, { label: string; color: string; bg: string; description: string }> = {
+   mature: { label: "Mature Blockchain", color: "text-green-700 dark:text-green-400", bg: "bg-green-500/10 border-green-500/20", description: "Fully decentralized — treated as digital commodity under CFTC jurisdiction" },
+   expected_to_mature: { label: "Expected to Mature", color: "text-yellow-700 dark:text-yellow-400", bg: "bg-yellow-500/10 border-yellow-500/20", description: "Transitional period — may offer under CLARITY exemption with offering statement" },
+   non_mature: { label: "Non-Mature", color: "text-red-700 dark:text-red-400", bg: "bg-red-500/10 border-red-500/20", description: "Under SEC jurisdiction — full securities registration or exemption required" },
+ };
+
+ const currentStatus = statusLabels[overallStatus];
+ const categories = [...new Set(criteria.map(c => c.category))];
+
+ return (
+   <div className="space-y-6">
+     <div className="p-4 rounded-lg border bg-gradient-to-r from-green-500/5 to-transparent border-green-500/20">
+       <div className="flex items-start gap-3">
+         <Scale className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
+         <div>
+           <p className="text-sm font-medium">CLARITY Act — Blockchain Maturity Classification</p>
+           <p className="text-xs text-muted-foreground mt-0.5">H.R. 3633 classifies blockchains as mature, expected-to-mature, or non-mature. Mature blockchains with decentralized governance are regulated as digital commodities under CFTC. Non-mature blockchains remain under SEC jurisdiction as potential securities.</p>
+         </div>
+       </div>
+     </div>
+
+     <div className="grid gap-4 md:grid-cols-3">
+       <Card className={`border-2 ${overallStatus === "mature" ? "border-green-500/30" : "border-transparent"}`} data-testid="card-maturity-mature">
+         <CardHeader className="pb-2">
+           <CardTitle className="text-sm flex items-center gap-2">
+             <CheckCircle className="h-4 w-4 text-green-600" /> Mature
+           </CardTitle>
+         </CardHeader>
+         <CardContent>
+           <p className="text-xs text-muted-foreground">Fully decentralized governance, CFTC digital commodity classification</p>
+         </CardContent>
+       </Card>
+       <Card className={`border-2 ${overallStatus === "expected_to_mature" ? "border-yellow-500/30" : "border-transparent"}`} data-testid="card-maturity-expected">
+         <CardHeader className="pb-2">
+           <CardTitle className="text-sm flex items-center gap-2">
+             <Clock className="h-4 w-4 text-yellow-600" /> Expected to Mature
+           </CardTitle>
+         </CardHeader>
+         <CardContent>
+           <p className="text-xs text-muted-foreground">Transitional — offering exemption available with $75M cap</p>
+         </CardContent>
+       </Card>
+       <Card className={`border-2 ${overallStatus === "non_mature" ? "border-red-500/30" : "border-transparent"}`} data-testid="card-maturity-non-mature">
+         <CardHeader className="pb-2">
+           <CardTitle className="text-sm flex items-center gap-2">
+             <AlertTriangle className="h-4 w-4 text-red-600" /> Non-Mature
+           </CardTitle>
+         </CardHeader>
+         <CardContent>
+           <p className="text-xs text-muted-foreground">SEC securities jurisdiction, full registration required</p>
+         </CardContent>
+       </Card>
+     </div>
+
+     <Card>
+       <CardHeader>
+         <div className="flex items-center justify-between">
+           <div>
+             <CardTitle className="flex items-center gap-2"><Scale className="h-5 w-5" /> Maturity Assessment Score</CardTitle>
+             <CardDescription>Evaluate decentralization criteria per CLARITY Act maturity framework</CardDescription>
+           </div>
+           <div className="text-right">
+             <div className="text-2xl font-bold" data-testid="text-maturity-score">{score}%</div>
+             <Badge variant="outline" className={`${currentStatus.bg} ${currentStatus.color}`} data-testid="badge-maturity-status">
+               {currentStatus.label}
+             </Badge>
+           </div>
+         </div>
+       </CardHeader>
+       <CardContent>
+         <Progress value={score} className="h-3 mb-6" />
+         <div className="space-y-6">
+           {categories.map(category => (
+             <div key={category}>
+               <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                 {category === "Decentralized Governance" && <Shield className="h-4 w-4 text-blue-600" />}
+                 {category === "Network Decentralization" && <Globe className="h-4 w-4 text-purple-600" />}
+                 {category === "Functional Maturity" && <Rocket className="h-4 w-4 text-orange-600" />}
+                 {category}
+               </h4>
+               <div className="space-y-2">
+                 {criteria.filter(c => c.category === category).map(criterion => (
+                   <div key={criterion.id} className={`flex items-start gap-3 p-3 rounded-md border ${criterion.met ? "bg-green-500/5 border-green-500/20" : "bg-card"}`} data-testid={`criterion-${criterion.id}`}>
+                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${criterion.met ? "bg-green-500 border-green-500" : "border-muted-foreground/30"}`}>
+                       {criterion.met && <CheckCircle className="h-3 w-3 text-white" />}
+                     </div>
+                     <div className="flex-1 min-w-0">
+                       <p className="text-sm font-medium">{criterion.criterion}</p>
+                       <p className="text-xs text-muted-foreground">{criterion.description}</p>
+                     </div>
+                     <Badge variant="secondary" className="text-xs shrink-0">{criterion.weight}pts</Badge>
+                   </div>
+                 ))}
+               </div>
+             </div>
+           ))}
+         </div>
+       </CardContent>
+     </Card>
+
+     <Card>
+       <CardHeader>
+         <CardTitle className="text-sm flex items-center gap-2"><ArrowRight className="h-4 w-4" /> Exemption Path Based on Maturity</CardTitle>
+       </CardHeader>
+       <CardContent>
+         <div className={`p-4 rounded-lg border ${currentStatus.bg}`}>
+           <div className="flex items-start gap-3">
+             {overallStatus === "mature" && <CheckCircle className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />}
+             {overallStatus === "expected_to_mature" && <Clock className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" />}
+             {overallStatus === "non_mature" && <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />}
+             <div>
+               <p className={`text-sm font-medium ${currentStatus.color}`}>{currentStatus.label}</p>
+               <p className="text-xs text-muted-foreground mt-1">{currentStatus.description}</p>
+               {overallStatus === "expected_to_mature" && (
+                 <div className="mt-3 space-y-1.5">
+                   <p className="text-xs font-medium">Available Exemptions:</p>
+                   <div className="flex flex-wrap gap-2">
+                     <Badge variant="outline" className="text-xs">CLARITY Offering Exemption ($75M cap)</Badge>
+                     <Badge variant="outline" className="text-xs">Regulation A+ ($75M max)</Badge>
+                     <Badge variant="outline" className="text-xs">Regulation D (Accredited Investors)</Badge>
+                   </div>
+                 </div>
+               )}
+               {overallStatus === "non_mature" && (
+                 <div className="mt-3 space-y-1.5">
+                   <p className="text-xs font-medium">Required Actions:</p>
+                   <div className="flex flex-wrap gap-2">
+                     <Badge variant="outline" className="text-xs">SEC Registration (Form S-1)</Badge>
+                     <Badge variant="outline" className="text-xs">OR Regulation D Exemption</Badge>
+                     <Badge variant="outline" className="text-xs">OR Regulation A+ Filing</Badge>
+                   </div>
+                 </div>
+               )}
+             </div>
+           </div>
+         </div>
+       </CardContent>
+     </Card>
+   </div>
+ );
+}
+
 function CrossFrameworkMappingView() {
  const { toast } = useToast();
  const [selectedMapping, setSelectedMapping] = useState<CrossFrameworkMapping | null>(null);

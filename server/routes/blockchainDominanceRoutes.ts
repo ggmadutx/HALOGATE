@@ -344,6 +344,109 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // ---------------------------------------------------------------------------
+  // CLARITY Act: US Registration (CFTC/SEC)
+  // ---------------------------------------------------------------------------
+
+  app.get("/api/casp/us-registration", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({ registrations: [], stats: { total: 0, cftc_active: 0, sec_active: 0, provisional: 0, days_remaining: 90 } });
+    } catch (error) {
+      logger.error("Error fetching US registrations:", error);
+      res.status(500).json({ error: "Failed to fetch US registrations" });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // CLARITY Act: BSA/AML Compliance
+  // ---------------------------------------------------------------------------
+
+  app.get("/api/bsa-aml/customers", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({ customers: [], stats: { total: 0, high_risk: 0, pending_kyc: 0, pep_flagged: 0, sanctions_hits: 0 } });
+    } catch (error) {
+      logger.error("Error fetching BSA/AML customers:", error);
+      res.status(500).json({ error: "Failed to fetch customers" });
+    }
+  });
+
+  app.get("/api/bsa-aml/sar-filings", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({ filings: [], stats: { total: 0, pending: 0, submitted: 0, overdue: 0 } });
+    } catch (error) {
+      logger.error("Error fetching SAR filings:", error);
+      res.status(500).json({ error: "Failed to fetch SAR filings" });
+    }
+  });
+
+  app.get("/api/bsa-aml/sanctions", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({ results: [], stats: { total_screened: 0, confirmed_matches: 0, false_positives: 0, pending_review: 0 } });
+    } catch (error) {
+      logger.error("Error fetching sanctions results:", error);
+      res.status(500).json({ error: "Failed to fetch sanctions results" });
+    }
+  });
+
+  app.get("/api/bsa-aml/program-documents", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({ documents: [] });
+    } catch (error) {
+      logger.error("Error fetching program documents:", error);
+      res.status(500).json({ error: "Failed to fetch program documents" });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // CLARITY Act: Blockchain Maturity Assessment
+  // ---------------------------------------------------------------------------
+
+  app.get("/api/token-launch/maturity-assessment", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgId = (req as any).tenantContext?.orgId;
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      res.json({
+        criteria: [
+          { id: "gov_1", category: "Decentralized Governance", criterion: "No single entity controls >20% governance power", description: "Governance token distribution is sufficiently decentralized", met: false, weight: 20, evidence: "" },
+          { id: "gov_2", category: "Decentralized Governance", criterion: "On-chain governance mechanism operational", description: "Token holders can propose and vote on protocol changes", met: false, weight: 15, evidence: "" },
+          { id: "gov_3", category: "Decentralized Governance", criterion: "Governance participation rate >5%", description: "Active governance engagement from token holder community", met: false, weight: 10, evidence: "" },
+          { id: "net_1", category: "Network Decentralization", criterion: "No single entity operates >33% of validators/nodes", description: "Network consensus is not controlled by a single party", met: false, weight: 20, evidence: "" },
+          { id: "net_2", category: "Network Decentralization", criterion: "Transparent and permissionless consensus", description: "Anyone can participate in block production or validation", met: false, weight: 15, evidence: "" },
+          { id: "fn_1", category: "Functional Maturity", criterion: "Network operational >12 months", description: "The blockchain has been running continuously for at least one year", met: false, weight: 10, evidence: "" },
+          { id: "fn_2", category: "Functional Maturity", criterion: "Primary use is not investment/speculation", description: "The token has demonstrable utility beyond price appreciation", met: false, weight: 10, evidence: "" },
+        ],
+        overallStatus: "non_mature",
+        score: 0,
+        exemptionPath: "SEC registration required",
+      });
+    } catch (error) {
+      logger.error("Error fetching maturity assessment:", error);
+      res.status(500).json({ error: "Failed to fetch maturity assessment" });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
   // TIER 1: Market Abuse Surveillance
   // ---------------------------------------------------------------------------
 

@@ -17,7 +17,7 @@ import {
  Building2, Shield, CheckCircle, Clock, AlertTriangle, XCircle, Users,
  Calculator, Globe, Timer, FileCheck, Landmark, ArrowRight, Send,
  Network, Calendar, MapPin, FileText, Percent, Plus, Pencil, Trash2,
- Download, BookOpen, ShieldCheck, RefreshCw} from "lucide-react";
+ Download, BookOpen, ShieldCheck, RefreshCw, Scale, Gavel, Flag} from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -152,6 +152,200 @@ interface OrderBookStats {
  failed: number;
  submittedToNca: number;
  validationRate: number;
+}
+
+function UsRegistrationTab() {
+ const { toast } = useToast();
+
+ interface UsRegistration {
+   id: string;
+   registrationType: "cftc_provisional" | "sec_ats" | "cftc_full" | "sec_broker_dealer";
+   entityName: string;
+   status: "not_started" | "application_filed" | "provisional" | "approved" | "denied" | "expired";
+   filingDate: string | null;
+   provisionalStartDate: string | null;
+   provisionalExpiryDate: string | null;
+   regulatoryBody: "CFTC" | "SEC";
+   registrationNumber: string | null;
+   feesPaid: number;
+   notes: string;
+ }
+
+ const { data, isLoading } = useQuery<{ registrations: UsRegistration[]; stats: { total: number; cftc_active: number; sec_active: number; provisional: number; days_remaining: number } }>({
+   queryKey: ["/api/casp/us-registration"],
+ });
+
+ const registrations = data?.registrations || [];
+ const stats = data?.stats || { total: 0, cftc_active: 0, sec_active: 0, provisional: 0, days_remaining: 90 };
+
+ const statusColors: Record<string, string> = {
+   not_started: "bg-gray-500/10 text-gray-700 dark:text-gray-400",
+   application_filed: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+   provisional: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400",
+   approved: "bg-green-500/10 text-green-700 dark:text-green-400",
+   denied: "bg-red-500/10 text-red-700 dark:text-red-400",
+   expired: "bg-red-500/10 text-red-700 dark:text-red-400",
+ };
+
+ return (
+   <div className="space-y-6">
+     <div className="p-4 rounded-lg border bg-gradient-to-r from-blue-500/5 to-transparent border-blue-500/20">
+       <div className="flex items-start gap-3">
+         <Scale className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+         <div>
+           <p className="text-sm font-medium">CLARITY Act — Dual Registration Requirement</p>
+           <p className="text-xs text-muted-foreground mt-0.5">H.R. 3633 requires digital commodity exchanges to register with the CFTC (provisional 90-day registration) and notify the SEC for ATS operations. Provisional registration allows operations while the full application is being reviewed.</p>
+         </div>
+       </div>
+     </div>
+
+     <div className="grid gap-4 md:grid-cols-4">
+       <Card data-testid="card-us-reg-total">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">Total Registrations</CardTitle>
+           <Flag className="h-4 w-4 text-blue-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold" data-testid="text-us-reg-total">{stats.total}</div></CardContent>
+       </Card>
+       <Card data-testid="card-us-reg-cftc">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">CFTC Active</CardTitle>
+           <Gavel className="h-4 w-4 text-green-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold text-green-600" data-testid="text-us-reg-cftc">{stats.cftc_active}</div></CardContent>
+       </Card>
+       <Card data-testid="card-us-reg-sec">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">SEC Notifications</CardTitle>
+           <Scale className="h-4 w-4 text-purple-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold text-purple-600" data-testid="text-us-reg-sec">{stats.sec_active}</div></CardContent>
+       </Card>
+       <Card data-testid="card-us-reg-provisional">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">Provisional (90-Day)</CardTitle>
+           <Timer className="h-4 w-4 text-yellow-600" />
+         </CardHeader>
+         <CardContent>
+           <div className="text-2xl font-bold text-yellow-600" data-testid="text-us-reg-provisional">{stats.provisional}</div>
+           {stats.provisional > 0 && <p className="text-xs text-muted-foreground">{stats.days_remaining} days remaining</p>}
+         </CardContent>
+       </Card>
+     </div>
+
+     <Card>
+       <CardHeader>
+         <div className="flex items-center justify-between">
+           <div>
+             <CardTitle className="flex items-center gap-2"><Gavel className="h-5 w-5" /> CFTC / SEC Registration Tracker</CardTitle>
+             <CardDescription>Track CFTC provisional registration and SEC ATS notification status per CLARITY Act</CardDescription>
+           </div>
+           <Button data-testid="button-add-us-registration"><Plus className="h-4 w-4 mr-2" />Add Registration</Button>
+         </div>
+       </CardHeader>
+       <CardContent>
+         {isLoading ? (
+           <div className="space-y-3">{[1, 2, 3].map(i => <Skeleton key={i} className="h-12" />)}</div>
+         ) : registrations.length === 0 ? (
+           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+             <Flag className="h-12 w-12 mb-3 opacity-40" />
+             <p className="font-medium">No US registrations</p>
+             <p className="text-sm">CFTC and SEC registration records will appear here</p>
+           </div>
+         ) : (
+           <Table>
+             <TableHeader>
+               <TableRow>
+                 <TableHead>Entity</TableHead>
+                 <TableHead>Regulator</TableHead>
+                 <TableHead>Type</TableHead>
+                 <TableHead>Filed</TableHead>
+                 <TableHead>Provisional Expiry</TableHead>
+                 <TableHead>Reg Number</TableHead>
+                 <TableHead>Fees Paid</TableHead>
+                 <TableHead>Status</TableHead>
+               </TableRow>
+             </TableHeader>
+             <TableBody>
+               {registrations.map(reg => (
+                 <TableRow key={reg.id} data-testid={`row-us-reg-${reg.id}`}>
+                   <TableCell className="font-medium">{reg.entityName}</TableCell>
+                   <TableCell>
+                     <Badge variant="outline" className={reg.regulatoryBody === "CFTC" ? "bg-blue-500/10 text-blue-700 dark:text-blue-400" : "bg-purple-500/10 text-purple-700 dark:text-purple-400"}>
+                       {reg.regulatoryBody}
+                     </Badge>
+                   </TableCell>
+                   <TableCell className="text-sm capitalize">{reg.registrationType.replace(/_/g, " ")}</TableCell>
+                   <TableCell className="text-muted-foreground text-sm">{reg.filingDate ? format(new Date(reg.filingDate), "MMM d, yyyy") : "—"}</TableCell>
+                   <TableCell>
+                     {reg.provisionalExpiryDate ? (
+                       <div className="space-y-1">
+                         <span className="text-sm">{format(new Date(reg.provisionalExpiryDate), "MMM d, yyyy")}</span>
+                         {differenceInDays(new Date(reg.provisionalExpiryDate), new Date()) > 0 && (
+                           <p className="text-xs text-yellow-600">{differenceInDays(new Date(reg.provisionalExpiryDate), new Date())} days left</p>
+                         )}
+                       </div>
+                     ) : "—"}
+                   </TableCell>
+                   <TableCell className="font-mono text-xs">{reg.registrationNumber || "—"}</TableCell>
+                   <TableCell className="text-sm">${reg.feesPaid.toLocaleString()}</TableCell>
+                   <TableCell>
+                     <Badge variant="outline" className={`${statusColors[reg.status]} capitalize`}>{reg.status.replace(/_/g, " ")}</Badge>
+                   </TableCell>
+                 </TableRow>
+               ))}
+             </TableBody>
+           </Table>
+         )}
+       </CardContent>
+     </Card>
+
+     <div className="grid gap-4 md:grid-cols-2">
+       <Card>
+         <CardHeader>
+           <CardTitle className="text-sm flex items-center gap-2"><Gavel className="h-4 w-4 text-blue-600" /> CFTC Registration Path</CardTitle>
+         </CardHeader>
+         <CardContent>
+           <div className="space-y-3">
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-blue-600">1</span></div>
+               <div><p className="text-sm font-medium">File Provisional Registration</p><p className="text-xs text-muted-foreground">Submit Form DCO-PR to CFTC — 90-day provisional period begins</p></div>
+             </div>
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-blue-600">2</span></div>
+               <div><p className="text-sm font-medium">Commence Operations</p><p className="text-xs text-muted-foreground">Begin operations under provisional registration while review is pending</p></div>
+             </div>
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-blue-600">3</span></div>
+               <div><p className="text-sm font-medium">CFTC Review & Approval</p><p className="text-xs text-muted-foreground">Full registration review — comply with ongoing reporting obligations</p></div>
+             </div>
+           </div>
+         </CardContent>
+       </Card>
+       <Card>
+         <CardHeader>
+           <CardTitle className="text-sm flex items-center gap-2"><Scale className="h-4 w-4 text-purple-600" /> SEC ATS Notification Path</CardTitle>
+         </CardHeader>
+         <CardContent>
+           <div className="space-y-3">
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-purple-600">1</span></div>
+               <div><p className="text-sm font-medium">Determine ATS Applicability</p><p className="text-xs text-muted-foreground">Assess if your platform qualifies as an Alternative Trading System under Reg ATS</p></div>
+             </div>
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-purple-600">2</span></div>
+               <div><p className="text-sm font-medium">File Form ATS-N</p><p className="text-xs text-muted-foreground">Submit ATS-N notification to SEC with operational details</p></div>
+             </div>
+             <div className="flex items-start gap-3 p-3 rounded-md border">
+               <div className="w-6 h-6 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0"><span className="text-xs font-bold text-purple-600">3</span></div>
+               <div><p className="text-sm font-medium">Ongoing SEC Reporting</p><p className="text-xs text-muted-foreground">Maintain quarterly reporting and amendment filings as required</p></div>
+             </div>
+           </div>
+         </CardContent>
+       </Card>
+     </div>
+   </div>
+ );
 }
 
 function EsmaOrderBookTab() {
@@ -317,6 +511,7 @@ export default function CaspLicensing() {
  </TabsTrigger> <TabsTrigger value="travel-rule" data-testid="tab-travel-rule"> <Send className="h-4 w-4 mr-2" /> Travel Rule
  </TabsTrigger> <TabsTrigger value="transitional" data-testid="tab-transitional"> <Calendar className="h-4 w-4 mr-2" /> Transitional Deadlines
  </TabsTrigger> <TabsTrigger value="order-book" data-testid="tab-order-book"> <BookOpen className="h-4 w-4 mr-2" /> ESMA Order Book
+ </TabsTrigger> <TabsTrigger value="us-registration" data-testid="tab-us-registration"> <Flag className="h-4 w-4 mr-2" /> US Registration
  </TabsTrigger> </TabsList> <TabsContent value="licenses" className="mt-6"> {licensesLoading ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-64" /> ))}
@@ -411,6 +606,6 @@ export default function CaspLicensing() {
  </TableCell> </TableRow> );
  })}
  </TableBody> </Table> )}
- </CardContent> </Card> </TabsContent> <TabsContent value="order-book" className="mt-6"> <EsmaOrderBookTab /> </TabsContent> </Tabs> {/* Related Tools */}
+ </CardContent> </Card> </TabsContent> <TabsContent value="order-book" className="mt-6"> <EsmaOrderBookTab /> </TabsContent> <TabsContent value="us-registration" className="mt-6"> <UsRegistrationTab /> </TabsContent> </Tabs> {/* Related Tools */}
  <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Explore connected compliance features</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU regulatory compliance</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/enterprise-controls"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-enterprise-controls"> <div><p className="font-medium">Enterprise Controls</p><p className="text-sm text-muted-foreground">Security control management</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/audit-center"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-audit-center"> <div><p className="font-medium">Audit Center</p><p className="text-sm text-muted-foreground">Audit preparation & tracking</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regulator-submissions"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regulator-submissions"> <div><p className="font-medium">Regulatory Filings</p><p className="text-sm text-muted-foreground">Submission management</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
 }

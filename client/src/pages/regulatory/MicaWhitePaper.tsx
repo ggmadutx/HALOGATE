@@ -46,7 +46,12 @@ import {
  AlertCircle,
  BarChart3,
  ArrowRight,
- Download
+ Download,
+ Scale,
+ Flag,
+ Landmark,
+ DollarSign,
+ Send
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -141,7 +146,7 @@ export default function MicaWhitePaper() {
  <Skeleton className="h-7 w-12" /> ) : (
  <div className="text-2xl font-bold" data-testid="text-in-review-count"> {stats.inReview}
  </div> )}
- </CardContent> </Card> </div> <Tabs defaultValue="white-papers" className="w-full space-y-6"> <div className="flex items-center justify-between"> <TabsList> <TabsTrigger value="white-papers" data-testid="tab-white-papers">White Papers</TabsTrigger> <TabsTrigger value="marketing" data-testid="tab-marketing-reviews">Marketing Reviews</TabsTrigger> </TabsList> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-white-paper"> <Plus className="mr-2 h-4 w-4" /> Create New White Paper
+ </CardContent> </Card> </div> <Tabs defaultValue="white-papers" className="w-full space-y-6"> <div className="flex items-center justify-between"> <TabsList> <TabsTrigger value="white-papers" data-testid="tab-white-papers">White Papers</TabsTrigger> <TabsTrigger value="us-offering" data-testid="tab-us-offering"><Flag className="h-4 w-4 mr-1" />US Offering Statements</TabsTrigger> <TabsTrigger value="marketing" data-testid="tab-marketing-reviews">Marketing Reviews</TabsTrigger> </TabsList> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-white-paper"> <Plus className="mr-2 h-4 w-4" /> Create New White Paper
  </Button></DialogTrigger> <DialogContent className="sm:max-w-[425px]"> <DialogHeader> <DialogTitle>New White Paper</DialogTitle> <DialogDescription> Initialize a new MiCA-compliant white paper for your crypto-asset.
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4"> <FormField
  control={form.control}
@@ -189,7 +194,98 @@ export default function MicaWhitePaper() {
  > View Details
  <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" /> </Button> </CardContent> </Card> ))}
  </div> )}
- </TabsContent> <TabsContent value="marketing" className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-1"> <div className="space-y-1"> <CardTitle>Marketing Communication Reviews</CardTitle> <CardDescription>Ensure your marketing materials comply with MiCA Art. 7 disclosure requirements before publication</CardDescription> </div> </CardHeader> <CardContent> {isLoadingReviews ? (
+ </TabsContent> <TabsContent value="us-offering" className="space-y-6">
+     <div className="p-4 rounded-lg border bg-gradient-to-r from-blue-500/5 to-transparent border-blue-500/20">
+       <div className="flex items-start gap-3">
+         <Scale className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+         <div>
+           <p className="text-sm font-medium">CLARITY Act — US Offering Statement Requirements</p>
+           <p className="text-xs text-muted-foreground mt-0.5">H.R. 3633 requires offering statements for digital assets on expected-to-mature blockchains. Maximum $75M offering cap per 12-month period. Must include blockchain maturity disclosure, risk factors, and SEC filing status.</p>
+         </div>
+       </div>
+     </div>
+
+     <div className="grid gap-4 md:grid-cols-4">
+       <Card data-testid="card-offering-total">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">Total Offerings</CardTitle>
+           <FileText className="h-4 w-4 text-blue-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold" data-testid="text-offering-total">0</div></CardContent>
+       </Card>
+       <Card data-testid="card-offering-cap">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">12-Month Cap Used</CardTitle>
+           <DollarSign className="h-4 w-4 text-green-600" />
+         </CardHeader>
+         <CardContent>
+           <div className="text-2xl font-bold" data-testid="text-offering-cap">$0</div>
+           <p className="text-xs text-muted-foreground">of $75M maximum</p>
+         </CardContent>
+       </Card>
+       <Card data-testid="card-offering-filed">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">Filed with SEC</CardTitle>
+           <Send className="h-4 w-4 text-purple-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold" data-testid="text-offering-filed">0</div></CardContent>
+       </Card>
+       <Card data-testid="card-offering-maturity">
+         <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2">
+           <CardTitle className="text-sm font-medium">Maturity Disclosed</CardTitle>
+           <ShieldCheck className="h-4 w-4 text-green-600" />
+         </CardHeader>
+         <CardContent><div className="text-2xl font-bold" data-testid="text-offering-maturity">0</div></CardContent>
+       </Card>
+     </div>
+
+     <Card>
+       <CardHeader>
+         <CardTitle className="flex items-center gap-2"><Landmark className="h-5 w-5" /> US Offering Statement Requirements</CardTitle>
+         <CardDescription>Required elements under CLARITY Act for expected-to-mature blockchain token offerings</CardDescription>
+       </CardHeader>
+       <CardContent>
+         <div className="grid gap-3 md:grid-cols-2">
+           <div className="p-4 rounded-lg border space-y-2">
+             <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-blue-600" /><h4 className="text-sm font-medium">$75M Offering Cap</h4></div>
+             <p className="text-xs text-muted-foreground">Maximum aggregate offering amount of $75 million in any 12-month period under CLARITY exemption. Exceeding this cap requires full SEC registration.</p>
+             <div className="mt-2"><div className="flex items-center justify-between text-xs mb-1"><span className="text-muted-foreground">Cap utilization</span><span className="font-medium">$0 / $75,000,000</span></div></div>
+           </div>
+           <div className="p-4 rounded-lg border space-y-2">
+             <div className="flex items-center gap-2"><Scale className="h-4 w-4 text-green-600" /><h4 className="text-sm font-medium">Maturity Disclosure</h4></div>
+             <p className="text-xs text-muted-foreground">Must disclose blockchain maturity classification (mature/expected-to-mature/non-mature), decentralization metrics, and governance structure in the offering statement.</p>
+           </div>
+           <div className="p-4 rounded-lg border space-y-2">
+             <div className="flex items-center gap-2"><AlertCircle className="h-4 w-4 text-yellow-600" /><h4 className="text-sm font-medium">Risk Factor Disclosure</h4></div>
+             <p className="text-xs text-muted-foreground">Material risk factors including technology risks, regulatory uncertainty, liquidity risks, and potential for reclassification if maturity status changes.</p>
+           </div>
+           <div className="p-4 rounded-lg border space-y-2">
+             <div className="flex items-center gap-2"><Send className="h-4 w-4 text-purple-600" /><h4 className="text-sm font-medium">SEC Filing Status</h4></div>
+             <p className="text-xs text-muted-foreground">Track offering statement filing with the SEC, review status, and any comments or amendments required before the offering can proceed.</p>
+           </div>
+         </div>
+       </CardContent>
+     </Card>
+
+     <Card>
+       <CardHeader>
+         <div className="flex items-center justify-between">
+           <div>
+             <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Offering Statement Registry</CardTitle>
+             <CardDescription>Track US offering statements alongside MiCA white papers</CardDescription>
+           </div>
+           <Button data-testid="button-create-offering"><Plus className="mr-2 h-4 w-4" />Create Offering Statement</Button>
+         </div>
+       </CardHeader>
+       <CardContent>
+         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+           <Flag className="h-12 w-12 mb-3 opacity-40" />
+           <p className="font-medium">No US offering statements</p>
+           <p className="text-sm">Create an offering statement for tokens on expected-to-mature blockchains</p>
+         </div>
+       </CardContent>
+     </Card>
+   </TabsContent> <TabsContent value="marketing" className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-1"> <div className="space-y-1"> <CardTitle>Marketing Communication Reviews</CardTitle> <CardDescription>Ensure your marketing materials comply with MiCA Art. 7 disclosure requirements before publication</CardDescription> </div> </CardHeader> <CardContent> {isLoadingReviews ? (
  <div className="space-y-2"> {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-12 w-full" />)}
  </div> ) : !marketingReviews || marketingReviews.length === 0 ? (
  <div className="py-20 text-center flex flex-col items-center"> <BarChart3 className="h-12 w-12 text-muted-foreground mb-4 opacity-20" /> <h3 className="text-lg font-semibold">No Reviews Found</h3> <p className="text-muted-foreground max-w-sm mx-auto">Marketing communications linked to your white papers will appear here for compliance review.</p> </div> ) : (

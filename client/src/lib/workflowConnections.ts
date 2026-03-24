@@ -80,6 +80,19 @@ export const WORKFLOW_PATHS: WorkflowPath[] = [
     ],
   },
   {
+    id: "clarity_act",
+    name: "CLARITY Act Compliance",
+    domain: "blockchain_web3",
+    description: "US digital asset compliance under the Digital Asset Market Clarity Act (H.R. 3633)",
+    steps: [
+      { featureId: "token_launch", label: "Maturity Assessment", why: "Classify your blockchain as mature, expected-to-mature, or non-mature" },
+      { featureId: "casp_licensing", label: "CFTC/SEC Registration", why: "File CFTC provisional registration and SEC ATS notification" },
+      { featureId: "bsa_aml", label: "BSA/AML Program", why: "Establish BSA compliance program with CDD, SAR filing, and sanctions screening" },
+      { featureId: "mica_white_papers", label: "Offering Statement", why: "Prepare US offering statement with $75M cap and maturity disclosure" },
+      { featureId: "regulatory_intelligence", label: "Track Rulemaking", why: "Monitor SEC-CFTC joint rulemaking milestones and deadlines" },
+    ],
+  },
+  {
     id: "ai_governance",
     name: "AI Governance",
     domain: "automation_intelligence",

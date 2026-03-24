@@ -45,7 +45,7 @@ import {
  Rocket,
  Gift} from "lucide-react";
 import { format } from "date-fns";
-import { TokenLaunchTab } from "./TokenLaunchCompliance";
+import { TokenLaunchTab, BlockchainMaturityAssessment } from "./TokenLaunchCompliance";
 import { AirdropComplianceTab } from "./AirdropCompliance";
 
 interface NFTCollection {
@@ -252,7 +252,7 @@ function NFTTab() {
  </DialogContent> </Dialog> </div> );
 }
 
-const NFT_VALID_TABS = ["nft", "token-launch", "airdrop", "carf-tax"] as const;
+const NFT_VALID_TABS = ["nft", "token-launch", "maturity", "airdrop", "carf-tax"] as const;
 
 export default function NFTCompliance() {
  const [activeTab, handleTabChange] = useTabUrl("/nft-compliance", "nft", NFT_VALID_TABS);
@@ -262,6 +262,7 @@ export default function NFTCompliance() {
  <div className="space-y-6"> <div data-testid="header-nft-compliance"> <h1 className="text-3xl font-semibold" data-testid="title-nft-compliance"> Digital Asset Compliance
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-nft-compliance">Monitor NFT collections, token launches</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-digital-asset-compliance"> <TabsTrigger value="nft" data-testid="tab-nft"> <Image className="h-4 w-4 mr-1" /> NFT Marketplace
  </TabsTrigger> <TabsTrigger value="token-launch" data-testid="tab-token-launch"> <Rocket className="h-4 w-4 mr-1" /> Token Launch
+ </TabsTrigger> <TabsTrigger value="maturity" data-testid="tab-maturity"> <Shield className="h-4 w-4 mr-1" /> Maturity Assessment
  </TabsTrigger> <TabsTrigger value="airdrop" data-testid="tab-airdrop"> <Gift className="h-4 w-4 mr-1" /> Airdrop
- </TabsTrigger> </TabsList> <TabsContent value="nft"> <NFTTab /> </TabsContent> <TabsContent value="token-launch"> <TokenLaunchTab /> </TabsContent> <TabsContent value="airdrop"> <AirdropComplianceTab /> </TabsContent> </Tabs> </div> );
+ </TabsTrigger> </TabsList> <TabsContent value="nft"> <NFTTab /> </TabsContent> <TabsContent value="token-launch"> <TokenLaunchTab /> </TabsContent> <TabsContent value="maturity"> <BlockchainMaturityAssessment /> </TabsContent> <TabsContent value="airdrop"> <AirdropComplianceTab /> </TabsContent> </Tabs> </div> );
 }

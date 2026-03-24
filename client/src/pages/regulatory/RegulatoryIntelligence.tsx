@@ -457,6 +457,68 @@ export default function RegulatoryIntelligence() {
  </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.aicpa.org/resources/article/soc-2" target="_blank" rel="noopener noreferrer" data-testid="link-soc2-info"> <FileText className="h-4 w-4 mr-2" /> SOC 2 Standards (AICPA)
  </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer" data-testid="link-iso27001-info"> <FileText className="h-4 w-4 mr-2" /> ISO 27001 Information
  </a></Button> </CardContent> </Card> </div> {/* Curated Regulatory Change Feed */}
- <RegulatoryChangeFeed /> {/* Related Tools */}
+ <RegulatoryChangeFeed />
+
+ <Card data-testid="card-rulemaking-milestones">
+   <CardHeader>
+     <div className="flex items-center justify-between">
+       <div>
+         <CardTitle className="text-lg flex items-center gap-2"><Zap className="h-5 w-5" /> CLARITY Act Rulemaking Milestones</CardTitle>
+         <CardDescription>SEC-CFTC joint rulemaking deadlines under H.R. 3633 — Digital Asset Market Clarity Act</CardDescription>
+       </div>
+       <Badge variant="outline" className="text-xs"><Zap className="h-3 w-3 mr-1" />H.R. 3633</Badge>
+     </div>
+   </CardHeader>
+   <CardContent>
+     <div className="space-y-4">
+       {[
+         { id: "rm_180", title: "Joint Digital Asset Definition Rules", deadline: "2026-09-20", daysFromEnactment: 180, status: "in_consultation" as const, body: "SEC + CFTC", description: "Define boundaries between digital commodities and digital securities, establish criteria for blockchain maturity classification" },
+         { id: "rm_270", title: "BSA/AML Compliance Framework for Digital Commodity Intermediaries", deadline: "2026-12-19", daysFromEnactment: 270, status: "pending" as const, body: "FinCEN + CFTC", description: "Detailed BSA compliance requirements for CFTC-registered digital commodity exchanges, brokers, and dealers" },
+         { id: "rm_270b", title: "Offering Statement Requirements & Exemptions", deadline: "2026-12-19", daysFromEnactment: 270, status: "pending" as const, body: "SEC", description: "Detailed rules for CLARITY Act offering statements including $75M cap mechanics, maturity disclosure requirements, and filing procedures" },
+         { id: "rm_360", title: "Cross-Border Digital Asset Transfer Rules", deadline: "2027-03-19", daysFromEnactment: 360, status: "pending" as const, body: "SEC + CFTC + FinCEN", description: "Joint rules governing cross-border digital asset transfers, FATF Travel Rule implementation, and international regulatory cooperation" },
+         { id: "rm_360b", title: "Market Structure & Custody Rules", deadline: "2027-03-19", daysFromEnactment: 360, status: "pending" as const, body: "SEC + CFTC", description: "Rules governing custody of digital assets by registered intermediaries, segregation requirements, and customer asset protection" },
+       ].map(milestone => {
+         const daysRemaining = Math.max(0, Math.ceil((new Date(milestone.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+         const progress = Math.min(100, Math.round(((milestone.daysFromEnactment - daysRemaining) / milestone.daysFromEnactment) * 100));
+         const statusConfig = {
+           pending: { label: "Pending", color: "bg-gray-500/10 text-gray-700 dark:text-gray-400", icon: Clock },
+           in_consultation: { label: "In Consultation", color: "bg-purple-500/10 text-purple-700 dark:text-purple-400", icon: Radio },
+           proposed: { label: "Proposed Rule", color: "bg-blue-500/10 text-blue-700 dark:text-blue-400", icon: FileText },
+           finalized: { label: "Finalized", color: "bg-green-500/10 text-green-700 dark:text-green-400", icon: Check },
+         };
+         const s = statusConfig[milestone.status];
+         const StatusIcon = s.icon;
+         return (
+           <div key={milestone.id} className="p-4 rounded-lg border" data-testid={`milestone-${milestone.id}`}>
+             <div className="flex items-start justify-between gap-3 mb-3">
+               <div className="flex-1 min-w-0">
+                 <div className="flex items-center gap-2 flex-wrap">
+                   <h4 className="text-sm font-medium">{milestone.title}</h4>
+                   <Badge variant="outline" className={`text-xs ${s.color}`}><StatusIcon className="h-3 w-3 mr-1" />{s.label}</Badge>
+                 </div>
+                 <p className="text-xs text-muted-foreground mt-1">{milestone.description}</p>
+               </div>
+               <div className="text-right shrink-0">
+                 <p className="text-sm font-medium">{daysRemaining} days</p>
+                 <p className="text-xs text-muted-foreground">{milestone.body}</p>
+               </div>
+             </div>
+             <div className="flex items-center gap-3">
+               <div className="flex-1">
+                 <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                   <span>Day {milestone.daysFromEnactment} deadline</span>
+                   <span>{new Date(milestone.deadline).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                 </div>
+                 <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${progress}%` }} /></div>
+               </div>
+             </div>
+           </div>
+         );
+       })}
+     </div>
+   </CardContent>
+ </Card>
+
+ {/* Related Tools */}
  <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Explore connected compliance features</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/maturity-assessment"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-maturity-assessment"> <div><p className="font-medium">Compliance Analytics</p><p className="text-sm text-muted-foreground">Measure and track compliance maturity</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regional-compliance"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regional-compliance"> <div><p className="font-medium">Regional Compliance</p><p className="text-sm text-muted-foreground">Jurisdiction-specific requirements</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/policy-workspace"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-policy-workspace"> <div><p className="font-medium">Policy Workspace</p><p className="text-sm text-muted-foreground">Draft and manage compliance policies</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU crypto and resilience regulations</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
 }

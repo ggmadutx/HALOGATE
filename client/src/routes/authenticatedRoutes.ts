@@ -141,6 +141,7 @@ const MicaWhitePaper = lazy(() => import("@/pages/regulatory/MicaWhitePaper"));
 const IXBRLWhitePaper = lazy(() => import("@/pages/regulatory/IXBRLWhitePaper"));
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
+const BsaAmlCompliance = lazy(() => import("@/pages/blockchain/BsaAmlCompliance"));
 const MarketAbuseSurveillance = lazy(() => import("@/pages/blockchain/MarketAbuseSurveillance"));
 const MultiChainCompliance = lazy(() => import("@/pages/blockchain/MultiChainCompliance"));
 const SandboxProgram = lazy(() => import("@/pages/blockchain/SandboxProgram"));
@@ -288,6 +289,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/ixbrl-white-paper", component: IXBRLWhitePaper, category: "authenticated", requiresAuth: true },
   { path: "/travel-rule", component: TravelRuleGateway, category: "authenticated", requiresAuth: true },
   { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
+  { path: "/bsa-aml", component: BsaAmlCompliance, category: "authenticated", requiresAuth: true },
   { path: "/market-abuse", component: MarketAbuseSurveillance, category: "authenticated", requiresAuth: true },
   { path: "/lgpd-compliance", component: LGPDCompliance, category: "authenticated", requiresAuth: true },
   { path: "/apac-compliance", component: APACCompliance, category: "authenticated", requiresAuth: true },
