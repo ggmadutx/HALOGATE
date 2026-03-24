@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
-import { clientCommunicationsService } from "../clientCommunications";
+import { clientCommunicationsService } from "../client/clientCommunications";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 

@@ -7,7 +7,7 @@
 
 import crypto from 'crypto';
 import { testnetAnchorService } from './testnetAnchor';
-import { platformEvents, PLATFORM_EVENTS, PlatformEventData } from '../events';
+import { platformEvents, PLATFORM_EVENTS, PlatformEventData } from '../events/events';
 import { db } from '../db';
 import { chainEvidence as chainEvidenceTable } from '@shared/schema';
 import { evidenceChainEntries } from '@shared/schema-audit-phase4';

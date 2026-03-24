@@ -6,7 +6,7 @@ import { logger } from "../logger";
 import { cache } from "../lib/cache";
 import { z } from "zod";
 import { eq, and, or, desc, ne, count } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { insertAuditFindingSchema, insertDsarSlaConfigSchema, insertKpiMetricSchema, insertMaturityAssessmentSchema, insertMaturityQuestionSchema, insertMaturityResponseSchema, insertPiaTemplateSchema, insertPrivacyRiskRegisterSchema, insertRopaRecordSchema, insertTransferImpactAssessmentSchema } from "@shared/schema";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";

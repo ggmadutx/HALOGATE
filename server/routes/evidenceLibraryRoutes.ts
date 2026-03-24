@@ -8,9 +8,9 @@ import { cache } from "../lib/cache";
 import { db } from "../db";
 import { z } from "zod";
 import { eq, and, or, desc, ne, count } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
-import { auditLogger } from "../auditLogger";
+import { auditLogger } from "../logging/auditLogger";
 import { awsSESService } from "../services/awsSESService";
 import OpenAI from "openai";
 import * as path from "path";
@@ -23,8 +23,8 @@ import {
   regulatoryUpdatesSeedData,
   complianceArtifactsSeedData,
   privacyControlsSeedData,
-} from "../enterprise-seed-data";
-import { seedSupportTicketsOnStartup } from "../helpdesk-seed-data";
+} from "../seeds/enterpriseSeedData";
+import { seedSupportTicketsOnStartup } from "../seeds/helpdeskSeedData";
 import { seedRegulatoryUpdatesOnStartup } from "../seeds/regulatoryUpdatesSeed";
 import { insertEvidenceItemSchema, insertEvidenceControlLinkSchema, insertEvidenceRequirementSchema, insertBlockchainCustomerConnectionSchema, insertDataInventorySchema, insertJourneyProgressSchema, insertJourneyStepCompletionSchema } from "@shared/schema";
 import { insertPartnerQbrTemplateSchema } from "@shared/schema";
@@ -1111,7 +1111,7 @@ app.patch("/api/journey/progress/:id/steps/:stepId", isAuthenticated, asyncHandl
 
 // GET /api/journey/templates - Get available journey templates
 app.get("/api/journey/templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const { journeyTemplates } = await import("../journeyTemplates");
+  const { journeyTemplates } = await import("../documents/journeyTemplates");
   res.json(journeyTemplates);
 }));
 
@@ -1121,7 +1121,7 @@ app.get("/api/journey/templates", isAuthenticated, asyncHandler(async (req: Requ
 
 // GET /api/platform/ecosystem-sync/status - Get current sync status and latest run
 app.get("/api/platform/ecosystem-sync/status", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
-  const { isSyncRunning, getNextScheduledRun } = await import("../ecosystemSyncScheduler");
+  const { isSyncRunning, getNextScheduledRun } = await import("../operations/ecosystemSyncScheduler");
   const latestRun = await storage.getLatestEcosystemSyncRun();
   const unresolvedFindings = await storage.getUnresolvedSyncFindings();
   
@@ -1184,7 +1184,7 @@ app.get("/api/platform/ecosystem-sync/runs/:id", isAuthenticated, requirePlatfor
 
 // POST /api/platform/ecosystem-sync/trigger - Manually trigger a sync
 app.post("/api/platform/ecosystem-sync/trigger", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
-  const { runManualSync, isSyncRunning } = await import("../ecosystemSyncScheduler");
+  const { runManualSync, isSyncRunning } = await import("../operations/ecosystemSyncScheduler");
   const user = req.user as any;
   
   if (isSyncRunning()) {

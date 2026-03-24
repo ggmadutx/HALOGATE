@@ -8,7 +8,7 @@ import { logger } from "../logger";
 import { cache } from "../lib/cache";
 import { db } from "../db";
 import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores } from "@shared/schema";
 

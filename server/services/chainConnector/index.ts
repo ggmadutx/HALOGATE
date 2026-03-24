@@ -12,7 +12,7 @@ import {
   createCircuitBreaker,
   executeWithCircuitBreaker,
   getCircuitBreakerStatus,
-} from '../../automationResilience';
+} from '../../automation/automationResilience';
 import type {
   ChainNetwork,
   ChainFamily,

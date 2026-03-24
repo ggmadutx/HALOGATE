@@ -21,7 +21,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { Server as HttpServer } from 'http';
 import type { IncomingMessage } from 'http';
-import { platformEvents, PLATFORM_EVENTS } from '../events';
+import { platformEvents, PLATFORM_EVENTS } from '../events/events';
 import { logger } from '../logger';
 
 interface AnchorClient {

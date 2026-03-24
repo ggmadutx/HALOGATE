@@ -5,7 +5,7 @@ import { storage } from "../storage";
 import { logger } from "../logger";
 import { db } from "../db";
 import { eq, and, or, desc, ne } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { regulatoryIntelligenceService } from "../services/regulatoryIntelligenceService";
 import { insertIntegrationSchema, insertThirdPartyVendorSchema, insertVendorAssessmentSchema, insertVendorQuestionnaireSchema } from "@shared/schema";
 import { nanoid } from "nanoid";

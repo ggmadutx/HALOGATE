@@ -638,7 +638,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   // Get known template gaps
   app.get("/api/template-library/auto-generate/gaps", isAuthenticated, async (_req: Request, res: Response) => {
     try {
-      const { getKnownGaps } = await import("../templateAutoGenerator");
+      const { getKnownGaps } = await import("../documents/templateAutoGenerator");
       const gaps = getKnownGaps();
       res.json({ gaps });
     } catch (error) {
@@ -651,7 +651,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.post("/api/template-library/auto-generate/:gapId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { gapId } = req.params;
-      const { getKnownGaps, generateTemplatesForGap, appendTemplatesToFile } = await import("../templateAutoGenerator");
+      const { getKnownGaps, generateTemplatesForGap, appendTemplatesToFile } = await import("../documents/templateAutoGenerator");
       
       const gaps = getKnownGaps();
       const gap = gaps.find(g => g.id === gapId);
@@ -685,7 +685,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.post("/api/template-library/documents/generate", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { templateId, templateType } = req.body;
-      const { generateTemplateContent } = await import("../templateContentGenerator");
+      const { generateTemplateContent } = await import("../documents/templateContentGenerator");
       const result = await generateTemplateContent(templateId, templateType || 'policy');
       res.json(result);
     } catch (error: any) {
@@ -717,7 +717,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       
       // If skipExisting is true, filter out already-generated templates
       if (skipExisting) {
-        const { listTemplateDocuments } = await import("../templateContentGenerator");
+        const { listTemplateDocuments } = await import("../documents/templateContentGenerator");
         const existingDocs = await listTemplateDocuments({ templateType: templateType || "policy" });
         const existingIds = new Set(existingDocs.map(d => d.templateId));
         const originalCount = templateIds.length;
@@ -730,7 +730,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
         return;
       }
       
-      const { generateBulkContent } = await import("../templateContentGenerator");
+      const { generateBulkContent } = await import("../documents/templateContentGenerator");
       const result = await generateBulkContent(templateIds, templateType || "policy");
       res.json({ success: true, jobId: result.jobId, remaining: templateIds.length });
     } catch (error: any) {
@@ -743,7 +743,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents/jobs/:jobId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { jobId } = req.params;
-      const { getGenerationJobStatus } = await import("../templateContentGenerator");
+      const { getGenerationJobStatus } = await import("../documents/templateContentGenerator");
       const job = await getGenerationJobStatus(jobId);
       if (!job) {
         res.status(404).json({ error: "Job not found" });
@@ -771,7 +771,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { status, templateType, templateId } = req.query;
-      const { listTemplateDocuments } = await import("../templateContentGenerator");
+      const { listTemplateDocuments } = await import("../documents/templateContentGenerator");
       const documents = await listTemplateDocuments({
         status: status as string | undefined,
         templateType: templateType as string | undefined,
@@ -788,7 +788,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents/by-template/:templateId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { templateId } = req.params;
-      const { getTemplateDocument } = await import("../templateContentGenerator");
+      const { getTemplateDocument } = await import("../documents/templateContentGenerator");
       const document = await getTemplateDocument(templateId);
       if (!document) {
         res.status(404).json({ error: "Document not found for this template" });
@@ -805,7 +805,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents/:documentId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { documentId } = req.params;
-      const { getTemplateDocumentById } = await import("../templateContentGenerator");
+      const { getTemplateDocumentById } = await import("../documents/templateContentGenerator");
       const document = await getTemplateDocumentById(documentId);
       if (!document) {
         res.status(404).json({ error: "Document not found" });
@@ -824,7 +824,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       const { documentId } = req.params;
       const { status, reviewNotes } = req.body;
       const user = (req as any).user;
-      const { updateDocumentStatus } = await import("../templateContentGenerator");
+      const { updateDocumentStatus } = await import("../documents/templateContentGenerator");
       const result = await updateDocumentStatus(documentId, status, reviewNotes, user?.claims?.sub);
       res.json(result);
     } catch (error: any) {
@@ -841,7 +841,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
         return res.status(400).json({ error: "Status must be approved or rejected" });
       }
       const user = (req as any).user;
-      const { bulkUpdateDocumentStatus } = await import("../templateContentGenerator");
+      const { bulkUpdateDocumentStatus } = await import("../documents/templateContentGenerator");
       const result = await bulkUpdateDocumentStatus(status, reviewNotes, user?.claims?.sub);
       res.json(result);
     } catch (error: any) {
@@ -854,7 +854,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.post("/api/template-library/documents/:documentId/sections/:sectionId/regenerate", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { documentId, sectionId } = req.params;
-      const { regenerateSection } = await import("../templateContentGenerator");
+      const { regenerateSection } = await import("../documents/templateContentGenerator");
       const result = await regenerateSection(documentId, sectionId);
       res.json(result);
     } catch (error: any) {
@@ -867,7 +867,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.delete("/api/template-library/documents/:documentId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { documentId } = req.params;
-      const { deleteTemplateDocument } = await import("../templateContentGenerator");
+      const { deleteTemplateDocument } = await import("../documents/templateContentGenerator");
       const result = await deleteTemplateDocument(documentId);
       res.json(result);
     } catch (error: any) {
@@ -887,7 +887,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
         return;
       }
       
-      const { exportDocument } = await import("../templateDocumentExporter");
+      const { exportDocument } = await import("../documents/templateDocumentExporter");
       const result = await exportDocument(documentId, format as 'docx' | 'pdf', undefined, user?.claims?.sub);
       
       res.setHeader('Content-Type', result.mimeType);
@@ -904,7 +904,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents/:documentId/audit-trail", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { documentId } = req.params;
-      const { getTemplateDocumentById } = await import("../templateContentGenerator");
+      const { getTemplateDocumentById } = await import("../documents/templateContentGenerator");
       const result = await getTemplateDocumentById(documentId);
       if (!result) { res.status(404).json({ error: "Document not found" }); return; }
       const auditEvents: any[] = [];
@@ -923,7 +923,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   // GET /api/template-library/documents/approved - List all approved templates ready for deployment
   app.get("/api/template-library/documents/approved", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { getAllTemplateDocuments } = await import("../templateContentGenerator");
+      const { getAllTemplateDocuments } = await import("../documents/templateContentGenerator");
       const allDocuments = await getAllTemplateDocuments();
       const approved = allDocuments.filter((doc: any) => doc.status === "approved");
       res.json({ documents: approved, count: approved.length });
@@ -982,7 +982,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
         return res.status(400).json({ error: "orgProfileIds is required and must be a non-empty array" });
       }
 
-      const { getTemplateDocumentById } = await import("../templateContentGenerator");
+      const { getTemplateDocumentById } = await import("../documents/templateContentGenerator");
       
       const results: { success: any[]; failed: any[] } = { success: [], failed: [] };
 
@@ -1174,7 +1174,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.post("/api/controls/suggest", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { content, title, preferredFrameworks } = req.body;
-      const { suggestControlsForDocument } = await import("../aiControlSuggestions");
+      const { suggestControlsForDocument } = await import("../ai/aiControlSuggestions");
       const result = await suggestControlsForDocument(content, title, preferredFrameworks);
       res.json(result);
     } catch (error: any) {
@@ -1335,7 +1335,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   app.get("/api/template-library/documents/:documentId/control-suggestions", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { documentId } = req.params;
-      const { getTemplateDocumentById } = await import("../templateContentGenerator");
+      const { getTemplateDocumentById } = await import("../documents/templateContentGenerator");
       const document = await getTemplateDocumentById(documentId);
       
       if (!document) {
@@ -1345,7 +1345,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
 
       // Combine section content for analysis
       const fullContent = document.sections.map((s: any) => `${s.heading}\n${s.content}`).join("\n\n");
-      const { suggestControlsForDocument } = await import("../aiControlSuggestions");
+      const { suggestControlsForDocument } = await import("../ai/aiControlSuggestions");
       const result = await suggestControlsForDocument(fullContent, document.document.title);
       res.json(result);
     } catch (error: any) {
@@ -1357,7 +1357,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   // POST /api/template-library/integrity/validate - Validate template references and auto-generate missing ones
   app.post("/api/template-library/integrity/validate", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { validateTemplateIntegrity } = await import("../templateIntegrityValidator");
+      const { validateTemplateIntegrity } = await import("../documents/templateIntegrityValidator");
       const report = await validateTemplateIntegrity();
       res.json({
         success: true,
@@ -1372,7 +1372,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
   // POST /api/template-library/integrity/fix - Validate and auto-generate missing templates
   app.post("/api/template-library/integrity/fix", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { runIntegrityCheckAndFix } = await import("../templateIntegrityValidator");
+      const { runIntegrityCheckAndFix } = await import("../documents/templateIntegrityValidator");
       const report = await runIntegrityCheckAndFix();
       res.json({
         success: true,
@@ -1396,7 +1396,7 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       
       
       // Use generateSingleMissingTemplate which adds to in-memory array and triggers content generation
-      const { generateSingleMissingTemplate } = await import("../templateIntegrityValidator");
+      const { generateSingleMissingTemplate } = await import("../documents/templateIntegrityValidator");
       
       const generatedTemplate = await generateSingleMissingTemplate(
         missingRefId,

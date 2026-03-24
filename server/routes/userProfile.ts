@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "./shared/middleware";
 import { storage } from "../storage";
-import { generatePrivacyProgram } from "../programGenerator";
+import { generatePrivacyProgram } from "../documents/programGenerator";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { z } from "zod";
@@ -249,7 +249,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.post("/api/collisions/analyze", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { collisionResolver } = await import("../collisionResolver");
+      const { collisionResolver } = await import("../smart/collisionResolver");
 
       const collisionAnalyzeSchema = z.object({
         userRegion: z.string().min(1, "userRegion is required"),
@@ -279,7 +279,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.post("/api/collisions/analyze-regulations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { collisionResolver } = await import("../collisionResolver");
+      const { collisionResolver } = await import("../smart/collisionResolver");
       const { regulations } = req.body;
       
       if (!Array.isArray(regulations)) {
@@ -314,7 +314,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.get("/api/collisions/conflicts", isAuthenticated, asyncHandler(async (_req: Request, res: Response) => {
     try {
-      const { HARD_CONFLICTS, RULES_REGISTRY } = await import("../collisionResolver");
+      const { HARD_CONFLICTS, RULES_REGISTRY } = await import("../smart/collisionResolver");
       res.json({
         conflicts: HARD_CONFLICTS,
         rules: RULES_REGISTRY,
@@ -327,7 +327,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.get("/api/regulations", isAuthenticated, asyncHandler(async (_req: Request, res: Response) => {
     try {
-      const { GLOBAL_REGULATIONS, getMostStringentCompliance } = await import("../programGenerator");
+      const { GLOBAL_REGULATIONS, getMostStringentCompliance } = await import("../documents/programGenerator");
       res.json({ 
         regulations: GLOBAL_REGULATIONS,
         regions: {
@@ -350,7 +350,7 @@ export function registerUserProfileRoutes(app: Express): void {
       if (!Array.isArray(regulations)) {
         return res.status(400).json({ error: "regulations must be an array" });
       }
-      const { getMostStringentCompliance } = await import("../programGenerator");
+      const { getMostStringentCompliance } = await import("../documents/programGenerator");
       const compliancePath = getMostStringentCompliance(regulations);
       res.json(compliancePath);
     } catch (error) {
@@ -410,7 +410,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
       let collisionAnalysis = null;
       if (profile.regulations && profile.regulations.length >= 2) {
-        const { collisionResolver } = await import("../collisionResolver");
+        const { collisionResolver } = await import("../smart/collisionResolver");
         const collisions = collisionResolver.analyzeRegulationSet(profile.regulations) || [];
         const controls = collisionResolver.getRecommendedControls(profile.regulations) || [];
         collisionAnalysis = {
@@ -450,7 +450,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.post("/api/lifecycle/one-click-provision", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { provisionOneClick } = await import("../oneClickProvisioning");
+      const { provisionOneClick } = await import("../operations/oneClickProvisioning");
 
       const provisionSchema = z.object({
         companyName: z.string().min(1, "companyName is required"),
@@ -489,7 +489,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   app.get("/api/lifecycle/org-profiles/:id/provisioning-status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { getProvisioningStatus } = await import("../oneClickProvisioning");
+      const { getProvisioningStatus } = await import("../operations/oneClickProvisioning");
       const status = await getProvisioningStatus(req.params.id);
       res.json(status);
     } catch (error) {

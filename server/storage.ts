@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { eq, desc, and, ne, count, isNull, sql, or, inArray } from "drizzle-orm";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "./events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "./events/events";
 import { logger } from "./logger";
 import {
   users,

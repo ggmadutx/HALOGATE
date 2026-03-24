@@ -8,9 +8,9 @@ import {
   SLABreachService,
   RollForwardService,
   BlackSwanCommunicationService,
-} from "../day2Operations";
-import { operationsManualService, operationsManualRouter } from "../operationsManual";
-import { morningPulseService } from "../morningPulse";
+} from "../operations/day2Operations";
+import { operationsManualService, operationsManualRouter } from "../documents/operationsManual";
+import { morningPulseService } from "../monitoring/morningPulse";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 

@@ -14,14 +14,14 @@ import {
   executeWithCircuitBreakerAndTimeout,
   getCircuitBreakerStatus,
   resetCircuitBreaker,
-} from "../automationResilience";
+} from "../automation/automationResilience";
 
 import {
   initializeDegradationState,
   enterDegradedMode,
   exitDegradedMode,
   getDegradationState,
-} from "../gracefulDegradation";
+} from "../resilience/gracefulDegradation";
 
 import { logger } from "../logger";
 

@@ -12,7 +12,7 @@ import {
   acknowledgeAlert as acknowledgeAgentAlert,
   resolveAlert as resolveAgentAlert,
   dismissAlert as dismissAgentAlert,
-} from "../autonomousAgents";
+} from "../ai/autonomousAgents";
 import { getUsageStats } from "../services/agentLLMService";
 
 export function registerAutonomousAgentRoutes(app: Express): void {

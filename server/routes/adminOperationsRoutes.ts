@@ -11,7 +11,7 @@ import { MalwareScanService } from "../services/malwareScanService";
 import { FileEncryptionKeyRotationService } from "../services/fileEncryptionKeyRotationService";
 import { FileEncryptionRotationScheduler } from "../services/fileEncryptionRotationScheduler";
 import { BackupScheduler } from "../services/backupScheduler";
-import { autoThrottleService } from "../autoThrottle";
+import { autoThrottleService } from "../resilience/autoThrottle";
 import { strictRateLimiter } from "../middleware/security";
 import { asyncHandler } from "../asyncHandler";
 

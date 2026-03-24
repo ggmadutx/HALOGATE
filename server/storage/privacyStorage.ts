@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { and, desc, eq } from "drizzle-orm";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
 import {
   biometricConsents,

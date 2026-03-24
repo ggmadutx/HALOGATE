@@ -4,8 +4,8 @@ import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated } from "./shared/middleware";
 import { requirePlatformRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
-import { legalDocumentsService } from "../legalDocuments";
+import { createValidateBody as validateBody } from "../security/inputValidation";
+import { legalDocumentsService } from "../documents/legalDocuments";
 import { esignatureService } from "../services/esignatureService";
 
 const legalTemplateGenerateSchema = z.object({

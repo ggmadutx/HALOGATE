@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 

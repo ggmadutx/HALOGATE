@@ -17,7 +17,7 @@ import {
   getWorkflowTemplatesByCategory,
   getWorkflowTemplatesByTrigger,
   searchWorkflowTemplates,
-} from "../workflowTemplates";
+} from "../documents/workflowTemplates";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerWorkflowEngineRoutes(app: Express): void {

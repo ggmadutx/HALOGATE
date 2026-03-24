@@ -7,9 +7,9 @@ import { db } from "../db";
 import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, PLATFORM_STAFF_PERMISSIONS, platformSettings, auditLogs } from "@shared/schema";
 import { insertBillingAccountSchema, insertInvoiceSchema, insertPaymentSchema } from "@shared/schema";
 import { nanoid } from "nanoid";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { createBillingAccountForOrg } from "../services/billingAccountService";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { asyncHandler } from "../asyncHandler";
 
 let platformSettingsBootstrapped = false;
@@ -52,7 +52,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
         return res.status(400).json({ error: "Organization not found for user" });
       }
       
-      const { getOrgEntitlements } = await import("../entitlements");
+      const { getOrgEntitlements } = await import("../operations/entitlements");
       const entitlements = await getOrgEntitlements(orgProfileId);
       
       res.json(entitlements);
@@ -79,7 +79,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
         return res.status(400).json({ error: "Invalid metric type" });
       }
       
-      const { checkUsage } = await import("../entitlements");
+      const { checkUsage } = await import("../operations/entitlements");
       const result = await checkUsage(orgProfileId, metric as any, amount);
       
       res.json(result);
@@ -106,7 +106,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
         return res.status(400).json({ error: "Invalid metric type" });
       }
       
-      const { recordUsage } = await import("../entitlements");
+      const { recordUsage } = await import("../operations/entitlements");
       const result = await recordUsage(orgProfileId, metric as any, amount || 1);
       
       res.json(result);
@@ -142,7 +142,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
         return res.status(400).json({ error: "Invalid tier" });
       }
 
-      const { updateSubscriptionTier } = await import("../entitlements");
+      const { updateSubscriptionTier } = await import("../operations/entitlements");
       const updated = await updateSubscriptionTier(orgId, tier, user?.id, reason);
 
       res.json({
@@ -566,7 +566,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       if (invoiceResult.length === 0) return res.status(404).json({ error: "Invoice not found" });
       
       const lineItems = await db.select().from(invoiceLineItems).where(eq(invoiceLineItems.invoiceId, id)).orderBy(invoiceLineItems.sortOrder);
-      const { generateInvoicePDF } = await import("../invoiceGenerator");
+      const { generateInvoicePDF } = await import("../documents/invoiceGenerator");
       const pdfBuffer = await generateInvoicePDF({
         invoice: invoiceResult[0].invoice,
         lineItems,
@@ -752,7 +752,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       
       if (paymentResult.length === 0) return res.status(404).json({ error: "Payment not found" });
       
-      const { generateReceiptPDF } = await import("../invoiceGenerator");
+      const { generateReceiptPDF } = await import("../documents/invoiceGenerator");
       const pdfBuffer = await generateReceiptPDF({
         payment: paymentResult[0].payment,
         invoice: paymentResult[0].invoice!,

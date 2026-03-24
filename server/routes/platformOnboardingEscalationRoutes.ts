@@ -4,8 +4,8 @@ import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated } from "./shared/middleware";
 import { requirePlatformRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
-import { clientOnboardingService } from "../clientOnboarding";
+import { createValidateBody as validateBody } from "../security/inputValidation";
+import { clientOnboardingService } from "../client/clientOnboarding";
 
 const onboardingClientSchema = z.object({
   clientName: z.string().min(1).max(255).optional(),

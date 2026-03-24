@@ -9,7 +9,7 @@ import {
   getUpcomingDeadlines,
   suggestResponse,
   getCorrespondenceAutomationMetrics
-} from "../regulatorCorrespondence";
+} from "../compliance-data/regulatorCorrespondence";
 import {
   getApprovalRules,
   createSignoffRequest,
@@ -17,7 +17,7 @@ import {
   getPendingSignoffs,
   getSignoffsByOrg,
   getSignoffAutomationMetrics
-} from "../legalSignoffWorkflows";
+} from "../documents/legalSignoffWorkflows";
 import {
   getFinancialConnectors,
   getConnectorsByType,
@@ -26,7 +26,7 @@ import {
   activateConnector,
   syncConnector,
   getFinancialConnectorMetrics
-} from "../financialConnectors";
+} from "../connectors/financialConnectors";
 import { logger } from "../logger";
 import {
   getPackageTemplates,
@@ -37,7 +37,7 @@ import {
   approvePackage,
   submitPackage,
   getEvidenceAutomationMetrics
-} from "../evidencePackaging";
+} from "../documents/evidencePackaging";
 
 export function registerAutomationGapResolutionRoutes(app: Express): void {
 

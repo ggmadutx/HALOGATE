@@ -27,11 +27,11 @@ import {
   resetCircuitBreaker,
   recordHealthCheck,
   type CircuitBreakerStatus,
-} from "../automationResilience";
+} from "../automation/automationResilience";
 import {
   executeAICallWithResilience,
   initializeAIServiceResilience,
-} from "../aiServiceResilience";
+} from "../ai/aiServiceResilience";
 import { validateRegulatoryAnalysis, type ValidationResult } from "./aiOutputValidationService";
 import { logger } from "../logger";
 import {
@@ -39,7 +39,7 @@ import {
   enterDegradedMode,
   exitDegradedMode,
   getDegradationState,
-} from "../gracefulDegradation";
+} from "../resilience/gracefulDegradation";
 
 // Lazy-initialize OpenAI to avoid crash when API key is missing
 let openai: OpenAI | null = null;

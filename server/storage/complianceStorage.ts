@@ -3286,7 +3286,7 @@ export async function seedRegulatoryHierarchy(orgProfileId: string): Promise<voi
     return; // Already seeded, skip
   }
   
-  const { regulatoryHierarchySeedData } = await import("./enterprise-seed-data");
+  const { regulatoryHierarchySeedData } = await import("../seeds/enterpriseSeedData");
   for (const item of regulatoryHierarchySeedData) {
     await db.insert(regulatoryHierarchy).values({
       ...item,
@@ -3404,7 +3404,7 @@ export async function seedEnterpriseControls(orgProfileId: string): Promise<void
     return; // Already seeded, skip
   }
   
-  const { defaultEnterpriseControlsSeedData } = await import("./enterprise-seed-data");
+  const { defaultEnterpriseControlsSeedData } = await import("../seeds/enterpriseSeedData");
   for (const item of defaultEnterpriseControlsSeedData) {
     await db.insert(enterpriseControls).values({
       ...item,
@@ -3455,7 +3455,7 @@ export async function getBreachNotificationRequirementsByJurisdiction(jurisdicti
 }
 
 export async function seedBreachNotificationRequirements(): Promise<void> {
-  const { breachNotificationRequirementsSeedData } = await import("./enterprise-seed-data");
+  const { breachNotificationRequirementsSeedData } = await import("../seeds/enterpriseSeedData");
   for (const item of breachNotificationRequirementsSeedData) {
     await db.insert(breachNotificationRequirements).values(item).onConflictDoNothing();
   }

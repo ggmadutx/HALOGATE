@@ -12,8 +12,8 @@
  */
 
 import { db } from "../db";
-import { healthCalculator } from "../healthCalculator";
-import { activityLogger } from "../activityLogger";
+import { healthCalculator } from "../monitoring/healthCalculator";
+import { activityLogger } from "../logging/activityLogger";
 import type { User, OrgProfile } from "@shared/schema";
 import { logger } from "../logger";
 

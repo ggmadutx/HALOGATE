@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { awsTenantContext, type TenantContext } from "../aws/index";
-import { auditLogger } from "../auditLogger";
+import { auditLogger } from "../logging/auditLogger";
 import { checkObjectForPii } from "../lib/piiMasking";
 import { logger } from "../logger";
 

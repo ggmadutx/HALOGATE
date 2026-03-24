@@ -3,7 +3,7 @@ import { z } from "zod";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
 import { cache } from "../lib/cache";
-import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "../privacyControlsData";
+import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "../compliance-data/privacyControlsData";
 import {
   insertPrivacyControlSchema,
   insertControlEvidenceSchema,

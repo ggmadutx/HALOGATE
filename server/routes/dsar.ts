@@ -130,7 +130,7 @@ import { createRateLimit } from "../middleware/rateLimit";
 import { dsarRequests, dsarResponseTemplates, insertDsarRequestSchema, insertDsarResponseTemplateSchema, auditLogs } from "@shared/schema";
 import { db } from "../db";
 import { logger } from "../logger";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 
 // Local audit logging helper

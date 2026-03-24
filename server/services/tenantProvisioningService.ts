@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { auditLogger } from "../auditLogger";
+import { auditLogger } from "../logging/auditLogger";
 import { logger } from "../logger";
 import {
   awsTenantContext,

@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { eq, and, desc } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody } from "../security/inputValidation";
 import { db } from "../db";
 import { storage } from "../storage";
 import {

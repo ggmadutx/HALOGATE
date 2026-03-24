@@ -8,8 +8,8 @@
  * - SLA compliance
  */
 
-import { getAllCircuitBreakers, type CircuitBreakerStatus } from "../automationResilience";
-import { connectorRegistry } from "../connectorRegistry";
+import { getAllCircuitBreakers, type CircuitBreakerStatus } from "../automation/automationResilience";
+import { connectorRegistry } from "../connectors/connectorRegistry";
 
 const CONNECTOR_REGISTRY = [
   { id: "okta", name: "Okta", category: "identity" },

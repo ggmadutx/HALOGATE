@@ -4,10 +4,10 @@ import { logger } from "../logger";
 import { storage } from "../storage";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody } from "../security/inputValidation";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { createBillingAccountForOrg, ensureBillingAccountExists } from "../services/billingAccountService";
-import { seedDataForOrg } from "../enterprise-seed-data";
+import { seedDataForOrg } from "../seeds/enterpriseSeedData";
 
 const orgProfileCreateSchema = z.object({
   name: z.string().min(1, "Organization name is required").max(255),

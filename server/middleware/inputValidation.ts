@@ -41,6 +41,6 @@ export {
   fileUploadSchema,
   createPaginatedResponse,
   paginateArray,
-} from "../inputValidation";
+} from "../security/inputValidation";
 
-export type { PaginatedResponse } from "../inputValidation";
+export type { PaginatedResponse } from "../security/inputValidation";

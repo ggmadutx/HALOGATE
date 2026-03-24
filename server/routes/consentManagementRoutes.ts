@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import { storage } from "../storage";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody } from "../security/inputValidation";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
 import { insertConsentRecordSchema, insertCookieCategorySchema, insertDataProcessingAgreementSchema } from "@shared/schema";

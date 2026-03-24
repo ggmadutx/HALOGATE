@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody } from "../security/inputValidation";
 import { daoGovernanceService } from "../services/daoGovernanceService";
 
 const demoRateLimits = new Map<string, { count: number; resetTime: number }>();

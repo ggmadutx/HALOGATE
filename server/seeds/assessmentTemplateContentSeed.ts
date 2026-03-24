@@ -9,7 +9,7 @@
 import { db } from "../db";
 import { templateDocuments } from "@shared/schema";
 import { assessmentTemplates } from "../templateLibrary/assessmentTemplates";
-import { generateTemplateContent, GenerationResult } from "../templateContentGenerator";
+import { generateTemplateContent, GenerationResult } from "../documents/templateContentGenerator";
 import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 

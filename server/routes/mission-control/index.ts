@@ -11,12 +11,12 @@
 
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../../replit_integrations/auth";
-import { healthCalculator } from "../../healthCalculator";
+import { healthCalculator } from "../../monitoring/healthCalculator";
 import { complianceScoringService } from "../../services/complianceScoringService";
 import { priorityActionService } from "../../services/priorityActionService";
 import { recommendationEngine } from "../../services/recommendationEngine";
 import { featureAnalyticsService } from "../../services/featureAnalyticsService";
-import { activityLogger } from "../../activityLogger";
+import { activityLogger } from "../../logging/activityLogger";
 import type { User } from "@shared/schema";
 import { db } from "../../db";
 import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls, accessReviewCampaigns, privacyImpactAssessments, vendorAssessments, thirdPartyVendors } from "@shared/schema";

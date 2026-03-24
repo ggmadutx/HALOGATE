@@ -46,7 +46,7 @@ import { travelRuleService } from "../services/travelRuleService";
 import {
   paginateArray,
   createPaginatedResponse,
-} from "../inputValidation";
+} from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerBlockchainDominanceRoutes(app: Express): void {

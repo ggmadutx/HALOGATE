@@ -3,7 +3,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { FileStorageService } from "../services/fileStorageService";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../pdfBranding";
+import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../documents/pdfBranding";
 import PDFDocument from "pdfkit";
 import multer from "multer";
 import * as fs from "fs";

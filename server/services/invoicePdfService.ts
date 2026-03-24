@@ -12,7 +12,7 @@ import PDFDocument from 'pdfkit';
 import * as fs from 'fs';
 import * as path from 'path';
 import { format } from 'date-fns';
-import { drawHalogateLogo, HALOGATE_COLORS, HALOGATE_INFO } from '../pdfBranding';
+import { drawHalogateLogo, HALOGATE_COLORS, HALOGATE_INFO } from '../documents/pdfBranding';
 import type { Invoice } from '@shared/schema-billing';
 
 // Company information

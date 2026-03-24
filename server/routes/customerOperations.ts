@@ -8,8 +8,8 @@ import { storage } from "../storage";
 import { db } from "../db";
 import { invoices, invoiceReminders, auditLogs, orgProfiles, billingAccounts, activityFeedEvents, customerHealthScores } from "@shared/schema";
 import { sql as drizzleSql } from "drizzle-orm";
-import { healthCalculator } from "../healthCalculator";
-import { activityLogger } from "../activityLogger";
+import { healthCalculator } from "../monitoring/healthCalculator";
+import { activityLogger } from "../logging/activityLogger";
 import { asyncHandler } from "../asyncHandler";
 
 type User = { id?: number; orgProfileId?: string; role?: string; claims?: any; firstName?: string; lastName?: string; email?: string; [key: string]: any };

@@ -15,8 +15,8 @@ import { db } from "../db";
 import { eq, and, desc } from "drizzle-orm";
 import { auditLogs, cookieScanners, cookieScannerResults } from "@shared/schema";
 import { nanoid } from "nanoid";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
-import { syncScannerToCategories } from "../featureSync";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
+import { syncScannerToCategories } from "../operations/featureSync";
 import { asyncHandler } from "../asyncHandler";
 
 type User = { id?: number; orgProfileId?: string; role?: string; claims?: any; [key: string]: any };
@@ -235,7 +235,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/lgpd/compliance-status - Returns LGPD compliance checklist
   app.get("/api/lgpd/compliance-status", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPDConnector } = await import("../lgpd-connector");
+      const { LGPDConnector } = await import("../connectors/lgpd-connector");
       const complianceStatus = LGPDConnector.getComplianceChecklist();
       
       let totalItems = 0;
@@ -261,7 +261,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/lgpd/anpd-report - Generate ANPD breach notification report
   app.post("/api/lgpd/anpd-report", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPDConnector, LGPD_COMMUNICATION_TEMPLATES } = await import("../lgpd-connector");
+      const { LGPDConnector, LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { incidentId, orgInfo, dpoInfo, incidentDetails, riskAssessment } = req.body;
       
       if (!incidentId || !orgInfo || !dpoInfo || !incidentDetails || !riskAssessment) {
@@ -280,7 +280,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/lgpd/templates - Get all LGPD-specific templates
   app.get("/api/lgpd/templates", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPD_COMMUNICATION_TEMPLATES } = await import("../lgpd-connector");
+      const { LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { policyTemplates } = await import("../templateLibrary/policyTemplates");
       const { assessmentTemplates } = await import("../templateLibrary/assessmentTemplates");
       
@@ -297,7 +297,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/lgpd/dsar - Handle LGPD-specific DSAR with storage persistence
   app.post("/api/lgpd/dsar", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPDConnector, LGPD_DATA_SUBJECT_RIGHTS, LGPD_COMMUNICATION_TEMPLATES } = await import("../lgpd-connector");
+      const { LGPDConnector, LGPD_DATA_SUBJECT_RIGHTS, LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { type, requesterName, requesterEmail, cpf, walletAddress, description } = req.body;
       
       if (!type || !requesterName || !requesterEmail || !description) {
@@ -365,7 +365,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/lgpd/legal-bases
   app.get("/api/lgpd/legal-bases", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPD_LEGAL_BASES } = await import("../lgpd-connector");
+      const { LGPD_LEGAL_BASES } = await import("../connectors/lgpd-connector");
       res.json({ legalBases: LGPD_LEGAL_BASES, totalCount: LGPD_LEGAL_BASES.length });
     } catch (error) {
       logger.error("Error fetching LGPD legal bases:", error);
@@ -376,7 +376,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/lgpd/data-subject-rights
   app.get("/api/lgpd/data-subject-rights", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPD_DATA_SUBJECT_RIGHTS } = await import("../lgpd-connector");
+      const { LGPD_DATA_SUBJECT_RIGHTS } = await import("../connectors/lgpd-connector");
       res.json({ rights: LGPD_DATA_SUBJECT_RIGHTS, totalCount: LGPD_DATA_SUBJECT_RIGHTS.length });
     } catch (error) {
       logger.error("Error fetching LGPD data subject rights:", error);
@@ -387,7 +387,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/lgpd/cross-border-mechanisms
   app.get("/api/lgpd/cross-border-mechanisms", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPD_CROSS_BORDER_MECHANISMS } = await import("../lgpd-connector");
+      const { LGPD_CROSS_BORDER_MECHANISMS } = await import("../connectors/lgpd-connector");
       res.json({ mechanisms: LGPD_CROSS_BORDER_MECHANISMS, totalCount: LGPD_CROSS_BORDER_MECHANISMS.length });
     } catch (error) {
       logger.error("Error fetching cross-border mechanisms:", error);
@@ -398,7 +398,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/lgpd/ropa - Generate LGPD RoPA
   app.post("/api/lgpd/ropa", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { LGPDConnector } = await import("../lgpd-connector");
+      const { LGPDConnector } = await import("../connectors/lgpd-connector");
       const user = req.user as any;
       const orgId = user?.orgProfileId || "default-org";
       const { activities } = req.body;
@@ -422,7 +422,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/regulations - Get all supported APAC regulations
   app.get("/api/apac/regulations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const regulations = APACConnector.getSupportedRegulations();
       res.json(regulations);
     } catch (error) {
@@ -434,7 +434,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/regulation-info/:regulation - Get detailed info about a regulation
   app.get("/api/apac/regulation-info/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const info = APACConnector.getRegulationInfo(regulation as any);
       if (!info) {
@@ -450,7 +450,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/legal-bases/:regulation - Get legal bases for a regulation
   app.get("/api/apac/legal-bases/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const legalBases = APACConnector.getLegalBases(regulation as any);
       res.json(legalBases);
@@ -463,7 +463,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/rights/:regulation - Get data subject rights for a regulation
   app.get("/api/apac/rights/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const rights = APACConnector.getDataSubjectRights(regulation as any);
       res.json(rights);
@@ -476,7 +476,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/checklist/:regulation - Get compliance checklist for a regulation
   app.get("/api/apac/checklist/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const checklist = APACConnector.getComplianceChecklist(regulation as any);
       res.json(checklist);
@@ -489,7 +489,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/templates/:regulation - Get templates for a regulation
   app.get("/api/apac/templates/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APAC_POLICY_TEMPLATES, APAC_ASSESSMENT_TEMPLATES } = await import("../apac-connectors");
+      const { APAC_POLICY_TEMPLATES, APAC_ASSESSMENT_TEMPLATES } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const policyTemplates = APAC_POLICY_TEMPLATES.filter(t => t.regulation === regulation);
       const assessmentTemplates = APAC_ASSESSMENT_TEMPLATES.filter(t => t.regulation === regulation);
@@ -503,7 +503,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/breach-deadline/:regulation - Get breach notification deadline
   app.get("/api/apac/breach-deadline/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const hours = APACConnector.getBreachDeadlineHours(regulation as any);
       res.json({ regulation, deadlineHours: hours });
@@ -516,7 +516,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/apac/dsar/:regulation - Create DSAR for APAC regulation
   app.post("/api/apac/dsar/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const { type, requesterName, requesterEmail, nationalId, description } = req.body;
       
@@ -589,7 +589,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/apac/breach-report/:regulation - Create breach report
   app.post("/api/apac/breach-report/:regulation", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
       const { incidentId, organizationInfo, incidentDetails } = req.body;
       
@@ -626,7 +626,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/apac/cross-border-mechanisms - Get PIPL cross-border transfer mechanisms
   app.get("/api/apac/cross-border-mechanisms", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { APACConnector } = await import("../apac-connectors");
+      const { APACConnector } = await import("../connectors/apac-connectors");
       const mechanisms = APACConnector.getPIPLCrossBorderMechanisms();
       res.json(mechanisms);
     } catch (error) {
@@ -641,7 +641,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/dpdpa/legal-bases - Get all DPDPA legal bases
   app.get("/api/dpdpa/legal-bases", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const legalBases = DPDPAConnector.getLegalBases();
       res.json(legalBases);
     } catch (error) {
@@ -653,7 +653,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/dpdpa/rights - Get all DPDPA data principal rights
   app.get("/api/dpdpa/rights", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const rights = DPDPAConnector.getDataPrincipalRights();
       res.json(rights);
     } catch (error) {
@@ -665,7 +665,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/dpdpa/checklist - Get DPDPA compliance checklist
   app.get("/api/dpdpa/checklist", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const checklist = DPDPAConnector.getComplianceChecklist();
       res.json(checklist);
     } catch (error) {
@@ -677,7 +677,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/dpdpa/templates - Get all DPDPA templates
   app.get("/api/dpdpa/templates", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const templates = DPDPAConnector.getTemplates();
       res.json(templates);
     } catch (error) {
@@ -689,7 +689,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/dpdpa/breach-deadline - Get 72-hour breach notification deadline
   app.get("/api/dpdpa/breach-deadline", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const deadline = DPDPAConnector.getBreachDeadline();
       res.json(deadline);
     } catch (error) {
@@ -701,7 +701,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/dpdpa/dsar - Create DPDPA-specific DSAR with storage persistence
   app.post("/api/dpdpa/dsar", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector, DPDPA_DATA_PRINCIPAL_RIGHTS, DPDPA_COMMUNICATION_TEMPLATES } = await import("../dpdpa-connector");
+      const { DPDPAConnector, DPDPA_DATA_PRINCIPAL_RIGHTS, DPDPA_COMMUNICATION_TEMPLATES } = await import("../connectors/dpdpa-connector");
       const { type, requesterName, requesterEmail, aadhaarLast4, panCard, description } = req.body;
       
       if (!type || !requesterName || !requesterEmail || !description) {
@@ -766,7 +766,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/dpdpa/breach-report - Create DPBI breach report
   app.post("/api/dpdpa/breach-report", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const { incidentId, orgInfo, dpoInfo, details, riskAssessment } = req.body;
       
       if (!incidentId || !orgInfo || !details) {
@@ -799,7 +799,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/dpdpa/cross-border-check - Validate cross-border transfer
   app.post("/api/dpdpa/cross-border-check", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const { destinationCountry, isNotified } = req.body;
       
       if (!destinationCountry) {
@@ -817,7 +817,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/dpdpa/sdf-check - Check if organization is Significant Data Fiduciary
   app.post("/api/dpdpa/sdf-check", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { DPDPAConnector } = await import("../dpdpa-connector");
+      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const criteria = req.body;
       
       const result = DPDPAConnector.isSignificantDataFiduciary(criteria);

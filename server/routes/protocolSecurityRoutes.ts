@@ -34,7 +34,7 @@ import {
   getFrameworkUpdates,
   getControlRecommendations,
   acceptRecommendation
-} from "../seed-protocol-security";
+} from "../seeds/seedProtocolSecurity";
 import { storage } from "../storage";
 import { registerBlockchainDominanceRoutes } from "./blockchainDominanceRoutes";
 import { registerComplianceAutomationRoutes } from "./complianceAutomationRoutes";

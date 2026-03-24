@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import { storage } from "../storage";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody } from "../inputValidation";
+import { createValidateBody as validateBody } from "../security/inputValidation";
 
 const playbackActionItemUpdateSchema = z.object({
   status: z.enum(["pending", "in_progress", "completed", "blocked", "deferred"]).optional(),

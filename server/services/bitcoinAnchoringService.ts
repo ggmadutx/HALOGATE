@@ -27,7 +27,7 @@ import { eq, desc, sql, and, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
 import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
 import { KmsAnchorSigner } from './kmsAnchorSigner';
-import { emitPlatformEvent, PLATFORM_EVENTS } from '../events';
+import { emitPlatformEvent, PLATFORM_EVENTS } from '../events/events';
 import { merkleTreeService } from './merkleTreeService';
 
 const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';

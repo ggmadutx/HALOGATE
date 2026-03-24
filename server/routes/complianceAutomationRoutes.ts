@@ -20,7 +20,7 @@ import { db } from "../db";
 import { cache } from "../lib/cache";
 import { cryptoShreddingService } from "../services/cryptoShreddingService";
 import { complianceScoringService } from "../services/complianceScoringService";
-import * as automationEnhancements from '../automationEnhancements';
+import * as automationEnhancements from '../automation/automationEnhancements';
 import multer from "multer";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import {
@@ -472,7 +472,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Generate smart path recommendations based on org profile
   app.post("/api/smart-automation/path-recommendations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const profile = req.body as any;
       const recommendations = smartAutomation.generatePathRecommendations(profile);
       res.json({ 
@@ -489,7 +489,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Get remediation actions for a gap
   app.get("/api/smart-automation/remediation/:gapType", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { gapType } = req.params;
       const { gapId } = req.query;
       const actions = smartAutomation.getRemediationActions(gapType, gapId as string || "unknown");
@@ -506,7 +506,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Apply a remediation action
   app.post("/api/smart-automation/remediation/apply", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const action = req.body as any;
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const result = smartAutomation.applyRemediation(orgId, action);
@@ -531,7 +531,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Sync cross-path progress
   app.post("/api/smart-automation/cross-path-sync", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { framework, controlId, completionPercent } = req.body;
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const result = smartAutomation.syncCrossPathProgress(orgId, framework, controlId, completionPercent);
@@ -549,7 +549,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Get cross-path mappings for a framework
   app.get("/api/smart-automation/cross-path-mappings/:framework", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { framework } = req.params;
       const mappings = smartAutomation.getCrossPathMappings(framework);
       res.json({ 
@@ -566,7 +566,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Predict audit timeline
   app.post("/api/smart-automation/timeline-prediction", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { framework, currentScore, historicalVelocity, openGaps, teamSize } = req.body;
       const prediction = smartAutomation.predictAuditTimeline(
         framework,
@@ -584,7 +584,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Check and escalate overdue processes
   app.post("/api/smart-automation/escalate-overdue", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { processes } = req.body;
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const result = smartAutomation.checkAndEscalateOverdueProcesses(orgId, processes);
@@ -601,7 +601,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Generate intelligent next actions
   app.post("/api/smart-automation/next-actions", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { pathProgress, gaps, overdueProcesses, pendingEvidence } = req.body;
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const actions = smartAutomation.generateNextActions(
@@ -625,7 +625,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Get auto-captured evidence
   app.get("/api/smart-automation/evidence", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const evidence = smartAutomation.getAutoCapturedEvidence(orgId);
       res.json({ 
@@ -642,7 +642,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Unified Progress Dashboard API
   app.get("/api/smart-automation/unified-progress", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       
       const pathsProgress = [
@@ -719,7 +719,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Process playbook step completion and auto-mark related controls
   app.post("/api/smart-automation/playbook-step-completion", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { playbookId, stepId, stepName } = req.body;
       const orgId = (req as any).user?.claims?.sub || "demo-org";
       const result = smartAutomation.processPlaybookStepCompletion(orgId, playbookId, stepId, stepName || "Step " + stepId);
@@ -737,7 +737,7 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Get controls that will be satisfied by a playbook (preview)
   app.get("/api/smart-automation/playbook-controls/:playbookId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../smartAutomation");
+      const smartAutomation = await import("../automation/smartAutomation");
       const { playbookId } = req.params;
       const controls = smartAutomation.getPlaybookControlsPreview(playbookId);
       res.json({ 
@@ -2273,7 +2273,7 @@ Return a JSON object with prioritizedItems array containing:
   // POST /api/seed-compliance-readiness - Seed compliance readiness data
   app.post("/api/seed-compliance-readiness", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { seedBlockchainComplianceReadiness } = await import("../seed-blockchain-compliance-readiness");
+      const { seedBlockchainComplianceReadiness } = await import("../seeds/seedBlockchainComplianceReadiness");
       await seedBlockchainComplianceReadiness();
       res.json({ success: true, message: "Compliance readiness data seeded successfully" });
     } catch (error: any) {

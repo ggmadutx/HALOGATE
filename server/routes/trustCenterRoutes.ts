@@ -6,7 +6,7 @@ import { logger } from "../logger";
 import { z } from "zod";
 import { trustCenterService } from "../services/trustCenterService";
 import { insertTrustCenterSectionSchema, insertTrustCenterCertificationSchema, insertTrustCenterDocumentSchema, insertTrustCenterFaqSchema } from "@shared/schema";
-import { createRateLimit } from "../inputValidation";
+import { createRateLimit } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 
 const publicRateLimit = createRateLimit({ windowMs: 60 * 60 * 1000, max: 10 });

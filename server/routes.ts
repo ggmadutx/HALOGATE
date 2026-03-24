@@ -1,10 +1,10 @@
 import crypto from 'crypto';
 import type { Express, Request, Response, NextFunction, RequestHandler } from "express";
-import * as automationEnhancements from './automationEnhancements';
+import * as automationEnhancements from './automation/automationEnhancements';
 import { createServer, type Server } from "http";
 import { getSecureOrgProfileId } from "./lib/secureOrgProfile";
 import { enforceUsageLimit, METERED_METRICS } from "./middleware/usageLimits";
-import { executeAICallWithResilience } from "./aiServiceResilience";
+import { executeAICallWithResilience } from "./ai/aiServiceResilience";
 import {
   standardRateLimiter,
   strictRateLimiter,
@@ -19,8 +19,8 @@ import {
 } from "./middleware/security";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
-import { seedSupportTicketsOnStartup } from "./helpdesk-seed-data";
-import { seedCarfDataOnStartup } from "./carf-seed-data";
+import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";
+import { seedCarfDataOnStartup } from "./seeds/carfSeedData";
 import { seedAccessReviewDataOnStartup } from "./seeds/accessReviewSeed";
 import { seedClientOnboardingDataOnStartup } from "./seeds/clientOnboardingSeed";
 import { seedCustomerExperienceData } from "./seeds/customerExperienceSeed";
@@ -33,7 +33,7 @@ import signatureRoutes from "./routes/signatureRoutes";
 import signNowRoutes from "./routes/signNowRoutes";
 import governanceSignoffRoutes from "./routes/governanceSignoffRoutes";
 import { regulatoryIntelligenceService } from "./services/regulatoryIntelligenceService";
-import { WebhookDispatcher, WEBHOOK_EVENTS } from "./webhooks";
+import { WebhookDispatcher, WEBHOOK_EVENTS } from "./events/webhooks";
 import { setupAuth, isAuthenticated, registerAuthRoutes } from "./replit_integrations/auth";
 import cognitoRoutes from "./auth/cognitoRoutes";
 import ssoRoutes from "./auth/ssoRoutes";
@@ -91,7 +91,7 @@ import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoute
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
-import { triggerAutomation, AUTOMATION_EVENTS } from "./automation";
+import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
   isRequestBlocked,
   enableReadOnlyMode,
@@ -107,7 +107,7 @@ import {
   getActiveKnownIssues,
   getOperationsStatus,
   markSystemWarmed,
-} from "./productionSafety";
+} from "./operations/productionSafety";
 import {
   getServicesFromDB,
   updateServiceState,
@@ -119,17 +119,17 @@ import {
   setReadOnlyModeInDB,
   getFireDrillHistoryFromDB,
   recordFireDrillInDB,
-} from "./productionSafetyStorage";
+} from "./operations/productionSafetyStorage";
 import {
   TenantMetricsService,
   NoisyNeighborDetector,
   RemediationCommandGenerator,
   EnterpriseExemptionService,
   generateSampleIsolationChecks,
-} from "./tenantOperations";
+} from "./tenant/tenantOperations";
 import {
   apiVersionMiddleware,
-} from "./day2Operations";
+} from "./operations/day2Operations";
 import { auditLoggerMiddleware } from "./middleware/auditLogger";
 import { perUserRateLimiter } from "./middleware/userRateLimiter";
 import privacyNoticeRoutes from "./routes/privacy-notice-routes";
@@ -172,20 +172,20 @@ import {
   getFrameworkUpdates,
   getControlRecommendations,
   acceptRecommendation
-} from "./seed-protocol-security";
-import { kmsManagementService } from "./kmsManagement";
-import { auditLogger } from "./auditLogger";
+} from "./seeds/seedProtocolSecurity";
+import { kmsManagementService } from "./crypto/kmsManagement";
+import { auditLogger } from "./logging/auditLogger";
 import { awsSecurityService } from "./services/awsSecurityService";
 import { awsS3Service } from "./services/awsS3Service";
 import { awsSESService } from "./services/awsSESService";
 import { crossPortalEventService } from "./services/crossPortalEventService";
 import { trustCenterService } from "./services/trustCenterService";
 import { createBillingAccountForOrg, ensureBillingAccountExists } from "./services/billingAccountService";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "./events";
-import { initNotificationBridge, getNotifications as getBridgeNotifications, markNotificationRead as markBridgeNotificationRead, markAllNotificationsRead as markAllBridgeNotificationsRead, getUnreadCount as getBridgeUnreadCount } from "./notificationBridge";
-import { syncScannerToCategories, syncDiscoveryToInventory, getSyncedInventoryItems } from "./featureSync";
-import { activityLogger } from "./activityLogger";
-import { healthCalculator } from "./healthCalculator";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "./events/events";
+import { initNotificationBridge, getNotifications as getBridgeNotifications, markNotificationRead as markBridgeNotificationRead, markAllNotificationsRead as markAllBridgeNotificationsRead, getUnreadCount as getBridgeUnreadCount } from "./notifications/notificationBridge";
+import { syncScannerToCategories, syncDiscoveryToInventory, getSyncedInventoryItems } from "./operations/featureSync";
+import { activityLogger } from "./logging/activityLogger";
+import { healthCalculator } from "./monitoring/healthCalculator";
 import { complianceScoringService } from "./services/complianceScoringService";
 import { micaComplianceService } from "./services/micaComplianceService";
 import { ixbrlService } from "./services/ixbrlService";
@@ -204,7 +204,7 @@ import { cryptoShreddingService } from "./services/cryptoShreddingService";
 import { travelRuleService } from "./services/travelRuleService";
 import { registerStablecoinReserveRoutes } from "./routes/stablecoinReserve";
 import { doraResilienceService } from "./services/doraResilienceService";
-import { autoThrottleService } from "./autoThrottle";
+import { autoThrottleService } from "./resilience/autoThrottle";
 import { vaspLicensingService } from "./services/vaspLicensingService";
 import { smartContractAuditService } from "./services/smartContractAuditService";
 import { daoGovernanceService } from "./services/daoGovernanceService";
@@ -221,7 +221,7 @@ import { complianceContentService } from "./services/complianceContentService";
 import { byokService } from "./services/byokService";
 import { phase2AutomationService } from "./services/phase2AutomationService";
 import { sovereignReportingEngine } from "./services/sovereignReportingEngine";
-import { registerTravelRuleDemoRoutes } from "./travelRuleDemo";
+import { registerTravelRuleDemoRoutes } from "./compliance-data/travelRuleDemo";
 import { registerCustodyOutsourcingRoutes } from "./routes/custodyOutsourcing";
 import { registerMonitoringRoutes } from "./routes/monitoring";
 import { registerControlsFrameworksRoutes } from "./routes/controlsFrameworks";
@@ -275,7 +275,7 @@ import zkProofRoutes from "./routes/zkProofRoutes";
 import predictiveAgentRoutes from "./routes/predictiveAgentRoutes";
 import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
 import { initializeChainConnector } from "./services/chainConnector";
-import { registerDevScenarios } from "./devScenarios";
+import { registerDevScenarios } from "./operations/devScenarios";
 import { 
   tenantContextMiddleware, 
   requireTenantContext,
@@ -285,7 +285,7 @@ import {
   filterResultsByTenant,
   sanitizeErrorForTenant,
   applySecurityHeaders
-} from "./tenantSecurity";
+} from "./tenant/tenantSecurity";
 import {
   createValidateBody,
   validateQuery,
@@ -297,7 +297,7 @@ import {
   paginationSchema,
   createPaginatedResponse,
   paginateArray
-} from "./inputValidation";
+} from "./security/inputValidation";
 import { asyncHandler } from "./asyncHandler";
 import {
   trackAuthFailure,
@@ -307,7 +307,7 @@ import {
   getSecurityAlerts,
   acknowledgeAlert,
   getSecurityStats
-} from "./securityMonitoring";
+} from "./monitoring/securityMonitoring";
 import {
   assessmentTemplates,
   getTemplatesByCategory as getAssessmentsByCategory,
@@ -343,7 +343,7 @@ import {
   getWorkflowTemplatesByCategory,
   getWorkflowTemplatesByTrigger,
   searchWorkflowTemplates,
-} from "./workflowTemplates";
+} from "./documents/workflowTemplates";
 import { db } from "./db";
 import { workflowDefinitions, workflowInstances, workflowStepExecutions, workflowAnalytics, insertWorkflowDefinitionSchema, insertWorkflowInstanceSchema, insertWorkflowStepExecutionSchema, TIER_SEAT_CONFIG, ROLE_METADATA, isRoleAvailableForTier, type SubscriptionTier, type UserRole, PLATFORM_STAFF_PERMISSIONS } from "@shared/schema";
 import { eq, and, or, desc, sql, sql as drizzleSql, inArray, ne, count } from "drizzle-orm";
@@ -352,7 +352,7 @@ export const webhookDispatcher = new WebhookDispatcher(storage);
 export { WEBHOOK_EVENTS };
 import OpenAI from "openai";
 import { z } from "zod";
-import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "./privacyControlsData";
+import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "./compliance-data/privacyControlsData";
 import { 
   dataInventorySeedData, 
   dsarResponseTemplatesSeedData, 
@@ -361,7 +361,7 @@ import {
   complianceArtifactsSeedData,
   privacyControlsSeedData,
   seedDataForOrg
-} from "./enterprise-seed-data";
+} from "./seeds/enterpriseSeedData";
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, AlignmentType, HeadingLevel, CheckBox, Header, Footer } from "docx";
 import archiver from "archiver";
 import multer from "multer";
@@ -440,7 +440,7 @@ import { policyTemplates as policyTemplatesTable, policyVersionHistory, policyDr
 import { insertResellerManagedClientSchema, insertResellerOnboardingProgressSchema, insertResellerGovernanceConfigSchema, insertResellerClientHealthSnapshotSchema, insertResellerAuditorAccessSchema, insertResellerAuditorActivitySchema, insertJourneyProgressSchema, insertJourneyStepCompletionSchema } from "@shared/schema";
 import { insertMdfRequestSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertPartnerMdfBudgetSchema, insertPartnerQbrTemplateSchema, insertPartnerQbrReportSchema, partnerQbrTemplates, partnerQbrReports } from "@shared/schema";
 import PDFDocument from "pdfkit";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "./pdfBranding";
+import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "./documents/pdfBranding";
 import { blockchainCustomerConnections, blockchainConnectionEvents, blockchainConnectionAuditLog, insertBlockchainCustomerConnectionSchema } from "@shared/schema";
 import { incidentTemplates, incidentJurisdictions, incidentWorkflowLinks, incidentExecutiveImpacts, incidentLiaisonEngagements, mockDrillRuns, micaDoraIncidents, ncaNotifications, incidentEvidence, insertIncidentTemplateSchema, insertIncidentJurisdictionSchema, insertIncidentWorkflowLinkSchema, insertIncidentExecutiveImpactSchema, insertIncidentLiaisonEngagementSchema, insertMockDrillRunSchema, insertMicaDoraIncidentSchema } from "@shared/schema";
 import { policies, customerPolicyDeployments } from "@shared/schema";
@@ -1188,7 +1188,7 @@ export async function registerRoutes(
   app.get("/api/blockchain-compliance-tools-guide.pdf", asyncHandler(async (req: Request, res: Response) => {
     try {
       const PDFDocument = (await import("pdfkit")).default;
-      const { drawHalogateHeader, drawCertificateFooter, HALOGATE_COLORS } = await import("./pdfBranding");
+      const { drawHalogateHeader, drawCertificateFooter, HALOGATE_COLORS } = await import("./documents/pdfBranding");
 
       const doc = new PDFDocument({ 
         size: 'A4', 

@@ -39,7 +39,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Integration Hub - Available Connector Templates
   app.get("/api/integrations/connector-templates", isAuthenticated, async (_req: Request, res: Response) => {
     try {
-      const { getAvailableConnectors, getSupportedEvents } = await import("../integrationHub");
+      const { getAvailableConnectors, getSupportedEvents } = await import("../connectors/integrationHub");
       res.json({
         connectors: getAvailableConnectors(),
         supportedEvents: getSupportedEvents(),
@@ -74,7 +74,7 @@ export function registerRegulatoryEndpoints(app: Express) {
         getMinimumTierForConnector 
       } = await import("@shared/schema");
       
-      const { getAvailableConnectors } = await import("../integrationHub");
+      const { getAvailableConnectors } = await import("../connectors/integrationHub");
       const allConnectors = getAvailableConnectors();
 
       const availableConnectors = [];
@@ -113,7 +113,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Integration Hub - Inbound Webhook
   app.post("/api/integrations/webhook/:orgId", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { processWebhookWithResilience } = await import("../integrationHub");
+      const { processWebhookWithResilience } = await import("../connectors/integrationHub");
       const crypto = require("crypto");
       
       const apiKey = req.headers["x-api-key"] as string;
@@ -172,7 +172,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { syncConnectorStatus } = await import("../integrationHub");
+      const { syncConnectorStatus } = await import("../connectors/integrationHub");
       const connectors = await syncConnectorStatus(req.params.orgId);
       res.json({ connectors });
     } catch (error) {
@@ -184,7 +184,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Integration Hub - Generate API Key for Connector
   app.post("/api/integrations/connectors/:connectorId/api-key", isAuthenticated, validateBody(connectorApiKeySchema), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { generateIntegrationApiKey } = await import("../integrationHub");
+      const { generateIntegrationApiKey } = await import("../connectors/integrationHub");
       const orgProfileId = (req as any).user?.orgProfileId || null;
       
       if (!orgProfileId) {
@@ -214,7 +214,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { detectPolicyGaps } = await import("../aiPolicyGap");
+      const { detectPolicyGaps } = await import("../ai/aiPolicyGap");
       const regulations = req.query.regulations 
         ? (req.query.regulations as string).split(",") 
         : undefined;
@@ -233,7 +233,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { oneClickRemediation } = await import("../aiPolicyGap");
+      const { oneClickRemediation } = await import("../ai/aiPolicyGap");
       const result = await oneClickRemediation(req.params.orgId, req.params.gapId);
       res.json(result);
     } catch (error) {
@@ -249,7 +249,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { generateComplianceRoadmap } = await import("../aiPolicyGap");
+      const { generateComplianceRoadmap } = await import("../ai/aiPolicyGap");
       const regulations = req.query.regulations 
         ? (req.query.regulations as string).split(",") 
         : ["GDPR", "CCPA"];
@@ -272,7 +272,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { assessOrgMaturity } = await import("../adaptivePlaybooks");
+      const { assessOrgMaturity } = await import("../operations/adaptivePlaybooks");
       const maturity = await assessOrgMaturity(req.params.orgId);
       res.json(maturity);
     } catch (error) {
@@ -288,7 +288,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { adaptPlaybookForOrg } = await import("../adaptivePlaybooks");
+      const { adaptPlaybookForOrg } = await import("../operations/adaptivePlaybooks");
       const adaptation = await adaptPlaybookForOrg(req.params.playbookId, req.params.orgId);
       res.json(adaptation);
     } catch (error) {
@@ -304,7 +304,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { getPlaybookProgress } = await import("../adaptivePlaybooks");
+      const { getPlaybookProgress } = await import("../operations/adaptivePlaybooks");
       const progress = await getPlaybookProgress(req.params.playbookId, req.params.orgId);
       res.json(progress);
     } catch (error) {
@@ -320,7 +320,7 @@ export function registerRegulatoryEndpoints(app: Express) {
       if (userOrgId && req.params.orgId !== userOrgId) {
         return res.status(403).json({ error: "Access denied" });
       }
-      const { getNextRecommendedActions } = await import("../adaptivePlaybooks");
+      const { getNextRecommendedActions } = await import("../operations/adaptivePlaybooks");
       const recommendations = await getNextRecommendedActions(req.params.orgId);
       res.json(recommendations);
     } catch (error) {
@@ -336,7 +336,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get assessment domains with questions
   app.get("/api/security-assessment/domains", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const domains = securityAssessmentService.getDomains();
       res.json(domains);
     } catch (error) {
@@ -348,7 +348,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get all questions (flattened)
   app.get("/api/security-assessment/questions", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const questions = securityAssessmentService.getAllQuestions();
       res.json({ 
         questions, 
@@ -363,7 +363,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Check if assessment is needed for an org
   app.get("/api/security-assessment/check/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const result = await securityAssessmentService.needsAssessment(req.params.orgProfileId);
       const latest = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
       res.json({
@@ -385,7 +385,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get latest assessment for an org
   app.get("/api/security-assessment/latest/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const assessment = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
       if (!assessment) {
         return res.status(404).json({ error: "No assessment found for this organization" });
@@ -400,7 +400,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get all assessments for an org
   app.get("/api/security-assessment/history/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const assessments = await securityAssessmentService.getOrgAssessments(req.params.orgProfileId);
       res.json(assessments);
     } catch (error) {
@@ -412,7 +412,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get a specific assessment by ID
   app.get("/api/security-assessment/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const assessment = await securityAssessmentService.getAssessment(req.params.id);
       if (!assessment) {
         return res.status(404).json({ error: "Assessment not found" });
@@ -427,7 +427,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Submit a security assessment
   app.post("/api/security-assessment/submit", isAuthenticated, validateBody(securityAssessmentSubmitSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const { orgProfileId, responses, isOnboarding } = req.body;
 
       const result = await securityAssessmentService.submitAssessment(
@@ -449,7 +449,7 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Submit with default responses (for "Complete Later")
   app.post("/api/security-assessment/submit-defaults", isAuthenticated, validateBody(securityAssessmentDefaultsSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { securityAssessmentService } = await import("../securityAssessment");
+      const { securityAssessmentService } = await import("../security/securityAssessment");
       const { orgProfileId, isOnboarding } = req.body;
 
       const defaultResponses = securityAssessmentService.generateDefaultResponses();

@@ -5,7 +5,7 @@
  */
 
 import { storage } from "../storage";
-import { provisionOneClick } from "../oneClickProvisioning";
+import { provisionOneClick } from "../operations/oneClickProvisioning";
 import type { ResellerPartner, ResellerClientSubmission, PortalActivityLog } from "@shared/schema";
 
 export interface BulkOperationResult {

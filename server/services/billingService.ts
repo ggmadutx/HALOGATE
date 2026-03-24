@@ -11,7 +11,7 @@ import {
   BillingAccount
 } from "@shared/schema";
 import { eq, desc, and, sql, lte, isNull, inArray } from "drizzle-orm";
-import { generateInvoicePDF } from "../invoiceGenerator";
+import { generateInvoicePDF } from "../documents/invoiceGenerator";
 import { addDays, startOfMonth, endOfMonth, format } from "date-fns";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";

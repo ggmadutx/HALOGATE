@@ -1277,7 +1277,7 @@ export function registerHelpdeskRoutes(app: Express): void {
 
   app.get("/api/controls/stats", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { getFrameworkStats } = await import("./aiControlSuggestions");
+      const { getFrameworkStats } = await import("../ai/aiControlSuggestions");
       const stats = await getFrameworkStats();
       res.json(stats);
     } catch (error: any) {

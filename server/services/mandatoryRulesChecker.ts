@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { logger } from "../logger";
-import { auditLogger } from "../auditLogger";
+import { auditLogger } from "../logging/auditLogger";
 import { sql } from "drizzle-orm";
 import fs from "fs";
 import path from "path";

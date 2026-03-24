@@ -158,7 +158,7 @@ describe.skip('AI Features - Integration Tests', () => {
 
     it('should use fallback response when AI service unavailable', async () => {
       // Mock circuit breaker open state
-      vi.mock('../aiServiceResilience', () => ({
+      vi.mock('../ai/aiServiceResilience', () => ({
         executeAICallWithResilience: vi.fn().mockResolvedValue({
           success: false,
           fallback: true,

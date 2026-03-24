@@ -5,7 +5,7 @@ import {
   type CrossPortalActivityFeedEntry,
   type InsertCrossPortalActivityFeedEntry,
 } from "@shared/schema";
-import { platformEvents, PLATFORM_EVENTS, type PlatformEventData } from "../events";
+import { platformEvents, PLATFORM_EVENTS, type PlatformEventData } from "../events/events";
 import type { Response } from "express";
 import { logger } from "../logger";
 

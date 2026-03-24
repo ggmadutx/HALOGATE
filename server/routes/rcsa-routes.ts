@@ -35,8 +35,8 @@ import {
   getHighRiskRCSAControls,
   getRCSAControlsByRegulation,
 } from "../rcsa-templates";
-import { drawHalogateHeader, HALOGATE_COLORS, HALOGATE_INFO } from "../pdfBranding";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { drawHalogateHeader, HALOGATE_COLORS, HALOGATE_INFO } from "../documents/pdfBranding";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { asyncHandler } from "../asyncHandler";
 
 const router = Router();

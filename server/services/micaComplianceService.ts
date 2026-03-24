@@ -3,7 +3,7 @@ import { micaAssessmentSessions, type MicaAssessmentSession, type InsertMicaAsse
 import { eq, and } from "drizzle-orm";
 import crypto from "crypto";
 import PDFDocument from "pdfkit";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../pdfBranding";
+import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../documents/pdfBranding";
 
 export interface StepData {
   stepId: number;

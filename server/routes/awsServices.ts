@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
-import { kmsManagementService } from "../kmsManagement";
+import { kmsManagementService } from "../crypto/kmsManagement";
 import { awsSecurityService } from "../services/awsSecurityService";
 import { awsS3Service } from "../services/awsS3Service";
 import { awsSESService } from "../services/awsSESService";
@@ -10,7 +10,7 @@ import {
   getSecurityAlerts,
   acknowledgeAlert,
   getSecurityStats
-} from "../securityMonitoring";
+} from "../monitoring/securityMonitoring";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerAwsServiceRoutes(app: Express): void {

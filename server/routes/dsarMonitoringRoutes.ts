@@ -11,12 +11,12 @@ import { getSecureOrgProfileId, getSecureOrgProfileIdFromDb, getOrgProfileIdWith
 import { z } from "zod";
 import { db } from "../db";
 import { eq, and, or, desc, sql, ne, count } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../inputValidation";
+import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { insertAiAssessmentSchema, insertAiGovernancePolicySchema, insertAiRiskAssessmentSchema, insertAiSystemSchema, insertBiasTestSchema, insertBlockchainIntegrationSchema, insertCmsBannerConfigurationSchema, insertCmsConsentPolicySchema, insertCmsConsentRecordSchema, insertCmsCookieCategorySchema, insertComplianceEventSchema, insertComplianceReminderSchema, insertDashboardExportSchema, insertModuleDataProcessingAgreementSchema, insertModuleVendorAssessmentSchema, insertModuleVendorSchema, insertTrainingDatasetSchema, insertWalletProfileSchema } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { validateAIInput } from "../services/aiOutputValidationService";
-import { executeAICallWithResilience } from "../aiServiceResilience";
+import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { aiConversations, aiMessages } from "@shared/schema";
 import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
 import { perUserRateLimiter } from "../middleware/userRateLimiter";
@@ -2176,7 +2176,7 @@ app.patch("/api/automation-rules/:id/toggle", isAuthenticated, async (req: Reque
     if (!rule) return res.status(404).json({ message: "Rule not found" });
     if (rule.orgProfileId !== orgProfileId) return res.status(403).json({ message: "Access denied" });
     
-    const { db } = await import("./db");
+    const { db } = await import("../db");
     const { automationRules: arTable } = await import("@shared/schema");
     const { eq } = await import("drizzle-orm");
     const [updated] = await db.update(arTable).set({ enabled: !rule.enabled }).where(eq(arTable.id, id)).returning();
@@ -2197,7 +2197,7 @@ app.delete("/api/automation-rules/:id", isAuthenticated, async (req: Request, re
     if (!rule) return res.status(404).json({ message: "Rule not found" });
     if (rule.orgProfileId !== orgProfileId) return res.status(403).json({ message: "Access denied" });
     
-    const { db } = await import("./db");
+    const { db } = await import("../db");
     const { automationRules: arTable } = await import("@shared/schema");
     const { eq } = await import("drizzle-orm");
     await db.delete(arTable).where(eq(arTable.id, id));
@@ -2421,7 +2421,7 @@ app.post("/api/gap-assessment/generate-pdf",
 // GET /api/ai/gap-frameworks - Return available framework metadata
 app.get("/api/ai/gap-frameworks", isAuthenticated, async (_req: Request, res: Response) => {
   try {
-    const { FRAMEWORK_METADATA } = await import("./aiPolicyGap");
+    const { FRAMEWORK_METADATA } = await import("../ai/aiPolicyGap");
     res.json({ frameworks: FRAMEWORK_METADATA });
   } catch (error) {
     logger.error("Error fetching gap frameworks:", error);
@@ -2443,7 +2443,7 @@ app.post("/api/ai/analyze-gaps",
   async (req: Request, res: Response) => {
   try {
     const { frameworks } = req.body;
-    const { analyzeMultiFrameworkGaps } = await import("./aiPolicyGap");
+    const { analyzeMultiFrameworkGaps } = await import("../ai/aiPolicyGap");
     const result = await analyzeMultiFrameworkGaps(frameworks);
     
     let recommendations: string[] = [];

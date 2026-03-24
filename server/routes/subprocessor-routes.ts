@@ -15,7 +15,7 @@ import {
   SUBPROCESSOR_NOTICE_REQUIREMENTS,
   type SubProcessor,
   type SubProcessorChange
-} from "../subprocessor-registry";
+} from "../compliance-data/subprocessor-registry";
 import { asyncHandler } from "../asyncHandler";
 
 const router = Router();

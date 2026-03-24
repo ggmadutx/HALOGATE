@@ -14,7 +14,7 @@ import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { complianceContentService } from "../services/complianceContentService";
-import { startEcosystemSyncScheduler } from "../ecosystemSyncScheduler";
+import { startEcosystemSyncScheduler } from "../operations/ecosystemSyncScheduler";
 
 export function registerComplianceContentRoutes(app: Express): void {
   logger.info("[Routes] Registering compliance content routes");

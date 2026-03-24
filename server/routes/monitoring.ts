@@ -120,7 +120,7 @@ export function registerMonitoringRoutes(app: Express): void {
   // Continuous Monitoring - Run compliance check
   app.post("/api/monitoring/compliance-check/:orgId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { runComplianceCheck } = await import("../continuousMonitoring");
+      const { runComplianceCheck } = await import("../monitoring/continuousMonitoring");
       const result = await runComplianceCheck(req.params.orgId);
       res.json(result);
     } catch (error) {
@@ -132,7 +132,7 @@ export function registerMonitoringRoutes(app: Express): void {
   // Continuous Monitoring - Get compliance score
   app.get("/api/monitoring/score/:orgId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { calculateComplianceScore } = await import("../continuousMonitoring");
+      const { calculateComplianceScore } = await import("../monitoring/continuousMonitoring");
       const score = await calculateComplianceScore(req.params.orgId);
       res.json(score);
     } catch (error) {
@@ -144,7 +144,7 @@ export function registerMonitoringRoutes(app: Express): void {
   // Continuous Monitoring - Get compliance trend
   app.get("/api/monitoring/trend/:orgId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { getComplianceTrend } = await import("../continuousMonitoring");
+      const { getComplianceTrend } = await import("../monitoring/continuousMonitoring");
       const days = parseInt(req.query.days as string) || 30;
       const trend = await getComplianceTrend(req.params.orgId, days);
       res.json(trend);
@@ -157,7 +157,7 @@ export function registerMonitoringRoutes(app: Express): void {
   // Continuous Monitoring - Detect compliance drift
   app.get("/api/monitoring/drift/:orgId", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { detectComplianceDrift } = await import("../continuousMonitoring");
+      const { detectComplianceDrift } = await import("../monitoring/continuousMonitoring");
       const driftEvents = await detectComplianceDrift(req.params.orgId);
       res.json({ driftEvents });
     } catch (error) {

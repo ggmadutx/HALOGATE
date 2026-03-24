@@ -16,7 +16,7 @@ import type { Express, Request, Response } from "express";
 import { eq, and, desc, sql as drizzleSql } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { createValidateBody as validateBody, paginateArray, createPaginatedResponse } from "../inputValidation";
+import { createValidateBody as validateBody, paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { db } from "../db";

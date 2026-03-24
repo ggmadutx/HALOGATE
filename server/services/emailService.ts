@@ -782,7 +782,7 @@ export async function sendLicenseExpirationReminder(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById(templateId);
   
   if (!template) {
@@ -810,7 +810,7 @@ export async function sendCECreditDeadlineReminder(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById(templateId);
   
   if (!template) {
@@ -838,7 +838,7 @@ export async function sendDEAInventoryReminder(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById(templateId);
   
   if (!template) {
@@ -865,7 +865,7 @@ export async function sendSubstanceReconciliationOverdue(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById('nt-substance-reconciliation-overdue');
   
   if (!template) {
@@ -893,7 +893,7 @@ export async function sendClientRecordRetentionReminder(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById(templateId);
   
   if (!template) {
@@ -921,7 +921,7 @@ export async function sendVCPRRenewalReminder(
   mergeFields: Record<string, string>,
   organizationId?: string
 ): Promise<EmailResult> {
-  const { getNotificationTemplateById } = await import('../notificationTemplates');
+  const { getNotificationTemplateById } = await import('../notifications/notificationTemplates');
   const template = getNotificationTemplateById(templateId);
   
   if (!template) {

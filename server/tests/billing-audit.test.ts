@@ -18,7 +18,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as billingService from "../services/billingService";
-import * as entitlements from "../entitlements";
+import * as entitlements from "../operations/entitlements";
 import { TIER_CAPS, OVERAGE_PRICING } from "@shared/schema";
 
 describe("BILLING SYSTEM AUDIT", () => {

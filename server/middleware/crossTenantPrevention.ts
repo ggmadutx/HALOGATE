@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { auditLogger } from "../auditLogger";
+import { auditLogger } from "../logging/auditLogger";
 import { awsTenantContext } from "../aws/index";
 
 export interface CrossTenantCheckResult {

@@ -21,7 +21,7 @@ import {
   auditReadinessScores,
   complianceGapRecords,
 } from "@shared/schema";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerBlockchainComplianceRoutes(app: Express): void {

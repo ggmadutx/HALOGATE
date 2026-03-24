@@ -13,7 +13,7 @@ import {
   ProgramItem,
   BASE_TEMPLATE_REGISTRY,
   SERVICE_MODULE_REGISTRY,
-} from '../comprehensiveProgramTemplates';
+} from '../documents/comprehensiveProgramTemplates';
 
 export interface QuestionnaireResponses {
   org_industry?: string;

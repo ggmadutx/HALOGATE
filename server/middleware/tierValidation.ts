@@ -11,7 +11,7 @@
  */
 
 import type { Request, Response, NextFunction, RequestHandler } from "express";
-import { getOrCreateSubscription } from "../entitlements";
+import { getOrCreateSubscription } from "../operations/entitlements";
 import { isRoleAvailableForTier, getMinimumTierForRole, type SubscriptionTier, type UserRole } from "@shared/schema";
 import { logger } from "../logger";
 

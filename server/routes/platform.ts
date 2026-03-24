@@ -29,14 +29,14 @@ import {
   paginateArray,
   createPaginatedResponse,
   validateBody,
-} from "../inputValidation";
+} from "../security/inputValidation";
 import {
   TenantMetricsService,
   NoisyNeighborDetector,
   RemediationCommandGenerator,
   EnterpriseExemptionService,
   generateSampleIsolationChecks,
-} from "../tenantOperations";
+} from "../tenant/tenantOperations";
 import {
   getServicesFromDB,
   updateServiceState,
@@ -48,7 +48,7 @@ import {
   setReadOnlyModeInDB,
   getFireDrillHistoryFromDB,
   recordFireDrillInDB,
-} from "../productionSafetyStorage";
+} from "../operations/productionSafetyStorage";
 import {
   enableReadOnlyMode,
   disableReadOnlyMode,
@@ -63,9 +63,9 @@ import {
   getActiveKnownIssues,
   getOperationsStatus,
   markSystemWarmed,
-} from "../productionSafety";
+} from "../operations/productionSafety";
 import { crossPortalEventService } from "../services/crossPortalEventService";
-import { emitPlatformEvent, PLATFORM_EVENTS } from "../events";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
 
 // Audit logging helper
