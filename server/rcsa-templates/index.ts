@@ -7,6 +7,7 @@ import { ISO27001_RCSA_CONTROLS } from "./iso27001-rcsa";
 import { ISO_27701_RCSA_CONTROLS } from "./iso27701-rcsa";
 import NIST_CSF_RCSA_CONTROLS from "./nist-csf-rcsa";
 import { NFT_MARKETPLACE_RCSA_CONTROLS } from "./nft-marketplace-rcsa";
+import { PCI_DSS_RCSA_CONTROLS } from "./pci-dss-rcsa";
 import { REGIONAL_VASP_RCSA_CONTROLS } from "./regional-vasp-rcsa";
 import { SMART_CONTRACT_RCSA_CONTROLS } from "./smart-contract-rcsa";
 import { SOC2_RCSA_CONTROLS } from "./soc2-rcsa";
@@ -25,6 +26,7 @@ export const ALL_RCSA_CONTROLS = [
   ...ISO_27701_RCSA_CONTROLS,
   ...NFT_MARKETPLACE_RCSA_CONTROLS,
   ...NIST_CSF_RCSA_CONTROLS,
+  ...PCI_DSS_RCSA_CONTROLS,
   ...REGIONAL_VASP_RCSA_CONTROLS,
   ...SMART_CONTRACT_RCSA_CONTROLS,
   ...SOC2_RCSA_CONTROLS,
