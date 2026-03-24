@@ -25,6 +25,7 @@ import {
   type FeatureDomain,
 } from "@/lib/featureRegistry";
 import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
+import NextSteps from "@/components/navigation/NextSteps";
 import { cn } from "@/lib/utils";
 import {
   Breadcrumb,
@@ -305,6 +306,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
         <FeatureDiscoveryBar />
+        <NextSteps />
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}

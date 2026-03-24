@@ -12,8 +12,11 @@ import {
   searchFeatures,
   featureRegistry,
   type FeatureDomain,
+  type FeatureCluster,
   type Feature,
 } from "@/lib/featureRegistry";
+import { getWorkflowPathsForDomain } from "@/lib/workflowConnections";
+import { useFeatureProgress } from "@/hooks/useFeatureProgress";
 import {
   ArrowRight,
   Search,
@@ -24,6 +27,9 @@ import {
   ArrowLeft,
   Compass,
   Lightbulb,
+  CheckCircle2,
+  Circle,
+  Route,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -89,6 +95,36 @@ const DOMAIN_GETTING_STARTED: Record<FeatureDomain, { text: string; featureId: s
   governance_evidence: { text: "Run a Gap Assessment first to see where you stand", featureId: "controls_risk" },
   system_services: null,
 };
+
+function ProgressRing({ explored, total, size = 32 }: { explored: number; total: number; size?: number }) {
+  const pct = total > 0 ? explored / total : 0;
+  const r = (size - 4) / 2;
+  const circumference = 2 * Math.PI * r;
+  const offset = circumference * (1 - pct);
+
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }} data-testid={`progress-ring-${explored}-${total}`}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={2} className="text-border" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          className={pct === 1 ? "text-green-500" : "text-primary"}
+        />
+      </svg>
+      <span className="absolute text-[9px] font-medium tabular-nums">
+        {explored}/{total}
+      </span>
+    </div>
+  );
+}
 
 function useOrgProfile() {
   return useQuery<any>({ queryKey: ["/api/org-profile"] });
@@ -165,6 +201,7 @@ function RecommendedSection() {
 
 function FeatureHubIndex() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { getDomainProgress, getTotalProgress } = useFeatureProgress();
 
   const domains = useMemo(() => {
     return (Object.keys(domainMeta) as FeatureDomain[])
@@ -258,6 +295,7 @@ function FeatureHubIndex() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {domains.map(domain => {
                   const Icon = domainMeta[domain.id as FeatureDomain].icon;
+                  const progress = getDomainProgress(domain.id as FeatureDomain);
                   return (
                     <Link key={domain.id} href={`/features/${domain.id}`}>
                       <Card
@@ -272,10 +310,26 @@ function FeatureHubIndex() {
                             <div className={cn("h-12 w-12 rounded-xl flex items-center justify-center", domainBg[domain.id as FeatureDomain])}>
                               {Icon && <Icon className={cn("h-6 w-6", domainAccents[domain.id as FeatureDomain])} />}
                             </div>
-                            <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
+                            <div className="flex items-center gap-2">
+                              {progress.explored > 0 && (
+                                <ProgressRing explored={progress.explored} total={progress.total} size={36} />
+                              )}
+                              <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </div>
                           </div>
                           <h2 className="font-semibold text-lg mb-1">{domain.title}</h2>
-                          <p className="text-sm text-muted-foreground mb-4">{domain.description}</p>
+                          <p className="text-sm text-muted-foreground mb-3">{domain.description}</p>
+                          {progress.explored > 0 && (
+                            <div className="mb-3">
+                              <div className="h-1.5 rounded-full bg-border overflow-hidden">
+                                <div
+                                  className={cn("h-full rounded-full transition-all duration-500", progress.explored === progress.total ? "bg-green-500" : "bg-primary")}
+                                  style={{ width: `${(progress.explored / progress.total) * 100}%` }}
+                                />
+                              </div>
+                              <p className="text-[10px] text-muted-foreground mt-1">{progress.explored} of {progress.total} explored</p>
+                            </div>
+                          )}
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             <span>{domain.clusterCount} categories</span>
                             <span className="text-border">|</span>
@@ -308,6 +362,7 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
   const domain = domainMeta[domainId];
   const DomainIcon = domain?.icon;
   const gettingStarted = DOMAIN_GETTING_STARTED[domainId];
+  const { getClusterProgress, getDomainProgress, isFeatureExplored } = useFeatureProgress();
 
   const clusters = useMemo(() => {
     const domainFeatures = getFeaturesByDomain(domainId);
@@ -318,6 +373,9 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
       return { id: clusterId, ...meta, features: clusterFeatures };
     });
   }, [domainId]);
+
+  const workflowPaths = useMemo(() => getWorkflowPathsForDomain(domainId), [domainId]);
+  const domainProgress = getDomainProgress(domainId);
 
   const startFeature = gettingStarted
     ? featureRegistry.find(f => f.id === gettingStarted.featureId)
@@ -348,10 +406,18 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
             <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center", domainBg[domainId])}>
               {DomainIcon && <DomainIcon className={cn("h-5 w-5", domainAccents[domainId])} />}
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="page-header text-2xl font-bold tracking-tight" data-testid="text-domain-title">{domain.title}</h1>
               <p className="text-sm text-muted-foreground">{domain.description}</p>
             </div>
+            {domainProgress.explored > 0 && (
+              <div className="hidden sm:flex items-center gap-3">
+                <ProgressRing explored={domainProgress.explored} total={domainProgress.total} size={44} />
+                <div className="text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">{domainProgress.explored}</span> of {domainProgress.total} explored
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -379,42 +445,115 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
             </Link>
           )}
 
-          {clusters.map(cluster => (
-            <div key={cluster.id} data-testid={`section-cluster-${cluster.id}`}>
+          {workflowPaths.length > 0 && (
+            <div data-testid="section-workflow-paths">
               <div className="flex items-center gap-2 mb-4">
-                <h2 className="font-semibold text-base">{cluster.title}</h2>
-                <Badge variant="outline" className="text-[10px]">{cluster.features.length}</Badge>
+                <Route className="h-4 w-4 text-primary" />
+                <h2 className="font-semibold text-sm">Suggested Workflows</h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {cluster.features.map(feature => {
-                  const Icon = feature.icon;
-                  return (
-                    <Link key={feature.id} href={feature.url}>
-                      <Card
-                        className="border bg-card hover:bg-accent/50 hover:shadow-sm transition-all duration-200 cursor-pointer group h-full"
-                        data-testid={`card-feature-${feature.id}`}
-                      >
-                        <CardContent className="p-4 flex items-start gap-3">
-                          <div className={cn("h-9 w-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5", domainBg[domainId])}>
-                            {Icon && <Icon className={cn("h-4 w-4", domainAccents[domainId])} />}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="font-medium text-sm">{feature.shortTitle}</span>
-                              {feature.new && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">New</Badge>}
-                              {feature.premium && <Crown className="h-3 w-3 text-amber-500" />}
+              <div className="grid gap-4">
+                {workflowPaths.map(path => (
+                  <Card key={path.id} className="border bg-card" data-testid={`card-workflow-${path.id}`}>
+                    <CardContent className="p-5">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h3 className="font-medium text-sm">{path.name}</h3>
+                          <p className="text-xs text-muted-foreground mt-0.5">{path.description}</p>
+                        </div>
+                        <Badge variant="outline" className="text-[10px] shrink-0">{path.steps.length} steps</Badge>
+                      </div>
+                      <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                        {path.steps.map((step, idx) => {
+                          const feature = featureRegistry.find(f => f.id === step.featureId);
+                          const explored = isFeatureExplored(step.featureId);
+                          const StepIcon = feature?.icon;
+                          return (
+                            <div key={step.featureId} className="flex items-center shrink-0">
+                              <Link href={feature?.url || "#"}>
+                                <div
+                                  className={cn(
+                                    "flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs border transition-all cursor-pointer",
+                                    explored
+                                      ? "bg-green-500/10 border-green-500/30 text-green-700 dark:text-green-400"
+                                      : "bg-card border-border hover:bg-accent/50"
+                                  )}
+                                  title={step.why}
+                                  data-testid={`step-${path.id}-${step.featureId}`}
+                                >
+                                  {explored ? (
+                                    <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />
+                                  ) : (
+                                    StepIcon && <StepIcon className={cn("h-3 w-3 shrink-0", domainAccents[domainId])} />
+                                  )}
+                                  <span className="whitespace-nowrap font-medium">{step.label}</span>
+                                </div>
+                              </Link>
+                              {idx < path.steps.length - 1 && (
+                                <ChevronRight className="h-3 w-3 text-muted-foreground mx-0.5 shrink-0" />
+                              )}
                             </div>
-                            <p className="text-xs text-muted-foreground line-clamp-2">{feature.description}</p>
-                          </div>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
-                        </CardContent>
-                      </Card>
-                    </Link>
-                  );
-                })}
+                          );
+                        })}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </div>
-          ))}
+          )}
+
+          {clusters.map(cluster => {
+            const clusterProgress = getClusterProgress(cluster.id as FeatureCluster);
+            return (
+              <div key={cluster.id} data-testid={`section-cluster-${cluster.id}`}>
+                <div className="flex items-center gap-2 mb-4">
+                  <h2 className="font-semibold text-base">{cluster.title}</h2>
+                  <Badge variant="outline" className="text-[10px]">{cluster.features.length}</Badge>
+                  {clusterProgress.explored > 0 && (
+                    <span
+                      className={cn("text-[10px] px-1.5 py-0.5 rounded-full", clusterProgress.explored === clusterProgress.total ? "bg-green-500/10 text-green-600 dark:text-green-400" : "bg-primary/10 text-primary")}
+                      data-testid={`progress-cluster-${cluster.id}`}
+                    >
+                      {clusterProgress.explored}/{clusterProgress.total} explored
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {cluster.features.map(feature => {
+                    const Icon = feature.icon;
+                    const explored = isFeatureExplored(feature.id);
+                    return (
+                      <Link key={feature.id} href={feature.url}>
+                        <Card
+                          className={cn(
+                            "border hover:shadow-sm transition-all duration-200 cursor-pointer group h-full",
+                            explored ? "bg-card/80" : "bg-card hover:bg-accent/50"
+                          )}
+                          data-testid={`card-feature-${feature.id}`}
+                        >
+                          <CardContent className="p-4 flex items-start gap-3">
+                            <div className={cn("h-9 w-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5", domainBg[domainId])}>
+                              {Icon && <Icon className={cn("h-4 w-4", domainAccents[domainId])} />}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="font-medium text-sm">{feature.shortTitle}</span>
+                                {explored && <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />}
+                                {feature.new && !explored && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">New</Badge>}
+                                {feature.premium && <Crown className="h-3 w-3 text-amber-500" />}
+                              </div>
+                              <p className="text-xs text-muted-foreground line-clamp-2">{feature.description}</p>
+                            </div>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
+                          </CardContent>
+                        </Card>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
