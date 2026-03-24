@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { Link, useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
@@ -110,16 +109,13 @@ export function FeatureDiscoveryBar() {
           return (
             <Tooltip key={feature.id}>
               <TooltipTrigger asChild>
-                <Link href={feature.url}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 px-2.5 text-xs gap-1.5 shrink-0 text-muted-foreground hover:text-foreground"
-                    data-testid={`discovery-link-${feature.id}`}
-                  >
-                    {Icon && <Icon className="h-3.5 w-3.5" />}
-                    <span className="hidden sm:inline">{feature.shortTitle}</span>
-                  </Button>
+                <Link
+                  href={feature.url}
+                  className="inline-flex items-center gap-1.5 h-7 px-2.5 text-xs shrink-0 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                  data-testid={`discovery-link-${feature.id}`}
+                >
+                  {Icon && <Icon className="h-3.5 w-3.5" />}
+                  <span className="hidden sm:inline">{feature.shortTitle}</span>
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="bottom">
@@ -139,16 +135,13 @@ export function FeatureDiscoveryBar() {
           return (
             <Tooltip key={feature.id}>
               <TooltipTrigger asChild>
-                <Link href={feature.url}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 px-2.5 text-xs gap-1.5 shrink-0 text-muted-foreground/60 hover:text-foreground"
-                    data-testid={`discovery-cross-link-${feature.id}`}
-                  >
-                    <ArrowRight className="h-3 w-3" />
-                    <span className="hidden sm:inline">{feature.shortTitle}</span>
-                  </Button>
+                <Link
+                  href={feature.url}
+                  className="inline-flex items-center gap-1.5 h-7 px-2.5 text-xs shrink-0 rounded-md text-muted-foreground/60 hover:text-foreground hover:bg-accent transition-colors"
+                  data-testid={`discovery-cross-link-${feature.id}`}
+                >
+                  <ArrowRight className="h-3 w-3" />
+                  <span className="hidden sm:inline">{feature.shortTitle}</span>
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="bottom">
