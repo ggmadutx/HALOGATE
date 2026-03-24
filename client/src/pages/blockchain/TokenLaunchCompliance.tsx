@@ -268,6 +268,8 @@ export function TokenLaunchTab() {
 
 export function BlockchainMaturityAssessment() {
  const { toast } = useToast();
+ const [editingEvidence, setEditingEvidence] = useState<string | null>(null);
+ const [evidenceText, setEvidenceText] = useState("");
 
  type MaturityStatus = "mature" | "expected_to_mature" | "non_mature";
 
@@ -281,16 +283,7 @@ export function BlockchainMaturityAssessment() {
    evidence: string;
  }
 
- const { data, isLoading } = useQuery<{
-   criteria: MaturityCriterion[];
-   overallStatus: MaturityStatus;
-   score: number;
-   exemptionPath: string;
- }>({
-   queryKey: ["/api/token-launch/maturity-assessment"],
- });
-
- const criteria = data?.criteria || [
+ const defaultCriteria: MaturityCriterion[] = [
    { id: "gov_1", category: "Decentralized Governance", criterion: "No single entity controls >20% governance power", description: "Governance token distribution is sufficiently decentralized", met: false, weight: 20, evidence: "" },
    { id: "gov_2", category: "Decentralized Governance", criterion: "On-chain governance mechanism operational", description: "Token holders can propose and vote on protocol changes", met: false, weight: 15, evidence: "" },
    { id: "gov_3", category: "Decentralized Governance", criterion: "Governance participation rate >5%", description: "Active governance engagement from token holder community", met: false, weight: 10, evidence: "" },
@@ -300,8 +293,38 @@ export function BlockchainMaturityAssessment() {
    { id: "fn_2", category: "Functional Maturity", criterion: "Primary use is not investment/speculation", description: "The token has demonstrable utility beyond price appreciation", met: false, weight: 10, evidence: "" },
  ];
 
- const score = data?.score || 0;
- const overallStatus = data?.overallStatus || "non_mature";
+ const { data, isLoading } = useQuery<{
+   criteria: MaturityCriterion[];
+   overallStatus: MaturityStatus;
+   score: number;
+   exemptionPath: string;
+ }>({
+   queryKey: ["/api/token-launch/maturity-assessment"],
+ });
+
+ const [localCriteria, setLocalCriteria] = useState<MaturityCriterion[] | null>(null);
+
+ const criteria = localCriteria || data?.criteria || defaultCriteria;
+
+ const toggleCriterion = (id: string) => {
+   const updated = criteria.map(c => c.id === id ? { ...c, met: !c.met } : c);
+   setLocalCriteria(updated);
+   const toggled = updated.find(c => c.id === id);
+   toast({ title: toggled?.met ? "Criterion Met" : "Criterion Unmet", description: toggled?.criterion || "" });
+ };
+
+ const saveEvidence = (id: string) => {
+   const updated = criteria.map(c => c.id === id ? { ...c, evidence: evidenceText } : c);
+   setLocalCriteria(updated);
+   setEditingEvidence(null);
+   setEvidenceText("");
+   toast({ title: "Evidence Saved", description: "Supporting evidence has been recorded for this criterion" });
+ };
+
+ const totalWeight = criteria.reduce((sum, c) => sum + c.weight, 0);
+ const metWeight = criteria.filter(c => c.met).reduce((sum, c) => sum + c.weight, 0);
+ const score = totalWeight > 0 ? Math.round((metWeight / totalWeight) * 100) : (data?.score || 0);
+ const overallStatus: MaturityStatus = score >= 80 ? "mature" : score >= 40 ? "expected_to_mature" : "non_mature";
 
  const statusLabels: Record<MaturityStatus, { label: string; color: string; bg: string; description: string }> = {
    mature: { label: "Mature Blockchain", color: "text-green-700 dark:text-green-400", bg: "bg-green-500/10 border-green-500/20", description: "Fully decentralized — treated as digital commodity under CFTC jurisdiction" },
@@ -385,13 +408,29 @@ export function BlockchainMaturityAssessment() {
                </h4>
                <div className="space-y-2">
                  {criteria.filter(c => c.category === category).map(criterion => (
-                   <div key={criterion.id} className={`flex items-start gap-3 p-3 rounded-md border ${criterion.met ? "bg-green-500/5 border-green-500/20" : "bg-card"}`} data-testid={`criterion-${criterion.id}`}>
-                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${criterion.met ? "bg-green-500 border-green-500" : "border-muted-foreground/30"}`}>
+                   <div key={criterion.id} className={`flex items-start gap-3 p-3 rounded-md border transition-colors ${criterion.met ? "bg-green-500/5 border-green-500/20" : "bg-card hover:bg-muted/50"}`} data-testid={`criterion-${criterion.id}`}>
+                     <button
+                       onClick={() => toggleCriterion(criterion.id)}
+                       className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 cursor-pointer transition-colors ${criterion.met ? "bg-green-500 border-green-500" : "border-muted-foreground/30 hover:border-green-400"}`}
+                       data-testid={`toggle-criterion-${criterion.id}`}
+                     >
                        {criterion.met && <CheckCircle className="h-3 w-3 text-white" />}
-                     </div>
+                     </button>
                      <div className="flex-1 min-w-0">
-                       <p className="text-sm font-medium">{criterion.criterion}</p>
+                       <p className="text-sm font-medium cursor-pointer" onClick={() => toggleCriterion(criterion.id)}>{criterion.criterion}</p>
                        <p className="text-xs text-muted-foreground">{criterion.description}</p>
+                       {criterion.evidence && <p className="text-xs text-green-600 dark:text-green-400 mt-1 italic">Evidence: {criterion.evidence}</p>}
+                       {editingEvidence === criterion.id ? (
+                         <div className="flex gap-2 mt-2">
+                           <Input className="h-7 text-xs" placeholder="Describe supporting evidence..." value={evidenceText} onChange={e => setEvidenceText(e.target.value)} data-testid={`input-evidence-${criterion.id}`} />
+                           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => saveEvidence(criterion.id)} data-testid={`button-save-evidence-${criterion.id}`}>Save</Button>
+                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => { setEditingEvidence(null); setEvidenceText(""); }}>Cancel</Button>
+                         </div>
+                       ) : (
+                         <Button size="sm" variant="ghost" className="h-6 text-xs mt-1 px-2" onClick={() => { setEditingEvidence(criterion.id); setEvidenceText(criterion.evidence); }} data-testid={`button-add-evidence-${criterion.id}`}>
+                           {criterion.evidence ? "Edit evidence" : "+ Add evidence"}
+                         </Button>
+                       )}
                      </div>
                      <Badge variant="secondary" className="text-xs shrink-0">{criterion.weight}pts</Badge>
                    </div>

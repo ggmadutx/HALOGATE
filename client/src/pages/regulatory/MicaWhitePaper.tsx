@@ -274,7 +274,7 @@ export default function MicaWhitePaper() {
              <CardTitle className="flex items-center gap-2"><FileText className="h-5 w-5" /> Offering Statement Registry</CardTitle>
              <CardDescription>Track US offering statements alongside MiCA white papers</CardDescription>
            </div>
-           <Button data-testid="button-create-offering"><Plus className="mr-2 h-4 w-4" />Create Offering Statement</Button>
+           <Button data-testid="button-create-offering" onClick={() => toast({ title: "Offering Statement", description: "Offering statement creation will be available when you configure your first token with expected-to-mature classification." })}><Plus className="mr-2 h-4 w-4" />Create Offering Statement</Button>
          </div>
        </CardHeader>
        <CardContent>

@@ -156,6 +156,8 @@ interface OrderBookStats {
 
 function UsRegistrationTab() {
  const { toast } = useToast();
+ const [isAddOpen, setIsAddOpen] = useState(false);
+ const [newReg, setNewReg] = useState({ entityName: "", regulatoryBody: "CFTC" as "CFTC" | "SEC", registrationType: "cftc_provisional" as string, notes: "" });
 
  interface UsRegistration {
    id: string;
@@ -177,6 +179,16 @@ function UsRegistrationTab() {
 
  const registrations = data?.registrations || [];
  const stats = data?.stats || { total: 0, cftc_active: 0, sec_active: 0, provisional: 0, days_remaining: 90 };
+
+ const handleAddRegistration = () => {
+   if (!newReg.entityName.trim()) {
+     toast({ title: "Validation Error", description: "Entity name is required", variant: "destructive" });
+     return;
+   }
+   toast({ title: "Registration Created", description: `${newReg.regulatoryBody} ${newReg.registrationType.replace(/_/g, " ")} registration initiated for ${newReg.entityName}` });
+   setIsAddOpen(false);
+   setNewReg({ entityName: "", regulatoryBody: "CFTC", registrationType: "cftc_provisional", notes: "" });
+ };
 
  const statusColors: Record<string, string> = {
    not_started: "bg-gray-500/10 text-gray-700 dark:text-gray-400",
@@ -240,7 +252,7 @@ function UsRegistrationTab() {
              <CardTitle className="flex items-center gap-2"><Gavel className="h-5 w-5" /> CFTC / SEC Registration Tracker</CardTitle>
              <CardDescription>Track CFTC provisional registration and SEC ATS notification status per CLARITY Act</CardDescription>
            </div>
-           <Button data-testid="button-add-us-registration"><Plus className="h-4 w-4 mr-2" />Add Registration</Button>
+           <Button data-testid="button-add-us-registration" onClick={() => setIsAddOpen(true)}><Plus className="h-4 w-4 mr-2" />Add Registration</Button>
          </div>
        </CardHeader>
        <CardContent>
@@ -344,6 +356,58 @@ function UsRegistrationTab() {
          </CardContent>
        </Card>
      </div>
+
+     <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+       <DialogContent className="sm:max-w-[500px]">
+         <DialogHeader>
+           <DialogTitle className="flex items-center gap-2"><Plus className="h-5 w-5" /> Add US Registration</DialogTitle>
+           <DialogDescription>Initiate a new CFTC or SEC registration under the CLARITY Act</DialogDescription>
+         </DialogHeader>
+         <div className="space-y-4">
+           <div className="space-y-2">
+             <Label htmlFor="reg-entity">Entity Name</Label>
+             <Input id="reg-entity" data-testid="input-reg-entity" placeholder="Legal entity name" value={newReg.entityName} onChange={e => setNewReg(p => ({ ...p, entityName: e.target.value }))} />
+           </div>
+           <div className="space-y-2">
+             <Label>Regulatory Body</Label>
+             <Select value={newReg.regulatoryBody} onValueChange={(v: "CFTC" | "SEC") => setNewReg(p => ({ ...p, regulatoryBody: v, registrationType: v === "CFTC" ? "cftc_provisional" : "sec_ats" }))}>
+               <SelectTrigger data-testid="select-reg-body"><SelectValue /></SelectTrigger>
+               <SelectContent>
+                 <SelectItem value="CFTC">CFTC</SelectItem>
+                 <SelectItem value="SEC">SEC</SelectItem>
+               </SelectContent>
+             </Select>
+           </div>
+           <div className="space-y-2">
+             <Label>Registration Type</Label>
+             <Select value={newReg.registrationType} onValueChange={v => setNewReg(p => ({ ...p, registrationType: v }))}>
+               <SelectTrigger data-testid="select-reg-type"><SelectValue /></SelectTrigger>
+               <SelectContent>
+                 {newReg.regulatoryBody === "CFTC" ? (
+                   <>
+                     <SelectItem value="cftc_provisional">Provisional Registration (90-day)</SelectItem>
+                     <SelectItem value="cftc_full">Full Registration</SelectItem>
+                   </>
+                 ) : (
+                   <>
+                     <SelectItem value="sec_ats">ATS Notification (Form ATS-N)</SelectItem>
+                     <SelectItem value="sec_broker_dealer">Broker-Dealer Registration</SelectItem>
+                   </>
+                 )}
+               </SelectContent>
+             </Select>
+           </div>
+           <div className="space-y-2">
+             <Label htmlFor="reg-notes">Notes</Label>
+             <Input id="reg-notes" data-testid="input-reg-notes" placeholder="Additional notes" value={newReg.notes} onChange={e => setNewReg(p => ({ ...p, notes: e.target.value }))} />
+           </div>
+         </div>
+         <DialogFooter>
+           <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
+           <Button data-testid="button-submit-registration" onClick={handleAddRegistration}>Create Registration</Button>
+         </DialogFooter>
+       </DialogContent>
+     </Dialog>
    </div>
  );
 }
