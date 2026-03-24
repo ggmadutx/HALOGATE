@@ -164,14 +164,19 @@ export default function LandingDatabox() {
     };
 
     setMetaTag("description", "Enterprise compliance automation for crypto companies and financial institutions. ISO 27001, SOC 2, GDPR, MiCA readiness with blockchain-anchored evidence and cryptographic proof.", false);
-    setMetaTag("og:title", "Halogate | Compliance Platform for Crypto & Financial Institutions");
-    setMetaTag("og:description", "Enterprise compliance automation for crypto companies and financial institutions. ISO 27001, SOC 2, GDPR, MiCA readiness with blockchain-anchored evidence and cryptographic proof.");
+    setMetaTag("og:title", "Halogate | Blockchain Compliance Platform");
+    setMetaTag("og:description", "Blockchain compliance auditor-ready. Across 75+ frameworks — MiCA, GDPR, OCC, NDPA, DORA, and more. Bitcoin-anchored evidence. Cryptographic proof of compliance.");
     setMetaTag("og:type", "website");
     setMetaTag("og:url", "https://halogate.io");
     setMetaTag("og:site_name", "Halogate");
+    setMetaTag("og:image", "https://halogate.io/halogate-logo.jpg");
+    setMetaTag("og:image:width", "400");
+    setMetaTag("og:image:height", "400");
+    setMetaTag("og:image:type", "image/jpeg");
     setMetaTag("twitter:card", "summary_large_image", false);
-    setMetaTag("twitter:title", "Halogate | Compliance Platform for Crypto & Financial Institutions", false);
-    setMetaTag("twitter:description", "Enterprise compliance automation for crypto companies and financial institutions. ISO 27001, SOC 2, GDPR, MiCA readiness with blockchain-anchored evidence and cryptographic proof.", false);
+    setMetaTag("twitter:title", "Halogate | Blockchain Compliance Platform", false);
+    setMetaTag("twitter:description", "Blockchain compliance auditor-ready. Across 75+ frameworks — MiCA, GDPR, OCC, NDPA, DORA, and more.", false);
+    setMetaTag("twitter:image", "https://halogate.io/halogate-logo.jpg", false);
 
     return () => { document.title = "Halogate"; };
   }, []);
