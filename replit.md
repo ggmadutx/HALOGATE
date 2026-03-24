@@ -57,6 +57,7 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Customizable Metrics**: Dashboard key metrics are user-customizable (3–7 from 8 options). Stored in localStorage key `halogate_dashboard_metrics`. Metric definitions in `METRIC_OPTIONS` array in Dashboard.tsx.
 -   **Sidebar Search**: CustomerSidebar has real-time search/filter. Hides favorites, nav groups, and bottom actions during search. Stored in `searchQuery` state.
 -   **Keyboard Shortcuts**: Extended in `KeyboardShortcuts.tsx` — g+s (Incidents), g+a (Audit), g+e (Evidence), g+v (Vendors), g+b (Blockchain), g+c (Compliance Calendar) plus existing shortcuts.
+-   **Auditor Workspace DB Persistence**: Evidence packages, audit control mappings, and audit export requests are fully persisted in PostgreSQL. Tables: `evidence_packages` (from `shared/schema/enterprise-platform.ts`), `audit_control_mappings` (from `shared/schema/enterprise-platform.ts`), `audit_export_requests` (from `shared/schema/audit.ts`). Storage functions in `server/storage/auditorWorkspaceStorage.ts`. API routes in `server/routes/protocolSecurityRoutes.ts` now use `storage` layer instead of in-memory arrays. Seed data via `server/seed-auditor-workspace.ts` in batch 34.
 
 ## External Dependencies
 -   **Database**: PostgreSQL

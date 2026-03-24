@@ -1266,6 +1266,34 @@ export type GovernanceSignoff = typeof governanceSignoffs.$inferSelect;
 export type InsertGovernanceSignoff = z.infer<typeof insertGovernanceSignoffSchema>;
 
 // ============================================================================
+// AUDITOR WORKSPACE - Audit Export Requests
+// ============================================================================
+
+export const auditExportRequests = pgTable("audit_export_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  packageId: varchar("package_id"),
+  format: varchar("format").default("pdf"),
+  template: varchar("template"),
+  status: varchar("status").default("processing"),
+  estimatedCompletionTime: varchar("estimated_completion_time"),
+  downloadUrl: varchar("download_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("audit_export_requests_org_idx").on(table.orgProfileId),
+  packageIdIdx: index("audit_export_requests_package_idx").on(table.packageId),
+}));
+
+export const insertAuditExportRequestSchema = createInsertSchema(auditExportRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type AuditExportRequest = typeof auditExportRequests.$inferSelect;
+export type InsertAuditExportRequest = z.infer<typeof insertAuditExportRequestSchema>;
+
+// ============================================================================
 // Platform Status - Customer-Facing System Health
 // ============================================================================
 

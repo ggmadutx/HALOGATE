@@ -1,4 +1,5 @@
 import { seedProtocolSecurityData } from "./seed-protocol-security";
+import { seedAuditorWorkspaceData } from "./seed-auditor-workspace";
 import { seedWorkflowDefinitions } from "./workflowOrchestration";
 import { seedMicaDoraEnhancements } from "./seeds/micaDoraEnhancementsSeed";
 import { seedCustomerData } from "./seeds/customerDataSeed";
@@ -343,6 +344,10 @@ export async function runAllSeeds(): Promise<void> {
       { name: "HealthcareGovernance",       fn: seedHealthcareGovernance },
     ];
 
+    const batch34: SeedTask[] = [
+      { name: "AuditorWorkspace",           fn: seedAuditorWorkspaceData },
+    ];
+
     await runSeedBatchManaged(batch1, "Core (1/31)");
     await runSeedBatchManaged(batch2, "Regulatory (2/31)");
     await runSeedBatchManaged(batch3, "Frameworks (3/31)");
@@ -375,7 +380,8 @@ export async function runAllSeeds(): Promise<void> {
     await runSeedBatchManaged(batch30, "Application Data (30/31)");
     await runSeedBatchManaged(batch31, "Platform Feature Data (31/33)");
     await runSeedBatchManaged(batch32, "Halogate Org Complete (32/33)");
-    await runSeedBatchManaged(batch33, "Healthcare Governance (33/33)");
+    await runSeedBatchManaged(batch33, "Healthcare Governance (33/34)");
+    await runSeedBatchManaged(batch34, "Auditor Workspace (34/34)");
 
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);

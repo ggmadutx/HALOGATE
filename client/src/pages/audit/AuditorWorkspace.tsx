@@ -43,27 +43,28 @@ import {
 interface EvidencePackage {
  id: string;
  name: string;
- type: string;
+ framework: string;
  status: string;
- framework?: string;
  auditPeriodStart?: string;
  auditPeriodEnd?: string;
  auditorFirm?: string;
  completionPercentage: number;
  evidenceCount?: number;
- controlsCount?: number;
+ controlsIncluded?: string[];
+ submittedAt?: string;
  createdAt: string;
+ updatedAt?: string;
 }
 
 interface AuditControlMapping {
  id: string;
  framework: string;
- requirementId: string;
- title: string;
+ auditRequirement: string;
+ auditRequirementTitle: string;
  rcsaControlIds: string[];
  evidenceTypes: string[];
  testingGuidance: string;
- big4Mappings?: {
+ big4Mapping?: {
  deloitte?: string;
  ey?: string;
  kpmg?: string;
@@ -92,7 +93,7 @@ const AUDITOR_TEMPLATES = [
 
 const createPackageSchema = z.object({
  name: z.string().min(1, "Package name is required"),
- auditType: z.string().min(1, "Framework is required"),
+ framework: z.string().min(1, "Framework is required"),
  auditPeriodStart: z.date({ required_error: "Start date is required" }),
  auditPeriodEnd: z.date({ required_error: "End date is required" }),
  auditorFirm: z.string().min(1, "Auditor firm is required")});
@@ -157,7 +158,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  resolver: zodResolver(createPackageSchema),
  defaultValues: {
  name: "",
- auditType: "",
+ framework: "",
  auditorFirm: ""}});
 
  const { data: packagesData, isLoading: packagesLoading } = useQuery<{ packages: EvidencePackage[]; total: number }>({
@@ -171,8 +172,8 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  mutationFn: async (data: CreatePackageForm) => {
  return apiRequest("POST", "/api/auditor/packages", {
  name: data.name,
- auditType: data.auditType,
- assignedAuditor: data.auditorFirm,
+ framework: data.framework,
+ auditorFirm: data.auditorFirm,
  auditPeriodStart: data.auditPeriodStart.toISOString(),
  auditPeriodEnd: data.auditPeriodEnd.toISOString()});
  },
@@ -238,7 +239,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  /> </FormControl> <FormMessage /> </FormItem> )}
  /> <FormField
  control={form.control}
- name="auditType"
+ name="framework"
  render={({ field }) => (
  <FormItem> <FormLabel>Framework</FormLabel> <Select onValueChange={field.onChange} value={field.value}> <FormControl> <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> </FormControl> <SelectContent> {FRAMEWORKS.map((fw) => (
  <SelectItem key={fw.value} value={fw.value}> {fw.label}
@@ -307,14 +308,14 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  onClick={() => setSelectedPackage(pkg)}
  data-testid={`card-package-${pkg.id}`}
  > <CardHeader className="pb-2"> <div className="flex flex-row items-start justify-between gap-2 flex-wrap"> <CardTitle className="text-lg">{pkg.name}</CardTitle> <Badge variant={getStatusBadgeVariant(pkg.status)} className="capitalize"> {getStatusIcon(pkg.status)}
- <span className="ml-1">{(pkg.status || "unknown").replace(/_/g, " ")}</span> </Badge> </div> <CardDescription className="flex flex-row items-center gap-2 flex-wrap"> <Badge variant="outline" className="text-xs"> <Shield className="w-3 h-3 mr-1" /> {getFrameworkLabel(pkg.type)}
+ <span className="ml-1">{(pkg.status || "unknown").replace(/_/g, " ")}</span> </Badge> </div> <CardDescription className="flex flex-row items-center gap-2 flex-wrap"> <Badge variant="outline" className="text-xs"> <Shield className="w-3 h-3 mr-1" /> {getFrameworkLabel(pkg.framework)}
  </Badge> </CardDescription> </CardHeader> <CardContent className="space-y-3"> {pkg.auditPeriodStart && pkg.auditPeriodEnd && (
  <div className="flex items-center gap-2 text-sm text-muted-foreground"> <CalendarIcon className="w-4 h-4" /> <span> {format(new Date(pkg.auditPeriodStart), "MMM d, yyyy")} -{" "}
  {format(new Date(pkg.auditPeriodEnd), "MMM d, yyyy")}
  </span> </div> )}
  {pkg.auditorFirm && (
  <div className="flex items-center gap-2 text-sm text-muted-foreground"> <Building2 className="w-4 h-4" /> <span>{pkg.auditorFirm}</span> </div> )}
- <div className="space-y-1"> <div className="flex justify-between text-sm"> <span className="text-muted-foreground">Completion</span> <span className="font-medium">{pkg.completionPercentage}%</span> </div> <Progress value={pkg.completionPercentage} className="h-2" /> </div> <div className="flex flex-row items-center gap-4 text-sm text-muted-foreground flex-wrap"> <div className="flex items-center gap-1"> <Files className="w-4 h-4" /> <span>{pkg.evidenceCount || 0} evidence items</span> </div> <div className="flex items-center gap-1"> <Shield className="w-4 h-4" /> <span>{pkg.controlsCount || 0} controls</span> </div> </div> </CardContent> </Card> ))}
+ <div className="space-y-1"> <div className="flex justify-between text-sm"> <span className="text-muted-foreground">Completion</span> <span className="font-medium">{pkg.completionPercentage}%</span> </div> <Progress value={pkg.completionPercentage} className="h-2" /> </div> <div className="flex flex-row items-center gap-4 text-sm text-muted-foreground flex-wrap"> <div className="flex items-center gap-1"> <Files className="w-4 h-4" /> <span>{pkg.evidenceCount || 0} evidence items</span> </div> <div className="flex items-center gap-1"> <Shield className="w-4 h-4" /> <span>{(pkg.controlsIncluded || []).length} controls</span> </div> </div> </CardContent> </Card> ))}
  </div> )}
 
  {selectedPackage && (
@@ -348,7 +349,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  <Accordion type="multiple" className="w-full"> {Object.entries(groupedMappings).map(([framework, frameworkMappings]) => (
  <AccordionItem key={framework} value={framework}> <AccordionTrigger data-testid={`accordion-framework-${framework}`}> <div className="flex items-center gap-2"> <Shield className="w-4 h-4" /> <span className="font-medium">{framework}</span> <Badge variant="secondary" className="ml-2"> {frameworkMappings.length} controls
  </Badge> </div></AccordionTrigger> <AccordionContent> <div className="space-y-4 pl-6"> {frameworkMappings.map((mapping) => (
- <Card key={mapping.id} data-testid={`card-mapping-${mapping.id}`}> <CardHeader className="py-3"> <div className="flex flex-row items-start justify-between gap-2 flex-wrap"> <div> <CardTitle className="text-sm font-medium"> {mapping.requirementId}: {mapping.title}
+ <Card key={mapping.id} data-testid={`card-mapping-${mapping.id}`}> <CardHeader className="py-3"> <div className="flex flex-row items-start justify-between gap-2 flex-wrap"> <div> <CardTitle className="text-sm font-medium"> {mapping.auditRequirement}: {mapping.auditRequirementTitle}
  </CardTitle> </div> </div> </CardHeader> <CardContent className="pt-0 space-y-3"> <div> <span className="text-xs text-muted-foreground font-medium">RCSA Control IDs:</span> <div className="flex flex-wrap gap-1 mt-1"> {mapping.rcsaControlIds.map((id) => (
  <Badge key={id} variant="outline" className="text-xs"> {id}
  </Badge> ))}
@@ -359,19 +360,19 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  <Collapsible> <CollapsibleTrigger asChild><Button variant="ghost" size="sm" className="p-0 h-auto text-xs text-muted-foreground"> <ChevronRight className="w-3 h-3 mr-1" /> View Testing Guidance
  </Button></CollapsibleTrigger> <CollapsibleContent> <p className="text-sm mt-2 p-3 bg-muted rounded-md"> {mapping.testingGuidance}
  </p> </CollapsibleContent> </Collapsible> )}
- {mapping.big4Mappings && (
- <div className="pt-2 border-t"> <span className="text-xs text-muted-foreground font-medium">Big 4 Mappings:</span> <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2"> {mapping.big4Mappings.deloitte && (
+ {mapping.big4Mapping && (
+ <div className="pt-2 border-t"> <span className="text-xs text-muted-foreground font-medium">Big 4 Mappings:</span> <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2"> {mapping.big4Mapping.deloitte && (
  <div className="text-xs"> <span className="font-medium">Deloitte:</span>{" "}
- <span className="text-muted-foreground">{mapping.big4Mappings.deloitte}</span> </div> )}
- {mapping.big4Mappings.ey && (
+ <span className="text-muted-foreground">{mapping.big4Mapping.deloitte}</span> </div> )}
+ {mapping.big4Mapping.ey && (
  <div className="text-xs"> <span className="font-medium">EY:</span>{" "}
- <span className="text-muted-foreground">{mapping.big4Mappings.ey}</span> </div> )}
- {mapping.big4Mappings.kpmg && (
+ <span className="text-muted-foreground">{mapping.big4Mapping.ey}</span> </div> )}
+ {mapping.big4Mapping.kpmg && (
  <div className="text-xs"> <span className="font-medium">KPMG:</span>{" "}
- <span className="text-muted-foreground">{mapping.big4Mappings.kpmg}</span> </div> )}
- {mapping.big4Mappings.pwc && (
+ <span className="text-muted-foreground">{mapping.big4Mapping.kpmg}</span> </div> )}
+ {mapping.big4Mapping.pwc && (
  <div className="text-xs"> <span className="font-medium">PwC:</span>{" "}
- <span className="text-muted-foreground">{mapping.big4Mappings.pwc}</span> </div> )}
+ <span className="text-muted-foreground">{mapping.big4Mapping.pwc}</span> </div> )}
  </div> </div> )}
  </CardContent> </Card> ))}
  </div> </AccordionContent> </AccordionItem> ))}

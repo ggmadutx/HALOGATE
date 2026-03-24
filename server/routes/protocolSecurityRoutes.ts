@@ -31,14 +31,11 @@ import {
   getVASPById,
   getComplianceBenchmarks,
   getThreatIntelligence,
-  getEvidencePackages,
-  createEvidencePackage,
-  getEvidencePackageById,
-  getAuditControlMappings,
   getFrameworkUpdates,
   getControlRecommendations,
   acceptRecommendation
 } from "../seed-protocol-security";
+import { storage } from "../storage";
 import { registerBlockchainDominanceRoutes } from "./blockchainDominanceRoutes";
 import { registerComplianceAutomationRoutes } from "./complianceAutomationRoutes";
 import { registerPolicyWorkspaceRoutes } from "./policyWorkspaceRoutes";
@@ -420,8 +417,8 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // GET /api/auditor/packages - List evidence packages
   app.get("/api/auditor/packages", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const orgId = (req as any).user?.orgId || "demo-org";
-      const packages = getEvidencePackages(orgId);
+      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.orgId || "demo-org";
+      const packages = await storage.getEvidencePackages(orgProfileId);
       res.json({ packages, total: packages.length });
     } catch (error) {
       logger.error("Error fetching evidence packages:", error);
@@ -432,20 +429,24 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // POST /api/auditor/packages - Create new package
   app.post("/api/auditor/packages", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const orgId = (req as any).user?.orgId || "demo-org";
-      const { name, auditType, controlsCovered, assignedAuditor } = req.body;
+      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.orgId || "demo-org";
+      const { name, framework, controlsIncluded, auditPeriodStart, auditPeriodEnd, auditorFirm } = req.body;
       
-      if (!name || !auditType) {
-        return res.status(400).json({ error: "Missing name or auditType" });
+      if (!name || !framework) {
+        return res.status(400).json({ error: "Missing name or framework" });
       }
       
-      const pkg = createEvidencePackage({
-        orgId,
+      const pkg = await storage.createEvidencePackage({
+        orgProfileId,
         name,
-        auditType,
+        framework,
         status: "draft",
-        controlsCovered: controlsCovered || [],
-        assignedAuditor: assignedAuditor || null
+        controlsIncluded: controlsIncluded || [],
+        auditPeriodStart: auditPeriodStart ? new Date(auditPeriodStart) : new Date(),
+        auditPeriodEnd: auditPeriodEnd ? new Date(auditPeriodEnd) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        auditorFirm: auditorFirm || null,
+        evidenceCount: 0,
+        completionPercentage: 0,
       });
       res.status(201).json(pkg);
     } catch (error) {
@@ -457,7 +458,7 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // GET /api/auditor/packages/:id - Get package details
   app.get("/api/auditor/packages/:id", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const pkg = getEvidencePackageById(req.params.id);
+      const pkg = await storage.getEvidencePackage(req.params.id);
       if (!pkg) {
         return res.status(404).json({ error: "Evidence package not found" });
       }
@@ -468,11 +469,36 @@ export function registerProtocolSecurityRoutes(app: Express): void {
     }
   }));
 
+  // PATCH /api/auditor/packages/:id - Update package
+  app.patch("/api/auditor/packages/:id", asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const pkg = await storage.updateEvidencePackage(req.params.id, req.body);
+      if (!pkg) {
+        return res.status(404).json({ error: "Evidence package not found" });
+      }
+      res.json(pkg);
+    } catch (error) {
+      logger.error("Error updating evidence package:", error);
+      res.status(500).json({ error: "Failed to update evidence package" });
+    }
+  }));
+
+  // DELETE /api/auditor/packages/:id - Delete package
+  app.delete("/api/auditor/packages/:id", asyncHandler(async (req: Request, res: Response) => {
+    try {
+      await storage.deleteEvidencePackage(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      logger.error("Error deleting evidence package:", error);
+      res.status(500).json({ error: "Failed to delete evidence package" });
+    }
+  }));
+
   // GET /api/auditor/mappings - Get audit control mappings
   app.get("/api/auditor/mappings", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { framework } = req.query;
-      const mappings = getAuditControlMappings(framework as string);
+      const mappings = await storage.getAuditControlMappings(framework as string);
       res.json({ mappings, total: mappings.length });
     } catch (error) {
       logger.error("Error fetching audit mappings:", error);
@@ -483,20 +509,29 @@ export function registerProtocolSecurityRoutes(app: Express): void {
   // POST /api/auditor/exports - Request export
   app.post("/api/auditor/exports", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const orgId = (req as any).user?.orgId || "demo-org";
-      const { packageId, format } = req.body;
+      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.orgId || "demo-org";
+      const { packageId, format, template } = req.body;
       
       if (!packageId) {
         return res.status(400).json({ error: "Missing packageId" });
       }
       
-      const pkg = getEvidencePackageById(packageId);
+      const pkg = await storage.getEvidencePackage(packageId);
       if (!pkg) {
         return res.status(404).json({ error: "Evidence package not found" });
       }
       
+      const exportRecord = await storage.createAuditExportRequest({
+        orgProfileId,
+        packageId,
+        format: format || "pdf",
+        template: template || null,
+        status: "processing",
+        estimatedCompletionTime: "2 minutes",
+      });
+      
       res.json({
-        exportId: `export-${Date.now()}`,
+        exportId: exportRecord.id,
         packageId,
         format: format || "pdf",
         status: "processing",
@@ -505,6 +540,18 @@ export function registerProtocolSecurityRoutes(app: Express): void {
     } catch (error) {
       logger.error("Error requesting export:", error);
       res.status(500).json({ error: "Failed to request export" });
+    }
+  }));
+
+  // GET /api/auditor/exports - List exports
+  app.get("/api/auditor/exports", asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = (req as any).user?.orgProfileId || (req as any).user?.orgId || "demo-org";
+      const exports = await storage.getAuditExportRequests(orgProfileId);
+      res.json({ exports, total: exports.length });
+    } catch (error) {
+      logger.error("Error fetching audit exports:", error);
+      res.status(500).json({ error: "Failed to fetch audit exports" });
     }
   }));
 

@@ -719,6 +719,12 @@ import {
   type InsertDiagramNode,
   type DiagramEdge,
   type InsertDiagramEdge,
+  type EvidencePackage,
+  type InsertEvidencePackage,
+  type AuditExportRequest,
+  type InsertAuditExportRequest,
+  type AuditControlMapping,
+  type InsertAuditControlMapping,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -2049,6 +2055,23 @@ export interface IStorage {
   getDiagramNodes(diagramId: string): Promise<DiagramNode[]>;
   getDiagramEdges(diagramId: string): Promise<DiagramEdge[]>;
   saveDiagramGraph(diagramId: string, orgProfileId: string, nodes: InsertDiagramNode[], edges: InsertDiagramEdge[]): Promise<{ nodes: DiagramNode[], edges: DiagramEdge[] }>;
+
+  // ===== Auditor Workspace =====
+  getEvidencePackages(orgProfileId: string): Promise<EvidencePackage[]>;
+  getEvidencePackage(id: string): Promise<EvidencePackage | undefined>;
+  createEvidencePackage(data: InsertEvidencePackage): Promise<EvidencePackage>;
+  updateEvidencePackage(id: string, data: Partial<EvidencePackage>): Promise<EvidencePackage | undefined>;
+  deleteEvidencePackage(id: string): Promise<void>;
+
+  getAuditExportRequests(orgProfileId: string): Promise<AuditExportRequest[]>;
+  getAuditExportRequest(id: string): Promise<AuditExportRequest | undefined>;
+  createAuditExportRequest(data: InsertAuditExportRequest): Promise<AuditExportRequest>;
+  updateAuditExportRequest(id: string, data: Partial<AuditExportRequest>): Promise<AuditExportRequest | undefined>;
+
+  getAuditControlMappings(framework?: string): Promise<AuditControlMapping[]>;
+  getAuditControlMapping(id: string): Promise<AuditControlMapping | undefined>;
+  createAuditControlMapping(data: InsertAuditControlMapping): Promise<AuditControlMapping>;
+  seedAuditControlMappings(mappings: InsertAuditControlMapping[]): Promise<AuditControlMapping[]>;
 }
 
 // Domain storage imports
@@ -3063,6 +3086,21 @@ import {
   batchCreateIndustryBenchmarks,
   upsertIndustryBenchmark,
 } from "./storage/auditStorage";
+import {
+  getEvidencePackages,
+  getEvidencePackage,
+  createEvidencePackage,
+  updateEvidencePackage,
+  deleteEvidencePackage,
+  getAuditExportRequests,
+  getAuditExportRequest,
+  createAuditExportRequest,
+  updateAuditExportRequest,
+  getAuditControlMappingsDb,
+  getAuditControlMappingDb,
+  createAuditControlMappingDb,
+  seedAuditControlMappingsDb,
+} from "./storage/auditorWorkspaceStorage";
 
 export class DatabaseStorage implements IStorage {
   async getUser(...args: Parameters<IStorage["getUser"]>) { return getUser(...args); }
@@ -4054,6 +4092,19 @@ export class DatabaseStorage implements IStorage {
   async createIndustryBenchmark(...args: Parameters<IStorage["createIndustryBenchmark"]>) { return createIndustryBenchmark(...args); }
   async batchCreateIndustryBenchmarks(...args: Parameters<IStorage["batchCreateIndustryBenchmarks"]>) { return batchCreateIndustryBenchmarks(...args); }
   async upsertIndustryBenchmark(...args: Parameters<IStorage["upsertIndustryBenchmark"]>) { return upsertIndustryBenchmark(...args); }
+  async getEvidencePackages(...args: Parameters<IStorage["getEvidencePackages"]>) { return getEvidencePackages(...args); }
+  async getEvidencePackage(...args: Parameters<IStorage["getEvidencePackage"]>) { return getEvidencePackage(...args); }
+  async createEvidencePackage(...args: Parameters<IStorage["createEvidencePackage"]>) { return createEvidencePackage(...args); }
+  async updateEvidencePackage(...args: Parameters<IStorage["updateEvidencePackage"]>) { return updateEvidencePackage(...args); }
+  async deleteEvidencePackage(...args: Parameters<IStorage["deleteEvidencePackage"]>) { return deleteEvidencePackage(...args); }
+  async getAuditExportRequests(...args: Parameters<IStorage["getAuditExportRequests"]>) { return getAuditExportRequests(...args); }
+  async getAuditExportRequest(...args: Parameters<IStorage["getAuditExportRequest"]>) { return getAuditExportRequest(...args); }
+  async createAuditExportRequest(...args: Parameters<IStorage["createAuditExportRequest"]>) { return createAuditExportRequest(...args); }
+  async updateAuditExportRequest(...args: Parameters<IStorage["updateAuditExportRequest"]>) { return updateAuditExportRequest(...args); }
+  async getAuditControlMappings(...args: Parameters<IStorage["getAuditControlMappings"]>) { return getAuditControlMappingsDb(...args); }
+  async getAuditControlMapping(...args: Parameters<IStorage["getAuditControlMapping"]>) { return getAuditControlMappingDb(...args); }
+  async createAuditControlMapping(...args: Parameters<IStorage["createAuditControlMapping"]>) { return createAuditControlMappingDb(...args); }
+  async seedAuditControlMappings(...args: Parameters<IStorage["seedAuditControlMappings"]>) { return seedAuditControlMappingsDb(...args); }
 }
 
 export const storage = new DatabaseStorage();
