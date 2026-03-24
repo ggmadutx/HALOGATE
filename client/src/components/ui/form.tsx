@@ -106,8 +106,13 @@ FormLabel.displayName = "FormLabel"
 const FormControl = React.forwardRef<
   React.ElementRef<typeof Slot>,
   React.ComponentPropsWithoutRef<typeof Slot>
->(({ ...props }, ref) => {
+>(({ children, ...props }, ref) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+
+  const filteredChildren = React.Children.toArray(children).filter(
+    (child) => !(typeof child === "string" && child.trim() === "")
+  )
+  const safeChildren = filteredChildren.length === 1 ? filteredChildren[0] : children
 
   return (
     <Slot
@@ -120,7 +125,9 @@ const FormControl = React.forwardRef<
       }
       aria-invalid={!!error}
       {...props}
-    />
+    >
+      {safeChildren}
+    </Slot>
   )
 })
 FormControl.displayName = "FormControl"
