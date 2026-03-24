@@ -125,7 +125,8 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
   }
 
   const dataHash = hashData(request.findings);
-  const cacheKey = getCacheKey(request.agentType, dataHash);
+  const orgHash = request.orgContext ? hashData(request.orgContext) : 'global';
+  const cacheKey = getCacheKey(request.agentType, `${dataHash}:${orgHash}`);
 
   pruneCache();
   const cached = analysisCache.get(cacheKey);
@@ -198,6 +199,7 @@ Return ONLY the JSON array, no other text.`;
       return buildFallback(request.findings);
     }
 
+    const VALID_SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
     const parsed = JSON.parse(jsonMatch[0]) as {
       index: number;
       analysis: string;
@@ -206,10 +208,12 @@ Return ONLY the JSON array, no other text.`;
     }[];
     const enrichedFindings: EnrichedFinding[] = request.findings.map((_, i) => {
       const match = parsed.find((p) => p.index === i);
+      const rawSeverity = match?.suggestedSeverity?.toLowerCase();
+      const validatedSeverity = rawSeverity && VALID_SEVERITIES.includes(rawSeverity) ? rawSeverity : undefined;
       return {
         originalIndex: i,
         analysis: match?.analysis || "",
-        suggestedSeverity: match?.suggestedSeverity,
+        suggestedSeverity: validatedSeverity,
         remediationSteps: match?.remediationSteps,
       };
     });
