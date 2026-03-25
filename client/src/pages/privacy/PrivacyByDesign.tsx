@@ -304,7 +304,7 @@ export default function PrivacyByDesign() {
  })}
  </div> </div> ))}
  </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle>Link to Data Inventory</CardTitle> <CardDescription>Connect this project to your data</CardDescription> </CardHeader> <CardContent> <div className="flex items-center justify-between gap-4"> <div className="flex items-center gap-3"> <Database className="h-5 w-5 text-muted-foreground" /> <div> <p className="font-medium">Data Inventory Integration</p> <p className="text-sm text-muted-foreground">Map data elements to privacy requirements</p> </div> </div> <Button variant="outline" data-testid="button-link-inventory" onClick={() => {
- window.location.href = "/consent-hub?tab=inventory";
+ window.location.href = "/consent-hub?tab=records";
  }}> <ExternalLink className="h-4 w-4 mr-2" /> Open Data Inventory
  </Button> </div> </CardContent> </Card> </TabsContent> <TabsContent value="approvals" className="space-y-4"> <Card> <CardHeader> <CardTitle>Approval Workflow</CardTitle> <CardDescription>Role-based approval gates for privacy sign-off</CardDescription> </CardHeader> <CardContent> <div className="space-y-4"> {mockApprovalGates.map((gate, index) => {
  const effectiveStatus = approvalGateStatuses[gate.id] || gate.status;

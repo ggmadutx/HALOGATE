@@ -424,7 +424,7 @@ export default function ClientCommunications() {
  data-testid={`button-action-${reminder.id}`}
  onClick={() => {
  const actionPaths: Record<string, string> = {
- qbr: "/halogate-admin/communications?tab=qbr",
+ qbr: "/halogate-admin/communications?tab=qbrs",
  survey: "/halogate-admin/communications?tab=surveys",
  check_in: "/halogate-admin/communications",
  renewal: "/halogate-admin/billing"};
