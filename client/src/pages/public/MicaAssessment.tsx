@@ -328,14 +328,13 @@ export default function MicaAssessment() {
             #hg-print-doc {
               visibility: visible !important;
               display: block !important;
-              position: fixed;
+              position: absolute;
               top: 0; left: 0;
               width: 100%;
               padding: 0;
               margin: 0;
               background: #ffffff !important;
               color: #111827 !important;
-              z-index: 99999;
             }
             #hg-print-doc * { visibility: visible !important; }
 
