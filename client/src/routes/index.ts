@@ -245,15 +245,15 @@ export const publicAuthenticatedPaths = [
   "/", "/pricing", "/roi-calculator", "/request-demo", "/compliance-guide",
   "/guides", "/guidance", "/compare", "/regulatory-news", "/partner-program",
   "/qualification", "/consultation", "/demos", "/dsar-portal", "/privacy-policy",
-  "/terms", "/licensing-faq", "/cookie-policy", "/legal", "/ai-transparency", "/activate", "/portal", "/trust-center", "/trust", "/reseller",
+  "/terms", "/licensing-faq", "/cookie-policy", "/ai-transparency", "/activate", "/portal", "/trust-center", "/trust", "/reseller",
   "/security", "/roadmap", "/metrics", "/chain-status", "/chain-networks",
-  "/guided-tour", "/case-studies", "/benchmarks", "/compliance-calculator",
+  "/guided-tour", "/case-studies", "/compliance-calculator",
   "/trial-signup", "/trial-dashboard",
   "/occ-crypto-custody-audit-program",
   "/verify",
   "/insights", "/blog", "/about", "/free-scanner", "/verify-hash", "/product-tour",
   "/compliance-scorecard", "/subprocessor-registry", "/subprocessors", "/sla",
-  "/auditor-verification", "/waitlist", "/auditor-guide"
+  "/waitlist", "/auditor-guide"
 ];
 
 export { NotFound };
