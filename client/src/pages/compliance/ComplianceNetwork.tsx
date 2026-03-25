@@ -90,6 +90,9 @@ const industrySegments = [
  { value: "defi_protocol", label: "DeFi Protocol" },
  { value: "stablecoin_issuer", label: "Stablecoin Issuer" },
  { value: "nft_marketplace", label: "NFT Marketplace" },
+ { value: "traditional_finance", label: "Traditional Financial Institution" },
+ { value: "payment_provider", label: "Payment Service Provider" },
+ { value: "fintech_non_crypto", label: "FinTech (Non-Crypto)" },
 ];
 
 function getVerificationBadge(level: string) {

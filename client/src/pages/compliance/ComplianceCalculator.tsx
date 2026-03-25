@@ -21,6 +21,9 @@ const companyTypes = [
  { value: "dao", label: "DAO" },
  { value: "custodian", label: "Custodian" },
  { value: "stablecoin_issuer", label: "Stablecoin Issuer" },
+ { value: "traditional_finance", label: "Traditional Financial Institution" },
+ { value: "payment_provider", label: "Payment Service Provider" },
+ { value: "fintech_non_crypto", label: "FinTech (Non-Crypto)" },
 ];
 
 const jurisdictions = [
