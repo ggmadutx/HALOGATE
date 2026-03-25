@@ -260,7 +260,7 @@ export default function OperationsCommandCenter() {
  key: "demos",
  label: "Demos",
  count: summaryData?.pendingDemoRequests ?? 0,
- href: "/halogate-admin/demos"},
+ href: "/halogate-admin/demo-requests"},
  ];
 
  const handleReseed = (frameworkId: string) => {
