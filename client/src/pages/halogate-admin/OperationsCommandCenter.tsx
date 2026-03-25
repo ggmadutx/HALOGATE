@@ -255,7 +255,7 @@ export default function OperationsCommandCenter() {
  key: "mdf",
  label: "MDF",
  count: summaryData?.pendingMdfRequests ?? 0,
- href: "/halogate-admin/mdf"},
+ href: "/halogate-admin/commissions"},
  {
  key: "demos",
  label: "Demos",
