@@ -2,26 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Eye,
-  ShieldCheck,
-  AlertCircle,
-  AlertTriangle,
-  Scale,
-  Zap,
-  Layout,
-  Target,
-  CheckCircle2,
-  Lock,
-  History,
-  Fingerprint,
-  Archive,
-  Gavel,
-  Clock,
-  Calendar,
-  FileText,
-} from "lucide-react";
+import { AlertCircle, AlertTriangle, Archive, ArrowRight, Calendar, CheckCircle2, Clock, Eye, FileText, Fingerprint, Gavel, History, Layout, Lock, Scale, ShieldAlert, ShieldCheck, Target, Zap } from "lucide-react";
 
 export default function InsightDarkPatterns() {
   useEffect(() => {

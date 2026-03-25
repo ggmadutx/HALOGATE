@@ -2,30 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  FileText,
-  Clock,
-  Calendar,
-  Network,
-  ShieldCheck,
-  AlertTriangle,
-  ArrowRight,
-  Search,
-  CheckCircle2,
-  FileWarning,
-  Scale,
-  Zap,
-  Target,
-  Globe,
-  Building2,
-  Shield,
-  Activity,
-  PackageCheck,
-  Link,
-  Lock,
-  Eye,
-  ShieldAlert
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Building2, Calendar, CheckCircle2, Clock, Eye, FileCheck, FileText, FileWarning, Gavel, Globe, Link, Lock, Network, PackageCheck, Scale, Search, Shield, ShieldAlert, ShieldCheck, Target, Zap } from "lucide-react";
 
 export default function InsightSupplyChainContamination() {
   useEffect(() => {

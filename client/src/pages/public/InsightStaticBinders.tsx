@@ -2,26 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  AlertTriangle,
-  FileText,
-  Shield,
-  RotateCcw,
-  RefreshCw,
-  Layers,
-  Zap,
-  Clock,
-  Search,
-  CheckCircle2,
-  Database,
-  History,
-  Gavel,
-  Scale,
-  Activity,
-  GitBranch,
-  Timer,
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, CheckCircle2, Clock, Database, FileText, Gavel, GitBranch, History, Layers, RefreshCw, RotateCcw, Scale, Search, Shield, ShieldX, Timer, Zap } from "lucide-react";
 
 export default function InsightStaticBinders() {
   useEffect(() => {

@@ -2,28 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Key,
-  ArrowLeft,
-  Timer,
-  Zap,
-  FileText,
-  Clock,
-  Landmark,
-  ShieldCheck,
-  History,
-  Trash2,
-  Scale,
-  Gavel,
-  Database,
-  Link2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Clock, Database, FileText, Gavel, HardDrive, History, Key, Landmark, Link2, Lock, Scale, Shield, ShieldAlert, ShieldCheck, Timer, Trash2, XCircle, Zap } from "lucide-react";
 
 export default function InsightCryptographicLifeSupport() {
   useEffect(() => {

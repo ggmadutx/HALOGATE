@@ -2,28 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Server,
-  ArrowLeft,
-  Scale,
-  Zap,
-  ChevronRight,
-  FileText,
-  Clock,
-  Landmark,
-  ShieldCheck,
-  ShieldAlert,
-  Gavel,
-  Fingerprint,
-  HardDrive,
-  Cpu,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock, Cpu, FileText, Fingerprint, Gavel, Globe, HardDrive, Landmark, Lock, Scale, Search, Server, Shield, ShieldAlert, ShieldCheck, XCircle, Zap } from "lucide-react";
 
 export default function InsightFIPS1402() {
   useEffect(() => {

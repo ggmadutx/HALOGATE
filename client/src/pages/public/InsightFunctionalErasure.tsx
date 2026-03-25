@@ -2,29 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Trash2,
-  ArrowLeft,
-  FileSearch,
-  Scale,
-  Zap,
-  Target,
-  Database,
-  FileText,
-  Clock,
-  Landmark,
-  Gavel,
-  History,
-  Timer,
-  ShieldCheck,
-  Link2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Clock, Database, FileSearch, FileText, Gavel, History, Landmark, Link2, Lock, Scale, Server, Shield, ShieldCheck, Target, Timer, Trash2, XCircle, Zap } from "lucide-react";
 
 export default function InsightFunctionalErasure() {
   useEffect(() => {

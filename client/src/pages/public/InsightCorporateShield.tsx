@@ -2,32 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Scale,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Gavel,
-  Lock,
-  FileText,
-  Clock,
-  Calendar,
-  ShieldAlert,
-  Search,
-  Zap,
-  ShieldCheck,
-  Activity,
-  UserCheck,
-  Target,
-  FileCheck,
-  Landmark,
-  Briefcase,
-  Layers,
-  Balance,
-  ShieldOff
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Balance, Briefcase, Calendar, CheckCircle2, Clock, FileCheck, FileText, Gavel, History, Landmark, Layers, Lock, Scale, Search, Shield, ShieldAlert, ShieldCheck, ShieldOff, Target, UserCheck, XCircle, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 

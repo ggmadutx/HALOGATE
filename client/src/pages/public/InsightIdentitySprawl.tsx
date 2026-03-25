@@ -2,30 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Search,
-  Fingerprint,
-  Users,
-  Key,
-  ShieldCheck,
-  Zap,
-  Network,
-  Activity,
-  Server,
-  Terminal,
-  FileText,
-  Clock,
-  Calendar,
-  Gavel,
-  Database,
-  Link,
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Calendar, CheckCircle2, Clock, Database, FileText, Fingerprint, Gavel, Key, Link, Lock, Network, Search, Server, Shield, ShieldAlert, ShieldCheck, Terminal, TrendingUp, Users, XCircle, Zap } from "lucide-react";
 
 export default function InsightIdentitySprawl() {
   useEffect(() => {

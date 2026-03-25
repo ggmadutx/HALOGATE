@@ -2,24 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  AlertCircle,
-  FileText,
-  Search,
-  ShieldCheck,
-  Lock,
-  Scale,
-  Layers,
-  Activity,
-  CheckCircle2,
-  Database,
-  SearchIcon,
-  Gavel,
-  History,
-  ShieldAlert,
-  Zap,
-} from "lucide-react";
+import { Activity, AlertCircle, ArrowRight, CheckCircle2, Clock, Database, FileText, Gavel, History, Layers, Lock, Scale, Search, SearchIcon, ShieldAlert, ShieldCheck, Zap } from "lucide-react";
 
 export default function InsightAuditorsLie() {
   useEffect(() => {

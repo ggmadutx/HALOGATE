@@ -2,31 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  FileText,
-  Clock,
-  Calendar,
-  Shield,
-  AlertTriangle,
-  Lock,
-  Zap,
-  Database,
-  Search,
-  FileCheck,
-  Scale,
-  Hash,
-  Trash2,
-  Binary,
-  Archive,
-  Key,
-  Eraser,
-  CheckCircle2,
-  ArrowRight,
-  Gavel,
-  ShieldAlert,
-  Activity,
-  Fingerprint
-} from "lucide-react";
+import { Activity, AlertTriangle, Archive, ArrowRight, Binary, Calendar, CheckCircle2, Clock, Database, Eraser, FileCheck, FileText, Fingerprint, Gavel, Hash, Key, Lock, Scale, Search, Shield, ShieldAlert, ShieldCheck, Trash2, Zap } from "lucide-react";
 
 export default function InsightMathematicsOfDeletion() {
   useEffect(() => {

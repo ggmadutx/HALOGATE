@@ -2,31 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Search,
-  Brain,
-  FileCheck,
-  History,
-  Scale,
-  Gavel,
-  Zap,
-  Network,
-  Fingerprint,
-  Bot,
-  UserCheck,
-  ShieldAlert,
-  FileText,
-  Clock,
-  Calendar,
-  Handshake,
-  TrendingUp,
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Bot, Brain, Calendar, CheckCircle2, Clock, FileCheck, FileText, Fingerprint, Gavel, Handshake, History, Lock, Network, Scale, Search, Shield, ShieldAlert, TrendingUp, UserCheck, XCircle, Zap } from "lucide-react";
 
 export default function InsightAutonomousLiability() {
   useEffect(() => {

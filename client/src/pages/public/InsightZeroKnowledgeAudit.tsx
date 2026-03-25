@@ -2,31 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Search,
-  Hash,
-  ArrowLeft,
-  ChevronRight,
-  Database,
-  Globe,
-  Scale,
-  EyeOff,
-  UserCheck,
-  Zap,
-  FileText,
-  Clock,
-  Landmark,
-  Gavel,
-  ShieldAlert,
-  Fingerprint,
-  Link2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Clock, Database, EyeOff, FileText, Fingerprint, Gavel, GitBranch, Globe, Hash, Landmark, Link2, Lock, Scale, Search, Shield, ShieldAlert, UserCheck, XCircle, Zap } from "lucide-react";
 
 export default function InsightZeroKnowledgeAudit() {
   useEffect(() => {

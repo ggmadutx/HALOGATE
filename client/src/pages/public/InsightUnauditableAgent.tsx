@@ -2,31 +2,7 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import {
-  ArrowRight,
-  Shield,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
-  Lock,
-  Search,
-  Brain,
-  FileCheck,
-  History,
-  EyeOff,
-  Scale,
-  Gavel,
-  Zap,
-  Network,
-  Fingerprint,
-  Bot,
-  Activity,
-  Server,
-  Terminal,
-  FileText,
-  Clock,
-  Calendar,
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Bot, Brain, Calendar, CheckCircle2, Clock, EyeOff, FileCheck, FileText, Fingerprint, Gavel, History, Lock, Network, Scale, Search, Server, Shield, ShieldAlert, Terminal, Users, XCircle, Zap } from "lucide-react";
 
 export default function InsightUnauditableAgent() {
   useEffect(() => {
