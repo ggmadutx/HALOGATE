@@ -185,7 +185,7 @@ export const regulatoryEvents: RegulatoryEvent[] = [
     eventType: "deadline",
     severity: "critical",
     effectiveDate: "2025-12-30",
-    description: "Markets in Crypto-Assets Regulation becomes fully applicable for all crypto-asset service providers operating in the EU. Stablecoin provisions effective since June 2024.",
+    description: "Markets in Crypto-Assets Regulation became fully applicable for all crypto-asset service providers operating in the EU on December 30, 2024. Stablecoin provisions effective since June 2024. As of 2026, MiCA has been fully in force for 15+ months.",
     impactedAreas: ["Licensing", "Capital Requirements", "Consumer Protection", "Market Integrity"],
     sourceUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32023R1114",
     createdAt: "2025-12-01T00:00:00Z"
@@ -197,8 +197,8 @@ export const regulatoryEvents: RegulatoryEvent[] = [
     jurisdiction: "European Union",
     eventType: "deadline",
     severity: "critical",
-    effectiveDate: "2026-01-17",
-    description: "Digital Operational Resilience Act requires all EU financial entities to implement comprehensive ICT risk management frameworks.",
+    effectiveDate: "2025-01-17",
+    description: "Digital Operational Resilience Act became fully applicable to all EU financial entities on January 17, 2025. As of 2026, full DORA compliance is mandatory with no transition periods remaining.",
     impactedAreas: ["ICT Risk Management", "Incident Reporting", "Third-Party Risk", "Resilience Testing"],
     sourceUrl: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32022R2554",
     createdAt: "2025-11-15T00:00:00Z"
@@ -1154,10 +1154,10 @@ export const frameworkUpdates: FrameworkUpdate[] = [
     id: "fw-002",
     framework: "DORA",
     version: "2026.1",
-    effectiveDate: "2026-01-17",
+    effectiveDate: "2025-01-17",
     status: "effective",
     changeType: "major",
-    summary: "Digital Operational Resilience Act becomes fully applicable to all EU financial entities",
+    summary: "Digital Operational Resilience Act became fully applicable to all EU financial entities on January 17, 2025. As of 2026, compliance is mandatory with no transition periods.",
     keyChanges: [
       "ICT risk management framework required",
       "Major incident reporting within 24 hours",

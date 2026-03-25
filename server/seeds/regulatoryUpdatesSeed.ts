@@ -123,8 +123,8 @@ const regulatoryUpdatesSeedData = [
   },
   {
     regulation: "iso_27001" as const,
-    title: "ISO 27001:2022 Transition Deadline: Final Extension Period Announced",
-    summary: "ISO and IAF have confirmed the final transition deadline for ISO 27001:2022. All organizations certified to ISO 27001:2013 must complete their transition by October 31, 2025. Certifications under the 2013 version will be withdrawn after this date with no further extensions.",
+    title: "ISO 27001:2022 Transition Deadline Passed: 2013 Certifications Withdrawn",
+    summary: "The ISO 27001:2013 to 2022 transition deadline passed on October 31, 2025. All ISO 27001:2013 certifications were withdrawn as of that date. Organizations must now hold ISO 27001:2022 certification. No further extensions were granted.",
     fullContent: "Organizations must implement all 93 controls from the 2022 version's Annex A, including 11 new controls: Threat intelligence (A.5.7), ICT readiness for business continuity (A.5.30), Physical security monitoring (A.7.4), Configuration management (A.8.9), Information deletion (A.8.10), Data masking (A.8.11), Data leakage prevention (A.8.12), Monitoring activities (A.8.16), Web filtering (A.8.23), and Secure coding (A.8.28). Certification bodies are prioritizing transition audits.",
     sourceUrl: "https://www.iso.org/standard/27001",
     publishedDate: new Date("2025-10-01"),

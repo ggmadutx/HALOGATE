@@ -1,5 +1,5 @@
 // GENIUS Act (Guiding and Establishing National Innovation for U.S. Stablecoins)
-// First comprehensive US federal stablecoin framework - Effective July 17, 2025
+// First comprehensive US federal stablecoin framework - In force since July 17, 2025 (enacted US law; fully operative as of 2026)
 // 68 Controls covering reserve requirements, issuer licensing, AML/CFT, consumer protection
 
 import type { ComplianceControl } from "./types";

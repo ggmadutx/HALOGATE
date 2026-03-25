@@ -677,7 +677,7 @@ Requirements are proportionate to size, risk profile, and complexity of the enti
               { id: "d", text: "July 1, 2025" }
             ],
             correctOptionId: "b",
-            explanation: "While DORA entered into force on January 16, 2023, it becomes fully applicable on January 17, 2025."
+            explanation: "While DORA entered into force on January 16, 2023, it became fully applicable on January 17, 2025. As of 2026, full compliance is mandatory with no transition periods remaining."
           },
           {
             question: "How many pillars does the DORA framework consist of?",

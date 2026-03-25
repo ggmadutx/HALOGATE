@@ -1397,9 +1397,9 @@ export const OCC_CONTROLS: ComplianceControl[] = [
     priority: "high",
     framework: "OCC",
     domain: "Accounting",
-    implementationGuidance: "1. Implement SAB 121 accounting requirements. 2. Record crypto assets on balance sheet. 3. Establish fair value measurement. 4. Document safeguarding liability. 5. Implement Call Report requirements. 6. Coordinate with external auditors.",
-    testingProcedure: "Review SAB 121 compliance and Call Report accuracy. Verify auditor coordination.",
-    evidenceRequired: ["SAB 121 analysis", "Balance sheet documentation", "Fair value procedures", "Call Reports", "Auditor communications"],
+    implementationGuidance: "1. Note: SAB 121 was modified by SAB 122 (issued February 2026) — qualified regulated entities may avoid balance sheet recognition of customer crypto assets if they meet specified conditions. 2. Assess whether your entity qualifies under SAB 122 exemption criteria. 3. If SAB 121 still applies, record crypto assets on balance sheet with corresponding safeguarding liability. 4. Establish fair value measurement procedures. 5. Document safeguarding liability. 6. Implement Call Report requirements. 7. Coordinate with external auditors on SAB 121/122 transition analysis.",
+    testingProcedure: "Review SAB 121/SAB 122 applicability analysis. Confirm whether entity qualifies for SAB 122 exemption. Verify Call Report accuracy and auditor coordination.",
+    evidenceRequired: ["SAB 121/SAB 122 applicability analysis", "Balance sheet documentation", "Fair value procedures", "Call Reports", "Auditor communications", "SAB 122 exemption assessment (if applicable)"],
   },
   {
     id: "occ-025",
