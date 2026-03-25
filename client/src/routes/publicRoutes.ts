@@ -25,6 +25,42 @@ const InsightEsmaSec = lazy(() => import("@/pages/public/InsightEsmaSec"));
 const InsightLayer5Fragmentation = lazy(() => import("@/pages/public/InsightLayer5Fragmentation"));
 const InsightMerkleTreeAudit = lazy(() => import("@/pages/public/InsightMerkleTreeAudit"));
 const InsightTransatlanticCartography = lazy(() => import("@/pages/public/InsightTransatlanticCartography"));
+const InsightMathematicsOfDeletion = lazy(() => import("@/pages/public/InsightMathematicsOfDeletion"));
+const InsightDoraIsHere = lazy(() => import("@/pages/public/InsightDoraIsHere"));
+const InsightCorporateShield = lazy(() => import("@/pages/public/InsightCorporateShield"));
+const InsightDOInsurance = lazy(() => import("@/pages/public/InsightDOInsurance"));
+const InsightSigningTheConfession = lazy(() => import("@/pages/public/InsightSigningTheConfession"));
+const InsightBeyondSpreadsheet = lazy(() => import("@/pages/public/InsightBeyondSpreadsheet"));
+const InsightCheckboxCompliance = lazy(() => import("@/pages/public/InsightCheckboxCompliance"));
+const InsightAuditorsLie = lazy(() => import("@/pages/public/InsightAuditorsLie"));
+const InsightSovereignKey = lazy(() => import("@/pages/public/InsightSovereignKey"));
+const InsightTruthLayer = lazy(() => import("@/pages/public/InsightTruthLayer"));
+const InsightZeroKnowledgeAudit = lazy(() => import("@/pages/public/InsightZeroKnowledgeAudit"));
+const InsightUnauditableAgent = lazy(() => import("@/pages/public/InsightUnauditableAgent"));
+const InsightAutonomousLiability = lazy(() => import("@/pages/public/InsightAutonomousLiability"));
+const InsightIdentitySprawl = lazy(() => import("@/pages/public/InsightIdentitySprawl"));
+const InsightRightToForgotten = lazy(() => import("@/pages/public/InsightRightToForgotten"));
+const InsightCrossBorderBomb = lazy(() => import("@/pages/public/InsightCrossBorderBomb"));
+const InsightProofOfDeletion = lazy(() => import("@/pages/public/InsightProofOfDeletion"));
+const InsightCSuiteNegligence = lazy(() => import("@/pages/public/InsightCSuiteNegligence"));
+const InsightCEOFallGuy = lazy(() => import("@/pages/public/InsightCEOFallGuy"));
+const InsightLiabilityOfSilence = lazy(() => import("@/pages/public/InsightLiabilityOfSilence"));
+const InsightBoardroomDisconnect = lazy(() => import("@/pages/public/InsightBoardroomDisconnect"));
+const InsightStaticBinders = lazy(() => import("@/pages/public/InsightStaticBinders"));
+const InsightSamplingNotSecurity = lazy(() => import("@/pages/public/InsightSamplingNotSecurity"));
+const InsightFreshnessFallacy = lazy(() => import("@/pages/public/InsightFreshnessFallacy"));
+const InsightFIPS1402 = lazy(() => import("@/pages/public/InsightFIPS1402"));
+const InsightIdentityVsRole = lazy(() => import("@/pages/public/InsightIdentityVsRole"));
+const InsightFunctionalErasure = lazy(() => import("@/pages/public/InsightFunctionalErasure"));
+const InsightCryptographicLifeSupport = lazy(() => import("@/pages/public/InsightCryptographicLifeSupport"));
+const InsightAgenticDataPoisoning = lazy(() => import("@/pages/public/InsightAgenticDataPoisoning"));
+const InsightPoisonedFeedbackLoop = lazy(() => import("@/pages/public/InsightPoisonedFeedbackLoop"));
+const InsightKillSwitches = lazy(() => import("@/pages/public/InsightKillSwitches"));
+const InsightCCPACurePeriod = lazy(() => import("@/pages/public/InsightCCPACurePeriod"));
+const InsightDarkPatterns = lazy(() => import("@/pages/public/InsightDarkPatterns"));
+const InsightDataMinimization = lazy(() => import("@/pages/public/InsightDataMinimization"));
+const InsightADMT = lazy(() => import("@/pages/public/InsightADMT"));
+const InsightSupplyChainContamination = lazy(() => import("@/pages/public/InsightSupplyChainContamination"));
 const ROICalculator = lazy(() => import("@/pages/public/ROICalculator"));
 const RequestDemo = lazy(() => import("@/pages/public/RequestDemo"));
 const DemoAccess = lazy(() => import("@/pages/public/DemoAccess"));
@@ -137,6 +173,42 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/insights/merkle-tree-audit-defense", component: InsightMerkleTreeAudit, category: "public" },
   { path: "/insights/transatlantic-cartography", component: InsightTransatlanticCartography, category: "public" },
   { path: "/insights/why-screenshots-are-not-evidence", component: InsightWhitepaper, category: "public" },
+  { path: "/insights/mathematics-of-deletion", component: InsightMathematicsOfDeletion, category: "public" },
+  { path: "/insights/dora-is-here", component: InsightDoraIsHere, category: "public" },
+  { path: "/insights/corporate-shield-liability", component: InsightCorporateShield, category: "public" },
+  { path: "/insights/do-insurance-gaps", component: InsightDOInsurance, category: "public" },
+  { path: "/insights/signing-the-confession", component: InsightSigningTheConfession, category: "public" },
+  { path: "/insights/beyond-the-spreadsheet", component: InsightBeyondSpreadsheet, category: "public" },
+  { path: "/insights/checkbox-compliance-ransomware", component: InsightCheckboxCompliance, category: "public" },
+  { path: "/insights/the-auditors-lie", component: InsightAuditorsLie, category: "public" },
+  { path: "/insights/sovereign-key-orchestration", component: InsightSovereignKey, category: "public" },
+  { path: "/insights/the-truth-layer", component: InsightTruthLayer, category: "public" },
+  { path: "/insights/zero-knowledge-audit", component: InsightZeroKnowledgeAudit, category: "public" },
+  { path: "/insights/unauditable-agent", component: InsightUnauditableAgent, category: "public" },
+  { path: "/insights/autonomous-liability", component: InsightAutonomousLiability, category: "public" },
+  { path: "/insights/identity-sprawl-nhi", component: InsightIdentitySprawl, category: "public" },
+  { path: "/insights/right-to-be-forgotten-myth", component: InsightRightToForgotten, category: "public" },
+  { path: "/insights/cross-border-data-transfers", component: InsightCrossBorderBomb, category: "public" },
+  { path: "/insights/proof-of-deletion-mandate", component: InsightProofOfDeletion, category: "public" },
+  { path: "/insights/csuite-negligence", component: InsightCSuiteNegligence, category: "public" },
+  { path: "/insights/ceo-fall-guy", component: InsightCEOFallGuy, category: "public" },
+  { path: "/insights/liability-of-silence", component: InsightLiabilityOfSilence, category: "public" },
+  { path: "/insights/boardroom-disconnect", component: InsightBoardroomDisconnect, category: "public" },
+  { path: "/insights/static-binders", component: InsightStaticBinders, category: "public" },
+  { path: "/insights/sampling-not-security", component: InsightSamplingNotSecurity, category: "public" },
+  { path: "/insights/freshness-fallacy", component: InsightFreshnessFallacy, category: "public" },
+  { path: "/insights/fips-1402-level-3", component: InsightFIPS1402, category: "public" },
+  { path: "/insights/identity-vs-role", component: InsightIdentityVsRole, category: "public" },
+  { path: "/insights/functional-erasure", component: InsightFunctionalErasure, category: "public" },
+  { path: "/insights/cryptographic-life-support", component: InsightCryptographicLifeSupport, category: "public" },
+  { path: "/insights/agentic-data-poisoning", component: InsightAgenticDataPoisoning, category: "public" },
+  { path: "/insights/poisoned-feedback-loop", component: InsightPoisonedFeedbackLoop, category: "public" },
+  { path: "/insights/kill-switches-agents", component: InsightKillSwitches, category: "public" },
+  { path: "/insights/ccpa-cure-period-dead", component: InsightCCPACurePeriod, category: "public" },
+  { path: "/insights/dark-patterns-data", component: InsightDarkPatterns, category: "public" },
+  { path: "/insights/data-minimization-mandate", component: InsightDataMinimization, category: "public" },
+  { path: "/insights/automated-decision-making", component: InsightADMT, category: "public" },
+  { path: "/insights/supply-chain-contamination", component: InsightSupplyChainContamination, category: "public" },
   { path: "/roi-calculator", component: ROICalculator, category: "public" },
   { path: "/request-demo", component: RequestDemo, category: "public" },
   { path: "/demo/:token", component: DemoAccess, category: "public" },
