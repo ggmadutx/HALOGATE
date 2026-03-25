@@ -341,7 +341,7 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
  </p> </div> </div> ))}
  {results.categories.filter((cat) => cat.percentage < 75).length === 0 && (
  <div className="flex items-center gap-3 p-3 rounded-lg bg-green-500/10"> <CheckCircle2 className="h-5 w-5 text-green-500" /> <p className="text-sm">Excellent performance across all categories. Continue maintaining your strong compliance posture.</p> </div> )}
- </CardContent> </Card> <div className="flex flex-col sm:flex-row gap-4"> <Button className="flex-1" onClick={() => setLocation('/eu-certification-hub')} data-testid="button-view-hub"> View EU Certification Hub
+ </CardContent> </Card> <div className="flex flex-col sm:flex-row gap-4"> <Button className="flex-1" onClick={() => setLocation('/certification-hub')} data-testid="button-view-hub"> View EU Certification Hub
  <ArrowRight className="h-4 w-4 ml-2" /> </Button> <Button variant="outline" className="flex-1" data-testid="button-download-report" onClick={() => { const blob = new Blob(["Certification Readiness Report\n\nGenerated: " + new Date().toISOString()], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "certification-readiness-report.txt"; a.click(); URL.revokeObjectURL(url); }}> <Download className="h-4 w-4 mr-2" /> Download Report
  </Button> </div> </div> </div> );
  }
