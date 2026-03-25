@@ -3,34 +3,34 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import {
-  ArrowRight,
-  Shield,
+  Activity,
   AlertTriangle,
+  Archive,
+  ArrowRight,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Database,
+  FileCheck,
+  FileText,
+  Fingerprint,
+  Gavel,
+  Hash,
+  History,
+  Layers,
   Lock,
   Scale,
-  Trash2,
-  Database,
-  History,
-  CheckCircle2,
-  FileText,
-  Clock,
-  Calendar,
-  Zap,
-  Fingerprint,
-  Archive,
-  Gavel,
-  FileCheck,
   Search,
-  ShieldAlert,
+  Shield,
   ShieldCheck,
-  AlertCircle,
-  Landmark,
-} from "lucide-react";
+  Zap,
+} from "lucide-react"
 
 export default function InsightProofOfDeletion() {
   useEffect(() => {
-    const title = "The Proof of Deletion Mandate: What Happens When a Regulator Asks for Evidence You Don't Have";
-    const description = "Regulators are no longer accepting 'we deleted it' as an answer. Learn about the emerging cryptographic deletion evidence standard and how to build a deletion archive.";
+    const title = "Cryptographic Deletion Proofs: Verification Methodology and Standards";
+    const description = "An analytical review of the cryptographic standards (NIST SP 800-88, RFC 3161) and verification methodologies required to satisfy the accountability principle of GDPR Article 5(2) and Article 17.";
     const url = "https://halogate.io/insights/proof-of-deletion";
     const image = "/og-insights.jpg";
 
@@ -63,324 +63,339 @@ export default function InsightProofOfDeletion() {
   }, []);
 
   const tableOfContents = [
-    { number: "1.0", title: "The Hook: The Silence of the Auditor", id: "hook" },
-    { number: "2.0", title: "The Lie: Logs are Proof", id: "the-lie" },
-    { number: "3.0", title: "The Evidence: The Accountability Principle", id: "the-evidence" },
-    { number: "4.0", title: "The Liability: The Audit Deficit", id: "the-liability" },
-    { number: "5.0", title: "The Solution Framework: Cryptographic Deletion Standards", id: "solution-framework" },
-    { number: "6.0", title: "Implementation Path: The Deletion Evidence Archive", id: "implementation-path" },
-    { number: "7.0", title: "The Auditor Verification Portal", id: "verification-portal" },
-    { number: "8.0", title: "Conclusion: The Proof is in the Proof", id: "conclusion" },
+    { number: "1.0", title: "The Evidence Gap in Data Erasure", id: "evidence-gap" },
+    { number: "2.0", title: "GDPR Article 5(2): The Accountability Mandate", id: "accountability-mandate" },
+    { number: "3.0", title: "NIST SP 800-88: Sanitization Standards and Limitations", id: "nist-standards" },
+    { number: "4.0", title: "Why Logs are Not Evidence: The Integrity Problem", id: "logs-integrity" },
+    { number: "5.0", title: "Cryptographic Deletion Framework: RFC 3161 and HSMs", id: "crypto-framework" },
+    { number: "6.0", title: "Immutable Evidence Anchoring with Blockchain", id: "blockchain-anchoring" },
+    { number: "7.0", title: "Audit Methodology: Verifying the Absence of Data", id: "audit-methodology" },
+    { number: "8.0", title: "Regulatory Defense: From Attestation to Proof", id: "regulatory-defense" },
+    { number: "9.0", title: "Conclusion: The Future of Verifiable Privacy", id: "conclusion" },
   ];
 
   const citations = [
     {
-      title: "GDPR Article 5(2) - Accountability Principle",
+      title: "GDPR Article 5(2) — Accountability Principle",
       url: "https://gdpr-info.eu/art-5-gdpr/",
-      description: "Establishing the controller's responsibility to demonstrate compliance with all principles, including erasure."
+      description: "Defining the requirement for controllers to demonstrate compliance with all data protection principles.",
     },
     {
-      title: "EDPB Guidelines 01/2021 on Examples regarding Data Breach Notification",
-      url: "https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-012021-examples-regarding-data-breach-notification_en",
-      description: "Contextualizing the importance of proving that data has been removed to mitigate breach impacts."
+      title: "NIST SP 800-88 Rev. 1 — Guidelines for Media Sanitization",
+      url: "https://csrc.nist.gov/publications/detail/sp/800-88/rev-1/final",
+      description: "The primary reference for media destruction and sanitization methods in the federal and private sectors.",
     },
     {
-      title: "French CNIL: Record fines and the burden of proof",
-      url: "https://www.cnil.fr/en/cookies-cnil-fines-google-and-facebook-total-210-million-euros",
-      description: "Analysis of how DPAs are shifting the burden of proof to the organization in enforcement actions."
-    },
-    {
-      title: "Irish DPC: Enforcement Strategy 2022-2027",
-      url: "https://www.dataprotection.ie/sites/default/files/uploads/2021-12/DPC%20Regulatory%20Strategy%202022-2027.pdf",
-      description: "The strategic shift toward auditing the technical effectiveness of privacy controls."
-    },
-    {
-      title: "NIST FIPS 140-2/140-3: Security Requirements for Cryptographic Modules",
-      url: "https://csrc.nist.gov/publications/fips",
-      description: "The hardware standards required for certified key destruction and proof of erasure."
-    },
-    {
-      title: "RFC 3161: Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)",
+      title: "RFC 3161 — Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)",
       url: "https://www.ietf.org/rfc/rfc3161.txt",
-      description: "The protocol used for creating the trusted time-stamps required for an immutable deletion archive."
-    }
+      description: "The industry standard for creating trusted, verifiable timestamps for digital artifacts.",
+    },
+    {
+      title: "EDPB Guidelines 05/2020 on Consent under Regulation 2016/679",
+      url: "https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en",
+      description: "Clarifying the requirement for organizations to prove that consent was withdrawn and data was subsequently erased.",
+    },
+    {
+      title: "ISO/IEC 27018:2019 — Code of practice for protection of PII in public clouds",
+      url: "https://www.iso.org/standard/76559.html",
+      description: "Establishing controls for data deletion and return for cloud service providers.",
+    },
   ];
 
   const sections = [
     {
-      id: "hook",
+      id: "evidence-gap",
       number: "1.0",
-      title: "The Hook: The Silence of the Auditor",
+      title: "The Evidence Gap in Data Erasure",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
-            Picture the scene: a regulatory auditor is sitting in your conference room. They pick one user from a list of five thousand who submitted a deletion request last year. They look you in the eye and ask: "Can you prove that this user's data was actually removed from your production systems, your backups, and your log files within thirty days of their request?" You point to a spreadsheet. You point to a JIRA ticket marked 'Done'. The auditor is silent. They aren't looking for a ticket; they are looking for a certificate. In the eyes of the regulator, if it isn't provable, it didn't happen.
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Data erasure is a fundamental requirement of modern privacy law, yet it remains one of the most poorly documented processes in the enterprise. While most organizations have workflows to handle "Right to be Forgotten" (RTBF) requests, the evidence generated by these workflows is often structurally insufficient to withstand a forensic-level regulatory inquiry.
           </p>
-          <Card className="border-purple-500/20 bg-purple-500/5">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The standard response to a deletion request—a JIRA ticket marked "Resolved" or a row in a database log—is not evidence of erasure; it is merely a record of an instruction. It provides no proof that the underlying data was actually removed from production systems, cold storage, backups, and logs.
+          </p>
+          <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <ShieldAlert className="h-5 w-5 text-purple-500" /> The Accountability Mandate
+                <Search className="h-5 w-5 text-teal-500" /> The Research Question
               </h4>
-              <p className="text-gray-700 dark:text-gray-300 italic leading-relaxed">
-                "Article 5(2) is a technical mandate. You do not just have to follow the rules; you must be able to demonstrate that you followed the rules. Verbal attestations are not evidence; they are admissions of a missing control."
+              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">
+                "How can an organization provide non-repudiable, mathematically verifiable proof that a specific data set was erased, as required by the accountability mandate of GDPR?"
               </p>
             </CardContent>
           </Card>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This paper defines the "Proof of Deletion" standard—a framework for moving from subjective attestations to objective, cryptographic proof of erasure.
+          </p>
         </div>
-      )
+      ),
     },
     {
-      id: "the-lie",
+      id: "accountability-mandate",
       number: "2.0",
-      title: "The Lie: Logs are Proof",
+      title: "GDPR Article 5(2): The Accountability Mandate",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The industry's most common lie is that application logs are proof of deletion. For years, GRC teams have satisfied internal audits by pointing to a line in a system log: <code>DELETE user_id: 12345 (2025-03-15 14:30:00)</code>.
+            The General Data Protection Regulation (GDPR) fundamentally changed the burden of proof. Article 5(2) states that "the controller shall be responsible for, and be able to demonstrate compliance with, paragraph 1 ('accountability')."
           </p>
+          <div className="bg-teal-500/5 border border-teal-500/20 rounded-lg p-6">
+            <h4 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Scale className="h-5 w-5 text-teal-500" /> Legal Implications for Erasure
+            </h4>
+            <div className="space-y-4">
+              <div className="flex gap-4">
+                <CheckCircle2 className="h-5 w-5 text-teal-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700 dark:text-gray-300"><strong>Demonstrable Compliance:</strong> Organizations must not only follow erasure rules but must have the artifacts to prove it to a supervisory authority on demand.</p>
+              </div>
+              <div className="flex gap-4">
+                <CheckCircle2 className="h-5 w-5 text-teal-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700 dark:text-gray-300"><strong>Article 17 Compliance:</strong> Proving that data was erased "without undue delay" and from all locations where it was processed.</p>
+              </div>
+              <div className="flex gap-4">
+                <CheckCircle2 className="h-5 w-5 text-teal-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-700 dark:text-gray-300"><strong>Sub-processor Verification:</strong> Controllers are responsible for ensuring that their processors (and sub-processors) have also executed the deletion.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "nist-standards",
+      number: "3.0",
+      title: "NIST SP 800-88: Sanitization Standards and Limitations",
+      content: (
+        <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            This is not proof of deletion; it is a log of a *request* for deletion. It does not confirm that the command succeeded. It does not confirm that the data was purged from the physical disk. And most importantly, it does not confirm that the data was removed from the secondary and tertiary systems that define the modern enterprise.
+            NIST Special Publication 800-88 Rev. 1 is the industry standard for media sanitization. It defines three levels of sanitization: Clear, Purge, and Destroy.
+          </p>
+          <div className="grid md:grid-cols-3 gap-4">
+            <Card className="border-gray-200 dark:border-white/10">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-2">Clear</h5>
+                <p className="text-xs text-gray-500">Logical deletion using standard read/write commands. Vulnerable to forensic recovery.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 dark:border-white/10">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-2">Purge</h5>
+                <p className="text-xs text-gray-500">Physical or logical techniques that make data recovery infeasible even with laboratory techniques (e.g., Cryptographic Erasure).</p>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 dark:border-white/10">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-2">Destroy</h5>
+                <p className="text-xs text-gray-500">Physical destruction of the media itself. Infeasible for cloud-based environments.</p>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The critical limitation of NIST 800-88 is that it defines *how* to delete, but not how to *prove* it happened to an external party. The "Certificate of Sanitization" recommended by NIST is a manual document that lacks cryptographic integrity.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "logs-integrity",
+      number: "4.0",
+      title: "Why Logs are Not Evidence: The Integrity Problem",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In a forensic or regulatory context, standard system logs suffer from several structural defects that make them unreliable as high-assurance evidence:
+          </p>
+          <div className="space-y-4">
+            <div className="flex gap-4 p-4 border border-gray-100 dark:border-white/5 rounded-lg">
+              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+              <div>
+                <h5 className="font-bold text-gray-900 dark:text-white text-sm">Mutability</h5>
+                <p className="text-xs text-gray-500">Logs are often stored in databases or text files where a privileged user (DBA/Admin) can modify or delete entries retroactively.</p>
+              </div>
+            </div>
+            <div className="flex gap-4 p-4 border border-gray-100 dark:border-white/5 rounded-lg">
+              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+              <div>
+                <h5 className="font-bold text-gray-900 dark:text-white text-sm">Temporal Ambiguity</h5>
+                <p className="text-xs text-gray-500">System clocks can be altered. Without a trusted external time source, the timestamp of a log entry can be falsified.</p>
+              </div>
+            </div>
+            <div className="flex gap-4 p-4 border border-gray-100 dark:border-white/5 rounded-lg">
+              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
+              <div>
+                <h5 className="font-bold text-gray-900 dark:text-white text-sm">Lack of Non-Repudiation</h5>
+                <p className="text-xs text-gray-500">Logs are rarely digitally signed by the process that created them, making it impossible to prove they weren't fabricated after the fact.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "crypto-framework",
+      number: "5.0",
+      title: "Cryptographic Deletion Framework: RFC 3161 and HSMs",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            To solve the integrity problem, we propose a framework based on <strong>Cryptographic Erasure (Crypto-Shredding)</strong> combined with <strong>Trusted Timestamping (RFC 3161)</strong>.
           </p>
           <div className="grid md:grid-cols-2 gap-6">
-            <Card className="border-amber-500/20 bg-amber-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-amber-500" /> The Temporal Proof Gap
-                </h4>
-                <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Standard logs are stored in databases or text files that can be edited by privileged users. A log entry can be backdated or fabricated, making it a "fragile" form of evidence that won't stand up to a forensics-minded regulator.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-amber-500/20 bg-amber-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Database className="h-5 w-5 text-amber-500" /> The Physical Reality
-                </h4>
-                <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Logs provide no insight into whether the data persists on tape drives, cloud snapshots, or cold storage archives. A log of a 'DELETE' command is an instruction, not a confirmation of sanitization.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: "the-evidence",
-      number: "3.0",
-      title: "The Evidence: The Accountability Principle",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The GDPR's Accountability Principle (Article 5(2)) has shifted the burden of proof. You are no longer "innocent until proven guilty" in a regulatory inquiry. You are "in violation until proven compliant."
-          </p>
-          <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 dark:text-white">The Irish DPC Enforcement Trend</h4>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-              Recent reports from the Irish Data Protection Commission (DPC) indicate a new strategy: auditing the "technical effectiveness" of privacy controls. They aren't just reading your policies; they are asking to see the system outputs that prove those policies are active.
-            </p>
             <Card className="border-teal-500/20 bg-teal-500/5">
               <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Scale className="h-5 w-5 text-teal-500" /> Deletion Audit Metrics
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Lock className="h-5 w-5 text-teal-600" /> HSM-Certified Destruction
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">€50M+</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">Total fines for 'Demonstrable Compliance' failures</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">30 Days</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">Statutory limit for Article 17 erasure</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">92%</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">Firms unable to provide HSM-certified proofs</p>
-                  </div>
-                </div>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  Data is encrypted at rest. To "erase" the data, the specific encryption key is destroyed within a FIPS 140-2 Level 3 Hardware Security Module (HSM). The HSM produces a signed certificate of key destruction.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-teal-600" /> RFC 3161 Timestamping
+                </h4>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  The destruction artifact is sent to an external Time Stamping Authority (TSA). The TSA produces a signed token proving the evidence existed in its current form at a precise, unalterable time.
+                </p>
               </CardContent>
             </Card>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            Regulators are looking for "High-Assurance Evidence." This means evidence that is time-stamped by a trusted source, digitally signed by a non-repudiable entity, and anchored in a way that prevents retroactive modification.
-          </p>
         </div>
-      )
+      ),
     },
     {
-      id: "the-liability",
-      number: "4.0",
-      title: "The Liability: The Audit Deficit",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg font-semibold">
-            When you cannot provide proof of deletion, you aren't just missing a document—you are missing a defense.
-          </p>
-          <div className="space-y-4">
-            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
-              <Gavel className="h-6 w-6 text-red-500 shrink-0 mt-1" />
-              <div>
-                <p className="font-bold">The Presumption of Violation</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  In a regulatory inquiry, the absence of proof is treated as a presumption of non-compliance. If you cannot show the certificate of deletion, the regulator will assume the data was not deleted. This significantly increases the likelihood and the size of administrative fines.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
-              <AlertTriangle className="h-6 w-6 text-red-500 shrink-0 mt-1" />
-              <div>
-                <p className="font-bold">The Forensic Disclosure Risk</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  If you cannot provide high-assurance proof, a regulator may demand a forensic audit of your systems. This is expensive, intrusive, and often reveals other non-compliance issues (unsecured data lakes, forgotten staging environments) that were previously hidden.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: "solution-framework",
-      number: "5.0",
-      title: "The Solution Framework: Cryptographic Deletion Standards",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The solution to the Proof of Deletion mandate is to move from "Log Entries" to "Cryptographic Attestations."
-          </p>
-          <Card className="border-teal-500/20 bg-teal-500/5">
-            <CardContent className="py-6">
-              <h4 className="font-bold text-gray-900 dark:text-white mb-4">The Standard of High-Assurance Evidence</h4>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Lock className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>1. HSM-Certified destruction:</strong> The deletion event must be linked to a certified destruction certificate from a FIPS 140-2 Level 3 HSM, proving the key is gone.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>2. Trusted Time-Stamping:</strong> Use of RFC 3161 protocols ensures the deletion timestamp cannot be challenged by an auditor.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Fingerprint className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>3. Immutable Anchoring:</strong> The hash of the deletion certificate is anchored on a public blockchain, creating a permanent, verifiable "receipt" for the regulator.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            This framework turns deletion from an invisible operational task into a visible, defensible compliance asset.
-          </p>
-        </div>
-      )
-    },
-    {
-      id: "implementation-path",
+      id: "blockchain-anchoring",
       number: "6.0",
-      title: "Implementation Path: The Deletion Evidence Archive",
+      title: "Immutable Evidence Anchoring with Blockchain",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            Building a deletion archive is about creating a "Repository of Proof" that exists independently of your production systems.
+            The final step in the Proof of Deletion framework is anchoring the evidence to a public blockchain. This creates a permanent, non-repudiable record that is accessible to auditors and regulators without requiring access to the organization's internal systems.
           </p>
-          <div className="space-y-4">
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">1</div>
-              <div>
-                <p className="font-bold">Automate the Attestation Generation</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Modify your deletion workflows to automatically generate a cryptographic attestation as soon as the erasure command is confirmed.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">2</div>
-              <div>
-                <p className="font-bold">Establish an Immutable Storage Layer</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Store these attestations in a dedicated system that uses WORM (Write Once Read Many) storage and public anchoring.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">3</div>
-              <div>
-                <p className="font-bold">Link Deletion to the Audit Trail</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Ensure every user deletion request in your GRC system is directly linked to its corresponding cryptographic proof.</p>
-              </div>
-            </div>
+          <div className="bg-gray-900 dark:bg-black p-6 rounded-lg font-mono text-xs text-green-400">
+            {`// Proof of Deletion Anchor Workflow\n` +
+            `const evidenceHash = crypto.createHash('sha256').update(deletionCertificate).digest('hex');\n` +
+            `const rfc3161Token = await tsa.getTimestamp(evidenceHash);\n` +
+            `const txHash = await chain.anchor(rfc3161Token.digest);\n` +
+            `console.log(\`Deletion Evidence Anchored: \${txHash}\`);`}
           </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-sm">
+            By anchoring only the <strong>hash</strong> of the deletion proof, the organization maintains privacy (no PII is on-chain) while providing absolute proof of the event's integrity and timing.
+          </p>
         </div>
-      )
+      ),
     },
     {
-      id: "verification-portal",
+      id: "audit-methodology",
       number: "7.0",
-      title: "The Auditor Verification Portal",
+      title: "Audit Methodology: Verifying the Absence of Data",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The ultimate expression of "Demonstrable Compliance" is providing the regulator with a self-service verification portal. This allows auditors to:
+            Verifying that data has been deleted is structurally more difficult than verifying its presence. We define a three-step methodology for auditing the "Proof of Deletion."
           </p>
-          <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 ml-4">
-            <li>Select a sample of users from your registry.</li>
-            <li>Retrieve the corresponding deletion certificate hashes.</li>
-            <li>Verify those hashes against the public blockchain anchor.</li>
-            <li>Confirm the HSM-certified timestamp of destruction.</li>
-          </ul>
-          <Card className="border-teal-500/20 bg-teal-500/5">
-            <CardContent className="py-8 text-center">
-              <History className="h-12 w-12 text-teal-500 mx-auto mb-4" />
-              <h3 className="text-xl font-bold mb-2">Build Regulatory Trust</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
-                Move from defensive responses to proactive transparency. Give regulators the cryptographic tools to verify your compliance independently.
-              </p>
-              <div className="flex justify-center gap-4">
-                <a href="/request-demo" className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700">
-                  Request a Deletion Audit
-                </a>
-                <a href="/verify-hash" className="inline-flex items-center justify-center px-6 py-3 border border-teal-600 text-base font-medium rounded-md text-teal-600 bg-transparent hover:bg-teal-50">
-                  Verify a Proof
-                </a>
+          <div className="space-y-4">
+            {[
+              { step: "Selection", detail: "The auditor selects a sample of deletion requests from the GRC system." },
+              { step: "Retrieval", detail: "The organization retrieves the corresponding cryptographic proof artifacts (HSM cert, RFC 3161 token)." },
+              { step: "Verification", detail: "The auditor verifies the artifacts against the public blockchain anchor and the HSM's public key." },
+            ].map((item, idx) => (
+              <div key={idx} className="flex gap-4 p-4 border border-gray-100 dark:border-white/5 rounded-lg">
+                <div className="w-8 h-8 bg-teal-100 dark:bg-teal-500/20 rounded-full flex items-center justify-center text-teal-600 font-bold text-xs">{idx + 1}</div>
+                <div>
+                  <h5 className="font-bold text-gray-900 dark:text-white text-sm">{item.step}</h5>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{item.detail}</p>
+                </div>
               </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "regulatory-defense",
+      number: "8.0",
+      title: "Regulatory Defense: From Attestation to Proof",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In a regulatory investigation, the value of cryptographic proof over manual attestation is binary. An attestation is a claim that must be investigated; a cryptographic proof is a fact that can be verified.
+          </p>
+          <Card className="border-blue-500/20 bg-blue-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-blue-500" /> The Forensic Advantage
+              </h4>
+              <p className="text-sm text-gray-700 dark:text-gray-300">
+                Organizations with high-assurance deletion proofs can significantly reduce the scope and duration of regulatory audits. When an auditor can verify the integrity of the deletion process mathematically, they no longer need to perform intrusive, forensic scans of the production environment to verify the absence of data.
+              </p>
             </CardContent>
           </Card>
         </div>
-      )
+      ),
     },
     {
       id: "conclusion",
-      number: "8.0",
-      title: "Conclusion: The Proof is in the Proof",
+      number: "9.0",
+      title: "Conclusion: The Future of Verifiable Privacy",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The era of "we said so" compliance is dead. In a world of increasing regulatory skepticism, the only currency that matters is technical proof. Deletion is not a process that happens in the shadows—it is an event that must be recorded, verified, and defended. By building a high-assurance deletion archive, organizations can turn a significant regulatory liability into a demonstrable proof of their commitment to privacy.
+            The "Proof of Deletion" mandate represents the next frontier in data protection. As regulators move from auditing policies to auditing technical effectiveness, the ability to provide non-repudiable proof of erasure will become a core requirement for any organization handling PII.
           </p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            At Halogate, we provide the tools to ensure that when a regulator asks for proof, you don't just have a story—you have a certificate.
+            By leveraging HSMs, trusted timestamping, and blockchain anchoring, organizations can turn a significant compliance liability into a demonstrable proof of their commitment to data privacy and operational integrity.
           </p>
+          <Card className="bg-primary text-primary-foreground border-none">
+            <CardContent className="py-12 text-center">
+              <h3 className="text-2xl font-bold mb-4 text-white">Generate Your First Proof</h3>
+              <p className="mb-8 opacity-90 max-w-2xl mx-auto text-white/80">
+                Move from "we deleted it" to "here is the proof." Implement the Halogate Proof of Deletion framework today.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button asChild size="lg" variant="secondary" className="font-bold">
+                  <a href="/request-demo">Request Demo</a>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="bg-white/10 border-white/20 hover:bg-white/20 font-bold">
+                  <a href="/verify-hash">Verify a Deletion Hash</a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
-      )
-    }
+      ),
+    },
   ];
 
   return (
     <WhitepaperTemplate
-      title="The Proof of Deletion Mandate"
-      subtitle="What Happens When a Regulator Asks for Evidence You Don't Have"
-      description="Regulators are no longer accepting 'we deleted it' as an answer. They want proof. Do you have it? Learn why traditional logs are failing and how cryptographic attestations create a defensible record of compliance."
-      author="Geoffrey Madu"
-      role="Founder & CEO, Halogate"
-      date="March 2026"
-      category="Regulatory Batch"
-      badgeText="Audit Strategy"
-      abstract="The accountability principle of GDPR Article 5(2) places the burden of proof squarely on the data controller. For years, organizations have satisfied deletion requests with simple database flag changes and verbal attestations. However, as enforcement matures, DPAs are increasingly demanding technical evidence that data has actually been removed from all systems, including secondary storage and archives. This paper defines the emerging 'Proof of Deletion' standard and defines how cryptographic attestations of erasure create a defensible record of compliance."
+      title="Cryptographic Deletion Proofs: Verification Methodology"
+      tagline="Satisfying the Accountability Mandate of GDPR Article 5(2) with Mathematical Proof"
+      publishedDate="March 2026"
+      readTime="30 min read"
+      abstract={
+        <>
+          <p className="mb-4">The accountability principle of GDPR Article 5(2) places the burden of proof squarely on the data controller. For years, organizations have satisfied deletion requests with simple database flag changes and manual attestations. However, as enforcement matures, regulators are increasingly demanding technical evidence that data has actually been removed from all systems, including secondary storage and backups.</p>
+          <p>This paper defines the technical requirements for "High-Assurance Evidence" of erasure. We analyze the application of NIST SP 800-88 sanitization standards, the use of RFC 3161 trusted timestamping, and the role of blockchain anchoring in creating a non-repudiable record of compliance.</p>
+        </>
+      }
       tableOfContents={tableOfContents}
-      citations={citations}
       sections={sections}
+      citations={citations}
+      methodologyNote="This paper analyzes cryptographic standards (NIST, RFC) and regulatory enforcement trends from the Irish DPC, French CNIL, and German DPAs. Implementation examples use FIPS 140-2 Level 3 HSM architecture."
+      ctaDemo={{
+        title: "Build your deletion archive",
+        description: "Move from logs to cryptographic certificates of erasure.",
+        url: "/demos/privacy-vault",
+        buttonText: "Explore the Privacy Vault"
+      }}
+      ctaSecondary={{
+        text: "Contact Research Team",
+        url: "mailto:research@halogate.io"
+      }}
     />
   );
 }

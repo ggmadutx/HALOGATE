@@ -22,12 +22,16 @@ import {
   ShieldCheck,
   Target,
   Zap,
-} from "lucide-react"
+  MousePointer2,
+  Activity,
+  UserCheck,
+  Building2,
+} from "lucide-react";
 
 export default function InsightDarkPatterns() {
   useEffect(() => {
-    const title = "Dark Patterns in Data Collection: How Your UI is Earning You a $5M Fine";
-    const description = "Pre-checked boxes. Buried opt-outs. 'Agree to all' buttons. Learn how your design team might be building a $5M compliance violation through dark patterns and how to audit your consent UI.";
+    const title = "FTC Section 5 and the DSA: A Regulatory Framework for Deceptive UX Design";
+    const description = "A research-oriented analysis of the evolving global regulatory landscape regarding manipulative user interface design and its impact on informed consent.";
     const url = "https://halogate.io/insights/dark-patterns";
     const image = "/og-insights.jpg";
 
@@ -60,13 +64,17 @@ export default function InsightDarkPatterns() {
   }, []);
 
   const tableOfContents = [
-    { number: "1.0", title: "The Hook: The Architecture of Deception", id: "hook" },
-    { number: "2.0", title: "The Lie: Design is Neutral", id: "the-lie" },
-    { number: "3.0", title: "The Evidence: The EDPB and FTC Crackdown", id: "the-evidence" },
-    { number: "4.0", title: "The Liability: The Cost of Manipulative UX", id: "the-liability" },
-    { number: "5.0", title: "The Solution Framework: Privacy-by-Design Consent", id: "solution-framework" },
-    { number: "6.0", title: "Implementation Path: Auditing the Consent Flow", id: "implementation-path" },
-    { number: "7.0", title: "Conclusion: Design as a Compliance Asset", id: "conclusion" },
+    { number: "1.0", title: "Introduction: The Taxonomy of Deception", id: "taxonomy-deception" },
+    { number: "2.0", title: "FTC Section 5: Unfair and Deceptive Practices", id: "ftc-framework" },
+    { number: "3.0", title: "The EU Digital Services Act (DSA): Article 25 Mandates", id: "dsa-mandates" },
+    { number: "4.0", title: "GDPR and the Nullification of Consent", id: "gdpr-nullification" },
+    { number: "5.0", title: "Case Study: Epic Games and the $520M Settlement", id: "epic-games-case" },
+    { number: "6.0", title: "The 'One-Click Refusal' Principle: CNIL Enforcement", id: "cnil-enforcement" },
+    { number: "7.0", title: "Cognitive Biases in UI Design: An Empirical Review", id: "cognitive-biases" },
+    { number: "8.0", title: "Dark Pattern Classification: The EDPB Guidelines", id: "edpb-classification" },
+    { number: "9.0", title: "Verifiable Consent Architecture: Beyond the Banner", id: "verifiable-architecture" },
+    { number: "10.0", title: "Audit Methodology: Quantifying Design Manipulation", id: "audit-methodology" },
+    { number: "11.0", title: "Conclusion: From Dark to Transparent Design", id: "conclusion" },
   ];
 
   const citations = [
@@ -104,21 +112,24 @@ export default function InsightDarkPatterns() {
 
   const sections = [
     {
-      id: "hook",
+      id: "taxonomy-deception",
       number: "1.0",
-      title: "The Hook: The Architecture of Deception",
+      title: "Introduction: The Taxonomy of Deception",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
-            In the high-stakes race for user growth and data acquisition, your design team might be your greatest compliance risk. They call it "optimization." They call it "nudging." They call it "reducing friction." But in the eyes of the EDPB, the FTC, and the CPPA, it has a different name: **Dark Patterns**. Pre-checked boxes, buried opt-out links, and "Confirm-shaming" buttons are no longer just ethical lapses; they are legally invalid methods of obtaining consent. If a user is tricked into saying "yes," the answer is legally "no." And as regulators move from inspecting policies to auditing UIs, the design of your consent flow is becoming a $5 million liability.
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The term "Dark Patterns" refers to user interface (UI) designs that are architected to manipulate users into taking actions they might not otherwise take, often to the detriment of their privacy or financial interests. While previously a subject of ethical debate within the design community, dark patterns have now moved into the center of the global regulatory landscape.
           </p>
-          <Card className="border-red-500/20 bg-red-500/5">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            From the Federal Trade Commission (FTC) in the United States to the European Data Protection Board (EDPB), regulators are increasingly treating manipulative design as a functional violation of consumer protection and data privacy laws. This paper examines the evolving taxonomy of dark patterns, the specific legislative frameworks targeting these practices, and the technical requirements for obtaining verifiable, non-manipulated consent.
+          </p>
+          <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <ShieldAlert className="h-5 w-5 text-red-500" /> The Consent Trap
+                <Layout className="h-5 w-5 text-teal-500" /> Defining the Problem
               </h4>
-              <p className="text-gray-700 dark:text-gray-300 italic leading-relaxed">
-                "When a user interface is designed to manipulate a user into an action they wouldn't have otherwise taken, the resulting consent is null and void. A $150M fine is a high price to pay for a 'clever' UI trick."
+              <p className="text-gray-700 dark:text-gray-300 leading-relaxed italic">
+                A "Dark Pattern" is not merely bad design; it is a structural manipulation of the user's choice architecture. When a UI is optimized to hide the negative consequences of an action, the resulting "consent" is legally nullified under modern privacy frameworks.
               </p>
             </CardContent>
           </Card>
@@ -126,36 +137,39 @@ export default function InsightDarkPatterns() {
       )
     },
     {
-      id: "the-lie",
+      id: "ftc-framework",
       number: "2.0",
-      title: "The Lie: Design is Neutral",
+      title: "FTC Section 5: Unfair and Deceptive Practices",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The industry's most pervasive lie is the belief that design is a neutral tool for improving user experience. Many organizations treat their consent banners as a marketing asset rather than a regulatory requirement. They optimize for "Accept All" clicks, using color theory and layout to hide the "Refuse" option.
+            In the United States, the Federal Trade Commission (FTC) leverages Section 5 of the FTC Act—which prohibits "unfair or deceptive acts or practices"—to target dark patterns. The FTC's 2022 report, "Bringing Dark Patterns to Light," identified four primary categories of design deception: misleading consumers and misrepresenting choices, failing to provide important information, subverting consumer choice, and using default settings to trap consumers.
           </p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            This approach ignores the fundamental legal requirement of "informed and freely given" consent. Under GDPR and CPRA, consent must be as easy to withdraw as it is to give. If you make the "Accept" button large and green while burying the "Refuse" option in a sub-menu of grey text, you have not obtained consent; you have committed a violation.
-          </p>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card className="border-amber-500/20 bg-amber-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Layout className="h-5 w-5 text-amber-500" /> Overloading and Fatigue
-                </h4>
-                <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Presenting users with dozens of granular toggles or a 50-page privacy policy is a dark pattern known as "overloading." It is designed to induce fatigue, pushing the user to simply click "Agree to All" to make the prompt disappear.
-                </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <Gavel className="h-4 w-4 text-teal-500" /> FTC Enforcement Tiers
+                </h5>
+                <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                  <li>• Deceptive Marketing (e.g., fake countdown timers)</li>
+                  <li>• Hidden Fees (e.g., 'drip pricing')</li>
+                  <li>• Difficult Cancellations (the 'roach motel')</li>
+                  <li>• Unauthorized Charges (especially in gaming)</li>
+                </ul>
               </CardContent>
             </Card>
-            <Card className="border-amber-500/20 bg-amber-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                  <Target className="h-5 w-5 text-amber-500" /> The 'Confirmshaming' Tactic
-                </h4>
-                <p className="text-sm text-gray-700 dark:text-gray-300">
-                  Using emotive language to discourage opt-outs (e.g., "No thanks, I'd prefer to pay more" or "I don't like saving money") is now explicitly categorized as a manipulative dark pattern by the FTC.
-                </p>
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <ShieldAlert className="h-4 w-4 text-teal-500" /> Regulatory Impact
+                </h5>
+                <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                  <li>• Multi-million dollar civil penalties</li>
+                  <li>• Mandatory behavioral monitorings</li>
+                  <li>• Disgorgement of ill-gotten revenues</li>
+                  <li>• Required redesign of user interfaces</li>
+                </ul>
               </CardContent>
             </Card>
           </div>
@@ -163,179 +177,201 @@ export default function InsightDarkPatterns() {
       )
     },
     {
-      id: "the-evidence",
+      id: "dsa-mandates",
       number: "3.0",
-      title: "The Evidence: The EDPB and FTC Crackdown",
+      title: "The EU Digital Services Act (DSA): Article 25 Mandates",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            Regulators are no longer issuing warnings for poor UI; they are issuing major fines to establish the boundaries of "fair" design.
+            The European Union's Digital Services Act (DSA), which became fully applicable in February 2024, introduces an explicit prohibition on dark patterns in Article 25. The mandate requires providers of online platforms not to design, organize, or operate their online interfaces in a way that deceives or manipulates users or that otherwise materially distorts or impairs the ability of users to make free and informed decisions.
           </p>
-          <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 dark:text-white">Case Study: Google and the 'One-Click' Principle</h4>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-              In January 2022, the French regulator (CNIL) fined Google €150M because it was more difficult to refuse cookies than to accept them. This established the "one-click to refuse" principle in Europe: the "No" button must be just as accessible as the "Yes" button.
-            </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This represents a significant escalation from the "general principles" of the GDPR to a specific, design-focused regulatory requirement. Article 25 specifically targets practices that make it difficult for users to terminate services, or that repeatedly ask for consent after a user has already refused.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "gdpr-nullification",
+      number: "4.0",
+      title: "GDPR and the Nullification of Consent",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Under the GDPR, consent must be "freely given, specific, informed, and unambiguous." Dark patterns, such as "forced consent" or "obfuscated opt-outs," violate these requirements. The EDPB Guidelines 03/2022 clarify that if a UI is designed to push a user toward consent, that consent is not "freely given" and is therefore legally invalid.
+          </p>
+          <div className="flex gap-4 p-5 rounded-xl border border-teal-500/20 bg-white dark:bg-gray-900 shadow-sm">
+            <UserCheck className="h-6 w-6 text-teal-500 shrink-0" />
+            <div>
+              <p className="font-bold mb-1">The Contaminated Database</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">If consent is nullified due to dark patterns, any data collected based on that consent is considered illegally processed. Regulators may order the total deletion of the affected user base.</p>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "epic-games-case",
+      number: "5.0",
+      title: "Case Study: Epic Games and the $520M Settlement",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The December 2022 settlement between the FTC and Epic Games (Fortnite) represents the largest dark pattern enforcement action in history. The FTC alleged that Epic used "counterintuitive, inconsistent, and confusing button configurations" to trick users into making unintended in-game purchases.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The settlement—comprised of a $275M penalty for COPPA violations and $245M in consumer refunds—established a clear precedent: the architecture of the UI is as legally relevant as the product being sold. The FTC's focus on "frictionless" purchasing as a deceptive practice marks a major shift in how digital commerce is regulated.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "cnil-enforcement",
+      number: "6.0",
+      title: "The 'One-Click Refusal' Principle: CNIL Enforcement",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The French regulator, CNIL, has been a leader in enforcing design symmetry in cookie consent banners. In 2022, CNIL fined Google €150M and Facebook €60M because it was significantly more difficult for users to refuse cookies than to accept them.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
             <Card className="border-teal-500/20 bg-teal-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                  <Scale className="h-5 w-5 text-teal-500" /> Design Violation Metrics
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">$520M</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">FTC fine for Epic Games dark patterns</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">€210M</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">Total CNIL fines for 'Ease of Refusal' failures</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-teal-600">Null & Void</p>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider">Legal status of consent via Dark Patterns</p>
-                  </div>
-                </div>
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-2 flex items-center gap-2">
+                  <MousePointer2 className="h-4 w-4 text-teal-500" /> Symmetry Requirement
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  The 'Refuse' button must be as easy to click as the 'Accept' button. Hiding the 'No' option behind a 'Settings' link while the 'Yes' option is a prominent primary button is a violation.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-2 flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-teal-500" /> Immediate Impact
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  These fines established the 'Ease of Use' standard as a quantifiable metric for regulatory compliance. UI designers are now effectively compliance officers.
+                </p>
               </CardContent>
             </Card>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The CPPA has also confirmed that any consent obtained through dark patterns is invalid under California law. This means that if you use dark patterns to build your marketing database, that entire database is legally contaminated. You cannot use the data, and you could be fined for every record you collected.
-          </p>
         </div>
       )
     },
     {
-      id: "the-liability",
-      number: "4.0",
-      title: "The Liability: The Cost of Manipulative UX",
+      id: "cognitive-biases",
+      number: "7.0",
+      title: "Cognitive Biases in UI Design: An Empirical Review",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg font-semibold">
-            In the new design enforcement era, a "clever" UX trick is a radioactive liability.
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Dark patterns succeed by exploiting known cognitive biases. Empirical research identifies several key biases used in deceptive UX:
           </p>
-          <div className="space-y-4">
-            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
-              <Gavel className="h-6 w-6 text-red-500 shrink-0 mt-1" />
-              <div>
-                <p className="font-bold">The Administrative Sanction Risk</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Fines for dark patterns are often higher than for accidental data breaches because they imply a deliberate attempt to circumvent the law. Regulators view dark patterns as a "willful and knowing" violation, which often triggers the maximum statutory penalty tiers.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
-              <AlertTriangle className="h-6 w-6 text-red-500 shrink-0 mt-1" />
-              <div>
-                <p className="font-bold">The Contaminated Asset Liability</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  If your consent flow is found to be non-compliant, you may be ordered to delete all the data you collected through that flow. For a data-driven company, this is the equivalent of a "Death Penalty" for their marketing and analytics assets.
-                </p>
-              </div>
+          <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 ml-4">
+            <li><strong>Default Effect:</strong> Users are highly likely to accept the pre-selected option.</li>
+            <li><strong>Scarcity Bias:</strong> Fake countdown timers create a false sense of urgency.</li>
+            <li><strong>Anchoring:</strong> Showing a 'discounted' price next to an inflated original price.</li>
+            <li><strong>Confirmshaming:</strong> Using emotive language to make the user feel guilty for opting out.</li>
+          </ul>
+        </div>
+      )
+    },
+    {
+      id: "edpb-classification",
+      number: "8.0",
+      title: "Dark Pattern Classification: The EDPB Guidelines",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The EDPB Guidelines 03/2022 provide a detailed classification of dark patterns in social media interfaces. These classifications are becoming the de facto standard for all online platforms:
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            {[
+              { title: "Overloading", items: ["Continuous prompting", "Privacy maze", "Too many choices"], icon: Layout },
+              { title: "Skipping", items: ["Deceptive defaults", "Hiding opt-outs", "Forced login"], icon: MousePointer2 },
+              { title: "Stirring", items: ["Confirmshaming", "Visual interference", "Emotional manipulation"], icon: AlertTriangle },
+              { title: "Fickle", items: ["Unstable UI", "Hidden changes", "Inconsistent terminology"], icon: Zap },
+            ].map((group) => (
+              <Card key={group.title} className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+                <CardContent className="py-5">
+                  <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                    <group.icon className="h-4 w-4 text-teal-500" /> {group.title}
+                  </h5>
+                  <ul className="space-y-2">
+                    {group.items.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-xs text-gray-600 dark:text-gray-400">
+                        <CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5 flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "verifiable-architecture",
+      number: "9.0",
+      title: "Verifiable Consent Architecture: Beyond the Banner",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Compliance in the age of the DSA and GDPR requires a shift from "policy" to "proof." A verifiable consent architecture captures the exact state of the UI at the moment consent was granted.
+          </p>
+          <div className="flex gap-4 p-5 rounded-xl border border-teal-500/20 bg-white dark:bg-gray-900 shadow-sm">
+            <Fingerprint className="h-6 w-6 text-teal-500 shrink-0" />
+            <div>
+              <p className="font-bold mb-1">UI State Witnessing</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">By anchoring a hash of the consent UI (including CSS and layout) to a public blockchain, organizations can prove the absence of dark patterns during a regulatory audit.</p>
             </div>
           </div>
         </div>
       )
     },
     {
-      id: "solution-framework",
-      number: "5.0",
-      title: "The Solution Framework: Privacy-by-Design Consent",
+      id: "audit-methodology",
+      number: "10.0",
+      title: "Audit Methodology: Quantifying Design Manipulation",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            True compliance requires moving from **Manipulative UX** to **Verifiable Consent Architecture**.
+            Auditing a UI for dark patterns involves both qualitative and quantitative analysis. Key metrics include the "Click-Depth" required for refusal versus acceptance, the "Visual Prominence Ratio" of primary versus secondary actions, and the "Cognitive Friction Index" of the consent flow.
           </p>
-          <Card className="border-teal-500/20 bg-teal-500/5">
-            <CardContent className="py-6">
-              <h4 className="font-bold text-gray-900 dark:text-white mb-4">The Pillars of Fair Consent Design</h4>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Layout className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>1. Visual Symmetry:</strong> The "Accept" and "Refuse" options must have equal visual prominence. No more hiding the refusal in grey sub-menus.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Fingerprint className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>2. Verifiable Consent Ledger:</strong> A cryptographically anchored record of the *exact* UI state a user saw when they gave consent, proving the absence of dark patterns.
-                  </p>
-                </div>
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <strong>3. Granular Control:</strong> Allowing users to opt-in to specific purposes (marketing, analytics) without being forced into an all-or-nothing choice.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            This approach turns consent from a UX problem into a verifiable compliance asset.
+            A compliant design should achieve a 1:1 ratio for click-depth and visibility across all affirmative and negative choices. Any deviation from this symmetry must be documented with a specific, non-manipulative justification.
           </p>
-        </div>
-      )
-    },
-    {
-      id: "implementation-path",
-      number: "6.0",
-      title: "Implementation Path: Auditing the Consent Flow",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            Auditing your UI is an immediate priority. If any of these exist in your consent flow, you are currently at risk.
-          </p>
-          <div className="space-y-4">
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">1</div>
-              <div>
-                <p className="font-bold">The Symmetry Test</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Are the 'Accept' and 'Refuse' buttons identical in size, color contrast, and font weight? If they aren't, you have a dark pattern.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">2</div>
-              <div>
-                <p className="font-bold">The Click-Path Analysis</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Does it take more clicks to opt-out than it does to opt-in? If the answer is yes, you are in violation of the 'One-Click Refusal' principle.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">3</div>
-              <div>
-                <p className="font-bold">Anchor the Evidence</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Capture a hash of your consent UI state and anchor it on a public blockchain. This provides you with an immutable defense when a regulator asks for proof of fair design.</p>
-              </div>
-            </div>
-          </div>
         </div>
       )
     },
     {
       id: "conclusion",
-      number: "7.0",
-      title: "Conclusion: Design as a Compliance Asset",
+      number: "11.0",
+      title: "Conclusion: From Dark to Transparent Design",
       content: (
         <div className="space-y-6">
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The era of "clever" design is being replaced by the era of "verifiable" design. In a world of increasing regulatory sophistication, the design of your user interface is no longer a matter of taste; it is a matter of law. Organizations that continue to use dark patterns are building their business on a foundation of legal debt that will eventually be called in.
+            The regulatory crackdown on dark patterns marks the end of "clever" design as a growth strategy. In the new regulatory environment, the user interface is a functional part of the compliance stack. Organizations that continue to use manipulative design are building on a foundation of legal debt that will eventually result in massive fines and data nullification.
           </p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            At Halogate, we provide the tools to ensure your consent flow is not just beautiful, but bulletproof. Shift to privacy-by-design today and turn your UI from a liability into a demonstrable proof of your commitment to user trust.
+            The path forward is transparent, symmetric design, backed by cryptographic proof of informed consent. At Halogate, we provide the tools to witness and verify your design integrity, turning your UI from a compliance liability into a demonstrable asset of user trust.
           </p>
           <Card className="bg-primary text-primary-foreground">
             <CardContent className="py-12 text-center">
-              <h2 className="text-3xl font-bold mb-4">Is Your UI a Liability?</h2>
-              <p className="text-xl mb-8 opacity-90">
-                Audit your design today and move to a verifiable, privacy-by-design consent flow with Halogate.
+              <h2 className="text-3xl font-bold mb-4">Witness Your Design Integrity</h2>
+              <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
+                Stop guessing about dark pattern liability. Anchor your consent flows in a verifiable truth layer and prove your commitment to fair design.
               </p>
               <div className="flex justify-center gap-4">
-                <a href="/request-demo" className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-100">
-                  Request Strategy Session
-                </a>
-                <a href="/verify-hash" className="inline-flex items-center justify-center px-6 py-3 border border-white text-base font-medium rounded-md text-white bg-transparent hover:bg-white/10">
-                  Explore Truth Layer
-                </a>
+                <Button asChild size="lg" variant="secondary" className="font-bold">
+                  <a href="/request-demo">Request Strategy Session</a>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="bg-white/10 border-white/20 hover:bg-white/20 font-bold">
+                  <a href="/verify-hash">Explore Truth Layer</a>
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -346,18 +382,19 @@ export default function InsightDarkPatterns() {
 
   return (
     <WhitepaperTemplate
-      title="Dark Patterns in Data Collection"
-      subtitle="How Your UI is Earning You a $5M Fine"
-      description="Pre-checked boxes. Buried opt-outs. 'Agree to all' buttons. Learn how your design team might be building a $5M compliance violation through dark patterns and how to audit your consent UI."
-      author="Geoffrey Madu"
-      role="Founder & CEO, Halogate"
-      date="March 2026"
-      category="Regulatory Batch"
-      badgeText="Design Compliance"
-      abstract="The concept of 'dark patterns'—user interface designs that trick or manipulate users into taking actions they might not otherwise take—has moved from a topic of ethical debate to a central focus of regulatory enforcement. From the EU's Digital Services Act to the FTC's increased scrutiny of 'trap and trick' marketing, the design of your user interface is now as critical for compliance as your underlying security architecture. This whitepaper examines the common types of dark patterns and provides a framework for auditing your consent UI."
+      title="FTC Section 5 and the DSA: The Regulatory Framework for UI Design"
+      tagline="A research-oriented analysis of the evolving global regulatory landscape regarding manipulative user interface design."
+      readTime="20 min read"
+      publishedDate="March 2026"
+      abstract={
+        <p>
+          The emergence of "dark patterns"—manipulative user interface designs—has triggered a global regulatory response, moving from ethical concerns to specific legal prohibitions. From the US FTC's Section 5 enforcement to the EU Digital Services Act's (DSA) explicit mandates in Article 25, the architecture of the user interface is now as legally significant as the underlying data processing activities. This paper examines the taxonomy of deceptive design, the empirical evidence of regulatory crackdown, and the technical requirements for achieving "fair design" symmetry and verifiable informed consent.
+        </p>
+      }
       tableOfContents={tableOfContents}
       citations={citations}
       sections={sections}
+      methodologyNote="This research synthesizes FTC enforcement reports, EDPB design guidelines, DSA Article 25 requirements, and CNIL case law to define a quantitative framework for assessing dark pattern liability."
     />
   );
 }

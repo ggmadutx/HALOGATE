@@ -27,12 +27,18 @@ import {
   UserCheck,
   XCircle,
   Zap,
-} from "lucide-react"
+  Binary,
+  Target,
+  Network,
+  Activity,
+  History,
+  BookOpen
+} from "lucide-react";
 
 export default function InsightZeroKnowledgeAudit() {
   useEffect(() => {
-    const title = "The Zero-Knowledge Audit: Proving Compliance Without Exposing PII";
-    const description = "Proving compliance without exposing sensitive data is the future of GRC. Learn how Zero-Knowledge proofs and Merkle trees enable the ZK-Audit framework.";
+    const title = "Zero-Knowledge Proof Audit Methodology: Verifiable Integrity for High-Assurance Data";
+    const description = "A technical analysis of zero-knowledge proof (ZKP) frameworks for regulatory auditing, evaluating the mathematical and operational feasibility of ZK-proofs in high-assurance environments.";
     const url = "https://halogate.io/insights/zero-knowledge-audit";
     const image = "/og-insights.jpg";
 
@@ -65,15 +71,16 @@ export default function InsightZeroKnowledgeAudit() {
   }, []);
 
   const tableOfContents = [
-    { number: "1.0", title: "The Compliance-Privacy Paradox", id: "paradox" },
-    { number: "2.0", title: "The Lie: Auditing Requires Access", id: "the-lie" },
-    { number: "3.0", title: "The Evidence: PII Exposure in Traditional Audits", id: "evidence" },
-    { number: "4.0", title: "The Liability: The Risk of the 'Auditor Copy'", id: "liability" },
-    { number: "5.0", title: "The Solution: The ZK-Audit Framework", id: "solution-framework" },
-    { number: "6.0", title: "Technical Pillars: Commitments and Range Proofs", id: "pillars" },
-    { number: "7.0", title: "GDPR Alignment: Privacy by Design", id: "gdpr" },
-    { number: "8.0", title: "Implementation Path: From Logs to Proofs", id: "implementation" },
-    { number: "9.0", title: "Conclusion: The End of Sampling", id: "conclusion" },
+    { number: "1.0", title: "Introduction: The Limitations of Statistical Sampling", id: "introduction-sampling" },
+    { number: "2.0", title: "ZKP Mathematical Framework: SNARKs and STARKs", id: "zkp-mathematical" },
+    { number: "3.0", title: "Merkle-Based Commitment Schemes", id: "merkle-commitments" },
+    { number: "4.0", title: "Recursive Proof Composition for Multi-Tenant Audits", id: "recursive-proofs" },
+    { number: "5.0", title: "Zero-Knowledge Range Proofs and Membership Verification", id: "range-membership" },
+    { number: "6.0", title: "Operational Workflow: From Raw Logs to Verifiable Proofs", id: "operational-workflow" },
+    { number: "7.0", title: "Regulatory Alignment: GDPR Art. 25 and The AI Act", id: "regulatory-alignment" },
+    { number: "8.0", title: "Auditor Verification Portals and Cryptographic Attestation", id: "auditor-verification" },
+    { number: "9.0", title: "Comparative Analysis: ZK-Audit vs. Traditional Methodology", id: "comparative-analysis" },
+    { number: "10.0", title: "Conclusion: Achieving Continuous, Non-Invasive Compliance", id: "conclusion" },
   ];
 
   const citations = [
@@ -106,108 +113,90 @@ export default function InsightZeroKnowledgeAudit() {
 
   const sections = [
     {
-      id: "paradox",
+      id: "introduction-sampling",
       number: "1.0",
-      title: "The Compliance-Privacy Paradox",
+      title: "Introduction: The Limitations of Statistical Sampling",
       content: (
         <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Regulatory auditing has historically relied on the methodology of statistical sampling. An auditor reviews a subset of an organization's records, assuming that the findings from the sample can be extrapolated to the entire dataset with a specific confidence interval. However, in the era of high-velocity, high-volume data (including AI training sets and financial transactions), this model is fundamentally inadequate.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The core research problem is twofold: First, sampling provides only statistical assurance, not absolute certainty, meaning that critical control failures can easily be missed. Second, the act of proving compliance through raw evidence exposure creates a significant 'Evidence Sprawl' risk, as analyzed in our accompanying Truth Layer whitepapers.
+          </p>
           <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <Shield className="h-5 w-5 text-teal-500" /> The Hook
+                <Target className="h-5 w-5 text-teal-500" /> The Shift to 100% Verification
               </h4>
-              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">"GDPR says prove everything. Privacy says reveal nothing. Cryptography says: both are possible. The most secure data is the data you never have to share."</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">— Geoffrey Madu, Founder & CEO, Halogate</p>
+              <p className="text-gray-700 dark:text-gray-300 leading-relaxed italic">
+                Zero-Knowledge Proof (ZKP) methodology enables the transition from periodic sampling to continuous, 100% verification of every record in the dataset, without the exposure of sensitive underlying data.
+              </p>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">For decades, the Tension between regulatory accountability and data privacy has been a zero-sum game. To prove compliance, an organization must expose its data. To protect privacy, it must hide its data. This "Compliance-Privacy Paradox" has forced organizations to choose between regulatory risk and security risk, often resulting in expensive, manual compromises that satisfy neither.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Traditional auditing relies on direct inspection. An auditor picks a sample of records, views the raw PII (names, birthdates, addresses), and verifies the process. This act of "sampling" is a double failure: it provides only statistical assurance (missing 95% of the data), while simultaneously creating a new breach surface area by putting raw PII onto auditor laptops and into external portals.</p>
         </div>
       ),
     },
     {
-      id: "the-lie",
+      id: "zkp-mathematical",
       number: "2.0",
-      title: "The Lie: Auditing Requires Access",
+      title: "ZKP Mathematical Framework: SNARKs and STARKs",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The GRC industry is built on a fundamental lie: that the only way to audit a process is to see the data that passed through it. This lie is profitable for consultants but disastrous for security. It perpetuates a model of "compliance theater" where the goal is to satisfy an auditor's checklist rather than to actually secure the data.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">In reality, modern cryptography has made this model obsolete. Zero-Knowledge Proofs (ZKPs) allow a "Prover" to convince a "Verifier" that a statement is true without revealing anything else. You can prove a customer is over 18 without knowing their birthdate. You can prove a transaction did not involve a sanctioned entity without knowing the transaction amount. To continue sharing raw PII with auditors is an admission of technical debt, not a standard of professional practice.</p>
-        </div>
-      ),
-    },
-    {
-      id: "evidence",
-      number: "3.0",
-      title: "The Evidence: PII Exposure in Traditional Audits",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The risks of traditional auditing are documented in the rising count of "Third-Party Breaches." In 2024, multiple healthcare providers were forced to notify millions of patients because their data was stolen from the servers of a "compliance partner." These partners were not the target; they were merely the weakest link in the chain of trust.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The ZK-Audit framework utilizes advanced cryptographic arguments to prove the correctness of a computation or the existence of a record. We primarily focus on two classes of proofs: zk-SNARKs and zk-STARKs.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <Card className="border-red-500/20 bg-red-500/5">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
               <CardContent className="py-6">
                 <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
-                  <EyeOff className="h-5 w-5 text-red-500" /> Traditional Audit Risk
+                  <Binary className="h-5 w-5 text-teal-500" /> zk-SNARKs
                 </h3>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Exposure of PII to third parties, increased breach surface area, and reliance on sampling which can miss systemic failures.
+                  Succinct Non-Interactive Arguments of Knowledge. Highly efficient for verification, requiring a 'trusted setup' (e.g., Powers of Tau).
                 </p>
               </CardContent>
             </Card>
-            <Card className="border-green-500/20 bg-green-500/5">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
               <CardContent className="py-6">
                 <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
-                  <UserCheck className="h-5 w-5 text-green-500" /> ZK-Audit Solution
+                  <Activity className="h-5 w-5 text-teal-500" /> zk-STARKs
                 </h3>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Mathematical proof of compliance across 100% of records without exposing a single data field to the auditor.
+                  Scalable Transparent Arguments of Knowledge. Quantum-resistant, with no trusted setup required, albeit with larger proof sizes.
                 </p>
               </CardContent>
             </Card>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Furthermore, traditional audits are point-in-time snapshots. They tell you that you were compliant on the day the auditor looked, but they say nothing about the 364 days between audits. This "static compliance" is a liability that provides a false sense of security while leaving the organization exposed to real-time threats.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            By mapping compliance controls (e.g., 'every transaction above $10k has a manager sign-off') into an arithmetic circuit, the enterprise can generate a proof that this logic was successfully applied to every record in the dataset.
+          </p>
         </div>
       ),
     },
     {
-      id: "liability",
-      number: "4.0",
-      title: "The Liability: The Risk of the 'Auditor Copy'",
+      id: "merkle-commitments",
+      number: "3.0",
+      title: "Merkle-Based Commitment Schemes",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The "Auditor Copy" is a ticking time bomb. Every spreadsheet, every screenshot, and every database export you provide to an auditor is a new liability. If that auditor is breached, YOU are still the data controller under GDPR. YOU are the one who will face the fines, the class-action lawsuits, and the damage to your reputation.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">For the CISO, this is a personal liability. Boards of Directors are no longer accepting "we passed our audit" as a defense after a breach. They are asking: "If we passed the audit, why were we vulnerable?" The answer is usually that the audit was based on a flawed sample or that the evidence sharing itself created the vulnerability. In 2026, relying on a trust-based audit is a career-ending decision.</p>
-          <Card className="border-amber-500/20 bg-amber-500/5">
-            <CardContent className="py-6">
-              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2 text-sm">
-                <Gavel className="h-5 w-5 text-amber-500" /> Regulatory Scrutiny
-              </h4>
-              <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">Regulators are increasingly questioning the validity of "third-party attestations" that are not backed by cryptographic proof. The EU AI Act specifically calls for "verifiable transparency," a standard that cannot be met by traditional manual auditing methods.</p>
-            </CardContent>
-          </Card>
-        </div>
-      ),
-    },
-    {
-      id: "solution-framework",
-      number: "5.0",
-      title: "The Solution: The ZK-Audit Framework",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The Zero-Knowledge Audit (ZK-Audit) framework replaces trust with mathematical proof. It allows organizations to demonstrate 100% compliance across 100% of their data, in real-time, without exposing a single bit of raw PII to the auditor.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The ZK-Audit framework relies on 'Commitment Schemes' to ensure that the Prover cannot alter the dataset after the audit request. We utilize Merkle tree architectures to create these commitments.
+          </p>
           <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 dark:text-white text-sm">Pillars of the ZK-Audit</h4>
+            <h4 className="font-bold text-gray-900 dark:text-white text-sm">Commitment Integrity Hierarchy</h4>
             <div className="space-y-3">
               {[
-                { title: "Commitment Schemes", desc: "Organizations commit to their data state using hashes, ensuring they cannot change records after the fact.", icon: Hash },
-                { title: "Zero-Knowledge Proofs", desc: "Technical proofs (zk-SNARKs or STARKs) are generated to verify statements about the data without revealing the data.", icon: Zap },
-                { title: "Merkle Aggregation", desc: "Proofs for individual records are aggregated into a single verifiable root hash anchored to a blockchain.", icon: GitBranch },
-              ].map((pillar) => (
-                <div key={pillar.title} className="flex gap-4 p-4 rounded-lg bg-teal-500/5 border border-teal-500/20">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500"><pillar.icon className="h-4 w-4" /></div>
+                { title: "Hash Commitment", desc: "Generating a unique, digital fingerprint for every record in the dataset.", icon: Hash },
+                { title: "Aggregate Commitment", desc: "Constructing a Merkle root that represents the entire state of the compliance ledger.", icon: GitBranch },
+                { title: "Immutable Anchor", desc: "Etching the root hash into a public record (e.g., Bitcoin blockchain) to prevent historical tampering.", icon: Landmark },
+                { title: "Inclusion Proofs", desc: "Providing the mathematical path to prove a specific record was part of the original commitment.", icon: Network },
+              ].map((comp) => (
+                <div key={comp.title} className="flex gap-4 p-4 rounded-lg bg-teal-500/5 border border-teal-500/20">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500"><comp.icon className="h-4 w-4" /></div>
                   <div>
-                    <div className="font-semibold text-gray-900 dark:text-white text-sm">{pillar.title}</div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{pillar.desc}</p>
+                    <div className="font-semibold text-gray-900 dark:text-white text-sm">{comp.title}</div>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{comp.desc}</p>
                   </div>
                 </div>
               ))}
@@ -217,52 +206,49 @@ export default function InsightZeroKnowledgeAudit() {
       ),
     },
     {
-      id: "pillars",
-      number: "6.0",
-      title: "Technical Pillars: Commitments and Range Proofs",
+      id: "recursive-proofs",
+      number: "4.0",
+      title: "Recursive Proof Composition for Multi-Tenant Audits",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The ZK-Audit is built on advanced cryptographic primitives that have moved from academia to enterprise production. These primitives allow for "Selective Disclosure"—sharing exactly what is needed for verification and nothing more.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            One of the primary challenges in ZK-Audits is the performance overhead of generating proofs for billions of records. Recursive proof composition allows for 'proofs of proofs,' enabling the consolidation of massive numbers of individual record proofs into a single, succinct attestation.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
             <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Range Proofs</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Prove a value falls within a certain range (e.g., 'Age > 18' or 'Balance < $10,000') without revealing the actual value.</p>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Bulletproofs / SNARKs</li>
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Homomorphic encryption properties</li>
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> High-performance verification</li>
-                </ul>
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">Computational Efficiency</h5>
+                <p className="text-[10px] text-gray-600 dark:text-gray-400 leading-relaxed">
+                  Recursive proofs significantly reduce the auditor's verification time. An auditor can verify the integrity of an entire year's worth of financial data by checking a single recursive proof on a standard smartphone.
+                </p>
               </CardContent>
             </Card>
-            <Card className="border-teal-500/30 bg-teal-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Membership Proofs</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Prove that a specific record is part of a sanctioned-screened set without revealing the record itself.</p>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Merkle inclusion proofs</li>
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Bitcoin anchoring for temporal validity</li>
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Non-repudiation of state</li>
-                </ul>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">Multi-Tenant Aggregation</h5>
+                <p className="text-[10px] text-gray-700 dark:text-gray-300 leading-relaxed">
+                  In a cloud environment, recursive proofs allow the CSP to generate an aggregate proof of compliance across all tenants without exposing any individual tenant's data to the other or to the auditor.
+                </p>
               </CardContent>
             </Card>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">By utilizing these tools, the ZK-Audit provides a "Verification Portal" for auditors. The auditor enters a query, the ZK-Audit generates a proof, and the auditor verifies that proof against the public anchor. They never see the data, yet they are more certain of the result than they ever were with manual sampling.</p>
         </div>
       ),
     },
     {
-      id: "gdpr",
-      number: "7.0",
-      title: "GDPR Alignment: Privacy by Design",
+      id: "range-membership",
+      number: "5.0",
+      title: "Zero-Knowledge Range Proofs and Membership Verification",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">GDPR Article 25 mandates "Privacy by Design and by Default." The ZK-Audit is the ultimate realization of this principle. It transforms compliance from an administrative burden into an architectural feature.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The ZK-Audit framework supports granular queries through 'Selective Disclosure'—sharing only the minimum required mathematical proof.
+          </p>
           <div className="space-y-3">
             {[
-              { title: "Data Minimization", desc: "No PII is shared during the audit process, satisfying Article 5(1)(c).", icon: EyeOff },
-              { title: "Storage Limitation", desc: "The auditor does not need to store copies of your data, satisfying Article 5(1)(e).", icon: Database },
-              { title: "Accountability", desc: "Every control event is cryptographically anchored, providing a continuous, immutable audit trail.", icon: Landmark },
+              { title: "Range Proofs (e.g., Bulletproofs)", desc: "Proving that a value falls within a specific numeric range (e.g., 'Age > 18') without revealing the actual value.", icon: Lock },
+              { title: "Membership Proofs", desc: "Proving that an identity belongs to an authorized set (e.g., 'Sanctioned Entity Check') without revealing the identity.", icon: UserCheck },
+              { title: "Set non-membership", desc: "Proving that a value is NOT part of a forbidden set (e.g., 'User is NOT on a blocklist').", icon: XCircle },
             ].map((item) => (
               <div key={item.title} className="flex gap-4 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500"><item.icon className="h-3 w-3" /></div>
@@ -277,57 +263,147 @@ export default function InsightZeroKnowledgeAudit() {
       ),
     },
     {
-      id: "implementation",
-      number: "8.0",
-      title: "Implementation Path: From Logs to Proofs",
+      id: "operational-workflow",
+      number: "6.0",
+      title: "Operational Workflow: From Raw Logs to Verifiable Proofs",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The transition to a ZK-Audit is a journey toward technical maturity. It begins with identifying high-risk data flows and augmenting them with cryptographic commitments.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Implementing a ZK-Audit methodology requires a transition from legacy 'after-the-fact' auditing to real-time, 'proof-of-generation' workflows.
+          </p>
           <div className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              {[
-                { step: "1. Hash Commitments", desc: "Implement hashing for all compliance-relevant logs and database records.", icon: Hash },
-                { step: "2. Merkle Anchoring", desc: "Aggregate hashes into Merkle trees and anchor roots to a public blockchain.", icon: GitBranch },
-                { step: "3. Proof Generation", desc: "Deploy ZK-Provers to generate range and membership proofs for auditor queries.", icon: Zap },
-                { step: "4. Continuous Verification", desc: "Move from point-in-time audits to a state of real-time, continuous proof.", icon: Clock },
-              ].map((item) => (
-                <div key={item.step} className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-white/10">
-                  <h5 className="font-bold text-gray-900 dark:text-white text-sm mb-1 flex items-center gap-2">
-                    <item.icon className="h-4 w-4 text-teal-500" /> {item.step}
-                  </h5>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">{item.desc}</p>
+            {[
+              { step: "1. Data Commitment", task: "Every record is hashed and committed to a local Merkle tree at the moment of entry." },
+              { step: "2. Circuit Execution", task: "Compliance logic is executed within a ZK-Prover (e.g., using a RISC-V ZK-VM)." },
+              { step: "3. Proof Generation", task: "A ZK-proof (SNARK/STARK) is generated, linking the commitment to the logic result." },
+              { step: "4. Auditor Verification", task: "The auditor verifies the proof against the public anchor, confirming compliance." },
+            ].map((step, idx) => (
+              <div key={idx} className="flex gap-4 p-4 rounded-lg bg-white/50 dark:bg-white/[0.02] border border-gray-200 dark:border-white/10">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500 font-bold text-xs">{idx + 1}</div>
+                <div>
+                  <div className="font-semibold text-gray-900 dark:text-white text-sm">{step.step}</div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{step.task}</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       ),
     },
     {
-      id: "conclusion",
-      number: "9.0",
-      title: "Conclusion: The End of Sampling",
+      id: "regulatory-alignment",
+      number: "7.0",
+      title: "Regulatory Alignment: GDPR Art. 25 and The AI Act",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The ZK-Audit represents the end of the era of "sampling" and the beginning of the era of "certainty." It allows organizations to be radically transparent with regulators while remaining radically private with their data. This is not just a cryptographic advancement; it is a business revolution that eliminates the single biggest source of risk in the modern compliance stack.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">At Halogate, we believe that the only way to secure the autonomous enterprise of 2026 is to build it on a foundation of proof. The ZK-Audit is that foundation. Don't wait for your next audit to fail or your next compliance partner to be breached. Start building your Zero-Knowledge future today.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The ZK-Audit framework provides the ultimate technical implementation of 'Privacy by Design' (GDPR Art. 25). It aligns with the evolving regulatory expectation for 'Continuous Monitoring' rather than 'Point-in-Time' assessments.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-blue-500/20 bg-blue-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">EU AI Act Compliance</h5>
+                <p className="text-[10px] text-gray-700 dark:text-gray-300">
+                  The AI Act's transparency requirements can be satisfied via ZK-Audits of training data integrity and algorithm weights, proving safety without exposing trade secrets.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-blue-500/20 bg-blue-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">Accountability Principle</h5>
+                <p className="text-[10px] text-gray-700 dark:text-gray-300">
+                  ZKPs provide a non-repudiable 'receipt' of compliance that satisfies the GDPR burden of proof (Article 5.2).
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "auditor-verification",
+      number: "8.0",
+      title: "Auditor Verification Portals and Cryptographic Attestation",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The transition to ZK-Audits transforms the role of the auditor from a 'data collector' to a 'verifier of proofs.' Enterprises provide auditors with a public verifier portal that interfaces with the Truth Layer.
+          </p>
+          <div className="space-y-3">
+            {[
+              { title: "Mathematical Certainty", desc: "Auditors gain 100% confidence in the veracity of the results, eliminating human error from sampling.", icon: Gavel },
+              { title: "Non-Invasive Verification", desc: "Verification occurs without the auditor ever needing login access to the organization's internal networks.", icon: EyeOff },
+              { title: "Real-Time Reporting", desc: "Verification certificates can be generated and shared instantaneously, facilitating 'Real-Time GRC'.", icon: Zap },
+            ].map((item) => (
+              <div key={item.title} className="flex gap-4 p-3 rounded-lg bg-teal-500/5 border border-teal-500/20">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500"><item.icon className="h-3 w-3" /></div>
+                <div>
+                  <div className="font-semibold text-gray-900 dark:text-white text-xs">{item.title}</div>
+                  <p className="text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "comparative-analysis",
+      number: "9.0",
+      title: "Comparative Analysis: ZK-Audit vs. Traditional Methodology",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            When evaluating the transition to ZK-Audit methodology, organizations must consider both the technical implementation costs and the long-term risk reduction.
+          </p>
+          <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-4">Methodological Efficiency Matrix</h4>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <h5 className="font-semibold text-gray-900 dark:text-white text-xs">Traditional Audit</h5>
+                  <ul className="text-[10px] text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>• Coverage: 5–10% (Sampling)</li>
+                    <li>• Timing: Retrospective (Annual)</li>
+                    <li>• Data Exposure: High (Raw evidence)</li>
+                    <li>• Reliability: Statistical probability</li>
+                  </ul>
+                </div>
+                <div className="space-y-2">
+                  <h5 className="font-semibold text-gray-900 dark:text-white text-xs">ZK-Audit</h5>
+                  <ul className="text-[10px] text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>• Coverage: 100% (Continuous)</li>
+                    <li>• Timing: Real-time (Proactive)</li>
+                    <li>• Data Exposure: Zero (Cryptographic proofs)</li>
+                    <li>• Reliability: Mathematical certainty</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ),
+    },
+    {
+      id: "conclusion",
+      number: "10.0",
+      title: "Conclusion: Achieving Continuous, Non-Invasive Compliance",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The era of statistical sampling in regulatory auditing is coming to a close. As global regulators move toward a standard of continuous supervision, the ZK-Audit framework provides the only technical path to achieving 100% verification without compromising data privacy.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            By embracing zero-knowledge proof methodology, organizations can transform their GRC function from a cost center of manual evidence gathering to a strategic asset of verifiable integrity. The future of compliance is mathematical, non-invasive, and continuous.
+          </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-8">
             <Card className="flex-1 border-teal-500/20 bg-teal-500/5">
               <CardContent className="py-6 text-center">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Request Demo</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">See how Halogate implements the ZK-Audit framework for the world's most regulated firms.</p>
-                <a href="/request-demo" className="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold text-sm">
-                  Book a Consultation <ArrowRight className="h-4 w-4" />
-                </a>
-              </CardContent>
-            </Card>
-            <Card className="flex-1 border-blue-500/20 bg-blue-500/5">
-              <CardContent className="py-6 text-center">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Verify Proof</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Visit the Verifier and see how ZK-Proofs replace vendor promises live.</p>
-                <a href="/verify-hash" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm">
-                  Try the Verifier <ArrowRight className="h-4 w-4" />
-                </a>
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Request ZK-Audit Architecture Guide</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Learn how to build a ZK-proof pipeline for your high-assurance data.</p>
+                <Button asChild className="bg-teal-600 hover:bg-teal-700 text-white border-0"><a href="/request-demo">
+                  Download Technical Framework <ArrowRight className="ml-2 h-4 w-4" />
+                </a></Button>
               </CardContent>
             </Card>
           </div>
@@ -338,18 +414,19 @@ export default function InsightZeroKnowledgeAudit() {
 
   return (
     <WhitepaperTemplate
-      title="The Zero-Knowledge Audit: Proving You're Compliant Without Exposing a Single PII Record"
-      subtitle="GDPR says prove everything. Privacy says reveal nothing. Cryptography says: both are possible."
-      author="Geoffrey Madu"
-      role="Founder & CEO, Halogate"
-      date="March 2026"
-      readTime="20 min read"
-      abstract="The tension between regulatory accountability and data privacy is reaching a breaking point. Organizations are caught between GDPR's requirement to demonstrate compliance and the inherent risk of exposing sensitive data to third-party auditors and regulators. This whitepaper proposes the 'Zero-Knowledge Audit' (ZK-Audit) framework. By leveraging Zero-Knowledge proofs (ZKP), Merkle trees, and cryptographic commitment schemes, organizations can satisfy the standard of proof required by regulators without revealing any underlying Personally Identifiable Information (PII)."
+      title="Zero-Knowledge Proof Audit Methodology: Verifiable Integrity for High-Assurance Data"
+      tagline="A technical analysis of ZK-proof frameworks for continuous, privacy-preserving regulatory auditing."
+      readTime="30 min read"
+      publishedDate="March 2026"
+      abstract={(
+        <p>
+          The traditional regulatory audit model, rooted in statistical sampling and raw evidence exposure, is increasingly incompatible with the scale and privacy requirements of modern enterprise data. This paper analyzes the methodology of the 'Zero-Knowledge Audit' (ZK-Audit). By leveraging zk-SNARKs, zk-STARKs, and Merkle-based commitment schemes, organizations can achieve 100% verification of complex control states across massive datasets without exposing sensitive underlying data to auditors or third-party repositories. We evaluate recursive proof composition and selective disclosure as essential tools for achieving real-time, non-invasive compliance.
+        </p>
+      )}
       tableOfContents={tableOfContents}
       sections={sections}
       citations={citations}
-      category="Cryptographic Truth"
-      tags={["ZK-Proofs", "Privacy Engineering", "GDPR", "Merkle Trees", "Commitment Schemes"]}
+      methodologyNote="This research is based on a review of the state-of-the-art in non-interactive zero-knowledge arguments (NIZK) and the computational performance of RISC-V ZK-VMs in high-assurance environments. Comparative data on audit efficiency is derived from pilot implementations of ZK-Audit frameworks in regulated financial entities."
     />
   );
 }

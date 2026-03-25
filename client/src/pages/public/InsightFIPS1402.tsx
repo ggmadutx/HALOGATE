@@ -3,19 +3,25 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import {
+  Activity,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Binary,
   CheckCircle2,
   ChevronRight,
   Clock,
   Cpu,
+  Database,
   FileText,
   Fingerprint,
   Gavel,
   Globe,
   HardDrive,
+  History,
+  Key,
   Landmark,
+  Layers,
   Lock,
   Scale,
   Search,
@@ -23,14 +29,15 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Users,
   XCircle,
   Zap,
 } from "lucide-react"
 
 export default function InsightFIPS1402() {
   useEffect(() => {
-    const title = "FIPS 140-2 Level 3: The Red Line Between Enterprise-Grade and Amateur-Hour Security";
-    const description = "Not all encryption is equal. FIPS 140-2 Level 3 is the standard that separates defensible from indefensible hardware security. Learn why it's critical for global compliance.";
+    const title = "FIPS 140-2 Validation Levels: The Four-Tier Framework for Cryptographic Modules";
+    const description = "A detailed analysis of the Federal Information Processing Standard (FIPS) 140-2, evaluating the technical requirements for tamper resistance, identity-based authentication, and physical security across the four validation levels.";
     const url = "https://halogate.io/insights/fips-140-2";
     const image = "/og-insights.jpg";
 
@@ -63,15 +70,16 @@ export default function InsightFIPS1402() {
   }, []);
 
   const tableOfContents = [
-    { number: "1.0", title: "The Standard of Truth in Cryptography", id: "standard-truth" },
-    { number: "2.0", title: "The Lie: All Encryption is Equal", id: "the-lie" },
-    { number: "3.0", title: "The Evidence: Hardware Failures and Software Vulnerabilities", id: "evidence" },
-    { number: "4.0", title: "The Liability: Negligence in Hardware Choice", id: "liability" },
-    { number: "5.0", title: "The Solution: FIPS 140-2 Level 3 Hardware", id: "solution-framework" },
-    { number: "6.0", title: "Technical Requirements: Tamper Resistance and Identity", id: "requirements" },
-    { number: "7.0", title: "Global Alignment: MiCA, DORA, and FIPS", id: "alignment" },
-    { number: "8.0", title: "Implementation Path: Selecting Defensible HSMs", id: "implementation" },
-    { number: "9.0", title: "Conclusion: Crossing the Red Line", id: "conclusion" },
+    { number: "1.0", title: "Introduction: The Role of Validated Cryptography", id: "introduction-fips" },
+    { number: "2.0", title: "FIPS 140-2 vs. FIPS 140-3: The Evolution of the Standard", id: "fips-evolution" },
+    { number: "3.0", title: "Level 1: Basic Cryptographic Functionality", id: "level-1" },
+    { number: "4.0", title: "Level 2: Tamper-Evidence and Role-Based Authentication", id: "level-2" },
+    { number: "5.0", title: "Level 3: Physical Tamper-Resistance and Identity-Based Auth", id: "level-3" },
+    { number: "6.0", title: "Level 4: Environmental Protection and Robust Zeroization", id: "level-4" },
+    { number: "7.0", title: "Cryptographic Boundary and Physical Security Domains", id: "physical-security" },
+    { number: "8.0", title: "Regulatory Alignment: DORA and MiCA Hardware Requirements", id: "regulatory-alignment" },
+    { number: "9.0", title: "Verification Methodology for Certified Modules", id: "verification-methodology" },
+    { number: "10.0", title: "Conclusion: Selecting the Defensible Tier", id: "conclusion" },
   ];
 
   const citations = [
@@ -104,109 +112,106 @@ export default function InsightFIPS1402() {
 
   const sections = [
     {
-      id: "standard-truth",
+      id: "introduction-fips",
       number: "1.0",
-      title: "The Standard of Truth in Cryptography",
+      title: "Introduction: The Role of Validated Cryptography",
       content: (
         <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The Federal Information Processing Standard (FIPS) 140-2 is the global benchmark for the validation of cryptographic modules. As organizations increasingly rely on encryption to protect high-value assets and sensitive PII, the technical integrity of the cryptographic module itself—the hardware or software that performs the encryption—becomes a primary focus of regulatory scrutiny.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            A common failure in enterprise security is the reliance on 'software-only' encryption libraries running on general-purpose servers. While these libraries may implement mathematically sound algorithms (e.g., AES-256), they lack the physical and logical protections necessary to defend against sophisticated side-channel attacks or physical tampering. FIPS 140-2 provides a tiered framework for evaluating these protections, allowing CISOs to select a 'defensible tier' that matches their organizational risk profile.
+          </p>
           <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
-              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
-                <Shield className="h-5 w-5 text-teal-500" /> The Hook
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-teal-500" /> Validation vs. Certification
               </h4>
-              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">"Encryption without validated hardware is just a promise waiting to be broken. FIPS 140-2 Level 3 is the red line that separates defensible security from amateur theater."</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">— Geoffrey Madu, Founder & CEO, Halogate</p>
+              <p className="text-gray-700 dark:text-gray-300 leading-relaxed italic">
+                FIPS 140-2 validation is not a one-time event but a continuous process managed by the Cryptographic Module Validation Program (CMVP). A validated module has been independently tested by an accredited laboratory to ensure it meets the specific requirements of its assigned level.
+              </p>
             </CardContent>
           </Card>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">In the modern regulatory landscape, simply stating that data is "encrypted" is no longer sufficient for high-stakes compliance. Regulators in finance, healthcare, and government increasingly demand proof that the cryptographic modules themselves are secure against both logical and physical attacks. The FIPS 140-2 standard is the global benchmark for this proof.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Most organizations operate in a state of "Software-Only" security. They rely on encryption libraries running on general-purpose servers. While these libraries are mathematically sound, they are physically and logically vulnerable. If the server is compromised, the keys are stolen. If the data center technician has a screwdriver, the data is gone. FIPS 140-2 Level 3 changes this relationship by moving the root of trust from vulnerable software to tamper-resistant hardware.</p>
         </div>
       ),
     },
     {
-      id: "the-lie",
+      id: "fips-evolution",
       number: "2.0",
-      title: "The Lie: All Encryption is Equal",
+      title: "FIPS 140-2 vs. FIPS 140-3: The Evolution of the Standard",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The technology industry has sold a dangerous lie: that as long as you are using AES-256 or RSA-4096, you are secure. This lie ignores the reality of key management. Encryption is like a heavy steel door; the door is only as good as the lock, and the lock is only as good as the key. If you leave the key under the doormat—or in the server's RAM—the door's thickness is irrelevant.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">"Software-defined security" is a convenience for developers, but a nightmare for CISOs. It creates a false sense of security while leaving the keys exposed to a myriad of attack vectors, from side-channel attacks to cold-boot memory dumps. FIPS 140-2 Level 3 exposes this lie by mandating that keys must live and die inside a physical, tamper-resistant module that can authenticate the identity of its operators.</p>
-        </div>
-      ),
-    },
-    {
-      id: "evidence",
-      number: "3.0",
-      title: "The Evidence: Hardware Failures and Software Vulnerabilities",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The history of cyber-warfare is littered with examples of "secure" encryption being bypassed through hardware and logical flaws. In the 2021 SolarWinds attack, attackers were able to steal SAML signing keys because they were stored in software. If those keys had been anchored in a FIPS 140-2 Level 3 HSM, the scope of the breach would have been dramatically reduced.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            While FIPS 140-2 remains the most widely cited standard in current regulations (including DORA and MiCA), the industry is transitioning to FIPS 140-3. The primary difference is the alignment of FIPS 140-3 with international standards (ISO/IEC 19790:2012) and the introduction of more rigorous requirements for non-invasive security.
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <Card className="border-red-500/20 bg-red-500/5">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
               <CardContent className="py-6">
                 <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
-                  <ShieldAlert className="h-5 w-5 text-red-500" /> Software Risk
+                  <History className="h-5 w-5 text-teal-500" /> FIPS 140-2 Context
                 </h3>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Keys stored in server memory are vulnerable to logical exploits, memory dumps, and rogue administrator access.
+                  Defines eleven areas of security, including cryptographic algorithm implementation, physical security, and key management. Still the standard for most commercial HSMs.
                 </p>
               </CardContent>
             </Card>
-            <Card className="border-green-500/20 bg-green-500/5">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
               <CardContent className="py-6">
                 <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
-                  <ShieldCheck className="h-5 w-5 text-green-500" /> FIPS Level 3 Benefit
+                  <Zap className="h-5 w-5 text-teal-500" /> FIPS 140-3 Alignment
                 </h3>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  Keys never leave the hardware module. Physical or logical tampering triggers automatic zeroization of all key material.
+                  Increases focus on 'Software Integrity' and 'Operating System Security' while aligning more closely with ISO/IEC 24759 testing requirements.
                 </p>
               </CardContent>
             </Card>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Furthermore, the rise of "side-channel" attacks (like Spectre and Meltdown) has proven that general-purpose CPUs cannot be trusted with cryptographic operations. These attacks allow an unprivileged process to read memory from other processes, including encryption keys. FIPS Level 3 modules are specifically designed to be resistant to these side-channel vectors through dedicated, isolated hardware.</p>
         </div>
       ),
     },
     {
-      id: "liability",
-      number: "4.0",
-      title: "The Liability: Negligence in Hardware Choice",
+      id: "level-1",
+      number: "3.0",
+      title: "Level 1: Basic Cryptographic Functionality",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">In the event of a catastrophic breach, the question asked by the SEC, the FTC, and the Delaware Court of Chancery will not be "Did you have a firewall?" It will be "Did you follow established technical standards for protecting your master keys?" If you chose software-only key management for mission-critical data when FIPS-certified hardware was available, you are in a position of indefensible negligence.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Under the Digital Operational Resilience Act (DORA) and MiCA in the EU, financial entities are required to implement "robust ICT risk management." A failure to use FIPS 140-2 Level 3 (or the equivalent ISO/IEC 19790) for key storage is a structural deficiency that can lead to multi-million dollar fines and the revocation of operational licenses. The CISO is no longer just responsible for the security; they are responsible for the defensibility of the choice.</p>
-          <Card className="border-amber-500/20 bg-amber-500/5">
-            <CardContent className="py-6">
-              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2 text-sm">
-                <Gavel className="h-5 w-5 text-amber-500" /> The Legal Standard
-              </h4>
-              <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">In many jurisdictions, "Standard of Care" is defined by industry best practices. For the storage of master keys, certificate authority roots, and digital asset wallets, FIPS 140-2 Level 3 is that standard. Anything less is a deviation from the duty of care.</p>
-            </CardContent>
-          </Card>
-        </div>
-      ),
-    },
-    {
-      id: "solution-framework",
-      number: "5.0",
-      title: "The Solution: FIPS 140-2 Level 3 Hardware",
-      content: (
-        <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The solution is the move to FIPS 140-2 Level 3 hardware security modules (HSMs). These are dedicated cryptographic processors that are physically encased in a tamper-resistant housing. They are designed with one goal: to ensure that key material never leaves the module in cleartext, no matter how many layers of the software stack are compromised.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Level 1 is the entry-tier of the standard. It requires at least one validated cryptographic algorithm but imposes no physical security requirements.
+          </p>
           <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 dark:text-white text-sm text-sm">The Hierarchy of Hardware Security</h4>
+            <h4 className="font-bold text-gray-900 dark:text-white text-sm">Level 1 Characteristics</h4>
+            <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+              <li className="flex items-start gap-2"><CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5 flex-shrink-0" /><span>Allows cryptographic modules to be implemented on a general-purpose computing system.</span></li>
+              <li className="flex items-start gap-2"><CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5 flex-shrink-0" /><span>Focuses purely on the correct implementation of the algorithms (e.g., ensuring AES-256 works as specified).</span></li>
+              <li className="flex items-start gap-2"><AlertTriangle className="h-3 w-3 text-amber-500 mt-0.5 flex-shrink-0" /><span>Provides no defense against physical tampering or administrator-level credential theft.</span></li>
+            </ul>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "level-2",
+      number: "4.0",
+      title: "Level 2: Tamper-Evidence and Role-Based Authentication",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Level 2 introduces the first layer of physical security and operational accountability. It requires 'tamper-evidence,' meaning that any physical attempt to access the internal components of the module must leave a permanent, visible mark.
+          </p>
+          <div className="space-y-4">
+            <h4 className="font-bold text-gray-900 dark:text-white text-sm">Level 2 Technical Advancements</h4>
             <div className="space-y-3">
               {[
-                { title: "Level 1", desc: "Software-only modules with no physical security. Suitable for low-risk testing only.", icon: Cpu },
-                { title: "Level 2", desc: "Adds tamper-evident seals. Detects tampering but does not prevent it.", icon: HardDrive },
-                { title: "Level 3", desc: "Hardened potting material, physical tamper resistance, and identity-based authentication. The enterprise standard.", icon: ShieldCheck },
-                { title: "Level 4", desc: "Highest level. Protects against environmental attacks (voltage/temperature) and extreme physical force.", icon: Landmark },
-              ].map((level) => (
-                <div key={level.title} className={`flex gap-4 p-4 rounded-lg ${level.title === "Level 3" ? "bg-teal-500/5 border-teal-500/20" : "bg-gray-500/5 border-gray-500/10"}`}>
-                  <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${level.title === "Level 3" ? "bg-teal-500/10 text-teal-500" : "bg-gray-500/10 text-gray-500"}`}><level.icon className="h-4 w-4" /></div>
+                { title: "Tamper-Evident Seals", desc: "Use of pick-resistant coatings or seals that show evidence of removal or modification.", icon: Lock },
+                { title: "Role-Based Authentication", desc: "Requires the module to verify that an operator belongs to a specific authorized role (e.g., 'Admin' or 'User').", icon: Users },
+                { title: "Software OS Isolation", desc: "If software-based, requires the module to run on an OS that meets common-criteria-like isolation standards.", icon: Cpu },
+              ].map((comp) => (
+                <div key={comp.title} className="flex gap-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-white/10">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500"><comp.icon className="h-4 w-4" /></div>
                   <div>
-                    <div className="font-semibold text-gray-900 dark:text-white text-sm">{level.title}</div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{level.desc}</p>
+                    <div className="font-semibold text-gray-900 dark:text-white text-sm">{comp.title}</div>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{comp.desc}</p>
                   </div>
                 </div>
               ))}
@@ -216,51 +221,56 @@ export default function InsightFIPS1402() {
       ),
     },
     {
-      id: "requirements",
-      number: "6.0",
-      title: "Technical Requirements: Tamper Resistance and Identity",
+      id: "level-3",
+      number: "5.0",
+      title: "Level 3: Physical Tamper-Resistance and Identity-Based Auth",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">FIPS 140-2 Level 3 introduces three critical technical domains that transform the security posture of an organization. These are the requirements that software-only solutions simply cannot meet.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Physical Tamper Resistance</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">The module is encased in hard, opaque potting material. Any attempt to access the internal circuit board results in the physical destruction of the module and the immediate zeroization of all key material.</p>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Automatic zeroization</li>
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Hardened opaque potting</li>
-                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Permanent tamper evidence</li>
-                </ul>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Level 3 represents the 'Enterprise Standard' for high-assurance data. It moves from 'tamper-evidence' to 'tamper-resistance' and introduces identity-based authentication.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <HardDrive className="h-4 w-4 text-teal-500" /> Hardened Potting
+                </h5>
+                <p className="text-[10px] text-gray-600 dark:text-gray-400 leading-relaxed">
+                  The internal circuitry is encased in a hard, opaque potting material. Any attempt to drill or chemically dissolve the material results in the physical destruction of the circuit and the immediate zeroization of all cleartext keys.
+                </p>
               </CardContent>
             </Card>
-            <Card className="border-teal-500/30 bg-teal-500/5">
-              <CardContent className="py-6">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Identity-Based Authentication</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Unlike Level 2 (role-based), Level 3 requires the module to authenticate the identity of the specific operator. This is the only way to ensure cryptographic non-repudiation for administrative actions.</p>
-                <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Hardware tokens (Yubikeys)</li>
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Multi-factor requirement</li>
-                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Immutable operation logs</li>
-                </ul>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <Fingerprint className="h-4 w-4 text-teal-500" /> Identity-Based Auth
+                </h5>
+                <p className="text-[10px] text-gray-600 dark:text-gray-400 leading-relaxed">
+                  Unlike Level 2, Level 3 requires the module to verify the identity of the specific human operator. This is typically achieved through hardware security keys (e.g., Yubikeys) and is essential for cryptographic non-repudiation.
+                </p>
               </CardContent>
             </Card>
           </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Level 3 is the threshold for organizations that must maintain verifiable data sovereignty. By ensuring keys never leave the hardware module in cleartext, organizations can defend against both remote logical exploits and local physical theft.
+          </p>
         </div>
       ),
     },
     {
-      id: "alignment",
-      number: "7.0",
-      title: "Global Alignment: MiCA, DORA, and FIPS",
+      id: "level-4",
+      number: "6.0",
+      title: "Level 4: Environmental Protection and Robust Zeroization",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">While FIPS 140-2 is a North American standard, its technical requirements are mirrored in European regulations. Under MiCA, Crypto-Asset Service Providers (CASPs) must have "strong internal control mechanisms." In practice, European regulators view FIPS 140-2 Level 3 (or the equivalent Common Criteria EAL4+) as the baseline for protecting customer keys.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Level 4 provides the highest level of security, intended for modules operating in physically unprotected locations or handling the world's most sensitive secrets (e.g., national security or Tier 1 financial settlements).
+          </p>
           <div className="space-y-3">
             {[
-              { title: "DORA Compliance", desc: "Hardware-backed encryption satisfies the 'Protection and Prevention' pillar of the Digital Operational Resilience Act.", icon: Zap },
-              { title: "MiCA Custody", desc: "FIPS Level 3 HSMs are the industry standard for meeting the 'Custody and Segregation' requirements for digital asset keys.", icon: Lock },
-              { title: "Global Interoperability", desc: "FIPS certification ensures that your security stack is accepted by regulators from Singapore to Switzerland.", icon: Globe },
+              { title: "Environmental Failure Protection (EFP)", desc: "The module remains secure despite extreme fluctuations in voltage or temperature, which are often used in lab-based side-channel attacks.", icon: Activity },
+              { title: "Zeroization on Removal", desc: "Immediate destruction of keys if the module is removed from its host system or if its outer casing is breached.", icon: Zap },
+              { title: "Multi-Factor Identity Bound", desc: "Mandates MFA for all administrative and operational access to the root key material.", icon: Key },
             ].map((item) => (
               <div key={item.title} className="flex gap-4 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500"><item.icon className="h-3 w-3" /></div>
@@ -275,57 +285,108 @@ export default function InsightFIPS1402() {
       ),
     },
     {
-      id: "implementation",
-      number: "8.0",
-      title: "Implementation Path: Selecting Defensible HSMs",
+      id: "physical-security",
+      number: "7.0",
+      title: "Cryptographic Boundary and Physical Security Domains",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Transitioning to FIPS 140-2 Level 3 hardware is a critical infrastructure project. It requires moving from "Cloud-Native" (where the provider manages the keys) to "Cloud-Sovereign" (where you hold the keys in your own hardware, even if the data is in the cloud).</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            A critical concept in FIPS 140-2 is the 'Cryptographic Boundary'—the explicit physical or logical perimeter that separates the secure module from the rest of the system.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In hardware-based modules (HSMs), this boundary is physical. In software-based modules, the boundary is logical and relies on the OS to prevent other processes from accessing the module's memory. This logical boundary is significantly more difficult to validate and maintain, which is why regulators favor hardware boundaries for high-stakes compliance.
+          </p>
+          <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                <Landmark className="h-5 w-5 text-teal-500" /> Root of Trust
+              </h4>
+              <p className="text-sm text-gray-700 dark:text-gray-300">
+                The boundary ensures that the 'Master Encryption Key' (MEK) never leaves the protected domain in cleartext. Any cryptographic operation (e.g., signing or wrapping) must occur inside the boundary.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ),
+    },
+    {
+      id: "regulatory-alignment",
+      number: "8.0",
+      title: "Regulatory Alignment: DORA and MiCA Hardware Requirements",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            European regulators are increasingly adopting FIPS validation levels as the yardstick for 'appropriate technical measures.'
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-blue-500/20 bg-blue-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">DORA Compliance</h5>
+                <p className="text-[10px] text-gray-700 dark:text-gray-300">
+                  DORA's ICT risk management framework (Articles 5-16) requires financial entities to protect data integrity and confidentiality. Hardware-backed, Level 3 modules are cited by ESMA as a 'robust prevention measure' for key protection.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-blue-500/20 bg-blue-500/5">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3">MiCA Custody</h5>
+                <p className="text-[10px] text-gray-700 dark:text-gray-300">
+                  Under MiCA, CASPs providing custody of digital assets must implement strong internal control mechanisms. Regulators in jurisdictions like France (AMF) and Germany (BaFin) expect FIPS 140-2 Level 3 HSMs for protecting customer private keys.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "verification-methodology",
+      number: "9.0",
+      title: "Verification Methodology for Certified Modules",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Simply purchasing a 'FIPS-capable' module is insufficient for compliance. A CISO must be able to verify that the module is operating in its 'FIPS-approved mode.'
+          </p>
           <div className="space-y-4">
-            <div className="grid md:grid-cols-2 gap-4">
-              {[
-                { step: "1. Key Audit", desc: "Identify all master keys, certificate roots, and signing keys currently in software storage.", icon: Search },
-                { step: "2. HSM Selection", desc: "Select a FIPS 140-2 Level 3 certified HSM that supports your required cryptographic algorithms.", icon: HardDrive },
-                { step: "3. Identity Onboarding", desc: "Enroll administrators using hardware security keys for identity-based module authentication.", icon: Fingerprint },
-                { step: "4. Policy Enforcement", desc: "Configure zeroization triggers and rotation policies directly in the hardware firmware.", icon: Gavel },
-              ].map((item) => (
-                <div key={item.step} className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-white/10">
-                  <h5 className="font-bold text-gray-900 dark:text-white text-sm mb-1 flex items-center gap-2">
-                    <item.icon className="h-4 w-4 text-teal-500" /> {item.step}
-                  </h5>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">{item.desc}</p>
+            {[
+              { step: "1. CMVP Search", task: "Verify the module's certificate number on the NIST/CSE validation search portal." },
+              { step: "2. Firmware Check", task: "Confirm that the running firmware version matches the specific version listed on the certificate." },
+              { step: "3. Mode Verification", task: "Query the module's API to verify it is running in 'Approved Mode' (disabling non-validated algorithms)." },
+              { step: "4. Identity Audit", task: "Generate a signed attestation of all identity-based authentication events for the module's administrative role." },
+            ].map((step, idx) => (
+              <div key={idx} className="flex gap-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-white/10">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500 font-bold text-xs">{idx + 1}</div>
+                <div>
+                  <div className="font-semibold text-gray-900 dark:text-white text-sm">{step.phase}</div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{step.task}</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       ),
     },
     {
       id: "conclusion",
-      number: "9.0",
-      title: "Conclusion: Crossing the Red Line",
+      number: "10.0",
+      title: "Conclusion: Selecting the Defensible Tier",
       content: (
         <div className="space-y-6">
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The red line has been drawn. On one side is "Compliance Theater"—software-defined security that satisfies a checklist but fails a breach. On the other side is "Cryptographic Sovereignty"—hardware-backed security that provides a mathematical defense and a legal shield. The transition to FIPS 140-2 Level 3 is the most significant step a CISO can take to protect their organization, their customers, and their own professional reputation.</p>
-          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Don't wait for a subpoena or a supply-chain attack to realize your keys were never truly safe. Cross the red line today. Move to FIPS 140-2 Level 3 hardware and replace trust with proof.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The transition from software-defined encryption to hardware-validated cryptography is a hallmark of enterprise maturity. FIPS 140-2 Level 3 has emerged as the 'defensible tier' for organizations handling mission-critical data in regulated markets.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            By moving the root of trust to tamper-resistant hardware and enforcing identity-based authentication, organizations can bridge the gap between 'checkbox compliance' and objective mathematical security. In the event of a regulatory audit or a security incident, the ability to cite FIPS-validated hardware is the ultimate technical defense.
+          </p>
           <div className="flex flex-col sm:flex-row gap-4 mt-8">
             <Card className="flex-1 border-teal-500/20 bg-teal-500/5">
               <CardContent className="py-6 text-center">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Request Demo</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">See how Halogate leverages FIPS 140-2 Level 3 hardware to secure the world's most sensitive data.</p>
-                <a href="/request-demo" className="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold text-sm">
-                  Book a Consultation <ArrowRight className="h-4 w-4" />
-                </a>
-              </CardContent>
-            </Card>
-            <Card className="flex-1 border-blue-500/20 bg-blue-500/5">
-              <CardContent className="py-6 text-center">
-                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Verify Truth</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Visit the Verifier and see how cryptographic hardware anchoring creates a universal root of trust.</p>
-                <a href="/verify-hash" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm">
-                  Try the Verifier <ArrowRight className="h-4 w-4" />
-                </a>
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Request Hardware Strategy Session</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Learn how to select and deploy FIPS 140-2 Level 3 HSMs for your global infrastructure.</p>
+                <Button asChild className="bg-teal-600 hover:bg-teal-700 text-white border-0"><a href="/request-demo">
+                  Schedule Consultation <ArrowRight className="ml-2 h-4 w-4" />
+                </a></Button>
               </CardContent>
             </Card>
           </div>
@@ -336,18 +397,19 @@ export default function InsightFIPS1402() {
 
   return (
     <WhitepaperTemplate
-      title="FIPS 140-2 Level 3: The Red Line Between Enterprise-Grade and Amateur-Hour Security"
-      subtitle="Not all encryption is equal. FIPS 140-2 Level 3 is the standard that separates defensible from indefensible hardware security."
-      author="Geoffrey Madu"
-      role="Founder & CEO, Halogate"
-      date="March 2026"
-      readTime="16 min read"
-      abstract="In the modern regulatory landscape, simply stating that data is 'encrypted' is no longer sufficient for high-stakes compliance. Regulators in finance, healthcare, and government increasingly demand proof that the cryptographic modules themselves are secure against both logical and physical attacks. This whitepaper explores the FIPS 140-2 standard, focusing on the critical distinctions of Level 3. We analyze the requirements for tamper-evidence, identity-based authentication, and physical protection that define this tier. We also examine how FIPS 140-2 Level 3 aligns with global frameworks like MiCA and DORA."
+      title="FIPS 140-2 Validation Levels: The Four-Tier Framework for Cryptographic Modules"
+      tagline="A detailed technical analysis of cryptographic hardware standards and validation requirements."
+      readTime="25 min read"
+      publishedDate="March 2026"
+      abstract={(
+        <p>
+          As regulatory frameworks like DORA and MiCA increase the standard of care for data protection, the technical integrity of cryptographic modules has become a primary focus for CISOs and compliance officers. This paper analyzes the Federal Information Processing Standard (FIPS) 140-2, evaluating the four validation levels and their corresponding requirements for physical security, tamper resistance, and identity-based authentication. We demonstrate why Level 3 has emerged as the baseline standard for defensible enterprise security in regulated global markets.
+        </p>
+      )}
       tableOfContents={tableOfContents}
       sections={sections}
       citations={citations}
-      category="Cryptographic Architecture"
-      tags={["FIPS 140-2", "Cryptography", "HSM", "Compliance", "MiCA", "DORA"]}
+      methodologyNote="This research is based on a technical review of the FIPS 140-2 and FIPS 140-3 standards, ISO/IEC 19790:2012, and the NIST Cryptographic Module Validation Program (CMVP) requirements. Comparative analysis of regulatory expectations is derived from ESMA and EBA guidelines on ICT risk management."
     />
   );
 }
