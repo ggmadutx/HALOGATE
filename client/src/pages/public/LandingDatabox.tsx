@@ -191,6 +191,7 @@ export default function LandingDatabox() {
     { label: "Security", href: "/security", isAnchor: false },
     { label: "Trust Center", href: "/trust", isAnchor: false },
     { label: "Insights", href: "/insights", isAnchor: false },
+    { label: "MiCA Readiness", href: "/mica-readiness", isAnchor: false },
     { label: "Pricing", href: "/pricing", isAnchor: false },
     { label: "Live Demos", href: "/demos", isAnchor: false },
   ];
@@ -286,6 +287,15 @@ export default function LandingDatabox() {
               asChild
             >
               <Link href="/request-demo">See Where You Stand<ArrowRight className="w-5 h-5 ml-2" /></Link>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 hover:border-amber-500/60 h-13 px-8 text-base"
+              data-testid="button-mica-assessment"
+              asChild
+            >
+              <Link href="/mica-assessment">MiCA authorisation required? Free assessment →</Link>
             </Button>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-500 mb-16">

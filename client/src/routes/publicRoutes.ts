@@ -96,7 +96,9 @@ const ComplianceCalculator = lazy(() => import("@/pages/compliance/ComplianceCal
 const PartnerCommissionCalculator = lazy(() => import("@/pages/public/PartnerCommissionCalculator"));
 const IndustryLanding = lazy(() => import("@/pages/public/IndustryLanding"));
 const DemoHub = lazy(() => import("@/pages/public/DemoHub"));
+const MicaReadinessLanding = lazy(() => import("@/pages/public/MicaReadinessLanding"));
 const MicaReadinessDemo = lazy(() => import("@/pages/demos/MicaReadinessDemo"));
+const MicaAssessment = lazy(() => import("@/pages/public/MicaAssessment"));
 const StablecoinReserveDemo = lazy(() => import("@/pages/demos/StablecoinReserveDemo"));
 const DoraResilienceDemo = lazy(() => import("@/pages/demos/DoraResilienceDemo"));
 const VaspLicensingDemo = lazy(() => import("@/pages/demos/VaspLicensingDemo"));
@@ -151,6 +153,7 @@ const VerifyWidgetDemo = lazy(() => import("@/pages/public/VerifyWidgetDemo"));
 export const publicRoutes: RouteConfig[] = [
   { path: "/", component: LandingDatabox, category: "public" },
   { path: "/login", component: Login, category: "public" },
+  { path: "/mica-readiness", component: MicaReadinessLanding, category: "public" },
   { path: "/pricing", component: Pricing, category: "public" },
   { path: "/free-scanner", component: FreeScanner, category: "public" },
   { path: "/verify-hash", component: VerifyHashDemo, category: "public" },
@@ -239,6 +242,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/industry/:type", component: IndustryLanding, category: "public" },
   { path: "/demos", component: DemoHub, category: "public" },
   { path: "/demos/mica-readiness", component: MicaReadinessDemo, category: "public" },
+  { path: "/mica-assessment", component: MicaAssessment, category: "public" },
   { path: "/demos/stablecoin-reserve", component: StablecoinReserveDemo, category: "public" },
   { path: "/demos/dora-resilience", component: DoraResilienceDemo, category: "public" },
   { path: "/demos/vasp-licensing", component: VaspLicensingDemo, category: "public" },
