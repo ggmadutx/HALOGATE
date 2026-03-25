@@ -203,7 +203,7 @@ export default function PartnerQBR() {
  </h1> <p className="text-muted-foreground">Strategic reviews with your dedicated partner</p> </div> <Card data-testid="card-tier-upgrade"> <CardContent className="flex flex-col items-center justify-center py-12 space-y-4"> <div className="p-4 rounded-full bg-amber-500/10"> <Crown className="h-12 w-12 text-amber-500" /> </div> <h2 className="text-xl font-semibold text-center"> Quarterly Business Reviews Available for Gold+ Partners
  </h2> <p className="text-muted-foreground text-center max-w-md">QBR sessions provide strategic alignment, performance</p> <div className="flex items-center gap-4 mt-4"> <Badge className="bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 text-lg px-4 py-2"> Current: {partnerInfo?.tier || "Registered"}
  </Badge> <ArrowUpRight className="h-5 w-5 text-muted-foreground" /> <Badge className="bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 text-lg px-4 py-2"> Required: Gold
- </Badge> </div> <Button className="mt-4" asChild data-testid="button-view-tier-progress"><Link href="/partners/tier-progress"> <Crown className="h-4 w-4 mr-2" /> View Tier Progress
+ </Badge> </div> <Button className="mt-4" asChild data-testid="button-view-tier-progress"><Link href="/partners/tier"> <Crown className="h-4 w-4 mr-2" /> View Tier Progress
  </Link></Button> </CardContent> </Card> </div> );
  }
 
