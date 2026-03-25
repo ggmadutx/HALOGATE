@@ -484,25 +484,25 @@ export default function PartnerOnboardingChecklist() {
  </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"> <Button
  variant="outline"
  className="justify-start"
- onClick={() => navigate("/compliance/entity")}
+ onClick={() => navigate("/lifecycle/onboarding")}
  data-testid="button-quick-entity-setup"
  > <Building2 className="h-4 w-4 mr-2" /> Entity Setup
  </Button> <Button
  variant="outline"
  className="justify-start"
- onClick={() => navigate("/compliance/risk")}
+ onClick={() => navigate("/assessment-hub?tab=risk")}
  data-testid="button-quick-risk-config"
  > <Shield className="h-4 w-4 mr-2" /> Risk Config
  </Button> <Button
  variant="outline"
  className="justify-start"
- onClick={() => navigate("/settings/alerts")}
+ onClick={() => navigate("/settings")}
  data-testid="button-quick-alert-rules"
  > <AlertTriangle className="h-4 w-4 mr-2" /> Alert Rules
  </Button> <Button
  variant="outline"
  className="justify-start"
- onClick={() => navigate("/compliance/gap-analysis")}
+ onClick={() => navigate("/compliance-gap-assessment")}
  data-testid="button-quick-gap-report"
  > <FileText className="h-4 w-4 mr-2" /> Gap Report
  </Button> </div> </CardContent> </Card> </div> );

@@ -533,7 +533,7 @@ function MDFManagementCard({ partner }: { partner: ResellerPartner | undefined }
  <Card data-testid="card-mdf-management"> <CardHeader> <CardTitle>Marketing Development Funds</CardTitle> </CardHeader> <CardContent className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> <div className="p-4 rounded-lg bg-primary/5 border border-primary/20"> <p className="text-sm text-muted-foreground">Annual Budget</p> <p className="text-2xl font-bold" data-testid="text-mdf-budget"> {formatCurrency(mdfBudget)}
  </p> </div> <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30"> <p className="text-sm text-muted-foreground">Used</p> <p className="text-2xl font-bold text-blue-600 dark:text-blue-400" data-testid="text-mdf-used"> {formatCurrency(mdfUsed)}
  </p> </div> <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/30"> <p className="text-sm text-muted-foreground">Available</p> <p className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-mdf-remaining"> {formatCurrency(mdfRemaining)}
- </p> </div> </div> <Progress value={mdfBudget > 0 ? (mdfUsed / mdfBudget) * 100 : 0} className="h-2" /> <div className="space-y-3"> <div className="flex items-center justify-between"> <h4 className="font-medium">Recent MDF Requests</h4> <Button size="sm" data-testid="button-new-mdf-request" onClick={() => navigate("/partner/mdf")}> <DollarSign className="h-4 w-4 mr-2" /> New Request
+ </p> </div> </div> <Progress value={mdfBudget > 0 ? (mdfUsed / mdfBudget) * 100 : 0} className="h-2" /> <div className="space-y-3"> <div className="flex items-center justify-between"> <h4 className="font-medium">Recent MDF Requests</h4> <Button size="sm" data-testid="button-new-mdf-request" onClick={() => navigate("/partners/mdf")}> <DollarSign className="h-4 w-4 mr-2" /> New Request
  </Button> </div> {mdfRequests.length === 0 ? (
  <div className="text-center py-6 text-muted-foreground"> <p className="text-sm">No MDF requests yet</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Activity</TableHead> <TableHead>Type</TableHead> <TableHead>Amount</TableHead> <TableHead>Status</TableHead> <TableHead>Date</TableHead> </TableRow> </TableHeader> <TableBody> {mdfRequests.map((request) => (
@@ -689,7 +689,7 @@ function SpecializationBadgesCard({ partner }: { partner: ResellerPartner | unde
  </div> <div className="flex justify-center"> <Button 
  variant="outline" 
  data-testid="button-view-all-certifications"
- onClick={() => navigate("/partner/certifications")}
+ onClick={() => navigate("/partners/certification")}
  > <GraduationCap className="h-4 w-4 mr-2" /> View Certification Programs
  </Button> </div> </CardContent> </Card> );
 }
@@ -980,7 +980,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
  size="sm" 
  variant="ghost" 
  data-testid={`button-start-${module.id}`}
- onClick={() => navigate("/partner/certifications")}
+ onClick={() => navigate("/partners/certification")}
  > {module.completionStatus === "completed" ? (
  <>Review</> ) : module.completionStatus === "in_progress" ? (
  <>Continue</> ) : (
@@ -1003,7 +1003,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
  variant="outline" 
  className="justify-start" 
  data-testid="button-regulatory-alerts"
- onClick={() => navigate("/regulatory-hub")}
+ onClick={() => navigate("/regulatory-intelligence")}
  > <AlertCircle className="h-4 w-4 mr-2" /> Regulatory Alerts
  </Button> <Button 
  variant="outline" 
@@ -1015,7 +1015,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
  variant="outline" 
  className="justify-start" 
  data-testid="button-marketing-kit"
- onClick={() => navigate("/partner/resources")}
+ onClick={() => navigate("/partners/resources")}
  > <Download className="h-4 w-4 mr-2" /> Marketing Kit
  </Button> </div> </div> </CardContent> </Card> );
 }
@@ -1063,7 +1063,7 @@ function DealProtectionCard({ partner }: { partner: ResellerPartner | undefined 
  size="sm" 
  variant="outline" 
  data-testid="button-register-deal"
- onClick={() => navigate("/partner/deals")}
+ onClick={() => navigate("/partners/deals")}
  > <Target className="h-4 w-4 mr-2" /> Register New Deal
  </Button> </div> {dealsLoading ? (
  <div className="space-y-2"> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> </div> ) : registeredDeals.length === 0 ? (
@@ -1790,13 +1790,13 @@ export default function PartnerPortal() {
  variant="outline" 
  className="w-full justify-start" 
  data-testid="button-download-materials"
- onClick={() => navigate("/partner/resources")}
+ onClick={() => navigate("/partners/resources")}
  > <Download className="h-4 w-4 mr-2" /> Download Marketing Materials
  </Button> <Button 
  variant="outline" 
  className="w-full justify-start" 
  data-testid="button-view-certifications"
- onClick={() => navigate("/partner/certifications")}
+ onClick={() => navigate("/partners/certification")}
  > <GraduationCap className="h-4 w-4 mr-2" /> View Certification Progress
  </Button> </CardContent> </Card> </div> <Card data-testid="card-client-submissions"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Client Submissions</CardTitle> </div> <Button asChild size="sm" data-testid="button-new-submission"><Link href="/partners/submit-client"> <UserPlus className="h-4 w-4 mr-2" /> New Submission
  </Link></Button> </CardHeader> <CardContent> {submissionsLoading ? (
