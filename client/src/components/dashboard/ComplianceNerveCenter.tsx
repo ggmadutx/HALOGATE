@@ -149,7 +149,7 @@ export function ComplianceNerveCenter() {
             title="Open Risks"
             value={data.openRisks}
             icon={Target}
-            href="/risk-assessment"
+            href="/assessment-hub?tab=risk"
             status={data.openRisks > 10 ? "critical" : data.openRisks > 5 ? "warning" : "healthy"}
             subtitle={data.criticalRisks > 0 ? `${data.criticalRisks} critical` : undefined}
           />
@@ -202,7 +202,7 @@ export function ComplianceNerveCenter() {
             title="Critical Risks"
             value={data.criticalRisks}
             icon={Zap}
-            href="/risk-assessment"
+            href="/assessment-hub?tab=risk"
             status={data.criticalRisks > 0 ? "critical" : "healthy"}
           />
         </div>

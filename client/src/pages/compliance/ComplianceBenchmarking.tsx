@@ -200,7 +200,7 @@ export default function ComplianceBenchmarking() {
  className="h-8 w-8 rounded-lg object-cover"
  /> <span className="text-sm text-muted-foreground"> &copy; {new Date().getFullYear()} Halogate. All rights reserved.
  </span> </div> <div className="flex items-center gap-6"> <Link
- href="/privacy"
+ href="/privacy-policy"
  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
  > Privacy Policy
  </Link> <Link

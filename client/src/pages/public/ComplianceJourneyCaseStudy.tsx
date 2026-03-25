@@ -151,7 +151,7 @@ export default function ComplianceJourneyCaseStudy() {
  </p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button asChild size="lg" className="bg-[#64FFDA] text-[#0d1117] hover:bg-[#64FFDA]/90"><Link href="/request-demo"> Request a Demo
  <ExternalLink className="ml-2 h-4 w-4" /> </Link></Button> <Button asChild variant="outline" size="lg" className="border-[#64FFDA]/30 text-[#64FFDA] hover:bg-[#64FFDA]/10"><Link href="/trust"> View Our Trust Center
  <Shield className="ml-2 h-4 w-4" /> </Link></Button> </div> <div className="mt-8 flex items-center justify-center gap-6 text-sm text-[#A0B1C0]"> <Link href="/security-posture" className="hover:text-[#64FFDA] transition-colors"> <BookOpen className="inline h-4 w-4 mr-1" /> Security Posture
- </Link> <Link href="/legal/subprocessors" className="hover:text-[#64FFDA] transition-colors"> <FileText className="inline h-4 w-4 mr-1" /> Subprocessors
- </Link> <Link href="/legal/sla" className="hover:text-[#64FFDA] transition-colors"> <Award className="inline h-4 w-4 mr-1" /> SLA
+ </Link> <Link href="/subprocessors" className="hover:text-[#64FFDA] transition-colors"> <FileText className="inline h-4 w-4 mr-1" /> Subprocessors
+ </Link> <Link href="/sla" className="hover:text-[#64FFDA] transition-colors"> <Award className="inline h-4 w-4 mr-1" /> SLA
  </Link> </div> </div> </section> </div> </PublicLayout> );
 }
