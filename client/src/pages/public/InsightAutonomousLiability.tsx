@@ -1,192 +1,400 @@
-import { useEffect } from "react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { useEffect } from "react";
 import {
+  ArrowRight,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Lock,
+  Search,
+  Brain,
+  FileCheck,
+  History,
+  Scale,
+  Gavel,
+  Zap,
+  Network,
+  Fingerprint,
+  Bot,
+  UserCheck,
+  ShieldAlert,
   FileText,
   Clock,
   Calendar,
-  AlertTriangle,
-  Scale,
-  ShieldAlert,
-  Gavel,
-  ShieldCheck,
-  Zap,
-  ArrowRight,
-  UserCheck,
-  Bot
+  Handshake,
+  TrendingUp,
 } from "lucide-react";
 
 export default function InsightAutonomousLiability() {
   useEffect(() => {
-    document.title = "Autonomous Liability: AI & GDPR Compliance | Halogate Insights";
-    const descriptionContent = "Exploring the legal responsibility gap when AI agents violate GDPR Article 17 and other regulatory frameworks.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", descriptionContent);
-    }
+    const title = "Autonomous Liability: Who Goes to Jail When an AI Agent Violates GDPR?";
+    const description = "Exploring the legal responsibility gap when AI agents violate GDPR Article 17 and other regulatory frameworks.";
+    const url = "https://halogate.io/insights/autonomous-liability";
+    const image = "/og-insights.jpg";
+
+    document.title = `${title} | Halogate`;
+
+    const setMetaTag = (property: string, content: string, isProperty = true) => {
+      const attr = isProperty ? 'property' : 'name';
+      let meta = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
+    };
+
+    setMetaTag('og:title', title);
+    setMetaTag('og:description', description);
+    setMetaTag('og:type', 'article');
+    setMetaTag('og:url', url);
+    setMetaTag('og:image', image);
+    setMetaTag('og:site_name', 'Halogate');
+    setMetaTag('twitter:card', 'summary_large_image', false);
+    setMetaTag('twitter:title', title, false);
+    setMetaTag('twitter:description', description, false);
+    setMetaTag('twitter:image', image, false);
+    setMetaTag('description', description, false);
+
+    return () => { document.title = 'Halogate'; };
   }, []);
 
-  return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: "Insights", href: "/insights" },
-        { label: "Autonomous Liability" },
-      ]}
-    >
-      <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-autonomous-liability">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20">
-                <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
-              </Badge>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Clock className="h-3 w-3" /> 18 min read
-              </span>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Calendar className="h-3 w-3" /> March 2026
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-whitepaper-title">
-              Autonomous Liability
-            </h1>
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4" data-testid="text-whitepaper-subtitle">
-              Who Goes to Jail When an AI Agent Violates GDPR?
-            </p>
-            <p className="text-lg text-gray-500 dark:text-gray-400 italic">
-              Your AI agent deleted the wrong data. Or kept data it should have deleted. The regulator doesn't care that it was "automated".
-            </p>
-          </div>
+  const tableOfContents = [
+    { number: "1.0", title: "The Hook: The Accountability Vacuum", id: "hook" },
+    { number: "2.0", title: "The Lie: Automation as a Liability Shield", id: "the-lie" },
+    { number: "3.0", title: "The Evidence: GDPR Article 17 & 22 Collisions", id: "the-evidence" },
+    { number: "4.0", title: "The Liability: Personal Risk for the Data Controller", id: "the-liability" },
+    { number: "5.0", title: "The Solution Framework: Accountability Architecture", id: "solution-framework" },
+    { number: "6.0", title: "Implementation Path: Governing Autonomy", id: "implementation-path" },
+    { number: "7.0", title: "Conclusion: The End of Unsupervised AI", id: "conclusion" },
+  ];
 
-          <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
-            <CardContent className="py-8">
-              <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                The shift from human-operated software to autonomous AI agents creates a dangerous responsibility gap. Under GDPR, the "Data Controller" is responsible for all processing activities—even those delegated to a black-box model. When an AI agent fails to respect a Right to Erasure request (Article 17) or makes an unlawful automated decision (Article 22), the liability doesn't vanish into the cloud.
+  const citations = [
+    {
+      title: "GDPR Article 17: Right to Erasure ('Right to be Forgotten')",
+      url: "https://gdpr-info.eu/art-17-gdpr/",
+      description: "Mandates that data controllers must erase personal data without undue delay under specific conditions.",
+    },
+    {
+      title: "EU AI Act (Regulation 2024/1689) - Title IV: Transparency Obligations",
+      url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
+      description: "Sets out requirements for AI systems to be transparent and for providers to ensure human oversight.",
+    },
+    {
+      title: "EDPB Guidelines 05/2020 on Consent under Regulation 2016/679",
+      url: "https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en",
+      description: "Clarifies requirements for valid consent and the controller's obligation to demonstrate it.",
+    },
+    {
+      title: "Italian DPA (Garante) Ban on ChatGPT (March 2023)",
+      url: "https://www.gpdp.it/web/guest/home/docweb/-/docweb-display/export/9870832",
+      description: "Initial enforcement action highlighting lack of legal basis for data collection and absence of age verification.",
+    },
+    {
+      title: "French DPA (CNIL) Action against Clearview AI",
+      url: "https://www.cnil.fr/en/facial-recognition-cnil-orders-clearview-ai-stop-collecting-and-using-data-and-erase-it",
+      description: "Enforcement action demonstrating the controller's liability for automated data processing without legal basis.",
+    },
+    {
+      title: "SEC Charges SolarWinds CISO with Fraud and Control Failures",
+      url: "https://www.sec.gov/news/press-release/2023-227",
+      description: "Establishing personal liability for executives who fail to maintain and accurately report on internal security controls.",
+    },
+  ];
+
+  const sections = [
+    {
+      id: "hook",
+      number: "1.0",
+      title: "The Hook: The Accountability Vacuum",
+      content: (
+        <div className="space-y-6">
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-teal-500" /> The Liability Gap
+              </h4>
+              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">
+                "Your AI agent deleted the wrong data. Or kept data it should have deleted. The regulator doesn't care that it was 'automated'."
               </p>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                This paper analyzes the controller/processor liability framework in the age of agentic AI. We examine real-world regulatory enforcement against algorithmic systems and argue that the "I didn't know the AI did that" defense is legally dead. We propose an Accountability Architecture that couples automation with cryptographic oversight.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Badge variant="secondary">GDPR Article 17</Badge>
-                <Badge variant="secondary">AI Liability</Badge>
-                <Badge variant="secondary">Controller Responsibility</Badge>
-                <Badge variant="secondary">Algorithmic Governance</Badge>
+            </CardContent>
+          </Card>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In 2026, a global retail chain's AI customer service agent receives a 'Right to Erasure' request from a former customer in Berlin. The agent, processing thousands of such requests per hour, cross-references its vector database and decides that because the customer has an active (though empty) loyalty account, the data is 'necessary for the performance of a contract' and refuses to delete it. Three months later, the Berlin Data Protection Authority (DPA) issues a €45M fine. Who is responsible? The developer who trained the model? The SaaS provider who hosts it? Or the CISO who signed off on the autonomous workflow?
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            We are entering the era of "Autonomous Liability." As organizations transition from human-operated software to autonomous AI agents, a dangerous accountability vacuum is opening. We have delegated decision-making to probabilistic models, but the legal framework remains stubbornly deterministic. Under GDPR and the EU AI Act, liability doesn't evaporate in the cloud; it flows directly back to the "Data Controller."
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The question isn't whether an AI agent will make a mistake. The question is who goes to jail when it does. As the SEC's pursuit of CISOs in the US and the DPA's aggressive enforcement in Europe make clear, "I didn't know the AI did that" is no longer a defense. It is a confession of gross negligence.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "the-lie",
+      number: "2.0",
+      title: "The Lie: Automation as a Liability Shield",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The industry is currently operating under a collective delusion: that automation acts as a liability shield. This is the "Software-as-an-Alibi" fallacy. Companies believe that if they use an AI agent for compliance, the agent's failure is a "technical bug" rather than a "legal violation." They assume that the complexity of the AI's reasoning provides a layer of plausible deniability.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This is a lie. Regulators view "unsupervised autonomy" not as innovation, but as a failure of "organizational and technical measures" (GDPR Article 32). In the eyes of the law, an autonomous agent is simply an extension of the board's decision-making power. If the board authorizes an agent to handle PII, the board—and the executives they delegate to—are personally liable for every bit flipped and every record retained.
+          </p>
+          <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Bot className="h-5 w-5 text-teal-500" /> The Autonomy Paradox
+              </h4>
+              <div className="grid md:grid-cols-2 gap-8 mt-6">
+                <div className="p-4 border rounded-lg bg-red-500/5 border-red-500/20">
+                  <p className="font-bold text-red-600 mb-2 flex items-center gap-2">
+                    <XCircle className="h-4 w-4" /> The "Soft" Automation Lie
+                  </p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    "The AI is just a tool. We aren't responsible for its emergent behavior or edge-case failures."
+                  </p>
+                  <p className="text-[10px] text-red-500 mt-2 italic">Legal Reality: GDPR Art. 5(2) - Accountability Principle means YOU must prove compliance, regardless of the tool.</p>
+                </div>
+                <div className="p-4 border rounded-lg bg-green-500/5 border-green-500/20">
+                  <p className="font-bold text-green-600 mb-2 flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4" /> The "Hard" Accountability Truth
+                  </p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    "The agent is a delegate. Every decision must be witnessed, anchored, and reversible by a human."
+                  </p>
+                  <p className="text-[10px] text-green-500 mt-2 italic">Legal Reality: EU AI Act Art. 14 - Human oversight is mandatory to prevent or minimize risks.</p>
+                </div>
               </div>
             </CardContent>
           </Card>
-
-          <Separator className="my-12" />
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-1">
-              <AlertTriangle className="h-7 w-7 text-amber-500" /> 1. The Responsibility Gap in AI Compliance
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              In traditional software, liability is often clear: a bug in the code is the responsibility of the vendor or the operator. AI agents introduce a layer of autonomy that complicates this. If an agent "learns" to ignore certain deletion requests because it deems them low-priority, who is responsible for the resulting GDPR violation?
-            </p>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Regulators are increasingly clear: **Automation does not equal absolution.** GDPR Article 5(2) places the burden of proof squarely on the controller. If you cannot demonstrate that your agent is compliant, you are, by default, non-compliant.
-            </p>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-2">
-              <Scale className="h-7 w-7 text-teal-500" /> 2. GDPR Article 17 and the AI Complexity
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              The "Right to be Forgotten" (Article 17) is particularly challenging for AI agents. An agent might have access to personal data across dozens of disparate systems—backups, vector databases, log files, and cached prompts. A human might miss a record; an AI agent might miss an entire category of records because of a semantic misunderstanding.
-            </p>
-            <Card className="mb-8 border-red-500/20 bg-red-500/5">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The lie persists because it's cheap. Building a "set and forget" AI agent is significantly less expensive than building a "governed and verifiable" AI system. But as the first wave of AI-related GDPR fines hits in 2026, the cost of that cheapness is becoming clear. The "Automation Shield" is actually a lightning rod for regulatory scrutiny.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "the-evidence",
+      number: "3.0",
+      title: "The Evidence: GDPR Article 17 & 22 Collisions",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The evidence of this liability gap is written in the text of the GDPR and the first enforcement actions of the 2020s. GDPR Article 17 (Right to Erasure) creates a strict mandate. If an organization fails to delete data, they are in violation. There is no "good faith effort" exception for AI hallucinations. When the Italian DPA (Garante) banned ChatGPT in March 2023, the primary concern was the lack of a legal basis for data processing and the inability of the system to correct or erase personal data.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Article 22 (Automated Individual Decision-Making) is the second pillar of evidence. It gives data subjects the right not to be subject to a decision based solely on automated processing. If your AI agent makes a decision that has a "legal effect" or "similarly significant effect," you are in a high-risk zone. The French DPA (CNIL)'s action against Clearview AI showed that even if the AI is "external," the controller remains liable for the processing.
+          </p>
+          <div className="space-y-4">
+            <h4 className="font-bold text-gray-900 dark:text-white">Evidence Box: Real-World Enforcement</h4>
+            <div className="grid md:grid-cols-2 gap-4">
+              {[
+                { 
+                  title: "Italian DPA (Garante) vs. OpenAI", 
+                  evidence: "Banned ChatGPT for lack of legal basis and inability to exercise Article 17 rights. Proved that even the world's most advanced AI is not above the law.",
+                  link: "https://www.gpdp.it/web/guest/home/docweb/-/docweb-display/export/9870832",
+                  icon: Gavel 
+                },
+                { 
+                  title: "CNIL vs. Clearview AI", 
+                  evidence: "Ordered erasure of data collected via automated scraping. Demonstrated that automation is viewed as a processing activity, not a shield.",
+                  link: "https://www.cnil.fr/en/facial-recognition-cnil-orders-clearview-ai-stop-collecting-and-using-data-and-erase-it",
+                  icon: ShieldAlert 
+                },
+                { 
+                  title: "SEC vs. SolarWinds CISO", 
+                  evidence: "Charged CISO personally for control failures. Establishes that executives are liable for the integrity of the systems they oversee.",
+                  link: "https://www.sec.gov/news/press-release/2023-227",
+                  icon: Lock 
+                },
+                { 
+                  title: "EU AI Act Art. 14", 
+                  evidence: "Requires 'Human Oversight' that can override AI decisions. Most current AI agents lack the 'Force Stop' mechanisms required by this article.",
+                  link: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
+                  icon: UserCheck 
+                },
+              ].map((item) => (
+                <Card key={item.title} className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+                  <CardContent className="py-5">
+                    <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                      <item.icon className="h-4 w-4 text-teal-500" /> {item.title}
+                    </h5>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">{item.evidence}</p>
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-[10px] text-teal-600 hover:underline flex items-center gap-1">
+                      Verify Citation <ArrowRight className="h-2 w-2" />
+                    </a>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The data is clear: regulators are moving from "policy checks" to "technical audits." They are no longer satisfied with a PDF saying you have an AI policy; they want to see the audit trail of the AI's decisions. If that trail is missing, you are, by definition, out of control.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "the-liability",
+      number: "4.0",
+      title: "The Liability: Personal Risk for the Data Controller",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The liability of autonomous systems is not shared—it is concentrated. Under GDPR, the "Data Controller" (usually the legal entity) is responsible, but the trend in 2025-2026 is toward "Executive Liability." The SEC's action against Timothy Brown at SolarWinds was a warning shot. In the UK, the Senior Managers and Certification Regime (SM&CR) already places personal responsibility on individuals for operational failures.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            If an AI agent makes a decision that results in a significant privacy violation or financial loss, the CISO, DPO, and CEO are in the crosshairs. The "Duty of Care" now includes the duty to ensure that autonomous delegates are behaving within the bounds of the law. If an executive authorizes the deployment of a system that they *know* they cannot audit or stop, they are committing a breach of fiduciary duty.
+          </p>
+          <Card className="border-red-500/20 bg-red-500/5">
+            <CardContent className="py-5">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-red-500" /> The Legal Speed-Dial
+              </h4>
+              <p className="text-sm text-gray-700 dark:text-gray-300">
+                In 2026, the question for every CISO is: "Can you prove the AI did what it was supposed to do, or do you have a lawyer on retainer for when it doesn't?" Personal legal liability is the new standard for the AI era.
+              </p>
+            </CardContent>
+          </Card>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This concentration of liability means that "Risk Transfer" (insurance) is insufficient. D&O (Directors and Officers) insurance policies often exclude "Gross Negligence" or "Criminal Acts." If a regulator determines that deploying an unmonitored AI agent was a reckless act, the CISO may find themselves without a corporate shield.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "solution-framework",
+      number: "5.0",
+      title: "The Solution Framework: Accountability Architecture",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            To survive the era of autonomous liability, organizations must move from "Trust-Based AI" to "Accountability-Based AI." This requires an architecture that ensures every autonomous decision is witnessed, verified, and reversible.
+          </p>
+          <div className="grid md:grid-cols-3 gap-6">
+            <Card className="border-teal-500/20 bg-teal-500/5">
               <CardContent className="py-6">
-                <h3 className="text-lg font-semibold mb-4 text-red-900 dark:text-red-400 flex items-center gap-2">
-                  <ShieldAlert className="h-5 w-5" /> The Failed "Automation" Defense
-                </h3>
-                <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
-                  "The AI agent decided the data was necessary for the public interest, so it didn't delete it." 
-                  <br /><br />
-                  Unless the controller has explicitly programmed and verified the legal basis for that exception, this is a multi-million euro mistake. Regulators view "unsupervised autonomy" as a failure of organizational and technical measures (Article 32).
+                <h5 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Fingerprint className="h-4 w-4 text-teal-500" /> 1. Immutable Witnessing
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Every decision, and the context that justified it, must be hashed and anchored to a ledger. This creates an indisputable audit trail.
                 </p>
               </CardContent>
             </Card>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-3">
-              <Gavel className="h-7 w-7 text-blue-500" /> 3. Enforcement Trends: Algorithmic Accountability
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              We are entering an era of "Algorithmic Gavel." Data Protection Authorities (DPAs) in Italy, France, and Germany have already issued fines for algorithmic bias and lack of transparency in automated decision-making. The standard being applied is "Explainable Accountability"—the ability to reconstruct the legal reasoning of an automated system on demand.
-            </p>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-4">
-              <ShieldCheck className="h-7 w-7 text-purple-500" /> 4. Building Accountable AI Systems
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              To survive a regulatory audit of an AI-driven compliance program, organizations must move from "Set and Forget" to "Observe and Prove."
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-purple-500/20">
-                <CardContent className="py-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <UserCheck className="h-5 w-5 text-purple-500" />
-                    <h4 className="font-semibold text-gray-900 dark:text-white">Human-in-the-Loop Verification</h4>
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Implementing a "veto" or "approval" stage for high-impact AI decisions (like mass data deletion or account suspension).
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-purple-500/20">
-                <CardContent className="py-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Bot className="h-5 w-5 text-purple-500" />
-                    <h4 className="font-semibold text-gray-900 dark:text-white">Immutable Decision Trails</h4>
-                  </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Capturing the agent's reasoning and anchoring it cryptographically so it cannot be retroactively altered to fit a legal defense.
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <Card className="bg-primary/5 border-primary/20 p-8">
-            <div className="flex flex-col md:flex-row gap-8 items-center">
-              <div className="flex-1">
-                <h3 className="text-2xl font-bold mb-4">Don't Get Trapped by Autonomy</h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-6">
-                  Ensure your AI agents are assets, not liabilities. Halogate provides the tools to build provable, accountable AI systems.
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h5 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <UserCheck className="h-4 w-4 text-teal-500" /> 2. Human-in-the-Loop (HITL)
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  High-risk decisions must trigger a "Veto Period" where a human can override the agent before the action is finalized.
                 </p>
-                <div className="flex flex-wrap gap-4">
-                  <Button asChild data-testid="button-request-demo">
-                    <Link href="/request-demo">Request Demo <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                  </Button>
-                  <Button variant="outline" asChild data-testid="button-verify-hash">
-                    <Link href="/verify-hash">Verify Evidence</Link>
-                  </Button>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h5 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-teal-500" /> 3. Cryptographic Kill Switch
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Every agent must have a "Force Stop" command that is cryptographically signed, ensuring only authorized personnel can halt the system.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This Accountability Architecture transforms the AI agent from a "Black Box" into a "Managed Proxy." It allows the organization to enjoy the benefits of autonomy while retaining the legal protections of human oversight.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "implementation-path",
+      number: "6.0",
+      title: "Implementation Path: Governing Autonomy",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Implementing an Accountability Architecture is a multi-stage process that aligns technical capability with legal defense:
+          </p>
+          <div className="space-y-4">
+            {[
+              { step: "Stage I: Decision Mapping", action: "Identify every autonomous agent and the 'Legal Effects' of their decisions. Categorize them under the EU AI Act risk tiers." },
+              { step: "Stage II: Provenance Anchoring", action: "Implement sidecar logging that captures prompt context and reasoning traces. Anchor these using Halogate's Truth Layer." },
+              { step: "Stage III: Human-in-the-Loop Integration", action: "Configure 'Approval Thresholds' where the agent provides reasoning to a human for sign-off before executing high-impact tasks." },
+              { step: "Stage IV: Verification Testing", action: "Regularly 'Red-Team' the agent's decisions by feeding it biased or malicious context and verifying the HITL controls catch the failure." },
+            ].map((item, idx) => (
+              <div key={idx} className="flex gap-4 p-4 rounded-lg bg-white/50 dark:bg-white/[0.02] border border-gray-200 dark:border-white/10">
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500 font-bold text-sm">{idx + 1}</div>
+                <div className="flex-1">
+                  <div className="font-semibold text-gray-900 dark:text-white text-sm">{item.step}</div>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{item.action}</p>
                 </div>
               </div>
+            ))}
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This path ensures that by the time a regulator asks "Why?", you have a cryptographically signed answer ready.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "conclusion",
+      number: "7.0",
+      title: "Conclusion: The End of Unsupervised AI",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The era of "Wild West" AI autonomy is over. The regulatory frameworks of 2026—DORA, the EU AI Act, and the CPRA—all point toward the same conclusion: if you can't govern it, you can't deploy it. Autonomous liability is the single greatest threat to the C-Suite since the introduction of the GDPR in 2018.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The solution is not to stop innovating. The solution is to innovate with integrity. By building an Accountability Architecture, organizations can harness the power of AI agents while protecting their executives and their reputations.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 font-bold">
+            Autonomy is a privilege, not a right. Earn it with proof.
+          </p>
+          <div className="mt-12 pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center">
+                <Activity className="h-6 w-6 text-teal-500" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-gray-900 dark:text-white">Geoffrey Madu</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Founder & CEO, Halogate</p>
+              </div>
             </div>
-          </Card>
-
-          <div className="mt-12 pt-12 border-t flex justify-between items-center">
-            <Link href="/insights" className="text-teal-600 hover:text-teal-700 font-medium flex items-center gap-2">
-              <ArrowRight className="h-4 w-4 rotate-180" /> Back to Insights
-            </Link>
-            <div className="text-right">
-              <p className="text-sm font-bold text-gray-900 dark:text-white">Geoffrey Madu</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">Founder & CEO, Halogate</p>
+            <div className="flex gap-4">
+              <Badge variant="outline" className="text-teal-500 border-teal-500/20">AI Liability</Badge>
+              <Badge variant="outline" className="text-teal-500 border-teal-500/20">GDPR Art. 17</Badge>
+              <Badge variant="outline" className="text-teal-500 border-teal-500/20">EU AI Act</Badge>
             </div>
           </div>
         </div>
-      </article>
-    </PublicLayout>
+      ),
+    },
+  ];
+
+  return (
+    <WhitepaperTemplate
+      title="Autonomous Liability: Who Goes to Jail When an AI Agent Violates GDPR?"
+      subtitle="Your AI agent deleted the wrong data. Or kept data it should have deleted. The regulator doesn't care that it was 'automated'."
+      author="Geoffrey Madu"
+      date="March 2026"
+      category="AI Governance"
+      readTime="18 min read"
+      abstract="The shift from human-operated software to autonomous AI agents creates a dangerous responsibility gap. Under GDPR, the 'Data Controller' is responsible for all processing activities—even those delegated to a black-box model. When an AI agent fails to respect a Right to Erasure request (Article 17) or makes an unlawful automated decision (Article 22), the liability doesn't vanish into the cloud. This paper analyzes the controller/processor liability framework in the age of agentic AI. We examine real-world regulatory enforcement against algorithmic systems and argue that the 'I didn't know the AI did that' defense is legally dead. We propose an Accountability Architecture that couples automation with cryptographic oversight."
+      tableOfContents={tableOfContents}
+      citations={citations}
+      sections={sections}
+    />
   );
 }

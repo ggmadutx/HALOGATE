@@ -1,233 +1,366 @@
-import { useEffect } from "react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { useEffect } from "react";
 import {
   FileText,
   Clock,
   Calendar,
   Settings,
   ShieldCheck,
-  Brain,
-  ArrowLeft,
   CheckCircle2,
   AlertTriangle,
   Scale,
   Zap,
   Target,
   FileSearch,
-  Users
+  Users,
+  Eye,
+  Gavel,
+  Shield,
+  Activity,
+  ArrowRight,
+  Database,
+  Lock,
+  Search,
+  Network,
+  Fingerprint
 } from "lucide-react";
 
 export default function InsightADMT() {
   useEffect(() => {
-    document.title = "Automated Decision Making: ADMT Regulation in CA and EU | Halogate Research";
-    const descriptionContent = "Your algorithms are making decisions about people's lives. Both California and Europe have decided that's a regulated activity. Learn about GDPR Article 22, CPRA ADMT rules, and building an ADMT compliance architecture.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", descriptionContent);
-    } else {
-      const meta = document.createElement("meta");
-      meta.name = "description";
-      meta.content = descriptionContent;
-      document.head.appendChild(meta);
-    }
-    
-    return () => {
-      document.title = "Halogate";
+    const title = "Automated Decision Making: The New Regulatory Target";
+    const description = "Your algorithms are making decisions about people's lives. Both California and Europe have decided that's a regulated activity. Learn about GDPR Article 22, CPRA ADMT rules, and building an ADMT compliance architecture.";
+    const url = "https://halogate.io/insights/admt-regulation";
+    const image = "/og-insights.jpg";
+
+    document.title = `${title} | Halogate`;
+
+    const setMetaTag = (property: string, content: string, isProperty = true) => {
+      const attr = isProperty ? 'property' : 'name';
+      let meta = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
     };
+
+    setMetaTag('og:title', title);
+    setMetaTag('og:description', description);
+    setMetaTag('og:type', 'article');
+    setMetaTag('og:url', url);
+    setMetaTag('og:image', image);
+    setMetaTag('og:site_name', 'Halogate');
+    setMetaTag('twitter:card', 'summary_large_image', false);
+    setMetaTag('twitter:title', title, false);
+    setMetaTag('twitter:description', description, false);
+    setMetaTag('twitter:image', image, false);
+    setMetaTag('description', description, false);
+
+    return () => { document.title = 'Halogate'; };
   }, []);
 
-  return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: "Insights", href: "/insights" },
-        { label: "Automated Decision Making" },
-      ]}
-    >
-      <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-admt">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20">
-                <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
-              </Badge>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Clock className="h-3 w-3" /> 15 min read
-              </span>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Calendar className="h-3 w-3" /> March 2026
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-whitepaper-title">
-              Automated Decision Making: The New Regulatory Target in California and Europe
-            </h1>
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4" data-testid="text-whitepaper-subtitle">
-              Your algorithms are making decisions about people's lives. Both California and Europe have decided that's a regulated activity.
-            </p>
-            <p className="text-lg text-gray-500 dark:text-gray-400 italic">
-              "When an algorithm says 'no,' the law requires you to explain why."
-            </p>
-          </div>
+  const tableOfContents = [
+    { number: "1.0", title: "The Rise of the Algorithmic Life", id: "algorithmic-life" },
+    { number: "2.0", title: "Defining ADMT: Beyond the 'Black Box'", id: "defining-admt" },
+    { number: "3.0", title: "GDPR Article 22: The European Standard", id: "gdpr-article-22" },
+    { number: "4.0", title: "California's CPRA: The New Front Line", id: "cpra-california" },
+    { number: "5.0", title: "The Explainability Mandate: Recital 71", id: "explainability-mandate" },
+    { number: "6.0", title: "Case Study: Algorithmic Bias in Finance", id: "case-study-bias" },
+    { number: "7.0", title: "Architecture for Defensible ADMT", id: "defensible-architecture" },
+    { number: "8.0", title: "Implementation: The 2026 Roadmap", id: "implementation-roadmap" },
+  ];
 
-          <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
-            <CardContent className="py-8">
-              <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                Automated Decision-Making Technology (ADMT)—from credit scoring and insurance underwriting to recruitment algorithms and pricing models—has moved to the forefront of the regulatory agenda. In both the European Union and California, new rules are mandating increased transparency, opt-out rights, and "explainability" for automated systems that significantly affect individuals.
+  const citations = [
+    {
+      title: "GDPR Article 22: Automated individual decision-making, including profiling",
+      url: "https://gdpr-info.eu/art-22-gdpr/",
+      description: "Establishing the right not to be subject to a decision based solely on automated processing.",
+    },
+    {
+      title: "CPRA Proposed Regulations: Automated Decisionmaking Technology",
+      url: "https://cppa.ca.gov/regulations/pdf/20231127_admt_draft.pdf",
+      description: "California Privacy Protection Agency's draft rules for ADMT opt-out and access rights.",
+    },
+    {
+      title: "EU AI Act (Regulation 2024/1689): Requirements for High-Risk AI",
+      url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
+      description: "Comprehensive regulatory framework for high-risk AI systems in the EU.",
+    },
+    {
+      title: "FTC Report on Algorithmic Bias and Consumer Protection",
+      url: "https://www.ftc.gov/news-events/news/press-releases/2021/04/aiming-truth-fairness-equity-your-companys-use-ai",
+      description: "FTC's guidance on using AI truthfully, fairly, and equitably.",
+    },
+    {
+      title: "NIST AI Risk Management Framework 1.0",
+      url: "https://www.nist.gov/itl/ai-risk-management-framework",
+      description: "Standard for managing risks to individuals, organizations, and society associated with AI.",
+    },
+    {
+      title: "OECD AI Principles",
+      url: "https://oecd.ai/en/dashboards/ai-principles/",
+      description: "International standards for trustworthy AI.",
+    },
+    {
+      title: "ICO Guidance on Explainability in AI",
+      url: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/artificial-intelligence/explaining-decisions-made-with-artificial-intelligence/",
+      description: "Practical framework for organizations to explain AI-driven decisions to individuals.",
+    },
+  ];
+
+  const sections = [
+    {
+      id: "algorithmic-life",
+      number: "1.0",
+      title: "The Rise of the Algorithmic Life",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In 2026, the majority of life-altering decisions—from credit approvals and insurance pricing to job candidate screening and medical triage—are no longer made by humans in mahogany-paneled offices. They are made by lines of code, neural networks, and automated workflows.
+          </p>
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-teal-500" /> The Transparency Crisis
+              </h4>
+              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">
+                "When an algorithm says 'no,' the law requires you to explain why. 'The model decided' is no longer a legal defense."
               </p>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                This whitepaper explores the regulatory landscape of ADMT, focusing on GDPR Article 22 and the emerging CPRA regulations. We analyze the technical requirements for algorithmic transparency, the right to opt-out of automated processing, and the "explainability" mandate of GDPR Recital 71. Finally, we provide a framework for building an ADMT compliance architecture that satisfies these multi-jurisdictional requirements.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Badge variant="secondary">ADMT</Badge>
-                <Badge variant="secondary">GDPR Article 22</Badge>
-                <Badge variant="secondary">CPRA</Badge>
-                <Badge variant="secondary">Algorithmic Transparency</Badge>
-                <Badge variant="secondary">Explainability</Badge>
-                <Badge variant="secondary">EU AI Act</Badge>
-              </div>
             </CardContent>
           </Card>
-
-          <Separator className="my-12" />
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-1">
-              <Settings className="h-7 w-7 text-teal-500" /> 1. What is ADMT?
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Automated Decision-Making Technology is broadly defined as any system that uses computation to make a decision or assist in making a decision that produces legal or similarly significant effects on a person.
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            As automated systems scale, so does the "Black Box" problem. Organizations have reaped the efficiency gains of automation while neglecting the accountability debt. Regulators in California and Europe have reached a consensus: the era of opaque algorithmic decision-making is over. Automated Decision-Making Technology (ADMT) is now a primary regulatory target.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "defining-admt",
+      number: "2.0",
+      title: "Defining ADMT: Beyond the 'Black Box'",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            What qualifies as ADMT? The definition is broader than most organizations realize. It is not limited to "AI" or "Machine Learning."
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="border-blue-500/20 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-blue-500" /> Fully Automated Decisions
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Decisions made entirely by software without any human intervention (e.g., an automated rejection of a loan application based on credit score).</p>
+              </CardContent>
+            </Card>
+            <Card className="border-blue-500/20 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
+                  <Users className="h-4 w-4 text-blue-500" /> Assisted Decisions
+                </h5>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Systems that significantly influence a human decision (e.g., an algorithm that ranks 1,000 resumes, where the human only sees the top 5).</p>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Under both GDPR and CPRA, the key threshold is whether the decision has "legal or similarly significant effects." This includes any decision that impacts a person's financial status, health, access to education, or employment opportunities. If your algorithm touches a human's destiny, it is ADMT.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "gdpr-article-22",
+      number: "3.0",
+      title: "GDPR Article 22: The European Standard",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The European Union's <strong>GDPR Article 22</strong> establishes a fundamental right: "The data subject shall have the right not to be subject to a decision based solely on automated processing, including profiling, which produces legal effects concerning him or her."
+          </p>
+          <div className="bg-violet-500/10 border border-violet-500/20 rounded-lg p-6">
+            <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-violet-500" /> The Three Safeguards
+            </h4>
+            <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+              When an organization is permitted to use ADMT (usually through explicit consent or necessity for a contract), they must implement:
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-blue-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <Brain className="h-5 w-5 text-blue-500" /> Algorithmic Decisions
-                  </h3>
-                  <p className="text-sm text-gray-600">This includes "black-box" AI models where the decision logic is not explicitly programmed but learned from data.</p>
-                </CardContent>
-              </Card>
-              <Card className="border-blue-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-blue-500" /> Assisted Decisions
-                  </h3>
-                  <p className="text-sm text-gray-600">Even if a human makes the final choice, if an algorithm significantly influences that choice (e.g., by ranking candidates), it may fall under ADMT rules.</p>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-2">
-              <Scale className="h-7 w-7 text-blue-500" /> 2. Regulatory Requirements
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              The two primary frameworks for ADMT regulation are now harmonizing on several key pillars:
-            </p>
-            <ul className="space-y-4 mb-8">
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-teal-500 mt-1 shrink-0" />
-                <span><strong>GDPR Article 22:</strong> Grants individuals the right "not to be subject to a decision based solely on automated processing" which produces legal effects. It requires the right to human intervention.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-teal-500 mt-1 shrink-0" />
-                <span><strong>CPRA (California):</strong> Introduced specific rules for ADMT, including the right for consumers to opt-out of the use of ADMT and the right to access information about how the technology works.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-teal-500 mt-1 shrink-0" />
-                <span><strong>EU AI Act:</strong> High-risk AI systems (including those used in employment, finance, and education) face extensive transparency and risk management requirements.</span>
-              </li>
+            <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+              <li className="flex items-start gap-2"><CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5" /><span>The right to obtain human intervention on the part of the controller.</span></li>
+              <li className="flex items-start gap-2"><CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5" /><span>The right to express his or her point of view.</span></li>
+              <li className="flex items-start gap-2"><CheckCircle2 className="h-3 w-3 text-teal-500 mt-0.5" /><span>The right to contest the decision.</span></li>
             </ul>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-3">
-              <FileSearch className="h-7 w-7 text-purple-500" /> 3. Explainability and Transparency
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              GDPR Recital 71 establishes a "right to an explanation" of the decision reached after assessment. This is not just about showing the code, but explaining the logic in a way the average person can understand.
-            </p>
-            <div className="space-y-4">
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <p className="font-bold mb-2">Meaningful Logic</p>
-                <p className="text-sm text-gray-600">You must provide "meaningful information about the logic involved" in the decision, including the key variables that influenced the outcome.</p>
-              </div>
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <p className="font-bold mb-2">Impact Assessments</p>
-                <p className="text-sm text-gray-600">Both California and Europe require regular Algorithmic Impact Assessments (AIAs) to ensure the technology is not producing biased or discriminatory outcomes.</p>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Crucially, the **EU AI Act** (effective 2026) layers additional requirements on "high-risk" systems, mandating rigorous technical documentation, risk management, and human oversight. Failure to comply can result in fines of up to 7% of global turnover.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "cpra-california",
+      number: "4.0",
+      title: "California's CPRA: The New Front Line",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            While the EU focuses on the *right not to be subject* to decisions, California's **CPRA** (via the CPPA) focuses on the <strong>right to opt-out</strong> and the <strong>right to access information</strong>.
+          </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="border-amber-500/20 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h4 className="font-bold mb-3 flex items-center gap-2"><Zap className="h-4 w-4 text-amber-500" /> The Opt-Out Right</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Consumers must be given a clear, non-punitive path to opt-out of the use of ADMT for significant decisions. If you cannot provide a non-automated alternative, you may be in violation.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-amber-500/20 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-5">
+                <h4 className="font-bold mb-3 flex items-center gap-2"><FileSearch className="h-4 w-4 text-amber-500" /> Pre-Use Disclosures</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Organizations must disclose *before* the decision is made exactly what logic will be used and how the consumer can exercise their rights.</p>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed mt-4">
+            The CPPA draft regulations (Nov 2023) indicate that organizations must provide "meaningful information about the logic" including the "key parameters" that influenced the model.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "explainability-mandate",
+      number: "5.0",
+      title: "The Explainability Mandate: Recital 71",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            What does "meaningful logic" actually mean? <strong>GDPR Recital 71</strong> clarifies this as a "right to an explanation." This is not an engineering requirement to provide the source code or weights of a neural network. It is a communication requirement to explain the <strong>why</strong> in human-readable terms.
+          </p>
+          <div className="space-y-4">
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
+              <h5 className="font-bold mb-2">The "Why" vs. The "How"</h5>
+              <p className="text-sm text-gray-600">The regulator does not care about the gradient descent algorithm. They care about the fact that "The loan was denied because your debt-to-income ratio exceeded 40% and your last three payments were late."</p>
+            </div>
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
+              <h5 className="font-bold mb-2">Counterfactual Explanations</h5>
+              <p className="text-sm text-gray-600">The "gold standard" of explainability: "If your income had been $5,000 higher, the decision would have been 'Yes'." This allows individuals to actually contest and correct the logic.</p>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "case-study-bias",
+      number: "6.0",
+      title: "Case Study: Algorithmic Bias in Finance",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The liability of ADMT is most acute in financial services. A major US credit card issuer faced scrutiny when its algorithm allegedly granted significantly lower credit limits to women than men with identical financial profiles.
+          </p>
+          <Card className="border-red-500/20 bg-red-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3">The Proxy Problem</h4>
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                Even if an algorithm does not explicitly use "gender" or "race" as a variable, it may pick up <strong>proxies</strong>. For example, zip codes or shopping habits can become statistically identical to race or gender. Without rigorous <strong>Bias Auditing</strong> and <strong>Verifiable Logic</strong>, an organization may be committing systemic discrimination without knowing it.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      ),
+    },
+    {
+      id: "defensible-architecture",
+      number: "7.0",
+      title: "Architecture for Defensible ADMT",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            To build a defensible ADMT system, organizations must move from "manual reviews" to <strong>Cryptographic Transparency</strong>. Halogate provides the "Truth Layer" for automated decisions.
+          </p>
+          <div className="space-y-4">
+            <div className="flex gap-4 p-5 rounded-xl border border-teal-500/20 bg-white dark:bg-gray-900 shadow-sm">
+              <Fingerprint className="h-6 w-6 text-teal-500 shrink-0" />
+              <div>
+                <p className="font-bold mb-1">Decision Snapshots</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Every automated decision is captured with its inputs, the specific version of the model used, and the generated explanation. This is cryptographically hashed and anchored.</p>
               </div>
             </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-4">
-              <ShieldCheck className="h-7 w-7 text-indigo-500" /> 4. Building an ADMT Compliance Architecture
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              To be defensible, your ADMT implementation must include:
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <Users className="h-5 w-5 text-indigo-500 mt-1" />
-                <div>
-                  <p className="font-bold">Human Intervention Hooks</p>
-                  <p className="text-sm text-gray-600">A clear, documented process for users to request human review of an automated decision, with the ability to override the algorithm.</p>
-                </div>
-              </div>
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <Zap className="h-5 w-5 text-indigo-500 mt-1" />
-                <div>
-                  <p className="font-bold">Verifiable Explanations</p>
-                  <p className="text-sm text-gray-600">Halogate enables cryptographically anchored "decision snapshots," providing proof of exactly what inputs were used and what logic was applied at the moment of the decision.</p>
-                </div>
+            <div className="flex gap-4 p-5 rounded-xl border border-teal-500/20 bg-white dark:bg-gray-900 shadow-sm">
+              <Lock className="h-6 w-6 text-teal-500 shrink-0" />
+              <div>
+                <p className="font-bold mb-1">Verifiable Audit Trail</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">When a regulator or consumer contests a decision, you don't provide a "generic" explanation. You provide a verifiable proof of the *exact* logic applied at that moment in time.</p>
               </div>
             </div>
-          </section>
-
-          <Card className="my-16 bg-primary text-primary-foreground">
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "implementation-roadmap",
+      number: "8.0",
+      title: "Implementation: The 2026 Roadmap",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The window for "wait and see" has closed. Organizations using ADMT for significant decisions must execute a 12-month readiness plan.
+          </p>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200">
+              <h5 className="font-bold text-sm mb-2">Month 1-3: Inventory & Assessment</h5>
+              <p className="text-xs text-gray-600">Identify every decision-making algorithm in the enterprise. Conduct Algorithmic Impact Assessments (AIAs) to identify "high-risk" systems.</p>
+            </div>
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200">
+              <h5 className="font-bold text-sm mb-2">Month 4-6: Transparency Logic</h5>
+              <p className="text-xs text-gray-600">Implement "Explainability Modules" that translate model weights into human-readable parameters for every automated decision.</p>
+            </div>
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200">
+              <h5 className="font-bold text-sm mb-2">Month 7-9: Opt-Out & Review Path</h5>
+              <p className="text-xs text-gray-600">Build the human-in-the-loop workflows. Ensure every "No" from an algorithm has a clear "Contest" button and a trained human reviewer.</p>
+            </div>
+            <div className="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-200">
+              <h5 className="font-bold text-sm mb-2">Month 10-12: Cryptographic Anchoring</h5>
+              <p className="text-xs text-gray-600">Deploy the Halogate Truth Layer to ensure that every decision is immutable, verifiable, and defensible in a court of law.</p>
+            </div>
+          </div>
+          <Card className="bg-primary text-primary-foreground border-none mt-8">
             <CardContent className="py-12 text-center">
-              <h2 className="text-3xl font-bold mb-4">Is Your Algorithm Legally Defensible?</h2>
-              <p className="text-xl mb-8 opacity-90">
-                Secure your automated decisions with Halogate's cryptographic transparency framework.
+              <h3 className="text-2xl font-bold mb-4">Is Your Algorithm Legally Defensible?</h3>
+              <p className="mb-8 opacity-90 max-w-2xl mx-auto">
+                Don't wait for a class-action lawsuit or a regulatory fine. Secure your automated decisions with Halogate's cryptographic transparency framework.
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <Link href="/request-demo">
-                  <Button size="lg" variant="secondary" data-testid="button-request-demo">
+                  <Button size="lg" variant="secondary" className="font-bold" data-testid="button-request-demo">
                     Request Strategy Session
                   </Button>
                 </Link>
                 <Link href="/verify-hash">
-                  <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20" data-testid="button-verify-decision">
+                  <Button size="lg" variant="outline" className="bg-white/10 border-white/20 hover:bg-white/20 font-bold" data-testid="button-verify-decision">
                     Explore Truth Layer
                   </Button>
                 </Link>
               </div>
             </CardContent>
           </Card>
-
-          <div className="flex justify-between items-center mt-12 pt-8 border-t">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
-                <Settings className="h-6 w-6 text-gray-400" />
-              </div>
-              <div>
-                <p className="font-bold">Geoffrey Madu</p>
-                <p className="text-sm text-gray-500">Founder & CEO, Halogate</p>
-              </div>
-            </div>
-            <Link href="/insights">
-              <Button variant="ghost" className="gap-2">
-                <ArrowLeft className="h-4 w-4" /> Back to Insights
-              </Button>
-            </Link>
-          </div>
         </div>
-      </article>
-    </PublicLayout>
+      ),
+    },
+  ];
+
+  return (
+    <WhitepaperTemplate
+      title="Automated Decision Making: The New Regulatory Target in California and Europe"
+      subtitle="Your algorithms are making decisions about people's lives. Both California and Europe have decided that's a regulated activity."
+      author="Geoffrey Madu"
+      authorRole="Founder & CEO, Halogate"
+      date="March 2026"
+      readTime="20 min read"
+      abstract="Automated Decision-Making Technology (ADMT)—from credit scoring and insurance underwriting to recruitment algorithms and pricing models—has moved to the forefront of the regulatory agenda. In both the European Union and California, new rules are mandating increased transparency, opt-out rights, and 'explainability' for automated systems that significantly affect individuals. This whitepaper explores the regulatory landscape of ADMT and provides a framework for building an ADMT compliance architecture."
+      tableOfContents={tableOfContents}
+      sections={sections}
+      citations={citations}
+    />
   );
 }

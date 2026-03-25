@@ -1,221 +1,362 @@
-import { useEffect } from "react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { useEffect } from "react";
 import {
-  FileText,
-  Clock,
-  Calendar,
-  Scale,
+  ArrowRight,
+  Gavel,
   ShieldCheck,
   AlertCircle,
-  ArrowLeft,
-  Gavel,
-  CheckCircle2,
   AlertTriangle,
   FileWarning,
   Zap,
-  Shield
+  Scale,
+  Clock,
+  Calendar,
+  FileText,
+  Shield,
+  Search,
+  CheckCircle2,
+  Lock,
+  History,
+  Fingerprint,
+  Archive,
 } from "lucide-react";
 
 export default function InsightCCPACurePeriod() {
   useEffect(() => {
-    document.title = "The CCPA 'Cure Period' Is Dead | Halogate Research";
-    const descriptionContent = "California's 30-day cure period is gone. You no longer get a warning before the fine. You get the fine. Learn how CPRA changed the enforcement landscape and why continuous compliance is the only risk strategy.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", descriptionContent);
-    } else {
-      const meta = document.createElement("meta");
-      meta.name = "description";
-      meta.content = descriptionContent;
-      document.head.appendChild(meta);
-    }
-    
-    return () => {
-      document.title = "Halogate";
+    const title = "The CCPA 'Cure Period' Is Dead: Why Regulators Have Ended Grace Periods";
+    const description = "California's 30-day cure period is gone. You no longer get a warning before the fine. You get the fine. Learn how CPRA changed the enforcement landscape and why continuous compliance is the only risk strategy.";
+    const url = "https://halogate.io/insights/ccpa-cure-period";
+    const image = "/og-insights.jpg";
+
+    document.title = `${title} | Halogate`;
+
+    const setMetaTag = (property: string, content: string, isProperty = true) => {
+      const attr = isProperty ? 'property' : 'name';
+      let meta = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
     };
+
+    setMetaTag('og:title', title);
+    setMetaTag('og:description', description);
+    setMetaTag('og:type', 'article');
+    setMetaTag('og:url', url);
+    setMetaTag('og:image', image);
+    setMetaTag('og:site_name', 'Halogate');
+    setMetaTag('twitter:card', 'summary_large_image', false);
+    setMetaTag('twitter:title', title, false);
+    setMetaTag('twitter:description', description, false);
+    setMetaTag('twitter:image', image, false);
+    setMetaTag('description', description, false);
+
+    return () => { document.title = 'Halogate'; };
   }, []);
 
-  return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: "Insights", href: "/insights" },
-        { label: "CCPA Cure Period" },
-      ]}
-    >
-      <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-ccpa-cure-period">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20">
-                <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
-              </Badge>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Clock className="h-3 w-3" /> 13 min read
-              </span>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Calendar className="h-3 w-3" /> March 2026
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-whitepaper-title">
-              The CCPA 'Cure Period' Is Dead: Why Regulators Have Ended Grace Periods
-            </h1>
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4" data-testid="text-whitepaper-subtitle">
-              California's 30-day cure period is gone. You no longer get a warning before the fine. You get the fine.
-            </p>
-            <p className="text-lg text-gray-500 dark:text-gray-400 italic">
-              "The age of 'we'll fix it if we get caught' has come to an end."
-            </p>
-          </div>
+  const tableOfContents = [
+    { number: "1.0", title: "The Hook: The Warning Shot That Never Came", id: "hook" },
+    { number: "2.0", title: "The Lie: We'll Fix It If We Get Caught", id: "the-lie" },
+    { number: "3.0", title: "The Evidence: The CPRA Enforcement Reality", id: "the-evidence" },
+    { number: "4.0", title: "The Liability: The $5 Million Mistake", id: "the-liability" },
+    { number: "5.0", title: "The Solution Framework: Continuous Compliance", id: "solution-framework" },
+    { number: "6.0", title: "Implementation Path: Real-Time Privacy Guardrails", id: "implementation-path" },
+    { number: "7.0", title: "Conclusion: The End of the Grace Period", id: "conclusion" },
+  ];
 
-          <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
-            <CardContent className="py-8">
-              <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                The original California Consumer Privacy Act (CCPA) offered a safety net for organizations: the 30-day "cure period." If a regulator identified a violation, the company had 30 days to fix it before facing fines. This provision encouraged a reactive compliance posture where organizations waited for a warning before taking action.
+  const citations = [
+    {
+      title: "California Consumer Privacy Act (CCPA) - Original Text",
+      url: "https://oag.ca.gov/privacy/ccpa",
+      description: "The original 2018 legislation which included the 30-day 'right to cure' provision."
+    },
+    {
+      title: "California Privacy Rights Act (CPRA) - Amendment to CCPA",
+      url: "https://cppa.ca.gov/law/cpra/",
+      description: "The 2020 ballot initiative which amended the CCPA and eliminated the automatic 30-day cure period."
+    },
+    {
+      title: "CPPA Enforcement Advisory: Global Privacy Control (GPC)",
+      url: "https://cppa.ca.gov/announcements/2024/20240402.html",
+      description: "A regulatory advisory signaling immediate enforcement actions regarding browser-level privacy signals."
+    },
+    {
+      title: "Sephora $1.2M Settlement: AG Bonta Announces First Enforcement Action",
+      url: "https://oag.ca.gov/news/press-releases/attorney-general-bonta-announces-settlement-sephora-first-enforcement-action",
+      description: "The landmark settlement that proved the California AG's willingness to issue major fines for technical failures."
+    },
+    {
+      title: "DoorDash $375k Settlement: CCPA Violation in Marketing Cooperative",
+      url: "https://oag.ca.gov/news/press-releases/attorney-general-bonta-announces-375000-settlement-doordash-violations-state",
+      description: "Case study on the sale of personal information without proper disclosure and the subsequent immediate fine."
+    },
+    {
+      title: "FTC: Federal Scrutiny of Dark Patterns and Consent",
+      url: "https://www.ftc.gov/news-events/news/press-releases/2022/09/ftc-report-shows-how-companies-use-digital-dark-patterns-trick-trap-consumers",
+      description: "Federal guidance reinforcing the move away from grace periods for deceptive UI practices."
+    }
+  ];
+
+  const sections = [
+    {
+      id: "hook",
+      number: "1.0",
+      title: "The Hook: The Warning Shot That Never Came",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+            In the early days of California's privacy revolution, the legal team's favorite shield was the "30-Day Cure Period." It was a comfort blanket for CISOs and General Counsels: "If the regulator finds a problem, they'll give us a warning. We'll have a month to fix it before the fines start." That comfort blanket has been incinerated. With the transition from CCPA to CPRA, the automatic grace period is gone. You no longer get a warning shot. You get the fine. In the new regulatory landscape, the age of "we'll fix it if we get caught" has come to a brutal, expensive end.
+          </p>
+          <Card className="border-red-500/20 bg-red-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <FileWarning className="h-5 w-5 text-red-500" /> The End of Grace
+              </h4>
+              <p className="text-gray-700 dark:text-gray-300 italic leading-relaxed">
+                "The 30-day cure period was a defining feature of the original CCPA. Its elimination under CPRA is the clearest signal yet that regulators expect technical compliance to be a constant state, not a reactive response."
               </p>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                With the implementation of the California Privacy Rights Act (CPRA), this cure period has been eliminated for most violations. Regulators can now issue fines immediately upon discovery. This whitepaper analyzes the impact of this change on corporate risk strategy, examines recent enforcement actions from the CPPA, and explains why a continuous compliance posture is now the only defensible strategy for organizations operating in California and beyond.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Badge variant="secondary">CCPA</Badge>
-                <Badge variant="secondary">CPRA</Badge>
-                <Badge variant="secondary">CPPA Enforcement</Badge>
-                <Badge variant="secondary">Privacy Compliance</Badge>
-                <Badge variant="secondary">Regulatory Risk</Badge>
-                <Badge variant="secondary">Continuous Compliance</Badge>
-              </div>
             </CardContent>
           </Card>
-
-          <Separator className="my-12" />
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-1">
-              <Gavel className="h-7 w-7 text-teal-500" /> 1. The Death of the Cure Period
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              The 30-day cure period was a defining feature of the original CCPA, but it was heavily criticized by privacy advocates for being too lenient. The CPRA amendment, which took effect in January 2023, largely eliminated it.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-red-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <AlertCircle className="h-5 w-5 text-red-500" /> Immediate Fines
-                  </h3>
-                  <p className="text-sm text-gray-600">The California Privacy Protection Agency (CPPA) now has the power to issue fines of up to $2,500 per violation (and $7,500 for intentional violations) without a prior warning.</p>
-                </CardContent>
-              </Card>
-              <Card className="border-red-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <FileWarning className="h-5 w-5 text-red-500" /> Discretionary Grace
-                  </h3>
-                  <p className="text-sm text-gray-600">While the CPPA has <em>discretion</em> to grant a cure period, they are under no obligation to do so. Their enforcement trajectory suggests they are moving away from grace periods entirely.</p>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-2">
-              <Scale className="h-7 w-7 text-blue-500" /> 2. Enforcement Signals
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Recent actions from the California Attorney General and the CPPA demonstrate a shift toward aggressive, immediate enforcement:
-            </p>
-            <ul className="space-y-4 mb-8">
-              <li className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mt-1 shrink-0" />
-                <span><strong>Sephora ($1.2M):</strong> The first major CCPA enforcement action focused on Global Privacy Control (GPC) signals and third-party data sales. This sent a clear signal that technical failures would be met with financial penalties.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mt-1 shrink-0" />
-                <span><strong>DoorDash ($375k):</strong> Focused on the sale of personal information in a marketing cooperative without proper disclosure and opt-out.</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mt-1 shrink-0" />
-                <span><strong>CPPA Sweep on Employee Data:</strong> The agency has launched a sweep focusing on how companies are handling employee data, a sector that was previously exempt but is now fully under CPRA.</span>
-              </li>
-            </ul>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-3">
-              <Zap className="h-7 w-7 text-purple-500" /> 3. Why Reactive Compliance is No Longer Viable
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              The "we'll fix it later" strategy is now a $5M (or more) liability waiting to happen.
-            </p>
-            <div className="space-y-4">
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <p className="font-bold mb-2">The Multiplier Effect</p>
-                <p className="text-sm text-gray-600">CCPA fines are "per violation." A single bug in a consent manager that affects 10,000 users can technically be calculated as 10,000 violations, leading to astronomical fine totals.</p>
-              </div>
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200">
-                <p className="font-bold mb-2">Discovery Risk</p>
-                <p className="text-sm text-gray-600">Regulators are using automated tools to scan websites for Global Privacy Control (GPC) support, "Do Not Sell" links, and dark patterns. Discovery is now instantaneous.</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-4">
-              <ShieldCheck className="h-7 w-7 text-indigo-500" /> 4. Continuous Compliance: The Only Strategy
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              In an environment with no grace periods, your compliance posture must be perfect at all times. This requires:
-            </p>
-            <ol className="list-decimal list-inside space-y-4 text-gray-700 dark:text-gray-300 ml-4 mb-8">
-              <li><strong>Real-Time Monitoring:</strong> Automated tools to detect configuration drift in consent managers and privacy UIs.</li>
-              <li><strong>Verifiable Audit Trails:</strong> Cryptographic proof that opt-outs were respected and data was handled according to policy.</li>
-              <li><strong>Zero-Trust Privacy:</strong> Architecture where privacy controls are baked into the data layer, not just the front end.</li>
-            </ol>
-          </section>
-
-          <Card className="my-16 bg-primary text-primary-foreground">
-            <CardContent className="py-12 text-center">
-              <h2 className="text-3xl font-bold mb-4">Stop Waiting for a Warning</h2>
-              <p className="text-xl mb-8 opacity-90">
-                Shift to continuous compliance today and eliminate the risk of immediate CCPA fines.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link href="/request-demo">
-                  <Button size="lg" variant="secondary" data-testid="button-request-demo">
-                    Request Strategy Session
-                  </Button>
-                </Link>
-                <Link href="/verify-hash">
-                  <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20" data-testid="button-verify-integrity">
-                    Explore Truth Layer
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="flex justify-between items-center mt-12 pt-8 border-t">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
-                <Shield className="h-6 w-6 text-gray-400" />
-              </div>
-              <div>
-                <p className="font-bold">Geoffrey Madu</p>
-                <p className="text-sm text-gray-500">Founder & CEO, Halogate</p>
-              </div>
-            </div>
-            <Link href="/insights">
-              <Button variant="ghost" className="gap-2">
-                <ArrowLeft className="h-4 w-4" /> Back to Insights
-              </Button>
-            </Link>
+        </div>
+      )
+    },
+    {
+      id: "the-lie",
+      number: "2.0",
+      title: "The Lie: We'll Fix It If We Get Caught",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The industry's greatest lie is the belief that privacy compliance is a project with a start and end date. Many organizations treat CCPA as a "set-and-forget" implementation. They update their privacy policy, add a "Do Not Sell" link to their footer, and assume they are covered until their next annual audit.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This reactive posture is now a fatal liability. The California Privacy Protection Agency (CPPA) is not looking at your policies; they are looking at your technical implementation in real-time. They are using automated scanners to detect Global Privacy Control (GPC) signals. They are monitoring your cookie banners for dark patterns. And because there is no longer a mandatory cure period, the moment their scanner detects a violation, the fine calculator starts running.
+          </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="border-amber-500/20 bg-amber-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Zap className="h-5 w-5 text-amber-500" /> Instant Discovery
+                </h4>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  Automated regulatory tools can scan thousands of websites per hour. If your consent manager fails for even an afternoon due to a bad deployment, you could be flagged and fined before you even know there was an outage.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-amber-500/20 bg-amber-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-amber-500" /> Discretionary Silence
+                </h4>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  While the CPPA has the *discretion* to grant a cure period, they are under no obligation to do so. Their enforcement trajectory suggests they are moving away from grace periods entirely to encourage proactive compliance.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
-      </article>
-    </PublicLayout>
+      )
+    },
+    {
+      id: "the-evidence",
+      number: "3.0",
+      title: "The Evidence: The CPRA Enforcement Reality",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The evidence of the shift toward aggressive, immediate enforcement is already in the public record.
+          </p>
+          <div className="space-y-4">
+            <h4 className="font-bold text-gray-900 dark:text-white">Case Study: Sephora and the $1.2M Fine</h4>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              In the first major enforcement action, Sephora was fined $1.2M for failing to process Global Privacy Control (GPC) signals. The Attorney General didn't just ask them to fix it; they issued a major fine to send a message to the entire industry: technical failures are not "curable" mistakes; they are violations of the law.
+            </p>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <Scale className="h-5 w-5 text-teal-500" /> CPRA Fine Calculator
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">$2,500</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Per individual unintentional violation</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">$7,500</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Per individual intentional violation</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">No Limit</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">On aggregate fines across a user base</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The CPPA has also launched "sweeps" focusing on specific sectors, such as employer-employee data handling. These sweeps are designed to find systemic non-compliance across an entire industry, and without a cure period, a sweep can become a massive revenue-generating event for the regulator.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "the-liability",
+      number: "4.0",
+      title: "The Liability: The $5 Million Mistake",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg font-semibold">
+            In a "no-cure" environment, the math of non-compliance changes dramatically.
+          </p>
+          <div className="space-y-4">
+            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
+              <Gavel className="h-6 w-6 text-red-500 shrink-0 mt-1" />
+              <div>
+                <p className="font-bold">The Multiplier Effect</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  CCPA fines are "per violation." If your opt-out link is broken for 2,000 users, that's potentially 2,000 violations. Even at the lower $2,500 tier, you are looking at a $5 million liability from a single technical glitch.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
+              <AlertTriangle className="h-6 w-6 text-red-500 shrink-0 mt-1" />
+              <div>
+                <p className="font-bold">The Breach of Trust</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  When a fine is issued immediately, it is a public record. The brand damage of an immediate fine is significantly higher than a quiet "cure" of a problem. You aren't just losing money; you are losing the trust of your customers and investors.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "solution-framework",
+      number: "5.0",
+      title: "The Solution Framework: Continuous Compliance",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            In an environment with no grace periods, your compliance posture must be perfect at all times. This requires a shift from **Periodic Audits** to **Continuous Compliance**.
+          </p>
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-4">The Pillars of Continuous Privacy Defense</h4>
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <Search className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>1. Real-Time Monitoring:</strong> Automated systems that scan your external privacy surface (banners, links, signals) every hour to detect configuration drift or outages.
+                  </p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Fingerprint className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>2. Verifiable Consent Ledger:</strong> A cryptographically anchored record of every user interaction, proving exactly what they saw and what they agreed to.
+                  </p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>3. Zero-Trust Privacy Architecture:</strong> Moving privacy controls from the front-end (UI) to the data layer, ensuring that even if the UI fails, the underlying data is protected.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This framework turns privacy from a legal obligation into an engineering discipline. It builds a defense that is always active, even when you aren't looking.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "implementation-path",
+      number: "6.0",
+      title: "Implementation Path: Real-Time Privacy Guardrails",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Transitioning to continuous compliance is about building guardrails into your development lifecycle.
+          </p>
+          <div className="space-y-4">
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">1</div>
+              <div>
+                <p className="font-bold">Automate External Validation</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Deploy automated scanners to verify that your Global Privacy Control (GPC) support and "Do Not Sell" links are functional after every deployment.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">2</div>
+              <div>
+                <p className="font-bold">Establish a Truth Layer for Consent</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Anchor your consent logs on a public blockchain to create a tamper-proof audit trail that can be presented to a regulator as proof of continuous compliance.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">3</div>
+              <div>
+                <p className="font-bold">Integrate Privacy into CI/CD</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Make privacy UI testing a mandatory part of your deployment pipeline, preventing "compliance regression" before it reaches production.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "conclusion",
+      number: "7.0",
+      title: "Conclusion: The End of the Grace Period",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The death of the CCPA cure period is the final warning for the reactive compliance era. Regulators have made their intentions clear: they expect perfection in your technical implementation, and they will no longer give you a warning before taking action. The only way to survive in this new environment is to move beyond periodic audits and into a state of continuous, verifiable compliance.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            At Halogate, we provide the real-time monitoring and cryptographic anchoring you need to ensure that your compliance shield never drops. Stop waiting for a warning that will never come. Shift to continuous compliance today.
+          </p>
+          <Card className="bg-primary text-primary-foreground">
+            <CardContent className="py-12 text-center">
+              <h2 className="text-3xl font-bold mb-4">Eliminate the Risk of Immediate Fines</h2>
+              <p className="text-xl mb-8 opacity-90">
+                Shift to Halogate's continuous compliance engine and stop relying on a dead cure period.
+              </p>
+              <div className="flex justify-center gap-4">
+                <a href="/request-demo" className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-primary bg-white hover:bg-gray-100">
+                  Request Strategy Session
+                </a>
+                <a href="/verify-hash" className="inline-flex items-center justify-center px-6 py-3 border border-white text-base font-medium rounded-md text-white bg-transparent hover:bg-white/10">
+                  Explore Truth Layer
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <WhitepaperTemplate
+      title="The CCPA 'Cure Period' Is Dead"
+      subtitle="Why Regulators Have Ended Grace Periods"
+      description="California's 30-day cure period is gone. You no longer get a warning before the fine. You get the fine. Learn how CPRA changed the enforcement landscape and why continuous compliance is the only risk strategy."
+      author="Geoffrey Madu"
+      role="Founder & CEO, Halogate"
+      date="March 2026"
+      category="Regulatory Batch"
+      badgeText="Enforcement Analysis"
+      abstract="The original California Consumer Privacy Act (CCPA) offered a safety net for organizations: the 30-day 'cure period.' If a regulator identified a violation, the company had 30 days to fix it before facing fines. With the implementation of the California Privacy Rights Act (CPRA), this cure period has been eliminated for most violations. This whitepaper analyzes the impact of this change on corporate risk strategy and explains why a continuous compliance posture is now the only defensible strategy for organizations operating in California."
+      tableOfContents={tableOfContents}
+      citations={citations}
+      sections={sections}
+    />
   );
 }

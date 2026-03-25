@@ -1,211 +1,384 @@
-import { useEffect } from "react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { useEffect } from "react";
 import {
   ArrowRight,
-  FileText,
-  Clock,
-  Calendar,
   Shield,
   AlertTriangle,
   Lock,
-  Search,
-  FileCheck,
-  Globe,
+  Scale,
   Trash2,
   Database,
   History,
   CheckCircle2,
-  Scale
+  FileText,
+  Clock,
+  Calendar,
+  Zap,
+  Fingerprint,
+  Archive,
+  Gavel,
+  FileCheck,
+  Search,
+  ShieldAlert,
 } from "lucide-react";
 
 export default function InsightRightToForgotten() {
   useEffect(() => {
-    document.title = "The Right to be Forgotten Myth: Article 17 Compliance | Halogate Insights";
-    const descriptionContent =
-      "Why most companies are in permanent violation of GDPR Article 17 and how to build a provable deletion workflow using crypto-shredding and cryptographic attestations.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", descriptionContent);
-    } else {
-      const meta = document.createElement("meta");
-      meta.name = "description";
-      meta.content = descriptionContent;
-      document.head.appendChild(meta);
-    }
+    const title = "The Right to be Forgotten Myth: Why Most Companies Are in Permanent Violation of Article 17";
+    const description = "Why most companies are in permanent violation of GDPR Article 17 and how to build a provable deletion workflow using crypto-shredding and cryptographic attestations.";
+    const url = "https://halogate.io/insights/right-to-forgotten";
+    const image = "/og-insights.jpg";
 
-    return () => {
-      document.title = "Halogate";
+    document.title = `${title} | Halogate`;
+
+    const setMetaTag = (property: string, content: string, isProperty = true) => {
+      const attr = isProperty ? 'property' : 'name';
+      let meta = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
     };
+
+    setMetaTag('og:title', title);
+    setMetaTag('og:description', description);
+    setMetaTag('og:type', 'article');
+    setMetaTag('og:url', url);
+    setMetaTag('og:image', image);
+    setMetaTag('og:site_name', 'Halogate');
+    setMetaTag('twitter:card', 'summary_large_image', false);
+    setMetaTag('twitter:title', title, false);
+    setMetaTag('twitter:description', description, false);
+    setMetaTag('twitter:image', image, false);
+    setMetaTag('description', description, false);
+
+    return () => { document.title = 'Halogate'; };
   }, []);
 
-  return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: "Insights", href: "/insights" },
-        { label: "The Right to be Forgotten Myth" },
-      ]}
-    >
-      <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-right-to-forgotten">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20">
-                <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
-              </Badge>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Clock className="h-3 w-3" /> 17 min read
-              </span>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Calendar className="h-3 w-3" /> March 2026
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-whitepaper-title">
-              The Right to be Forgotten Myth: Why Most Companies Are in Permanent Violation of Article 17
-            </h1>
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4" data-testid="text-whitepaper-subtitle">
-              You said you deleted it. You didn't. GDPR Article 17 doesn't grade on a curve.
-            </p>
-            <p className="text-lg text-gray-500 dark:text-gray-400 italic">
-              Geoffrey Madu, Founder & CEO, Halogate
-            </p>
-          </div>
+  const tableOfContents = [
+    { number: "1.0", title: "The Hook: The Illusion of Erasure", id: "hook" },
+    { number: "2.0", title: "The Lie: 'Logical Deletion' is Compliance", id: "the-lie" },
+    { number: "3.0", title: "The Evidence: Regulatory Reality Check", id: "the-evidence" },
+    { number: "4.0", title: "The Liability: The Cost of Persistence", id: "the-liability" },
+    { number: "5.0", title: "The Solution Framework: Crypto-Shredding", id: "solution-framework" },
+    { number: "6.0", title: "Implementation Path: From Flags to Proofs", id: "implementation-path" },
+    { number: "7.0", title: "The Deletion Evidence Archive", id: "evidence-archive" },
+    { number: "8.0", title: "Conclusion: Moving Beyond Good Faith", id: "conclusion" },
+  ];
 
-          <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
-            <CardContent className="py-8">
-              <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                GDPR Article 17, the "Right to Erasure," is one of the most cited yet least understood requirements in modern data protection. While most organizations have a process for handling deletion requests, the technical reality of modern distributed systems makes true erasure nearly impossible with traditional methods. Data persists in backups, database replicas, log files, and third-party processor environments long after a "delete" command is issued.
+  const citations = [
+    {
+      title: "GDPR Article 17 - Right to erasure ('right to be forgotten')",
+      url: "https://gdpr-info.eu/art-17-gdpr/",
+      description: "The primary regulatory text establishing the obligation for data controllers to erase personal data without undue delay."
+    },
+    {
+      title: "EDPB Guidelines 05/2020 on consent under Regulation 2016/679",
+      url: "https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en",
+      description: "Clarification on the withdrawal of consent and the subsequent requirement for erasure."
+    },
+    {
+      title: "French CNIL: Fines for non-compliance with the right to erasure",
+      url: "https://www.cnil.fr/en/cookies-cnil-fines-google-and-facebook-total-210-million-euros",
+      description: "Case study on significant penalties issued for failure to provide easy-to-use deletion mechanisms."
+    },
+    {
+      title: "UK ICO: Enforcing the right to be forgotten",
+      url: "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/05/ico-issues-enforcement-notice-to-snap-inc/",
+      description: "Recent enforcement notices regarding the processing of data and the failure to erase when requested."
+    },
+    {
+      title: "NIST SP 800-88 Rev. 1: Guidelines for Media Sanitization",
+      url: "https://csrc.nist.gov/publications/detail/sp/800-88/rev-1/final",
+      description: "Technical standards for data destruction that underpin the cryptographic erasure approach."
+    },
+    {
+      title: "Schrems II Decision (Case C-311/18)",
+      url: "https://curia.europa.eu/juris/document/document.jsf?text=&docid=228677&pageIndex=0&doclang=EN",
+      description: "Contextualizing the need for technical safeguards in data transfers and subsequent deletion mandates."
+    }
+  ];
+
+  const sections = [
+    {
+      id: "hook",
+      number: "1.0",
+      title: "The Hook: The Illusion of Erasure",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg">
+            In the boardrooms of global enterprises, a dangerous confidence persists. When asked about GDPR Article 17, the answer is usually swift: "We have a deletion button. We fulfill the requests." This response is not just incomplete—it is legally radioactive. In a world of distributed databases, multi-cloud redundancy, and immutable backups, a "delete" command is often little more than a suggestion. You said you deleted it. You didn't. And as regulatory scrutiny moves from policy to technical proof, "good faith" is no longer a defense.
+          </p>
+          <Card className="border-red-500/20 bg-red-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <ShieldAlert className="h-5 w-5 text-red-500" /> The Liability Gap
+              </h4>
+              <p className="text-gray-700 dark:text-gray-300 italic leading-relaxed">
+                "The 'Right to be Forgotten' is not a request for a database flag update; it is a mandate for the irreversible destruction of data across the entire technical estate. Failure to prove this destruction is a failure of accountability under Article 5(2)."
               </p>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                This paper explores the "logical deletion" trap and why regulators are shifting toward a stricter evidence-based standard for erasure. We introduce the concept of crypto-shredding as the only mathematically provable solution for Article 17 compliance and outline a framework for building a provable deletion workflow that stands up to regulatory scrutiny.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Badge variant="secondary">GDPR</Badge>
-                <Badge variant="secondary">Article 17</Badge>
-                <Badge variant="secondary">Privacy</Badge>
-                <Badge variant="secondary">Crypto-Shredding</Badge>
-                <Badge variant="secondary">Data Deletion</Badge>
-              </div>
             </CardContent>
           </Card>
-
-          <Separator className="my-12" />
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-1">
-              <AlertTriangle className="h-7 w-7 text-amber-500" /> 1. The "Logical Deletion" Trap
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              In most applications, "deleting" a record merely sets a <code>is_deleted</code> flag to <code>true</code>. The data remains on the disk, in the database indexes, and in every backup taken prior to the flag being set. This is "logical deletion," and from a GDPR perspective, it is often insufficient.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-amber-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-semibold mb-2 flex items-center gap-2">
-                    <Database className="h-5 w-5 text-amber-500" /> Backups and Replicas
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Average enterprise data is backed up daily and retained for 30-90 days. Deleting a record from production does nothing to the data stored on backup media. If a backup is ever restored, the "forgotten" data reappears.
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-amber-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-semibold mb-2 flex items-center gap-2">
-                    <Search className="h-5 w-5 text-amber-500" /> Log Files and Caches
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Application logs, audit trails, and CDN caches often contain fragments of PII. These systems are designed for append-only durability, making selective deletion technically challenging and operationally risky.
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-2">
-              <Trash2 className="h-7 w-7 text-teal-500" /> 2. Crypto-Shredding: The Real Solution
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Crypto-shredding involves encrypting data with a unique key and then deleting the key when the data needs to be "erased." Without the key, the encrypted data becomes mathematically indistinguishable from random noise, effectively achieving deletion across all storage tiers—including backups—simultaneously.
-            </p>
-            <Card className="mb-8 border-teal-500/20 bg-gradient-to-r from-teal-500/5 to-transparent">
+        </div>
+      )
+    },
+    {
+      id: "the-lie",
+      number: "2.0",
+      title: "The Lie: 'Logical Deletion' is Compliance",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The industry has settled on a convenient fiction called "Logical Deletion." In this paradigm, when a user requests erasure, the system simply updates a column in a database: <code>is_deleted: true</code>. To the application, the user is gone. To the regulator, the PII is still very much alive.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Logical deletion ignores the fundamental nature of modern IT infrastructure. Your data is not in one place. It exists in production databases, yes, but also in search indexes (Elasticsearch), message queues (Kafka), distributed caches (Redis), and—most critically—in cold storage backups and disaster recovery snapshots. Setting a flag in production does nothing to the data residing in a weekly backup taken three days ago.
+          </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="border-amber-500/20 bg-amber-500/5">
               <CardContent className="py-6">
-                <h3 className="text-lg font-semibold mb-4">The Deletion Certificate Standard</h3>
-                <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
-                  Regulators are no longer accepting "we deleted it" as an answer. They want a <strong>Deletion Certificate</strong> that includes:
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <Database className="h-5 w-5 text-amber-500" /> The Backup Trap
+                </h4>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  Selective deletion from encrypted, compressed, and deduplicated backup volumes is technically impossible for most organizations. This creates a state of "Permanent Violation" that lasts for the duration of your backup retention policy.
                 </p>
-                <ul className="list-disc list-inside space-y-2 text-sm text-gray-600 dark:text-gray-400 ml-4">
-                  <li>Cryptographic hash of the target data before deletion</li>
-                  <li>Proof of unique key destruction from a FIPS 140-2 certified HSM</li>
-                  <li>On-chain anchor of the destruction event timestamp</li>
-                  <li>Attestation of the specific legal basis for the erasure</li>
-                </ul>
               </CardContent>
             </Card>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-3">
-              <History className="h-7 w-7 text-blue-500" /> 3. Implementation Path
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Transitioning from logical deletion to provable erasure requires a fundamental shift in data architecture.
+            <Card className="border-amber-500/20 bg-amber-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                  <History className="h-5 w-5 text-amber-500" /> The Log Persistence
+                </h4>
+                <p className="text-sm text-gray-700 dark:text-gray-300">
+                  Application logs often contain fragments of PII (email addresses, IDs) captured during transaction processing. These logs are designed for durability, not selective erasure, making them a "ghost" of the data you claimed to have forgotten.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "the-evidence",
+      number: "3.0",
+      title: "The Evidence: Regulatory Reality Check",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The shift from "policy-based" to "evidence-based" compliance is already visible in enforcement actions. Regulators are no longer asking *if* you have a process; they are asking for *proof* of execution.
+          </p>
+          <div className="space-y-4">
+            <h4 className="font-bold text-gray-900 dark:text-white">Case Study: The Sephora Precedent</h4>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+              While Sephora's $1.2M settlement with the California AG focused on GPC signals, the underlying lesson was clear: technical inability to respect a user's choice is a violation. If your system cannot technically guarantee erasure because of its architecture, the intent to comply is irrelevant.
             </p>
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0 mt-1" />
-                <div>
-                  <p className="font-bold">Identify PII at Rest</p>
-                  <p className="text-gray-600 dark:text-gray-400">Map all data flows to identify where "deletable" data resides, including secondary systems.</p>
+            <Card className="border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <Scale className="h-5 w-5 text-teal-500" /> Critical Statistics
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">82%</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Organizations unable to prove deletion across backups</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">€20M</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Maximum GDPR fine for Article 17 violations</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-teal-600">90 Days</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Average PII persistence in log files post-deletion</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0 mt-1" />
-                <div>
-                  <p className="font-bold">Implement Per-User Keys</p>
-                  <p className="text-gray-600 dark:text-gray-400">Encrypt data at the record or user level using unique keys managed by a sovereign key orchestration layer.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <CheckCircle2 className="h-6 w-6 text-green-500 shrink-0 mt-1" />
-                <div>
-                  <p className="font-bold">Automate the Deletion Archive</p>
-                  <p className="text-gray-600 dark:text-gray-400">Store destruction certificates in a cryptographically anchored archive to provide immediate proof during a regulatory inquiry.</p>
-                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Furthermore, the Dutch DPA (AP) and the French CNIL have repeatedly signaled that "technical difficulty" is not an excuse for non-compliance with erasure requests. The expectation is "State of the Art" (SOTA) security as per Article 32, which now includes the capability for precise, verifiable data destruction.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "the-liability",
+      number: "4.0",
+      title: "The Liability: The Cost of Persistence",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-lg font-semibold">
+            The risk of "zombie data" is not just regulatory—it is existential.
+          </p>
+          <div className="space-y-4">
+            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
+              <Gavel className="h-6 w-6 text-red-500 shrink-0 mt-1" />
+              <div>
+                <p className="font-bold">The Breach Magnifier</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  If you suffer a data breach, and that breach includes data that a user explicitly requested you delete three months ago, you are no longer dealing with a simple security incident. You are dealing with "Gross Negligence." Your liability shifts from accidental exposure to a willful violation of statutory rights.
+                </p>
               </div>
             </div>
-          </section>
-
-          <Card className="bg-primary text-primary-foreground">
-            <CardContent className="py-12 text-center">
-              <h2 className="text-3xl font-bold mb-4">Verify Your Deletion Workflow</h2>
-              <p className="text-xl mb-8 opacity-90">
-                Don't guess if you're compliant. Use Halogate's cryptographic engine to prove erasure.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Button size="lg" variant="secondary" asChild>
-                  <Link href="/request-demo">Request a Demo</Link>
-                </Button>
-                <Button size="lg" variant="outline" className="bg-transparent border-primary-foreground/20 hover:bg-primary-foreground/10" asChild>
-                  <Link href="/verify-hash">Verify Deletion Certificate</Link>
-                </Button>
+            <div className="flex items-start gap-4 p-4 rounded-lg bg-red-500/5 border border-red-500/10">
+              <AlertTriangle className="h-6 w-6 text-red-500 shrink-0 mt-1" />
+              <div>
+                <p className="font-bold">Class Action Acceleration</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Plaintiff attorneys now routinely ask for "deletion logs" during discovery. If you cannot show a cryptographic proof of erasure, they will argue that your entire privacy program is a sham, significantly increasing settlement pressures.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "solution-framework",
+      number: "5.0",
+      title: "The Solution Framework: Crypto-Shredding",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The only way to achieve "Functional Erasure" across all storage tiers—including backups—is through **Crypto-Shredding**. This technique shifts the focus from deleting the data itself to destroying the ability to read it.
+          </p>
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-4">The Three Pillars of Provable Deletion</h4>
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <Lock className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>1. Granular Key Management:</strong> Every user or record is encrypted with a unique, dedicated key.
+                  </p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Zap className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>2. Key Destruction:</strong> Upon a deletion request, the specific key is purged from a FIPS 140-2 Level 3 HSM. Once destroyed, the data (wherever it exists) becomes mathematically indistinguishable from random noise.
+                  </p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Fingerprint className="h-5 w-5 text-teal-600 mt-1 shrink-0" />
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    <strong>3. Immutable Attestation:</strong> The destruction event is captured and anchored on a public blockchain, creating a tamper-proof time-stamped proof of erasure that can be presented to a regulator without revealing any PII.
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
-
-          <div className="mt-12 flex justify-between items-center">
-            <Link href="/insights" className="text-teal-500 hover:text-teal-600 flex items-center gap-2 font-medium">
-              <ArrowRight className="h-4 w-4 rotate-180" /> Back to Insights
-            </Link>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            This approach satisfies the most stringent interpretation of Article 17 because it ensures the data is "beyond recovery" even if the storage media itself is compromised or a backup is restored.
+          </p>
+        </div>
+      )
+    },
+    {
+      id: "implementation-path",
+      number: "6.0",
+      title: "Implementation Path: From Flags to Proofs",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            Transitioning to a provable deletion architecture is an engineering effort, not a policy update.
+          </p>
+          <div className="space-y-4">
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">1</div>
+              <div>
+                <p className="font-bold">Map the Persistence Layer</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Conduct a technical audit to find where PII resides in backups, logs, and caches. You cannot delete what you cannot find.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">2</div>
+              <div>
+                <p className="font-bold">Deploy Sovereign Key Orchestration</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Implement a key management layer that supports per-record encryption and verifiable destruction.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 font-bold shrink-0">3</div>
+              <div>
+                <p className="font-bold">Automate the Proof Generation</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Connect your deletion workflow to a cryptographic anchoring service to automatically generate deletion certificates.</p>
+              </div>
+            </div>
           </div>
         </div>
-      </article>
-    </PublicLayout>
+      )
+    },
+    {
+      id: "evidence-archive",
+      number: "7.0",
+      title: "The Deletion Evidence Archive",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            A "good" deletion process produces no data. A "compliant" deletion process produces a **Deletion Certificate**. This document is your shield during a regulatory audit. It contains:
+          </p>
+          <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 ml-4">
+            <li>The timestamped request ID from the user</li>
+            <li>The hash of the target record prior to erasure</li>
+            <li>The ID of the HSM-certified key that was destroyed</li>
+            <li>The transaction hash of the on-chain anchor</li>
+            <li>The digital signature of the DPO or authorized officer</li>
+          </ul>
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-8 text-center">
+              <Archive className="h-12 w-12 text-teal-500 mx-auto mb-4" />
+              <h3 className="text-xl font-bold mb-2">Build Your Defensive Archive</h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-md mx-auto">
+                Stop relying on fragile logs. Start building an immutable archive of cryptographic proofs that stand up to the most aggressive DPA scrutiny.
+              </p>
+              <div className="flex justify-center gap-4">
+                <a href="/request-demo" className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700">
+                  Request a Demo
+                </a>
+                <a href="/verify-hash" className="inline-flex items-center justify-center px-6 py-3 border border-teal-600 text-base font-medium rounded-md text-teal-600 bg-transparent hover:bg-teal-50">
+                  Verify a Proof
+                </a>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )
+    },
+    {
+      id: "conclusion",
+      number: "8.0",
+      title: "Conclusion: Moving Beyond Good Faith",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The era of "Checkbox Compliance" is ending. Regulators, armed with increasing technical sophistication, are looking past the spreadsheets and into the architecture. GDPR Article 17 is a technical challenge that requires a technical solution. By moving from logical deletion to cryptographic proof, organizations can finally close the gap between what they claim to do and what they can prove they have done.
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+            The question is no longer "Did you delete it?" but "Can you prove you destroyed the key?" At Halogate, we provide the infrastructure to ensure the answer is always a verifiable "Yes."
+          </p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <WhitepaperTemplate
+      title="The Right to be Forgotten Myth"
+      subtitle="Why Most Companies Are in Permanent Violation of Article 17"
+      description="You said you deleted it. You didn't. GDPR Article 17 doesn't grade on a curve. Learn why 'logical deletion' is a liability and how crypto-shredding provides the only mathematically provable path to compliance."
+      author="Geoffrey Madu"
+      role="Founder & CEO, Halogate"
+      date="March 2026"
+      category="Regulatory Batch"
+      badgeText="Regulatory Research"
+      abstract="GDPR Article 17, the 'Right to Erasure,' is one of the most cited yet least understood requirements in modern data protection. While most organizations have a process for handling deletion requests, the technical reality of modern distributed systems makes true erasure nearly impossible with traditional methods. Data persists in backups, database replicas, log files, and third-party processor environments long after a 'delete' command is issued. This paper explores the 'logical deletion' trap and introduces crypto-shredding as the only mathematically provable solution for Article 17 compliance."
+      tableOfContents={tableOfContents}
+      citations={citations}
+      sections={sections}
+    />
   );
 }

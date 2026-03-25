@@ -1,16 +1,13 @@
-import { useEffect } from "react";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { PublicLayout } from "@/components/public/PublicLayout";
+import { useEffect } from "react";
 import {
-  FileText,
-  Clock,
-  Calendar,
-  ShieldCheck,
-  Zap,
+  ArrowRight,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
   Lock,
   Search,
   Hash,
@@ -21,234 +18,337 @@ import {
   Scale,
   EyeOff,
   UserCheck,
-  Shield
+  Zap,
+  FileText,
+  Clock,
+  Landmark,
+  Gavel,
+  ShieldAlert,
+  Fingerprint,
+  Link2,
 } from "lucide-react";
 
 export default function InsightZeroKnowledgeAudit() {
   useEffect(() => {
-    document.title = "The Zero-Knowledge Audit: Proving Compliance Without Exposing PII | Halogate Insights";
-    const descriptionContent = "Proving compliance without exposing sensitive data is the future of GRC. Learn how Zero-Knowledge proofs and Merkle trees enable the ZK-Audit framework.";
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", descriptionContent);
-    } else {
-      const meta = document.createElement("meta");
-      meta.name = "description";
-      meta.content = descriptionContent;
-      document.head.appendChild(meta);
-    }
+    const title = "The Zero-Knowledge Audit: Proving Compliance Without Exposing PII";
+    const description = "Proving compliance without exposing sensitive data is the future of GRC. Learn how Zero-Knowledge proofs and Merkle trees enable the ZK-Audit framework.";
+    const url = "https://halogate.io/insights/zero-knowledge-audit";
+    const image = "/og-insights.jpg";
+
+    document.title = `${title} | Halogate`;
+
+    const setMetaTag = (property: string, content: string, isProperty = true) => {
+      const attr = isProperty ? 'property' : 'name';
+      let meta = document.querySelector(`meta[${attr}="${property}"]`);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', content);
+    };
+
+    setMetaTag('og:title', title);
+    setMetaTag('og:description', description);
+    setMetaTag('og:type', 'article');
+    setMetaTag('og:url', url);
+    setMetaTag('og:image', image);
+    setMetaTag('og:site_name', 'Halogate');
+    setMetaTag('twitter:card', 'summary_large_image', false);
+    setMetaTag('twitter:title', title, false);
+    setMetaTag('twitter:description', description, false);
+    setMetaTag('twitter:image', image, false);
+    setMetaTag('description', description, false);
+
+    return () => { document.title = 'Halogate'; };
   }, []);
 
-  return (
-    <PublicLayout
-      breadcrumbs={[
-        { label: "Insights", href: "/insights" },
-        { label: "The Zero-Knowledge Audit" },
-      ]}
-    >
-      <article className="py-16 px-4 sm:px-6" data-testid="whitepaper-zero-knowledge-audit">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-12">
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="bg-teal-500/10 text-teal-500 border-teal-500/20">
-                <FileText className="mr-1 h-3 w-3" /> Research Whitepaper
-              </Badge>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Clock className="h-3 w-3" /> 20 min read
-              </span>
-              <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-                <Calendar className="h-3 w-3" /> March 2026
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="text-whitepaper-title">
-              The Zero-Knowledge Audit: Proving You're Compliant Without Exposing a Single PII Record
-            </h1>
-            <p className="text-2xl text-gray-600 dark:text-gray-400 mb-4" data-testid="text-whitepaper-subtitle">
-              GDPR says prove everything. Privacy says reveal nothing. Cryptography says: both are possible.
-            </p>
-            <p className="text-lg text-gray-500 dark:text-gray-400 italic">
-              "The most secure data is the data you never have to share."
-            </p>
+  const tableOfContents = [
+    { number: "1.0", title: "The Compliance-Privacy Paradox", id: "paradox" },
+    { number: "2.0", title: "The Lie: Auditing Requires Access", id: "the-lie" },
+    { number: "3.0", title: "The Evidence: PII Exposure in Traditional Audits", id: "evidence" },
+    { number: "4.0", title: "The Liability: The Risk of the 'Auditor Copy'", id: "liability" },
+    { number: "5.0", title: "The Solution: The ZK-Audit Framework", id: "solution-framework" },
+    { number: "6.0", title: "Technical Pillars: Commitments and Range Proofs", id: "pillars" },
+    { number: "7.0", title: "GDPR Alignment: Privacy by Design", id: "gdpr" },
+    { number: "8.0", title: "Implementation Path: From Logs to Proofs", id: "implementation" },
+    { number: "9.0", title: "Conclusion: The End of Sampling", id: "conclusion" },
+  ];
+
+  const citations = [
+    {
+      title: "GDPR Article 25: Data Protection by Design and by Default",
+      url: "https://gdpr-info.eu/art-25-gdpr/",
+      description: "Mandates that organizations implement technical measures that give effect to data protection principles.",
+    },
+    {
+      title: "Zero-Knowledge Proofs (ZKP) - A Technical Overview (NIST)",
+      url: "https://csrc.nist.gov/glossary/term/zero_knowledge_proof",
+      description: "NIST definition and security properties of ZKPs for cryptographic verification.",
+    },
+    {
+      title: "EU AI Act (Regulation 2024/1689) - Transparency Obligations",
+      url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
+      description: "New transparency requirements for AI systems that can be satisfied via ZK-Audits.",
+    },
+    {
+      title: "ENISA Guidelines on Cryptographic Mechanisms",
+      url: "https://www.enisa.europa.eu/publications/cryptographic-mechanisms-recommendations-2024",
+      description: "Recommendations for using advanced cryptography (including ZKPs) in financial and data protection contexts.",
+    },
+    {
+      title: "Schrems II Decision (C-311/18) - Data Transfer Impacts",
+      url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62018CJ0311",
+      description: "Reinforces the need for technical measures that prevent unauthorized access during data transfers.",
+    },
+  ];
+
+  const sections = [
+    {
+      id: "paradox",
+      number: "1.0",
+      title: "The Compliance-Privacy Paradox",
+      content: (
+        <div className="space-y-6">
+          <Card className="border-teal-500/20 bg-teal-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <Shield className="h-5 w-5 text-teal-500" /> The Hook
+              </h4>
+              <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">"GDPR says prove everything. Privacy says reveal nothing. Cryptography says: both are possible. The most secure data is the data you never have to share."</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">— Geoffrey Madu, Founder & CEO, Halogate</p>
+            </CardContent>
+          </Card>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">For decades, the Tension between regulatory accountability and data privacy has been a zero-sum game. To prove compliance, an organization must expose its data. To protect privacy, it must hide its data. This "Compliance-Privacy Paradox" has forced organizations to choose between regulatory risk and security risk, often resulting in expensive, manual compromises that satisfy neither.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Traditional auditing relies on direct inspection. An auditor picks a sample of records, views the raw PII (names, birthdates, addresses), and verifies the process. This act of "sampling" is a double failure: it provides only statistical assurance (missing 95% of the data), while simultaneously creating a new breach surface area by putting raw PII onto auditor laptops and into external portals.</p>
+        </div>
+      ),
+    },
+    {
+      id: "the-lie",
+      number: "2.0",
+      title: "The Lie: Auditing Requires Access",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The GRC industry is built on a fundamental lie: that the only way to audit a process is to see the data that passed through it. This lie is profitable for consultants but disastrous for security. It perpetuates a model of "compliance theater" where the goal is to satisfy an auditor's checklist rather than to actually secure the data.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">In reality, modern cryptography has made this model obsolete. Zero-Knowledge Proofs (ZKPs) allow a "Prover" to convince a "Verifier" that a statement is true without revealing anything else. You can prove a customer is over 18 without knowing their birthdate. You can prove a transaction did not involve a sanctioned entity without knowing the transaction amount. To continue sharing raw PII with auditors is an admission of technical debt, not a standard of professional practice.</p>
+        </div>
+      ),
+    },
+    {
+      id: "evidence",
+      number: "3.0",
+      title: "The Evidence: PII Exposure in Traditional Audits",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The risks of traditional auditing are documented in the rising count of "Third-Party Breaches." In 2024, multiple healthcare providers were forced to notify millions of patients because their data was stolen from the servers of a "compliance partner." These partners were not the target; they were merely the weakest link in the chain of trust.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <Card className="border-red-500/20 bg-red-500/5">
+              <CardContent className="py-6">
+                <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
+                  <EyeOff className="h-5 w-5 text-red-500" /> Traditional Audit Risk
+                </h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Exposure of PII to third parties, increased breach surface area, and reliance on sampling which can miss systemic failures.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="border-green-500/20 bg-green-500/5">
+              <CardContent className="py-6">
+                <h3 className="font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white text-sm">
+                  <UserCheck className="h-5 w-5 text-green-500" /> ZK-Audit Solution
+                </h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Mathematical proof of compliance across 100% of records without exposing a single data field to the auditor.
+                </p>
+              </CardContent>
+            </Card>
           </div>
-
-          <Card className="my-12 border-teal-500/30 bg-gradient-to-r from-teal-500/5 to-cyan-500/5">
-            <CardContent className="py-8">
-              <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Abstract</h2>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                The tension between regulatory accountability and data privacy is reaching a breaking point. Organizations are caught between GDPR's requirement to demonstrate compliance and the inherent risk of exposing sensitive data to third-party auditors and regulators.
-              </p>
-              <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
-                This whitepaper proposes the "Zero-Knowledge Audit" (ZK-Audit) framework. By leveraging Zero-Knowledge proofs (ZKP), Merkle trees, and cryptographic commitment schemes, organizations can satisfy the standard of proof required by regulators without revealing any underlying Personally Identifiable Information (PII). We explore the technical foundations of range proofs, selective disclosure, and how this architecture future-proofs compliance against emerging privacy regulations.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Badge variant="secondary">ZK-Proofs</Badge>
-                <Badge variant="secondary">Privacy Engineering</Badge>
-                <Badge variant="secondary">GDPR</Badge>
-                <Badge variant="secondary">Merkle Trees</Badge>
-                <Badge variant="secondary">Commitment Schemes</Badge>
-                <Badge variant="secondary">Audit Innovation</Badge>
-              </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">Furthermore, traditional audits are point-in-time snapshots. They tell you that you were compliant on the day the auditor looked, but they say nothing about the 364 days between audits. This "static compliance" is a liability that provides a false sense of security while leaving the organization exposed to real-time threats.</p>
+        </div>
+      ),
+    },
+    {
+      id: "liability",
+      number: "4.0",
+      title: "The Liability: The Risk of the 'Auditor Copy'",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The "Auditor Copy" is a ticking time bomb. Every spreadsheet, every screenshot, and every database export you provide to an auditor is a new liability. If that auditor is breached, YOU are still the data controller under GDPR. YOU are the one who will face the fines, the class-action lawsuits, and the damage to your reputation.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">For the CISO, this is a personal liability. Boards of Directors are no longer accepting "we passed our audit" as a defense after a breach. They are asking: "If we passed the audit, why were we vulnerable?" The answer is usually that the audit was based on a flawed sample or that the evidence sharing itself created the vulnerability. In 2026, relying on a trust-based audit is a career-ending decision.</p>
+          <Card className="border-amber-500/20 bg-amber-500/5">
+            <CardContent className="py-6">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2 text-sm">
+                <Gavel className="h-5 w-5 text-amber-500" /> Regulatory Scrutiny
+              </h4>
+              <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">Regulators are increasingly questioning the validity of "third-party attestations" that are not backed by cryptographic proof. The EU AI Act specifically calls for "verifiable transparency," a standard that cannot be met by traditional manual auditing methods.</p>
             </CardContent>
           </Card>
-
-          <Separator className="my-12" />
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-1">
-              <Scale className="h-7 w-7 text-teal-500" /> 1. The Compliance-Privacy Paradox
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              For decades, the "gold standard" of auditing has been direct inspection. An auditor sits in a room (physical or virtual) and looks at records. If you claim to have 1,000 customers with valid KYC, the auditor picks 50 and looks at their passports. 
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card className="border-red-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <EyeOff className="h-5 w-5 text-red-500" /> Traditional Audit Risk
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Exposure of PII to third parties, increased breach surface area, and reliance on sampling which can miss systemic failures.
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border-green-500/20">
-                <CardContent className="py-6">
-                  <h3 className="font-bold mb-2 flex items-center gap-2">
-                    <UserCheck className="h-5 w-5 text-green-500" /> ZK-Audit Solution
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Mathematical proof of compliance across 100% of records without exposing a single data field to the auditor.
-                  </p>
-                </CardContent>
-              </Card>
+        </div>
+      ),
+    },
+    {
+      id: "solution-framework",
+      number: "5.0",
+      title: "The Solution: The ZK-Audit Framework",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The Zero-Knowledge Audit (ZK-Audit) framework replaces trust with mathematical proof. It allows organizations to demonstrate 100% compliance across 100% of their data, in real-time, without exposing a single bit of raw PII to the auditor.</p>
+          <div className="space-y-4">
+            <h4 className="font-bold text-gray-900 dark:text-white text-sm">Pillars of the ZK-Audit</h4>
+            <div className="space-y-3">
+              {[
+                { title: "Commitment Schemes", desc: "Organizations commit to their data state using hashes, ensuring they cannot change records after the fact.", icon: Hash },
+                { title: "Zero-Knowledge Proofs", desc: "Technical proofs (zk-SNARKs or STARKs) are generated to verify statements about the data without revealing the data.", icon: Zap },
+                { title: "Merkle Aggregation", desc: "Proofs for individual records are aggregated into a single verifiable root hash anchored to a blockchain.", icon: GitBranch },
+              ].map((pillar) => (
+                <div key={pillar.title} className="flex gap-4 p-4 rounded-lg bg-teal-500/5 border border-teal-500/20">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-500"><pillar.icon className="h-4 w-4" /></div>
+                  <div>
+                    <div className="font-semibold text-gray-900 dark:text-white text-sm">{pillar.title}</div>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{pillar.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-2">
-              <Lock className="h-7 w-7 text-blue-500" /> 2. Cryptographic Commitment Schemes
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              At the heart of the ZK-Audit is the "Commitment." A commitment allows you to "lock" a value in a way that you cannot change it later, but without revealing what the value is.
-            </p>
-            <div className="space-y-4 mb-8">
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
-                <h4 className="font-bold mb-1">Pedersen Commitments</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Used frequently in privacy coins, these allow for "Homomorphic Encryption" — where you can perform math (like summing customer balances) on encrypted data to prove a total without knowing the individual amounts.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
-                <h4 className="font-bold mb-1">Hash-Based Commitments</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  The simplest form of commitment. By hashing a document with a "salt" (random value), you create a permanent anchor that can be verified later.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-3">
-              <Zap className="h-7 w-7 text-amber-500" /> 3. ZK-Proofs in Compliance Context
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              Zero-Knowledge Proofs allow a "Prover" (the company) to convince a "Verifier" (the auditor) that a statement is true without revealing anything else.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <Card>
-                <CardContent className="py-6">
-                  <h4 className="font-bold mb-2">Range Proofs</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Prove a customer is over 18 without revealing their actual birthdate. Essential for age-gated services and financial compliance.
-                  </p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="py-6">
-                  <h4 className="font-bold mb-2">Membership Proofs</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Prove a transaction is part of a sanctioned-screened set without revealing the transaction details.
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-4">
-              <Database className="h-7 w-7 text-purple-500" /> 4. Merkle Trees for Selective Disclosure
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              By combining ZKPs with Merkle trees, organizations achieve "Selective Disclosure." You can prove the integrity of a massive dataset (the tree root) and then surgically reveal only the specific proofs needed for a particular audit query.
-            </p>
-            <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-              This architecture is particularly powerful for cross-border compliance. A US regulator can be shown proof of US-customer compliance without ever having "sight" of EU-customer PII, thus preventing accidental GDPR violations during a US audit.
-            </p>
-          </section>
-
-          <section className="mb-16">
-            <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" data-testid="heading-section-5">
-              <Globe className="h-7 w-7 text-indigo-500" /> 5. Implementation Path
-            </h2>
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <ChevronRight className="h-5 w-5 text-indigo-500 shrink-0 mt-1" />
-                <p className="text-gray-700 dark:text-gray-300"><b>Step 1:</b> Replace raw data exports with cryptographically salted hashes.</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <ChevronRight className="h-5 w-5 text-indigo-500 shrink-0 mt-1" />
-                <p className="text-gray-700 dark:text-gray-300"><b>Step 2:</b> Implement a Merkle-based evidence ledger for all compliance activities.</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <ChevronRight className="h-5 w-5 text-indigo-500 shrink-0 mt-1" />
-                <p className="text-gray-700 dark:text-gray-300"><b>Step 3:</b> Deploy a ZK-Verifier portal for auditors to check proofs independently.</p>
-              </div>
-              <div className="flex items-start gap-4">
-                <ChevronRight className="h-5 w-5 text-indigo-500 shrink-0 mt-1" />
-                <p className="text-gray-700 dark:text-gray-300"><b>Step 4:</b> Obtain "Audit-Ready" certification for your ZK-Evidence layer.</p>
-              </div>
-            </div>
-          </section>
-
-          <Card className="my-16 bg-primary text-primary-foreground">
-            <CardContent className="py-12 text-center">
-              <h2 className="text-3xl font-bold mb-4">Ready for the Zero-Knowledge Future?</h2>
-              <p className="text-xl mb-8 opacity-90">
-                Join the vanguard of organizations proving compliance without compromising privacy.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link href="/request-demo">
-                  <Button size="lg" variant="secondary" data-testid="button-request-demo">
-                    Request ZK-Audit Consultation
-                  </Button>
-                </Link>
-                <Link href="/verify-hash">
-                  <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20" data-testid="button-verify-integrity">
-                    See the Verifier in Action
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="flex justify-between items-center mt-12 pt-8 border-t">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center">
-                <Shield className="h-6 w-6 text-gray-400" />
-              </div>
-              <div>
-                <p className="font-bold">Geoffrey Madu</p>
-                <p className="text-sm text-gray-500">Founder & CEO, Halogate</p>
-              </div>
-            </div>
-            <Link href="/insights">
-              <Button variant="ghost" className="gap-2">
-                <ArrowLeft className="h-4 w-4" /> Back to Insights
-              </Button>
-            </Link>
           </div>
         </div>
-      </article>
-    </PublicLayout>
+      ),
+    },
+    {
+      id: "pillars",
+      number: "6.0",
+      title: "Technical Pillars: Commitments and Range Proofs",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The ZK-Audit is built on advanced cryptographic primitives that have moved from academia to enterprise production. These primitives allow for "Selective Disclosure"—sharing exactly what is needed for verification and nothing more.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Range Proofs</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Prove a value falls within a certain range (e.g., 'Age > 18' or 'Balance < $10,000') without revealing the actual value.</p>
+                <ul className="space-y-2">
+                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Bulletproofs / SNARKs</li>
+                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> Homomorphic encryption properties</li>
+                  <li className="flex items-center gap-2 text-[10px] text-teal-500"><CheckCircle2 className="h-3 w-3" /> High-performance verification</li>
+                </ul>
+              </CardContent>
+            </Card>
+            <Card className="border-teal-500/30 bg-teal-500/5">
+              <CardContent className="py-6">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-4 text-sm">Membership Proofs</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Prove that a specific record is part of a sanctioned-screened set without revealing the record itself.</p>
+                <ul className="space-y-2">
+                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Merkle inclusion proofs</li>
+                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Bitcoin anchoring for temporal validity</li>
+                  <li className="flex items-center gap-2 text-[10px] text-green-500"><CheckCircle2 className="h-3 w-3" /> Non-repudiation of state</li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">By utilizing these tools, the ZK-Audit provides a "Verification Portal" for auditors. The auditor enters a query, the ZK-Audit generates a proof, and the auditor verifies that proof against the public anchor. They never see the data, yet they are more certain of the result than they ever were with manual sampling.</p>
+        </div>
+      ),
+    },
+    {
+      id: "gdpr",
+      number: "7.0",
+      title: "GDPR Alignment: Privacy by Design",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">GDPR Article 25 mandates "Privacy by Design and by Default." The ZK-Audit is the ultimate realization of this principle. It transforms compliance from an administrative burden into an architectural feature.</p>
+          <div className="space-y-3">
+            {[
+              { title: "Data Minimization", desc: "No PII is shared during the audit process, satisfying Article 5(1)(c).", icon: EyeOff },
+              { title: "Storage Limitation", desc: "The auditor does not need to store copies of your data, satisfying Article 5(1)(e).", icon: Database },
+              { title: "Accountability", desc: "Every control event is cryptographically anchored, providing a continuous, immutable audit trail.", icon: Landmark },
+            ].map((item) => (
+              <div key={item.title} className="flex gap-4 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500"><item.icon className="h-3 w-3" /></div>
+                <div>
+                  <div className="font-semibold text-gray-900 dark:text-white text-xs">{item.title}</div>
+                  <p className="text-[10px] text-gray-600 dark:text-gray-400 mt-0.5">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "implementation",
+      number: "8.0",
+      title: "Implementation Path: From Logs to Proofs",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The transition to a ZK-Audit is a journey toward technical maturity. It begins with identifying high-risk data flows and augmenting them with cryptographic commitments.</p>
+          <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              {[
+                { step: "1. Hash Commitments", desc: "Implement hashing for all compliance-relevant logs and database records.", icon: Hash },
+                { step: "2. Merkle Anchoring", desc: "Aggregate hashes into Merkle trees and anchor roots to a public blockchain.", icon: GitBranch },
+                { step: "3. Proof Generation", desc: "Deploy ZK-Provers to generate range and membership proofs for auditor queries.", icon: Zap },
+                { step: "4. Continuous Verification", desc: "Move from point-in-time audits to a state of real-time, continuous proof.", icon: Clock },
+              ].map((item) => (
+                <div key={item.step} className="p-4 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-white/10">
+                  <h5 className="font-bold text-gray-900 dark:text-white text-sm mb-1 flex items-center gap-2">
+                    <item.icon className="h-4 w-4 text-teal-500" /> {item.step}
+                  </h5>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "conclusion",
+      number: "9.0",
+      title: "Conclusion: The End of Sampling",
+      content: (
+        <div className="space-y-6">
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">The ZK-Audit represents the end of the era of "sampling" and the beginning of the era of "certainty." It allows organizations to be radically transparent with regulators while remaining radically private with their data. This is not just a cryptographic advancement; it is a business revolution that eliminates the single biggest source of risk in the modern compliance stack.</p>
+          <p className="text-gray-600 dark:text-gray-400 leading-relaxed">At Halogate, we believe that the only way to secure the autonomous enterprise of 2026 is to build it on a foundation of proof. The ZK-Audit is that foundation. Don't wait for your next audit to fail or your next compliance partner to be breached. Start building your Zero-Knowledge future today.</p>
+          <div className="flex flex-col sm:flex-row gap-4 mt-8">
+            <Card className="flex-1 border-teal-500/20 bg-teal-500/5">
+              <CardContent className="py-6 text-center">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Request Demo</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">See how Halogate implements the ZK-Audit framework for the world's most regulated firms.</p>
+                <a href="/request-demo" className="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-semibold text-sm">
+                  Book a Consultation <ArrowRight className="h-4 w-4" />
+                </a>
+              </CardContent>
+            </Card>
+            <Card className="flex-1 border-blue-500/20 bg-blue-500/5">
+              <CardContent className="py-6 text-center">
+                <h4 className="font-bold text-gray-900 dark:text-white mb-2">Verify Proof</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">Visit the Verifier and see how ZK-Proofs replace vendor promises live.</p>
+                <a href="/verify-hash" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-semibold text-sm">
+                  Try the Verifier <ArrowRight className="h-4 w-4" />
+                </a>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <WhitepaperTemplate
+      title="The Zero-Knowledge Audit: Proving You're Compliant Without Exposing a Single PII Record"
+      subtitle="GDPR says prove everything. Privacy says reveal nothing. Cryptography says: both are possible."
+      author="Geoffrey Madu"
+      role="Founder & CEO, Halogate"
+      date="March 2026"
+      readTime="20 min read"
+      abstract="The tension between regulatory accountability and data privacy is reaching a breaking point. Organizations are caught between GDPR's requirement to demonstrate compliance and the inherent risk of exposing sensitive data to third-party auditors and regulators. This whitepaper proposes the 'Zero-Knowledge Audit' (ZK-Audit) framework. By leveraging Zero-Knowledge proofs (ZKP), Merkle trees, and cryptographic commitment schemes, organizations can satisfy the standard of proof required by regulators without revealing any underlying Personally Identifiable Information (PII)."
+      tableOfContents={tableOfContents}
+      sections={sections}
+      citations={citations}
+      category="Cryptographic Truth"
+      tags={["ZK-Proofs", "Privacy Engineering", "GDPR", "Merkle Trees", "Commitment Schemes"]}
+    />
   );
 }
