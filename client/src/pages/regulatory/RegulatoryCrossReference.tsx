@@ -36,8 +36,23 @@ import {
  Scale,
  FileText,
  ArrowRight,
- Info} from "lucide-react";
-import type { RegulatoryCrossReference } from "@shared/schema";
+ ArrowLeftRight,
+ Info,
+ Zap} from "lucide-react";
+import type { RegulatoryCrossReference, CrossFrameworkMapping } from "@shared/schema";
+
+type MappingStrength = "strong" | "moderate" | "weak";
+
+const strengthConfig: Record<MappingStrength, { label: string; className: string }> = {
+  strong:   { label: "Strong",   className: "bg-green-600 dark:bg-green-700 text-white" },
+  moderate: { label: "Moderate", className: "bg-blue-500 dark:bg-blue-600 text-white" },
+  weak:     { label: "Weak",     className: "bg-amber-500 dark:bg-amber-600 text-white" },
+};
+
+function StrengthBadge({ strength }: { strength: string }) {
+  const cfg = strengthConfig[strength as MappingStrength] ?? strengthConfig.weak;
+  return <Badge className={`${cfg.className} gap-1`} data-testid={`badge-strength-${strength}`}><Zap className="h-3 w-3" />{cfg.label}</Badge>;
+}
 
 type EquivalenceLevel = "exact" | "substantial" | "partial" | "none";
 
@@ -128,8 +143,28 @@ export default function RegulatoryCrossReference() {
  const [equivalenceFilter, setEquivalenceFilter] = useState<string>("all");
  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
+ // Control Mappings tab state
+ const [cmSourceFw, setCmSourceFw] = useState<string>("all");
+ const [cmTargetFw, setCmTargetFw] = useState<string>("all");
+ const [cmStrength, setCmStrength] = useState<string>("all");
+ const [cmSearch, setCmSearch] = useState("");
+
  const { data: crossReferences, isLoading } = useQuery<RegulatoryCrossReference[]>({
  queryKey: ["/api/enterprise/cross-references"]});
+
+ const { data: availableFrameworks = [] } = useQuery<string[]>({
+   queryKey: ["/api/cross-framework-mappings/frameworks"],
+ });
+
+ const cmParams = new URLSearchParams();
+ if (cmSourceFw !== "all") cmParams.set("sourceFramework", cmSourceFw);
+ if (cmTargetFw !== "all") cmParams.set("targetFramework", cmTargetFw);
+ if (cmStrength !== "all") cmParams.set("strength", cmStrength);
+ const cmQueryString = cmParams.toString();
+
+ const { data: controlMappings = [], isLoading: cmLoading } = useQuery<CrossFrameworkMapping[]>({
+   queryKey: [`/api/cross-framework-mappings${cmQueryString ? `?${cmQueryString}` : ""}`],
+ });
 
  const uniqueSourceRegulations = useMemo(() => {
  if (!crossReferences) return [];
@@ -203,6 +238,27 @@ export default function RegulatoryCrossReference() {
  return { sourceReqs, targetRegs, matrix };
  }, [crossReferences, uniqueTargetRegulations]);
 
+ const filteredControlMappings = useMemo(() => {
+   if (!controlMappings.length) return [];
+   const q = cmSearch.toLowerCase();
+   return controlMappings.filter(m =>
+     !q ||
+     m.sourceControlId.toLowerCase().includes(q) ||
+     m.targetControlId.toLowerCase().includes(q) ||
+     m.sourceFramework.toLowerCase().includes(q) ||
+     m.targetFramework.toLowerCase().includes(q) ||
+     (m.notes ?? "").toLowerCase().includes(q)
+   );
+ }, [controlMappings, cmSearch]);
+
+ const cmStats = useMemo(() => {
+   const total = filteredControlMappings.length;
+   const strong   = filteredControlMappings.filter(m => m.mappingStrength === "strong").length;
+   const moderate = filteredControlMappings.filter(m => m.mappingStrength === "moderate").length;
+   const weak     = filteredControlMappings.filter(m => m.mappingStrength === "weak").length;
+   return { total, strong, moderate, weak };
+ }, [filteredControlMappings]);
+
  const toggleExpanded = (id: string) => {
  setExpandedIds(prev => {
  const next = new Set(prev);
@@ -240,7 +296,7 @@ export default function RegulatoryCrossReference() {
  </SelectContent> </Select> <Select value={targetFilter} onValueChange={setTargetFilter}> <SelectTrigger className="w-[180px]" data-testid="select-target-regulation"> <SelectValue placeholder="Target Regulation" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Targets</SelectItem> {uniqueTargetRegulations.map(reg => (
  <SelectItem key={reg} value={reg}>{reg}</SelectItem> ))}
  </SelectContent> </Select> <Select value={equivalenceFilter} onValueChange={setEquivalenceFilter}> <SelectTrigger className="w-[180px]" data-testid="select-equivalence-level"> <SelectValue placeholder="Equivalence Level" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Levels</SelectItem> <SelectItem value="exact">Exact</SelectItem> <SelectItem value="substantial">Substantial</SelectItem> <SelectItem value="partial">Partial</SelectItem> <SelectItem value="none">None</SelectItem> </SelectContent> </Select> </div> </CardContent> </Card> <Tabs defaultValue="list" className="w-full"> <TabsList data-testid="tabs-view"> <TabsTrigger value="list" data-testid="tab-list-view"> <List className="h-4 w-4 mr-2" /> List View
- </TabsTrigger> <TabsTrigger value="matrix" data-testid="tab-matrix-view"> <Grid3X3 className="h-4 w-4 mr-2" /> Matrix View
+ </TabsTrigger> <TabsTrigger value="matrix" data-testid="tab-matrix-view"> <Grid3X3 className="h-4 w-4 mr-2" /> Matrix View</TabsTrigger> <TabsTrigger value="control-mappings" data-testid="tab-control-mappings"> <ArrowLeftRight className="h-4 w-4 mr-2" /> Control Mappings
  </TabsTrigger> </TabsList> <TabsContent value="list" className="mt-6"> {filteredCrossReferences.length === 0 ? (
  <Card> <CardContent className="flex flex-col items-center justify-center py-12"> <Scale className="h-12 w-12 text-muted-foreground mb-4" /> <h3 className="text-lg font-medium mb-2"> {crossReferences?.length === 0 ? "Loading Cross-References..." : "No Cross-References Found"}
  </h3> <p className="text-muted-foreground text-center"> {crossReferences?.length === 0 
@@ -278,7 +334,147 @@ export default function RegulatoryCrossReference() {
  </TableRow> ))}
  </TableBody> </Table> </CardContent> </Card> )}
  
- <Card className="mt-4"> <CardHeader> <CardTitle className="text-sm">Legend</CardTitle> </CardHeader> <CardContent> <div className="flex flex-wrap gap-4"> <div className="flex items-center gap-2"> <EquivalenceBadge level="exact" /> <span className="text-sm text-muted-foreground">Requirements are equivalent</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="substantial" /> <span className="text-sm text-muted-foreground">Mostly equivalent with minor differences</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="partial" /> <span className="text-sm text-muted-foreground">Some overlap but significant differences</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="none" /> <span className="text-sm text-muted-foreground">No equivalent requirement</span> </div> </div> </CardContent> </Card> </TabsContent> </Tabs> {Object.keys(statistics.byRegulation).length > 0 && (
+ <Card className="mt-4"> <CardHeader> <CardTitle className="text-sm">Legend</CardTitle> </CardHeader> <CardContent> <div className="flex flex-wrap gap-4"> <div className="flex items-center gap-2"> <EquivalenceBadge level="exact" /> <span className="text-sm text-muted-foreground">Requirements are equivalent</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="substantial" /> <span className="text-sm text-muted-foreground">Mostly equivalent with minor differences</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="partial" /> <span className="text-sm text-muted-foreground">Some overlap but significant differences</span> </div> <div className="flex items-center gap-2"> <EquivalenceBadge level="none" /> <span className="text-sm text-muted-foreground">No equivalent requirement</span> </div> </div> </CardContent> </Card> </TabsContent>
+
+        {/* ── Control Mappings Tab ─────────────────────────────────── */}
+        <TabsContent value="control-mappings" className="mt-6 space-y-6" data-testid="tab-content-control-mappings">
+          {/* Stats row */}
+          <div className="grid gap-4 sm:grid-cols-4">
+            <Card data-testid="cm-stat-total">
+              <CardHeader className="pb-2">
+                <CardDescription>Total Mappings</CardDescription>
+                <CardTitle className="text-3xl">{cmStats.total}</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card data-testid="cm-stat-strong">
+              <CardHeader className="pb-2">
+                <CardDescription className="flex items-center gap-2"><Zap className="h-4 w-4 text-green-600" />Strong</CardDescription>
+                <CardTitle className="text-3xl text-green-600">{cmStats.strong}</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card data-testid="cm-stat-moderate">
+              <CardHeader className="pb-2">
+                <CardDescription className="flex items-center gap-2"><Zap className="h-4 w-4 text-blue-500" />Moderate</CardDescription>
+                <CardTitle className="text-3xl text-blue-500">{cmStats.moderate}</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card data-testid="cm-stat-weak">
+              <CardHeader className="pb-2">
+                <CardDescription className="flex items-center gap-2"><Zap className="h-4 w-4 text-amber-500" />Weak</CardDescription>
+                <CardTitle className="text-3xl text-amber-500">{cmStats.weak}</CardTitle>
+              </CardHeader>
+            </Card>
+          </div>
+
+          {/* Filters */}
+          <Card>
+            <CardHeader><CardTitle className="text-base">Filters</CardTitle></CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-4">
+                <div className="relative flex-1 min-w-[200px]">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search control IDs or notes..."
+                    value={cmSearch}
+                    onChange={e => setCmSearch(e.target.value)}
+                    className="pl-9"
+                    data-testid="cm-input-search"
+                  />
+                </div>
+                <Select value={cmSourceFw} onValueChange={setCmSourceFw}>
+                  <SelectTrigger className="w-[180px]" data-testid="cm-select-source"><SelectValue placeholder="Source Framework" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sources</SelectItem>
+                    {availableFrameworks.map(fw => <SelectItem key={fw} value={fw}>{fw}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={cmTargetFw} onValueChange={setCmTargetFw}>
+                  <SelectTrigger className="w-[180px]" data-testid="cm-select-target"><SelectValue placeholder="Target Framework" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Targets</SelectItem>
+                    {availableFrameworks.map(fw => <SelectItem key={fw} value={fw}>{fw}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={cmStrength} onValueChange={setCmStrength}>
+                  <SelectTrigger className="w-[160px]" data-testid="cm-select-strength"><SelectValue placeholder="Strength" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Strengths</SelectItem>
+                    <SelectItem value="strong">Strong</SelectItem>
+                    <SelectItem value="moderate">Moderate</SelectItem>
+                    <SelectItem value="weak">Weak</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Mappings table */}
+          {cmLoading ? (
+            <div className="space-y-2">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full" />)}</div>
+          ) : filteredControlMappings.length === 0 ? (
+            <Card><CardContent className="flex flex-col items-center justify-center py-12">
+              <ArrowLeftRight className="h-12 w-12 text-muted-foreground mb-4" />
+              <h3 className="text-lg font-medium mb-2">No Mappings Found</h3>
+              <p className="text-sm text-muted-foreground">Try adjusting the framework or strength filters.</p>
+            </CardContent></Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardDescription data-testid="cm-results-count">
+                  Showing {filteredControlMappings.length} control mapping{filteredControlMappings.length !== 1 ? "s" : ""}
+                  {(cmSourceFw !== "all" || cmTargetFw !== "all") && (
+                    <span className="ml-1">
+                      {cmSourceFw !== "all" ? `from ${cmSourceFw}` : ""}
+                      {cmSourceFw !== "all" && cmTargetFw !== "all" ? " → " : ""}
+                      {cmTargetFw !== "all" ? `to ${cmTargetFw}` : ""}
+                    </span>
+                  )}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table data-testid="cm-table">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[200px]">Source</TableHead>
+                      <TableHead className="w-[200px]">Source Control</TableHead>
+                      <TableHead className="w-[40px]"></TableHead>
+                      <TableHead className="w-[200px]">Target</TableHead>
+                      <TableHead className="w-[200px]">Target Control</TableHead>
+                      <TableHead className="w-[110px]">Strength</TableHead>
+                      <TableHead>Notes</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredControlMappings.map(m => (
+                      <TableRow key={m.id} data-testid={`cm-row-${m.id}`}>
+                        <TableCell><Badge variant="outline">{m.sourceFramework}</Badge></TableCell>
+                        <TableCell className="font-mono text-xs">{m.sourceControlId}</TableCell>
+                        <TableCell className="text-muted-foreground px-0"><ArrowRight className="h-4 w-4 mx-auto" /></TableCell>
+                        <TableCell><Badge variant="outline">{m.targetFramework}</Badge></TableCell>
+                        <TableCell className="font-mono text-xs">{m.targetControlId}</TableCell>
+                        <TableCell><StrengthBadge strength={m.mappingStrength} /></TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[260px] truncate">{m.notes ?? "—"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Strength legend */}
+          <Card>
+            <CardHeader><CardTitle className="text-sm">Mapping Strength</CardTitle></CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-4">
+                <div className="flex items-center gap-2"><StrengthBadge strength="strong" /><span className="text-sm text-muted-foreground">Controls are functionally equivalent</span></div>
+                <div className="flex items-center gap-2"><StrengthBadge strength="moderate" /><span className="text-sm text-muted-foreground">Substantial overlap with minor gaps</span></div>
+                <div className="flex items-center gap-2"><StrengthBadge strength="weak" /><span className="text-sm text-muted-foreground">Partial overlap — additional work required</span></div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+ </Tabs> {Object.keys(statistics.byRegulation).length > 0 && (
  <Card data-testid="card-coverage-by-regulation"> <CardHeader> <CardTitle className="text-lg">Coverage by Source Regulation</CardTitle> <CardDescription>Number of cross-references mapped from each</CardDescription> </CardHeader> <CardContent> <div className="flex flex-wrap gap-3"> {Object.entries(statistics.byRegulation)
  .sort(([, a], [, b]) => b - a)
  .map(([regulation, count]) => (
