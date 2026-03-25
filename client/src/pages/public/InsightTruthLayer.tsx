@@ -157,7 +157,7 @@ export default function InsightTruthLayer() {
                   <Lock className="h-5 w-5 text-teal-500" /> Zero-Knowledge Property
                 </h3>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  The Verifier gains no knowledge of the underlying data. For regulatory audits, this means proving 'age > 18' or 'residency = EU' without sharing a birthdate or address.
+                  The Verifier gains no knowledge of the underlying data. For regulatory audits, this means proving 'age &gt; 18' or 'residency = EU' without sharing a birthdate or address.
                 </p>
               </CardContent>
             </Card>
@@ -326,7 +326,7 @@ export default function InsightTruthLayer() {
                 <h5 className="font-semibold text-gray-900 dark:text-white text-sm mb-3 flex items-center gap-2">
                   <Search className="h-4 w-4 text-teal-500" /> Range Proofs
                 </h5>
-                <p className="text-[10px] text-gray-600 dark:text-gray-400">Prove a numeric value falls within a range (e.g., 'Transaction < $10k') without revealing the actual amount.</p>
+                <p className="text-[10px] text-gray-600 dark:text-gray-400">Prove a numeric value falls within a range (e.g., 'Transaction &lt; $10k') without revealing the actual amount.</p>
               </CardContent>
             </Card>
             <Card className="border-gray-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02]">

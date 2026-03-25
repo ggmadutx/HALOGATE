@@ -541,6 +541,89 @@ export const REGULATORY_FRAMEWORKS: Framework[] = [
     renewalPeriod: 'Annual FAIS license renewal',
     enforcementBody: 'Financial Sector Conduct Authority (FSCA)',
     maxPenalty: 'License revocation + ZAR 10M administrative penalty'
+  },
+
+  // ── Africa–EU Bridge Frameworks ────────────────────────────────────────────
+  // These are the bridge frameworks enabling the US-EU-Africa market topology
+
+  {
+    id: 'mu-vaitos',
+    name: 'Mauritius VAITOS Act 2021 (FSC)',
+    shortName: 'MU-VAITOS',
+    region: 'africa',
+    effectiveDate: '2021-02-07',
+    description: 'Mauritius Financial Services Commission Virtual Asset and Initial Token Offering Services Act 2021. The primary African bridge jurisdiction for EU MiCA market access. Mauritius holds an EU GDPR adequacy decision, enabling free EU↔Mauritius data flows, and FSC has bilateral regulatory cooperation with EU NCAs. VAITOS controls structurally align with MiCA Articles 59-79. Actively pursuing formal ESMA equivalence recognition.',
+    keyRequirements: [
+      'FSC Virtual Asset licence application and maintenance',
+      'Genuine economic substance in Mauritius (office, local director, staff)',
+      'Capital adequacy (MUR 1M+ minimum, higher for custodians)',
+      'FATF-compliant AML/CFT programme per FIAMLA',
+      'Travel Rule implementation (MUR 45,000 / ~USD 1,000 threshold)',
+      'Custody and client asset segregation controls',
+      'ICT security aligned with MiCA Article 79 / DORA',
+      'Governance and fit & proper requirements',
+      'Quarterly FSC regulatory reporting',
+      'EU GDPR adequacy compliance (Mauritius DPA 2017)',
+      'MiCA Article 60 equivalence pre-application package'
+    ],
+    controlCount: 12,
+    applicableBusinessTypes: ['crypto_exchange', 'custodian', 'payment_processor', 'stablecoin_issuer', 'fintech'],
+    category: 'blockchain',
+    certificationRequired: true,
+    renewalPeriod: 'Annual FSC licence renewal',
+    enforcementBody: 'Financial Services Commission (FSC) Mauritius',
+    maxPenalty: 'Licence revocation + MUR 10M fine'
+  },
+
+  {
+    id: 'mica-third-country',
+    name: 'MiCA Third-Country Access (Articles 59-61)',
+    shortName: 'MiCA-TC',
+    region: 'eu',
+    effectiveDate: '2024-06-30',
+    description: 'EU MiCA framework enabling non-EU firms (US entities, African VASPs) to access EU professional crypto-asset markets under Article 60 ESMA registration. Third-country CASPs can serve EU professional/institutional clients without establishing an EU entity. Requires: home-jurisdiction regulatory equivalence assessment, ESMA registration, and NCA notifications. Retail EU clients remain inaccessible without full MiCA CASP authorisation. Article 61 reverse solicitation provides a narrow exemption for client-initiated services.',
+    keyRequirements: [
+      'ESMA third-country CASP registration',
+      'Home jurisdiction regulatory equivalence assessment (MiCA Articles 59-79)',
+      'Home NCA–ESMA cooperation agreement',
+      'EU NCA notifications (30 days advance, per member state)',
+      'Professional/institutional client restriction (no retail)',
+      'Reverse solicitation documentation (Article 61)',
+      'MiCA conduct standards applied to EU clients',
+      'Complaint handling procedure for EU clients',
+      'Conflicts of interest disclosure for EU clients',
+      'Ongoing home-jurisdiction compliance maintenance'
+    ],
+    controlCount: 8,
+    applicableBusinessTypes: ['crypto_exchange', 'custodian', 'payment_processor', 'stablecoin_issuer', 'fintech', 'financial_institution'],
+    category: 'blockchain',
+    certificationRequired: true,
+    renewalPeriod: 'Annual ESMA registration renewal',
+    enforcementBody: 'ESMA and EU National Competent Authorities',
+    maxPenalty: 'De-registration from ESMA register + member state enforcement'
+  },
+
+  {
+    id: 'us-eu-africa-mesh',
+    name: 'US–EU–Africa Market Access Mesh',
+    shortName: 'Global Mesh',
+    region: 'global',
+    effectiveDate: '2024-01-01',
+    description: 'Cross-jurisdictional compliance framework for the triangular market access topology between US, EU (MiCA), and African bridge jurisdictions (Mauritius, South Africa, Kenya, Nigeria). US firms access EU markets via African licensing bridges; EU MiCA-authorised CASPs access US distribution networks; African VASPs gain international institutional standing. Halogate is the compliance infrastructure enabling all three directions. EU licensing (MiCA CASP authorisation) is the universal connector.',
+    keyRequirements: [
+      'US baseline: FinCEN MSB + applicable SEC/CFTC registration',
+      'African bridge: Mauritius VAITOS or SA FSCA or Kenya VASP licence',
+      'EU access: MiCA Article 60 ESMA registration or full MiCA CASP authorisation',
+      'Data governance: EU adequacy/SCCs for each cross-border data route',
+      'AML/CFT: FATF Travel Rule interoperability across all three jurisdictions',
+      'Three-way compliance responsibility matrix',
+      'Halogate unified compliance dashboard for all three regimes'
+    ],
+    controlCount: 15,
+    applicableBusinessTypes: ['crypto_exchange', 'custodian', 'payment_processor', 'stablecoin_issuer', 'fintech', 'financial_institution'],
+    category: 'blockchain',
+    certificationRequired: false,
+    enforcementBody: 'Multiple: SEC/FinCEN (US), ESMA/NCAs (EU), FSC/FSCA/CMA (Africa)'
   }
 ];
 
@@ -906,6 +989,34 @@ export const REGION_DISPLAY_NAMES: Record<FrameworkRegion, string> = {
   africa: 'Sub-Saharan Africa',
   'us-state': 'US State'
 };
+
+/**
+ * Jurisdiction mesh topology helper — get frameworks relevant to the
+ * US-EU-Africa triangular market access strategy
+ */
+export function getMeshFrameworks(): Framework[] {
+  return REGULATORY_FRAMEWORKS.filter(f =>
+    ['mica', 'mica-third-country', 'us-eu-africa-mesh', 'mu-vaitos', 'za-fsca', 'ke-dpa', 'ng-sec-vasp', 'us-genius', 'travel_rule', 'vasp_licensing'].includes(f.id)
+  );
+}
+
+/**
+ * Get the African bridge frameworks (jurisdictions with EU licensing connections)
+ */
+export function getAfricanBridgeFrameworks(): Framework[] {
+  return REGULATORY_FRAMEWORKS.filter(f =>
+    ['mu-vaitos', 'za-fsca', 'ke-dpa', 'ng-sec-vasp', 'ng-ndpa', 'za-popia'].includes(f.id)
+  );
+}
+
+/**
+ * Get frameworks required for a US firm to access EU markets
+ */
+export function getUStoEUFrameworks(): Framework[] {
+  return REGULATORY_FRAMEWORKS.filter(f =>
+    ['us-fincen', 'us-sec', 'mu-vaitos', 'mica-third-country', 'mica', 'dora', 'gdpr', 'travel_rule', 'aml-kyc'].includes(f.id.toLowerCase())
+  );
+}
 
 /**
  * Category display names and icons for UI purposes

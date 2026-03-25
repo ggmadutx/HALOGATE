@@ -130,6 +130,7 @@ export const protectedRedirectPaths = [
   "/first-30-days",
   "/flash-loan-risk",
   "/gdpr-compliance",
+  "/global-market-access",
   "/governance-attacks",
   "/guidance-center",
   "/implementation-playbook",

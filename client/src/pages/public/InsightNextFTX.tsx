@@ -292,7 +292,7 @@ export default function InsightNextFTX() {
             Proof of Reserves (PoR) emerged as the industry's response to the FTX collapse. Early PoR attempts were flawed because they only showed assets, not liabilities. A modern PoR must include a Merkle Tree proof of the *entire* liability pool.
           </p>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            The next evolution is "Solvency Proof," which uses Zero-Knowledge Proofs (ZKPs) to prove that Assets > Liabilities without revealing the individual balances or the total size of the exchange's books.
+            The next evolution is "Solvency Proof," which uses Zero-Knowledge Proofs (ZKPs) to prove that Assets &gt; Liabilities without revealing the individual balances or the total size of the exchange's books.
           </p>
         </div>
       )

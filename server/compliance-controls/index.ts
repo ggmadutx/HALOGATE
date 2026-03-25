@@ -110,6 +110,27 @@ import {
   AFRICA_CONTROL_SUMMARY,
 } from "./africa-frameworks";
 import {
+  MAURITIUS_VAITOS_CONTROLS,
+  MICA_THIRD_COUNTRY_CONTROLS,
+  CROSS_BORDER_DATA_BRIDGE_CONTROLS,
+  ALL_AFRICA_EU_BRIDGE_CONTROLS,
+  AFRICA_EU_BRIDGE_SUMMARY,
+  getBridgeControlsByJurisdiction,
+  getCriticalEUAccessControls,
+} from "./africa-eu-bridge";
+import {
+  JURISDICTION_NODES,
+  LICENSING_EDGES,
+  MARKET_ACCESS_PATHWAYS,
+  getPathwaysByOrigin,
+  getEdgesBetween,
+  getPrimaryBridges,
+  getAllBridges,
+  getRecommendedUSToEUPathway,
+  getJurisdictionById,
+  getMeshSummary,
+} from "./jurisdiction-mesh";
+import {
   NIST_800_57_CONTROLS,
   OCC_INTERPRETIVE_LETTER_CONTROLS,
   CFR_PART_9_CONTROLS,
@@ -187,6 +208,10 @@ export const ALL_CONTROLS: Record<string, ControlDefinition[]> = {
   "ZA-FSCA": SOUTH_AFRICA_FSCA_CONTROLS as unknown as ControlDefinition[],
   "AU-AI-Strategy": AU_AI_STRATEGY_CONTROLS as unknown as ControlDefinition[],
   "NG-AI-Commission": NIGERIA_AI_COMMISSION_CONTROLS as unknown as ControlDefinition[],
+  // Africa–EU Bridge & Jurisdiction Mesh
+  "MU-VAITOS": MAURITIUS_VAITOS_CONTROLS as unknown as ControlDefinition[],
+  "MICA-TC": MICA_THIRD_COUNTRY_CONTROLS as unknown as ControlDefinition[],
+  "BRIDGE-DATA": CROSS_BORDER_DATA_BRIDGE_CONTROLS as unknown as ControlDefinition[],
 };
 
 export function getAllControlsFlat(): ControlDefinition[] {
@@ -319,4 +344,23 @@ export {
   NIGERIA_AI_COMMISSION_CONTROLS,
   ALL_AFRICA_CONTROLS,
   AFRICA_CONTROL_SUMMARY,
+  // Africa–EU Bridge
+  MAURITIUS_VAITOS_CONTROLS,
+  MICA_THIRD_COUNTRY_CONTROLS,
+  CROSS_BORDER_DATA_BRIDGE_CONTROLS,
+  ALL_AFRICA_EU_BRIDGE_CONTROLS,
+  AFRICA_EU_BRIDGE_SUMMARY,
+  getBridgeControlsByJurisdiction,
+  getCriticalEUAccessControls,
+  // Jurisdiction Mesh
+  JURISDICTION_NODES,
+  LICENSING_EDGES,
+  MARKET_ACCESS_PATHWAYS,
+  getPathwaysByOrigin,
+  getEdgesBetween,
+  getPrimaryBridges,
+  getAllBridges,
+  getRecommendedUSToEUPathway,
+  getJurisdictionById,
+  getMeshSummary,
 };

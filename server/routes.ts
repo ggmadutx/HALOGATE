@@ -55,6 +55,7 @@ import { registerComplianceContentRoutes } from "./routes/complianceContent";
 import { registerMicaDoraRoutes } from "./routes/micaDora";
 import { registerMicaComplianceModuleRoutes } from "./routes/micaComplianceModules";
 import { registerDoraComplianceModuleRoutes } from "./routes/doraComplianceModules";
+import jurisdictionMeshRouter from "./routes/jurisdictionMesh";
 import { registerMicaExtendedModuleRoutes } from "./routes/micaExtendedModules";
 import { registerMicaGovernanceRoutes } from "./routes/micaGovernanceRoutes";
 import { registerIsoEvidenceCompletionRoutes } from "./routes/isoEvidenceCompletion";
@@ -836,6 +837,9 @@ export async function registerRoutes(
 
   // Register Comprehensive Program Generator routes
   registerComprehensiveProgramRoutes(app);
+
+  // Jurisdiction Mesh — US-EU-Africa market access topology
+  app.use("/api/jurisdiction-mesh", isAuthenticated, jurisdictionMeshRouter);
 
   // Register Audit Readiness Dashboard routes
   app.use("/api/audit-readiness", isAuthenticated, auditReadinessRouter);

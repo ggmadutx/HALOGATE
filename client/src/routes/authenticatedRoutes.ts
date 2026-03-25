@@ -163,6 +163,7 @@ const ZKAttestation = lazy(() => import("@/pages/blockchain/ZKAttestation"));
 const ZKComplianceProofs = lazy(() => import("@/pages/blockchain/ZKComplianceProofs"));
 const ProofOfReserves = lazy(() => import("@/pages/blockchain/ProofOfReserves"));
 const RuntimeMonitoring = lazy(() => import("@/pages/blockchain/RuntimeMonitoring"));
+const GlobalMarketAccess = lazy(() => import("@/pages/global-market-access"));
 const RegulatoryKnowledgeGraph = lazy(() => import("@/pages/regulatory/RegulatoryKnowledgeGraph"));
 const RegulatorSubmissions = lazy(() => import("@/pages/regulatory/RegulatorSubmissions"));
 const ConsortiumAlerts = lazy(() => import("@/pages/blockchain/ConsortiumAlerts"));
@@ -284,6 +285,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/ai-trust-dashboard", component: AITrustDashboardPage, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
   { path: "/mica-dora", component: MicaDora, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-hub", component: MicaDoraHub, category: "authenticated", requiresAuth: true },
+  { path: "/global-market-access", component: GlobalMarketAccess, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-incidents", component: MicaDoraIncidents, category: "authenticated", requiresAuth: true },
   { path: "/executive-liability", component: ExecutiveLiability, category: "authenticated", requiresAuth: true },
   { path: "/nca-passport-tracker", component: NCAPassportTracker, category: "authenticated", requiresAuth: true },

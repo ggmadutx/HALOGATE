@@ -419,6 +419,62 @@ REGULATION_REGISTRY.set("NG-AI-Commission", {
 });
 
 // ---------------------------------------------------------------------------
+// Africa–EU Bridge & Jurisdiction Mesh Regulations
+// ---------------------------------------------------------------------------
+
+REGULATION_REGISTRY.set("MU-VAITOS", {
+  name: "Mauritius VAITOS Act 2021 (Financial Services Commission)",
+  description: "Mauritius Virtual Asset and Initial Token Offering Services Act 2021 – Sections and FSC rules. EU GDPR adequacy decision holder, primary Africa→EU bridge jurisdiction.",
+  maxArticleNum: 60,
+  validPatterns: [
+    /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
+    /\b(?:Rule|Regulation|FSC\s*Notice)\s*(\d{1,4})/gi,
+  ],
+  validate(code: string): boolean {
+    const m = code.match(/(\d+)/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      return num >= 1 && num <= 60;
+    }
+    return true;
+  },
+});
+
+REGULATION_REGISTRY.set("MICA-TC", {
+  name: "MiCA Third-Country Access (Articles 59-61)",
+  description: "EU MiCA third-country firm access framework – Articles 59-61, 60(1)-(5), 61(1)-(2)",
+  maxArticleNum: 61,
+  validPatterns: [
+    /\bArt(?:icle)?\.?\s*(\d{1,3})/gi,
+  ],
+  validate(code: string): boolean {
+    const m = code.match(/(\d+)/);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      return num >= 59 && num <= 61;
+    }
+    return false;
+  },
+});
+
+REGULATION_REGISTRY.set("MU-GDPR-ADEQUACY", {
+  name: "EU Commission GDPR Adequacy Decision — Mauritius",
+  description: "EU Commission adequacy decision for Mauritius (2018, confirmed 2023). Enables free EU↔Mauritius personal data flows without SCCs.",
+  validPatterns: [
+    /\b(?:Adequacy\s*Decision|Commission\s*Decision)\s*(2018\/[\d]+|2023\/[\d]+)?/gi,
+  ],
+});
+
+REGULATION_REGISTRY.set("FATF-REC16", {
+  name: "FATF Recommendation 16 — Travel Rule",
+  description: "FATF Recommendation 16 on wire transfer rules for virtual asset transfers, applicable across US (FinCEN), EU (MiCA/TFR), and African (VAITOS/FSCA/KE-VASP) jurisdictions.",
+  validPatterns: [
+    /\b(?:Recommendation|Rec\.?)\s*16/gi,
+    /\bR\.?16/gi,
+  ],
+});
+
+// ---------------------------------------------------------------------------
 // Aliases so we can resolve common alternative names
 // ---------------------------------------------------------------------------
 
@@ -451,6 +507,17 @@ const REGULATION_ALIASES: Record<string, string> = {
   "AU AI STRATEGY": "AU-AI-Strategy",
   "AFRICAN UNION AI": "AU-AI-Strategy",
   "NIGERIA AI COMMISSION": "NG-AI-Commission",
+  // Africa–EU Bridge aliases
+  "VAITOS": "MU-VAITOS",
+  "MAURITIUS VAITOS": "MU-VAITOS",
+  "MAURITIUS FSC": "MU-VAITOS",
+  "MU VAITOS": "MU-VAITOS",
+  "MICA THIRD COUNTRY": "MICA-TC",
+  "MICA ARTICLE 60": "MICA-TC",
+  "THIRD COUNTRY CASP": "MICA-TC",
+  "TRAVEL RULE": "FATF-REC16",
+  "FATF RECOMMENDATION 16": "FATF-REC16",
+  "MAURITIUS ADEQUACY": "MU-GDPR-ADEQUACY",
 };
 
 /**
@@ -572,6 +639,12 @@ export function extractCitations(text: string): ExtractedCitation[] {
     { regulation: "KE-DPA", regex: /\bKeny(?:a|an)\s+DPA\s+(?:Section|§)\s*(\d{1,3})/gi },
     { regulation: "GH-DPA", regex: /\bGhan(?:a|aian)\s+DPA\s+(?:Section|§)\s*(\d{1,3})/gi },
     { regulation: "ZA-FSCA", regex: /\bFSCA\s+(?:Section|Notice|§)\s*(\d{1,4})/gi },
+
+    // Africa–EU Bridge citations
+    { regulation: "MU-VAITOS", regex: /\b(?:VAITOS|Mauritius\s+FSC)\s+(?:Section|§|Sec\.?|Rule)\s*(\d{1,3})/gi },
+    { regulation: "MICA-TC", regex: /\bMiCA\s+Art(?:icle)?\.?\s*(6[0-1])(?:\s*\(\d+\))?/gi },
+    { regulation: "MICA-TC", regex: /\bMiCA\s+(?:third.country|Article\s*60|Article\s*61)/gi },
+    { regulation: "FATF-REC16", regex: /\bFATF\s+(?:Recommendation|R\.?)\s*16/gi },
 
     // Generic "Art. N" or "Article N" when preceded by a known regulation name
     { regulation: "__generic__", regex: /\b(GDPR|MiCA|DORA|NIS2|LGPD|APPI)\s+Art(?:icle)?\.?\s*(\d{1,3}(?:\s*\(\d+\))*(?:\s*\([a-z]\))*)/gi },

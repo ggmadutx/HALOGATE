@@ -65,6 +65,9 @@ import {
   ClipboardList,
   ChevronUp,
   Sparkles,
+  Globe2,
+  Network,
+  ArrowLeftRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -154,6 +157,19 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
+    ],
+  },
+  {
+    id: "global-market",
+    label: "Global Market Access",
+    icon: Globe2,
+    defaultOpen: false,
+    items: [
+      { id: "market-access", title: "Market Access Hub", href: "/global-market-access", icon: Globe2, badge: "New" },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Network },
+      { id: "licensing-pathways", title: "Licensing Pathways", href: "/global-market-access?tab=pathways", icon: ArrowLeftRight },
+      { id: "africa-eu-bridge", title: "Africa–EU Bridge", href: "/global-market-access?tab=africa-bridge", icon: Blocks },
+      { id: "us-eu-access", title: "US → EU Access", href: "/global-market-access?tab=us-eu", icon: Scale },
     ],
   },
   {
