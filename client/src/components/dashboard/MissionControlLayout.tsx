@@ -274,14 +274,24 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
   );
 }
 
+function getSidebarOpenFromCookie(): boolean {
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("sidebar_state="));
+  if (!match) return true;
+  return match.split("=")[1] !== "false";
+}
+
 export function MissionControlLayout({ children }: MissionControlLayoutProps) {
   const sidebarStyle = {
     "--sidebar-width": "16rem",
     "--sidebar-width-icon": "3rem",
   };
 
+  const defaultOpen = getSidebarOpenFromCookie();
+
   return (
-    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+    <SidebarProvider defaultOpen={defaultOpen} style={sidebarStyle as React.CSSProperties}>
       <div className="flex h-screen w-full">
         <MissionControlLayoutInner>{children}</MissionControlLayoutInner>
       </div>
