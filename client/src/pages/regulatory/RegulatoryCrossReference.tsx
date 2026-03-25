@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -137,6 +138,14 @@ function CrossReferenceCard({
 }
 
 export default function RegulatoryCrossReference() {
+ const [location] = useLocation();
+ const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") ?? "list");
+
+ useEffect(() => {
+   const tab = new URLSearchParams(window.location.search).get("tab");
+   if (tab) setActiveTab(tab);
+ }, [location]);
+
  const [searchQuery, setSearchQuery] = useState("");
  const [sourceFilter, setSourceFilter] = useState<string>("all");
  const [targetFilter, setTargetFilter] = useState<string>("all");
@@ -295,7 +304,7 @@ export default function RegulatoryCrossReference() {
  <SelectItem key={reg} value={reg}>{reg}</SelectItem> ))}
  </SelectContent> </Select> <Select value={targetFilter} onValueChange={setTargetFilter}> <SelectTrigger className="w-[180px]" data-testid="select-target-regulation"> <SelectValue placeholder="Target Regulation" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Targets</SelectItem> {uniqueTargetRegulations.map(reg => (
  <SelectItem key={reg} value={reg}>{reg}</SelectItem> ))}
- </SelectContent> </Select> <Select value={equivalenceFilter} onValueChange={setEquivalenceFilter}> <SelectTrigger className="w-[180px]" data-testid="select-equivalence-level"> <SelectValue placeholder="Equivalence Level" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Levels</SelectItem> <SelectItem value="exact">Exact</SelectItem> <SelectItem value="substantial">Substantial</SelectItem> <SelectItem value="partial">Partial</SelectItem> <SelectItem value="none">None</SelectItem> </SelectContent> </Select> </div> </CardContent> </Card> <Tabs defaultValue="list" className="w-full"> <TabsList data-testid="tabs-view"> <TabsTrigger value="list" data-testid="tab-list-view"> <List className="h-4 w-4 mr-2" /> List View
+ </SelectContent> </Select> <Select value={equivalenceFilter} onValueChange={setEquivalenceFilter}> <SelectTrigger className="w-[180px]" data-testid="select-equivalence-level"> <SelectValue placeholder="Equivalence Level" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Levels</SelectItem> <SelectItem value="exact">Exact</SelectItem> <SelectItem value="substantial">Substantial</SelectItem> <SelectItem value="partial">Partial</SelectItem> <SelectItem value="none">None</SelectItem> </SelectContent> </Select> </div> </CardContent> </Card> <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full"> <TabsList data-testid="tabs-view"> <TabsTrigger value="list" data-testid="tab-list-view"> <List className="h-4 w-4 mr-2" /> List View
  </TabsTrigger> <TabsTrigger value="matrix" data-testid="tab-matrix-view"> <Grid3X3 className="h-4 w-4 mr-2" /> Matrix View</TabsTrigger> <TabsTrigger value="control-mappings" data-testid="tab-control-mappings"> <ArrowLeftRight className="h-4 w-4 mr-2" /> Control Mappings
  </TabsTrigger> </TabsList> <TabsContent value="list" className="mt-6"> {filteredCrossReferences.length === 0 ? (
  <Card> <CardContent className="flex flex-col items-center justify-center py-12"> <Scale className="h-12 w-12 text-muted-foreground mb-4" /> <h3 className="text-lg font-medium mb-2"> {crossReferences?.length === 0 ? "Loading Cross-References..." : "No Cross-References Found"}

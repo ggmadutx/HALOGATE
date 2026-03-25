@@ -182,6 +182,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
       { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
       { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
+      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
       { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
     ],
   },
