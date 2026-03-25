@@ -920,7 +920,7 @@ function HealthcareDashboardCards() {
               variant="outline"
               size="sm"
               className="w-full justify-start gap-2"
-              onClick={() => navigate("/controls")}
+              onClick={() => navigate("/controls-library")}
               data-testid="button-open-controls-library"
             >
               <Shield className="h-3.5 w-3.5" />
