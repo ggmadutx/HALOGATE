@@ -247,7 +247,7 @@ export default function GdprCompliance() {
  </CardTitle> </CardHeader> <CardContent className="space-y-3"> <Button variant="outline" className="w-full justify-between" data-testid="button-gdpr-guide-internal" asChild><Link href="/guides/gdpr"> GDPR Compliance Guide
  <ArrowRight className="h-4 w-4" /> </Link></Button> <Button variant="outline" className="w-full justify-between" data-testid="button-dpia" asChild><Link href="/dpia"> Data Protection Impact Assessment
  <ArrowRight className="h-4 w-4" /> </Link></Button> <Button variant="outline" className="w-full justify-between" data-testid="button-ropa" asChild><Link href="/ropa-generator"> Records of Processing Activities
- <ArrowRight className="h-4 w-4" /> </Link></Button> <Button variant="outline" className="w-full justify-between" data-testid="button-legal-basis" asChild><Link href="/legal-basis"> Legal Basis Justification
+ <ArrowRight className="h-4 w-4" /> </Link></Button> <Button variant="outline" className="w-full justify-between" data-testid="button-legal-basis" asChild><Link href="/legal-basis-justification"> Legal Basis Justification
  <ArrowRight className="h-4 w-4" /> </Link></Button> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Building2 className="h-5 w-5" /> Quick Actions
  </CardTitle> </CardHeader> <CardContent className="space-y-3"> <Button variant="outline" className="w-full justify-between" data-testid="button-dsar-mgmt" asChild><Link href="/dsar"> Manage Data Subject Requests
  <ArrowRight className="h-4 w-4" /> </Link></Button> <Button variant="outline" className="w-full justify-between" data-testid="button-consent" asChild><Link href="/consent-hub"> Consent Management

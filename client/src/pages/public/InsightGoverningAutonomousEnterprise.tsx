@@ -369,7 +369,7 @@ export default function InsightGoverningAutonomousEnterprise() {
                   <a href="/request-demo">Request Strategy Session</a>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="bg-white/10 border-white/20 hover:bg-white/20 font-bold">
-                  <a href="/demos/dao-governance-demo">Try the Governance Demo</a>
+                  <a href="/demos/dao-governance">Try the Governance Demo</a>
                 </Button>
               </div>
             </CardContent>
@@ -398,7 +398,7 @@ export default function InsightGoverningAutonomousEnterprise() {
       ctaDemo={{
         title: "Test your DAO governance",
         description: "Simulate governance attacks and test your protocol's resilience.",
-        url: "/demos/dao-governance-demo",
+        url: "/demos/dao-governance",
         buttonText: "Launch Simulation"
       }}
       ctaSecondary={{

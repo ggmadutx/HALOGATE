@@ -180,7 +180,7 @@ const blogPostsData: Record<string, BlogPostData> = {
  proof, we're just waiting for the next $8 billion to vanish.
  </p> <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800/30 rounded-lg p-6 mt-8"> <h3 className="font-semibold text-purple-800 dark:text-purple-200 mb-2">Ready for Real Verification?</h3> <p className="text-purple-700 dark:text-purple-300 mb-4"> Halogate builds compliance infrastructure that proves what it claims—continuously, 
  cryptographically, and independently. No more checkbox theater.
- </p> <a href="/contact" className="inline-flex items-center text-purple-600 dark:text-purple-400 font-semibold hover:underline"> Talk to our team <ArrowRight className="ml-2 h-4 w-4" /> </a> </div> </> )},
+ </p> <a href="/request-demo" className="inline-flex items-center text-purple-600 dark:text-purple-400 font-semibold hover:underline"> Talk to our team <ArrowRight className="ml-2 h-4 w-4" /> </a> </div> </> )},
  "mica-authorization-casps-guide": {
  title: "MiCA Authorization: The €15M License Nobody's Ready For",
  subtitle: "Your CASP application will fail. Here's why—and what to do about it.",

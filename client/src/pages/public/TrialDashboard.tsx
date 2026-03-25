@@ -46,7 +46,7 @@ const initialChecklist: ChecklistItem[] = [
  id: "assessment",
  title: "Run first compliance assessment",
  description: "Identify gaps in your current compliance posture",
- href: "/gap-assessment",
+ href: "/compliance-gap-assessment",
  completed: false,
  icon: ClipboardCheck},
  {

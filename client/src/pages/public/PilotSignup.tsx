@@ -236,7 +236,7 @@ export default function PilotSignup() {
  data-testid="checkbox-terms"
  /> </FormControl> <div className="space-y-1 leading-none"> <FormLabel className="font-normal"> I agree to the{" "}
  <Link href="/terms" className="text-primary underline">Terms of Service</Link> {" "}and{" "}
- <Link href="/privacy" className="text-primary underline">Privacy Policy</Link> </FormLabel> <FormMessage /> </div> </FormItem> )}
+ <Link href="/privacy-policy" className="text-primary underline">Privacy Policy</Link> </FormLabel> <FormMessage /> </div> </FormItem> )}
  /> <DataCollectionDisclaimer variant="minimal" className="mt-3" /> <Button 
  type="submit" 
  size="lg" 
