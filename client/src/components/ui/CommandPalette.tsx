@@ -46,7 +46,7 @@ import {
 
 const quickActions = [
   { title: "Create New Policy", url: "/policies", icon: Plus, keywords: ["create", "new", "policy", "add"] },
-  { title: "New DSAR Request", url: "/dsars", icon: Plus, keywords: ["new", "dsar", "request", "create"] },
+  { title: "New DSAR Request", url: "/dsar", icon: Plus, keywords: ["new", "dsar", "request", "create"] },
   { title: "Run Compliance Scan", url: "/maturity-assessment", icon: Play, keywords: ["run", "scan", "compliance", "assessment"] },
   { title: "Generate Report", url: "/reports", icon: FileText, keywords: ["generate", "report", "export"] },
   { title: "Start Training", url: "/training", icon: GraduationCap, keywords: ["start", "training", "learn"] },
@@ -63,7 +63,7 @@ const adminNavigationItems = [
   { title: "Operations Dashboard", url: "/halogate-admin", icon: Command, keywords: ["admin", "command", "center", "mission", "control", "operations", "dashboard"] },
   { title: "Operations Center", url: "/halogate-admin/operations", icon: Settings, keywords: ["admin", "operations", "center", "ops"] },
   { title: "Tenant Health", url: "/halogate-admin/tenant-health", icon: Activity, keywords: ["admin", "tenant", "health", "monitoring"] },
-  { title: "Platform Operations (Internal)", url: "/halogate-admin/day2-ops", icon: Cog, keywords: ["admin", "day2", "ops", "operations", "internal", "database", "sla", "deployment"] },
+  { title: "Platform Operations (Internal)", url: "/halogate-admin/operations", icon: Cog, keywords: ["admin", "day2", "ops", "operations", "internal", "database", "sla", "deployment"] },
   { title: "Operations Manual", url: "/halogate-admin/ops-manual", icon: BookOpen, keywords: ["admin", "ops", "manual", "runbook"] },
   { title: "Morning Pulse", url: "/halogate-admin/pulse", icon: HeartPulse, keywords: ["admin", "pulse", "morning", "health", "automation"] },
   { title: "Cloud KMS", url: "/halogate-admin/kms", icon: Key, keywords: ["admin", "kms", "keys", "encryption", "cloud"] },
@@ -72,10 +72,9 @@ const adminNavigationItems = [
   { title: "Client Communications", url: "/halogate-admin/communications", icon: Mail, keywords: ["admin", "communications", "email", "messages"] },
   { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2, keywords: ["admin", "organizations", "tenants", "customers"] },
   { title: "Demo Requests", url: "/halogate-admin/demo-requests", icon: MessageSquare, keywords: ["admin", "demo", "requests", "sales"] },
-  { title: "Resellers", url: "/halogate-admin/resellers", icon: Handshake, keywords: ["admin", "resellers", "partners", "channel"] },
+  { title: "Resellers", url: "/halogate-admin/partners", icon: Handshake, keywords: ["admin", "resellers", "partners", "channel"] },
   { title: "Support Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle, keywords: ["admin", "escalations", "support", "tickets", "tier1", "reseller"] },
-  { title: "Sales Battlecard", url: "/halogate-admin/battlecard", icon: Target, keywords: ["admin", "battlecard", "sales", "competitive", "positioning"] },
-  { title: "Partner Submissions", url: "/halogate-admin/partner-submissions", icon: Users, keywords: ["admin", "partners", "submissions", "applications"] },
+  { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: Users, keywords: ["admin", "partners", "submissions", "applications", "battlecard"] },
   { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp, keywords: ["admin", "partner", "analytics", "metrics"] },
   { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign, keywords: ["admin", "commissions", "payments", "revenue"] },
 ];
