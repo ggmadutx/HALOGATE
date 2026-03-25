@@ -391,7 +391,7 @@ export default function MicaAssessment() {
             <div style={{ fontSize: "7.5pt", textTransform: "uppercase", letterSpacing: "0.1em", color: "#6b7280", marginBottom: "2pt" }}>Prepared for</div>
             <h1 style={{ fontSize: "18pt", fontWeight: 900, margin: 0, color: "#111827" }}>{companyName}</h1>
             <div style={{ marginTop: "3pt", fontSize: "8.5pt", color: "#6b7280" }}>
-              Entity type assessed: <strong style={{ color: "#111827" }}>{result.entityType?.toUpperCase() ?? "Not specified"}</strong>
+              Entity type assessed: <strong style={{ color: "#111827" }}>{result.entityType === "none" ? "Traditional / FinTech (Exploring MiCA)" : result.entityType?.toUpperCase() ?? "Not specified"}</strong>
               {" · "}Framework: MiCA (Title II–IX), DORA (Reg. EU 2022/2554), TFR (Reg. EU 2023/1113)
             </div>
           </div>
@@ -424,7 +424,7 @@ export default function MicaAssessment() {
                 </div>
               ))}
               <div style={{ fontSize: "7.5pt", color: "#9ca3af", marginTop: "4pt" }}>
-                Scores are weighted by entity type. {result.entityType === "art" || result.entityType === "emt" ? "ART/EMT weighting: Prudential ×25%, Whitepaper ×20%, Governance ×25%." : result.entityType === "casp" ? "CASP weighting: ICT/DORA ×25%, AML ×20%, Governance ×25%." : "Standard weighting applied."}
+                Scores are weighted by entity type. {result.entityType === "art" || result.entityType === "emt" ? "ART/EMT weighting: Prudential ×25%, Whitepaper ×20%, Governance ×25%." : result.entityType === "casp" ? "CASP weighting: ICT/DORA ×25%, AML ×20%, Governance ×25%." : result.entityType === "none" ? "Exploratory weighting: Governance ×30%, ICT ×25%, AML ×20%, Prudential ×15%, Whitepaper ×10%." : "Standard weighting applied."}
               </div>
             </div>
           </div>
@@ -566,7 +566,7 @@ export default function MicaAssessment() {
                 <p className="text-sm text-blue-600 dark:text-blue-400 flex items-start gap-3">
                   <Shield className="h-5 w-5 mt-0.5 shrink-0" />
                   <span>
-                    <strong>Note:</strong> Scoring is weighted by entity type ({result.entityType?.toUpperCase()}). Category weights reflect your specific MiCA obligations.
+                    <strong>Note:</strong> Scoring is weighted by entity type ({result.entityType === "none" ? "Traditional / FinTech" : result.entityType?.toUpperCase()}). Category weights reflect your specific MiCA obligations.
                   </span>
                 </p>
               </div>

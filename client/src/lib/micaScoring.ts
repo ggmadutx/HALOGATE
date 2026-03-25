@@ -1,4 +1,4 @@
-export type EntityType = "casp" | "art" | "emt" | "multiple" | null;
+export type EntityType = "casp" | "art" | "emt" | "multiple" | "none" | null;
 
 export interface AssessmentQuestion {
   id: number;
@@ -70,6 +70,7 @@ export const ASSESSMENT_QUESTIONS: AssessmentQuestion[] = [
       { label: "Asset-Referenced Token (ART) Issuer", value: "art", score: 0 },
       { label: "E-Money Token (EMT) Issuer", value: "emt", score: 0 },
       { label: "Multiple — we issue tokens and provide services", value: "multiple", score: 0 },
+      { label: "Traditional institution / FinTech exploring MiCA applicability", value: "none", score: 0 },
     ],
   },
   {
@@ -167,6 +168,9 @@ function getCategoryWeights(entityType: EntityType): Record<AssessmentCategory, 
   }
   if (entityType === "casp") {
     return { governance: 0.25, whitepaper: 0.15, ict: 0.25, aml: 0.20, prudential: 0.15 };
+  }
+  if (entityType === "none") {
+    return { governance: 0.30, whitepaper: 0.10, ict: 0.25, aml: 0.20, prudential: 0.15 };
   }
   return { governance: 0.25, whitepaper: 0.20, ict: 0.25, aml: 0.15, prudential: 0.15 };
 }

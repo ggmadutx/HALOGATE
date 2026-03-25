@@ -74,6 +74,9 @@ const companyTypes = [
  { value: "dao", label: "DAO / Governance Token" },
  { value: "wallet_provider", label: "Wallet Provider" },
  { value: "other", label: "Other Web3/Crypto" },
+ { value: "traditional_finance", label: "Traditional Financial Institution" },
+ { value: "payment_provider", label: "Payment Service Provider" },
+ { value: "fintech_non_crypto", label: "FinTech (Non-Crypto)" },
 ];
 
 const employeeCounts = [
