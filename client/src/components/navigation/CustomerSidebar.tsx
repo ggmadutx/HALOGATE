@@ -68,6 +68,11 @@ import {
   Globe2,
   Network,
   ArrowLeftRight,
+  MessageSquare,
+  UserCheck,
+  Bug,
+  Activity,
+  Coins,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -117,6 +122,8 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck },
       { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale },
       { id: "data-discovery", title: "Data Discovery", href: "/data-discovery", icon: Search },
+      { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell },
+      { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare },
     ],
   },
   {
@@ -131,6 +138,10 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "access-control", title: "Access Control", href: "/access-control", icon: Lock },
       { id: "crypto-shredding", title: "Crypto-Shredding", href: "/crypto-shredding", icon: Key },
       { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
+      { id: "access-reviews", title: "Access Reviews", href: "/access-reviews", icon: UserCheck },
+      { id: "vulnerability-mgmt", title: "Vulnerability Management", href: "/vulnerability-management", icon: Bug },
+      { id: "security-training", title: "Security Training", href: "/security-training", icon: GraduationCap },
+      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield },
     ],
   },
   {
@@ -145,6 +156,11 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
+      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
+      { id: "sox-compliance", title: "SOX Compliance", href: "/sox-compliance", icon: FileCheck },
+      { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: BarChart3 },
+      { id: "iso-gap-analysis", title: "ISO Gap Analysis", href: "/iso-gap-analysis", icon: Target },
+      { id: "healthcare-governance", title: "Healthcare Governance", href: "/healthcare-governance", icon: Activity },
     ],
   },
   {
@@ -157,6 +173,11 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
+      { id: "dao-governance", title: "DAO Governance", href: "/dao-governance", icon: Users },
+      { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
+      { id: "stablecoin-reserves", title: "Stablecoin Reserves", href: "/stablecoin-reserves", icon: Coins },
+      { id: "proof-of-reserves", title: "Proof of Reserves", href: "/proof-of-reserves", icon: Shield },
+      { id: "zk-attestation", title: "ZK Attestation", href: "/zk-attestation", icon: Lock },
     ],
   },
   {
@@ -183,6 +204,8 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
       { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
       { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
+      { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
+      { id: "knowledge-graph", title: "Knowledge Graph", href: "/knowledge-graph", icon: Network },
       { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
     ],
   },
