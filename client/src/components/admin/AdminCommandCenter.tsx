@@ -167,7 +167,6 @@ const intentGroups: IntentGroup[] = [
       { title: "Workflow Builder", url: "/halogate-admin/workflow-builder", icon: Workflow },
       { title: "Questionnaires", url: "/halogate-admin/questionnaires", icon: ClipboardList },
       { title: "Diagrams", url: "/halogate-admin/diagrams", icon: Network },
-      { title: "Healthcare (HIPAA)", url: "/healthcare-governance", icon: HeartPulse },
       { title: "AI Trust & Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
     ],
   },
