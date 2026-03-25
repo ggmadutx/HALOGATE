@@ -257,7 +257,7 @@ export default function ProgramBlueprint() {
  > {item.classification}
  </Badge> </div> ))
  ) : (
- <div className="text-center py-8 text-muted-foreground"> <p>No data inventory items yet.</p> <Button variant="outline" className="mt-4" onClick={() => navigate("/inventory")}> Go to Data Inventory
+ <div className="text-center py-8 text-muted-foreground"> <p>No data inventory items yet.</p> <Button variant="outline" className="mt-4" onClick={() => navigate("/data-inventory")}> Go to Data Inventory
  </Button> </div> )}
  </div> </ScrollArea> </CardContent> </Card> </TabsContent> <TabsContent value="pias"> <Card> <CardHeader> <CardTitle>Privacy Impact Assessments</CardTitle> <CardDescription>Required assessments for your high-risk processing</CardDescription> </CardHeader> <CardContent> <ScrollArea className="h-[400px]"> <div className="space-y-2"> {details.pias?.length ? (
  details.pias.map((pia) => (
@@ -277,7 +277,7 @@ export default function ProgramBlueprint() {
  data-testid={`row-playbook-${playbook.id}`}
  > <div className="flex items-center gap-3"> <PlayCircle className="w-5 h-5 text-muted-foreground" /> <div> <div className="font-medium">{playbook.title}</div> <div className="text-sm text-muted-foreground">{playbook.category}</div> </div> </div> <Badge variant="secondary">{formatStatus(playbook.status)}</Badge> </div> ))
  ) : (
- <div className="text-center py-8 text-muted-foreground"> <p>No playbooks created yet. Use the seed buttons in the Playbook section.</p> <Button variant="outline" className="mt-4" onClick={() => navigate("/playbook")}> Go to Playbook Library
+ <div className="text-center py-8 text-muted-foreground"> <p>No playbooks created yet. Use the seed buttons in the Playbook section.</p> <Button variant="outline" className="mt-4" onClick={() => navigate("/playbooks")}> Go to Playbook Library
  </Button> </div> )}
  </div> </ScrollArea> </CardContent> </Card> </TabsContent> <TabsContent value="infrastructure"> <div className="space-y-4"> {collisionAnalysis?.hasCollisions ? (
  <> <Card className="border-orange-500/20 bg-orange-500/5"> <CardHeader> <CardTitle className="flex items-center gap-2"> <AlertTriangle className="w-5 h-5 text-orange-500" /> Legal Collision Resolution Required
