@@ -2,7 +2,25 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import { Activity, AlertTriangle, ArrowRight, CheckCircle2, Clock, Database, FileText, FileWarning, Gavel, Layers, Lock, PieChart, Scale, Search, Shield, Target, Zap } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Database,
+  FileText,
+  FileWarning,
+  Gavel,
+  Layers,
+  Lock,
+  PieChart,
+  Scale,
+  Search,
+  Shield,
+  Target,
+  Zap,
+} from "lucide-react"
 
 export default function InsightSamplingNotSecurity() {
   useEffect(() => {

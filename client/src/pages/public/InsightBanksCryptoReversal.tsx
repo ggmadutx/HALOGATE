@@ -2,7 +2,34 @@ import { WhitepaperTemplate } from "@/components/policies/WhitepaperTemplate";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
-import { Activity, AlertTriangle, ArrowRight, BadgeCheck, Banknote, BarChart3, Building2, Calendar, CheckCircle2, ClipboardCheck, Clock, Eye, FileCheck, FileText, FileWarning, Gavel, Landmark, Network, Scale, Search, Shield, ShieldCheck, TrendingUp, Users, XCircle, Zap } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
+  Banknote,
+  BarChart3,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Eye,
+  FileCheck,
+  FileText,
+  FileWarning,
+  Gavel,
+  Landmark,
+  Network,
+  Scale,
+  Search,
+  Shield,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+  XCircle,
+  Zap,
+} from "lucide-react"
 
 export default function InsightBanksCryptoReversal() {
   useEffect(() => {
