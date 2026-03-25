@@ -93,6 +93,9 @@ const companyTypeOptions = [
  { value: "wallet_provider", label: "Wallet Provider", risk: 80 },
  { value: "blockchain_analytics", label: "Blockchain Analytics", risk: 65 },
  { value: "other_web3", label: "Other Web3/Crypto", risk: 70 },
+ { value: "traditional_finance", label: "Traditional Financial Institution", risk: 60 },
+ { value: "payment_provider", label: "Payment Service Provider", risk: 68 },
+ { value: "fintech_non_crypto", label: "FinTech (Non-Crypto)", risk: 62 },
 ];
 
 const employeeOptions = [

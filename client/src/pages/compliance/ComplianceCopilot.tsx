@@ -130,15 +130,19 @@ export default function ComplianceCopilot() {
  const { data: activeConversations = [], isLoading: isLoadingActive } = useQuery<ConversationItem[]>({
  queryKey: ["/api/conversations", "active"],
  queryFn: async () => {
- const res = await fetch("/api/conversations?status=active", { credentials: "include" });
- return res.json();
+   const res = await fetch("/api/conversations?status=active", { credentials: "include" });
+   if (!res.ok) return [];
+   const data = await res.json();
+   return Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
  }});
 
  const { data: archivedConversations = [], isLoading: isLoadingArchived } = useQuery<ConversationItem[]>({
  queryKey: ["/api/conversations", "archived"],
  queryFn: async () => {
- const res = await fetch("/api/conversations?status=archived", { credentials: "include" });
- return res.json();
+   const res = await fetch("/api/conversations?status=archived", { credentials: "include" });
+   if (!res.ok) return [];
+   const data = await res.json();
+   return Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
  },
  enabled: showArchived});
 
