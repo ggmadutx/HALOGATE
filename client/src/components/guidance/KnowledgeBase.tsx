@@ -312,7 +312,7 @@ export function KnowledgeBaseWidget() {
         <p className="text-sm text-muted-foreground">No featured articles</p>
       ) : (
         featuredArticles.map((article) => (
-          <Link key={article.id} href={`/knowledge-base/${article.slug}`}>
+          <Link key={article.id} href="/guidance-center">
             <div 
               className="p-2 rounded-md border hover-elevate cursor-pointer"
               data-testid={`link-kb-article-${article.id}`}

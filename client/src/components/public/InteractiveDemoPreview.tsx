@@ -47,7 +47,7 @@ const demoPathMap: Record<string, string> = {
   "travel-rule": "/demos/travel-rule",
   "audit-report": "/demos/audit-report",
   "regulatory-collision": "/demos/regulatory-collision",
-  "crypto-shredding": "/demo/crypto-shredding",
+  "crypto-shredding": "/crypto-shredding",
   "capacity-dashboard": "/demos/capacity-dashboard",
   "live-anchoring": "/demos/live-anchoring",
   "workflow-automation": "/demos",
