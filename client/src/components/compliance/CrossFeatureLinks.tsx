@@ -94,7 +94,7 @@ export const FEATURE_LINKS = {
   riskAssessment: {
     title: "Risk Assessment",
     description: "View risk register and heat map for identified compliance risks",
-    href: "/risk-assessment",
+    href: "/assessment-hub?tab=risk",
     icon: Target,
     countKey: "openRisks",
     countLabel: "open risks",
