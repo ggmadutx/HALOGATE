@@ -8,6 +8,9 @@ export * from './schema/enterprise';
 export * from './schema/blockchain';
 export * from './schema/audit';
 export * from './schema/platform';
+export * from './schema/jurisdictionMesh';
+export * from './schema/regulationRegistry';
+export * from './schema/crossMappings';
 
 export {
   billingEvents,

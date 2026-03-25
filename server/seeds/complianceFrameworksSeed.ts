@@ -14,6 +14,9 @@ import { seedMifidIIFramework, seedMifidIIControlsToComplianceControls } from ".
 import { seedDltPilotFramework, seedDltPilotControlsToComplianceControls } from "./dltPilotRegimeSeed";
 import { seedOCCBankingFrameworks, seedOCCBankingControlsToComplianceControls } from "./occBankingFrameworksSeed";
 import { seedOCCBankingReadinessPaths, seedOCCBankingPlaybook } from "./occBankingReadinessPathsSeed";
+import { seedJurisdictionMesh } from "./jurisdictionMeshSeed";
+import { seedRegulationRegistry } from "./regulationRegistrySeed";
+import { seedCrossMappings } from "./crossMappingsSeed";
 import { logger } from "../logger";
 
 /**
@@ -129,11 +132,21 @@ export async function seedComplianceFrameworks() {
     await seedOCCBankingReadinessPaths();
     await seedOCCBankingPlaybook();
     
+    // Seed Jurisdiction Mesh (US-EU-Africa topology)
+    await seedJurisdictionMesh();
+
+    // Seed Regulation Citation Registry
+    await seedRegulationRegistry();
+
+    // Seed Cross-Framework Control Mappings
+    await seedCrossMappings();
+
     logger.info("\n═══════════════════════════════════════════════════════════════");
     logger.info("✅ COMPLIANCE FRAMEWORKS SEED COMPLETE");
     logger.info("   All framework controls seeded successfully.");
-    logger.info("   75 frameworks | ~2,016 controls platform-wide");
-    logger.info("   Includes OCC Banking frameworks with readiness paths");
+    logger.info("   75+ frameworks | ~2,016+ controls platform-wide");
+    logger.info("   Includes OCC Banking, Jurisdiction Mesh, Regulation Registry,");
+    logger.info("   and Cross-Framework Mappings");
     logger.info("═══════════════════════════════════════════════════════════════\n");
     
   } catch (error) {
