@@ -81,8 +81,6 @@ interface MonitoredTransaction {
 }
 
 const SUPPORTED_NETWORKS = [
- { id: "dusk", name: "Dusk Network", icon: Hexagon, featured: true, status: "active" as const },
- { id: "dusk_testnet", name: "Dusk Testnet", icon: Hexagon, featured: true, status: "active" as const },
  { id: "ethereum", name: "Ethereum", icon: Hexagon },
  { id: "polygon", name: "Polygon", icon: Hexagon },
  { id: "bitcoin", name: "Bitcoin", icon: Circle },
@@ -292,22 +290,7 @@ export default function ChainIntegrations({ showHeader = true }: { showHeader?: 
  onClick={() => toast({ title: "Connection Initiated", description: `Connecting to${network.name}` })}
  > <Link2 className="h-4 w-4 mr-2" /> Connect
  </Button> </div> )}
- {isFeatured && status === "active" && (
- <div className="mt-4 flex gap-2"> <Button
- variant="outline"
- size="sm"
- className="flex-1 w-full border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
- data-testid={`button-view-compliance-${network.id}`}
- asChild
- ><Link href="/dusk-compliance"> <Shield className="h-4 w-4 mr-2" /> Compliance
- </Link></Button> <Button
- variant="outline"
- size="sm"
- className="flex-1 w-full border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
- data-testid={`button-view-integration-${network.id}`}
- asChild
- ><Link href="/dusk-partnership"> <Link2 className="h-4 w-4 mr-2" /> Integration
- </Link></Button> </div> )}
+
  </CardContent> </Card> );
  })}
  </div> )}

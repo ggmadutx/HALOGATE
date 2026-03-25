@@ -137,8 +137,6 @@ const ResellerClientForm = lazy(() => import("@/pages/partner-portal/ResellerCli
 const PublicPrivacyPortal = lazy(() => import("@/pages/privacy/PublicPrivacyPortal"));
 const TrustCenter = lazy(() => import("@/pages/trust/TrustCenter"));
 const PublicTrustCenter = lazy(() => import("@/pages/trust/PublicTrustCenter"));
-const DuskCompliance = lazy(() => import("@/pages/blockchain/DuskCompliance"));
-const DuskPartnership = lazy(() => import("@/pages/blockchain/DuskPartnership"));
 const ChainPartnerships = lazy(() => import("@/pages/blockchain/ChainPartnerships"));
 const PartnerProgram = lazy(() => import("@/pages/public/PartnerProgram"));
 const PartnerApply = lazy(() => import("@/pages/public/PartnerApply"));
@@ -295,8 +293,6 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/portal/:orgSlug", component: PublicPrivacyPortal, category: "public" },
   { path: "/trust-center/:orgSlug", component: TrustCenter, category: "public" },
   { path: "/trust/:slug", component: PublicTrustCenter, category: "public" },
-  { path: "/dusk-compliance", component: DuskCompliance, category: "public" },
-  { path: "/dusk-partnership", component: DuskPartnership, category: "public" },
   { path: "/chain-partnerships", component: ChainPartnerships, category: "public" },
   { path: "/partner-program", component: PartnerProgram, category: "public" },
   { path: "/partners/apply", component: PartnerApply, category: "public" },

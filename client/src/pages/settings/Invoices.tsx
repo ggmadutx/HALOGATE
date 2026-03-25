@@ -99,10 +99,10 @@ export default function Invoices() {
 
  return (
  <div className="container mx-auto py-6 space-y-6"> <div className="flex justify-between items-center"> <div> <h1 className="text-3xl font-bold">Invoices</h1> <p className="text-gray-600 mt-2"> Manage your subscription invoices
- </p> </div> <Button onClick={() => navigate("/billing/settings")}> Billing Settings
+ </p> </div> <Button onClick={() => navigate("/billing-settings")}> Billing Settings
  </Button> </div> {invoices.length === 0 ? (
  <Card> <CardContent className="py-12 text-center"> <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" /> <h3 className="text-lg font-semibold mb-2">No Invoices Yet</h3> <p className="text-gray-600 mb-4"> Invoices will appear here once your subscription is active
- </p> <Button onClick={() => navigate("/billing/settings")}> Set Up Billing
+ </p> <Button onClick={() => navigate("/billing-settings")}> Set Up Billing
  </Button> </CardContent> </Card> ) : (
  <Card> <CardHeader> <CardTitle>All Invoices</CardTitle> <CardDescription> {invoices.length} invoice{invoices.length !== 1 ? "s" : ""} total
  </CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Invoice</TableHead> <TableHead>Date</TableHead> <TableHead>Status</TableHead> <TableHead>Amount</TableHead> <TableHead>Due Date</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {invoices.map((invoice) => (

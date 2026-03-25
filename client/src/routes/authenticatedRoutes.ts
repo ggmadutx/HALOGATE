@@ -99,8 +99,6 @@ const AnalyticsAggregator = lazy(() => import("@/pages/analytics/AnalyticsAggreg
 const DeFiCompliance = lazy(() => import("@/pages/blockchain/DeFiCompliance"));
 const NFTCompliance = lazy(() => import("@/pages/blockchain/NFTCompliance"));
 const StablecoinReserves = lazy(() => import("@/pages/blockchain/StablecoinReserves"));
-const DuskCompliance = lazy(() => import("@/pages/blockchain/DuskCompliance"));
-const DuskPartnership = lazy(() => import("@/pages/blockchain/DuskPartnership"));
 const AIAssistant = lazy(() => import("@/pages/ai/AIAssistant"));
 const AIRecommendations = lazy(() => import("@/pages/ai/AIRecommendations"));
 const AIMonitoringDashboard = lazy(() => import("@/pages/ai/AIMonitoringDashboard"));
@@ -324,8 +322,6 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/chain-integrations", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=integrations" },
   { path: "/chain-partnerships", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=integrations" },
   { path: "/chain-evidence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=evidence" },
-  { path: "/dusk-compliance", component: DuskCompliance, category: "authenticated", requiresAuth: true },
-  { path: "/dusk-partnership", component: DuskPartnership, category: "authenticated", requiresAuth: true },
   { path: "/chain-status", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=overview" },
   { path: "/blockchain-connections", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=networks" },
   { path: "/analytics-aggregator", component: AnalyticsAggregator, category: "authenticated", requiresAuth: true },

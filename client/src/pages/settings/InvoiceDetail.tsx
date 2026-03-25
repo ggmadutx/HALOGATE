@@ -79,7 +79,7 @@ export default function InvoiceDetail() {
  title: "Error",
  description: "Invoice not found",
  variant: "destructive"});
- navigate("/billing/invoices");
+ navigate("/invoices");
  }
  } catch (error) {
  console.error("Failed to fetch invoice:", error);
@@ -168,7 +168,7 @@ export default function InvoiceDetail() {
  const latestPayment = payments.length > 0 ? payments[0] : null;
 
  return (
- <div className="container mx-auto py-6 space-y-6 max-w-4xl"> <div className="flex items-center gap-4"> <Button variant="ghost" size="sm" onClick={() => navigate("/billing/invoices")}> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Invoices
+ <div className="container mx-auto py-6 space-y-6 max-w-4xl"> <div className="flex items-center gap-4"> <Button variant="ghost" size="sm" onClick={() => navigate("/invoices")}> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Invoices
  </Button> </div> <Card> <CardHeader> <div className="flex justify-between items-start"> <div> <CardTitle className="text-2xl">{invoice.invoiceNumber}</CardTitle> <CardDescription className="mt-2"> Billing period: {formatDate(invoice.billingPeriodStart)} -{" "}
  {formatDate(invoice.billingPeriodEnd)}
  </CardDescription> </div> {getStatusBadge(invoice.status)}
@@ -249,7 +249,7 @@ export default function InvoiceDetail() {
  > <ExternalLink className="h-4 w-4" /> </Button> </div> ))}
  </div> </div> </> )}
  </CardContent> </Card> {/* Actions */}
- <div className="flex justify-between"> <Button variant="outline" onClick={() => navigate("/billing/invoices")}> Back to Invoices
+ <div className="flex justify-between"> <Button variant="outline" onClick={() => navigate("/invoices")}> Back to Invoices
  </Button> <div className="flex gap-2"> <Button
  variant="outline"
  onClick={() => window.open(`/api/billing/invoices/${id}/pdf`, "_blank")}
