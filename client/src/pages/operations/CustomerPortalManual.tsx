@@ -361,7 +361,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Systems Integration Hub",
- path: "/integrations/hub",
+ path: "/integration-hub",
  description: "54+ enterprise connectors with lazy loading and real-time",
  features: [
  {
@@ -545,7 +545,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Consent Management",
- path: "/consent",
+ path: "/consent-hub",
  description: "Cookie consent management and preference center",
  features: [
  {
@@ -1107,7 +1107,7 @@ const featureDocumentation = [
  ]},
  {
  title: "MiCA Compliance",
- path: "/mica-compliance",
+ path: "/mica-dora",
  description: "EU Markets in Crypto-Assets Regulation compliance management",
  features: [
  {
@@ -1137,7 +1137,7 @@ const featureDocumentation = [
  ]},
  {
  title: "VASP Licensing",
- path: "/vasp-licensing",
+ path: "/casp-licensing",
  description: "Virtual Asset Service Provider licensing tracker",
  features: [
  {
@@ -1152,7 +1152,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Smart Contract Security",
- path: "/smart-contract-security",
+ path: "/smart-contract-audit",
  description: "Smart contract audit management and security monitoring",
  features: [
  {
@@ -1167,7 +1167,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Stablecoin Compliance",
- path: "/stablecoin-compliance",
+ path: "/stablecoin-reserves",
  description: "Stablecoin issuer compliance including reserves and attestations",
  features: [
  {
@@ -1182,7 +1182,7 @@ const featureDocumentation = [
  ]},
  {
  title: "DeFi Risk Assessment",
- path: "/defi-risk",
+ path: "/defi-compliance",
  description: "Decentralized finance protocol risk analysis and compliance",
  features: [
  {
@@ -1212,7 +1212,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Wallet Analytics",
- path: "/wallet-analytics",
+ path: "/blockchain-analytics",
  description: "Wallet address analysis and blockchain transaction monitoring",
  features: [
  {
@@ -1227,7 +1227,7 @@ const featureDocumentation = [
  ]},
  {
  title: "Crypto-Shredding Demo",
- path: "/demo/crypto-shredding",
+ path: "/crypto-shredding",
  description: "Interactive demonstration of cryptographic data destruction",
  features: [
  {
@@ -1530,7 +1530,7 @@ const navigationSections = [
  description: "Implement controls",
  items: [
  { title: "Controls", path: "/enterprise-controls", description: "1,390 privacy and security controls library" },
- { title: "Integrations", path: "/integrations/hub", description: "Third-party integration directory and setup" },
+ { title: "Integrations", path: "/integration-hub", description: "Third-party integration directory and setup" },
  { title: "Crypto-Shredding", path: "/crypto-shredding", description: "Cryptographic key-based data destruction" },
  ]},
  {
@@ -1538,7 +1538,7 @@ const navigationSections = [
  description: "Run your program",
  items: [
  { title: "DSAR Requests", path: "/dsar", description: "Data Subject Access Request management and tracking" },
- { title: "Consent", path: "/consent", description: "Consent management, cookie scanning, and geo-rules" },
+ { title: "Consent", path: "/consent-hub", description: "Consent management, cookie scanning, and geo-rules" },
  { title: "Vendors", path: "/vendor-management", description: "Third-party vendor inventory and contracts" },
  { title: "Incidents", path: "/incident-response", description: "Privacy incident logging and breach management" },
  ]},

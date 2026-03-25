@@ -2021,8 +2021,8 @@ const playbooks: Playbook[] = [
  "Consider canonical vs third-party bridge tradeoffs",
  ],
  platformLinks: [
- { name: "Bridge Risk Suite", path: "/bridge-risk-suite" },
- { name: "Multi-Chain Compliance", path: "/multi-chain-compliance" },
+ { name: "Bridge Risk Suite", path: "/bridge-risk" },
+ { name: "Multi-Chain Compliance", path: "/multichain-compliance" },
  ]},
  {
  id: "step-2",
@@ -2204,7 +2204,7 @@ const playbooks: Playbook[] = [
  "Compare metrics across similar pools",
  ],
  platformLinks: [
- { name: "Liquidity Pool Compliance", path: "/liquidity-pool-compliance" },
+ { name: "Liquidity Pool Compliance", path: "/liquidity-pools" },
  { name: "Blockchain Analytics", path: "/blockchain-analytics" },
  ]},
  {
@@ -2675,7 +2675,7 @@ const playbooks: Playbook[] = [
  ],
  platformLinks: [
  { name: "Consent Hub", path: "/consent-hub" },
- { name: "Legitimate Interest Assessment", path: "/legitimate-interest" },
+ { name: "Legitimate Interest Assessment", path: "/lia" },
  ]},
  {
  id: "step-3",
@@ -2951,7 +2951,7 @@ const playbooks: Playbook[] = [
  "Use plain language consumers can understand",
  ],
  platformLinks: [
- { name: "Privacy Notice Management", path: "/privacy-notice-management" },
+ { name: "Privacy Notice Management", path: "/privacy-notices" },
  { name: "Privacy Policy Generator", path: "/privacy-policy" },
  ]},
  {
@@ -3068,7 +3068,7 @@ const playbooks: Playbook[] = [
  ],
  platformLinks: [
  { name: "Automation Hub", path: "/automation-hub" },
- { name: "Integration Directory", path: "/integration-directory" },
+ { name: "Integration Directory", path: "/integration-hub" },
  ]},
  {
  id: "step-3",
@@ -3183,7 +3183,7 @@ const playbooks: Playbook[] = [
  ],
  platformLinks: [
  { name: "Privacy Policy Generator", path: "/privacy-policy" },
- { name: "Privacy Notice Management", path: "/privacy-notice-management" },
+ { name: "Privacy Notice Management", path: "/privacy-notices" },
  ]},
  {
  id: "step-4",
@@ -3297,7 +3297,7 @@ const playbooks: Playbook[] = [
  "Negotiate audit rights proactively",
  ],
  platformLinks: [
- { name: "Legal Documents", path: "/legal-documents" },
+ { name: "Legal Documents", path: "/legal-hierarchy" },
  { name: "Template Library", path: "/template-landscape" },
  ]},
  {
