@@ -412,7 +412,7 @@ REGULATION_REGISTRY.set("AU-AI-Strategy", {
 
 REGULATION_REGISTRY.set("NG-AI-Commission", {
   name: "Nigeria AI Commission Bill (Senate Bill 731)",
-  description: "Nigerian AI governance bill – passed first reading February 2025",
+  description: "Nigerian AI governance bill – passed Senate committee review 2025; advancing through legislative process as of Q1 2026. Expected enactment 2026.",
   validPatterns: [
     /\b(?:Section|§|Sec\.?)\s*(\d{1,3})/gi,
   ],

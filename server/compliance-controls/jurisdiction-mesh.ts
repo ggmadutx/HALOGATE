@@ -316,11 +316,11 @@ export const LICENSING_EDGES: LicensingEdge[] = [
       'ESMA registration on third-country CASP register'
     ],
     limitations: [
-      'Formal ESMA equivalence decision for Mauritius pending (expected 2025-2026)',
+      'Formal ESMA equivalence decision for Mauritius still pending (negotiations advanced as of Q1 2026; formal decision expected H2 2026)',
       'Until equivalence decision, third-country CASP rules apply (Article 60)',
       'Eligible only for professional/institutional clients initially'
     ],
-    notes: 'STRONGEST African bridge to EU. Mauritius actively negotiating formal MiCA equivalence. FSC-licensed CASPs can apply to EU NCAs for third-country recognition under MiCA Article 60.',
+    notes: 'STRONGEST African bridge to EU. Mauritius has advanced MiCA equivalence negotiations with ESMA as of early 2026 — formal decision expected H2 2026. FSC-licensed CASPs can apply to EU NCAs for third-country recognition under MiCA Article 60 now, ahead of formal equivalence.',
   },
   {
     id: 'MU-EU-NCA-MOU',
@@ -375,7 +375,7 @@ export const LICENSING_EDGES: LicensingEdge[] = [
       'Application to EU NCA under MiCA Article 60'
     ],
     limitations: [
-      'Nascent framework (VASP Act 2025 still being implemented)',
+      'Implementation phase (VASP Act 2025 launched February 2025; CMA/CBK dual-oversight now active as of 2026)',
       'Smaller financial sector than South Africa or Mauritius',
       'Kenya DPA not formally GDPR-adequate (SCCs required for EU data transfers)'
     ],
@@ -558,20 +558,19 @@ export const LICENSING_EDGES: LicensingEdge[] = [
     fromJurisdiction: 'ZA',
     toJurisdiction: 'EU',
     edgeType: 'fatf_alignment',
-    strength: 'moderate',
+    strength: 'strong',
     direction: 'bidirectional',
-    legalBasis: 'FATF grey list (as of 2023) — South Africa under enhanced monitoring',
+    legalBasis: 'FATF Mutual Evaluation — South Africa removed from grey list February 2025 after successfully completing FATF action plan',
     requirements: [
-      'Complete FATF action plan items',
-      'Enhanced AML/CFT compliance',
-      'FIC Act and FICA compliance demonstration'
+      'Maintain FATF-compliant AML/CFT programme (FIC Act)',
+      'Travel Rule implementation per FICA amendments',
+      'Continued FSCA/FIC supervisory cooperation with FATF'
     ],
     limitations: [
-      'Grey list status creates friction with EU banking relationships',
-      'EU firms may face enhanced due diligence requirements for SA counterparts',
-      'Expected removal from grey list pending FATF review 2025'
+      'POPIA is not GDPR-adequate — EU-SA data transfers still require Article 46 SCCs',
+      'SA banking sector still rebuilding correspondent relationships post-grey list (ongoing in 2026)'
     ],
-    notes: 'South Africa\'s FATF grey list status (2023) is a temporary friction point. FSCA and FIC are actively working to address action plan. Expected removal 2025.',
+    notes: 'South Africa was removed from the FATF grey list in February 2025 after completing its action plan. FSCA and FIC successfully addressed all FATF recommendations. Banking friction points are progressively resolving through 2026. This substantially strengthens the ZA→EU bridge pathway.',
   },
 ];
 

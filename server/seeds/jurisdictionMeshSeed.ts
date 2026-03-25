@@ -45,7 +45,7 @@ export async function seedJurisdictionNodes() {
     strategicValue: node.strategicValue,
     frameworks: node.frameworks,
     gdprAdequacy: node.euRelationship.type === "adequacy",
-    fatfStatus: node.id === "ZA" ? "grey_list" : "clean",
+    fatfStatus: "clean", // ZA removed from FATF grey list February 2025
     isActive: true,
   }));
 

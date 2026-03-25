@@ -119,8 +119,8 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     euRelationshipType: 'MoU (G20/FSB)',
     euRelationshipNote: 'FSCA engaged with ESMA. G20 + FSB membership provides institutional credibility. POPIA aligns with GDPR (SCCs required).',
     gdprAdequacy: false,
-    fatfStatus: 'grey',
-    strategicValue: 'Africa\'s most developed market. G20/FSB credibility with EU institutions. Best for institutional-grade operators.',
+    fatfStatus: 'compliant',
+    strategicValue: 'Africa\'s most developed market. G20/FSB credibility with EU institutions. FATF grey list removed February 2025 — banking relationships restoring. Best for institutional-grade operators.',
     frameworks: ['ZA-FSCA', 'ZA-POPIA', 'AML-KYC', 'TravelRule'],
     color: '#F59E0B', // amber
   },
@@ -150,7 +150,7 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     euRelationshipNote: 'SEC Nigeria is IOSCO member. NDPA 2023 is GDPR-equivalent. Largest African economy.',
     gdprAdequacy: false,
     fatfStatus: 'grey',
-    strategicValue: 'Africa\'s largest economy. SEC VASP licensing. NDPA GDPR-alignment. Major US diaspora investment flows.',
+    strategicValue: 'Africa\'s largest economy. SEC VASP licensing. NDPA GDPR-alignment. Major US diaspora investment flows. FATF grey list (Jun 2023) — remediation in progress; expected review 2026.',
     frameworks: ['NG-SEC-VASP', 'NG-NDPA', 'AML-KYC'],
     color: '#06B6D4', // cyan
   },
@@ -252,7 +252,7 @@ export const MESH_EDGES: MeshEdgeDisplay[] = [
     strength: 'strong',
     direction: 'unidirectional',
     legalBasis: 'VAITOS Act 2021 + MiCA Article 60 third-country pathway',
-    notes: 'VAITOS controls align with MiCA. Formal ESMA equivalence pending 2025-2026.',
+    notes: 'VAITOS controls align with MiCA. Formal ESMA equivalence negotiations advanced as of Q1 2026 — formal decision expected H2 2026.',
   },
   {
     id: 'ZA-EU-FSB',
@@ -264,7 +264,7 @@ export const MESH_EDGES: MeshEdgeDisplay[] = [
     strength: 'moderate',
     direction: 'bidirectional',
     legalBasis: 'FSCA-ESMA engagement + G20/FSB membership',
-    notes: 'G20 standing provides institutional credibility. FATF grey list is temporary friction.',
+    notes: 'G20 standing provides institutional credibility. Removed from FATF grey list February 2025 — friction points resolving through 2026.',
   },
   {
     id: 'US-EU-DIRECT',
