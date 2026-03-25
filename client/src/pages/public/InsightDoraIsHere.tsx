@@ -26,6 +26,8 @@ import {
   Eye,
   Server
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function InsightDoraIsHere() {
   useEffect(() => {

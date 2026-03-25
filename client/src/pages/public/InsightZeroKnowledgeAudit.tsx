@@ -34,6 +34,7 @@ import {
   History,
   BookOpen
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function InsightZeroKnowledgeAudit() {
   useEffect(() => {

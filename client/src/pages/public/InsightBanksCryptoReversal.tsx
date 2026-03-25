@@ -30,6 +30,8 @@ import {
   XCircle,
   Zap,
 } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function InsightBanksCryptoReversal() {
   useEffect(() => {

@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react"
+import { Button } from "@/components/ui/button";
 
 export default function InsightCCPACurePeriod() {
   useEffect(() => {

@@ -28,6 +28,8 @@ import {
   Trash2,
   Zap,
 } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function InsightMathematicsOfDeletion() {
   useEffect(() => {
