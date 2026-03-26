@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
-import type { WorkflowInstance } from "@shared/schema";
 
 type ActionStatus = "auto-handled" | "needs-input" | "insight-ready" | "pending" | "failed";
 type ActionPriority = "critical" | "high" | "medium" | "low";
@@ -123,6 +122,23 @@ interface AutomationSummaryData {
   overdueTasksCount?: number;
 }
 
+interface DbWorkflowInstance {
+  id: number;
+  workflowDefinitionId: number;
+  name: string;
+  status: string;
+  currentStepId: string | null;
+  startedBy: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  stepExecutions?: Array<{ assignedTo?: string; status?: string }>;
+}
+
+interface WorkflowApiResponse {
+  instances: DbWorkflowInstance[];
+  total: number;
+}
+
 function unwrapEnvelope<T>(raw: unknown): T | undefined {
   if (!raw) return undefined;
   if (typeof raw === "object" && raw !== null && "success" in raw && "data" in raw) {
@@ -144,7 +160,8 @@ function buildQueueItems(
   const summary = unwrapEnvelope<AutomationSummaryData>(rawSummary);
   const healthAlerts = unwrapEnvelope<HealthAlertItem[]>(rawHealth);
   const impact = unwrapEnvelope<ImpactSummaryData>(rawImpact);
-  const workflows = Array.isArray(rawWorkflows) ? rawWorkflows as WorkflowInstance[] : unwrapEnvelope<WorkflowInstance[]>(rawWorkflows);
+  const workflowResponse = rawWorkflows as WorkflowApiResponse | undefined;
+  const workflows = workflowResponse?.instances || [];
 
   if (alerts && Array.isArray(alerts)) {
     for (const alert of alerts.slice(0, 20)) {
@@ -199,19 +216,21 @@ function buildQueueItems(
 
   if (workflows && Array.isArray(workflows)) {
     for (const wf of workflows.slice(0, 10)) {
+      const steps = wf.stepExecutions || [];
+      const completedSteps = steps.filter(s => s.status === "completed").length;
       const wfStatus: ActionStatus = wf.status === "completed" ? "auto-handled"
         : wf.status === "failed" ? "failed"
-        : wf.status === "active" ? "pending"
+        : wf.status === "in_progress" ? "pending"
         : "pending";
       items.push({
         id: `wf-${wf.id}`,
         title: `Workflow: ${wf.name || "Unnamed"}`,
-        description: `Status: ${wf.status} — Step ${wf.currentStep || 0}/${wf.totalSteps || 0}`,
+        description: `Status: ${wf.status} — Step ${completedSteps}/${Math.max(steps.length, 1)}`,
         status: wfStatus,
         priority: wf.status === "failed" ? "high" : "medium",
         category: "workflow",
         source: "workflow",
-        timestamp: (wf.updatedAt || wf.startedAt || new Date()).toString(),
+        timestamp: wf.startedAt || new Date().toISOString(),
         actionLabel: wf.status === "failed" ? "Review" : "View Progress",
         actionUrl: "/automation-hub?tab=progress",
       });
@@ -281,7 +300,7 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
     queryKey: ["/api/automation/impact-summary"],
   });
 
-  const { data: workflowsRaw, isLoading: workflowsLoading } = useQuery<WorkflowInstance[]>({
+  const { data: workflowsRaw, isLoading: workflowsLoading } = useQuery<WorkflowApiResponse>({
     queryKey: ["/api/workflows/instances"],
   });
 

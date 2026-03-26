@@ -53,8 +53,8 @@ import SmartAssignmentDashboard from "@/components/platform/SmartAssignmentDashb
 import { AutomationRulesManagerContent } from "./AutomationRulesManager";
 import { WorkflowBuilderContent } from "./WorkflowBuilder";
 import { AIActivityBanner } from "@/components/operations/AIActivityBanner";
-import WorkflowProgressDashboard from "@/components/dashboard/WorkflowProgressDashboard";
-import type { WorkflowInstance } from "@shared/schema";
+import { WorkflowProgressDashboard } from "@/components/dashboard/WorkflowProgressDashboard";
+import type { WorkflowInstance } from "@/components/dashboard/WorkflowProgressDashboard";
 
 interface AutomationSummary {
  totalEvidence: number;
@@ -567,13 +567,45 @@ function AutomationDashboardContent() {
  </CardContent> </Card> </TabsContent> </Tabs> </div> );
 }
 
+interface DbWorkflowInstance {
+ id: number;
+ workflowDefinitionId: number;
+ name: string;
+ status: string;
+ currentStepId: string | null;
+ startedBy: string | null;
+ startedAt: string | null;
+ completedAt: string | null;
+ stepExecutions?: Array<{ assignedTo?: string; status?: string }>;
+}
+
+function mapDbToUiInstance(inst: DbWorkflowInstance): WorkflowInstance {
+ const steps = inst.stepExecutions || [];
+ const completedSteps = steps.filter(s => s.status === "completed").length;
+ return {
+  id: String(inst.id),
+  workflowId: String(inst.workflowDefinitionId || inst.id),
+  workflowName: inst.name || "Unnamed Workflow",
+  status: (inst.status === "in_progress" || inst.status === "pending" || inst.status === "completed" || inst.status === "failed" || inst.status === "cancelled") ? inst.status as WorkflowInstance["status"] : "pending",
+  currentStep: completedSteps,
+  totalSteps: Math.max(steps.length, 1),
+  assignedTo: steps[0]?.assignedTo || inst.startedBy || "Unassigned",
+  startedAt: inst.startedAt || new Date().toISOString(),
+  dueDate: undefined,
+  priority: "medium",
+  slaBreached: false,
+ };
+}
+
 function WorkflowProgressContent() {
- const { data: workflows, isLoading } = useQuery<WorkflowInstance[]>({
+ const { data: response, isLoading } = useQuery<{ instances: DbWorkflowInstance[]; total: number }>({
   queryKey: ["/api/workflows/instances"],
  });
 
  if (isLoading) return <TabLoadingFallback />;
- return <WorkflowProgressDashboard workflowInstances={workflows || []} />;
+ const instances = Array.isArray(response?.instances) ? response.instances : [];
+ const mapped = instances.map(mapDbToUiInstance);
+ return <WorkflowProgressDashboard workflowInstances={mapped} />;
 }
 
 const AH_VALID_TABS = ["dashboard", "rules", "studio", "workflows", "cascades", "activity", "assignment", "progress"] as const;
