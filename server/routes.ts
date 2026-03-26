@@ -730,7 +730,16 @@ export async function registerRoutes(
 ): Promise<Server> {
   if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
     logger.warn("[Auth] DEV_AUTH_BYPASS enabled — returning mock admin user for /api/auth/user");
+    
+    app.get("/api/logout", (req, res) => {
+      res.cookie("dev_logged_out", "1", { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 });
+      res.redirect("/");
+    });
+    
     app.get("/api/auth/user", (req, res) => {
+      if (req.cookies?.dev_logged_out === "1") {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
       const devRole = (req.query.role as string) || "halogate_admin";
       res.json({
         id: "dev-user-1",
@@ -744,6 +753,11 @@ export async function registerRoutes(
         permissions: ["audit", "operations", "billing", "partners", "security"],
         platformStaffRole: devRole === "halogate_admin" ? "super_admin" : undefined,
       });
+    });
+    
+    app.post("/api/dev-login", (req, res) => {
+      res.clearCookie("dev_logged_out");
+      res.json({ message: "Dev login restored" });
     });
   }
 
