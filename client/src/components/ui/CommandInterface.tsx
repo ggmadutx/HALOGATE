@@ -9,20 +9,27 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
-import { Clock, ArrowRight, Search, Keyboard, Globe } from "lucide-react";
+import { Clock, ArrowRight, Search, Keyboard, Globe, TrendingUp, Star } from "lucide-react";
 import {
   searchPages, detectCurrentPortal, getPagesByPortal,
   getPageByPath, type PageEntry, type PortalType,
 } from "@/lib/pageIndex";
 
 const RECENT_PAGES_KEY = "halogate_recent_pages";
-const MAX_RECENT = 8;
+const FRECENCY_KEY = "halogate_frecency";
+const MAX_RECENT = 12;
 
 interface RecentPage {
   path: string;
   title: string;
   timestamp: number;
   portal: PortalType;
+}
+
+interface FrecencyEntry {
+  path: string;
+  count: number;
+  lastVisit: number;
 }
 
 function getRecentPages(): RecentPage[] {
@@ -33,12 +40,62 @@ function getRecentPages(): RecentPage[] {
   }
 }
 
+function getFrecencyData(): Record<string, FrecencyEntry> {
+  try {
+    return JSON.parse(localStorage.getItem(FRECENCY_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function updateFrecency(path: string) {
+  try {
+    const data = getFrecencyData();
+    const existing = data[path] || { path, count: 0, lastVisit: 0 };
+    existing.count++;
+    existing.lastVisit = Date.now();
+    data[path] = existing;
+    localStorage.setItem(FRECENCY_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+function getFrecencyScore(entry: FrecencyEntry): number {
+  const hoursSinceVisit = (Date.now() - entry.lastVisit) / (1000 * 60 * 60);
+  const recencyBoost = Math.max(0, 100 - hoursSinceVisit * 2);
+  const frequencyScore = Math.min(entry.count * 10, 100);
+  return recencyBoost * 0.6 + frequencyScore * 0.4;
+}
+
+function getSuggestedPages(portal: PortalType, limit: number = 6): PageEntry[] {
+  const data = getFrecencyData();
+  const pages = getPagesByPortal(portal);
+
+  const scored = pages
+    .map((page) => {
+      const entry = data[page.path];
+      return { page, score: entry ? getFrecencyScore(entry) : 0 };
+    })
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+
+  if (scored.length >= 3) return scored.map((s) => s.page);
+  return pages.slice(0, limit);
+}
+
 function saveRecentPage(path: string, title: string, portal: PortalType) {
   try {
     const existing = getRecentPages().filter((p) => p.path !== path);
     const updated = [{ path, title, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT);
     localStorage.setItem(RECENT_PAGES_KEY, JSON.stringify(updated));
+    updateFrecency(path);
   } catch {}
+}
+
+export const OPEN_COMMAND_EVENT = "open-command-palette";
+
+export function openCommandPalette() {
+  window.dispatchEvent(new CustomEvent(OPEN_COMMAND_EVENT));
 }
 
 export function CommandInterface() {
@@ -70,8 +127,14 @@ export function CommandInterface() {
         setOpen((prev) => !prev);
       }
     };
+    const onOpenEvent = () => setOpen(true);
+
     document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
+    window.addEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
+    return () => {
+      document.removeEventListener("keydown", down);
+      window.removeEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
+    };
   }, []);
 
   const handleOpenChange = useCallback((newOpen: boolean) => {
@@ -96,9 +159,22 @@ export function CommandInterface() {
     return all;
   }, [open, effectiveScope]);
 
+  const suggestedPages = useMemo(() => {
+    return getSuggestedPages(currentPortal, 6);
+  }, [open, currentPortal]);
+
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
-    return searchPages(query, effectiveScope, 15);
+    const results = searchPages(query, effectiveScope, 15);
+    const frecency = getFrecencyData();
+    return results.sort((a, b) => {
+      const aScore = frecency[a.path] ? getFrecencyScore(frecency[a.path]) : 0;
+      const bScore = frecency[b.path] ? getFrecencyScore(frecency[b.path]) : 0;
+      if (aScore > 0 && bScore > 0) return bScore - aScore;
+      if (aScore > 0) return -1;
+      if (bScore > 0) return 1;
+      return 0;
+    });
   }, [query, effectiveScope]);
 
   const groupedResults = useMemo(() => {
@@ -111,16 +187,13 @@ export function CommandInterface() {
     return groups;
   }, [searchResults]);
 
-  const quickAccessPages = useMemo(() => {
-    const pages = getPagesByPortal(currentPortal);
-    return pages.slice(0, 6);
-  }, [currentPortal]);
-
   const portalLabel = currentPortal === "admin" ? "Admin Portal" : currentPortal === "partner" ? "Partner Portal" : "Mission Control";
 
   const scopeLabel = searchScope === "all" ? "All Portals" : searchScope === "auto" ? portalLabel : (
     searchScope === "admin" ? "Admin Portal" : searchScope === "partner" ? "Partner Portal" : "Mission Control"
   );
+
+  const hasFrecencyData = Object.keys(getFrecencyData()).length > 0;
 
   return (
     <CommandDialog open={open} onOpenChange={handleOpenChange}>
@@ -152,6 +225,7 @@ export function CommandInterface() {
                 <CommandGroup key={section} heading={section}>
                   {pages.map((page) => {
                     const Icon = page.icon;
+                    const frecency = getFrecencyData()[page.path];
                     return (
                       <CommandItem
                         key={page.path}
@@ -166,6 +240,9 @@ export function CommandInterface() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-medium truncate">{page.title}</span>
+                            {frecency && frecency.count > 2 && (
+                              <Star className="h-3 w-3 text-amber-500 shrink-0" />
+                            )}
                             {page.portal !== currentPortal && (
                               <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0">
                                 {page.portal === "admin" ? "Admin" : page.portal === "partner" ? "Partner" : "App"}
@@ -236,30 +313,62 @@ export function CommandInterface() {
               </>
             )}
 
-            <CommandGroup heading="Quick Access">
-              {quickAccessPages.map((page) => {
-                const Icon = page.icon;
-                return (
-                  <CommandItem
-                    key={page.path}
-                    value={`${page.title} ${page.shortTitle} ${page.keywords.join(" ")}`}
-                    onSelect={() => navigateTo(page.path)}
-                    className="gap-3"
-                    data-testid={`command-quick-${page.path.replace(/\//g, "-")}`}
-                  >
-                    <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
-                      <Icon className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="font-medium truncate">{page.title}</span>
-                      <p className="text-xs text-muted-foreground truncate">{page.description}</p>
-                    </div>
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
+            {hasFrecencyData && suggestedPages.length > 0 && (
+              <>
+                <CommandGroup heading="Suggested for You">
+                  {suggestedPages.slice(0, 4).map((page) => {
+                    const Icon = page.icon;
+                    return (
+                      <CommandItem
+                        key={`suggested-${page.path}`}
+                        value={`suggested ${page.title} ${page.shortTitle}`}
+                        onSelect={() => navigateTo(page.path)}
+                        className="gap-3"
+                        data-testid={`command-suggested-${page.path.replace(/\//g, "-")}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/5 border border-primary/10 shrink-0">
+                          <Icon className="h-4 w-4 text-primary/70" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{page.title}</span>
+                          <p className="text-xs text-muted-foreground truncate">{page.description}</p>
+                        </div>
+                        <TrendingUp className="h-3 w-3 text-muted-foreground shrink-0" />
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
 
-            <CommandSeparator />
+            {!hasFrecencyData && (
+              <>
+                <CommandGroup heading="Quick Access">
+                  {getPagesByPortal(currentPortal).slice(0, 6).map((page) => {
+                    const Icon = page.icon;
+                    return (
+                      <CommandItem
+                        key={page.path}
+                        value={`${page.title} ${page.shortTitle} ${page.keywords.join(" ")}`}
+                        onSelect={() => navigateTo(page.path)}
+                        className="gap-3"
+                        data-testid={`command-quick-${page.path.replace(/\//g, "-")}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{page.title}</span>
+                          <p className="text-xs text-muted-foreground truncate">{page.description}</p>
+                        </div>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
 
             <div className="px-3 py-2 flex items-center justify-between text-[10px] text-muted-foreground">
               <div className="flex items-center gap-3">
@@ -272,6 +381,9 @@ export function CommandInterface() {
                 </span>
                 <span className="flex items-center gap-1">
                   <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">esc</kbd> close
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">?</kbd> shortcuts
                 </span>
               </div>
               <span>{scopeLabel}</span>

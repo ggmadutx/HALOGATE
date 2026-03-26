@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
 import {
   Dialog,
@@ -8,7 +8,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Keyboard, Navigation, Zap, HelpCircle } from "lucide-react";
+import { Keyboard, Navigation, Zap, HelpCircle, Layers } from "lucide-react";
+import { detectCurrentPortal, type PortalType } from "@/lib/pageIndex";
 
 interface ShortcutCategory {
   name: string;
@@ -19,51 +20,96 @@ interface ShortcutCategory {
   }[];
 }
 
-const shortcutCategories: ShortcutCategory[] = [
-  {
-    name: "Navigation",
-    icon: Navigation,
-    shortcuts: [
-      { keys: ["g", "d"], description: "Go to Dashboard" },
-      { keys: ["g", "p"], description: "Go to Policies" },
-      { keys: ["g", "i"], description: "Go to Data Inventory" },
-      { keys: ["g", "r"], description: "Go to DSARs" },
-      { keys: ["g", "t"], description: "Go to Training" },
-      { keys: ["g", "s"], description: "Go to Incidents" },
-      { keys: ["g", "a"], description: "Go to Audit Workspace" },
-      { keys: ["g", "e"], description: "Go to Evidence Hub" },
-      { keys: ["g", "v"], description: "Go to Vendors" },
-      { keys: ["g", "b"], description: "Go to Blockchain Hub" },
-      { keys: ["g", "c"], description: "Go to Compliance Calendar" },
-    ],
-  },
-  {
-    name: "Actions",
-    icon: Zap,
-    shortcuts: [
-      { keys: ["n"], description: "New (context-aware)" },
-      { keys: ["e"], description: "Edit current item" },
-      { keys: ["s"], description: "Save" },
-    ],
-  },
-  {
-    name: "General",
-    icon: HelpCircle,
-    shortcuts: [
-      { keys: ["?"], description: "Show keyboard shortcuts" },
-      { keys: ["Esc"], description: "Close modals / Cancel" },
-      { keys: ["⌘", "k"], description: "Open command palette" },
-    ],
-  },
+interface NavigationSequence {
+  keys: string;
+  path: string;
+  description: string;
+  portal: PortalType;
+}
+
+const navigationSequences: NavigationSequence[] = [
+  { keys: "gd", path: "/dashboard", description: "Go to Dashboard", portal: "customer" },
+  { keys: "gp", path: "/policies", description: "Go to Policies", portal: "customer" },
+  { keys: "gi", path: "/data-inventory", description: "Go to Data Inventory", portal: "customer" },
+  { keys: "gr", path: "/dsar", description: "Go to DSARs", portal: "customer" },
+  { keys: "gt", path: "/training", description: "Go to Training", portal: "customer" },
+  { keys: "gs", path: "/incident-hub", description: "Go to Incidents", portal: "customer" },
+  { keys: "ga", path: "/audit-workspace-hub", description: "Go to Audit Workspace", portal: "customer" },
+  { keys: "ge", path: "/evidence-hub", description: "Go to Evidence Hub", portal: "customer" },
+  { keys: "gv", path: "/vendor-management", description: "Go to Vendors", portal: "customer" },
+  { keys: "gb", path: "/blockchain-hub", description: "Go to Blockchain Hub", portal: "customer" },
+  { keys: "gc", path: "/compliance-calendar", description: "Go to Compliance Calendar", portal: "customer" },
+
+  { keys: "gd", path: "/halogate-admin", description: "Go to Admin Dashboard", portal: "admin" },
+  { keys: "gf", path: "/halogate-admin/frameworks", description: "Go to Frameworks", portal: "admin" },
+  { keys: "gc", path: "/halogate-admin/controls-library", description: "Go to Controls", portal: "admin" },
+  { keys: "gp", path: "/halogate-admin/policies", description: "Go to Policies", portal: "admin" },
+  { keys: "gr", path: "/halogate-admin/risk-register", description: "Go to Risk Register", portal: "admin" },
+  { keys: "ga", path: "/halogate-admin/audit-log", description: "Go to Audit Log", portal: "admin" },
+  { keys: "ge", path: "/halogate-admin/pre-flight", description: "Go to Pre-Flight", portal: "admin" },
+  { keys: "go", path: "/halogate-admin/ops-center", description: "Go to Ops Center", portal: "admin" },
+  { keys: "gs", path: "/halogate-admin/settings", description: "Go to Settings", portal: "admin" },
+  { keys: "gm", path: "/halogate-admin/partners", description: "Go to Partners", portal: "admin" },
+
+  { keys: "gd", path: "/partners/portal", description: "Go to Partner Dashboard", portal: "partner" },
+  { keys: "gc", path: "/partners/clients", description: "Go to Clients", portal: "partner" },
+  { keys: "go", path: "/partners/onboarding", description: "Go to Onboarding", portal: "partner" },
+  { keys: "gh", path: "/partners/client-health", description: "Go to Client Health", portal: "partner" },
+  { keys: "gr", path: "/partners/profitability", description: "Go to Profitability", portal: "partner" },
+  { keys: "gk", path: "/partners/commissions", description: "Go to Commissions", portal: "partner" },
+  { keys: "gs", path: "/partners/submit-client", description: "Go to Submit Client", portal: "partner" },
+  { keys: "ge", path: "/partners/evidence-anchoring", description: "Go to Evidence Anchoring", portal: "partner" },
 ];
+
+function getShortcutCategories(portal: PortalType): ShortcutCategory[] {
+  const portalSequences = navigationSequences.filter(s => s.portal === portal);
+
+  return [
+    {
+      name: "Navigation",
+      icon: Navigation,
+      shortcuts: portalSequences.map(s => ({
+        keys: s.keys.split(""),
+        description: s.description,
+      })),
+    },
+    {
+      name: "Actions",
+      icon: Zap,
+      shortcuts: [
+        { keys: ["n"], description: "New (context-aware)" },
+        { keys: ["e"], description: "Edit current item" },
+        { keys: ["s"], description: "Save" },
+      ],
+    },
+    {
+      name: "General",
+      icon: HelpCircle,
+      shortcuts: [
+        { keys: ["?"], description: "Show keyboard shortcuts" },
+        { keys: ["Esc"], description: "Close modals / Cancel" },
+        { keys: ["⌘", "K"], description: "Open command palette" },
+        { keys: ["⌘", "B"], description: "Toggle sidebar" },
+      ],
+    },
+  ];
+}
+
+const portalLabels: Record<PortalType, string> = {
+  admin: "Admin Portal",
+  partner: "Partner Portal",
+  customer: "Mission Control",
+};
 
 const SEQUENCE_TIMEOUT = 1000;
 
 export function KeyboardShortcuts() {
   const [helpOpen, setHelpOpen] = useState(false);
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const sequenceRef = useRef<string[]>([]);
   const sequenceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const currentPortal = detectCurrentPortal(location);
 
   const resetSequence = useCallback(() => {
     sequenceRef.current = [];
@@ -72,6 +118,11 @@ export function KeyboardShortcuts() {
       sequenceTimeoutRef.current = null;
     }
   }, []);
+
+  const portalSequences = useMemo(
+    () => navigationSequences.filter(s => s.portal === currentPortal),
+    [currentPortal]
+  );
 
   const handleSequence = useCallback((key: string) => {
     sequenceRef.current.push(key);
@@ -84,59 +135,10 @@ export function KeyboardShortcuts() {
 
     const sequence = sequenceRef.current.join("");
     
-    if (sequence === "gd") {
+    const match = portalSequences.find(s => s.keys === sequence);
+    if (match) {
       resetSequence();
-      setLocation("/dashboard");
-      return true;
-    }
-    if (sequence === "gp") {
-      resetSequence();
-      setLocation("/policies");
-      return true;
-    }
-    if (sequence === "gi") {
-      resetSequence();
-      setLocation("/data-inventory");
-      return true;
-    }
-    if (sequence === "gr") {
-      resetSequence();
-      setLocation("/dsar");
-      return true;
-    }
-    if (sequence === "gt") {
-      resetSequence();
-      setLocation("/training");
-      return true;
-    }
-    if (sequence === "gs") {
-      resetSequence();
-      setLocation("/incident-hub");
-      return true;
-    }
-    if (sequence === "ga") {
-      resetSequence();
-      setLocation("/audit-workspace-hub");
-      return true;
-    }
-    if (sequence === "ge") {
-      resetSequence();
-      setLocation("/evidence-hub");
-      return true;
-    }
-    if (sequence === "gv") {
-      resetSequence();
-      setLocation("/vendor-management");
-      return true;
-    }
-    if (sequence === "gb") {
-      resetSequence();
-      setLocation("/blockchain-hub");
-      return true;
-    }
-    if (sequence === "gc") {
-      resetSequence();
-      setLocation("/compliance-calendar");
+      setLocation(match.path);
       return true;
     }
     
@@ -145,7 +147,7 @@ export function KeyboardShortcuts() {
     }
     
     return false;
-  }, [resetSequence, setLocation]);
+  }, [resetSequence, setLocation, portalSequences]);
 
   const dispatchShortcutEvent = useCallback((action: string) => {
     window.dispatchEvent(new CustomEvent("keyboard-shortcut", { detail: { action } }));
@@ -217,6 +219,8 @@ export function KeyboardShortcuts() {
     };
   }, [helpOpen, handleSequence, dispatchShortcutEvent]);
 
+  const shortcutCategories = getShortcutCategories(currentPortal);
+
   return (
     <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
       <DialogContent className="sm:max-w-lg" data-testid="dialog-keyboard-shortcuts">
@@ -225,11 +229,12 @@ export function KeyboardShortcuts() {
             <Keyboard className="h-5 w-5" />
             Keyboard Shortcuts
           </DialogTitle>
-          <DialogDescription>
-            Navigate quickly using these keyboard shortcuts
+          <DialogDescription className="flex items-center gap-2">
+            <Layers className="h-3.5 w-3.5" />
+            {portalLabels[currentPortal]} shortcuts
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-6 py-4">
+        <div className="space-y-6 py-4 max-h-[60vh] overflow-y-auto">
           {shortcutCategories.map((category) => (
             <div key={category.name}>
               <div className="flex items-center gap-2 mb-3">

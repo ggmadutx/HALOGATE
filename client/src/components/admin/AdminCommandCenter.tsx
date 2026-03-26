@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
+import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -448,15 +449,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               className="pl-9 pr-16 bg-accent/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 cursor-pointer"
               data-testid="input-command-search"
               readOnly
-              onClick={() => {
-                const event = new KeyboardEvent('keydown', {
-                  key: 'k',
-                  metaKey: true,
-                  ctrlKey: true,
-                  bubbles: true,
-                });
-                document.dispatchEvent(event);
-              }}
+              onClick={() => openCommandPalette()}
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground">
               <Command className="h-3 w-3" />
@@ -472,15 +465,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             size="icon"
             className="md:hidden"
             data-testid="button-mobile-search"
-            aria-label="Action" onClick={() => {
-              const event = new KeyboardEvent('keydown', {
-                key: 'k',
-                metaKey: true,
-                ctrlKey: true,
-                bubbles: true,
-              });
-              document.dispatchEvent(event);
-            }}
+            aria-label="Search" onClick={() => openCommandPalette()}
           >
             <Search className="h-5 w-5" />
           </Button>

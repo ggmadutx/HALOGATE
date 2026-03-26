@@ -13,6 +13,9 @@ import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { PartnerContextualHelpButton } from "@/components/partner/PartnerContextualHelp";
 import { PartnerPageTracker } from "@/components/partner/PartnerPageTracker";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
+import { openCommandPalette } from "@/components/ui/CommandInterface";
+import { Button } from "@/components/ui/button";
+import { Search } from "lucide-react";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
 
 import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
@@ -80,6 +83,29 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 text-muted-foreground hidden sm:flex h-8 text-xs"
+                  onClick={() => openCommandPalette()}
+                  data-testid="button-partner-open-command"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>Search...</span>
+                  <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-0.5 rounded border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground">
+                    <span>{typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'}</span>K
+                  </kbd>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="sm:hidden h-8 w-8"
+                  onClick={() => openCommandPalette()}
+                  data-testid="button-partner-open-command-mobile"
+                  aria-label="Search"
+                >
+                  <Search className="h-4 w-4" />
+                </Button>
                 <PartnerContextualHelpButton />
                 <NotificationBell />
                 <ThemeToggle />

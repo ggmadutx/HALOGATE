@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
-import { CommandPalette } from "@/components/ui/CommandPalette";
+import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 import { MegaDrawer } from "@/components/navigation/MegaDrawer";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { QuickActionsFAB } from "@/components/navigation/QuickActionsFAB";
+import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { Button } from "@/components/ui/button";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import {
@@ -59,11 +60,10 @@ const domainColors: Record<FeatureDomain, string> = {
 };
 
 interface MissionControlHeaderProps {
-  onOpenCommand: () => void;
   onOpenShareDialog: () => void;
 }
 
-function MissionControlHeader({ onOpenCommand, onOpenShareDialog }: MissionControlHeaderProps) {
+function MissionControlHeader({ onOpenShareDialog }: MissionControlHeaderProps) {
   const { user, isAuthenticated } = useAuth();
   const showAdminLink = isPlatformStaff(user);
   const [location, setLocation] = useLocation();
@@ -169,7 +169,7 @@ function MissionControlHeader({ onOpenCommand, onOpenShareDialog }: MissionContr
           variant="outline"
           size="sm"
           className="gap-2 text-muted-foreground hidden sm:flex h-8 text-xs"
-          onClick={onOpenCommand}
+          onClick={() => openCommandPalette()}
           data-testid="button-open-command"
         >
           <Search className="h-3.5 w-3.5" />
@@ -183,7 +183,7 @@ function MissionControlHeader({ onOpenCommand, onOpenShareDialog }: MissionContr
           variant="ghost"
           size="icon"
           className="sm:hidden h-8 w-8"
-          onClick={onOpenCommand}
+          onClick={() => openCommandPalette()}
           data-testid="button-open-command-mobile"
           aria-label="Search"
         >
@@ -237,24 +237,11 @@ interface MissionControlLayoutProps {
 }
 
 function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
-  const [commandOpen, setCommandOpen] = useState(false);
   const [megaDrawerOpen, setMegaDrawerOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setCommandOpen(true);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
   return (
     <>
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
       <MegaDrawer open={megaDrawerOpen} onClose={() => setMegaDrawerOpen(false)} />
       <KeyboardShortcuts />
       <a href="#main-content" className="skip-to-content">
@@ -263,10 +250,10 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
       <CustomerSidebar onOpenMegaDrawer={() => setMegaDrawerOpen(true)} />
       <div className="flex flex-col flex-1 overflow-hidden">
         <MissionControlHeader
-          onOpenCommand={() => setCommandOpen(true)}
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
+          <RecentPagesBar portal="customer" />
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}
             <div className="mt-auto px-6 pb-6 space-y-4">
