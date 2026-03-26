@@ -20,23 +20,30 @@ function handle401Redirect() {
   
   is401RedirectPending = true;
   clearCsrfToken();
-  sessionStorage.setItem("halogate_return_to", window.location.pathname + window.location.search + window.location.hash);
-  toast({
-    title: "Session Expired",
-    description: "Your session has expired. Please log in again.",
-    variant: "destructive",
-  });
   
-  // Clear any pending timeout and set a new one to batch multiple 401s
+  const currentPath = window.location.pathname;
+  const isOnPublicPage = currentPath === "/" || currentPath === "/login" || currentPath.startsWith("/public");
+  
+  if (!isOnPublicPage) {
+    sessionStorage.setItem("halogate_return_to", currentPath + window.location.search + window.location.hash);
+    toast({
+      title: "Session Expired",
+      description: "Your session has expired. Please log in again.",
+      variant: "destructive",
+    });
+  }
+  
   if (redirectTimeout) {
     clearTimeout(redirectTimeout);
   }
   
   redirectTimeout = setTimeout(() => {
-    window.location.href = "/";
+    if (!isOnPublicPage) {
+      window.location.href = "/";
+    }
     is401RedirectPending = false;
     redirectTimeout = null;
-  }, 500); // 500ms delay to batch multiple concurrent 401s
+  }, 500);
 }
 
 export async function getCsrfToken(): Promise<string | null> {
@@ -118,13 +125,15 @@ export const getQueryFn: <T>(options: {
   };
 
 function handleQueryError(error: Error) {
-  // Check if the error is from a 401 response
   if (error.message.startsWith("401:")) {
     handle401Redirect();
     return;
   }
   
-  // Don't show generic error toast for 401s since handle401Redirect shows specific message
+  if (is401RedirectPending) return;
+  
+  if (error.message.startsWith("429:")) return;
+  
   toast({
     title: "Error",
     description: error.message || "An error occurred. Please try again.",
@@ -137,12 +146,14 @@ export const queryClient = new QueryClient({
     onError: (error, _variables, _context, mutation) => {
       if (mutation.options.onError) return;
       
-      // Check if the error is from a 401 response
       const errorMessage = error instanceof Error ? error.message : "";
       if (errorMessage.startsWith("401:")) {
         handle401Redirect();
         return;
       }
+      
+      if (is401RedirectPending) return;
+      if (errorMessage.startsWith("429:")) return;
       
       toast({
         title: "Operation Failed",
