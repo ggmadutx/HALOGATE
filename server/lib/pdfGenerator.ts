@@ -641,11 +641,12 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
       let pageCount = 0;
       doc.on('pageAdded', () => {
         pageCount++;
-        if (pageCount === 1) return; // First page — initial render, skip
+        if (pageCount === 1) return;
+        doc.page.margins.bottom = 0;
         drawDeedBorder(doc);
         doc.rect(0, 0, pageWidth, 30).fill(COLORS.primaryNavy);
         doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.white);
-        doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true });
+        doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true, lineBreak: false });
         y = 50;
       });
 
@@ -661,9 +662,14 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
 
       const checkPageBreak = (needed: number) => {
         if (y + needed > pageBottom) {
-          doc.addPage(); // pageAdded handler draws the header and resets y to 50
+          doc.addPage();
         }
       };
+
+      // Disable PDFKit auto-pagination — we manage page breaks ourselves via checkPageBreak
+      (doc as any).options.autoFirstPage = false;
+      const origBottomMargin = doc.page.margins.bottom;
+      doc.page.margins.bottom = 0;
 
       while (i < lines.length) {
         const raw = lines[i];
@@ -671,17 +677,17 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
 
         // Skip blank lines (just spacing) — guard against drifting past pageBottom
         if (trimmed === '') {
-          if (y < pageBottom - 6) y += 6;
+          if (y < pageBottom - 4) y += 4;
           i++;
           continue;
         }
 
         // Horizontal rule
         if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
-          checkPageBreak(12);
+          checkPageBreak(8);
           doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
             .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
-          y += 10;
+          y += 6;
           i++;
           continue;
         }
@@ -704,11 +710,11 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         // H2
         if (trimmed.startsWith('## ') && !trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(3));
-          checkPageBreak(22);
-          doc.font('Helvetica-Bold').fontSize(11.5);
+          checkPageBreak(20);
+          doc.font('Helvetica-Bold').fontSize(11);
           const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 11.5, COLORS.primaryNavy);
-          y = doc.y + 6;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 11, COLORS.primaryNavy);
+          y = doc.y + 4;
           i++;
           continue;
         }
@@ -716,11 +722,11 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         // H3
         if (trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(4));
-          checkPageBreak(18);
-          doc.font('Helvetica-Bold').fontSize(10);
+          checkPageBreak(16);
+          doc.font('Helvetica-Bold').fontSize(9.5);
           const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 10, COLORS.textDark);
-          y = doc.y + 4;
+          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9.5, COLORS.textDark);
+          y = doc.y + 3;
           i++;
           continue;
         }
@@ -752,48 +758,70 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
           const colCount = headers.length;
           if (colCount === 0) continue;
 
-          // Try to compute col widths based on content
+          const colWidths: number[] = [];
+          if (colCount === 4) {
+            colWidths.push(contentWidth * 0.10, contentWidth * 0.30, contentWidth * 0.12, contentWidth * 0.48);
+          } else if (colCount === 3) {
+            colWidths.push(contentWidth * 0.15, contentWidth * 0.40, contentWidth * 0.45);
+          } else if (colCount >= 5) {
+            const firstCol = contentWidth * 0.08;
+            const remaining = (contentWidth - firstCol) / (colCount - 1);
+            colWidths.push(firstCol);
+            for (let c = 1; c < colCount; c++) colWidths.push(remaining);
+          } else {
+            for (let c = 0; c < colCount; c++) colWidths.push(contentWidth / colCount);
+          }
           const colWidth = contentWidth / colCount;
-          const rowH = 20;
-          const headerH = 22;
+          const rowH = 16;
+          const headerH = 18;
 
           checkPageBreak(headerH + rowH * Math.min(dataRows.length - 1, 3));
 
           // Header row
           doc.rect(leftMargin, y, contentWidth, headerH).fill(COLORS.primaryNavy);
-          doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.white);
+          doc.font('Helvetica-Bold').fontSize(7).fillColor(COLORS.white);
+          let hx = leftMargin;
           headers.forEach((cell, ci) => {
-            doc.text(cell, leftMargin + ci * colWidth + 6, y + 7, { width: colWidth - 12, ellipsis: true });
+            const cw = colWidths[ci] || colWidth;
+            doc.text(cell, hx + 4, y + 5, { width: cw - 8, ellipsis: true });
+            hx += cw;
           });
           y += headerH;
 
-          // Data rows
+          // Data rows — use lineBreak:false to prevent PDFKit auto-pagination
           for (let ri = 1; ri < dataRows.length; ri++) {
             const cells = parseTableRow(dataRows[ri]);
             const rowBg = ri % 2 === 0 ? COLORS.lightGray : COLORS.white;
 
-            // Calculate actual row height needed
-            let maxLines = 1;
-            cells.forEach((cell, ci) => {
-              const cellH = doc.heightOfString(cell, { width: colWidth - 12, font: 'Helvetica', fontSize: 8 });
-              const lineCount = Math.ceil(cellH / 11);
-              if (lineCount > maxLines) maxLines = lineCount;
-            });
-            const actualRowH = Math.max(rowH, maxLines * 11 + 8);
+            doc.font('Helvetica').fontSize(7);
+            let maxCellH = rowH;
+            for (let ci = 0; ci < cells.length && ci < colCount; ci++) {
+              const cw = colWidths[ci] || colWidth;
+              const cellH = doc.heightOfString(cells[ci], { width: cw - 8 });
+              if (cellH + 5 > maxCellH) maxCellH = cellH + 5;
+            }
+            const actualRowH = Math.min(maxCellH, 40);
 
             checkPageBreak(actualRowH);
 
             doc.rect(leftMargin, y, contentWidth, actualRowH).fill(rowBg);
             doc.rect(leftMargin, y, contentWidth, actualRowH).lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
-            doc.font('Helvetica').fontSize(8).fillColor(COLORS.textDark);
-            cells.forEach((cell, ci) => {
-              if (ci < colCount) {
-                doc.text(cell, leftMargin + ci * colWidth + 6, y + 5, { width: colWidth - 12 });
+            doc.font('Helvetica').fontSize(7).fillColor(COLORS.textDark);
+            let rx = leftMargin;
+            for (let ci = 0; ci < cells.length && ci < colCount; ci++) {
+              const cw = colWidths[ci] || colWidth;
+              const lines = doc.heightOfString(cells[ci], { width: cw - 8 });
+              if (lines > actualRowH - 4) {
+                const truncated = cells[ci].substring(0, Math.floor((cw - 8) * (actualRowH - 4) / 7 / 4));
+                doc.text(truncated + '…', rx + 4, y + 3, { width: cw - 8, lineBreak: false });
+              } else {
+                doc.text(cells[ci], rx + 4, y + 3, { width: cw - 8, lineBreak: false });
               }
-            });
+              rx += cw;
+            }
             y += actualRowH;
           }
-          y += 8;
+          y += 4;
           continue;
         }
 
