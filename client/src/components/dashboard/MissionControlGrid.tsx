@@ -22,6 +22,15 @@ import ProgramStatusWidget from "@/components/dashboard/ProgramStatusWidget";
 import { TodaysFocusWidget } from "@/components/dashboard/TodaysFocusWidget";
 import { DashboardPresetSelector, useSelectedPreset } from "@/components/dashboard/DashboardPresetSelector";
 import { DASHBOARD_PRESETS, resolvePreset } from "@/lib/roleConfig";
+import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
+import {
+  ArchetypeBanner,
+  ArchetypeQuickActions,
+  ArchetypeOnboardingPrompt,
+  ArchetypeSelectorDialog,
+} from "@/components/dashboard/ArchetypeSelector";
+import { JourneyProgressWidget } from "@/components/journey/JourneyProgress";
+import { ContextualHelpButton } from "@/components/help/ContextualHelp";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -174,6 +183,7 @@ export function MissionControlGrid() {
   } = useMissionControlPreferences();
 
   const { user } = useUserProfile();
+  const { selectedArchetype, archetype: customerArchetype } = useCustomerArchetype();
   const { selectedPreset } = useSelectedPreset();
   const { data: healthData } = useComplianceHealth();
   const { data: frameworksData } = useFrameworkScores();
@@ -288,6 +298,8 @@ export function MissionControlGrid() {
             </p>
           </div>
           <div className="flex items-center gap-2" data-tour-step="view-toggle">
+            <ArchetypeSelectorDialog />
+            <ContextualHelpButton />
             <DashboardPresetSelector />
             <Tabs
               value={viewMode}
@@ -343,6 +355,17 @@ export function MissionControlGrid() {
           onTakeTour={handleTakeTour}
           onCompleteSetup={handleCompleteSetup}
         />
+      )}
+
+      {!selectedArchetype && (
+        <ArchetypeOnboardingPrompt />
+      )}
+
+      {selectedArchetype && customerArchetype && (
+        <>
+          <ArchetypeBanner />
+          <ArchetypeQuickActions />
+        </>
       )}
 
       <TodaysFocusWidget />
@@ -413,6 +436,10 @@ export function MissionControlGrid() {
       <div data-tour-step="program-status">
         <ProgramStatusWidget />
       </div>
+
+      {selectedArchetype && (
+        <JourneyProgressWidget />
+      )}
 
       <div data-tour-step="favorites-section">
         <RecentAndFavorites

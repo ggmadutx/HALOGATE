@@ -21,6 +21,9 @@ import {
   PanelLeft,
 } from "lucide-react";
 import { ShareAccessDialog } from "@/components/share/ShareAccessDialog";
+import { ContextualHelpButton } from "@/components/help/ContextualHelp";
+import NextSteps from "@/components/navigation/NextSteps";
+import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 import {
   featureRegistry,
@@ -187,6 +190,8 @@ function MissionControlHeader({ onOpenCommand, onOpenShareDialog }: MissionContr
           <Search className="h-4 w-4" />
         </Button>
 
+        <ContextualHelpButton />
+
         {isAuthenticated && (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -264,6 +269,10 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}
+            <div className="mt-auto px-6 pb-6 space-y-4">
+              <FeatureDiscoveryBar />
+              <NextSteps />
+            </div>
           </div>
         </main>
       </div>

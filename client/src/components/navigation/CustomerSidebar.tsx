@@ -76,6 +76,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
+import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
+import { isSidebarGroupRelevant, CUSTOMER_ARCHETYPES } from "@/lib/customerArchetypes";
+import { JourneyProgressCompact } from "@/components/journey/JourneyProgress";
+import { ArchetypeSelectorDialog } from "@/components/dashboard/ArchetypeSelector";
+import { Eye, EyeOff } from "lucide-react";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -247,10 +252,18 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
     () => new Set(getStoredExpanded())
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const { selectedArchetype, showAllFeatures, setShowAllFeatures } = useCustomerArchetype();
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
   });
+
+  const filteredNavGroups = useMemo(() => {
+    if (!selectedArchetype || showAllFeatures) return sidebarNavGroups;
+    return sidebarNavGroups.filter((group) => 
+      group.id === "essentials" || isSidebarGroupRelevant(group.id, selectedArchetype)
+    );
+  }, [selectedArchetype, showAllFeatures]);
 
   useEffect(() => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
@@ -417,7 +430,45 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
             </SidebarGroup>
           )}
 
-          {!searchResults && sidebarNavGroups.map((group) => {
+          {!searchResults && !isCollapsed && selectedArchetype && (
+            <div className="px-3 py-1.5">
+              <JourneyProgressCompact />
+              <div className="flex items-center justify-between mt-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllFeatures(!showAllFeatures)}
+                      className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                      data-testid="button-toggle-all-features"
+                    >
+                      {showAllFeatures ? (
+                        <><EyeOff className="h-3 w-3" /> Focused view</>
+                      ) : (
+                        <><Eye className="h-3 w-3" /> Show all</>
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    {showAllFeatures ? "Show only features relevant to your archetype" : "Show all platform features"}
+                  </TooltipContent>
+                </Tooltip>
+                <ArchetypeSelectorDialog
+                  trigger={
+                    <button
+                      type="button"
+                      className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                      data-testid="button-sidebar-change-archetype"
+                    >
+                      Change
+                    </button>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {!searchResults && filteredNavGroups.map((group) => {
             const GroupIcon = group.icon;
             const isExpanded = expandedGroups.has(group.id);
 
