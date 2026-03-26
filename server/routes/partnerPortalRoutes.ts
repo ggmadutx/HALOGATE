@@ -1,6 +1,5 @@
 import crypto from "crypto";
 import type { Express, Request, Response } from "express";
-import PDFDocument from "pdfkit";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
@@ -1833,245 +1832,88 @@ app.post("/api/regulatory-alerts", isAuthenticated, requireRole("admin", "compli
 
 // POST /api/partner/battlecard/export-pdf - Generate Sales Battlecard PDF
 app.post("/api/partner/battlecard/export-pdf", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const navy = "#0f2d4a";
-  const white = "#FFFFFF";
-  const green = "#10B981";
-  const gray = "#6B7280";
-  const lightGray = "#F3F4F6";
-  const red = "#EF4444";
+  const pdfUtils = await import("../lib/pdfUtils");
 
-  const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {
-    const doc = new PDFDocument({ size: "A4", margins: { top: 50, bottom: 60, left: 50, right: 50 } });
-    const chunks: Buffer[] = [];
-    doc.on("data", (c: Buffer) => chunks.push(c));
-    doc.on("end", () => resolve(Buffer.concat(chunks)));
-    doc.on("error", reject);
-
-    const pageWidth = doc.page.width;
-
-    const addFooter = () => {
-      const footerY = doc.page.height - 48;
-      doc.moveTo(50, footerY).lineTo(pageWidth - 50, footerY).lineWidth(0.5).strokeColor("#D1D5DB").stroke();
-      doc.font("Helvetica").fontSize(8).fillColor(gray);
-      doc.text("HALOGATE  ·  Sales Battlecard  ·  For Reseller Partner Use Only", 50, footerY + 8, { width: pageWidth - 100, align: "center" });
-      doc.font("Helvetica-Bold").fontSize(7).fillColor(red);
-      doc.text("◆  CONFIDENTIAL  ◆", 50, footerY + 22, { width: pageWidth - 100, align: "center" });
-    };
-
-    // ── Header band ──────────────────────────────────────────────────────────
-    doc.rect(0, 0, pageWidth, 65).fill(navy);
-    doc.font("Helvetica-Bold").fontSize(18).fillColor(white);
-    doc.text("HALOGATE", 50, 14, { continued: false });
-    doc.font("Helvetica").fontSize(10).fillColor(white);
-    doc.text("Sales Battlecard  ·  Competitive Positioning Guide", 50, 38, { width: pageWidth - 100 });
-
-    // ── Title ─────────────────────────────────────────────────────────────────
-    let y = 85;
-    doc.font("Helvetica-Bold").fontSize(20).fillColor(navy);
-    doc.text("Halogate Sales Battlecard", 50, y);
-    y += 28;
-    doc.font("Helvetica").fontSize(10).fillColor(gray);
-    doc.text(`Generated: ${new Date().toLocaleString("en-US", { timeZoneName: "short" })}`, 50, y);
-    y += 30;
-
-    // ── Value Proposition ────────────────────────────────────────────────────
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(navy);
-    doc.text("VALUE PROPOSITION", 50, y);
-    y += 16;
-    doc.rect(50, y, pageWidth - 100, 2).fill(navy);
-    y += 10;
-    doc.font("Helvetica").fontSize(10).fillColor("#1F2937");
-    doc.text(
-      "Halogate delivers enterprise-grade privacy compliance with per-tenant cryptographic isolation at significantly lower cost than legacy enterprise platforms. Our lean architecture means faster response times, not slower.",
-      50, y, { width: pageWidth - 100 }
-    );
-    y += 52;
-
-    // ── Feature Comparison ───────────────────────────────────────────────────
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(navy);
-    doc.text("FEATURE COMPARISON", 50, y);
-    y += 16;
-    doc.rect(50, y, pageWidth - 100, 2).fill(navy);
-    y += 10;
-
-    const colW = (pageWidth - 100) / 4;
-    const headers = ["Feature", "Legacy Giants", "Halogate", "Why It Matters"];
-    doc.rect(50, y, pageWidth - 100, 18).fill(navy);
-    headers.forEach((h, i) => {
-      doc.font("Helvetica-Bold").fontSize(8).fillColor(white);
-      doc.text(h, 54 + i * colW, y + 5, { width: colW - 4 });
-    });
-    y += 18;
-
-    const rows = [
-      ["Data Encryption", "Shared/Global Keys", "Dedicated Per-Tenant CMK", "Prevents cross-tenant data leaks"],
-      ["Data Deletion", '"Marked as deleted"', "Crypto-Shredding", "Deleting the key makes data vanish forever"],
-      ["Compliance Certs", 'Generic "Cloud" certs', "Architecture-Specific Evidence", "Auditors see YOUR isolation, not theirs"],
-      ["Incident Response", "Generic email (if any)", "Status Webhook + Post-Incident Review", "Real-time transparency builds trust"],
-      ["Feature Updates", "Quarterly release cycles", "Continuous deployment", "Bugs fixed in days, not quarters"],
-      ["Tenant Monitoring", "System-wide averages", "Per-tenant health pulse", "See YOUR experience, not aggregate metrics"],
-      ["Support Model", "Ticket queue (3-5 day SLA)", "Direct team access", "Talk to people who know the product"],
-      ["Pricing", "$50K+ annual minimum", "Usage-based, starts at $649/mo", "Significant cost reduction potential"],
-    ];
-
-    rows.forEach((row, idx) => {
-      const rowH = 22;
-      doc.rect(50, y, pageWidth - 100, rowH).fill(idx % 2 === 0 ? lightGray : white);
-      doc.font("Helvetica-Bold").fontSize(8).fillColor(navy);
-      doc.text(row[0], 54, y + 6, { width: colW - 4 });
-      doc.font("Helvetica").fontSize(8).fillColor("#6B7280");
-      doc.text(row[1], 54 + colW, y + 6, { width: colW - 4 });
-      doc.font("Helvetica-Bold").fontSize(8).fillColor(green);
-      doc.text(row[2], 54 + colW * 2, y + 6, { width: colW - 4 });
-      doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
-      doc.text(row[3], 54 + colW * 3, y + 6, { width: colW - 4 });
-      y += rowH;
-    });
-
-    y += 20;
-
-    // ── Key Differentiators ──────────────────────────────────────────────────
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(navy);
-    doc.text("KEY DIFFERENTIATORS", 50, y);
-    y += 16;
-    doc.rect(50, y, pageWidth - 100, 2).fill(navy);
-    y += 10;
-
-    const differentiators = [
-      { title: "Cryptographic Isolation", hook: "The Security Gap", pitch: "We provide every single customer with their own dedicated, HSM-backed encryption key. Even we cannot see your data without your specific tenant key being active. We don't just 'separate' your data; we mathematically lock it away from everyone else." },
-      { title: "Continuous Resilience", hook: "The Agility Factor", pitch: "Our platform is built on a modern, automated 'Pulse' architecture. We monitor health at the tenant level. While giants look at 'system averages,' we see YOUR specific experience. We patch and evolve in days, not quarters." },
-      { title: "Radical Transparency", hook: "Trust & Transparency", pitch: "Our Reseller partners have a direct 'Status Webhook' into our core. You get real-time status updates and post-incident reviews for significant events. You aren't just a tenant; you are a partner in a resilient ecosystem." },
-      { title: "True Data Erasure", hook: "Crypto-Shredding", pitch: "When a customer requests data deletion, we don't just 'mark' records. We destroy the encryption key. The data becomes mathematically unrecoverable. GDPR's 'right to erasure' isn't a checkbox—it's cryptographically enforced." },
-    ];
-
-    differentiators.forEach((d) => {
-      doc.rect(50, y, pageWidth - 100, 50).fill(lightGray);
-      doc.font("Helvetica-Bold").fontSize(9).fillColor(navy);
-      doc.text(d.title, 60, y + 6, { continued: true });
-      doc.font("Helvetica").fontSize(8).fillColor(gray);
-      doc.text(`  [${d.hook}]`, { continued: false });
-      doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
-      doc.text(d.pitch, 60, y + 20, { width: pageWidth - 120 });
-      y += 58;
-    });
-
-    y += 10;
-
-    // ── New page for Objection Handlers ─────────────────────────────────────
-    addFooter();
-    doc.addPage();
-    y = 50;
-
-    // Re-draw mini header
-    doc.rect(0, 0, pageWidth, 30).fill(navy);
-    doc.font("Helvetica-Bold").fontSize(10).fillColor(white);
-    doc.text("HALOGATE  ·  Sales Battlecard  ·  CONFIDENTIAL", 50, 10, { width: pageWidth - 100, align: "center" });
-    y = 50;
-
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(navy);
-    doc.text("OBJECTION HANDLERS", 50, y);
-    y += 16;
-    doc.rect(50, y, pageWidth - 100, 2).fill(navy);
-    y += 10;
-
-    const objections = [
-      { q: '"You\'re too small. What if you go out of business?"', a: "Our architecture is designed for portability. Every tenant's data is encrypted with their own key. If needed, we can export your entire dataset with a single command. Unlike giants where your data is tangled in a shared database, your data is cleanly isolated and always yours." },
-      { q: '"The big players have more features."', a: "They also have more legacy debt. Our platform targets high automation through modern architecture. We focus on the 20% of features that solve 80% of compliance needs, executed flawlessly without the technical debt of legacy systems." },
-      { q: '"My auditor has never heard of you."', a: "Show them our architecture diagram. Per-tenant KMS, cryptographic isolation, continuous monitoring. They'll recognize enterprise-grade security regardless of brand name. We provide audit-ready evidence packages." },
-      { q: '"What about 24/7 support?"', a: "Our reseller partners provide Tier 1 support. For platform-level issues, you get direct access to the team—not a ticket queue. We prioritize by impact and respond within business hours. Small team means no bureaucracy, faster decisions." },
-      { q: '"We need SOC 2 / ISO 27001 certification."', a: "Our platform is architected to meet SOC 2 Type II and ISO 27001 requirements. We provide auditors with detailed architecture documentation showing HOW your data is protected at the infrastructure level, with evidence packages demonstrating control effectiveness." },
-    ];
-
-    objections.forEach((obj, idx) => {
-      if (y > doc.page.height - 140) {
-        addFooter();
-        doc.addPage();
-        doc.rect(0, 0, pageWidth, 30).fill(navy);
-        doc.font("Helvetica-Bold").fontSize(10).fillColor(white);
-        doc.text("HALOGATE  ·  Sales Battlecard  ·  CONFIDENTIAL", 50, 10, { width: pageWidth - 100, align: "center" });
-        y = 50;
-      }
-      doc.rect(50, y, pageWidth - 100, 60).fill(lightGray);
-      doc.font("Helvetica-Bold").fontSize(9).fillColor(red);
-      doc.text(`${idx + 1}. ${obj.q}`, 60, y + 6, { width: pageWidth - 120 });
-      doc.font("Helvetica").fontSize(8.5).fillColor("#1F2937");
-      doc.text(obj.a, 60, y + 22, { width: pageWidth - 120 });
-      y += 68;
-    });
-
-    y += 16;
-
-    // ── ROI Summary ──────────────────────────────────────────────────────────
-    if (y > doc.page.height - 180) {
-      addFooter();
-      doc.addPage();
-      doc.rect(0, 0, pageWidth, 30).fill(navy);
-      doc.font("Helvetica-Bold").fontSize(10).fillColor(white);
-      doc.text("HALOGATE  ·  Sales Battlecard  ·  CONFIDENTIAL", 50, 10, { width: pageWidth - 100, align: "center" });
-      y = 50;
-    }
-
-    doc.font("Helvetica-Bold").fontSize(13).fillColor(navy);
-    doc.text("ROI SUMMARY", 50, y);
-    y += 16;
-    doc.rect(50, y, pageWidth - 100, 2).fill(navy);
-    y += 10;
-
-    const halfW = (pageWidth - 110) / 2;
-
-    // Legacy cost box
-    doc.rect(50, y, halfW, 42).fill("#FEE2E2");
-    doc.font("Helvetica").fontSize(9).fillColor(gray);
-    doc.text("Legacy Giant Annual Cost", 60, y + 6, { width: halfW - 20 });
-    doc.font("Helvetica-Bold").fontSize(16).fillColor(red);
-    doc.text("$60,000", 60, y + 18, { width: halfW - 20 });
-
-    // Halogate cost box
-    doc.rect(60 + halfW, y, halfW, 42).fill("#D1FAE5");
-    doc.font("Helvetica").fontSize(9).fillColor(gray);
-    doc.text("Halogate Annual Cost", 70 + halfW, y + 6, { width: halfW - 20 });
-    doc.font("Helvetica-Bold").fontSize(16).fillColor(green);
-    doc.text("$29,988", 70 + halfW, y + 18, { width: halfW - 20 });
-
-    y += 52;
-
-    // Savings highlight
-    doc.rect(50, y, pageWidth - 100, 44).fill(navy);
-    doc.font("Helvetica").fontSize(10).fillColor(white);
-    doc.text("Annual Savings", 60, y + 8);
-    doc.font("Helvetica-Bold").fontSize(18).fillColor(white);
-    doc.text("$30,012  (50% OFF)", 60, y + 20, { width: pageWidth - 120 });
-
-    y += 56;
-
-    doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
-    doc.text("Additional Value (not included in legacy pricing):", 50, y);
-    y += 14;
-
-    const benefits = [
-      "No hidden professional services fees",
-      "No per-seat licensing escalators",
-      "Free API access (others charge extra)",
-      "Included RCA reports ($5K value each)",
-    ];
-    benefits.forEach((b) => {
-      doc.font("Helvetica").fontSize(9).fillColor("#10B981");
-      doc.text("✓", 54, y);
-      doc.font("Helvetica").fontSize(9).fillColor("#1F2937");
-      doc.text(b, 68, y, { width: pageWidth - 120 });
-      y += 14;
-    });
-
-    y += 10;
-    doc.rect(50, y, pageWidth - 100, 36).fill(lightGray);
-    doc.font("Helvetica").fontSize(9).fillColor(gray);
-    doc.text("Quick Math for Prospects:", 60, y + 6);
-    doc.font("Helvetica-Bold").fontSize(9).fillColor(navy);
-    doc.text('"At $30,012 annual savings, Halogate pays for itself in the first 6 months. The other 6 months? Pure value."', 60, y + 18, { width: pageWidth - 120 });
-
-    addFooter();
-    doc.end();
+  const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+    title: 'Halogate Sales Battlecard',
+    subtitle: 'Competitive Positioning Guide',
+    classification: 'confidential',
+    size: 'A4',
   });
+
+  pdfUtils.drawCoverPage(ctx, {
+    title: 'Halogate Sales Battlecard',
+    subtitle: 'Competitive Positioning Guide',
+  });
+
+  pdfUtils.drawSectionHeading(ctx, 'VALUE PROPOSITION', 1);
+  pdfUtils.drawParagraph(ctx, 'Halogate delivers enterprise-grade privacy compliance with per-tenant cryptographic isolation at significantly lower cost than legacy enterprise platforms. Our lean architecture means faster response times, not slower.');
+  ctx.y += 6;
+
+  pdfUtils.drawSectionHeading(ctx, 'FEATURE COMPARISON', 1);
+  const cw = ctx.contentWidth;
+  pdfUtils.drawTable(ctx,
+    ['Feature', 'Legacy Giants', 'Halogate', 'Why It Matters'],
+    [
+      ['Data Encryption', 'Shared/Global Keys', 'Dedicated Per-Tenant CMK', 'Prevents cross-tenant data leaks'],
+      ['Data Deletion', '"Marked as deleted"', 'Crypto-Shredding', 'Deleting the key makes data vanish forever'],
+      ['Compliance Certs', 'Generic "Cloud" certs', 'Architecture-Specific Evidence', 'Auditors see YOUR isolation, not theirs'],
+      ['Incident Response', 'Generic email (if any)', 'Status Webhook + Post-Incident Review', 'Real-time transparency builds trust'],
+      ['Feature Updates', 'Quarterly release cycles', 'Continuous deployment', 'Bugs fixed in days, not quarters'],
+      ['Tenant Monitoring', 'System-wide averages', 'Per-tenant health pulse', 'See YOUR experience, not aggregate metrics'],
+      ['Support Model', 'Ticket queue (3-5 day SLA)', 'Direct team access', 'Talk to people who know the product'],
+      ['Pricing', '$50K+ annual minimum', 'Usage-based, starts at $649/mo', 'Significant cost reduction potential'],
+    ],
+    [cw * 0.2, cw * 0.25, cw * 0.27, cw * 0.28],
+  );
+
+  pdfUtils.drawSectionHeading(ctx, 'KEY DIFFERENTIATORS', 1);
+  const differentiators = [
+    { title: 'Cryptographic Isolation', pitch: 'We provide every single customer with their own dedicated, HSM-backed encryption key. Even we cannot see your data without your specific tenant key being active.' },
+    { title: 'Continuous Resilience', pitch: 'Our platform is built on a modern, automated architecture. We monitor health at the tenant level. We patch and evolve in days, not quarters.' },
+    { title: 'Radical Transparency', pitch: 'Reseller partners have a direct Status Webhook into our core. You get real-time status updates and post-incident reviews for significant events.' },
+    { title: 'True Data Erasure', pitch: 'When a customer requests data deletion, we destroy the encryption key. The data becomes mathematically unrecoverable. GDPR erasure is cryptographically enforced.' },
+  ];
+  for (const d of differentiators) {
+    pdfUtils.drawSectionHeading(ctx, d.title, 3);
+    pdfUtils.drawParagraph(ctx, d.pitch);
+  }
+
+  pdfUtils.newPage(ctx);
+  pdfUtils.drawSectionHeading(ctx, 'OBJECTION HANDLERS', 1);
+  const objections = [
+    { q: '"You\'re too small. What if you go out of business?"', a: 'Our architecture is designed for portability. Every tenant\'s data is encrypted with their own key. If needed, we can export your entire dataset with a single command.' },
+    { q: '"The big players have more features."', a: 'They also have more legacy debt. We focus on the 20% of features that solve 80% of compliance needs, executed flawlessly without the technical debt.' },
+    { q: '"My auditor has never heard of you."', a: 'Show them our architecture diagram. Per-tenant KMS, cryptographic isolation, continuous monitoring. We provide audit-ready evidence packages.' },
+    { q: '"What about 24/7 support?"', a: 'Our reseller partners provide Tier 1 support. For platform issues, you get direct access to the team. Small team means no bureaucracy, faster decisions.' },
+    { q: '"We need SOC 2 / ISO 27001 certification."', a: 'Our platform is architected to meet SOC 2 Type II and ISO 27001 requirements. We provide auditors with detailed architecture documentation.' },
+  ];
+  for (let i = 0; i < objections.length; i++) {
+    pdfUtils.checkPageBreak(ctx, 30);
+    pdfUtils.drawSectionHeading(ctx, `${i + 1}. ${objections[i].q}`, 3);
+    pdfUtils.drawParagraph(ctx, objections[i].a);
+    ctx.y += 2;
+  }
+
+  pdfUtils.drawSectionHeading(ctx, 'ROI SUMMARY', 1);
+  pdfUtils.drawTable(ctx,
+    ['Metric', 'Legacy Giants', 'Halogate'],
+    [
+      ['Annual Cost', '$60,000', '$29,988'],
+      ['Annual Savings', '', '$30,012 (50%)'],
+    ],
+    [cw * 0.4, cw * 0.3, cw * 0.3],
+  );
+  ctx.y += 4;
+
+  pdfUtils.drawSectionHeading(ctx, 'Additional Value', 2);
+  pdfUtils.drawBullet(ctx, 'No hidden professional services fees');
+  pdfUtils.drawBullet(ctx, 'No per-seat licensing escalators');
+  pdfUtils.drawBullet(ctx, 'Free API access (others charge extra)');
+  pdfUtils.drawBullet(ctx, 'Included RCA reports ($5K value each)');
+
+  pdfUtils.finalizePdf(ctx);
+  const pdfBuffer = await pdfPromise;
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", 'attachment; filename="halogate-sales-battlecard.pdf"');

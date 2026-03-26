@@ -443,6 +443,19 @@ export async function exportToPdf(
   documentId: string,
   orgProfile?: OrgProfile
 ): Promise<Buffer> {
+  const {
+    createProfessionalPdf,
+    drawCoverPage,
+    drawSectionHeading,
+    renderMarkdownContent,
+    drawHorizontalRule,
+    checkPageBreak,
+    newPage,
+    safeText,
+    finalizePdf,
+    PDF_COLORS,
+  } = await import("../lib/pdfUtils");
+
   const docData = await getTemplateDocumentById(documentId);
   
   if (!docData) {
@@ -453,206 +466,65 @@ export async function exportToPdf(
   const { document: templateDoc, sections } = docData;
 
   const title = replacePlaceholders(templateDoc.title || 'Untitled Document', placeholderMap);
-  const version = `Version ${templateDoc.version || 1}.0`;
+  const version = `v${templateDoc.version || 1}.0`;
   const effectiveDate = placeholderMap["[Effective Date]"];
   const orgName = placeholderMap["[Organization Name]"];
 
-  return new Promise((resolve, reject) => {
-    try {
-      const doc = new PDFDocument({
-        size: 'LETTER',
-        margins: { top: 72, bottom: 72, left: 72, right: 72 },
-        bufferPages: true,
-        info: {
-          Title: title,
-          Author: orgName,
-          Subject: templateDoc.description || '',
-          Creator: 'Halogate Compliance Platform',
-        },
-      });
-
-      const chunks: Buffer[] = [];
-      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
-
-      const colors = {
-        primary: HALOGATE_COLORS.deepNavy,
-        secondary: HALOGATE_COLORS.teal,
-        text: '#333333',
-        muted: HALOGATE_COLORS.lightGray,
-        light: '#888888',
-        danger: '#CC0000',
-        border: '#CCCCCC',
-      };
-
-      const pageWidth = doc.page.width;
-      const pageHeight = doc.page.height;
-
-      drawHalogateHeader(doc, pageWidth, 50, { useImage: true });
-      doc.moveDown(2);
-
-      doc.fontSize(28).fillColor(colors.primary).font('Helvetica-Bold')
-        .text(title, { align: 'center' });
-      doc.moveDown(0.5);
-
-      doc.fontSize(16).fillColor(colors.text).font('Helvetica')
-        .text(orgName, { align: 'center' });
-      doc.moveDown(0.3);
-
-      doc.fontSize(12).fillColor(colors.muted)
-        .text(version, { align: 'center' });
-      doc.moveDown(0.2);
-
-      doc.fontSize(11).fillColor(colors.muted)
-        .text(`Effective: ${effectiveDate}`, { align: 'center' });
-      doc.moveDown(0.2);
-
-      doc.fontSize(10).fillColor(colors.light)
-        .text(templateDoc.framework || 'Enterprise Compliance', { align: 'center' });
-      doc.moveDown(4);
-
-      doc.fontSize(10).fillColor(colors.danger).font('Helvetica-Bold')
-        .text('CONFIDENTIAL', { align: 'center' });
-      doc.font('Helvetica').fontSize(9).fillColor(colors.muted)
-        .text('This document contains proprietary information and is intended solely for authorized personnel.', { align: 'center' });
-
-      doc.addPage();
-
-      doc.fontSize(18).fillColor(colors.primary).font('Helvetica-Bold')
-        .text('TABLE OF CONTENTS');
-      doc.moveDown(1);
-
-      const tocStartPage = 2;
-      for (let i = 0; i < sections.length; i++) {
-        const section = sections[i];
-        const heading = replacePlaceholders(section.heading, placeholderMap);
-        
-        doc.fontSize(11).fillColor(colors.text).font('Helvetica')
-          .text(`${i + 1}. ${heading}`, {
-            continued: false,
-          });
-        doc.moveDown(0.3);
-      }
-
-      for (let i = 0; i < sections.length; i++) {
-        const section = sections[i];
-        const heading = replacePlaceholders(section.heading, placeholderMap);
-        const content = replacePlaceholders(section.content, placeholderMap);
-
-        if (i === 0) {
-          doc.addPage();
-        } else if (doc.y > doc.page.height - 150) {
-          doc.addPage();
-        } else {
-          doc.moveDown(1.5);
-        }
-
-        doc.fontSize(16).fillColor(colors.primary).font('Helvetica-Bold')
-          .text(`${i + 1}. ${heading}`);
-        doc.moveDown(0.5);
-
-        doc.moveTo(72, doc.y)
-          .lineTo(doc.page.width - 72, doc.y)
-          .strokeColor(colors.border)
-          .lineWidth(0.5)
-          .stroke();
-        doc.moveDown(0.5);
-
-        const lines = content.split('\n');
-        
-        for (const line of lines) {
-          const trimmedLine = line.trim();
-          
-          if (!trimmedLine) {
-            doc.moveDown(0.3);
-            continue;
-          }
-
-          if (doc.y > doc.page.height - 100) {
-            doc.addPage();
-          }
-
-          const headerMatch = trimmedLine.match(/^(#{1,6})\s+(.*)$/);
-          if (headerMatch) {
-            const level = headerMatch[1].length;
-            const headerText = headerMatch[2];
-            doc.moveDown(0.3);
-            const fontSize = level <= 1 ? 14 : level === 2 ? 13 : level === 3 ? 12 : 11;
-            doc.fontSize(fontSize).fillColor(colors.primary).font('Helvetica-Bold')
-              .text(headerText);
-            doc.moveDown(0.3);
-            continue;
-          }
-
-          const bulletMatch = trimmedLine.match(/^[-*•]\s+(.*)$/);
-          if (bulletMatch) {
-            const bulletText = parseAndRenderPdfText(bulletMatch[1]);
-            doc.fontSize(10).fillColor(colors.text).font('Helvetica')
-              .text(`  •  ${bulletText}`, { indent: 20 });
-            doc.moveDown(0.2);
-            continue;
-          }
-
-          const numberedMatch = trimmedLine.match(/^(\d+)\.\s+(.*)$/);
-          if (numberedMatch) {
-            const numText = parseAndRenderPdfText(numberedMatch[2]);
-            doc.fontSize(10).fillColor(colors.text).font('Helvetica')
-              .text(`  ${numberedMatch[1]}.  ${numText}`, { indent: 20 });
-            doc.moveDown(0.2);
-            continue;
-          }
-
-          const plainText = parseAndRenderPdfText(trimmedLine);
-          doc.fontSize(10).fillColor(colors.text).font('Helvetica')
-            .text(plainText, { lineGap: 2 });
-          doc.moveDown(0.3);
-        }
-      }
-
-      doc.moveDown(2);
-      doc.fontSize(10).fillColor(colors.light).font('Helvetica-Bold')
-        .text('--- END OF DOCUMENT ---', { align: 'center' });
-
-      const range = doc.bufferedPageRange();
-      for (let i = 0; i < range.count; i++) {
-        doc.switchToPage(i);
-
-        if (i > 0) {
-          const headerY = 30;
-          doc.fontSize(8).fillColor(colors.light).font('Helvetica')
-            .text(title, 72, headerY, { continued: true, width: 200 });
-          doc.text(orgName, doc.page.width - 72 - 200, headerY, { align: 'right', width: 200 });
-          
-          doc.moveTo(72, headerY + 12)
-            .lineTo(doc.page.width - 72, headerY + 12)
-            .strokeColor(colors.border)
-            .lineWidth(0.5)
-            .stroke();
-        }
-
-        const footerY = doc.page.height - 50;
-        
-        doc.moveTo(72, footerY)
-          .lineTo(doc.page.width - 72, footerY)
-          .strokeColor(colors.border)
-          .lineWidth(0.5)
-          .stroke();
-
-        doc.fontSize(8).fillColor(colors.danger).font('Helvetica-Bold')
-          .text('CONFIDENTIAL', 72, footerY + 8);
-        
-        doc.fontSize(8).fillColor(colors.muted).font('Helvetica')
-          .text(`${version} | ${effectiveDate} | www.halogate.io`, doc.page.width / 2 - 80, footerY + 8, { width: 160, align: 'center' });
-        
-        doc.text(`Page ${i + 1} of ${range.count}`, doc.page.width - 72 - 80, footerY + 8, { align: 'right', width: 80 });
-      }
-
-      doc.end();
-    } catch (error) {
-      reject(error);
-    }
+  const { ctx, promise } = createProfessionalPdf({
+    title,
+    orgName,
+    version,
+    effectiveDate,
+    framework: templateDoc.framework || 'Enterprise Compliance',
+    classification: 'confidential',
+    size: 'LETTER',
   });
+
+  drawCoverPage(ctx, {
+    title,
+    subtitle: templateDoc.description || undefined,
+    orgName,
+    version,
+    effectiveDate,
+    framework: templateDoc.framework || 'Enterprise Compliance',
+  });
+
+  if (sections.length > 5) {
+    newPage(ctx);
+    drawSectionHeading(ctx, 'TABLE OF CONTENTS', 1);
+    ctx.y += 4;
+    for (let i = 0; i < sections.length; i++) {
+      const heading = replacePlaceholders(sections[i].heading, placeholderMap);
+      ctx.doc.font('Helvetica').fontSize(8).fillColor(PDF_COLORS.textDark);
+      safeText(ctx, `${i + 1}.  ${heading}`, ctx.leftMargin + 10, ctx.y, { width: ctx.contentWidth - 10 });
+      ctx.y += 12;
+    }
+  }
+
+  for (let i = 0; i < sections.length; i++) {
+    const section = sections[i];
+    const heading = replacePlaceholders(section.heading, placeholderMap);
+    const content = replacePlaceholders(section.content, placeholderMap);
+
+    if (i === 0) {
+      newPage(ctx);
+    } else {
+      checkPageBreak(ctx, 60);
+      ctx.y += 6;
+    }
+
+    drawSectionHeading(ctx, `${i + 1}. ${heading}`, 1);
+    renderMarkdownContent(ctx, content);
+  }
+
+  checkPageBreak(ctx, 20);
+  ctx.y += 8;
+  drawHorizontalRule(ctx);
+  ctx.doc.font('Helvetica-Bold').fontSize(8).fillColor(PDF_COLORS.textMedium);
+  safeText(ctx, '--- END OF DOCUMENT ---', ctx.leftMargin, ctx.y, { width: ctx.contentWidth, align: 'center' });
+
+  finalizePdf(ctx);
+  return promise;
 }
 
 function parseAndRenderPdfText(text: string): string {

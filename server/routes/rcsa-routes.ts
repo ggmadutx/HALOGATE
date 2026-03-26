@@ -4,7 +4,6 @@ import { db } from "../db";
 import { logger } from "../logger";
 import { eq, and, desc, sql, count } from "drizzle-orm";
 import { z } from "zod";
-import PDFDocument from "pdfkit";
 import {
   Document,
   Packer,
@@ -35,7 +34,7 @@ import {
   getHighRiskRCSAControls,
   getRCSAControlsByRegulation,
 } from "../rcsa-templates";
-import { drawHalogateHeader, HALOGATE_COLORS, HALOGATE_INFO } from "../documents/pdfBranding";
+import { HALOGATE_COLORS, HALOGATE_INFO } from "../documents/pdfBranding";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { asyncHandler } from "../asyncHandler";
 
@@ -736,112 +735,56 @@ router.post(
       const branding = await getOrgBranding(orgProfileId);
 
       if (exportType === "pdf") {
-        const doc = new PDFDocument({
-          size: "A4",
-          margins: { top: 50, bottom: 50, left: 50, right: 50 },
+        const pdfUtils = await import("../lib/pdfUtils");
+
+        const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+          title: 'RCSA Control Assessment - Bulk Export',
+          subtitle: `${controls.length} controls exported`,
+          orgName: branding.displayName,
+          classification: 'confidential',
+          size: 'A4',
         });
 
-        res.setHeader("Content-Type", "application/pdf");
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="rcsa-controls-bulk-export.pdf"`
-        );
-
-        doc.pipe(res);
-
-        const pageWidth = doc.page.width;
-        let y = drawHalogateHeader(doc, pageWidth, 30, { scale: 0.8 });
-
-        doc
-          .fillColor(HALOGATE_COLORS.lightGray)
-          .fontSize(10)
-          .font("Helvetica")
-          .text(branding.displayName, 50, y, { align: "center", width: pageWidth - 100 });
-        y += 30;
-
-        doc
-          .fillColor(HALOGATE_COLORS.deepNavy)
-          .fontSize(18)
-          .font("Helvetica-Bold")
-          .text("RCSA Control Assessment - Bulk Export", 50, y, { align: "center", width: pageWidth - 100 });
-        y += 25;
-
-        doc
-          .fillColor(HALOGATE_COLORS.lightGray)
-          .fontSize(10)
-          .font("Helvetica")
-          .text(`${controls.length} controls exported`, 50, y, { align: "center", width: pageWidth - 100 });
-        y += 40;
+        pdfUtils.drawCoverPage(ctx, {
+          title: 'RCSA Control Assessment - Bulk Export',
+          subtitle: `${controls.length} controls exported`,
+          orgName: branding.displayName,
+        });
 
         for (let i = 0; i < controls.length; i++) {
           const control = controls[i];
           const baseControl = rcsaTemplatesMap.get(control.baseControlId);
           if (!baseControl) continue;
 
-          if (y > 700) {
-            doc.addPage();
-            y = 50;
-          }
-
           const statement = (control.controlStatement as any) || baseControl.controlStatement;
           const scoring = (control.riskScoring as any) || baseControl.riskScoring;
-
-          doc.rect(50, y, pageWidth - 100, 2).fill(HALOGATE_COLORS.accentGold);
-          y += 10;
-
-          doc
-            .fillColor(HALOGATE_COLORS.deepNavy)
-            .fontSize(12)
-            .font("Helvetica-Bold")
-            .text(`${i + 1}. ${baseControl.controlId}`, 50, y);
-          y += 18;
-
-          doc
-            .fillColor("#333333")
-            .fontSize(10)
-            .font("Helvetica-Bold")
-            .text(baseControl.title, 50, y, { width: pageWidth - 100 });
-          y += 20;
-
-          doc
-            .fontSize(9)
-            .font("Helvetica")
-            .fillColor("#666666")
-            .text(`Framework: ${baseControl.framework} | Category: ${baseControl.category} | Priority: ${baseControl.priority}`, 50, y);
-          y += 18;
-
-          doc
-            .font("Helvetica-Bold")
-            .fillColor("#333333")
-            .text("Control Statement:", 50, y);
-          y += 14;
-          doc
-            .font("Helvetica")
-            .fillColor("#444444")
-            .text(`Who: ${statement.who}`, 60, y, { width: pageWidth - 120 });
-          y += doc.heightOfString(`Who: ${statement.who}`, { width: pageWidth - 120 }) + 4;
-          doc.text(`What: ${statement.what}`, 60, y, { width: pageWidth - 120 });
-          y += doc.heightOfString(`What: ${statement.what}`, { width: pageWidth - 120 }) + 4;
-          doc.text(`When: ${statement.when}`, 60, y, { width: pageWidth - 120 });
-          y += doc.heightOfString(`When: ${statement.when}`, { width: pageWidth - 120 }) + 4;
-
           const inherentRisk = scoring.inherentLikelihood * scoring.inherentImpact;
           const residualRisk = scoring.residualLikelihood * scoring.residualImpact;
-          doc
-            .font("Helvetica-Bold")
-            .fillColor("#333333")
-            .text(`Risk Scoring: Inherent Risk: ${inherentRisk} | Residual Risk: ${residualRisk}`, 50, y);
-          y += 18;
 
-          doc
-            .fontSize(9)
-            .fillColor("#888888")
-            .font("Helvetica")
-            .text(`Implementation Status: ${control.implementationStatus || "not_started"}`, 50, y);
-          y += 25;
+          pdfUtils.checkPageBreak(ctx, 80);
+          pdfUtils.drawSectionHeading(ctx, `${i + 1}. ${baseControl.controlId} - ${baseControl.title}`, 2);
+
+          pdfUtils.drawKeyValueTable(ctx, [
+            { label: 'Framework', value: baseControl.framework },
+            { label: 'Category', value: baseControl.category },
+            { label: 'Priority', value: baseControl.priority },
+            { label: 'Who', value: statement.who },
+            { label: 'What', value: statement.what },
+            { label: 'When', value: statement.when },
+            { label: 'Inherent Risk', value: String(inherentRisk) },
+            { label: 'Residual Risk', value: String(residualRisk) },
+            { label: 'Status', value: control.implementationStatus || 'not_started' },
+          ]);
+          ctx.y += 6;
         }
 
-        doc.end();
+        pdfUtils.finalizePdf(ctx);
+        const pdfBuffer = await pdfPromise;
+
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="rcsa-controls-bulk-export.pdf"`);
+        res.setHeader("Content-Length", pdfBuffer.length);
+        res.send(pdfBuffer);
       } else {
         const sections: any[] = [];
         const headerParagraphs = [
@@ -1117,185 +1060,76 @@ router.get(
       }
 
       const branding = await getOrgBranding(orgProfileId);
-
-      const doc = new PDFDocument({
-        size: "A4",
-        margins: { top: 50, bottom: 50, left: 50, right: 50 },
-      });
-
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="rcsa-control-${control.baseControlId}.pdf"`
-      );
-
-      doc.pipe(res);
-
-      const pageWidth = doc.page.width;
-      let y = drawHalogateHeader(doc, pageWidth, 30, { scale: 0.8 });
-
-      doc
-        .fillColor(HALOGATE_COLORS.lightGray)
-        .fontSize(10)
-        .font("Helvetica")
-        .text(branding.displayName, 50, y, { align: "center", width: pageWidth - 100 });
-      y += 30;
-
-      doc
-        .fillColor(HALOGATE_COLORS.deepNavy)
-        .fontSize(16)
-        .font("Helvetica-Bold")
-        .text("RCSA Control Assessment", 50, y, { align: "center", width: pageWidth - 100 });
-      y += 35;
-
-      doc
-        .fillColor(HALOGATE_COLORS.deepNavy)
-        .fontSize(12)
-        .font("Helvetica-Bold")
-        .text("Control ID:", 50, y);
-      doc
-        .fillColor("#333333")
-        .font("Helvetica")
-        .text(baseControl.controlId, 150, y);
-      y += 20;
-
-      doc.font("Helvetica-Bold").text("Framework:", 50, y);
-      doc.font("Helvetica").text(baseControl.framework, 150, y);
-      y += 20;
-
-      doc.font("Helvetica-Bold").text("Category:", 50, y);
-      doc.font("Helvetica").text(baseControl.category, 150, y);
-      y += 20;
-
-      doc.font("Helvetica-Bold").text("Title:", 50, y);
-      doc.font("Helvetica").text(baseControl.title, 150, y, { width: pageWidth - 200 });
-      y += 40;
-
-      doc
-        .fillColor(HALOGATE_COLORS.teal)
-        .fontSize(14)
-        .font("Helvetica-Bold")
-        .text("Control Statement", 50, y);
-      y += 25;
+      const pdfUtils = await import("../lib/pdfUtils");
 
       const statement = control.controlStatement || baseControl.controlStatement;
-
-      doc
-        .fillColor(HALOGATE_COLORS.deepNavy)
-        .fontSize(11)
-        .font("Helvetica-Bold")
-        .text("Who:", 50, y);
-      doc.font("Helvetica").text(statement.who, 100, y, { width: pageWidth - 150 });
-      y += doc.heightOfString(statement.who, { width: pageWidth - 150 }) + 15;
-
-      doc.font("Helvetica-Bold").text("What:", 50, y);
-      doc.font("Helvetica").text(statement.what, 100, y, { width: pageWidth - 150 });
-      y += doc.heightOfString(statement.what, { width: pageWidth - 150 }) + 15;
-
-      doc.font("Helvetica-Bold").text("When:", 50, y);
-      doc.font("Helvetica").text(statement.when, 100, y, { width: pageWidth - 150 });
-      y += doc.heightOfString(statement.when, { width: pageWidth - 150 }) + 15;
-
-      doc.font("Helvetica-Bold").text("How:", 50, y);
-      doc.font("Helvetica").text(statement.how, 100, y, { width: pageWidth - 150 });
-      y += doc.heightOfString(statement.how, { width: pageWidth - 150 }) + 25;
-
-      doc
-        .fillColor(HALOGATE_COLORS.teal)
-        .fontSize(14)
-        .font("Helvetica-Bold")
-        .text("Risk Scoring", 50, y);
-      y += 25;
-
       const scoring = control.riskScoring || baseControl.riskScoring;
-
-      doc.fillColor(HALOGATE_COLORS.deepNavy).fontSize(10).font("Helvetica");
-
-      const scoreData = [
-        ["Inherent Likelihood", String(scoring.inherentLikelihood)],
-        ["Inherent Impact", String(scoring.inherentImpact)],
-        ["Control Effectiveness", String(scoring.controlEffectiveness)],
-        ["Residual Likelihood", String(scoring.residualLikelihood)],
-        ["Residual Impact", String(scoring.residualImpact)],
-      ];
-
-      scoreData.forEach(([label, value]) => {
-        doc.font("Helvetica-Bold").text(label + ":", 50, y, { continued: true });
-        doc.font("Helvetica").text(" " + value + "/5");
-        y += 18;
-      });
-
       const inherentRisk = scoring.inherentLikelihood * scoring.inherentImpact;
       const residualRisk = scoring.residualLikelihood * scoring.residualImpact;
+      const procedures = control.testProcedures || baseControl.testProcedures.map((tp: any) => tp.description);
 
-      y += 10;
-      doc.font("Helvetica-Bold").text(`Inherent Risk Score: ${inherentRisk}/25`, 50, y);
-      y += 18;
-      doc.text(`Residual Risk Score: ${residualRisk}/25`, 50, y);
-      y += 30;
-
-      if (y > doc.page.height - 200) {
-        doc.addPage();
-        y = 50;
-      }
-
-      doc
-        .fillColor(HALOGATE_COLORS.teal)
-        .fontSize(14)
-        .font("Helvetica-Bold")
-        .text("Test Procedures", 50, y);
-      y += 25;
-
-      doc.fillColor(HALOGATE_COLORS.deepNavy).fontSize(10).font("Helvetica");
-
-      const procedures = control.testProcedures || baseControl.testProcedures.map((tp) => tp.description);
-
-      procedures.forEach((procedure, index) => {
-        const text = `${index + 1}. ${typeof procedure === "string" ? procedure : procedure}`;
-        doc.text(text, 50, y, { width: pageWidth - 100 });
-        y += doc.heightOfString(text, { width: pageWidth - 100 }) + 8;
+      const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+        title: `RCSA Control Assessment - ${baseControl.controlId}`,
+        orgName: branding.displayName,
+        classification: 'confidential',
+        size: 'A4',
       });
 
-      y += 20;
+      pdfUtils.drawCoverPage(ctx, {
+        title: `RCSA Control Assessment - ${baseControl.controlId}`,
+        subtitle: baseControl.title,
+        orgName: branding.displayName,
+      });
 
-      doc
-        .fillColor(HALOGATE_COLORS.teal)
-        .fontSize(14)
-        .font("Helvetica-Bold")
-        .text("Implementation Details", 50, y);
-      y += 25;
+      pdfUtils.drawKeyValueTable(ctx, [
+        { label: 'Control ID', value: baseControl.controlId },
+        { label: 'Framework', value: baseControl.framework },
+        { label: 'Category', value: baseControl.category },
+        { label: 'Title', value: baseControl.title },
+      ]);
+      ctx.y += 8;
 
-      doc.fillColor(HALOGATE_COLORS.deepNavy).fontSize(10);
-      doc.font("Helvetica-Bold").text("Status:", 50, y);
-      doc.font("Helvetica").text(control.implementationStatus || "Not Started", 120, y);
-      y += 18;
+      pdfUtils.drawSectionHeading(ctx, 'Control Statement', 1);
+      pdfUtils.drawKeyValueTable(ctx, [
+        { label: 'Who', value: statement.who },
+        { label: 'What', value: statement.what },
+        { label: 'When', value: statement.when },
+        { label: 'How', value: statement.how },
+      ]);
+      ctx.y += 8;
 
-      doc.font("Helvetica-Bold").text("Owner:", 50, y);
-      doc.font("Helvetica").text(control.controlOwner || baseControl.controlOwner, 120, y);
-      y += 18;
+      pdfUtils.drawSectionHeading(ctx, 'Risk Scoring', 1);
+      pdfUtils.drawKeyValueTable(ctx, [
+        { label: 'Inherent Likelihood', value: `${scoring.inherentLikelihood}/5` },
+        { label: 'Inherent Impact', value: `${scoring.inherentImpact}/5` },
+        { label: 'Control Effectiveness', value: `${scoring.controlEffectiveness}/5` },
+        { label: 'Residual Likelihood', value: `${scoring.residualLikelihood}/5` },
+        { label: 'Residual Impact', value: `${scoring.residualImpact}/5` },
+        { label: 'Inherent Risk Score', value: `${inherentRisk}/25` },
+        { label: 'Residual Risk Score', value: `${residualRisk}/25` },
+      ]);
+      ctx.y += 8;
 
-      doc.font("Helvetica-Bold").text("Frequency:", 50, y);
-      doc.font("Helvetica").text(control.frequency || baseControl.frequency, 120, y);
-      y += 30;
+      pdfUtils.drawSectionHeading(ctx, 'Test Procedures', 1);
+      procedures.forEach((procedure: any, index: number) => {
+        pdfUtils.drawNumberedItem(ctx, String(index + 1), typeof procedure === 'string' ? procedure : String(procedure));
+      });
+      ctx.y += 8;
 
-      doc
-        .strokeColor(HALOGATE_COLORS.teal)
-        .lineWidth(1)
-        .moveTo(50, doc.page.height - 60)
-        .lineTo(pageWidth - 50, doc.page.height - 60)
-        .stroke();
+      pdfUtils.drawSectionHeading(ctx, 'Implementation Details', 1);
+      pdfUtils.drawKeyValueTable(ctx, [
+        { label: 'Status', value: control.implementationStatus || 'Not Started' },
+        { label: 'Owner', value: control.controlOwner || baseControl.controlOwner },
+        { label: 'Frequency', value: control.frequency || baseControl.frequency },
+      ]);
 
-      doc
-        .fillColor(HALOGATE_COLORS.lightGray)
-        .fontSize(8)
-        .text(
-          `Generated by ${HALOGATE_INFO.name} | ${new Date().toLocaleDateString()}`,
-          50,
-          doc.page.height - 45,
-          { align: "center", width: pageWidth - 100 }
-        );
+      pdfUtils.finalizePdf(ctx);
+      const pdfBuffer = await pdfPromise;
 
-      doc.end();
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="rcsa-control-${control.baseControlId}.pdf"`);
+      res.setHeader("Content-Length", pdfBuffer.length);
+      res.send(pdfBuffer);
     } catch (error) {
       logger.error("Error generating PDF", { error });
       res.status(500).json({ error: "Failed to generate PDF" });

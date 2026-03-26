@@ -871,7 +871,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
 
 
   // GET /api/template-library/export - Export templates as CSV or PDF
-  app.get("/api/template-library/export", (req: Request, res: Response) => {
+  app.get("/api/template-library/export", asyncHandler(async (req: Request, res: Response) => {
     try {
       const format = (req.query.format as string) || 'csv';
       const type = (req.query.type as string) || 'all';
@@ -936,75 +936,49 @@ export function registerTemplateLibraryRoutes(app: Express): void {
       }
       
       if (format === 'pdf') {
-        // Generate PDF using pdfkit
-        const doc = new PDFDocument({ margin: 50, size: 'A4' });
-        
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', 'attachment; filename="template-library-report-' + Date.now() + '.pdf"');
-        
-        doc.pipe(res);
-        
-        // Add Halogate header branding
-        const pageWidth = 595.28;
-        const pageHeight = 841.89;
-        const headerEndY = drawHalogateHeader(doc, pageWidth, 30, { useImage: true });
-        doc.y = headerEndY + 10;
-        
-        // Title
-        doc.fontSize(20).font('Helvetica-Bold').fillColor(HALOGATE_COLORS.deepNavy).text('Template Library Report', { align: 'center' });
-        doc.moveDown(0.5);
-        doc.fontSize(10).font('Helvetica').fillColor('#666666')
-          .text('Generated: ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), { align: 'center' });
-        doc.moveDown(1.5);
-        
-        
-        // Summary stats
+        const pdfUtils = await import("../lib/pdfUtils");
+
         const policyCount = templates.filter(t => t.type === 'Policy').length;
         const assessmentCount = templates.filter(t => t.type === 'Assessment').length;
-        
-        doc.moveDown(0.5);
-        
-        doc.text('Total Templates: ' + templates.length, { continued: false });
-        doc.text('Policy Templates: ' + policyCount, { continued: false });
-        doc.text('Assessment Templates: ' + assessmentCount, { continued: false });
-        doc.moveDown(1);
-        
-        // Group templates by category
+
+        const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+          title: 'Template Library Report',
+          classification: 'internal',
+          size: 'A4',
+        });
+
+        pdfUtils.drawCoverPage(ctx, { title: 'Template Library Report' });
+
+        pdfUtils.drawKeyValueTable(ctx, [
+          { label: 'Total Templates', value: String(templates.length) },
+          { label: 'Policy Templates', value: String(policyCount) },
+          { label: 'Assessment Templates', value: String(assessmentCount) },
+        ]);
+        ctx.y += 8;
+
         const byCategory = templates.reduce((acc, t) => {
           if (!acc[t.category]) acc[t.category] = [];
           acc[t.category].push(t);
           return acc;
         }, {} as Record<string, any[]>);
-        
-        // Template listings by category
-        doc.moveDown(0.5);
-        
+
         Object.entries(byCategory).forEach(([categoryName, categoryTemplates]) => {
-          // Check if we need a new page
-          if (doc.y > 700) {
-            doc.addPage();
-          }
-          
-          doc.moveDown(0.3);
-          
-          categoryTemplates.forEach((t: any) => {
-            if (doc.y > 720) {
-              doc.addPage();
-            }
-            
-            doc.text('ID: ' + t.id + ' | Type: ' + t.type + ' | Framework: ' + t.framework + ' | Complexity: ' + t.complexity);
-            
-            // Truncate description if too long
-            const shortDesc = t.description.length > 200 ? t.description.substring(0, 200) + '...' : t.description;
-            doc.text(shortDesc.replace(/\n/g, ' '));
-            doc.moveDown(0.5);
-          });
-          
-          doc.moveDown(0.5);
+          pdfUtils.drawSectionHeading(ctx, categoryName, 2);
+          const headers = ['ID', 'Type', 'Framework', 'Complexity'];
+          const rows = categoryTemplates.map((t: any) => [
+            t.id, t.type, t.framework, t.complexity,
+          ]);
+          const cw = ctx.contentWidth;
+          pdfUtils.drawTable(ctx, headers, rows, [cw * 0.15, cw * 0.2, cw * 0.35, cw * 0.3]);
         });
-        
-        doc.end();
-        return;
+
+        pdfUtils.finalizePdf(ctx);
+        const pdfBuffer = await pdfPromise;
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename="template-library-report-' + Date.now() + '.pdf"');
+        res.setHeader('Content-Length', pdfBuffer.length);
+        return res.send(pdfBuffer);
       }
       
       res.status(400).json({ error: "Invalid format. Use 'csv' or 'pdf'" });
@@ -1012,5 +986,5 @@ export function registerTemplateLibraryRoutes(app: Express): void {
       logger.error("Error exporting templates:", error);
       res.status(500).json({ error: "Failed to export templates" });
     }
-  });
+  }));
 }

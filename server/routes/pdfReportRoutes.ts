@@ -122,134 +122,100 @@ app.post("/api/reports/:id/generate", isAuthenticated, requireRole("admin", "hal
     const fileName = `report_${id}_${Date.now()}.pdf`;
     const filePath = path.join(reportsDir, fileName);
 
-    // Generate PDF based on report type - compact layout
-    const doc = new PDFDocument({ margin: 40, size: 'A4' });
-    const writeStream = fs.createWriteStream(filePath);
-    doc.pipe(writeStream);
-
-    // Add Halogate header branding - compact
-    const pageWidth = 595.28;
-    const pageHeight = 841.89;
-    const headerEndY = drawHalogateHeader(doc, pageWidth, 25, { useImage: true, scale: 0.8 });
-    doc.y = headerEndY;
-    doc.fontSize(18).font("Helvetica-Bold").fillColor(HALOGATE_COLORS.deepNavy).text(`${brandingName} Compliance Report`, { align: "center" });
-    doc.moveDown(0.3);
-    doc.fontSize(14).font("Helvetica").text(report.name || "Untitled Report", { align: "center" });
-    doc.moveDown(0.2);
-    doc.fontSize(9).fillColor("#666").text(`Generated: ${new Date().toLocaleDateString()}`, { align: "center" });
-    doc.fillColor("#000");
-    doc.moveDown(0.8);
-
-    // Add horizontal line
-    doc.strokeColor(HALOGATE_COLORS.teal).lineWidth(1).moveTo(50, doc.y).lineTo(doc.page.width - 50, doc.y).stroke();
-    doc.moveDown(0.5);
-
+    const pdfUtils = await import("../lib/pdfUtils");
     const reportType = report.type || "executive_summary";
-    const params = (report.parameters as any) || {};
 
-    // Generate content based on report type
+    const reportTitles: Record<string, string> = {
+      executive_summary: 'Executive Summary',
+      audit_report: 'Compliance Audit Report',
+      dsar_summary: 'DSAR Summary Report',
+      incident_report: 'Security Incident Report',
+    };
+
+    const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+      title: `${brandingName} Compliance Report`,
+      subtitle: report.name || 'Untitled Report',
+      orgName: brandingName,
+      classification: 'confidential',
+      size: 'A4',
+    });
+
+    pdfUtils.drawCoverPage(ctx, {
+      title: `${brandingName} Compliance Report`,
+      subtitle: report.name || 'Untitled Report',
+      orgName: brandingName,
+    });
+
+    const sectionTitle = reportTitles[reportType] || 'Report';
+    pdfUtils.drawSectionHeading(ctx, sectionTitle, 1);
+
     switch (reportType) {
       case "executive_summary":
-        doc.fontSize(13).font("Helvetica-Bold").text("Executive Summary"); doc.moveDown(0.4);
-        doc.fontSize(10).font("Helvetica");
-        doc.text("This executive summary provides a high-level overview of your organization's privacy and compliance posture."); doc.moveDown(0.4);
-        doc.font("Helvetica-Bold").text("Key Performance Indicators:");
-        doc.font("Helvetica");
-        doc.list([
-          "Overall Compliance Score: 85%",
-          "Active DSAR Requests: 12",
-          "Privacy Controls Implemented: 45/52",
-          "Training Completion Rate: 92%",
-        ]); doc.moveDown(0.5); doc.font("Helvetica-Bold").text("Risk Overview:");
-        doc.font("Helvetica");
-        doc.list([
-          "High Risk Items: 2",
-          "Medium Risk Items: 8",
-          "Low Risk Items: 15",
-        ]);
+        pdfUtils.drawParagraph(ctx, "This executive summary provides a high-level overview of your organization's privacy and compliance posture.");
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Key Performance Indicators', 2);
+        pdfUtils.drawBullet(ctx, 'Overall Compliance Score: 85%');
+        pdfUtils.drawBullet(ctx, 'Active DSAR Requests: 12');
+        pdfUtils.drawBullet(ctx, 'Privacy Controls Implemented: 45/52');
+        pdfUtils.drawBullet(ctx, 'Training Completion Rate: 92%');
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Risk Overview', 2);
+        pdfUtils.drawBullet(ctx, 'High Risk Items: 2');
+        pdfUtils.drawBullet(ctx, 'Medium Risk Items: 8');
+        pdfUtils.drawBullet(ctx, 'Low Risk Items: 15');
         break;
-
       case "audit_report":
-        doc.fontSize(13).font("Helvetica-Bold").text("Compliance Audit Report"); doc.moveDown(0.4);
-        doc.fontSize(10).font("Helvetica");
-        doc.text("This audit report provides a detailed analysis of compliance status across all frameworks."); doc.moveDown(0.4);
-        doc.font("Helvetica-Bold").text("Framework Compliance Status:");
-        doc.font("Helvetica");
-        doc.list([
-          "GDPR: 88% Compliant",
-          "CCPA: 92% Compliant",
-          "HIPAA: 75% Compliant",
-          "SOC 2: 80% Compliant",
-        ]); doc.moveDown(0.5); doc.font("Helvetica-Bold").text("Audit Findings:");
-        doc.font("Helvetica");
-        doc.list([
-          "Finding 1: Data retention policy needs update",
-          "Finding 2: Access controls review required",
-          "Finding 3: Incident response plan documentation gap",
-        ]);
+        pdfUtils.drawParagraph(ctx, "This audit report provides a detailed analysis of compliance status across all frameworks.");
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Framework Compliance Status', 2);
+        pdfUtils.drawBullet(ctx, 'GDPR: 88% Compliant');
+        pdfUtils.drawBullet(ctx, 'CCPA: 92% Compliant');
+        pdfUtils.drawBullet(ctx, 'HIPAA: 75% Compliant');
+        pdfUtils.drawBullet(ctx, 'SOC 2: 80% Compliant');
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Audit Findings', 2);
+        pdfUtils.drawBullet(ctx, 'Finding 1: Data retention policy needs update');
+        pdfUtils.drawBullet(ctx, 'Finding 2: Access controls review required');
+        pdfUtils.drawBullet(ctx, 'Finding 3: Incident response plan documentation gap');
         break;
-
       case "dsar_summary":
-        doc.fontSize(13).font("Helvetica-Bold").text("DSAR Summary Report"); doc.moveDown(0.4);
-        doc.fontSize(10).font("Helvetica");
-        doc.text("Summary of Data Subject Access Requests processed during the reporting period."); doc.moveDown(0.4);
-        doc.font("Helvetica-Bold").text("Request Statistics:");
-        doc.font("Helvetica");
-        doc.list([
-          "Total Requests Received: 156",
-          "Requests Completed: 142",
-          "Requests In Progress: 14",
-          "Average Response Time: 12 days",
-        ]); doc.moveDown(0.5); doc.font("Helvetica-Bold").text("Request Types:");
-        doc.font("Helvetica");
-        doc.list([
-          "Access Requests: 85",
-          "Deletion Requests: 45",
-          "Rectification Requests: 18",
-          "Portability Requests: 8",
-        ]);
+        pdfUtils.drawParagraph(ctx, "Summary of Data Subject Access Requests processed during the reporting period.");
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Request Statistics', 2);
+        pdfUtils.drawBullet(ctx, 'Total Requests Received: 156');
+        pdfUtils.drawBullet(ctx, 'Requests Completed: 142');
+        pdfUtils.drawBullet(ctx, 'Requests In Progress: 14');
+        pdfUtils.drawBullet(ctx, 'Average Response Time: 12 days');
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Request Types', 2);
+        pdfUtils.drawBullet(ctx, 'Access Requests: 85');
+        pdfUtils.drawBullet(ctx, 'Deletion Requests: 45');
+        pdfUtils.drawBullet(ctx, 'Rectification Requests: 18');
+        pdfUtils.drawBullet(ctx, 'Portability Requests: 8');
         break;
-
       case "incident_report":
-        doc.fontSize(14).font("Helvetica-Bold").text("Security Incident Report");
-        doc.moveDown();
-        doc.fontSize(10).font("Helvetica");
-        doc.text("Overview of security incidents and remediation status.");
-        doc.moveDown();
-        doc.font("Helvetica-Bold").text("Incident Summary:");
-        doc.font("Helvetica");
-        doc.list([
-          "Total Incidents: 8",
-          "Critical: 1",
-          "High: 2",
-          "Medium: 3",
-          "Low: 2",
-        ]); doc.moveDown(0.5); doc.font("Helvetica-Bold").text("Remediation Status:");
-        doc.font("Helvetica");
-        doc.list([
-          "Resolved: 6",
-          "In Progress: 2",
-          "Average Resolution Time: 4 days",
-        ]);
+        pdfUtils.drawParagraph(ctx, "Overview of security incidents and remediation status.");
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Incident Summary', 2);
+        pdfUtils.drawBullet(ctx, 'Total Incidents: 8');
+        pdfUtils.drawBullet(ctx, 'Critical: 1');
+        pdfUtils.drawBullet(ctx, 'High: 2');
+        pdfUtils.drawBullet(ctx, 'Medium: 3');
+        pdfUtils.drawBullet(ctx, 'Low: 2');
+        ctx.y += 4;
+        pdfUtils.drawSectionHeading(ctx, 'Remediation Status', 2);
+        pdfUtils.drawBullet(ctx, 'Resolved: 6');
+        pdfUtils.drawBullet(ctx, 'In Progress: 2');
+        pdfUtils.drawBullet(ctx, 'Average Resolution Time: 4 days');
         break;
-
       default:
-        doc.fontSize(11).text("Report content will be populated based on your organization's data.");
+        pdfUtils.drawParagraph(ctx, "Report content will be populated based on your organization's data.");
     }
 
-    // Add compact inline footer after content
-    doc.moveDown(1.5);
-    doc.strokeColor(HALOGATE_COLORS.teal).lineWidth(0.5).moveTo(100, doc.y).lineTo(pageWidth - 100, doc.y).stroke();
-    doc.moveDown(0.5);
-    doc.fillColor(HALOGATE_COLORS.lightGray).fontSize(8).font('Helvetica').text('www.halogate.io', { align: 'center' });
+    pdfUtils.finalizePdf(ctx);
+    const pdfBuffer = await pdfPromise;
 
-    doc.end();
-
-    // Wait for file to be written
-    await new Promise<void>((resolve, reject) => {
-      writeStream.on("finish", resolve);
-      writeStream.on("error", reject);
-    });
+    fs.writeFileSync(filePath, pdfBuffer);
 
     // Update report with file URL and status
     const updatedReport = await storage.updateReport(id, {
