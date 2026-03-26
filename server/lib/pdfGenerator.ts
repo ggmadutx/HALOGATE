@@ -121,7 +121,7 @@ function drawClassificationMark(
     .stroke();
   // Label text
   doc.font('Helvetica-Bold').fontSize(6.5).fillColor(cfg.color);
-  doc.text(label, badgeX, y + 3, { width: badgeWidth, align: 'center' });
+  doc.text(label, badgeX, y + 3, { width: badgeWidth, align: 'center', lineBreak: false });
 }
 
 function drawFooter(
@@ -941,13 +941,13 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
         doc.moveTo(leftMargin, fY - 8).lineTo(leftMargin + contentWidth, fY - 8)
           .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
         doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
-        doc.text('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2 });
-        doc.text(`Page ${p + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center' });
-        doc.text(genDate, leftMargin, fY, { width: contentWidth, align: 'right' });
-        // Classification mark — second footer line
+        doc.text('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2, lineBreak: false });
+        doc.text(`Page ${p + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center', lineBreak: false });
+        doc.text(genDate, leftMargin, fY, { width: contentWidth, align: 'right', lineBreak: false });
         drawClassificationMark(doc, govClassification, leftMargin, contentWidth, fY + 12);
       }
 
+      doc.switchToPage(totalPages - 1);
       doc.flushPages();
       doc.end();
     } catch (error) {
