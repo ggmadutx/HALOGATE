@@ -746,12 +746,20 @@ export async function registerRoutes(
         return res.status(401).json({ message: "Unauthorized" });
       }
       const devRole = (req.query.role as string) || "halogate_admin";
+      const devNames: Record<string, { name: string; firstName: string; lastName: string; email: string }> = {
+        halogate_admin: { name: "Halogate Admin", firstName: "Halogate", lastName: "Admin", email: "admin@halogate.io" },
+        halogate_support: { name: "Halogate Support", firstName: "Halogate", lastName: "Support", email: "support@halogate.io" },
+        reseller: { name: "Partner Manager", firstName: "Partner", lastName: "Manager", email: "partner@halogate.io" },
+        admin: { name: "Org Admin", firstName: "Org", lastName: "Admin", email: "orgadmin@halogate.io" },
+        compliance_officer: { name: "Compliance Officer", firstName: "Compliance", lastName: "Officer", email: "compliance@halogate.io" },
+      };
+      const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
       res.json({
         id: "dev-user-1",
-        email: "dev@halogate.local",
-        name: "Dev Admin",
-        firstName: "Dev",
-        lastName: "Admin",
+        email: identity.email,
+        name: identity.name,
+        firstName: identity.firstName,
+        lastName: identity.lastName,
         role: devRole,
         orgId: "dev-org-1",
         orgProfileId: "dev-org-profile-1",
