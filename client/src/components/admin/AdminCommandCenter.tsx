@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -651,13 +652,16 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
 
       <main 
         id="main-content"
-        className="flex-1 overflow-auto p-4 md:p-6 bg-muted/30 dark:bg-background" 
+        className="flex-1 overflow-auto bg-muted/30 dark:bg-background" 
         data-testid="main-workspace"
       >
+        <RecentPagesBar portal="admin" />
+        <div className="p-4 md:p-6">
         <AdminPageTracker />
         <PageNavigation className="mb-4" />
         <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
           {children}
+        </div>
         </div>
       </main>
 

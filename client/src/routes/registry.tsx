@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { PartnerContextualHelpButton } from "@/components/partner/PartnerContextualHelp";
 import { PartnerPageTracker } from "@/components/partner/PartnerPageTracker";
+import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
 
 import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
@@ -84,7 +85,9 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
                 <ThemeToggle />
               </div>
             </header>
-            <main id="main-content" className="flex-1 overflow-auto p-4 sm:p-6 bg-muted/30 dark:bg-background" role="main">
+            <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
+              <RecentPagesBar portal="partner" />
+              <div className="p-4 sm:p-6">
               <PartnerPageTracker />
               <PageNavigation className="mb-4" />
               <ErrorBoundary>
@@ -92,6 +95,7 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
                   {children}
                 </div>
               </ErrorBoundary>
+              </div>
             </main>
           </div>
         </div>
