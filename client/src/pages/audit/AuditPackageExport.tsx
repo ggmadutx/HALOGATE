@@ -12,7 +12,7 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, getCsrfToken } from "@/lib/queryClient";
 import {
  Package,
  FileText,
@@ -42,10 +42,15 @@ export default function AuditPackageExport() {
 
  const exportMutation = useMutation({
  mutationFn: async () => {
+ const token = await getCsrfToken();
+ const hdrs: Record<string, string> = {
+ "Content-Type": "application/json"};
+ if (token) {
+ hdrs["x-csrf-token"] = token;
+ }
  const response = await fetch("/api/audit-package/export", {
  method: "POST",
- headers: {
- "Content-Type": "application/json"},
+ headers: hdrs,
  credentials: "include",
  body: JSON.stringify({
  framework: framework === "all" ? undefined : framework,
