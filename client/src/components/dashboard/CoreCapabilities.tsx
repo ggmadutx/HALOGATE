@@ -46,7 +46,7 @@ const CORE_FEATURES: CoreFeature[] = [
   { id: "vasp_travel_rule", title: "VASP & Travel Rule", description: "Travel rule, cross-border, and chain integrations", url: "/travel-rule", icon: Radio, pillar: "blockchain" },
   { id: "crypto_shredding", title: "Crypto-Shredding", description: "GDPR-compliant cryptographic data erasure", url: "/crypto-shredding", icon: Key, pillar: "blockchain" },
 
-  { id: "ai_copilot", title: "AI Copilot", description: "AI-powered compliance assistant", url: "/ai-assistant", icon: Bot, pillar: "intelligence" },
+  { id: "ai_copilot", title: "Halo", description: "AI compliance guide", url: "/ai-assistant", icon: Bot, pillar: "intelligence" },
   { id: "regulatory_intelligence", title: "Regulatory Intelligence", description: "Monitoring, predictions, and knowledge graph", url: "/regulatory-intelligence", icon: Activity, pillar: "intelligence" },
   { id: "automation_studio", title: "Automation Studio", description: "Workflow builder and automation center", url: "/automation-hub?tab=studio", icon: Zap, pillar: "intelligence" },
 ];

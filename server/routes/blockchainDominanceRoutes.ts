@@ -1237,7 +1237,7 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // ---------------------------------------------------------------------------
-  // TIER 4: Compliance Co-Pilot
+  // TIER 4: Halo (Compliance Co-Pilot)
   // ---------------------------------------------------------------------------
 
   // GET /api/copilot/conversations - List conversations

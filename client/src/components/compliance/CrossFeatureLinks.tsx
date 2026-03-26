@@ -148,7 +148,7 @@ export const FEATURE_LINKS = {
   } as CrossFeatureLink,
   
   aiCopilot: {
-    title: "AI Compliance Copilot",
+    title: "Halo",
     description: "AI-powered deep analysis with regulatory citations",
     href: "/compliance-copilot",
     icon: CheckCircle2,

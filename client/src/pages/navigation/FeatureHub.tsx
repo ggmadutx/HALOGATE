@@ -91,7 +91,7 @@ const FRAMEWORK_FEATURE_MAP: Record<string, string[]> = {
 const DOMAIN_GETTING_STARTED: Record<FeatureDomain, { text: string; featureId: string } | null> = {
   blockchain_web3: { text: "Start with MiCA & DORA compliance to set up your regulatory foundation", featureId: "mica_dora" },
   program_core: { text: "Begin with your Data Inventory to map what data you hold and where it flows", featureId: "data_landscape" },
-  automation_intelligence: { text: "Try the AI Copilot to get instant answers to compliance questions", featureId: "ai_copilot" },
+  automation_intelligence: { text: "Try Halo to get instant answers to compliance questions", featureId: "ai_copilot" },
   governance_evidence: { text: "Run a Gap Assessment first to see where you stand", featureId: "controls_risk" },
   system_services: null,
 };

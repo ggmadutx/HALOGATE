@@ -42,7 +42,7 @@ const DOMAIN_INFO = {
   },
   automation_intelligence: {
     name: "Automation & Intelligence",
-    description: "AI Copilot, workflows, playbooks, automated responses",
+    description: "Halo, workflows, playbooks, automated responses",
     icon: "🤖",
   },
   governance_evidence: {

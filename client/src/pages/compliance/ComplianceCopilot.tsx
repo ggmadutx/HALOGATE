@@ -472,8 +472,8 @@ export default function ComplianceCopilot() {
  ? (activeConversations.find((c) => c.id === activeConversationId)?.title ||
  archivedConversations.find((c) => c.id === activeConversationId)?.title ||
  "Chat")
- : "Compliance Co-Pilot"}
- </h1> <p className="text-[10px] text-muted-foreground">AI-powered regulatory compliance assistant</p> </div> </div> <div className="flex items-center gap-1"> <Badge variant="secondary" className="text-[10px]" data-testid="badge-conversation-count"> {activeConversations.length} chats
+ : "Halo"}
+ </h1> <p className="text-[10px] text-muted-foreground">Your AI compliance guide</p> </div> </div> <div className="flex items-center gap-1"> <Badge variant="secondary" className="text-[10px]" data-testid="badge-conversation-count"> {activeConversations.length} chats
  </Badge> {activeConversationId && (
  <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" data-testid="button-chat-actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
  onClick={() => archiveMutation.mutate(activeConversationId)}
@@ -486,8 +486,8 @@ export default function ComplianceCopilot() {
  > <Trash2 className="h-4 w-4 mr-2" /> Delete this chat
  </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> )}
  </div> </div> <div className="flex-1 overflow-hidden"> {chatMessages.length === 0 && !isStreaming ? (
- <div className="flex flex-col items-center justify-center h-full px-6"> <div className="max-w-lg w-full text-center space-y-6"> <div className="space-y-2"> <div className="h-14 w-14 rounded-md bg-primary/10 flex items-center justify-center mx-auto"> <Sparkles className="h-7 w-7 text-primary" /> </div> <h2 className="text-xl font-semibold" data-testid="text-welcome-title"> Compliance Co-Pilot
- </h2> <p className="text-sm text-muted-foreground">Your AI-powered assistant for regulatory compliance</p> </div> <div className="grid grid-cols-2 gap-3"> {categoryConfig.map((cat) => {
+ <div className="flex flex-col items-center justify-center h-full px-6"> <div className="max-w-lg w-full text-center space-y-6"> <div className="space-y-2"> <div className="h-14 w-14 rounded-md bg-primary/10 flex items-center justify-center mx-auto"> <Sparkles className="h-7 w-7 text-primary" /> </div> <h2 className="text-xl font-semibold" data-testid="text-welcome-title"> Halo
+ </h2> <p className="text-sm text-muted-foreground">Your AI compliance guide — ask anything about regulations, controls, and best practices</p> </div> <div className="grid grid-cols-2 gap-3"> {categoryConfig.map((cat) => {
  const Icon = cat.icon;
  return (
  <button
@@ -552,7 +552,7 @@ export default function ComplianceCopilot() {
  > {isStreaming ? (
  <Loader2 className="h-4 w-4 animate-spin" /> ) : (
  <Send className="h-4 w-4" /> )}
- </Button> </div> <p className="text-[10px] text-muted-foreground text-center mt-1.5">AI responses include regulatory citations linked</p> </div> </div> </div> <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}> <AlertDialogContent> <AlertDialogHeader> <AlertDialogTitle>Delete conversation?</AlertDialogTitle> <AlertDialogDescription> This action cannot be undone. The conversation and all its messages will be permanently deleted.
+ </Button> </div> <p className="text-[10px] text-muted-foreground text-center mt-1.5">Halo responses include regulatory citations linked to authoritative sources</p> </div> </div> </div> <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}> <AlertDialogContent> <AlertDialogHeader> <AlertDialogTitle>Delete conversation?</AlertDialogTitle> <AlertDialogDescription> This action cannot be undone. The conversation and all its messages will be permanently deleted.
  </AlertDialogDescription> </AlertDialogHeader> <AlertDialogFooter> <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel> <AlertDialogAction
  onClick={executeDelete}
  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

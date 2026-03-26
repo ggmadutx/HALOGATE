@@ -229,7 +229,7 @@ export default function AIAssistant() {
  const showWelcome = !selectedConversationId || messages.length === 0;
 
  return (
- <div className="h-[calc(100vh-6rem)]" data-testid="page-ai-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <ShieldCheck className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Compliance Copilot</p> </div> </div> <Button
+ <div className="h-[calc(100vh-6rem)]" data-testid="page-ai-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <ShieldCheck className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Halo</p> </div> </div> <Button
  variant="outline"
  className="w-full gap-2"
  onClick={() => {
@@ -308,8 +308,8 @@ export default function AIAssistant() {
  style={{
  boxShadow: "0 0 40px hsl(166 100% 70% / 0.15), 0 0 80px hsl(166 100% 70% / 0.08)",
  background: "hsl(var(--primary) / 0.08)"}}
- > <Shield className="w-12 h-12 text-primary" data-testid="icon-welcome-shield" /> </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Compliance Copilot
- </h1> <p className="text-muted-foreground text-center max-w-md mb-8" data-testid="text-welcome-subtitle">AI-powered privacy and regulatory intelligence for</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full mb-8"> {COMPLIANCE_DOMAINS.map((domain, index) => (
+ > <Shield className="w-12 h-12 text-primary" data-testid="icon-welcome-shield" /> </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Halo
+ </h1> <p className="text-muted-foreground text-center max-w-md mb-8" data-testid="text-welcome-subtitle">Your AI compliance guide for privacy and regulatory intelligence</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full mb-8"> {COMPLIANCE_DOMAINS.map((domain, index) => (
  <div
  key={index}
  className="relative overflow-visible rounded-md border pl-4 pr-4 py-4 cursor-pointer hover-elevate flex gap-3"

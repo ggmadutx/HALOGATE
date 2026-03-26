@@ -113,7 +113,7 @@ export const featureRegistry: Feature[] = [
   
   // ─── HUB 1: AI & Automation ────────────────────────────────────────────────
   { id: "operations_center", title: "Operations Command Center", shortTitle: "Ops Center", description: "Unified AI & automation operations dashboard", url: "/operations-center", icon: Activity, domain: "automation_intelligence", cluster: "ai_automation", keywords: ["operations", "command", "center", "dashboard", "agents", "automation", "queue", "workflows"], new: true },
-  { id: "ai_copilot", title: "AI Copilot", shortTitle: "AI Copilot", description: "AI-powered compliance assistant and co-pilot", url: "/ai-assistant", icon: Bot, domain: "automation_intelligence", cluster: "ai_automation", keywords: ["ai", "assistant", "chat", "help", "ask", "copilot", "automate"] },
+  { id: "ai_copilot", title: "Halo", shortTitle: "Halo", description: "AI compliance guide", url: "/ai-assistant", icon: Bot, domain: "automation_intelligence", cluster: "ai_automation", keywords: ["ai", "assistant", "chat", "help", "ask", "halo", "guide", "automate"] },
   { id: "ai_governance", title: "AI Governance", shortTitle: "AI Gov", description: "EU AI Act compliance and AI risk management", url: "/ai-governance", icon: Brain, domain: "automation_intelligence", cluster: "ai_automation", keywords: ["ai", "governance", "eu", "act", "risk"] },
   { id: "automation_studio", title: "Automation Studio", shortTitle: "Automation", description: "Workflow builder and automation center", url: "/automation-hub?tab=studio", icon: Workflow, domain: "automation_intelligence", cluster: "ai_automation", keywords: ["workflow", "automation", "builder", "design", "studio"] },
   

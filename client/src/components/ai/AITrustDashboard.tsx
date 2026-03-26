@@ -331,7 +331,7 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label htmlFor="agent-name">Name *</Label>
-            <Input id="agent-name" placeholder="e.g., Compliance Copilot" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
+            <Input id="agent-name" placeholder="e.g., Halo" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
@@ -341,7 +341,7 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
                 <SelectContent>
                   <SelectItem value="autonomous">Autonomous</SelectItem>
                   <SelectItem value="semi_autonomous">Semi-Autonomous</SelectItem>
-                  <SelectItem value="copilot">Copilot</SelectItem>
+                  <SelectItem value="copilot">Guide</SelectItem>
                   <SelectItem value="rule_based">Rule-Based</SelectItem>
                   <SelectItem value="multi_agent">Multi-Agent</SelectItem>
                 </SelectContent>

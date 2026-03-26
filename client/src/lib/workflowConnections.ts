@@ -99,7 +99,7 @@ export const WORKFLOW_PATHS: WorkflowPath[] = [
     description: "Set up AI compliance under the EU AI Act and internal governance",
     steps: [
       { featureId: "ai_governance", label: "AI Risk Assessment", why: "Classify AI systems and assess risks under the EU AI Act" },
-      { featureId: "ai_copilot", label: "AI Copilot", why: "Use the AI assistant for compliance guidance" },
+      { featureId: "ai_copilot", label: "Halo", why: "Use Halo for AI compliance guidance" },
       { featureId: "automation_studio", label: "Build Automations", why: "Create automated compliance workflows" },
       { featureId: "regulatory_intelligence", label: "Monitor Changes", why: "Track AI regulatory developments" },
       { featureId: "compliance_analytics", label: "Measure Maturity", why: "Assess your compliance maturity and benchmark" },

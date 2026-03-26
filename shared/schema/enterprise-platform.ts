@@ -2299,9 +2299,9 @@ export const insertUserTaxRecordSchema = createInsertSchema(userTaxRecords).omit
 export type InsertUserTaxRecord = z.infer<typeof insertUserTaxRecordSchema>;
 export type UserTaxRecord = typeof userTaxRecords.$inferSelect;
 
-// TIER 3: Compliance Copilot
+// TIER 3: Halo (Compliance Copilot)
 
-// TIER 3: Compliance Copilot
+// TIER 3: Halo (Compliance Copilot)
 export const copilotConversations = pgTable("copilot_conversations", {
   id: serial("id").primaryKey(),
   orgProfileId: integer("org_profile_id"),

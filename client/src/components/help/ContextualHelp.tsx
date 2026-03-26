@@ -314,8 +314,8 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
   },
   "/ai-assistant": {
     pageId: "ai_copilot",
-    title: "AI Copilot",
-    whyHere: "Your AI-powered compliance assistant. Ask questions about regulations, get implementation guidance, or analyze your compliance posture.",
+    title: "Halo",
+    whyHere: "Your AI compliance guide. Ask questions about regulations, get implementation guidance, or analyze your compliance posture.",
     whatToDo: [
       "Ask compliance questions in natural language",
       "Get implementation guidance for specific controls",
@@ -325,7 +325,7 @@ const PAGE_HELP: Record<string, PageHelpContent> = {
     tips: [
       "Be specific in your questions for better responses",
       "The AI can analyze your current control status and suggest priorities",
-      "Use the copilot to draft initial policy documents for review",
+      "Use Halo to draft initial policy documents for review",
     ],
     relatedFeatureIds: ["controls_risk", "policies", "regulatory_intelligence", "evidence_hub"],
   },

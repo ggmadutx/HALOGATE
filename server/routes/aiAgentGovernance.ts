@@ -258,7 +258,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       const agentSeeds = [
         {
           orgProfileId,
-          name: "Compliance Copilot",
+          name: "Halo",
           description: "AI-powered assistant that helps compliance teams navigate control requirements, generate evidence, and map policies to frameworks. Provides real-time guidance during audits.",
           agentType: "copilot" as const,
           status: "active" as const,
@@ -380,7 +380,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
         gap: string | null;
         priority: string;
       }>> = {
-        "Compliance Copilot": [
+        "Halo": [
           {
             framework: "ISO 42001",
             controlId: "A.4.2",
@@ -883,7 +883,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
         accountableUser: string;
         reviewStatus: string;
       }>> = {
-        "Compliance Copilot": [
+        "Halo": [
           {
             eventType: "policy_analysis",
             description: "Analyzed Data Retention Policy v3.2 against SOC 2 CC6.5 requirements. Identified 3 gaps in data disposal procedures.",
