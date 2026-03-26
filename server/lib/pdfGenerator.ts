@@ -580,8 +580,9 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
     try {
       const doc = new PDFDocument({
         size: 'A4',
-        margins: { top: 60, bottom: 60, left: 60, right: 60 },
-        bufferPages: true, // enables post-render page pass for footers and page numbers
+        margins: { top: 40, bottom: 60, left: 50, right: 50 },
+        bufferPages: true,
+        autoFirstPage: true,
       });
 
       const chunks: Buffer[] = [];
@@ -589,168 +590,172 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
+      doc.page.margins.bottom = 0;
+
       const pageWidth = doc.page.width;
-      const contentWidth = pageWidth - 120;
-      const leftMargin = 60;
+      const pageHeight = doc.page.height;
+      const contentWidth = pageWidth - 100;
+      const leftMargin = 50;
+      const footerZone = 60;
+      const pageBottom = pageHeight - footerZone;
+      const contHeaderH = 30;
 
-      // --- HEADER ---
-      doc.rect(0, 0, pageWidth, 55).fill(COLORS.primaryNavy);
-      doc.font('Helvetica-Bold').fontSize(16).fillColor(COLORS.white);
-      doc.text('HALOGATE', leftMargin, 16);
-      doc.font('Helvetica').fontSize(9).fillColor('#94A3B8');
-      doc.text('Governance & Compliance Platform', leftMargin, 35);
-      // Category badge area top-right
-      doc.font('Helvetica').fontSize(9).fillColor(COLORS.white);
-      doc.text(data.documentCategory, pageWidth - leftMargin - 120, 23, { width: 120, align: 'right' });
+      const safeText = (text: string, x: number, ty: number, opts: any = {}) => {
+        doc.text(text, x, ty, { ...opts, lineBreak: false });
+      };
 
-      // --- DOCUMENT TITLE BLOCK ---
-      let y = 75;
-      doc.font('Helvetica-Bold').fontSize(17).fillColor(COLORS.primaryNavy);
-      const titleHeight = doc.heightOfString(data.documentTitle, { width: contentWidth });
-      doc.text(data.documentTitle, leftMargin, y, { width: contentWidth });
-      y += titleHeight + 8;
+      const measuredText = (text: string, x: number, ty: number, w: number, font: string, size: number, color: string) => {
+        doc.font(font).fontSize(size).fillColor(color);
+        const h = doc.heightOfString(text, { width: w });
+        doc.text(text, x, ty, { width: w, height: h + 2 });
+        return h;
+      };
 
-      // Thin accent line under title
-      doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
-        .lineWidth(1.5).strokeColor(COLORS.accentGreen).stroke();
-      y += 12;
+      let y = 0;
+      let isFirstPage = true;
 
-      // Doc metadata row
-      doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.textMedium);
-      const metaLeft = `Document Type: ${data.documentType}`;
-      const metaRight = `Generated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`;
-      doc.text(metaLeft, leftMargin, y);
-      doc.text(metaRight, leftMargin, y, { width: contentWidth, align: 'right' });
-      y += 18;
+      const drawPageHeader = () => {
+        if (isFirstPage) {
+          doc.rect(0, 0, pageWidth, 50).fill(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(14).fillColor(COLORS.white);
+          safeText('HALOGATE', leftMargin, 14, { width: 200 });
+          doc.font('Helvetica').fontSize(8).fillColor('#94A3B8');
+          safeText('Governance & Compliance Platform', leftMargin, 32, { width: 200 });
+          doc.font('Helvetica').fontSize(8).fillColor(COLORS.white);
+          safeText(data.documentCategory, pageWidth - leftMargin - 120, 20, { width: 120, align: 'right' });
+          y = 60;
 
-      // Signed status row (if applicable)
-      if (data.signoff) {
-        const signedLabel = `Signed by: ${data.signoff.signerName} (${data.signoff.signerRole})  ·  ${new Date(data.signoff.signedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}  ·  v${data.signoff.documentVersion}`;
-        doc.font('Helvetica').fontSize(8.5).fillColor(COLORS.accentGreen);
-        doc.text('✓ SIGNED  ' + signedLabel, leftMargin, y);
-        y += 14;
-      }
+          doc.font('Helvetica-Bold').fontSize(15).fillColor(COLORS.primaryNavy);
+          const titleH = doc.heightOfString(data.documentTitle, { width: contentWidth });
+          doc.text(data.documentTitle, leftMargin, y, { width: contentWidth, height: titleH + 2 });
+          y += titleH + 6;
 
-      y += 6;
-      doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
-        .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
-      y += 14;
+          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+            .lineWidth(1).strokeColor(COLORS.accentGreen).stroke();
+          y += 8;
 
-      // --- CONTINUATION PAGE HANDLER ---
-      // Fires for every new page: explicit addPage() calls AND PDFKit auto-flow page breaks
-      let pageCount = 0;
-      doc.on('pageAdded', () => {
-        pageCount++;
-        if (pageCount === 1) return;
+          doc.font('Helvetica').fontSize(7.5).fillColor(COLORS.textMedium);
+          safeText(`Document Type: ${data.documentType}`, leftMargin, y, { width: contentWidth / 2 });
+          const genDateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+          safeText(`Generated: ${genDateStr}`, leftMargin, y, { width: contentWidth, align: 'right' });
+          y += 12;
+
+          if (data.signoff) {
+            const signedLabel = `Signed by: ${data.signoff.signerName} (${data.signoff.signerRole})  ·  ${new Date(data.signoff.signedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}  ·  v${data.signoff.documentVersion}`;
+            doc.font('Helvetica').fontSize(7.5).fillColor(COLORS.accentGreen);
+            safeText('✓ SIGNED  ' + signedLabel, leftMargin, y, { width: contentWidth });
+            y += 12;
+          }
+
+          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+            .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+          y += 8;
+        } else {
+          doc.rect(0, 0, pageWidth, contHeaderH).fill(COLORS.primaryNavy);
+          doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.white);
+          safeText('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true });
+          y = contHeaderH + 10;
+        }
+      };
+
+      const newPage = () => {
+        doc.addPage();
         doc.page.margins.bottom = 0;
-        drawDeedBorder(doc);
-        doc.rect(0, 0, pageWidth, 30).fill(COLORS.primaryNavy);
-        doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.white);
-        doc.text('HALOGATE  ·  ' + data.documentTitle, leftMargin, 10, { width: contentWidth, ellipsis: true, lineBreak: false });
-        y = 50;
-      });
+        isFirstPage = false;
+        drawPageHeader();
+      };
 
-      // --- MARKDOWN CONTENT RENDERER ---
-      // Strip trailing blank lines to prevent a phantom page break at end of content
+      const checkPageBreak = (needed: number) => {
+        if (y + needed > pageBottom) {
+          newPage();
+        }
+      };
+
+      drawPageHeader();
+
       const rawLines = data.content.split('\n');
       let lastNonBlank = rawLines.length - 1;
       while (lastNonBlank > 0 && rawLines[lastNonBlank].trim() === '') lastNonBlank--;
       const lines = rawLines.slice(0, lastNonBlank + 1);
 
       let i = 0;
-      const pageBottom = doc.page.height - 80;
-
-      const checkPageBreak = (needed: number) => {
-        if (y + needed > pageBottom) {
-          doc.addPage();
-        }
-      };
-
-      // Disable PDFKit auto-pagination — we manage page breaks ourselves via checkPageBreak
-      (doc as any).options.autoFirstPage = false;
-      const origBottomMargin = doc.page.margins.bottom;
-      doc.page.margins.bottom = 0;
 
       while (i < lines.length) {
         const raw = lines[i];
         const trimmed = raw.trim();
 
-        // Skip blank lines (just spacing) — guard against drifting past pageBottom
         if (trimmed === '') {
-          if (y < pageBottom - 4) y += 4;
+          y += 3;
           i++;
           continue;
         }
 
-        // Horizontal rule
         if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
-          checkPageBreak(8);
+          checkPageBreak(6);
           doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
-            .lineWidth(0.5).strokeColor(COLORS.borderGray).stroke();
+            .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
+          y += 5;
+          i++;
+          continue;
+        }
+
+        if (trimmed.startsWith('# ') && !trimmed.startsWith('## ')) {
+          const text = stripInline(trimmed.slice(2));
+          doc.font('Helvetica-Bold').fontSize(12);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          checkPageBreak(h + 10);
+          doc.fillColor(COLORS.primaryNavy);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 4;
+          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
+            .lineWidth(0.5).strokeColor(COLORS.accentGreen).stroke();
           y += 6;
           i++;
           continue;
         }
 
-        // H1
-        if (trimmed.startsWith('# ') && !trimmed.startsWith('## ')) {
-          const text = stripInline(trimmed.slice(2));
-          checkPageBreak(30);
-          doc.font('Helvetica-Bold').fontSize(14);
-          const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 14, COLORS.primaryNavy);
-          y = doc.y + 4;
-          doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
-            .lineWidth(0.5).strokeColor(COLORS.accentGreen).stroke();
-          y += 8;
-          i++;
-          continue;
-        }
-
-        // H2
         if (trimmed.startsWith('## ') && !trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(3));
-          checkPageBreak(20);
-          doc.font('Helvetica-Bold').fontSize(11);
+          doc.font('Helvetica-Bold').fontSize(10);
           const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 11, COLORS.primaryNavy);
-          y = doc.y + 4;
+          checkPageBreak(h + 8);
+          doc.fillColor(COLORS.primaryNavy);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 4;
           i++;
           continue;
         }
 
-        // H3
         if (trimmed.startsWith('### ')) {
           const text = stripInline(trimmed.slice(4));
-          checkPageBreak(16);
-          doc.font('Helvetica-Bold').fontSize(9.5);
+          doc.font('Helvetica-Bold').fontSize(9);
           const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9.5, COLORS.textDark);
-          y = doc.y + 3;
+          checkPageBreak(h + 6);
+          doc.fillColor(COLORS.textDark);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 3;
           i++;
           continue;
         }
 
-        // H4 / H5 / H6
         if (trimmed.startsWith('#')) {
           const text = stripInline(trimmed.replace(/^#+\s*/, ''));
-          checkPageBreak(16);
-          doc.font('Helvetica-Bold').fontSize(9.5);
+          doc.font('Helvetica-Bold').fontSize(8.5);
           const h = doc.heightOfString(text, { width: contentWidth });
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9.5, COLORS.textDark);
-          y = doc.y + 4;
+          checkPageBreak(h + 6);
+          doc.fillColor(COLORS.textDark);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 3;
           i++;
           continue;
         }
 
-        // Table: collect all rows
         if (isTableRow(trimmed)) {
           const tableLines: string[] = [];
           while (i < lines.length && isTableRow(lines[i].trim())) {
             tableLines.push(lines[i]);
             i++;
           }
-          // Filter out separator rows
           const dataRows = tableLines.filter(l => !isTableSep(l));
           if (dataRows.length === 0) continue;
 
@@ -760,194 +765,216 @@ export function generateGovernanceDocumentPDF(data: GovernanceDocPDFData): Promi
 
           const colWidths: number[] = [];
           if (colCount === 4) {
-            colWidths.push(contentWidth * 0.10, contentWidth * 0.30, contentWidth * 0.12, contentWidth * 0.48);
+            colWidths.push(contentWidth * 0.09, contentWidth * 0.30, contentWidth * 0.11, contentWidth * 0.50);
           } else if (colCount === 3) {
-            colWidths.push(contentWidth * 0.15, contentWidth * 0.40, contentWidth * 0.45);
+            colWidths.push(contentWidth * 0.12, contentWidth * 0.38, contentWidth * 0.50);
           } else if (colCount >= 5) {
-            const firstCol = contentWidth * 0.08;
+            const firstCol = contentWidth * 0.07;
             const remaining = (contentWidth - firstCol) / (colCount - 1);
             colWidths.push(firstCol);
             for (let c = 1; c < colCount; c++) colWidths.push(remaining);
           } else {
             for (let c = 0; c < colCount; c++) colWidths.push(contentWidth / colCount);
           }
-          const colWidth = contentWidth / colCount;
-          const rowH = 16;
-          const headerH = 18;
+          const fallbackW = contentWidth / colCount;
+          const headerH = 14;
 
-          checkPageBreak(headerH + rowH * Math.min(dataRows.length - 1, 3));
+          checkPageBreak(headerH + 12);
 
-          // Header row
           doc.rect(leftMargin, y, contentWidth, headerH).fill(COLORS.primaryNavy);
-          doc.font('Helvetica-Bold').fontSize(7).fillColor(COLORS.white);
+          doc.font('Helvetica-Bold').fontSize(6.5).fillColor(COLORS.white);
           let hx = leftMargin;
-          headers.forEach((cell, ci) => {
-            const cw = colWidths[ci] || colWidth;
-            doc.text(cell, hx + 4, y + 5, { width: cw - 8, ellipsis: true });
+          for (let ci = 0; ci < colCount; ci++) {
+            const cw = colWidths[ci] || fallbackW;
+            safeText(headers[ci], hx + 3, y + 4, { width: cw - 6, ellipsis: true });
             hx += cw;
-          });
+          }
           y += headerH;
 
-          // Data rows — use lineBreak:false to prevent PDFKit auto-pagination
           for (let ri = 1; ri < dataRows.length; ri++) {
             const cells = parseTableRow(dataRows[ri]);
-            const rowBg = ri % 2 === 0 ? COLORS.lightGray : COLORS.white;
+            const rowBg = ri % 2 === 0 ? '#F8FAFC' : COLORS.white;
 
-            doc.font('Helvetica').fontSize(7);
-            let maxCellH = rowH;
-            for (let ci = 0; ci < cells.length && ci < colCount; ci++) {
-              const cw = colWidths[ci] || colWidth;
-              const cellH = doc.heightOfString(cells[ci], { width: cw - 8 });
-              if (cellH + 5 > maxCellH) maxCellH = cellH + 5;
+            doc.font('Helvetica').fontSize(6.5);
+            let maxCellH = 12;
+            for (let ci = 0; ci < Math.min(cells.length, colCount); ci++) {
+              const cw = colWidths[ci] || fallbackW;
+              const ch = doc.heightOfString(cells[ci], { width: cw - 6 });
+              if (ch + 4 > maxCellH) maxCellH = ch + 4;
             }
-            const actualRowH = Math.min(maxCellH, 40);
+            const rowH = Math.min(maxCellH, 32);
 
-            checkPageBreak(actualRowH);
-
-            doc.rect(leftMargin, y, contentWidth, actualRowH).fill(rowBg);
-            doc.rect(leftMargin, y, contentWidth, actualRowH).lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
-            doc.font('Helvetica').fontSize(7).fillColor(COLORS.textDark);
-            let rx = leftMargin;
-            for (let ci = 0; ci < cells.length && ci < colCount; ci++) {
-              const cw = colWidths[ci] || colWidth;
-              const lines = doc.heightOfString(cells[ci], { width: cw - 8 });
-              if (lines > actualRowH - 4) {
-                const truncated = cells[ci].substring(0, Math.floor((cw - 8) * (actualRowH - 4) / 7 / 4));
-                doc.text(truncated + '…', rx + 4, y + 3, { width: cw - 8, lineBreak: false });
-              } else {
-                doc.text(cells[ci], rx + 4, y + 3, { width: cw - 8, lineBreak: false });
+            checkPageBreak(rowH);
+            if (y <= contHeaderH + 10 && !isFirstPage) {
+              doc.rect(leftMargin, y, contentWidth, headerH).fill(COLORS.primaryNavy);
+              doc.font('Helvetica-Bold').fontSize(6.5).fillColor(COLORS.white);
+              let rhx = leftMargin;
+              for (let ci = 0; ci < colCount; ci++) {
+                const cw = colWidths[ci] || fallbackW;
+                safeText(headers[ci], rhx + 3, y + 4, { width: cw - 6, ellipsis: true });
+                rhx += cw;
               }
+              y += headerH;
+            }
+
+            doc.rect(leftMargin, y, contentWidth, rowH).fill(rowBg);
+            doc.rect(leftMargin, y, contentWidth, rowH).lineWidth(0.2).strokeColor('#E2E8F0').stroke();
+            doc.font('Helvetica').fontSize(6.5).fillColor(COLORS.textDark);
+            let rx = leftMargin;
+            for (let ci = 0; ci < Math.min(cells.length, colCount); ci++) {
+              const cw = colWidths[ci] || fallbackW;
+              safeText(cells[ci], rx + 3, y + 2, { width: cw - 6, ellipsis: true });
               rx += cw;
             }
-            y += actualRowH;
+            y += rowH;
           }
           y += 4;
           continue;
         }
 
-        // Bullet points (-, *, •)
-        if (/^[-*•]\s/.test(trimmed)) {
-          const text = stripInline(trimmed.slice(2));
-          doc.font('Helvetica').fontSize(9);
-          const h = doc.heightOfString(text, { width: contentWidth - 20 });
+        if (/^\*[^*]/.test(trimmed) && trimmed.endsWith('*') && !trimmed.startsWith('**')) {
+          const text = stripInline(trimmed);
+          doc.font('Helvetica-Oblique').fontSize(8);
+          const h = doc.heightOfString(text, { width: contentWidth });
           checkPageBreak(h + 4);
-          doc.circle(leftMargin + 6, y + 5, 2).fill(COLORS.accentGreen);
-          renderWithPlaceholders(doc, text, leftMargin + 16, y, contentWidth - 16, 'Helvetica', 9, COLORS.textDark);
-          y = doc.y + 4;
+          doc.fillColor(COLORS.textMedium);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 3;
           i++;
           continue;
         }
 
-        // Numbered list
+        if (/^[-*•]\s/.test(trimmed)) {
+          const text = stripInline(trimmed.slice(2));
+          doc.font('Helvetica').fontSize(8);
+          const h = doc.heightOfString(text, { width: contentWidth - 14 });
+          checkPageBreak(h + 3);
+          doc.font('Helvetica').fontSize(8).fillColor(COLORS.accentGreen);
+          safeText('•', leftMargin + 4, y, { width: 8 });
+          doc.font('Helvetica').fontSize(8).fillColor(COLORS.textDark);
+          doc.text(text, leftMargin + 14, y, { width: contentWidth - 14, height: h + 2 });
+          y += h + 3;
+          i++;
+          continue;
+        }
+
         if (/^\d+\.\s/.test(trimmed)) {
           const match = trimmed.match(/^(\d+)\.\s(.*)$/);
           if (match) {
             const num = match[1];
             const text = stripInline(match[2]);
-            doc.font('Helvetica').fontSize(9);
-            const h = doc.heightOfString(text, { width: contentWidth - 24 });
-            checkPageBreak(h + 4);
-            doc.font('Helvetica-Bold').fontSize(9).fillColor(COLORS.accentGreen);
-            doc.text(num + '.', leftMargin, y, { width: 16 });
-            renderWithPlaceholders(doc, text, leftMargin + 18, y, contentWidth - 18, 'Helvetica', 9, COLORS.textDark);
-            y = doc.y + 4;
+            doc.font('Helvetica').fontSize(8);
+            const h = doc.heightOfString(text, { width: contentWidth - 18 });
+            checkPageBreak(h + 3);
+            doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.textDark);
+            safeText(num + '.', leftMargin, y, { width: 14 });
+            doc.font('Helvetica').fontSize(8).fillColor(COLORS.textDark);
+            doc.text(text, leftMargin + 16, y, { width: contentWidth - 16, height: h + 2 });
+            y += h + 3;
           }
           i++;
           continue;
         }
 
-        // Bold-only line (used as a label/field in some docs)
-        if (/^\*\*[^*]+\*\*:?$/.test(trimmed) || /^\*\*[^*]+\*\*\s/.test(trimmed)) {
+        if (/^\*\*[^*]+\*\*/.test(trimmed)) {
           const text = stripInline(trimmed);
-          doc.font('Helvetica-Bold').fontSize(9);
+          doc.font('Helvetica-Bold').fontSize(8);
           const h = doc.heightOfString(text, { width: contentWidth });
-          checkPageBreak(h + 4);
-          renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica-Bold', 9, COLORS.textDark);
-          y = doc.y + 4;
+          checkPageBreak(h + 3);
+          doc.fillColor(COLORS.textDark);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 3;
           i++;
           continue;
         }
 
-        // Regular paragraph
-        const text = stripInline(trimmed);
-        doc.font('Helvetica').fontSize(9);
-        const h = doc.heightOfString(text, { width: contentWidth });
-        checkPageBreak(h + 4);
-        renderWithPlaceholders(doc, text, leftMargin, y, contentWidth, 'Helvetica', 9, COLORS.textDark);
-        y = doc.y + 4;
-        i++;
+        {
+          const text = stripInline(trimmed);
+          doc.font('Helvetica').fontSize(8);
+          const h = doc.heightOfString(text, { width: contentWidth });
+          checkPageBreak(h + 3);
+          doc.fillColor(COLORS.textDark);
+          doc.text(text, leftMargin, y, { width: contentWidth, height: h + 2 });
+          y += h + 3;
+          i++;
+        }
       }
 
-      // --- SIGNATURE / INTEGRITY BLOCK ---
       if (data.signoff) {
-        checkPageBreak(120);
-        y += 12;
+        checkPageBreak(100);
+        y += 8;
 
-        // Section header
         doc.moveTo(leftMargin, y).lineTo(leftMargin + contentWidth, y)
-          .lineWidth(1).strokeColor(COLORS.accentGreen).stroke();
-        y += 10;
-        doc.font('Helvetica-Bold').fontSize(11).fillColor(COLORS.primaryNavy);
-        doc.text('SIGNATURE & CRYPTOGRAPHIC INTEGRITY', leftMargin, y);
-        y += 18;
+          .lineWidth(0.8).strokeColor(COLORS.accentGreen).stroke();
+        y += 8;
+        doc.font('Helvetica-Bold').fontSize(10).fillColor(COLORS.primaryNavy);
+        safeText('SIGNATURE & CRYPTOGRAPHIC INTEGRITY', leftMargin, y, { width: contentWidth });
+        y += 16;
 
-        // Signatory details table
         const sigRows = [
           { label: 'Signed By', value: data.signoff.signerName },
           { label: 'Role', value: data.signoff.signerRole },
           { label: 'Date Signed', value: new Date(data.signoff.signedAt).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) },
           { label: 'Document Version', value: `v${data.signoff.documentVersion}` },
-          { label: 'Signature Algorithm', value: 'HMAC-SHA256' },
+          { label: 'Algorithm', value: 'HMAC-SHA256' },
         ];
-        y = drawSectionTable(doc, sigRows, y, pageWidth);
 
-        // Hash block — Halogate calling card
-        y += 12;
-        doc.rect(leftMargin, y, contentWidth, 44).fill(COLORS.primaryNavy);
-        doc.font('Helvetica-Bold').fontSize(8).fillColor(COLORS.accentGreen);
-        doc.text('CRYPTOGRAPHIC SIGNATURE HASH (HMAC-SHA256)', leftMargin + 10, y + 7);
-        doc.font('Helvetica').fontSize(7.5).fillColor(COLORS.white);
-        doc.text(data.signoff.signatureHash, leftMargin + 10, y + 20, { width: contentWidth - 100, characterSpacing: 0.5 });
+        const labelW = 100;
+        const valW = contentWidth - labelW;
+        for (const row of sigRows) {
+          doc.rect(leftMargin, y, labelW, 14).fill('#F1F5F9');
+          doc.rect(leftMargin + labelW, y, valW, 14).fill(COLORS.white);
+          doc.rect(leftMargin, y, contentWidth, 14).lineWidth(0.2).strokeColor('#E2E8F0').stroke();
+          doc.font('Helvetica-Bold').fontSize(7).fillColor(COLORS.textDark);
+          safeText(row.label, leftMargin + 4, y + 3, { width: labelW - 8 });
+          doc.font('Helvetica').fontSize(7).fillColor(COLORS.textDark);
+          safeText(row.value, leftMargin + labelW + 4, y + 3, { width: valW - 8 });
+          y += 14;
+        }
 
-        // Halogate stamp
-        const stampX = leftMargin + contentWidth - 40;
-        const stampY = y + 22;
-        doc.lineWidth(1.5).strokeColor(COLORS.accentGreen);
-        doc.circle(stampX, stampY, 18).stroke();
-        doc.circle(stampX, stampY, 14).stroke();
-        doc.font('Helvetica-Bold').fontSize(5).fillColor(COLORS.accentGreen);
-        doc.text('HALOGATE', stampX - 18, stampY - 5, { width: 36, align: 'center' });
-        doc.font('Helvetica').fontSize(4).fillColor(COLORS.accentGreen);
-        doc.text('VERIFIED', stampX - 18, stampY + 2, { width: 36, align: 'center' });
+        y += 8;
+        doc.rect(leftMargin, y, contentWidth, 36).fill(COLORS.primaryNavy);
+        doc.font('Helvetica-Bold').fontSize(7).fillColor(COLORS.accentGreen);
+        safeText('CRYPTOGRAPHIC SIGNATURE HASH (HMAC-SHA256)', leftMargin + 8, y + 5, { width: contentWidth - 60 });
+        doc.font('Helvetica').fontSize(6.5).fillColor(COLORS.white);
+        safeText(data.signoff.signatureHash, leftMargin + 8, y + 17, { width: contentWidth - 60, characterSpacing: 0.4 });
 
-        y += 56;
+        const stampX = leftMargin + contentWidth - 30;
+        const stampCY = y + 18;
+        doc.lineWidth(1).strokeColor(COLORS.accentGreen);
+        doc.circle(stampX, stampCY, 14).stroke();
+        doc.circle(stampX, stampCY, 11).stroke();
+        doc.font('Helvetica-Bold').fontSize(4).fillColor(COLORS.accentGreen);
+        safeText('HALOGATE', stampX - 14, stampCY - 4, { width: 28, align: 'center' });
+        doc.font('Helvetica').fontSize(3.5).fillColor(COLORS.accentGreen);
+        safeText('VERIFIED', stampX - 14, stampCY + 2, { width: 28, align: 'center' });
 
-        // Integrity note
-        doc.font('Helvetica-Oblique').fontSize(7.5).fillColor(COLORS.textMedium);
-        doc.text(
-          'This document\'s integrity can be verified by recomputing the HMAC-SHA256 hash of the canonical payload using the Halogate signing key. The hash above constitutes a cryptographic proof of sign-off.',
-          leftMargin, y, { width: contentWidth }
-        );
-        y += 28;
+        y += 44;
+
+        doc.font('Helvetica-Oblique').fontSize(6.5).fillColor(COLORS.textMedium);
+        const intNote = 'This document\'s integrity can be verified by recomputing the HMAC-SHA256 hash of the canonical payload using the Halogate signing key.';
+        doc.text(intNote, leftMargin, y, { width: contentWidth, height: 14 });
+        y += 14;
       }
 
-      // --- FOOTER + PAGE NUMBERS (applied to every page in a single final pass) ---
       const govClassification: DocumentClassification = data.classificationLevel ?? 'confidential';
-      const totalPages = doc.bufferedPageRange().count;
+      const range = doc.bufferedPageRange();
+      const totalPages = range.count;
       const genDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      for (let p = 0; p < totalPages; p++) {
+
+      for (let p = range.start; p < range.start + totalPages; p++) {
         doc.switchToPage(p);
-        const fY = doc.page.height - 52;
-        doc.moveTo(leftMargin, fY - 8).lineTo(leftMargin + contentWidth, fY - 8)
-          .lineWidth(0.3).strokeColor(COLORS.borderGray).stroke();
-        doc.font('Helvetica').fontSize(7).fillColor(COLORS.textMedium);
-        doc.text('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2, lineBreak: false });
-        doc.text(`Page ${p + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center', lineBreak: false });
-        doc.text(genDate, leftMargin, fY, { width: contentWidth, align: 'right', lineBreak: false });
-        drawClassificationMark(doc, govClassification, leftMargin, contentWidth, fY + 12);
+        const fY = pageHeight - footerZone + 8;
+        doc.moveTo(leftMargin, fY - 4).lineTo(leftMargin + contentWidth, fY - 4)
+          .lineWidth(0.2).strokeColor(COLORS.borderGray).stroke();
+        doc.font('Helvetica').fontSize(6.5).fillColor(COLORS.textMedium);
+        safeText('Halogate  ·  Governance & Compliance Platform', leftMargin, fY, { width: contentWidth / 2 });
+        safeText(`Page ${p - range.start + 1} of ${totalPages}`, leftMargin, fY, { width: contentWidth, align: 'center' });
+        safeText(genDate, leftMargin, fY, { width: contentWidth, align: 'right' });
+        drawClassificationMark(doc, govClassification, leftMargin, contentWidth, fY + 10);
       }
 
-      doc.switchToPage(totalPages - 1);
+      doc.switchToPage(range.start + totalPages - 1);
       doc.flushPages();
       doc.end();
     } catch (error) {
