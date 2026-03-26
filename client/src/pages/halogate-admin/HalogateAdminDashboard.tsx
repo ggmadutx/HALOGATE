@@ -29,6 +29,12 @@ import {
  Briefcase,
  PlayCircle} from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  AdminOnboardingPrompt,
+  AdminArchetypeBanner,
+  AdminQuickActions,
+  AdminJourneyProgressWidget,
+} from "@/components/admin/AdminArchetypeSelector";
 
 interface PreFlightResult {
  overallScore: number;
@@ -214,7 +220,7 @@ export default function HalogateAdminDashboard() {
 
  return (
  <div className="space-y-6" data-testid="halogate-admin-dashboard"> <div className="flex items-center justify-between gap-4 flex-wrap animate-in fade-in-0 duration-500"> <div className="flex items-center gap-3"> <div className="p-2 rounded-md bg-primary/10 border border-primary/20"> <Shield className="h-5 w-5 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-admin-title">Audit Readiness Dashboard</h1> <p className="text-muted-foreground text-sm">Compliance posture and audit preparation status</p> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <ScoreBadge score={overallReadiness} /> <Badge variant="outline" className="rounded-full bg-muted/50"> <Activity className="h-3 w-3 mr-1" /> Live
- </Badge> </div> </div> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <MetricCard
+ </Badge> </div> </div> <AdminOnboardingPrompt /> <AdminArchetypeBanner /> <AdminQuickActions /> <AdminJourneyProgressWidget /> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <MetricCard
  title="Pre-Flight Score"
  icon={Target}
  value={preFlightScore > 0 ? `${preFlightScore}%` : "---"}

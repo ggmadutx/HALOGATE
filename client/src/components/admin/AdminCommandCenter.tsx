@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -71,6 +71,13 @@ import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ShareAccessDialog } from "@/components/share/ShareAccessDialog";
+import { useAdminArchetype } from "@/hooks/useAdminArchetype";
+import { isAdminSidebarGroupRelevant } from "@/lib/adminArchetypes";
+import { AdminContextualHelpButton } from "@/components/admin/AdminContextualHelp";
+import { AdminPageTracker } from "@/components/admin/AdminPageTracker";
+import { AdminJourneyCompact } from "@/components/admin/AdminArchetypeSelector";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface SystemStatus {
@@ -238,6 +245,19 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   const [activeGroup, setActiveGroup] = useState<string | null>("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const { selectedArchetype, showAllFeatures, setShowAllFeatures } = useAdminArchetype();
+
+  const filteredIntentGroups = intentGroups.filter((group) =>
+    showAllFeatures || !selectedArchetype
+      ? true
+      : isAdminSidebarGroupRelevant(group.id, selectedArchetype)
+  );
+
+  useEffect(() => {
+    if (activeGroup && !filteredIntentGroups.some((g) => g.id === activeGroup)) {
+      setActiveGroup(filteredIntentGroups[0]?.id ?? null);
+    }
+  }, [filteredIntentGroups.length, activeGroup, selectedArchetype, showAllFeatures]);
 
   const getInitials = (firstName?: string | null, lastName?: string | null) => {
     const first = firstName?.charAt(0) || "";
@@ -253,7 +273,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
     setActiveGroup(activeGroup === groupId ? null : groupId);
   };
 
-  const activeItems = intentGroups.find((g) => g.id === activeGroup)?.items || [];
+  const activeItems = filteredIntentGroups.find((g) => g.id === activeGroup)?.items || [];
 
   return (
     <div className="admin-theme flex flex-col min-h-screen bg-background">
@@ -287,7 +307,21 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                 </SheetTitle>
               </SheetHeader>
               <div className="py-4 overflow-y-auto max-h-[calc(100vh-140px)]">
-                {intentGroups.map((group) => (
+                {selectedArchetype && (
+                  <div className="px-4 pb-3 mb-2 border-b">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="admin-mobile-show-all" className="text-xs text-muted-foreground">Show all sections</Label>
+                      <Switch
+                        id="admin-mobile-show-all"
+                        checked={showAllFeatures}
+                        onCheckedChange={setShowAllFeatures}
+                        data-testid="switch-admin-mobile-show-all"
+                      />
+                    </div>
+                    <AdminJourneyCompact />
+                  </div>
+                )}
+                {filteredIntentGroups.map((group) => (
                   <div key={group.id} className="mb-4">
                     <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {group.label}
@@ -489,6 +523,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             <TooltipContent>Share Access</TooltipContent>
           </Tooltip>
 
+          <AdminContextualHelpButton />
           <ThemeToggle />
           <NotificationBell />
 
@@ -553,7 +588,18 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         data-testid="nav-operations-spine"
       >
         <div className="flex items-center justify-evenly w-full px-6 py-3 gap-8">
-          {intentGroups.map((group) => (
+          {selectedArchetype && (
+            <div className="flex items-center gap-2 shrink-0 pr-4 border-r border-border">
+              <Label htmlFor="admin-show-all" className="text-xs text-muted-foreground whitespace-nowrap">All</Label>
+              <Switch
+                id="admin-show-all"
+                checked={showAllFeatures}
+                onCheckedChange={setShowAllFeatures}
+                data-testid="switch-admin-show-all"
+              />
+            </div>
+          )}
+          {filteredIntentGroups.map((group) => (
             <button
               key={group.id}
               onClick={() => toggleGroup(group.id)}
@@ -608,6 +654,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         className="flex-1 overflow-auto p-4 md:p-6 bg-muted/30 dark:bg-background" 
         data-testid="main-workspace"
       >
+        <AdminPageTracker />
         <PageNavigation className="mb-4" />
         <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
           {children}
