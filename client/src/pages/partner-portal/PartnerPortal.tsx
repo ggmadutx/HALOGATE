@@ -13,6 +13,12 @@ import { PartnerCoachMode } from "@/components/partner/PartnerCoachMode";
 import { WorkflowAdoptionReport } from "@/components/reports/WorkflowAdoptionReport";
 import { PartnerBrandingSettings } from "@/components/partner/PartnerBrandingSettings";
 import {
+  PartnerArchetypeBanner,
+  PartnerQuickActions,
+  PartnerOnboardingPrompt,
+  PartnerJourneyProgressWidget,
+} from "@/components/partner/PartnerArchetypeSelector";
+import {
  Table,
  TableBody,
  TableCell,
@@ -1694,7 +1700,7 @@ export default function PartnerPortal() {
  </TabsTrigger> {partner?.tier === "platinum" && (
  <TabsTrigger value="branding" data-testid="tab-branding"> <Palette className="h-4 w-4 mr-2" /> Branding
  </TabsTrigger> )}
- </TabsList> <TabsContent value="dashboard" className="space-y-6"> {(() => {
+ </TabsList> <TabsContent value="dashboard" className="space-y-6"> <PartnerOnboardingPrompt /> <PartnerArchetypeBanner /> <PartnerQuickActions /> <PartnerJourneyProgressWidget /> {(() => {
  const performanceData = calculatePerformanceScore(partner, stats, commissions);
  return (
  <PartnerPerformanceArc

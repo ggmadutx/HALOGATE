@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -15,6 +16,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
+import { usePartnerArchetype } from "@/hooks/usePartnerArchetype";
+import { isPartnerSidebarGroupRelevant } from "@/lib/partnerArchetypes";
+import { PartnerJourneyCompact } from "@/components/partner/PartnerArchetypeSelector";
 import {
   LayoutDashboard,
   UserPlus,
@@ -43,6 +47,9 @@ import {
   ShieldCheck,
   Home,
   Anchor,
+  Eye,
+  EyeOff,
+  Sparkles,
 } from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -145,6 +152,8 @@ function isGoldOrHigher(tier: string): boolean {
 export function PartnerSidebar() {
   const [location] = useLocation();
   const { user, logout, isLoggingOut } = useAuth();
+  const { selectedArchetype, showAllFeatures, setShowAllFeatures, isFeatureRelevant } = usePartnerArchetype();
+  const [selectorOpen, setSelectorOpen] = useState(false);
 
   const { data: partnerProfile } = useQuery<PartnerProfile>({
     queryKey: ["/api/my-partner/profile"],
@@ -152,6 +161,17 @@ export function PartnerSidebar() {
 
   const currentTier = partnerProfile?.tier || "Registered";
   const canAccessGoldFeatures = isGoldOrHigher(currentTier);
+
+  const filteredNavGroups = useMemo(() => {
+    if (!selectedArchetype || showAllFeatures) return partnerNavItems;
+    return partnerNavItems
+      .filter((g) => isPartnerSidebarGroupRelevant(g.group, selectedArchetype))
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((item) => isFeatureRelevant(item.href)),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [selectedArchetype, showAllFeatures, isFeatureRelevant]);
 
   return (
     <Sidebar>
@@ -170,7 +190,24 @@ export function PartnerSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {partnerNavItems.map((group) => (
+        {selectedArchetype && <PartnerJourneyCompact />}
+
+        {selectedArchetype && (
+          <div className="px-3 pb-1 flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 text-[11px] px-2 w-full justify-start gap-1.5"
+              onClick={() => setShowAllFeatures(!showAllFeatures)}
+              data-testid="button-partner-toggle-all"
+            >
+              {showAllFeatures ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+              {showAllFeatures ? "Focused view" : "Show all"}
+            </Button>
+          </div>
+        )}
+
+        {filteredNavGroups.map((group) => (
           <SidebarGroup key={group.group}>
             <SidebarGroupLabel>{group.group}</SidebarGroupLabel>
             <SidebarGroupContent>

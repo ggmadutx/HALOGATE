@@ -10,6 +10,8 @@ import { PartnerSidebar } from "@/components/partner/PartnerSidebar";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
+import { PartnerContextualHelpButton } from "@/components/partner/PartnerContextualHelp";
+import { PartnerPageTracker } from "@/components/partner/PartnerPageTracker";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
 
 import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
@@ -77,11 +79,13 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <PartnerContextualHelpButton />
                 <NotificationBell />
                 <ThemeToggle />
               </div>
             </header>
             <main id="main-content" className="flex-1 overflow-auto p-4 sm:p-6 bg-muted/30 dark:bg-background" role="main">
+              <PartnerPageTracker />
               <PageNavigation className="mb-4" />
               <ErrorBoundary>
                 <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
