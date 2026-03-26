@@ -9,11 +9,125 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
-import { Clock, ArrowRight, Search, Keyboard, Globe, TrendingUp, Star } from "lucide-react";
+import {
+  Clock, ArrowRight, Search, Keyboard, Globe, TrendingUp, Star,
+  Plus, Play, FileText, GraduationCap, Building2, Zap, UserPlus,
+  Mail, Shield, BarChart3, Upload, RefreshCw, ClipboardList,
+  Handshake, DollarSign, HeartPulse, Key, AlertTriangle,
+} from "lucide-react";
 import {
   searchPages, detectCurrentPortal, getPagesByPortal,
   getPageByPath, type PageEntry, type PortalType,
 } from "@/lib/pageIndex";
+
+interface QuickAction {
+  title: string;
+  url: string;
+  icon: typeof Plus;
+  keywords: string[];
+  portal: PortalType | "all";
+}
+
+const quickActions: QuickAction[] = [
+  { title: "Create New Policy", url: "/policies", icon: Plus, keywords: ["create", "new", "policy", "add"], portal: "customer" },
+  { title: "New DSAR Request", url: "/dsar", icon: Plus, keywords: ["new", "dsar", "request", "create", "subject access"], portal: "customer" },
+  { title: "Run Compliance Scan", url: "/maturity-assessment", icon: Play, keywords: ["run", "scan", "compliance", "assessment", "maturity"], portal: "customer" },
+  { title: "Generate Report", url: "/reports", icon: FileText, keywords: ["generate", "report", "export", "pdf"], portal: "customer" },
+  { title: "Start Training", url: "/training", icon: GraduationCap, keywords: ["start", "training", "learn", "course"], portal: "customer" },
+  { title: "Add Vendor", url: "/vendor-management", icon: Building2, keywords: ["add", "vendor", "supplier", "third party"], portal: "customer" },
+  { title: "Submit Evidence", url: "/evidence-hub", icon: Upload, keywords: ["submit", "evidence", "upload", "proof"], portal: "customer" },
+  { title: "Report Incident", url: "/incident-hub", icon: AlertTriangle, keywords: ["report", "incident", "breach", "security"], portal: "customer" },
+  { title: "Run PIA", url: "/pia", icon: Shield, keywords: ["run", "pia", "impact", "assessment", "privacy"], portal: "customer" },
+  { title: "Onboard Client", url: "/halogate-admin/onboarding", icon: UserPlus, keywords: ["onboard", "client", "new", "customer", "setup"], portal: "admin" },
+  { title: "View Morning Pulse", url: "/halogate-admin/pulse", icon: HeartPulse, keywords: ["pulse", "morning", "health", "status"], portal: "admin" },
+  { title: "Manage KMS Keys", url: "/halogate-admin/kms", icon: Key, keywords: ["kms", "keys", "encryption", "rotate"], portal: "admin" },
+  { title: "Client Communications", url: "/halogate-admin/communications", icon: Mail, keywords: ["communications", "email", "messages", "broadcast"], portal: "admin" },
+  { title: "Review Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle, keywords: ["escalations", "support", "tickets", "urgent"], portal: "admin" },
+  { title: "View Commissions", url: "/halogate-admin/commissions", icon: DollarSign, keywords: ["commissions", "payments", "revenue"], portal: "admin" },
+  { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: BarChart3, keywords: ["partner", "analytics", "metrics", "performance"], portal: "admin" },
+  { title: "Register Deal", url: "/partners/deals", icon: Handshake, keywords: ["register", "deal", "opportunity", "pipeline"], portal: "partner" },
+  { title: "Onboard Partner Client", url: "/partners/onboarding", icon: UserPlus, keywords: ["onboard", "client", "new", "setup"], portal: "partner" },
+  { title: "View Client Health", url: "/partners/client-health", icon: HeartPulse, keywords: ["client", "health", "status", "monitoring"], portal: "partner" },
+  { title: "Request MDF", url: "/partners/mdf", icon: DollarSign, keywords: ["mdf", "marketing", "funds", "claim"], portal: "partner" },
+  { title: "Submit Escalation", url: "/partners/escalations", icon: AlertTriangle, keywords: ["escalation", "support", "help", "urgent"], portal: "partner" },
+  { title: "View Commissions", url: "/partners/commissions", icon: DollarSign, keywords: ["commissions", "earnings", "payout"], portal: "partner" },
+];
+
+interface ContextualAction {
+  title: string;
+  url: string;
+  icon: typeof Plus;
+}
+
+const contextualActionsMap: Record<string, ContextualAction[]> = {
+  "/policies": [
+    { title: "Create New Policy", url: "/policies", icon: Plus },
+    { title: "Import Template", url: "/policies", icon: Upload },
+    { title: "Run Policy Review", url: "/policies", icon: RefreshCw },
+  ],
+  "/dsar": [
+    { title: "New DSAR Request", url: "/dsar", icon: Plus },
+    { title: "View DSAR Queue", url: "/dsar", icon: ClipboardList },
+  ],
+  "/data-inventory": [
+    { title: "Add Data Asset", url: "/data-inventory", icon: Plus },
+    { title: "Run Data Discovery", url: "/data-discovery", icon: Play },
+  ],
+  "/evidence-hub": [
+    { title: "Upload Evidence", url: "/evidence-hub", icon: Upload },
+    { title: "Generate Evidence Report", url: "/reports", icon: FileText },
+  ],
+  "/evidence-library": [
+    { title: "Upload Evidence", url: "/evidence-library", icon: Upload },
+    { title: "Review Pending Evidence", url: "/evidence-library", icon: ClipboardList },
+  ],
+  "/incident-hub": [
+    { title: "Report New Incident", url: "/incident-hub", icon: Plus },
+    { title: "View Breach Log", url: "/breach-management", icon: AlertTriangle },
+  ],
+  "/vendor-management": [
+    { title: "Add New Vendor", url: "/vendor-management", icon: Plus },
+    { title: "Run Vendor Assessment", url: "/vendor-management", icon: Play },
+  ],
+  "/training": [
+    { title: "Start New Course", url: "/training", icon: GraduationCap },
+    { title: "View Progress", url: "/training", icon: BarChart3 },
+  ],
+  "/reports": [
+    { title: "Generate New Report", url: "/reports", icon: Plus },
+    { title: "Export Dashboard", url: "/reports", icon: FileText },
+  ],
+  "/consent-hub": [
+    { title: "Configure Consent Flow", url: "/consent-hub", icon: Plus },
+    { title: "Review Consent Records", url: "/consent-hub", icon: ClipboardList },
+  ],
+  "/halogate-admin": [
+    { title: "Onboard New Client", url: "/halogate-admin/onboarding", icon: UserPlus },
+    { title: "Check Morning Pulse", url: "/halogate-admin/pulse", icon: HeartPulse },
+    { title: "Review System Health", url: "/halogate-admin/tenant-health", icon: Shield },
+  ],
+  "/halogate-admin/onboarding": [
+    { title: "Start Client Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
+    { title: "View Organizations", url: "/halogate-admin/organizations", icon: Building2 },
+  ],
+  "/halogate-admin/partners": [
+    { title: "View Partner Applications", url: "/halogate-admin/partner-applications", icon: ClipboardList },
+    { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: BarChart3 },
+  ],
+  "/partners/portal": [
+    { title: "Register New Deal", url: "/partners/deals", icon: Handshake },
+    { title: "Onboard Client", url: "/partners/onboarding", icon: UserPlus },
+    { title: "Check Client Health", url: "/partners/client-health", icon: HeartPulse },
+  ],
+  "/partners/clients": [
+    { title: "Onboard New Client", url: "/partners/onboarding", icon: UserPlus },
+    { title: "View Client Health", url: "/partners/client-health", icon: HeartPulse },
+  ],
+  "/partners/deals": [
+    { title: "Register New Deal", url: "/partners/deals", icon: Plus },
+    { title: "View Commission Status", url: "/partners/commissions", icon: DollarSign },
+  ],
+};
 
 const RECENT_PAGES_KEY = "halogate_recent_pages";
 const FRECENCY_KEY = "halogate_frecency";
@@ -187,6 +301,26 @@ export function CommandInterface() {
     return groups;
   }, [searchResults]);
 
+  const portalQuickActions = useMemo(() => {
+    return quickActions.filter((a) => a.portal === currentPortal || a.portal === "all");
+  }, [currentPortal]);
+
+  const matchingActions = useMemo(() => {
+    if (!query.trim()) return [];
+    const q = query.toLowerCase();
+    return portalQuickActions.filter((a) =>
+      a.title.toLowerCase().includes(q) ||
+      a.keywords.some((k) => k.includes(q))
+    ).slice(0, 5);
+  }, [query, portalQuickActions]);
+
+  const contextualActions = useMemo(() => {
+    const exact = contextualActionsMap[location];
+    if (exact) return exact;
+    const matchingKey = Object.keys(contextualActionsMap).find((key) => location.startsWith(key) && key !== "/");
+    return matchingKey ? contextualActionsMap[matchingKey] : [];
+  }, [location]);
+
   const portalLabel = currentPortal === "admin" ? "Admin Portal" : currentPortal === "partner" ? "Partner Portal" : "Mission Control";
 
   const scopeLabel = searchScope === "all" ? "All Portals" : searchScope === "auto" ? portalLabel : (
@@ -220,7 +354,37 @@ export function CommandInterface() {
       <CommandList className="max-h-[420px]" data-testid="command-interface-list">
         {query.trim() ? (
           <>
-            {Object.keys(groupedResults).length > 0 ? (
+            {matchingActions.length > 0 && (
+              <>
+                <CommandGroup heading="Actions">
+                  {matchingActions.map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <CommandItem
+                        key={`action-${action.title}`}
+                        value={`action ${action.title} ${action.keywords.join(" ")}`}
+                        onSelect={() => navigateTo(action.url)}
+                        className="gap-3"
+                        data-testid={`command-action-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
+                          <Icon className="h-4 w-4 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{action.title}</span>
+                        </div>
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">
+                          <Zap className="h-2.5 w-2.5 mr-0.5" />
+                          Action
+                        </Badge>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+            {Object.keys(groupedResults).length > 0 || matchingActions.length > 0 ? (
               Object.entries(groupedResults).map(([section, pages]) => (
                 <CommandGroup key={section} heading={section}>
                   {pages.map((page) => {
@@ -277,6 +441,64 @@ export function CommandInterface() {
           </>
         ) : (
           <>
+            {contextualActions.length > 0 && (
+              <>
+                <CommandGroup heading="What Can I Do Here?">
+                  {contextualActions.map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <CommandItem
+                        key={`ctx-${action.title}`}
+                        value={`contextual ${action.title}`}
+                        onSelect={() => navigateTo(action.url)}
+                        className="gap-3"
+                        data-testid={`command-contextual-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
+                          <Icon className="h-4 w-4 text-primary" />
+                        </div>
+                        <span className="font-medium truncate">{action.title}</span>
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 ml-auto">
+                          <Zap className="h-2.5 w-2.5 mr-0.5" />
+                          Action
+                        </Badge>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+
+            {portalQuickActions.length > 0 && contextualActions.length === 0 && (
+              <>
+                <CommandGroup heading="Quick Actions">
+                  {portalQuickActions.slice(0, 5).map((action) => {
+                    const Icon = action.icon;
+                    return (
+                      <CommandItem
+                        key={`qa-${action.title}`}
+                        value={`quick ${action.title} ${action.keywords.join(" ")}`}
+                        onSelect={() => navigateTo(action.url)}
+                        className="gap-3"
+                        data-testid={`command-quick-action-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
+                          <Icon className="h-4 w-4 text-primary" />
+                        </div>
+                        <span className="font-medium truncate">{action.title}</span>
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 ml-auto">
+                          <Zap className="h-2.5 w-2.5 mr-0.5" />
+                          Action
+                        </Badge>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+
             {recentPages.length > 0 && (
               <>
                 <CommandGroup heading="Recent">

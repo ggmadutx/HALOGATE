@@ -14,8 +14,10 @@ import { PartnerContextualHelpButton } from "@/components/partner/PartnerContext
 import { PartnerPageTracker } from "@/components/partner/PartnerPageTracker";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
+import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { getPageByPath } from "@/lib/pageIndex";
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
+import { Search, ChevronRight } from "lucide-react";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
 
 import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
@@ -61,6 +63,8 @@ function HalogateAdminLayout({ children }: { children: React.ReactNode }) {
 }
 
 function PartnerLayout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const currentPage = getPageByPath(location);
   const style = {
     "--sidebar-width": "18rem",
     "--sidebar-width-icon": "4rem",
@@ -76,10 +80,26 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
               Skip to main content
             </a>
             <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <SidebarTrigger data-testid="button-partner-sidebar-toggle" aria-label="Toggle sidebar navigation" />
-                <div className="hidden sm:block">
-                  <span className="text-sm font-medium text-foreground">Partner Portal</span>
+                <div className="hidden sm:flex items-center gap-1.5 min-w-0" data-testid="partner-header-breadcrumb">
+                  <span className="text-sm text-muted-foreground shrink-0">Partner Portal</span>
+                  {currentPage && currentPage.path !== "/partners/portal" && (
+                    <>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+                      <span className="text-sm font-medium text-foreground truncate" data-testid="partner-header-page-title">
+                        {currentPage.shortTitle || currentPage.title}
+                      </span>
+                    </>
+                  )}
+                  {!currentPage && location !== "/partners/portal" && (
+                    <>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+                      <span className="text-sm font-medium text-foreground truncate">
+                        {location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -123,6 +143,7 @@ function PartnerLayout({ children }: { children: React.ReactNode }) {
               </ErrorBoundary>
               </div>
             </main>
+            <KeyboardShortcuts />
           </div>
         </div>
       </SidebarProvider>

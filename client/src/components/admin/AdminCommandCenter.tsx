@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
+import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -651,6 +652,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       </main>
 
       <ShareAccessDialog open={shareOpen} onOpenChange={setShareOpen} />
+      <KeyboardShortcuts />
     </div>
   );
 }
