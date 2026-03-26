@@ -183,8 +183,9 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
+      if (capturedJsonResponse && process.env.NODE_ENV !== "production") {
+        const json = JSON.stringify(capturedJsonResponse);
+        logLine += ` :: ${json.length > 200 ? json.substring(0, 200) + '...' : json}`;
       }
 
       log(logLine);
@@ -275,17 +276,11 @@ httpServer.listen(
       const cacheResult = await cache.initialize();
       log(`[Cache] ${cacheResult.message} (Layer: ${cacheResult.activeLayer})`);
 
-      // Warm critical caches in background (Sprint 3.2 Day 3)
-      // Runs asynchronously to not delay startup
-      const { warmCachesOnStartup } = await import("./lib/cache-warming");
-      warmCachesOnStartup();
-
       initializeResilienceSystem();
       initializeIntegrationResilience();
       initializeMonitoringResilience();
       initFeatureSync();
       
-      // Initialize resilience state persistence (restores saved states from DB)
       initializeResiliencePersistence().catch(err => {
         logger.error('[ResiliencePersistence] Failed to initialize', { error: err.message });
       });
@@ -293,78 +288,76 @@ httpServer.listen(
       initializeResilienceBus();
       
       startAutomationScheduler();
-      
-      // Lazy-load seed pattern: Seeds run in background and track status in DB
-      // Use SKIP_STARTUP_SEEDS=true to disable automatic seeding entirely
-      // Already-completed seeds are skipped for fast restarts
-      const skipSeeds = process.env.SKIP_STARTUP_SEEDS === "true";
-      if (skipSeeds) {
-        log("[SeedOrchestrator] SKIP_STARTUP_SEEDS=true - seeds disabled, use /api/admin/seeds/trigger to run manually");
-      } else {
-        seedManager.initialize().then(() => {
-          log("[SeedOrchestrator] Starting background seeding (non-blocking)...");
-          runAllSeeds().catch(err => {
-            logger.error('[SeedOrchestrator] Failed to complete seeding', { error: err.message });
-          });
-        }).catch(err => {
-          logger.error('[SeedOrchestrator] Failed to initialize seed manager', { error: err.message });
-        });
-      }
-      
-      // Initialize smart automation engine
-      initializeSmartAutomation();
-      
-      // Initialize automation enhancements (19 modules)
-      initializeAutomationEnhancements();
-      
-      // Start regulatory intelligence monitoring (fetches every 4 hours)
-      regulatoryIntelligenceService.startMonitoring();
-      
-      // Initialize blockchain auto-anchoring for compliance events
-      autoAnchoringService.initialize();
-      logger.info("✅ Auto-anchoring service initialized for compliance events");
 
-      // Start synthetic transaction monitoring (runs every 60 seconds)
-      syntheticMonitor.start(60);
-      logger.info("✅ Synthetic transaction monitoring started");
+      log("[STARTUP] Core initialization complete — server is ready to serve requests");
 
-      // Register all scheduled jobs with the unified scheduler
-      // Jobs register themselves when their modules are imported
-      BreachSlaScheduler.start();
-      DpaExpiryScheduler.start();
-      ConsentExpiryScheduler.start();
-      DatasetExpiryScheduler.start();
-      DsarSlaScheduler.start();
-      WebhookRetryScheduler.start();
-      InvoiceReminderScheduler.start();
-      FileEncryptionRotationScheduler.start();
-      BackupScheduler.start();
-      EvidenceCollectionScheduler.start();
+      const isProduction = process.env.NODE_ENV === "production";
+      const PHASE2_DELAY = isProduction ? 10_000 : 0;
+      const PHASE3_DELAY = isProduction ? 30_000 : 0;
 
-      // Register compliance monitoring jobs (policy, training, vendor, cert, control review)
-      registerComplianceJobs();
+      setTimeout(async () => {
+        try {
+          const skipSeeds = process.env.SKIP_STARTUP_SEEDS === "true";
+          if (skipSeeds) {
+            log("[SeedOrchestrator] SKIP_STARTUP_SEEDS=true - seeds disabled");
+          } else {
+            await seedManager.initialize();
+            log("[SeedOrchestrator] Starting background seeding (non-blocking)...");
+            runAllSeeds().catch(err => {
+              logger.error('[SeedOrchestrator] Failed to complete seeding', { error: err.message });
+            });
+          }
 
-      // Register predictive analytics job (daily at 1:00 AM — BCDR, evidence, vendor, training, incident, audit)
-      registerPredictiveAnalyticsJobs();
+          initializeSmartAutomation();
+          initializeAutomationEnhancements();
 
-      // Load anchoring private keys from AWS Secrets Manager (falls back to env vars)
-      await loadAnchoringSecrets();
+          const { warmCachesOnStartup } = await import("./lib/cache-warming");
+          warmCachesOnStartup();
 
-      // Register Bitcoin anchoring jobs (monthly anchor + 15-min confirmation poller)
-      registerBitcoinAnchoringJobs();
+          BreachSlaScheduler.start();
+          DpaExpiryScheduler.start();
+          ConsentExpiryScheduler.start();
+          DatasetExpiryScheduler.start();
+          DsarSlaScheduler.start();
+          WebhookRetryScheduler.start();
+          InvoiceReminderScheduler.start();
+          FileEncryptionRotationScheduler.start();
+          BackupScheduler.start();
+          EvidenceCollectionScheduler.start();
 
-      // Start email nurture cron (runs daily at 9:00 AM)
-      startEmailNurtureCron();
+          registerComplianceJobs();
+          registerPredictiveAnalyticsJobs();
 
-      // Start inactive user auto-flag cron (runs daily at 2:00 AM — SOC 2 CC6.2)
-      startInactiveUserCron();
+          await loadAnchoringSecrets();
+          registerBitcoinAnchoringJobs();
 
-      // Start the unified scheduler to run all registered jobs
-      startUnifiedScheduler();
-      
-  const schedulerStatus = unifiedJobScheduler.getStatus();
-  logger.info(`Unified Job Scheduler started in ${schedulerStatus.mode} mode`);
-  logger.info(`Jobs registered: ${schedulerStatus.totalJobs} (${schedulerStatus.enabledJobs} enabled, ${schedulerStatus.disabledJobs} disabled)`);
+          startEmailNurtureCron();
+          startInactiveUserCron();
 
-  log("[STARTUP] Full initialization complete");
+          startUnifiedScheduler();
+
+          const schedulerStatus = unifiedJobScheduler.getStatus();
+          logger.info(`Unified Job Scheduler started in ${schedulerStatus.mode} mode`);
+          logger.info(`Jobs registered: ${schedulerStatus.totalJobs} (${schedulerStatus.enabledJobs} enabled, ${schedulerStatus.disabledJobs} disabled)`);
+
+          log("[STARTUP] Phase 2 complete — background jobs registered");
+        } catch (err: any) {
+          logger.error('[STARTUP] Phase 2 error (non-fatal)', { error: err.message });
+        }
+      }, PHASE2_DELAY);
+
+      setTimeout(async () => {
+        try {
+          regulatoryIntelligenceService.startMonitoring();
+          autoAnchoringService.initialize();
+          logger.info("[STARTUP] Auto-anchoring & regulatory monitoring started");
+
+          syntheticMonitor.start(120);
+          logger.info("[STARTUP] Synthetic transaction monitoring started (120s interval)");
+
+          log("[STARTUP] Phase 3 complete — full initialization done");
+        } catch (err: any) {
+          logger.error('[STARTUP] Phase 3 error (non-fatal)', { error: err.message });
+        }
+      }, PHASE3_DELAY);
 })();

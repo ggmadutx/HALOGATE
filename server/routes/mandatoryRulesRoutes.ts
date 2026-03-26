@@ -40,7 +40,8 @@ async function runStartupCheck(): Promise<void> {
 export function registerMandatoryRulesRoutes(app: Express): void {
   logger.info("[Routes] Registering Mandatory Rules routes");
 
-  setTimeout(() => runStartupCheck(), 5000);
+  const startupDelay = process.env.NODE_ENV === "production" ? 60_000 : 5_000;
+  setTimeout(() => runStartupCheck(), startupDelay);
 
   // ============================================================================
   // GET /api/mandatory-rules/check - Run all mandatory rules checks
