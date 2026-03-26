@@ -91,6 +91,9 @@ export const featureRegistry: Feature[] = [
   
   // ─── HUB 1: Rights Operations ──────────────────────────────────────────────
   { id: "dsars", title: "DSAR Management", shortTitle: "DSARs", description: "Data Subject Access Request workflow", url: "/dsar", icon: FileSearch, domain: "program_core", cluster: "rights_ops", keywords: ["dsar", "request", "subject", "rights", "access", "gdpr", "ccpa"] },
+  { id: "privacy_complaints", title: "Complaint Tracking", shortTitle: "Complaints", description: "Privacy complaint management and escalation (SOC 2 P8.1/P8.9/P8.10)", url: "/privacy-complaints", icon: FileSearch, domain: "program_core", cluster: "rights_ops", keywords: ["complaint", "privacy", "escalation", "soc2", "p8", "tracking", "resolution"] },
+  { id: "retention_schedules", title: "Retention Schedules", shortTitle: "Retention", description: "Data retention schedule management and enforcement (SOC 2 P5.1-P5.4)", url: "/retention-schedules", icon: FileSearch, domain: "program_core", cluster: "rights_ops", keywords: ["retention", "schedule", "disposal", "purge", "enforcement", "soc2", "p5"] },
+  { id: "data_corrections", title: "Correction Propagation", shortTitle: "Corrections", description: "Data correction propagation to third parties (SOC 2 P7.4)", url: "/data-correction-propagation", icon: FileSearch, domain: "program_core", cluster: "rights_ops", keywords: ["correction", "propagation", "third-party", "notification", "soc2", "p7"] },
   { id: "privacy_portal", title: "Privacy Portal", shortTitle: "Portal", description: "Customer-facing privacy portal", url: "/privacy-portal-admin", icon: Laptop, domain: "program_core", cluster: "rights_ops", keywords: ["portal", "public", "customer", "self-service"] },
   
   // ─── HUB 2: Policy & Consent ──────────────────────────────────────────────

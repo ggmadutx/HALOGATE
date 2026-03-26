@@ -138,6 +138,9 @@ import rcsaRoutes from "./routes/rcsa-routes";
 import subprocessorRoutes from "./routes/subprocessor-routes";
 import documentVersionRoutes from "./routes/document-version-routes";
 import dsarRoutes from "./routes/dsar";
+import complaintRoutes from "./routes/complaintRoutes";
+import retentionRoutes from "./routes/retentionRoutes";
+import correctionRoutes from "./routes/correctionRoutes";
 import tenantDataExportRoutes from "./routes/tenantDataExports";
 import billingRoutes from "./routes/billing";
 import macieRoutes from "./routes/macieRoutes";
@@ -1433,6 +1436,9 @@ export async function registerRoutes(
   // DSAR (Data Subject Access Request) Routes - CRITICAL COMPLIANCE FEATURE
   // ============================================================================
   app.use("/api/dsar", isAuthenticated, dsarRoutes);
+  app.use("/api/complaints", complaintRoutes);
+  app.use("/api/retention-schedules", retentionRoutes);
+  app.use("/api/correction-propagations", correctionRoutes);
   app.use("/api/tenant-exports", isAuthenticated, tenantDataExportRoutes);
 
   app.use("/api/billing", isAuthenticated, billingRoutes);

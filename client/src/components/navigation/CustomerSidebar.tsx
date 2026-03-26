@@ -73,6 +73,9 @@ import {
   Bug,
   Activity,
   Coins,
+  MessageSquareWarning,
+  Calendar,
+  ArrowRightLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -120,6 +123,9 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "dsar", title: "DSAR Management", href: "/dsar", icon: Users },
+      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
+      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
+      { id: "data-corrections", title: "Correction Propagation", href: "/data-correction-propagation", icon: ArrowRightLeft },
       { id: "consent", title: "Consent Hub", href: "/consent-hub", icon: Fingerprint },
       { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
       { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText },

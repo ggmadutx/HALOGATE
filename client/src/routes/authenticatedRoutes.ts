@@ -198,6 +198,9 @@ const AuditReportBuilder = lazy(() => import("@/pages/audit/AuditReportBuilder")
 const InternalAuditManagement = lazy(() => import("@/pages/audit/InternalAuditManagement"));
 const EvidenceAnchoring = lazy(() => import("@/pages/compliance/EvidenceAnchoring"));
 const FeatureHub = lazy(() => import("@/pages/navigation/FeatureHub"));
+const PrivacyComplaintTracking = lazy(() => import("@/pages/privacy/PrivacyComplaintTracking"));
+const RetentionScheduleManagement = lazy(() => import("@/pages/privacy/RetentionScheduleManagement"));
+const DataCorrectionPropagation = lazy(() => import("@/pages/privacy/DataCorrectionPropagation"));
 
 export const authenticatedRoutes: RouteConfig[] = [
   { path: "/features/:domainId", component: FeatureHub, category: "authenticated", requiresAuth: true },
@@ -271,6 +274,9 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/executive-dashboard", component: ExecutiveDashboard, category: "authenticated", requiresAuth: true, premiumFeature: "executive_dashboard" },
   { path: "/reports", component: Reports, category: "authenticated", requiresAuth: true },
   { path: "/dsar", component: DSARManagement, category: "authenticated", requiresAuth: true },
+  { path: "/privacy-complaints", component: PrivacyComplaintTracking, category: "authenticated", requiresAuth: true },
+  { path: "/retention-schedules", component: RetentionScheduleManagement, category: "authenticated", requiresAuth: true },
+  { path: "/data-correction-propagation", component: DataCorrectionPropagation, category: "authenticated", requiresAuth: true },
   { path: "/incident-hub", component: IncidentHub, category: "authenticated", requiresAuth: true },
   { path: "/incidents", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },
   { path: "/incident-response", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },

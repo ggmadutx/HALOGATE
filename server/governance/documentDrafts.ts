@@ -4361,4 +4361,225 @@ I, the undersigned, confirm that I have read and understood the SoD risk describ
 **Next Review Due:** March 10, 2027
 `,
 
+  "soc2-complaint-management-policy": `# Privacy Complaint Management Policy & Escalation Procedures
+**Document ID:** SOC2-CMP-001
+**Effective Date:** [DD Month YYYY]
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], [SIGNER_TITLE]
+**Classification:** Internal — Audit Evidence (SOC 2 P8.1, P8.9, P8.10)
+
+---
+
+## 1. Purpose
+
+This document establishes the formal process for receiving, tracking, investigating, and resolving privacy complaints from data subjects, customers, and regulatory bodies. It satisfies SOC 2 Trust Services Criteria P8.1 (Privacy Complaints), P8.9 (Privacy Complaint Tracking), and P8.10 (Escalation Procedures).
+
+## 2. Scope
+
+This policy applies to all privacy-related complaints received by [ORG_NAME] through any channel including:
+- Customer support tickets
+- Data subject access request portal
+- Direct email to the DPO
+- Regulatory authority correspondence
+
+## 3. Complaint Intake
+
+| Field | Description |
+|-------|-------------|
+| Intake Channels | Support portal, DSAR portal, DPO email, postal mail |
+| Acknowledgment SLA | Within 2 business days of receipt |
+| Ticket Format | PC-[TIMESTAMP]-[ID] |
+| Initial Triage | Severity assessment (Low/Medium/High/Critical) |
+
+## 4. Classification & Severity
+
+| Severity | Definition | Response SLA |
+|----------|------------|--------------|
+| Critical | Regulatory investigation, data breach related | 24 hours |
+| High | Systemic privacy failure, multiple subjects affected | 3 business days |
+| Medium | Individual rights violation, processing error | 7 business days |
+| Low | General inquiry, minor concern | 14 business days |
+
+## 5. Escalation Procedures
+
+| Trigger | Escalation Path | Timeframe |
+|---------|-----------------|-----------|
+| SLA breach (>50% elapsed, no resolution) | DPO notification | Automatic |
+| Critical severity | CEO + Legal counsel | Immediate |
+| Regulatory authority complaint | DPO + External counsel | Within 24 hours |
+| Repeat complaint (same issue, 3+ occurrences) | CISO + Process review | Within 48 hours |
+
+## 6. Resolution & Documentation
+
+All complaints must be:
+1. Documented with full investigation notes
+2. Resolved with written notification to the complainant
+3. Linked to any corrective actions or DSAR requests
+4. Reviewed for systemic issues during monthly governance review
+
+## 7. Attestation
+
+I, the undersigned, attest that this Privacy Complaint Management Policy has been reviewed, approved, and is actively implemented within [ORG_NAME].
+
+**Signed:** [SIGNER_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
+**Date:** [DD Month YYYY]
+**Next Review Due:** [Next Review Date]
+`,
+
+  "soc2-retention-policy-attestation": `# Data Retention Schedule Attestation
+**Document ID:** SOC2-RET-001
+**Effective Date:** [DD Month YYYY]
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], [SIGNER_TITLE]
+**Classification:** Internal — Audit Evidence (SOC 2 P5.1, P5.2, P5.3, P5.4)
+
+---
+
+## 1. Purpose
+
+This document attests that [ORG_NAME] maintains documented retention schedules for all personal data categories, conducts periodic reviews, and implements automated enforcement mechanisms as required by SOC 2 Trust Services Criteria P5.1-P5.4.
+
+## 2. Retention Schedule Summary
+
+| Data Category | Retention Period | Legal Basis | Disposal Method | Automated |
+|--------------|------------------|-------------|-----------------|-----------|
+| Customer PII | 3 years post-contract | Contractual necessity | Crypto-shredding | Yes |
+| Transaction records | 7 years | Tax/regulatory obligation | Secure deletion | Yes |
+| Audit logs | 5 years | Compliance requirement | Automated purge | Yes |
+| Support tickets | 2 years post-resolution | Legitimate interest | Secure deletion | Yes |
+| Marketing consent | Until withdrawal + 30 days | Consent | Database purge | Yes |
+| Blockchain evidence | Permanent (on-chain) | Legal obligation | N/A (immutable) | N/A |
+
+## 3. Review Process
+
+- **Review Frequency:** Quarterly
+- **Reviewer:** Data Protection Officer
+- **Last Review Date:** [DD Month YYYY]
+- **Methodology:** Cross-reference retention periods against current legal requirements, purpose limitations, and data minimisation principles
+
+## 4. Automated Enforcement
+
+| Mechanism | Status | Description |
+|-----------|--------|-------------|
+| Scheduled purge jobs | Active | Daily scan for data exceeding retention period |
+| Crypto-shredding | Active | Key destruction for blockchain-linked personal data |
+| Destruction certificates | Active | Automated generation upon successful disposal |
+| Audit trail | Active | Immutable log of all retention actions |
+
+## 5. Attestation
+
+I, the undersigned, attest that the data retention schedules documented above are current, reviewed, and actively enforced within [ORG_NAME].
+
+**Signed:** [SIGNER_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
+**Date:** [DD Month YYYY]
+**Next Review Due:** [Next Review Date]
+`,
+
+  "soc2-correction-propagation-attestation": `# Data Correction Propagation Verification
+**Document ID:** SOC2-DCP-001
+**Effective Date:** [DD Month YYYY]
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], [SIGNER_TITLE]
+**Classification:** Internal — Audit Evidence (SOC 2 P7.4)
+
+---
+
+## 1. Purpose
+
+This document verifies that [ORG_NAME] implements procedures to propagate data corrections to all third parties who previously received the affected personal data, as required by SOC 2 Trust Services Criteria P7.4 (Data Correction Propagation).
+
+## 2. Process Overview
+
+When a data subject requests correction of their personal data:
+1. **Correction Applied** — The correction is made in [ORG_NAME]'s systems
+2. **Third-Party Identification** — All recipients of the incorrect data are identified from the data processing register
+3. **Notification Sent** — Each third party is notified of the correction with a formal correction notice
+4. **Confirmation Tracked** — Acknowledgment of correction is tracked for each recipient
+5. **Verification** — DPO verifies all propagations are confirmed before closure
+
+## 3. Third-Party Notification Template
+
+Each correction notice includes:
+- Data subject identifier (pseudonymised)
+- Description of the incorrect data
+- Corrected values
+- Date of original disclosure
+- Request for confirmation of correction within 14 business days
+
+## 4. Metrics
+
+| Metric | Target | Current Period |
+|--------|--------|----------------|
+| Notification sent within 5 business days | 100% | [N]% |
+| Third-party confirmation rate | >95% | [N]% |
+| Average propagation completion time | <14 days | [N] days |
+| Corrections requiring escalation | <5% | [N]% |
+
+## 5. Attestation
+
+I, the undersigned, verify that the data correction propagation procedures described above are implemented, actively monitored, and compliant with SOC 2 P7.4 requirements.
+
+**Signed:** [SIGNER_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
+**Date:** [DD Month YYYY]
+**Next Review Due:** [Next Review Date]
+`,
+
+  "soc2-subject-rights-policy": `# Data Subject Rights Policy & Procedures
+**Document ID:** SOC2-DSR-001
+**Effective Date:** [DD Month YYYY]
+**Organisation:** [ORG_NAME]
+**Prepared By:** [SIGNER_NAME], [SIGNER_TITLE]
+**Classification:** Internal — Audit Evidence (SOC 2 P8.2-P8.8)
+
+---
+
+## 1. Purpose
+
+This document establishes the formal policies and procedures for fulfilling data subject rights as required by SOC 2 Trust Services Criteria P8.2 through P8.8, including DSAR automation, right to access, erasure, portability, restriction, objection, and response timeframes.
+
+## 2. Supported Rights
+
+| Right | SOC 2 Control | Implementation | SLA |
+|-------|---------------|----------------|-----|
+| Access (P8.3) | DSAR portal + automated export | 30 days (GDPR) / 45 days (CCPA) | Active |
+| Erasure (P8.4) | Crypto-shredding + secure deletion | 30 days | Active |
+| Portability (P8.5) | JSON/CSV export via DSAR portal | 30 days | Active |
+| Restriction (P8.6) | Processing flag in user record | 72 hours | Active |
+| Objection (P8.7) | Processing halt + review | 30 days | Active |
+| Response Timeframes (P8.8) | Automated SLA tracking + alerts | Jurisdiction-specific | Active |
+
+## 3. DSAR Automation (P8.2)
+
+| Capability | Status |
+|-----------|--------|
+| Online submission portal | Active |
+| Automated ticket generation | Active |
+| Identity verification | Active |
+| SLA countdown tracking | Active |
+| Automated escalation at 50% elapsed | Active |
+| Data export packaging | Active |
+| PII redaction (third-party data) | Active |
+
+## 4. Response Timeframes by Jurisdiction
+
+| Jurisdiction | Standard SLA | Extension Allowed | Extension Period |
+|-------------|-------------|-------------------|-----------------|
+| GDPR (EU/EEA) | 30 days | Yes | +60 days (complex) |
+| CCPA (California) | 45 days | Yes | +45 days |
+| POPIA (South Africa) | 30 days | No | N/A |
+| NDPR (Nigeria) | 30 days | Yes | +30 days |
+
+## 5. Attestation
+
+I, the undersigned, attest that all data subject rights listed above are implemented, documented, and actively enforced within [ORG_NAME].
+
+**Signed:** [SIGNER_NAME]
+**Title:** [SIGNER_TITLE], [ORG_NAME]
+**Date:** [DD Month YYYY]
+**Next Review Due:** [Next Review Date]
+`,
+
 };

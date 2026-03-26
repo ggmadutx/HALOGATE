@@ -1846,3 +1846,113 @@ export const insertResellerGovernanceConfigSchema = createInsertSchema(resellerG
 export type InsertResellerGovernanceConfig = z.infer<typeof insertResellerGovernanceConfigSchema>;
 export type ResellerGovernanceConfig = typeof resellerGovernanceConfigs.$inferSelect;
 
+export const complaintStatusEnum = pgEnum("complaint_status", [
+  "open",
+  "under_review",
+  "investigating",
+  "resolved",
+  "escalated",
+  "closed",
+]);
+
+export const complaintSeverityEnum = pgEnum("complaint_severity", [
+  "low",
+  "medium",
+  "high",
+  "critical",
+]);
+
+export const privacyComplaints = pgTable("privacy_complaints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  ticketNumber: varchar("ticket_number").unique().notNull(),
+  complainantName: varchar("complainant_name").notNull(),
+  complainantEmail: varchar("complainant_email").notNull(),
+  complaintType: varchar("complaint_type").notNull(),
+  description: text("description").notNull(),
+  severity: complaintSeverityEnum("severity").default("medium"),
+  status: complaintStatusEnum("status").default("open"),
+  assignedTo: varchar("assigned_to"),
+  jurisdiction: varchar("jurisdiction").default("gdpr"),
+  relatedDsarId: varchar("related_dsar_id"),
+  resolutionNotes: text("resolution_notes"),
+  escalationReason: text("escalation_reason"),
+  escalatedAt: timestamp("escalated_at"),
+  resolvedAt: timestamp("resolved_at"),
+  governanceSignoffId: integer("governance_signoff_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("privacy_complaints_org_profile_id_idx").on(table.orgProfileId),
+  index("privacy_complaints_status_idx").on(table.status),
+]);
+
+export const insertPrivacyComplaintSchema = createInsertSchema(privacyComplaints).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertPrivacyComplaint = z.infer<typeof insertPrivacyComplaintSchema>;
+export type PrivacyComplaint = typeof privacyComplaints.$inferSelect;
+
+export const retentionSchedules = pgTable("retention_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  dataCategory: varchar("data_category").notNull(),
+  dataDescription: text("data_description").notNull(),
+  retentionPeriodDays: integer("retention_period_days").notNull(),
+  legalBasis: varchar("legal_basis").notNull(),
+  regulatoryReference: varchar("regulatory_reference"),
+  storageLocation: varchar("storage_location"),
+  disposalMethod: varchar("disposal_method").notNull(),
+  lastReviewDate: timestamp("last_review_date"),
+  nextReviewDate: timestamp("next_review_date"),
+  reviewedBy: varchar("reviewed_by"),
+  isAutomatedEnforcement: boolean("is_automated_enforcement").default(false),
+  automationNotes: text("automation_notes"),
+  status: varchar("status").notNull().default("active"),
+  governanceSignoffId: integer("governance_signoff_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("retention_schedules_org_profile_id_idx").on(table.orgProfileId),
+]);
+
+export const insertRetentionScheduleSchema = createInsertSchema(retentionSchedules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertRetentionSchedule = z.infer<typeof insertRetentionScheduleSchema>;
+export type RetentionSchedule = typeof retentionSchedules.$inferSelect;
+
+export const dataCorrectionPropagations = pgTable("data_correction_propagations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  ticketNumber: varchar("ticket_number").unique().notNull(),
+  dataSubjectEmail: varchar("data_subject_email").notNull(),
+  dataSubjectName: varchar("data_subject_name").notNull(),
+  correctionDescription: text("correction_description").notNull(),
+  fieldsAffected: text("fields_affected").notNull(),
+  relatedDsarId: varchar("related_dsar_id"),
+  thirdPartyRecipients: jsonb("third_party_recipients").default([]),
+  notificationsSent: integer("notifications_sent").default(0),
+  notificationsConfirmed: integer("notifications_confirmed").default(0),
+  status: varchar("status").notNull().default("pending"),
+  verifiedBy: varchar("verified_by"),
+  verifiedAt: timestamp("verified_at"),
+  governanceSignoffId: integer("governance_signoff_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("data_correction_propagations_org_profile_id_idx").on(table.orgProfileId),
+])
+
+export const insertDataCorrectionPropagationSchema = createInsertSchema(dataCorrectionPropagations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertDataCorrectionPropagation = z.infer<typeof insertDataCorrectionPropagationSchema>;
+export type DataCorrectionPropagation = typeof dataCorrectionPropagations.$inferSelect;
+

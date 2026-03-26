@@ -80,6 +80,10 @@ const REQUIRED_DOCUMENTS = [
   { documentType: "soc2-org-chart-roles", documentCategory: "SOC 2 Evidence", documentTitle: "Organizational Chart & Roles", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "soc2-management-representation-letter", documentCategory: "SOC 2 Evidence", documentTitle: "Management Representation Letter", requiredRole: "CEO", renewalMonths: 12 },
   { documentType: "soc2-sod-risk-acceptance", documentCategory: "SOC 2 Evidence", documentTitle: "Segregation of Duties Risk Acceptance & Compensating Controls (SOC2-SoD-001)", requiredRole: "CEO", renewalMonths: 12 },
+  { documentType: "soc2-complaint-management-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Privacy Complaint Management Policy & Escalation Procedures", requiredRole: "DPO", renewalMonths: 12 },
+  { documentType: "soc2-retention-policy-attestation", documentCategory: "SOC 2 Evidence", documentTitle: "Data Retention Schedule Attestation", requiredRole: "DPO", renewalMonths: 12 },
+  { documentType: "soc2-correction-propagation-attestation", documentCategory: "SOC 2 Evidence", documentTitle: "Data Correction Propagation Verification", requiredRole: "DPO", renewalMonths: 12 },
+  { documentType: "soc2-subject-rights-policy", documentCategory: "SOC 2 Evidence", documentTitle: "Data Subject Rights Policy & Procedures", requiredRole: "DPO", renewalMonths: 12 },
 ];
 
 /**
