@@ -452,7 +452,7 @@ export default function AccessReviews() {
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : campaigns?.length ? (
- <Table> <TableHeader> <TableRow> <TableHead>Campaign</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Progress</TableHead> <TableHead>Date Range</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {campaigns.map((campaign) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Campaign</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Progress</TableHead> <TableHead>Date Range</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {campaigns && campaigns.length > 0 ? campaigns.map((campaign) => (
  <TableRow key={campaign.id} data-testid={`row-campaign-${campaign.id}`}> <TableCell> <div> <div className="font-medium">{campaign.name}</div> <div className="text-sm text-muted-foreground line-clamp-1"> {campaign.description || "No description"}
  </div> </div> </TableCell> <TableCell> <Badge variant="secondary"> {campaign.reviewType?.replace("_", " ") || "Periodic"}
  </Badge> </TableCell> <TableCell> <Badge variant="outline" className={statusColors[campaign.status || "scheduled"]}> {campaign.status?.replace("_", " ").toUpperCase()}
@@ -475,7 +475,7 @@ export default function AccessReviews() {
  onClick={() => openCampaignDetails(campaign.id)}
  data-testid={`button-view-campaign-${campaign.id}`}
  > <Eye className="h-4 w-4 mr-1" /> View
- </Button> </TableCell> </TableRow> ))}
+ </Button> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No campaigns found</TableCell></TableRow>}
  </TableBody> </Table> ) : (
  <div className="text-center py-12"> <ClipboardCheck className="h-12 w-12 mx-auto text-muted-foreground mb-4" /> <h3 className="text-lg font-medium mb-2">No campaigns yet</h3> <p className="text-muted-foreground mb-4">Create your first access review campaign to start</p> </div> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="inactive"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <UserX className="h-5 w-5" /> Inactive User Alerts
@@ -483,7 +483,7 @@ export default function AccessReviews() {
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : inactiveUsers?.length ? (
- <Table> <TableHeader> <TableRow> <TableHead>User</TableHead> <TableHead>Role</TableHead> <TableHead>Last Login</TableHead> <TableHead>Days Inactive</TableHead> <TableHead>Status</TableHead> </TableRow> </TableHeader> <TableBody> {inactiveUsers.map((user) => (
+ <Table> <TableHeader> <TableRow> <TableHead>User</TableHead> <TableHead>Role</TableHead> <TableHead>Last Login</TableHead> <TableHead>Days Inactive</TableHead> <TableHead>Status</TableHead> </TableRow> </TableHeader> <TableBody> {inactiveUsers && inactiveUsers.length > 0 ? inactiveUsers.map((user) => (
  <TableRow key={user.id} data-testid={`row-inactive-${user.id}`}> <TableCell> <div> <div className="font-medium"> {user.firstName} {user.lastName}
  </div> <div className="text-sm text-muted-foreground">{user.email}</div> </div> </TableCell> <TableCell> <Badge variant="outline" className={roleColors[user.role || "viewer"] || roleColors.viewer}> {user.role?.replace("_", " ") || "Viewer"}
  </Badge> </TableCell> <TableCell className="text-muted-foreground"> {user.lastLoginAt 
@@ -498,7 +498,7 @@ export default function AccessReviews() {
  }
  > {user.daysSinceLogin} days
  </Badge> </TableCell> <TableCell> <Badge variant="secondary"> {user.status || "active"}
- </Badge> </TableCell> </TableRow> ))}
+ </Badge> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No inactive users found</TableCell></TableRow>}
  </TableBody> </Table> ) : (
  <div className="text-center py-12"> <CheckCircle2 className="h-12 w-12 mx-auto text-green-500 mb-4" /> <h3 className="text-lg font-medium mb-2">All users are active</h3> <p className="text-muted-foreground">No users have been inactive for more than 90 days.</p> </div> )}
  </CardContent> </Card> </TabsContent> </Tabs> <CampaignDetailsDialog

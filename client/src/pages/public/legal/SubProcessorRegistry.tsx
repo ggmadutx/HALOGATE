@@ -172,7 +172,7 @@ export default function SubProcessorRegistry() {
  data-testid={`filter-category-${cat}`}
  > {cat === "all" ? "All Categories" : cat}
  </Button> ))}
- </div> <div className="grid gap-6 md:grid-cols-2"> {filteredSubProcessors.map((sp, idx) => (
+ </div> <div className="grid gap-6 md:grid-cols-2"> {filteredSubProcessors.length > 0 ? filteredSubProcessors.map((sp, idx) => (
  <Card key={idx} className="bg-[#1A2332] border-[#2D3F54]" data-testid={`card-subprocessor-${idx}`}> <CardHeader> <div className="flex items-start justify-between gap-2"> <div> <CardTitle className="text-xl text-[#E8EEF2]">{sp.name}</CardTitle> <CardDescription className="mt-2 text-[#A0B1C0]">{sp.description}</CardDescription> </div> <Badge className={categoryColors[sp.category] || "bg-gray-500/20 text-gray-400"}> {sp.category}
  </Badge> </div> </CardHeader> <CardContent className="space-y-4"> <div> <h4 className="font-semibold text-sm mb-2 text-[#64FFDA]">Data Processing Location</h4> <p className="text-sm text-[#A0B1C0]">{sp.location}</p> </div> <div> <h4 className="font-semibold text-sm mb-2 text-[#64FFDA]">Data Processed</h4> <ul className="text-sm text-[#A0B1C0] space-y-1"> {sp.dataProcessed.map((data, i) => (
  <li key={i} className="flex items-start gap-2"> <span className="text-[#64FFDA]">•</span> <span>{data}</span> </li> ))}
@@ -199,7 +199,9 @@ export default function SubProcessorRegistry() {
  className="text-sm text-[#64FFDA] hover:underline flex items-center gap-1"
  data-testid={`link-dpa-${idx}`}
  > DPA <ExternalLink className="h-3 w-3" /> </a> )}
- </div> <div className="text-xs text-[#A0B1C0]/70 pt-2 border-t border-[#2D3F54]"> <p>Added: {new Date(sp.addedDate).toLocaleDateString()}</p> <p>Effective: {new Date(sp.effectiveDate).toLocaleDateString()}</p> </div> </CardContent> </Card> ))}
+ </div> <div className="text-xs text-[#A0B1C0]/70 pt-2 border-t border-[#2D3F54]"> <p>Added: {new Date(sp.addedDate).toLocaleDateString()}</p> <p>Effective: {new Date(sp.effectiveDate).toLocaleDateString()}</p> </div> </CardContent> </Card> )) : (
+ <div className="col-span-2 text-center py-8 text-[#A0B1C0]">No sub-processors found</div>
+ )}
  </div> </TabsContent> <TabsContent value="history"> <Card className="bg-[#1A2332] border-[#2D3F54]"> <CardHeader> <CardTitle className="flex items-center gap-2 text-[#E8EEF2]"> <History className="h-5 w-5 text-[#64FFDA]" /> Sub-Processor Change History
  </CardTitle> <CardDescription className="text-[#A0B1C0]">Complete history of additions, modifications</CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow className="border-[#2D3F54] hover:bg-transparent"> <TableHead className="text-[#A0B1C0]">Change Type</TableHead> <TableHead className="text-[#A0B1C0]">Sub-Processor</TableHead> <TableHead className="text-[#A0B1C0]">Change Date</TableHead> <TableHead className="text-[#A0B1C0]">Effective Date</TableHead> <TableHead className="text-[#A0B1C0]">Description</TableHead> </TableRow> </TableHeader> <TableBody> {changeHistory.length > 0 ? changeHistory.map((change, idx) => (
  <TableRow key={idx} className="border-[#2D3F54] hover:bg-[#243447]"> <TableCell> <Badge

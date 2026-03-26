@@ -210,7 +210,7 @@ export function CommissionsContent({ showHeader = false }: CommissionsContentPro
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : !filteredCommissions?.length ? (
  <div className="text-center py-12 text-muted-foreground"> <DollarSign className="h-12 w-12 mx-auto mb-4 opacity-50" /> <p>No commission records found</p> <p className="text-sm">Create a commission to get started</p> </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Partner</TableHead> <TableHead>Type</TableHead> <TableHead>Client</TableHead> <TableHead>Deal Value</TableHead> <TableHead>Rate</TableHead> <TableHead>Commission</TableHead> <TableHead>Status</TableHead> <TableHead>Date</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredCommissions.map((commission) => {
+ <Table> <TableHeader> <TableRow> <TableHead>Partner</TableHead> <TableHead>Type</TableHead> <TableHead>Client</TableHead> <TableHead>Deal Value</TableHead> <TableHead>Rate</TableHead> <TableHead>Commission</TableHead> <TableHead>Status</TableHead> <TableHead>Date</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredCommissions && filteredCommissions.length > 0 ? filteredCommissions.map((commission) => {
  const StatusIcon = statusIcons[commission.status || "pending"];
  return (
  <TableRow key={commission.id} data-testid={`row-commission-${commission.id}`}> <TableCell> <code className="text-xs bg-muted px-2 py-1 rounded"> {commission.partnerCode}
@@ -239,7 +239,7 @@ export function CommissionsContent({ showHeader = false }: CommissionsContentPro
  > <CreditCard className="h-4 w-4 mr-1" /> Pay
  </Button> )}
  </TableCell> </TableRow> );
- })}
+ }) : <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No commissions found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </CardContent> </Card> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Commission</DialogTitle> <DialogDescription> Record a new commission for a partner
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Partner</Label> <Select value={formData.partnerCode} onValueChange={handlePartnerSelect}> <SelectTrigger data-testid="select-partner"> <SelectValue placeholder="Select partner" /> </SelectTrigger> <SelectContent> {partners?.map((partner) => (

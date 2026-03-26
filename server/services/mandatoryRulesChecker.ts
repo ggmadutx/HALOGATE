@@ -774,7 +774,7 @@ export class MandatoryRulesChecker {
   private async checkChangeManagementRollback(): Promise<MandatoryRuleCheck> {
     const filesToCheck = [
       "server/routes/document-version-routes.ts",
-      "server/productionSafety.ts",
+      "server/operations/productionSafety.ts",
     ];
     const evidence: string[] = [];
     let allExist = true;
@@ -847,11 +847,11 @@ export class MandatoryRulesChecker {
       allPass = false;
     }
 
-    const productionSafetyPath = path.resolve("server/productionSafety.ts");
+    const productionSafetyPath = path.resolve("server/operations/productionSafety.ts");
     if (fs.existsSync(productionSafetyPath)) {
-      evidence.push("server/productionSafety.ts: EXISTS");
+      evidence.push("server/operations/productionSafety.ts: EXISTS");
     } else {
-      evidence.push("server/productionSafety.ts: MISSING");
+      evidence.push("server/operations/productionSafety.ts: MISSING");
       allPass = false;
     }
 
@@ -990,6 +990,7 @@ export class MandatoryRulesChecker {
       "schema.ts",
       "routes.ts",
       "enterprise-seed-data.ts",
+      "enterpriseSeedData.ts",
       "storage.ts",
       "programGenerator.ts",
       "level2Compliance.ts",

@@ -122,27 +122,27 @@ export default function CustodyOversight() {
  </TabsTrigger> <TabsTrigger value="concentration" data-testid="tab-concentration"> Concentration Risks
  </TabsTrigger> </TabsList> <TabsContent value="arrangements" className="mt-4"> {(data?.arrangements?.length || 0) === 0 ? (
  <div className="flex flex-col items-center justify-center py-12 text-center"> <Shield className="h-10 w-10 text-muted-foreground mb-3" /> <p className="text-muted-foreground">No custody arrangements found</p> </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Asset Name</TableHead> <TableHead>Vendor</TableHead> <TableHead>Custody Model</TableHead> <TableHead>Criticality</TableHead> <TableHead>Status</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.arrangements.map((a) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Asset Name</TableHead> <TableHead>Vendor</TableHead> <TableHead>Custody Model</TableHead> <TableHead>Criticality</TableHead> <TableHead>Status</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.arrangements && data.arrangements.length > 0 ? data.arrangements.map((a) => (
  <TableRow key={a.id} data-testid={`row-arrangement-${a.id}`}> <TableCell className="font-medium">{a.assetName}</TableCell> <TableCell>{a.vendorName || "—"}</TableCell> <TableCell>{a.custodyModel || "—"}</TableCell> <TableCell> {a.criticality ? (
  <Badge className={criticalityBadge(a.criticality)}> {a.criticality}
  </Badge> ) : "—"}
  </TableCell> <TableCell> <Badge variant={a.status === "active" ? "default" : "secondary"}> {a.status || "—"}
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-1 text-muted-foreground text-sm"> <Clock className="h-3 w-3" /> {new Date(a.createdAt).toLocaleDateString()}
- </div> </TableCell> </TableRow> ))}
+ </div> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No custody arrangements found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </TabsContent> <TabsContent value="outsourcing" className="mt-4"> {(data?.outsourcing?.length || 0) === 0 ? (
  <div className="flex flex-col items-center justify-center py-12 text-center"> <Building2 className="h-10 w-10 text-muted-foreground mb-3" /> <p className="text-muted-foreground">No outsourcing entries found</p> </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Function Name</TableHead> <TableHead>Vendor</TableHead> <TableHead>Criticality</TableHead> <TableHead>Status</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.outsourcing.map((o) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Function Name</TableHead> <TableHead>Vendor</TableHead> <TableHead>Criticality</TableHead> <TableHead>Status</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.outsourcing && data.outsourcing.length > 0 ? data.outsourcing.map((o) => (
  <TableRow key={o.id} data-testid={`row-outsourcing-${o.id}`}> <TableCell className="font-medium">{o.functionName}</TableCell> <TableCell>{o.vendorName || "—"}</TableCell> <TableCell> {o.criticality ? (
  <Badge className={criticalityBadge(o.criticality)}> {o.criticality}
  </Badge> ) : "—"}
  </TableCell> <TableCell> <Badge variant={o.status === "active" ? "default" : "secondary"}> {o.status || "—"}
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-1 text-muted-foreground text-sm"> <Clock className="h-3 w-3" /> {new Date(o.createdAt).toLocaleDateString()}
- </div> </TableCell> </TableRow> ))}
+ </div> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No outsourcing entries found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </TabsContent> <TabsContent value="concentration" className="mt-4"> {(data?.concentrationRisks?.length || 0) === 0 ? (
  <div className="flex flex-col items-center justify-center py-12 text-center"> <AlertTriangle className="h-10 w-10 text-muted-foreground mb-3" /> <p className="text-muted-foreground">No concentration risk assessments found</p> </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Assessment Name</TableHead> <TableHead>Risk Level</TableHead> <TableHead>Risk Score</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.concentrationRisks.map((c) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Assessment Name</TableHead> <TableHead>Risk Level</TableHead> <TableHead>Risk Score</TableHead> <TableHead>Created</TableHead> </TableRow> </TableHeader> <TableBody> {data?.concentrationRisks && data.concentrationRisks.length > 0 ? data.concentrationRisks.map((c) => (
  <TableRow key={c.id} data-testid={`row-concentration-${c.id}`}> <TableCell className="font-medium">{c.assessmentName}</TableCell> <TableCell> {c.overallRiskLevel ? (
  <Badge className={riskLevelBadge(c.overallRiskLevel)}> {c.overallRiskLevel}
  </Badge> ) : "—"}
@@ -154,7 +154,7 @@ export default function CustodyOversight() {
  }> {c.overallRiskScore}
  </span> ) : "—"}
  </TableCell> <TableCell> <div className="flex items-center gap-1 text-muted-foreground text-sm"> <Clock className="h-3 w-3" /> {new Date(c.createdAt).toLocaleDateString()}
- </div> </TableCell> </TableRow> ))}
+ </div> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">No concentration risk assessments found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </TabsContent> </Tabs> </CardContent> </Card> </div> );
 }

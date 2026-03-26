@@ -104,7 +104,7 @@ export function SubmissionsContent({ showHeader = false }: SubmissionsContentPro
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : !submissions?.length ? (
  <div className="text-center py-12 text-muted-foreground"> <UserPlus className="h-12 w-12 mx-auto mb-4 opacity-50" /> <p>No submissions yet</p> <p className="text-sm">Client submissions from resellers will appear here</p> </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Submission ID</TableHead> <TableHead>Company</TableHead> <TableHead>Partner Code</TableHead> <TableHead>Status</TableHead> <TableHead>Submitted</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {submissions.map((submission) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Submission ID</TableHead> <TableHead>Company</TableHead> <TableHead>Partner Code</TableHead> <TableHead>Status</TableHead> <TableHead>Submitted</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {submissions && submissions.length > 0 ? submissions.map((submission) => (
  <TableRow key={submission.id} data-testid={`row-submission-${submission.id}`}> <TableCell> <code className="text-xs bg-muted px-2 py-1 rounded"> {submission.submissionNumber}
  </code> </TableCell> <TableCell> <div> <p className="font-medium">{submission.clientCompanyName}</p> <p className="text-xs text-muted-foreground">{submission.primaryContactEmail}</p> </div> </TableCell> <TableCell> <code className="text-xs bg-muted px-2 py-1 rounded"> {submission.resellerPartnerCode}
  </code> </TableCell> <TableCell> <Badge className={statusColors[submission.status || "submitted"]}> {statusLabels[submission.status || "submitted"]}
@@ -115,7 +115,7 @@ export function SubmissionsContent({ showHeader = false }: SubmissionsContentPro
  onClick={() => openDetail(submission)}
  data-testid={`button-view-submission-${submission.id}`}
  > <Eye className="h-4 w-4 mr-1" /> Review
- </Button> </TableCell> </TableRow> ))}
+ </Button> </TableCell> </TableRow> )) : <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No submissions found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </CardContent> </Card> <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Submission Details</DialogTitle> <DialogDescription> Review and update the status of this client submission
  </DialogDescription> </DialogHeader> {selectedSubmission && (

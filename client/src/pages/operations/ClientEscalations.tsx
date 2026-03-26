@@ -474,7 +474,7 @@ export default function ClientEscalations() {
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Case</TableHead> <TableHead>Client Type</TableHead> <TableHead>Severity</TableHead> <TableHead>Status</TableHead> <TableHead>SLA</TableHead> <TableHead>Created</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredEscalations.map((escalation) => {
+ <Table> <TableHeader> <TableRow> <TableHead>Case</TableHead> <TableHead>Client Type</TableHead> <TableHead>Severity</TableHead> <TableHead>Status</TableHead> <TableHead>SLA</TableHead> <TableHead>Created</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredEscalations && filteredEscalations.length > 0 ? filteredEscalations.map((escalation) => {
  const severityValue = (escalation.severity as EscalationSeverity) || "p3_normal";
  const statusValue = (escalation.status as EscalationStatus) || "submitted";
  const SeverityIcon = severityIconMap[escalation.severity] || FileText;
@@ -508,7 +508,7 @@ export default function ClientEscalations() {
  setSelectedEscalation(escalation);
  toast({ title: "Add Comment", description: `Opening notes for escalation #${escalation.id}` });
  }} data-testid={`button-comment-${escalation.id}`}> <MessageSquare className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );
- })}
+ }) : <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No escalations found</TableCell></TableRow>}
  </TableBody> </Table> )}
  </CardContent> </Card> <Dialog open={!!selectedEscalation} onOpenChange={() => setSelectedEscalation(null)}> <DialogContent className="max-w-2xl"> <DialogHeader> <DialogTitle>Escalation Details</DialogTitle> <DialogDescription> Case: {selectedEscalation?.internalCaseNumber}
  </DialogDescription> </DialogHeader> {selectedEscalation && (

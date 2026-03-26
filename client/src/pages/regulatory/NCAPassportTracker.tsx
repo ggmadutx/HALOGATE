@@ -609,7 +609,7 @@ export default function NCAPassportTracker() {
  </TabsTrigger> <TabsTrigger value="documents" data-testid="tab-documents"> <FileText className="h-4 w-4 mr-2" /> Documents
  </TabsTrigger> <TabsTrigger value="deadlines" data-testid="tab-deadlines"> <Calendar className="h-4 w-4 mr-2" /> Deadlines
  </TabsTrigger> </TabsList> <TabsContent value="countries" className="space-y-4"> <div className="flex items-center gap-3 flex-wrap"> <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as PassportStatus | "all")}> <SelectTrigger className="w-[180px]" data-testid="select-status-filter"> <SelectValue placeholder="Filter by status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Statuses</SelectItem> <SelectItem value="authorized">Authorized</SelectItem> <SelectItem value="notified">Notified</SelectItem> <SelectItem value="pending">Pending</SelectItem> <SelectItem value="not_applied">Not Applied</SelectItem> </SelectContent> </Select> <div className="text-sm text-muted-foreground"> Showing {filteredCountries.length} of {SEED_NCA_DATA.length} countries
- </div> </div> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> {filteredCountries.map((country) => (
+ </div> </div> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"> {filteredCountries.length > 0 ? filteredCountries.map((country) => (
  <Card
  key={country.id}
  className="hover-elevate cursor-pointer"
@@ -619,7 +619,9 @@ export default function NCAPassportTracker() {
  </div> {getDaysUntil(country.transitionDeadline) > 0 && getDaysUntil(country.transitionDeadline) <= 90 && (
  <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"> {getDaysUntil(country.transitionDeadline)}d left
  </Badge> )}
- </div> </CardContent> </Card> ))}
+ </div> </CardContent> </Card> )) : (
+ <div className="col-span-full text-center py-8 text-muted-foreground">No countries found</div>
+ )}
  </div> <Dialog open={!!selectedCountry} onOpenChange={() => setSelectedCountry(null)}> <DialogContent className="max-w-lg"> {selectedCountry && (
  <> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <Flag className="h-5 w-5" /> {selectedCountry.country}
  <StatusBadge status={selectedCountry.status} /> </DialogTitle> <DialogDescription> {selectedCountry.ncaFullName} ({selectedCountry.nca})

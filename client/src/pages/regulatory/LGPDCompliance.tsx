@@ -270,7 +270,7 @@ export default function LGPDCompliance() {
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-24 w-full" /> ))}
  </div> ) : (
- <div className="space-y-4"> {complianceStatus?.categories.map((category) => (
+ <div className="space-y-4"> {complianceStatus?.categories && complianceStatus.categories.length > 0 ? complianceStatus.categories.map((category) => (
  <div key={category.id} className="border rounded-md p-4" data-testid={`category-${category.id}`}> <div className="flex flex-wrap items-center justify-between gap-2 mb-3"> <div> <h4 className="font-medium">{category.name}</h4> <p className="text-sm text-muted-foreground">{category.namePt}</p> </div> <Badge variant="outline" className={statusColors[category.status]}> {statusLabels[category.status]}
  </Badge> </div> <div className="space-y-2"> {category.items.slice(0, 3).map((item) => (
  <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-sm"> <div className="flex items-center gap-2"> {item.status === 'compliant' ? (
@@ -282,22 +282,28 @@ export default function LGPDCompliance() {
  {category.items.length > 3 && (
  <p className="text-xs text-muted-foreground mt-2"> +{category.items.length - 3} more requirements
  </p> )}
- </div> </div> ))}
+ </div> </div> )) : (
+ <div className="text-center py-8 text-muted-foreground">No compliance categories found</div>
+ )}
  </div> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="legal-basis" className="space-y-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Gavel className="h-5 w-5" /> LGPD Legal Bases (Article 7)
  </CardTitle> <CardDescription>Lawful bases for personal data processing</CardDescription> </CardHeader> <CardContent> {isLoadingLegalBases ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-20 w-full" /> ))}
  </div> ) : (
- <div className="grid gap-4 md:grid-cols-2"> {legalBases?.legalBases.map((basis) => (
- <div key={basis.id} className="border rounded-md p-4" data-testid={`legal-basis-${basis.code}`}> <div className="flex items-start justify-between gap-2"> <div> <Badge variant="outline" className="mb-2">{basis.article}</Badge> <h4 className="font-medium">{basis.name}</h4> <p className="text-sm text-muted-foreground">{basis.namePt}</p> </div> <Scale className="h-5 w-5 text-muted-foreground flex-shrink-0" /> </div> <p className="text-sm mt-3">{basis.description}</p> </div> ))}
+ <div className="grid gap-4 md:grid-cols-2"> {legalBases?.legalBases && legalBases.legalBases.length > 0 ? legalBases.legalBases.map((basis) => (
+ <div key={basis.id} className="border rounded-md p-4" data-testid={`legal-basis-${basis.code}`}> <div className="flex items-start justify-between gap-2"> <div> <Badge variant="outline" className="mb-2">{basis.article}</Badge> <h4 className="font-medium">{basis.name}</h4> <p className="text-sm text-muted-foreground">{basis.namePt}</p> </div> <Scale className="h-5 w-5 text-muted-foreground flex-shrink-0" /> </div> <p className="text-sm mt-3">{basis.description}</p> </div> )) : (
+ <div className="col-span-2 text-center py-8 text-muted-foreground">No legal bases found</div>
+ )}
  </div> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="rights" className="space-y-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <User className="h-5 w-5" /> Data Subject Rights (Articles 17-22)
  </CardTitle> <CardDescription>Rights of data subjects under LGPD</CardDescription> </CardHeader> <CardContent> {isLoadingRights ? (
  <Skeleton className="h-64 w-full" /> ) : (
- <Table> <TableHeader> <TableRow> <TableHead>Right</TableHead> <TableHead>Portuguese</TableHead> <TableHead>Article</TableHead> <TableHead>SLA</TableHead> </TableRow> </TableHeader> <TableBody> {dataSubjectRights?.rights.map((right) => (
+ <Table> <TableHeader> <TableRow> <TableHead>Right</TableHead> <TableHead>Portuguese</TableHead> <TableHead>Article</TableHead> <TableHead>SLA</TableHead> </TableRow> </TableHeader> <TableBody> {dataSubjectRights?.rights && dataSubjectRights.rights.length > 0 ? dataSubjectRights.rights.map((right) => (
  <TableRow key={right.id} data-testid={`right-${right.code}`}> <TableCell className="font-medium">{right.name}</TableCell> <TableCell className="text-muted-foreground">{right.namePt}</TableCell> <TableCell> <Badge variant="outline">{right.article}</Badge> </TableCell> <TableCell> <div className="flex items-center gap-1"> <Clock className="h-4 w-4 text-muted-foreground" /> {right.slaDays} days
- </div> </TableCell> </TableRow> ))}
+ </div> </TableCell> </TableRow> )) : (
+ <TableRow><TableCell colSpan={4} className="text-center py-8 text-muted-foreground">No data subject rights found</TableCell></TableRow>
+ )}
  </TableBody> </Table> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="transfers" className="space-y-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <ArrowRightLeft className="h-5 w-5" /> Cross-Border Transfer Mechanisms (Articles 33-36)
  </CardTitle> <CardDescription>Legal mechanisms for international data transfers</CardDescription> </CardHeader> <CardContent> {isLoadingMechanisms ? (

@@ -42,11 +42,13 @@ const defaultRoleConfig = { label: "Unknown Role", description: "Unknown role ty
 
 function RoleTable({ roles }: { roles: string[] }) {
  return (
- <Table> <TableHeader><TableRow><TableHead className="w-[180px]">Role</TableHead><TableHead className="w-[250px]">Description</TableHead><TableHead>Key Permissions</TableHead></TableRow></TableHeader> <TableBody> {roles.map((role) => {
+ <Table> <TableHeader><TableRow><TableHead className="w-[180px]">Role</TableHead><TableHead className="w-[250px]">Description</TableHead><TableHead>Key Permissions</TableHead></TableRow></TableHeader> <TableBody> {roles && roles.length > 0 ? roles.map((role) => {
  const config = rolePermissions[role] || defaultRoleConfig;
  return (
  <TableRow key={role} data-testid={`row-role-${role}`}> <TableCell><Badge variant="outline" className={`${config.color} border-0`}>{config.label}</Badge></TableCell> <TableCell className="text-muted-foreground">{config.description}</TableCell> <TableCell><div className="flex flex-wrap gap-1">{config.permissions.map((perm) => <Badge key={perm} variant="secondary" className="text-xs font-normal">{perm}</Badge>)}</div></TableCell> </TableRow> );
- })}
+ }) : (
+ <TableRow><TableCell colSpan={3} className="text-center py-8 text-muted-foreground">No roles found</TableCell></TableRow>
+ )}
  </TableBody> </Table> );
 }
 
