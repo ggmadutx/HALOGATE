@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bot, TrendingUp, Clock, Zap, CheckCircle } from "lucide-react";
+import { Bot, TrendingUp, Clock, Zap, CheckCircle, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
 interface ImpactApiResponse {
@@ -18,12 +20,14 @@ interface ImpactApiResponse {
 interface AIActivityBannerProps {
   className?: string;
   variant?: "compact" | "full";
+  drillDownUrl?: string;
 }
 
-export function AIActivityBanner({ className, variant = "compact" }: AIActivityBannerProps) {
+export function AIActivityBanner({ className, variant = "compact", drillDownUrl = "/automation-hub" }: AIActivityBannerProps) {
   const { data: response, isLoading } = useQuery<ImpactApiResponse>({
     queryKey: ["/api/automation/impact-summary"],
   });
+  const [, navigate] = useLocation();
 
   if (isLoading) {
     return (
@@ -51,13 +55,17 @@ export function AIActivityBanner({ className, variant = "compact" }: AIActivityB
     return (
       <div
         className={cn(
-          "flex items-center gap-4 px-4 py-2.5 rounded-lg border border-primary/20 bg-primary/5",
+          "flex items-center gap-4 px-4 py-2.5 rounded-lg border border-primary/20 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors",
           className
         )}
+        onClick={() => navigate(drillDownUrl)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") navigate(drillDownUrl); }}
         data-testid="ai-activity-banner"
       >
         <Bot className="h-4 w-4 text-primary shrink-0" />
-        <div className="flex items-center gap-4 text-sm overflow-x-auto">
+        <div className="flex items-center gap-4 text-sm overflow-x-auto flex-1">
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             <CheckCircle className="h-3.5 w-3.5 text-green-500" />
             <span className="font-medium" data-testid="banner-tasks-handled">{tasksHandled}</span>
@@ -76,6 +84,7 @@ export function AIActivityBanner({ className, variant = "compact" }: AIActivityB
             <span className="text-muted-foreground">automation rate</span>
           </span>
         </div>
+        <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
       </div>
     );
   }
@@ -110,6 +119,15 @@ export function AIActivityBanner({ className, variant = "compact" }: AIActivityB
                 <p className="text-xs text-muted-foreground">Active Rules</p>
               </div>
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-3 h-7 text-xs"
+              onClick={() => navigate(drillDownUrl)}
+              data-testid="banner-drill-down"
+            >
+              View Details <ArrowRight className="h-3 w-3 ml-1" />
+            </Button>
           </div>
           <TrendingUp className="h-4 w-4 text-green-500 shrink-0" />
         </div>

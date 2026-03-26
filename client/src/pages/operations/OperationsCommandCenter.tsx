@@ -95,11 +95,11 @@ function QuickActionButton({
 }
 
 function StatusCards() {
-  const { data: summaryRaw, isLoading: summaryLoading } = useQuery({
+  const { data: summaryRaw, isLoading: summaryLoading } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: agentMetricsRaw, isLoading: agentsLoading } = useQuery({
+  const { data: agentMetricsRaw, isLoading: agentsLoading } = useQuery<ApiEnvelope<AgentMetricsData> | AgentMetricsData>({
     queryKey: ["/api/agents/metrics/aggregate"],
   });
 
@@ -118,8 +118,8 @@ function StatusCards() {
     );
   }
 
-  const summary = unwrap<AutomationSummaryData>(summaryRaw as any);
-  const agentMetrics = unwrap<AgentMetricsData>(agentMetricsRaw as any);
+  const summary = unwrap<AutomationSummaryData>(summaryRaw);
+  const agentMetrics = unwrap<AgentMetricsData>(agentMetricsRaw);
   const healthScore = summary?.healthScore ?? 0;
   const automationRate = summary?.automationRate ?? 0;
   const activeAgents = agentMetrics?.activeAgents ?? 0;
@@ -297,7 +297,7 @@ function QuickActionsPanel() {
 
 function WorkflowProgressSection() {
   const { data: workflows, isLoading } = useQuery<WorkflowInstance[]>({
-    queryKey: ["/api/workflow-instances"],
+    queryKey: ["/api/workflows/instances"],
   });
 
   if (isLoading) {

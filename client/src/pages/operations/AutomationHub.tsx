@@ -215,6 +215,17 @@ function AutomationDashboardContent() {
  queryClient.invalidateQueries({ queryKey: ["/api/automation/summary"] });
  }});
 
+ const generateReportMutation = useMutation({
+ mutationFn: async () => {
+ return apiRequest("POST", "/api/reports/generate/executive-posture", {});
+ },
+ onSuccess: () => {
+ toast({ title: "AI Report Generated", description: "Your executive compliance summary has been generated." });
+ },
+ onError: () => {
+ toast({ title: "Error", description: "Failed to generate AI report.", variant: "destructive" });
+ }});
+
  const summary = summaryData?.data;
  const evidence = evidenceData?.data || [];
  const healthAlerts = healthAlertsData?.data || [];
@@ -231,13 +242,22 @@ function AutomationDashboardContent() {
 
  return (
  <div className="p-6 space-y-6" data-testid="page-automation-hub"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-semibold" data-testid="title-automation-hub"> Automation Hub
- </h1> <p className="text-muted-foreground mt-1">Centralized view of all compliance automation</p> </div> <Button
+ </h1> <p className="text-muted-foreground mt-1">Centralized view of all compliance automation</p> </div> <div className="flex gap-2">
+ <Button
+ variant="outline"
+ onClick={() => generateReportMutation.mutate()}
+ disabled={generateReportMutation.isPending}
+ data-testid="button-generate-ai-report"
+ > <Sparkles className="h-4 w-4 mr-1" /> {generateReportMutation.isPending ? "Generating..." : "Generate AI Report"}
+ </Button>
+ <Button
  variant="outline"
  onClick={() => seedRulesMutation.mutate()}
  disabled={seedRulesMutation.isPending}
  data-testid="button-seed-rules"
  > <Database className="h-4 w-4 mr-1" /> {seedRulesMutation.isPending ? "Seeding..." : "Seed Rules"}
- </Button> </div> <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"> {summaryLoading ? (
+ </Button>
+ </div> </div> <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"> {summaryLoading ? (
  <> {[1, 2, 3, 4, 5, 6].map((i) => (
  <SummaryCardSkeleton key={i} /> ))}
  </> ) : (
@@ -549,7 +569,7 @@ function AutomationDashboardContent() {
 
 function WorkflowProgressContent() {
  const { data: workflows, isLoading } = useQuery<WorkflowInstance[]>({
-  queryKey: ["/api/workflow-instances"],
+  queryKey: ["/api/workflows/instances"],
  });
 
  if (isLoading) return <TabLoadingFallback />;

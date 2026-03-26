@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import type { WorkflowInstance } from "@shared/schema";
 
 type ActionStatus = "auto-handled" | "needs-input" | "insight-ready" | "pending" | "failed";
 type ActionPriority = "critical" | "high" | "medium" | "low";
@@ -68,6 +69,7 @@ const categoryIcons: Record<string, typeof Shield> = {
   vendor: Users,
   automation: Zap,
   agent: Bot,
+  workflow: Zap,
 };
 
 interface ApiEnvelope<T> {
@@ -100,29 +102,49 @@ interface HealthAlertItem {
   createdAt?: string;
 }
 
-interface AutomationSummary {
+interface ImpactSummaryData {
+  tasksAutoCompleted: number;
+  hoursEstimatedSaved: number;
+  automationRate: number;
+  activeRulesCount: number;
+  expiringEvidence?: number;
+  overdueTasksCount?: number;
+  recentActivity: Array<{
+    id: string;
+    ruleName: string;
+    action: string;
+    timestamp: string;
+    success: boolean;
+  }>;
+}
+
+interface AutomationSummaryData {
   expiringEvidence?: number;
   overdueTasksCount?: number;
 }
 
-function unwrapData<T>(raw: ApiEnvelope<T> | T | undefined): T | undefined {
+function unwrapEnvelope<T>(raw: unknown): T | undefined {
   if (!raw) return undefined;
-  if (typeof raw === "object" && "success" in raw && "data" in raw) {
+  if (typeof raw === "object" && raw !== null && "success" in raw && "data" in raw) {
     return (raw as ApiEnvelope<T>).data;
   }
   return raw as T;
 }
 
 function buildQueueItems(
-  rawAlerts: ApiEnvelope<AlertItem[]> | AlertItem[] | undefined,
-  rawSummary: ApiEnvelope<AutomationSummary> | AutomationSummary | undefined,
-  rawHealth: ApiEnvelope<HealthAlertItem[]> | HealthAlertItem[] | undefined
+  rawAlerts: unknown,
+  rawSummary: unknown,
+  rawHealth: unknown,
+  rawImpact: unknown,
+  rawWorkflows: unknown
 ): QueueItem[] {
   const items: QueueItem[] = [];
 
-  const alerts = unwrapData(rawAlerts);
-  const summary = unwrapData(rawSummary);
-  const healthAlerts = unwrapData(rawHealth);
+  const alerts = unwrapEnvelope<AlertItem[]>(rawAlerts);
+  const summary = unwrapEnvelope<AutomationSummaryData>(rawSummary);
+  const healthAlerts = unwrapEnvelope<HealthAlertItem[]>(rawHealth);
+  const impact = unwrapEnvelope<ImpactSummaryData>(rawImpact);
+  const workflows = Array.isArray(rawWorkflows) ? rawWorkflows as WorkflowInstance[] : unwrapEnvelope<WorkflowInstance[]>(rawWorkflows);
 
   if (alerts && Array.isArray(alerts)) {
     for (const alert of alerts.slice(0, 20)) {
@@ -154,6 +176,44 @@ function buildQueueItems(
         timestamp: ha.createdAt || new Date().toISOString(),
         actionLabel: "Investigate",
         actionUrl: "/automation-hub",
+      });
+    }
+  }
+
+  if (impact?.recentActivity && Array.isArray(impact.recentActivity)) {
+    for (const log of impact.recentActivity.slice(0, 10)) {
+      items.push({
+        id: `autolog-${log.id}`,
+        title: `${log.ruleName}: ${log.action}`,
+        description: log.action,
+        status: log.success ? "auto-handled" : "failed",
+        priority: log.success ? "low" : "high",
+        category: "automation",
+        source: "automation",
+        timestamp: log.timestamp,
+        actionLabel: log.success ? "View" : "Review",
+        actionUrl: "/automation-hub?tab=activity",
+      });
+    }
+  }
+
+  if (workflows && Array.isArray(workflows)) {
+    for (const wf of workflows.slice(0, 10)) {
+      const wfStatus: ActionStatus = wf.status === "completed" ? "auto-handled"
+        : wf.status === "failed" ? "failed"
+        : wf.status === "active" ? "pending"
+        : "pending";
+      items.push({
+        id: `wf-${wf.id}`,
+        title: `Workflow: ${wf.name || "Unnamed"}`,
+        description: `Status: ${wf.status} — Step ${wf.currentStep || 0}/${wf.totalSteps || 0}`,
+        status: wfStatus,
+        priority: wf.status === "failed" ? "high" : "medium",
+        category: "workflow",
+        source: "workflow",
+        timestamp: (wf.updatedAt || wf.startedAt || new Date()).toString(),
+        actionLabel: wf.status === "failed" ? "Review" : "View Progress",
+        actionUrl: "/automation-hub?tab=progress",
       });
     }
   }
@@ -205,23 +265,31 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState<"all" | "needs-input" | "auto-handled" | "insight-ready">("all");
 
-  const { data: alertsRaw, isLoading: alertsLoading } = useQuery({
+  const { data: alertsRaw, isLoading: alertsLoading } = useQuery<ApiEnvelope<AlertItem[]> | AlertItem[]>({
     queryKey: ["/api/agents/alerts/all"],
   });
 
-  const { data: summaryRaw, isLoading: summaryLoading } = useQuery({
+  const { data: summaryRaw, isLoading: summaryLoading } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: healthRaw, isLoading: healthLoading } = useQuery({
+  const { data: healthRaw, isLoading: healthLoading } = useQuery<ApiEnvelope<HealthAlertItem[]> | HealthAlertItem[]>({
     queryKey: ["/api/automation/health-alerts"],
   });
 
-  const isLoading = alertsLoading || summaryLoading || healthLoading;
+  const { data: impactRaw, isLoading: impactLoading } = useQuery<ApiEnvelope<ImpactSummaryData> | ImpactSummaryData>({
+    queryKey: ["/api/automation/impact-summary"],
+  });
+
+  const { data: workflowsRaw, isLoading: workflowsLoading } = useQuery<WorkflowInstance[]>({
+    queryKey: ["/api/workflows/instances"],
+  });
+
+  const isLoading = alertsLoading || summaryLoading || healthLoading || impactLoading || workflowsLoading;
 
   const queueItems = useMemo(
-    () => buildQueueItems(alertsRaw as any, summaryRaw as any, healthRaw as any),
-    [alertsRaw, summaryRaw, healthRaw]
+    () => buildQueueItems(alertsRaw, summaryRaw, healthRaw, impactRaw, workflowsRaw),
+    [alertsRaw, summaryRaw, healthRaw, impactRaw, workflowsRaw]
   );
 
   const filteredItems = useMemo(() => {
@@ -246,6 +314,8 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/agents/alerts/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/automation/health-alerts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/automation/impact-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/workflows/instances"] });
       toast({ title: "Action executed", description: "The action has been processed." });
     },
     onError: () => {
