@@ -212,34 +212,34 @@ This package contains confidential compliance documentation. Protect accordingly
   }
 
   private async fetchEvidence(orgIds: string[], framework?: string) {
-    const items = await db.query.evidenceItems.findMany({
-      where: inArray(evidenceItems.orgProfileId, orgIds),
-    });
-
-    return items;
+    try {
+      return db.select().from(evidenceItems).where(inArray(evidenceItems.orgProfileId, orgIds));
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch evidence:", e);
+      return [];
+    }
   }
 
   private async fetchPolicies(orgIds: string[], framework?: string) {
-    const allPolicies: any[] = [];
+    try {
+      const allPolicies: any[] = [];
+      for (const orgId of orgIds) {
+        const policyList = await db.select().from(policies).where(eq(policies.orgProfileId, orgId));
+        allPolicies.push(...policyList);
+      }
+      const nullOrgPolicies = await db.select().from(policies).where(sql`${policies.orgProfileId} IS NULL`);
+      allPolicies.push(...nullOrgPolicies);
 
-    for (const orgId of orgIds) {
-      const policyList = await db.query.policies.findMany({
-        where: eq(policies.orgProfileId, orgId),
+      const seen = new Set<string>();
+      return allPolicies.filter(p => {
+        if (seen.has(p.id)) return false;
+        seen.add(p.id);
+        return true;
       });
-      allPolicies.push(...policyList);
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch policies:", e);
+      return [];
     }
-
-    const nullOrgPolicies = await db.query.policies.findMany({
-      where: sql`${policies.orgProfileId} IS NULL`,
-    });
-    allPolicies.push(...nullOrgPolicies);
-
-    const seen = new Set<string>();
-    return allPolicies.filter(p => {
-      if (seen.has(p.id)) return false;
-      seen.add(p.id);
-      return true;
-    });
   }
 
   private async fetchControls(framework?: string) {
@@ -264,59 +264,55 @@ This package contains confidential compliance documentation. Protect accordingly
   }
 
   private async fetchFindings(orgIds: string[], framework?: string) {
-    const allFindings: any[] = [];
-    for (const orgId of orgIds) {
-      const findings = await db.query.auditFindings.findMany({
-        where: eq(auditFindings.orgProfileId, orgId)
+    try {
+      const allFindings: any[] = [];
+      for (const orgId of orgIds) {
+        const findings = await db.select().from(auditFindings).where(eq(auditFindings.orgProfileId, orgId));
+        allFindings.push(...findings);
+      }
+      const seen = new Set<string>();
+      return allFindings.filter(f => {
+        if (seen.has(f.id)) return false;
+        seen.add(f.id);
+        return true;
       });
-      allFindings.push(...findings);
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch findings:", e);
+      return [];
     }
-    const seen = new Set<string>();
-    return allFindings.filter(f => {
-      if (seen.has(f.id)) return false;
-      seen.add(f.id);
-      return true;
-    });
   }
 
   private async fetchTraining(orgIds: string[]) {
-    const allTraining: any[] = [];
-    for (const orgId of orgIds) {
-      const training = await db.query.trainingProgress.findMany({
-        where: eq(trainingProgress.orgProfileId, orgId)
-      });
-      allTraining.push(...training);
+    try {
+      return db.select().from(trainingProgress);
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch training:", e);
+      return [];
     }
-    const seen = new Set<string>();
-    return allTraining.filter(t => {
-      if (seen.has(t.id)) return false;
-      seen.add(t.id);
-      return true;
-    });
   }
 
   private async fetchVendors(orgIds: string[]) {
-    const allVendors: any[] = [];
-    for (const orgId of orgIds) {
-      const vendors = await db.query.vendorRegistry.findMany({
-        where: eq(vendorRegistry.orgProfileId, orgId)
+    try {
+      const allVendors: any[] = [];
+      for (const orgId of orgIds) {
+        const vendors = await db.select().from(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgId));
+        allVendors.push(...vendors);
+      }
+      const seen = new Set<string>();
+      return allVendors.filter(v => {
+        if (seen.has(v.id)) return false;
+        seen.add(v.id);
+        return true;
       });
-      allVendors.push(...vendors);
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch vendors:", e);
+      return [];
     }
-    const seen = new Set<string>();
-    return allVendors.filter(v => {
-      if (seen.has(v.id)) return false;
-      seen.add(v.id);
-      return true;
-    });
   }
 
   private async fetchGovernanceSignoffs(orgIds: string[]) {
     try {
-      const signoffs = await db.query.governanceSignoffs.findMany({
-        where: eq(governanceSignoffs.status, "signed"),
-      });
-      return signoffs;
+      return db.select().from(governanceSignoffs).where(eq(governanceSignoffs.status, "signed"));
     } catch (e) {
       logger.warn("[AuditPackageExporter] Could not fetch governance signoffs:", e);
       return [];
