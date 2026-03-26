@@ -92,10 +92,21 @@ export default function AIAssistant() {
 
  const { data: conversations = [], isLoading: isLoadingConversations } = useQuery<AiConversation[]>({
  queryKey: ["/api/ai-assistant/conversations", { status: sidebarTab }],
- queryFn: () => fetch(`/api/ai-assistant/conversations?status=${sidebarTab}`, { credentials: "include" }).then(r => r.json())});
+ queryFn: async () => {
+   const res = await fetch(`/api/ai-assistant/conversations?status=${sidebarTab}`, { credentials: "include" });
+   if (!res.ok) return [];
+   const data = await res.json();
+   return Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+ }});
 
  const { data: messages = [], isLoading: isLoadingMessages } = useQuery<AiMessage[]>({
  queryKey: ["/api/ai-assistant/conversations", selectedConversationId, "messages"],
+ queryFn: async () => {
+   const res = await fetch(`/api/ai-assistant/conversations/${selectedConversationId}/messages`, { credentials: "include" });
+   if (!res.ok) return [];
+   const data = await res.json();
+   return Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+ },
  enabled: !!selectedConversationId});
 
  const createConversationMutation = useMutation({
