@@ -9,6 +9,7 @@ import sovereignReportingImg from "@/assets/images/sovereign-reporting.png";
 import dsarAutomationImg from "@/assets/images/dsar-automation.png";
 import controlsLibraryImg from "@/assets/images/controls-library.png";
 import privacyVaultImg from "@/assets/images/privacy-vault.png";
+import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
 import {
   ArrowRight, Check, ChevronRight,
   Fingerprint, Network, FileSearch, Lock, ClipboardCheck,
@@ -32,8 +33,8 @@ const features = [
     id: "controls",
     label: "Pre-Built Controls",
     icon: ClipboardCheck,
-    description: "2,000+ controls mapped across 75+ frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.",
-    bullets: ["One control = multiple regulations", "75+ frameworks, one dashboard", "MiCA + GDPR + OCC + NDPA + more"],
+    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.`,
+    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "MiCA + GDPR + OCC + NDPA + more"],
     image: controlsLibraryImg,
   },
   {
@@ -95,18 +96,13 @@ const personas = [
   },
 ];
 
-const stats = [
-  { number: "2,000+", label: "Pre-built controls" },
-  { number: "75+", label: "Regulatory frameworks" },
-  { number: "170+", label: "Integration connectors" },
-  { number: "30+", label: "Blockchain networks" },
-];
+const stats = PLATFORM_STATS_DISPLAY;
 
 const howItWorks = [
   {
     step: "01",
     title: "Connect your systems",
-    description: "170+ integrations pull evidence from your existing tools — cloud, identity, code repos, ticketing. No manual uploads.",
+    description: `${PLATFORM_STATS.integrations} integrations pull evidence from your existing tools — cloud, identity, code repos, ticketing. No manual uploads.`,
     icon: LinkIcon,
   },
   {
@@ -203,7 +199,7 @@ export default function LandingDatabox() {
             <span className="text-gray-500 dark:text-gray-400">Across every jurisdiction.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            Get audit-ready across 75+ frameworks — whether you're navigating MiCA, GDPR, or OCC custody requirements.
+            Get audit-ready across {PLATFORM_STATS.frameworks} frameworks — whether you're navigating MiCA, GDPR, or OCC custody requirements.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button

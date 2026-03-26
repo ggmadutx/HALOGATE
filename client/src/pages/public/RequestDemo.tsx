@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { PLATFORM_STATS } from "@/lib/platform-constants";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -165,7 +166,7 @@ const steps = [
 ];
 
 const trustBadges = [
- { icon: Shield, text: "75+ Frameworks, 2,000+ Controls" },
+ { icon: Shield, text: `${PLATFORM_STATS.frameworks} Frameworks, ${PLATFORM_STATS.controls} Controls` },
  { icon: Lock, text: "Crypto-Shredding & BYOK" },
  { icon: Award, text: "Audit-Ready Evidence" },
 ];

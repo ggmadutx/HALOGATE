@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { PLATFORM_STATS } from "@/lib/platform-constants";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +61,7 @@ const comparisonData: ComparisonCategory[] = [
  icon: Layers,
  rows: [
  { feature: "Total Frameworks", halogate: "75+ frameworks", onetrust: "Multiple", vanta: "15+", drata: "15+", cyberarrow: "50+" },
- { feature: "Control Library", halogate: "2,000+ controls", onetrust: "enterprise", vanta: "~1,000", drata: "~1,000", cyberarrow: "3,000+ risks" },
+ { feature: "Control Library", halogate: `${PLATFORM_STATS.controls} controls`, onetrust: "enterprise", vanta: "~1,000", drata: "~1,000", cyberarrow: "3,000+ risks" },
  { feature: "SOC 2", halogate: "yes", onetrust: "yes", vanta: "yes", drata: "yes", cyberarrow: "yes" },
  { feature: "ISO 27001", halogate: "yes", onetrust: "yes", vanta: "yes", drata: "yes", cyberarrow: "yes" },
  { feature: "GDPR", halogate: "yes", onetrust: "yes", vanta: "yes", drata: "yes", cyberarrow: "yes" },
@@ -167,7 +168,7 @@ const whyChooseHalogate = [
  description: "Replace piecing together GRC + blockchain analytics +"},
  {
  icon: Layers,
- title: "2,000+ Controls Across 75+ Frameworks",
+ title: `${PLATFORM_STATS.controls} Controls Across ${PLATFORM_STATS.frameworks} Frameworks`,
  description: "control library"},
  {
  icon: Zap,

@@ -277,7 +277,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-privacy">Privacy Policy</Link></li>
                   <li><Link href="/terms" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-terms">Terms of Service</Link></li>
                   <li><Link href="/cookie-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-cookies">Cookie Policy</Link></li>
-                  <li><Link href="/subprocessors" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-subprocessors">Subprocessors</Link></li>
+                  <li><Link href="/subprocessor-registry" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-subprocessors">Subprocessors</Link></li>
                   <li><Link href="/ai-transparency" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-ai-transparency">AI Transparency</Link></li>
                 </ul>
               </div>

@@ -2,9 +2,9 @@ import { useParams } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { PublicLayout } from "@/components/public/PublicLayout";
 import { Link } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
+import { PLATFORM_STATS } from "@/lib/platform-constants";
 import {
  Shield,
  Zap,
@@ -20,25 +20,6 @@ import {
  FileText,
  AlertTriangle,
  TrendingUp} from "lucide-react";
-const halogateLogoUrl = "/images/halogate-logo.jpg";
-
-function GradientBackground() {
- return (
- <div className="absolute inset-0 overflow-hidden pointer-events-none"> <div 
- className="absolute inset-0"
- style={{
- background: 'linear-gradient(135deg, hsl(var(--surface-deep)) 0%, hsl(var(--surface-strong)) 50%, hsl(var(--background)) 100%)'
- }}
- /> <div 
- className="absolute inset-0"
- style={{
- backgroundImage: `
- linear-gradient(to right, hsl(var(--foreground) / 0.03) 1px, transparent 1px),
- linear-gradient(to bottom, hsl(var(--foreground) / 0.03) 1px, transparent 1px)
- `,
- backgroundSize: '48px 48px'}}
- /> </div> );
-}
 
 interface IndustryContent {
  title: string;
@@ -78,8 +59,8 @@ const industryContent: Record<string, IndustryContent> = {
  { title: "Multi-Jurisdiction Mapping", description: "Unified compliance view", icon: Building2 },
  ],
  stats: [
- { value: "2,100+", label: "Pre-built controls" },
- { value: "75+", label: "Regulatory frameworks" },
+ { value: PLATFORM_STATS.controls, label: "Pre-built controls" },
+ { value: PLATFORM_STATS.frameworks, label: "Regulatory frameworks" },
  { value: "72hrs", label: "Breach notification" },
  { value: "90%", label: "Automation rate" },
  ],
@@ -110,7 +91,7 @@ const industryContent: Record<string, IndustryContent> = {
  stats: [
  { value: "8", label: "Blockchain demos" },
  { value: "120+", label: "Automated workflows" },
- { value: "325+", label: "Policy templates" },
+ { value: PLATFORM_STATS.policyTemplates, label: "Policy templates" },
  { value: "24/7", label: "Monitoring" },
  ],
  cta: { primary: "Assess Protocol Risks", secondary: "View Smart Contract Demo" }},
@@ -141,7 +122,7 @@ const industryContent: Record<string, IndustryContent> = {
  { value: "100%", label: "Audit trail coverage" },
  { value: "FIPS 140-2", label: "HSM integration" },
  { value: "4hrs", label: "Incident response" },
- { value: "170+", label: "Integrations" },
+ { value: PLATFORM_STATS.integrations, label: "Integrations" },
  ],
  cta: { primary: "Start DORA Assessment", secondary: "Schedule Demo" }},
  dao: {
@@ -200,24 +181,25 @@ const industryContent: Record<string, IndustryContent> = {
  { title: "Continuous Audit Evidence", description: "Automated evidence collection for SOC 2 and ISO", icon: Scale },
  ],
  stats: [
- { value: "2,100+", label: "Pre-built controls" },
- { value: "325+", label: "Policy templates" },
- { value: "170+", label: "Integrations" },
- { value: "75+", label: "Frameworks" },
+ { value: PLATFORM_STATS.controls, label: "Pre-built controls" },
+ { value: PLATFORM_STATS.policyTemplates, label: "Policy templates" },
+ { value: PLATFORM_STATS.integrations, label: "Integrations" },
+ { value: PLATFORM_STATS.frameworks, label: "Frameworks" },
  ],
  cta: { primary: "Start Compliance Assessment", secondary: "Calculate ROI" }}};
 
 export default function IndustryLanding() {
  const { industry } = useParams<{ industry: string }>();
- const { user } = useAuth();
  
  const content = industryContent[industry || "exchange"] || industryContent.exchange;
 
+ const breadcrumbs = [
+  { label: "Industries" },
+  { label: content.title },
+ ];
+
  return (
- <div className="min-h-screen bg-background relative"> <GradientBackground /> <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"> <div className="container flex h-14 items-center justify-between gap-4"> <Link href="/" className="flex items-center gap-2"> <img src={halogateLogoUrl} alt="Halogate" className="h-8 w-8 rounded-md" /> <span className="font-semibold">Halogate</span> </Link> <div className="flex items-center gap-4"> {user ? (
- <Button variant="ghost" size="sm" asChild><Link href="/dashboard">Dashboard</Link></Button> ) : (
- <Button variant="ghost" size="sm" asChild><Link href="/login">Sign In</Link></Button> )}
- <ThemeToggle /> </div> </div> </header> <main className="relative z-10"> <section className="container py-16"> <div className="max-w-4xl mx-auto text-center"> <div className="flex items-center justify-center gap-3 mb-6"> <div className="p-3 rounded-md bg-primary/10"> <content.icon className="h-8 w-8 text-primary" /> </div> </div> <Badge variant="outline" className="mb-4">{content.title}</Badge> <h1 className="text-4xl font-bold mb-4">{content.subtitle}</h1> <p className="text-xl text-muted-foreground mb-8">{content.heroText}</p> <div className="flex gap-4 justify-center flex-wrap"> <Button size="lg" asChild data-testid="button-primary-cta"><Link href="/compliance-gap-assessment"> {content.cta.primary} <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-secondary-cta"><Link href="/roi-calculator">{content.cta.secondary}</Link></Button> </div> </div> </section> <section className="container py-12"> <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"> {content.stats.map((stat, i) => (
+ <PublicLayout breadcrumbs={breadcrumbs}> <main className="relative z-10"> <section className="container py-16"> <div className="max-w-4xl mx-auto text-center"> <div className="flex items-center justify-center gap-3 mb-6"> <div className="p-3 rounded-md bg-primary/10"> <content.icon className="h-8 w-8 text-primary" /> </div> </div> <Badge variant="outline" className="mb-4">{content.title}</Badge> <h1 className="text-4xl font-bold mb-4">{content.subtitle}</h1> <p className="text-xl text-muted-foreground mb-8">{content.heroText}</p> <div className="flex gap-4 justify-center flex-wrap"> <Button size="lg" asChild data-testid="button-primary-cta"><Link href="/compliance-gap-assessment"> {content.cta.primary} <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-secondary-cta"><Link href="/roi-calculator">{content.cta.secondary}</Link></Button> </div> </div> </section> <section className="container py-12"> <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"> {content.stats.map((stat, i) => (
  <Card key={i} className="text-center"> <CardContent className="pt-6"> <div className="text-3xl font-bold text-primary">{stat.value}</div> <div className="text-sm text-muted-foreground">{stat.label}</div> </CardContent> </Card> ))}
  </div> </section> <section className="container py-12"> <div className="max-w-5xl mx-auto"> <h2 className="text-2xl font-bold text-center mb-8">Key Compliance Challenges</h2> <div className="grid md:grid-cols-2 gap-6"> {content.challenges.map((challenge, i) => (
  <Card key={i}> <CardHeader> <div className="flex items-start gap-3"> <AlertTriangle className="h-5 w-5 text-orange-500 mt-0.5" /> <div> <CardTitle className="text-lg">{challenge.title}</CardTitle> <CardDescription className="mt-1">{challenge.description}</CardDescription> </div> </div> </CardHeader> </Card> ))}
@@ -232,5 +214,5 @@ export default function IndustryLanding() {
  </div> </div> </section> <section className="container py-12"> <div className="max-w-5xl mx-auto"> <h2 className="text-2xl font-bold text-center mb-8">How Halogate Helps</h2> <div className="grid md:grid-cols-2 gap-6"> {content.features.map((feature, i) => (
  <Card key={i}> <CardContent className="pt-6"> <div className="flex items-start gap-4"> <div className="p-2 rounded-md bg-primary/10 text-primary"> <feature.icon className="h-5 w-5" /> </div> <div> <h3 className="font-semibold mb-1">{feature.title}</h3> <p className="text-sm text-muted-foreground">{feature.description}</p> </div> </div> </CardContent> </Card> ))}
  </div> </div> </section> <section className="container py-16"> <Card className="max-w-4xl mx-auto"> <CardContent className="pt-8 pb-8"> <div className="text-center"> <h2 className="text-2xl font-bold mb-4">Ready to get compliant?</h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Start with a free compliance gap assessment and</p> <div className="flex gap-4 justify-center flex-wrap"> <Button size="lg" asChild data-testid="button-free-assessment"><Link href="/compliance-gap-assessment"> <FileText className="mr-2 h-4 w-4" /> Free Assessment
- </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-pilot"><Link href="/pilot"> Start 30-Day Pilot <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </div> </CardContent> </Card> </section> </main> </div> );
+ </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-pilot"><Link href="/pilot"> Start 30-Day Pilot <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </div> </div> </CardContent> </Card> </section> </main> </PublicLayout> );
 }

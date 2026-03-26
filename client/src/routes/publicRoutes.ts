@@ -75,7 +75,6 @@ const LicensingFAQ = lazy(() => import("@/pages/public/legal/LicensingFAQ"));
 const InvestorMetrics = lazy(() => import("@/pages/public/InvestorMetrics"));
 const CookiePolicy = lazy(() => import("@/pages/public/legal/CookiePolicy"));
 const SubProcessorRegistry = lazy(() => import("@/pages/public/legal/SubProcessorRegistry"));
-const Subprocessors = lazy(() => import("@/pages/public/legal/Subprocessors"));
 const About = lazy(() => import("@/pages/public/About"));
 const AITransparency = lazy(() => import("@/pages/public/legal/AITransparency"));
 const ComplianceGuide = lazy(() => import("@/pages/public/ComplianceGuide"));
@@ -225,7 +224,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/metrics", component: InvestorMetrics, category: "public" },
   { path: "/cookie-policy", component: CookiePolicy, category: "public" },
   { path: "/subprocessor-registry", component: SubProcessorRegistry, category: "public" },
-  { path: "/subprocessors", component: Subprocessors, category: "public" },
+  { path: "/subprocessors", component: SubProcessorRegistry, category: "public", redirectTo: "/subprocessor-registry" },
   { path: "/about", component: About, category: "public" },
   { path: "/ai-transparency", component: AITransparency, category: "public" },
   { path: "/compliance-guide", component: ComplianceGuide, category: "public" },

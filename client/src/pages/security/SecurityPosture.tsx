@@ -1,10 +1,11 @@
-import { Shield, Lock, Database, Users, Server, FileText, AlertTriangle, RefreshCw, UserCheck, Handshake, Award, Mail, ArrowLeft, Download, ExternalLink, Target, Clock, CheckCircle2, Circle, Loader2, Calendar, TrendingUp, Brain, BarChart3, Zap, Eye, Cloud, MessageCircle, HardDrive, Radio, Key, Wifi, GitBranch } from "lucide-react";
+import { Shield, Lock, Database, Users, Server, FileText, AlertTriangle, RefreshCw, UserCheck, Handshake, Award, Mail, Download, ExternalLink, Target, Clock, CheckCircle2, Circle, Loader2, Calendar, TrendingUp, Brain, BarChart3, Zap, Eye, Cloud, MessageCircle, HardDrive, Radio, Key, Wifi, GitBranch } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { PublicLayout } from "@/components/public/PublicLayout";
 import {
  Table,
  TableBody,
@@ -17,7 +18,6 @@ import {
  AccordionContent,
  AccordionItem,
  AccordionTrigger} from "@/components/ui/accordion";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function SecurityPosture() {
  const sections = [
@@ -99,9 +99,14 @@ export default function SecurityPosture() {
  }
  };
 
+ const breadcrumbs = [
+  { label: "Security" },
+  { label: "Security & Privacy Posture" },
+ ];
+
  return (
- <div className="min-h-screen bg-background"> <header className="sticky top-0 z-50 border-b bg-background/98 backdrop-blur-md shadow-sm"> <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 px-6 py-4"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" asChild className="hover:bg-primary/10" data-testid="button-back-home" aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="font-bold text-xl">Security & Privacy Posture</h1> <p className="text-xs text-muted-foreground font-medium">External Document v1.1</p> </div> </div> <div className="flex items-center gap-3"> <ThemeToggle /> <Button variant="outline" size="sm" className="gap-2 font-semibold border-2" asChild data-testid="button-download-posture"><a href="/security-privacy-posture.md" download="Halogate-Security-Privacy-Posture.md"> <Download className="h-4 w-4" /> Download
- </a></Button> </div> </div> </header> <div className="max-w-7xl mx-auto p-6 md:p-10"> <div className="grid grid-cols-1 lg:grid-cols-4 gap-10"> <aside className="hidden lg:block"> <Card className="sticky top-28 border-2 shadow-md"> <CardHeader className="pb-4 bg-gradient-to-br from-primary/5 to-transparent"> <CardTitle className="text-sm font-bold uppercase tracking-wide">Contents</CardTitle> </CardHeader> <CardContent className="p-0"> <ScrollArea className="h-[calc(100vh-220px)]"> <nav className="space-y-1 p-4 pt-0"> {sections.map((section) => (
+ <PublicLayout breadcrumbs={breadcrumbs}> <div className="max-w-7xl mx-auto p-6 md:p-10"> <div className="flex items-center justify-between mb-8"> <div> <h1 className="font-bold text-xl">Security & Privacy Posture</h1> <p className="text-xs text-muted-foreground font-medium">External Document v1.1</p> </div> <Button variant="outline" size="sm" className="gap-2 font-semibold border-2" asChild data-testid="button-download-posture"><a href="/security-privacy-posture.md" download="Halogate-Security-Privacy-Posture.md"> <Download className="h-4 w-4" /> Download
+ </a></Button> </div> <div className="grid grid-cols-1 lg:grid-cols-4 gap-10"> <aside className="hidden lg:block"> <Card className="sticky top-28 border-2 shadow-md"> <CardHeader className="pb-4 bg-gradient-to-br from-primary/5 to-transparent"> <CardTitle className="text-sm font-bold uppercase tracking-wide">Contents</CardTitle> </CardHeader> <CardContent className="p-0"> <ScrollArea className="h-[calc(100vh-220px)]"> <nav className="space-y-1 p-4 pt-0"> {sections.map((section) => (
  <a
  key={section.id}
  href={`#${section.id}`}
@@ -214,5 +219,5 @@ export default function SecurityPosture() {
  We do not claim that using our platform automatically makes customers compliant. Compliance requires customer action 
  and is a shared responsibility. Our platform supports 21 frameworks with 2K+ pre-built controls.
  </p> </div> </CardContent> </Card> </section> <section id="contact"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Mail className="h-5 w-5" /> 13. Contact Information
- </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-3 gap-6"> <div> <h4 className="font-medium mb-2">Security Issues</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">Privacy Inquiries</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">General Questions</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> </div> </CardContent> </Card> </section> <div className="text-center text-sm text-muted-foreground pb-8"> <p>Document Version 1.2 | Last Updated: March 8, 2026</p> <p className="mt-1">For the most current version, please contact support@halogate.io</p> </div> </main> </div> </div> </div> );
+ </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-3 gap-6"> <div> <h4 className="font-medium mb-2">Security Issues</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">Privacy Inquiries</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">General Questions</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> </div> </CardContent> </Card> </section> <div className="text-center text-sm text-muted-foreground pb-8"> <p>Document Version 1.2 | Last Updated: March 8, 2026</p> <p className="mt-1">For the most current version, please contact support@halogate.io</p> </div> </main> </div> </div> </PublicLayout> );
 }
