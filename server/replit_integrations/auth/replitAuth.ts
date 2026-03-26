@@ -227,8 +227,8 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       name: identity.name,
       claims: { sub: "dev-user-1", first_name: identity.firstName, last_name: identity.lastName },
       role: devRole,
-      orgId: "dev-org-1",
-      orgProfileId: "dev-org-profile-1",
+      orgId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+      orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
       expires_at: Math.floor(Date.now() / 1000) + 86400,
     };
     return next();

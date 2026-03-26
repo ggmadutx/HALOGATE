@@ -761,8 +761,8 @@ export async function registerRoutes(
         firstName: identity.firstName,
         lastName: identity.lastName,
         role: devRole,
-        orgId: "dev-org-1",
-        orgProfileId: "dev-org-profile-1",
+        orgId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+        orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
         permissions: ["audit", "operations", "billing", "partners", "security"],
         platformStaffRole: devRole === "halogate_admin" ? "super_admin" : undefined,
       });
