@@ -21,7 +21,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Helmet } from "react-helmet";
 
 interface DataQualityCategory {
   name: string;
@@ -183,10 +182,6 @@ export default function ValidationDashboard() {
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
-      <Helmet>
-        <title>Validation & Scoring Dashboard | Halogate</title>
-        <meta name="description" content="Monitor compliance scoring, data quality, and maturity level for your organization." />
-      </Helmet>
 
       <div className="flex items-center justify-between">
         <div>

@@ -21,7 +21,7 @@ import {
   Briefcase,
   Layers,
   Activity,
-  Balance,
+  Scale,
   ShieldCheck,
   Bell,
   BarChart3,
@@ -126,7 +126,7 @@ export default function InsightCSuiteNegligence() {
           <Card className="border-teal-500/20 bg-teal-500/5">
             <CardContent className="py-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <Balance className="h-5 w-5 text-teal-500" /> The Jurisprudential Shift
+                <Scale className="h-5 w-5 text-teal-500" /> The Jurisprudential Shift
               </h4>
               <p className="text-gray-700 dark:text-gray-300 italic text-lg leading-relaxed">
                 "In a modern regulatory environment, the absence of knowledge is not a defense; it is a primary indicator of a systemic failure in the duty of inquiry."
