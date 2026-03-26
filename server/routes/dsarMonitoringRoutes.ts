@@ -1,5 +1,4 @@
 import type { Express, Request, Response } from "express";
-import PDFDocument from "pdfkit";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
@@ -7,18 +6,18 @@ import { logger } from "../logger";
 import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { cache } from "../lib/cache";
-import { getSecureOrgProfileId, getSecureOrgProfileIdFromDb, getOrgProfileIdWithAdminOverride } from "../lib/secureOrgProfile";
+import { getSecureOrgProfileId, getSecureOrgProfileIdFromDb } from "../lib/secureOrgProfile";
 import { z } from "zod";
 import { db } from "../db";
 import { eq, and, or, desc, sql, ne, count } from "drizzle-orm";
-import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
+import { createPaginatedResponse } from "../security/inputValidation";
 import { insertAiAssessmentSchema, insertAiGovernancePolicySchema, insertAiRiskAssessmentSchema, insertAiSystemSchema, insertBiasTestSchema, insertBlockchainIntegrationSchema, insertCmsBannerConfigurationSchema, insertCmsConsentPolicySchema, insertCmsConsentRecordSchema, insertCmsCookieCategorySchema, insertComplianceEventSchema, insertComplianceReminderSchema, insertDashboardExportSchema, insertModuleDataProcessingAgreementSchema, insertModuleVendorAssessmentSchema, insertModuleVendorSchema, insertTrainingDatasetSchema, insertWalletProfileSchema } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { validateAIInput } from "../services/aiOutputValidationService";
 import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { aiConversations, aiMessages } from "@shared/schema";
-import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
+import { enforceUsageLimit } from "../middleware/usageLimits";
 import { perUserRateLimiter } from "../middleware/userRateLimiter";
 import { strictRateLimiter } from "../middleware/security";
 import { asyncHandler } from "../asyncHandler";
@@ -2304,108 +2303,55 @@ app.post("/api/gap-assessment/generate-pdf",
     const lightGray = "#F3F4F6";
     const generatedAt = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-    const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {
-      const doc = new PDFDocument({ size: "A4", margins: { top: 50, bottom: 50, left: 50, right: 50 } });
-      const chunks: Buffer[] = [];
-      doc.on("data", (c: Buffer) => chunks.push(c));
-      doc.on("end", () => resolve(Buffer.concat(chunks)));
-      doc.on("error", reject);
+    const pdfUtils = await import("../lib/pdfUtils");
 
-      const pageWidth = doc.page.width;
-
-      // Header
-      doc.rect(0, 0, pageWidth, 60).fill(navy);
-      doc.font("Helvetica-Bold").fontSize(16).fillColor("#FFFFFF");
-      doc.text("HALOGATE", 50, 16);
-      doc.font("Helvetica").fontSize(9).fillColor("#FFFFFF");
-      doc.text(`Compliance Gap Assessment  ·  ${generatedAt}`, 50, 37, { width: pageWidth - 100, align: "right" });
-
-      // Title
-      doc.font("Helvetica-Bold").fontSize(20).fillColor(navy);
-      doc.text("Compliance Gap Assessment Report", 50, 80);
-      if (answers.companyName) {
-        doc.font("Helvetica").fontSize(11).fillColor(gray);
-        doc.text(answers.companyName, 50, 106);
-      }
-
-      // Score summary box
-      let y = 130;
-      doc.rect(50, y, pageWidth - 100, 80).fill(lightGray);
-
-      const scoreColor = gapScore >= 70 ? green : gapScore >= 40 ? amber : red;
-      const riskColor = riskScore <= 30 ? green : riskScore <= 60 ? amber : red;
-
-      doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
-      doc.text("GAP SCORE", 70, y + 12);
-      doc.font("Helvetica-Bold").fontSize(28).fillColor(scoreColor);
-      doc.text(`${gapScore}%`, 70, y + 26);
-
-      doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
-      doc.text("RISK SCORE", 220, y + 12);
-      doc.font("Helvetica-Bold").fontSize(28).fillColor(riskColor);
-      doc.text(`${riskScore}%`, 220, y + 26);
-
-      if (potentialPenalty) {
-        doc.font("Helvetica-Bold").fontSize(10).fillColor(navy);
-        doc.text("EST. PENALTY EXPOSURE", 370, y + 12, { width: 150 });
-        doc.font("Helvetica-Bold").fontSize(16).fillColor(red);
-        doc.text(`€${(potentialPenalty / 1_000_000).toFixed(1)}M`, 370, y + 30);
-      }
-
-      const regulationsList = answers.regulations?.join(", ") || "Not specified";
-      doc.font("Helvetica").fontSize(8).fillColor(gray);
-      doc.text(`Regulations assessed: ${regulationsList}`, 70, y + 62, { width: pageWidth - 140 });
-
-      y += 100;
-
-      // Gaps table
-      doc.font("Helvetica-Bold").fontSize(12).fillColor(navy);
-      doc.text("Gap Analysis Findings", 50, y);
-      y += 20;
-
-      const criticalGaps = gaps.filter((g: any) => g.priority === "critical" || g.priority === "high");
-      const otherGaps = gaps.filter((g: any) => g.priority !== "critical" && g.priority !== "high");
-      const orderedGaps = [...criticalGaps, ...otherGaps];
-
-      for (const gap of orderedGaps) {
-        if (y > doc.page.height - 120) {
-          doc.addPage();
-          y = 50;
-        }
-
-        const rowColor = gap.priority === "critical" ? "#FEF2F2" : gap.priority === "high" ? "#FFFBEB" : lightGray;
-        const borderColor = gap.priority === "critical" ? red : gap.priority === "high" ? amber : "#D1D5DB";
-
-        doc.rect(50, y, pageWidth - 100, 68).fill(rowColor);
-        doc.rect(50, y, 4, 68).fill(borderColor);
-
-        doc.font("Helvetica-Bold").fontSize(9).fillColor(navy);
-        doc.text(gap.category, 62, y + 8, { width: 200 });
-        doc.font("Helvetica").fontSize(8).fillColor(gray);
-        doc.text(`Priority: ${gap.priority}  ·  Effort: ${gap.estimatedEffort}`, pageWidth - 200, y + 8, { width: 138, align: "right" });
-
-        doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
-        doc.text(`Issue: ${gap.issue}`, 62, y + 22, { width: pageWidth - 130 });
-        doc.font("Helvetica-Bold").fontSize(8).fillColor(navy);
-        doc.text("Recommendation: ", 62, y + 36);
-        doc.font("Helvetica").fontSize(8).fillColor("#1F2937");
-        doc.text(gap.recommendation, 62 + doc.widthOfString("Recommendation: "), y + 36, { width: pageWidth - 130 - doc.widthOfString("Recommendation: ") });
-        doc.font("Helvetica").fontSize(7).fillColor(gray);
-        doc.text(`Status: ${gap.status}`, 62, y + 56);
-
-        y += 76;
-      }
-
-      // Footer
-      const footerY = doc.page.height - 48;
-      doc.moveTo(50, footerY).lineTo(pageWidth - 50, footerY).lineWidth(0.5).strokeColor("#D1D5DB").stroke();
-      doc.font("Helvetica").fontSize(8).fillColor(gray);
-      doc.text("HALOGATE  ·  Privacy Compliance Platform  ·  CONFIDENTIAL", 50, footerY + 8, { width: pageWidth - 100, align: "center" });
-      doc.font("Helvetica-Bold").fontSize(7).fillColor(amber);
-      doc.text("◆  CONFIDENTIAL  ◆", 50, footerY + 22, { width: pageWidth - 100, align: "center" });
-
-      doc.end();
+    const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+      title: 'Compliance Gap Assessment Report',
+      subtitle: answers.companyName || undefined,
+      classification: 'confidential',
+      size: 'A4',
     });
+
+    pdfUtils.drawCoverPage(ctx, {
+      title: 'Compliance Gap Assessment Report',
+      subtitle: answers.companyName || undefined,
+    });
+
+    pdfUtils.drawSectionHeading(ctx, 'Score Summary', 1);
+    const scoreLabel = gapScore >= 70 ? 'Low Risk' : gapScore >= 40 ? 'Medium Risk' : 'High Risk';
+    const riskLabel = riskScore <= 30 ? 'Low' : riskScore <= 60 ? 'Medium' : 'High';
+    const regulationsList = answers.regulations?.join(", ") || "Not specified";
+    const summaryRows: { label: string; value: string }[] = [
+      { label: 'Gap Score', value: `${gapScore}% (${scoreLabel})` },
+      { label: 'Risk Score', value: `${riskScore}% (${riskLabel})` },
+    ];
+    if (potentialPenalty) {
+      summaryRows.push({ label: 'Est. Penalty Exposure', value: `€${(potentialPenalty / 1_000_000).toFixed(1)}M` });
+    }
+    summaryRows.push({ label: 'Regulations Assessed', value: regulationsList });
+    pdfUtils.drawKeyValueTable(ctx, summaryRows);
+    ctx.y += 8;
+
+    pdfUtils.drawSectionHeading(ctx, 'Gap Analysis Findings', 1);
+    const criticalGaps = gaps.filter((g: any) => g.priority === "critical" || g.priority === "high");
+    const otherGaps = gaps.filter((g: any) => g.priority !== "critical" && g.priority !== "high");
+    const orderedGaps = [...criticalGaps, ...otherGaps];
+
+    const cw = ctx.contentWidth;
+    pdfUtils.drawTable(ctx,
+      ['Category', 'Priority', 'Issue', 'Recommendation', 'Status'],
+      orderedGaps.map((gap: any) => [
+        gap.category || '',
+        `${gap.priority || ''} / ${gap.estimatedEffort || ''}`,
+        gap.issue || '',
+        gap.recommendation || '',
+        gap.status || '',
+      ]),
+      [cw * 0.18, cw * 0.14, cw * 0.26, cw * 0.28, cw * 0.14],
+    );
+
+    pdfUtils.finalizePdf(ctx);
+    const pdfBuffer = await pdfPromise;
 
     const safeDate = new Date().toISOString().split("T")[0];
     res.setHeader("Content-Type", "application/pdf");

@@ -617,124 +617,9 @@ export const operationsManualService = new OperationsManualService();
 import { Router, Request, Response } from "express";
 import fs from "fs";
 import path from "path";
-import PDFDocument from "pdfkit";
 import { logger } from "../logger";
 
 const MANUAL_PATH = path.join(process.cwd(), "docs", "operations-manual-v1.0.md");
-
-function parseMarkdownToPDF(markdown: string, doc: InstanceType<typeof PDFDocument>): void {
-  const lines = markdown.split("\n");
-  let inCodeBlock = false;
-  let inTable = false;
-  
-  for (const line of lines) {
-    if (line.startsWith("```")) {
-      inCodeBlock = !inCodeBlock;
-      if (inCodeBlock) {
-        doc.font("Courier").fontSize(9);
-      } else {
-        doc.font("Helvetica").fontSize(11);
-      }
-      continue;
-    }
-    
-    if (inCodeBlock) {
-      doc.text(line, { indent: 20 });
-      continue;
-    }
-    
-    if (line.startsWith("# ")) {
-      doc.addPage();
-      doc.font("Helvetica-Bold").fontSize(24);
-      doc.text(line.substring(2), { align: "center" });
-      doc.moveDown(2);
-      doc.font("Helvetica").fontSize(11);
-      continue;
-    }
-    
-    if (line.startsWith("## ")) {
-      doc.moveDown();
-      doc.font("Helvetica-Bold").fontSize(18);
-      doc.text(line.substring(3));
-      doc.moveDown(0.5);
-      doc.font("Helvetica").fontSize(11);
-      continue;
-    }
-    
-    if (line.startsWith("### ")) {
-      doc.moveDown(0.5);
-      doc.font("Helvetica-Bold").fontSize(14);
-      doc.text(line.substring(4));
-      doc.moveDown(0.3);
-      doc.font("Helvetica").fontSize(11);
-      continue;
-    }
-    
-    if (line.startsWith("**") && line.endsWith("**")) {
-      doc.font("Helvetica-Bold").fontSize(11);
-      doc.text(line.replace(/\*\*/g, ""));
-      doc.font("Helvetica").fontSize(11);
-      continue;
-    }
-    
-    if (line.startsWith("| ") && line.endsWith(" |")) {
-      if (!inTable) {
-        inTable = true;
-        const headers = line.split("|").filter(c => c.trim()).map(c => c.trim());
-        doc.font("Helvetica-Bold").fontSize(10);
-        doc.text(headers.join("  |  "), { indent: 10 });
-        doc.font("Helvetica").fontSize(10);
-        continue;
-      }
-      if (line.includes("---")) {
-        doc.text("-".repeat(60), { indent: 10 });
-        continue;
-      }
-      const cells = line.split("|").filter(c => c.trim()).map(c => c.trim());
-      doc.text(cells.join("  |  "), { indent: 10 });
-      continue;
-    } else if (inTable && !line.startsWith("|")) {
-      inTable = false;
-      doc.fontSize(11);
-      doc.moveDown(0.5);
-    }
-    
-    if (line.startsWith("- ") || line.startsWith("* ")) {
-      doc.text("  " + line, { indent: 15 });
-      continue;
-    }
-    
-    if (line.match(/^\d+\. /)) {
-      doc.text(line, { indent: 15 });
-      continue;
-    }
-    
-    if (line.startsWith("> ")) {
-      doc.font("Helvetica-Oblique").fontSize(10);
-      doc.text(line.substring(2), { indent: 30 });
-      doc.font("Helvetica").fontSize(11);
-      continue;
-    }
-    
-    if (line === "---") {
-      doc.moveDown();
-      continue;
-    }
-    
-    if (line.trim() === "") {
-      doc.moveDown(0.3);
-      continue;
-    }
-    
-    let cleanLine = line
-      .replace(/\*\*([^*]+)\*\*/g, "$1")
-      .replace(/\*([^*]+)\*/g, "$1")
-      .replace(/`([^`]+)`/g, "$1")
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-    
-    doc.text(cleanLine);
-  }
-}
 
 export const operationsManualRouter = Router();
 
@@ -747,82 +632,51 @@ operationsManualRouter.get("/download", async (_req: Request, res: Response) => 
     
     const markdown = fs.readFileSync(MANUAL_PATH, "utf-8");
     
-    const doc = new PDFDocument({
-      size: "LETTER",
-      margins: { top: 50, bottom: 50, left: 50, right: 50 },
-      info: {
-        Title: "Halogate Admin Portal Operations Manual",
-        Author: "Halogate Platform Operations",
-        Subject: "Operations Manual for Platform Staff",
-        Keywords: "halogate, operations, manual, admin, portal",
-        CreationDate: new Date(),
-      },
+    const pdfUtils = await import("../lib/pdfUtils");
+
+    const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+      title: 'Admin Portal Operations Manual',
+      version: 'v1.0',
+      effectiveDate: 'December 2025',
+      classification: 'confidential',
+      size: 'LETTER',
     });
-    
+
+    pdfUtils.drawCoverPage(ctx, {
+      title: 'Admin Portal Operations Manual',
+      version: 'v1.0',
+      effectiveDate: 'December 2025',
+    });
+
+    pdfUtils.drawSectionHeading(ctx, 'Table of Contents', 1);
+    const tocItems = [
+      "1. Introduction", "2. Platform Overview", "3. Roles and Responsibilities",
+      "4. Daily Operations", "5. Client Onboarding", "6. Team Invitation Management",
+      "7. Helpdesk Operations", "8. Tenant Health Monitoring",
+      "9. Platform Monitoring (Morning Pulse)", "10. KMS Management",
+      "11. Reseller Partner Operations", "12. Customer Assistance Policies",
+      "13. Escalation Procedures", "14. Incident Response",
+      "15. Security Protocols", "16. Maintenance Procedures", "17. Appendices",
+    ];
+    for (const item of tocItems) {
+      pdfUtils.drawParagraph(ctx, item, 9);
+    }
+
+    pdfUtils.newPage(ctx);
+    pdfUtils.renderMarkdownContent(ctx, markdown);
+
+    pdfUtils.newPage(ctx);
+    pdfUtils.drawSectionHeading(ctx, 'End of Document', 1);
+    pdfUtils.drawParagraph(ctx, 'This manual is confidential and intended for Halogate platform staff only.', 9);
+    pdfUtils.drawParagraph(ctx, 'Do not distribute externally.', 9);
+
+    pdfUtils.finalizePdf(ctx);
+    const pdfBuffer = await pdfPromise;
+
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", 'attachment; filename="Halogate-Operations-Manual-v1.0.pdf"');
-    
-    doc.pipe(res);
-    
-    doc.font("Helvetica-Bold").fontSize(32);
-    doc.moveDown(8);
-    doc.text("HALOGATE", { align: "center" });
-    doc.fontSize(24);
-    doc.text("Admin Portal", { align: "center" });
-    doc.text("Operations Manual", { align: "center" });
-    doc.moveDown(4);
-    doc.font("Helvetica").fontSize(14);
-    doc.text("Version 1.0", { align: "center" });
-    doc.text("December 2025", { align: "center" });
-    doc.moveDown(8);
-    doc.fontSize(10);
-    doc.text("CONFIDENTIAL - Internal Use Only", { align: "center" });
-    
-    doc.addPage();
-    doc.font("Helvetica-Bold").fontSize(18);
-    doc.text("Table of Contents", { align: "center" });
-    doc.moveDown(2);
-    doc.font("Helvetica").fontSize(11);
-    
-    const tocItems = [
-      "1. Introduction",
-      "2. Platform Overview",
-      "3. Roles and Responsibilities",
-      "4. Daily Operations",
-      "5. Client Onboarding",
-      "6. Team Invitation Management",
-      "7. Helpdesk Operations",
-      "8. Tenant Health Monitoring",
-      "9. Platform Monitoring (Morning Pulse)",
-      "10. KMS Management",
-      "11. Reseller Partner Operations",
-      "12. Customer Assistance Policies",
-      "13. Escalation Procedures",
-      "14. Incident Response",
-      "15. Security Protocols",
-      "16. Maintenance Procedures",
-      "17. Appendices",
-    ];
-    
-    for (const item of tocItems) {
-      doc.text(item, { indent: 30 });
-      doc.moveDown(0.5);
-    }
-    
-    parseMarkdownToPDF(markdown, doc);
-    
-    doc.addPage();
-    doc.font("Helvetica-Bold").fontSize(14);
-    doc.moveDown(15);
-    doc.text("End of Document", { align: "center" });
-    doc.moveDown(2);
-    doc.font("Helvetica").fontSize(10);
-    doc.text("This manual is confidential and intended for Halogate platform staff only.", { align: "center" });
-    doc.text("Do not distribute externally.", { align: "center" });
-    doc.moveDown(2);
-    doc.text(`Generated: ${new Date().toISOString()}`, { align: "center" });
-    
-    doc.end();
+    res.setHeader("Content-Length", pdfBuffer.length);
+    res.send(pdfBuffer);
     
     logger.info("[OperationsManual] PDF download requested");
   } catch (error) {

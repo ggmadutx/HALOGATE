@@ -1,9 +1,7 @@
 import { db } from "../db";
 import { micaAssessmentSessions, type MicaAssessmentSession, type InsertMicaAssessmentSession } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import crypto from "crypto";
-import PDFDocument from "pdfkit";
-import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../documents/pdfBranding";
 
 export interface StepData {
   stepId: number;
@@ -475,70 +473,46 @@ export class MicaComplianceService {
   }
 
   private async generatePDFCertificate(session: MicaAssessmentSession): Promise<Buffer> {
-    return new Promise((resolve, reject) => {
-      const doc = new PDFDocument({ size: 'A4', margin: 50 });
-      const chunks: Buffer[] = [];
-      const pageWidth = 595.28;
-      const pageHeight = 841.89;
+    const pdfUtils = await import("../lib/pdfUtils");
 
-      doc.on('data', (chunk) => chunks.push(chunk));
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
+    const certificate = session.certificate as Record<string, any> || {};
+    const score = session.readinessScore || 0;
+    const details = ENTITY_DETAILS[session.entityType as keyof typeof ENTITY_DETAILS] || ENTITY_DETAILS.CASP;
+    const statusText = score >= 80 ? 'READY' : score >= 60 ? 'CONDITIONAL' : 'NOT READY';
 
-      const certificate = session.certificate as Record<string, any> || {};
-      const score = session.readinessScore || 0;
-      const details = ENTITY_DETAILS[session.entityType as keyof typeof ENTITY_DETAILS] || ENTITY_DETAILS.CASP;
-
-      drawCertificateBorder(doc, pageWidth, pageHeight);
-      const afterHeader = drawHalogateHeader(doc, pageWidth, 50, { useImage: true });
-
-      doc.y = afterHeader + 20;
-      doc.fontSize(24).fillColor(HALOGATE_COLORS.deepNavy).text('MiCA Readiness Certificate', { align: 'center' });
-      doc.moveDown();
-      doc.fontSize(12).fillColor(HALOGATE_COLORS.lightGray).text('EU Markets in Crypto-Assets Regulation Compliance Assessment', { align: 'center' });
-      doc.moveDown(2);
-
-      doc.rect(50, doc.y, 495, 2).fill(HALOGATE_COLORS.teal);
-      doc.moveDown();
-
-      doc.fontSize(16).fillColor(HALOGATE_COLORS.deepNavy).text(`Certificate No: ${certificate.certificateNumber || 'PENDING'}`, { align: 'center' });
-      doc.moveDown(2);
-
-      doc.fontSize(14).fillColor('#374151').text('This certifies that', { align: 'center' });
-      doc.moveDown(0.5);
-      doc.fontSize(20).fillColor(HALOGATE_COLORS.deepNavy).text(session.entityName || 'Demo Entity', { align: 'center' });
-      doc.moveDown(0.5);
-      doc.fontSize(12).fillColor(HALOGATE_COLORS.lightGray).text(`Entity Type: ${details.fullName}`, { align: 'center' });
-      doc.moveDown(2);
-
-      doc.fontSize(14).fillColor('#374151').text('has completed the MiCA Authorization Readiness Assessment');
-      doc.moveDown();
-      doc.fontSize(12).text(`with a readiness score of ${score}%`);
-      doc.moveDown(2);
-
-      doc.fontSize(14).fillColor(HALOGATE_COLORS.deepNavy).text('Assessment Summary', { underline: true });
-      doc.moveDown(0.5);
-      doc.fontSize(11).fillColor('#374151');
-      doc.text(`Session ID: ${session.id}`);
-      doc.text(`Assessment Date: ${new Date(session.createdAt!).toLocaleDateString()}`);
-      doc.text(`Status: ${score >= 80 ? 'READY' : score >= 60 ? 'CONDITIONAL' : 'NOT READY'}`);
-      doc.text(`Completed Steps: ${Object.keys(session.completedSteps || {}).length}/8`);
-      doc.moveDown();
-
-      if (session.evidenceHash) {
-        doc.fontSize(10).fillColor(HALOGATE_COLORS.lightGray).text(`Evidence Hash: ${session.evidenceHash.substring(0, 32)}...`);
-      }
-      if (session.merkleRoot) {
-        doc.text(`Merkle Root: ${session.merkleRoot.substring(0, 32)}...`);
-      }
-
-      drawCertificateFooter(doc, pageWidth, pageHeight, {
-        certificateId: certificate.certificateNumber || session.id,
-        verifyUrl: `https://verify.halogate.io/mica/${session.id}`
-      });
-
-      doc.end();
+    const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+      title: 'MiCA Readiness Certificate',
+      subtitle: 'EU Markets in Crypto-Assets Regulation Compliance Assessment',
+      classification: 'confidential',
+      size: 'A4',
     });
+
+    pdfUtils.drawCoverPage(ctx, {
+      title: 'MiCA Readiness Certificate',
+      subtitle: 'EU Markets in Crypto-Assets Regulation Compliance Assessment',
+      orgName: session.entityName || 'Demo Entity',
+    });
+
+    pdfUtils.drawKeyValueTable(ctx, [
+      { label: 'Certificate No', value: certificate.certificateNumber || 'PENDING' },
+      { label: 'Entity Name', value: session.entityName || 'Demo Entity' },
+      { label: 'Entity Type', value: details.fullName },
+      { label: 'Readiness Score', value: `${score}%` },
+      { label: 'Status', value: statusText },
+    ]);
+    ctx.y += 8;
+
+    pdfUtils.drawSectionHeading(ctx, 'Assessment Summary', 1);
+    pdfUtils.drawKeyValueTable(ctx, [
+      { label: 'Session ID', value: session.id },
+      { label: 'Assessment Date', value: new Date(session.createdAt!).toLocaleDateString() },
+      { label: 'Completed Steps', value: `${Object.keys(session.completedSteps || {}).length}/8` },
+      ...(session.evidenceHash ? [{ label: 'Evidence Hash', value: session.evidenceHash.substring(0, 32) + '...' }] : []),
+      ...(session.merkleRoot ? [{ label: 'Merkle Root', value: session.merkleRoot.substring(0, 32) + '...' }] : []),
+    ]);
+
+    pdfUtils.finalizePdf(ctx);
+    return pdfPromise;
   }
 }
 

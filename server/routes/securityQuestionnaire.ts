@@ -988,80 +988,69 @@ export function registerSecurityQuestionnaireRoutes(app: Express): void {
     try {
       const isBlockchainFocused = req.query.blockchain === 'true';
       const { questionnairesSections } = await import("@shared/questionnaire-data");
+      const pdfUtils = await import("../lib/pdfUtils");
 
-      const doc = new PDFDocument({ margin: 50 });
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="security-questionnaire-template.pdf"');
-      doc.pipe(res);
+      const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+        title: 'Security Questionnaire',
+        subtitle: 'Complete this questionnaire to assess your security and privacy posture',
+        classification: 'confidential',
+        size: 'A4',
+      });
 
-      const pageWidth = 595.28;
-      const pageHeight = 841.89;
-      const headerEndY = drawHalogateHeader(doc, pageWidth, 30, { useImage: true });
-      doc.y = headerEndY + 10;
-      doc.fontSize(18).font('Helvetica-Bold').fillColor(HALOGATE_COLORS.deepNavy).text('Security Questionnaire', { align: 'center' });
-      doc.moveDown(0.5);
-      doc.fontSize(11).font('Helvetica').fillColor('#666').text('Complete this questionnaire to assess your security and privacy posture', { align: 'center' });
-      doc.moveDown();
+      pdfUtils.drawCoverPage(ctx, {
+        title: 'Security Questionnaire',
+        subtitle: 'Complete this questionnaire to assess your security and privacy posture',
+      });
 
-      doc.fillColor('#000').fontSize(12).font('Helvetica-Bold').text('Instructions:');
-      doc.fontSize(10).font('Helvetica');
-      doc.text('1. Complete all sections relevant to your organization');
-      doc.text('2. For each question, select the option that best describes your current state');
-      doc.text('3. Upload the completed form through the Halogate portal');
-      doc.moveDown();
+      pdfUtils.drawSectionHeading(ctx, 'Instructions', 1);
+      pdfUtils.drawNumberedItem(ctx, '1', 'Complete all sections relevant to your organization');
+      pdfUtils.drawNumberedItem(ctx, '2', 'For each question, select the option that best describes your current state');
+      pdfUtils.drawNumberedItem(ctx, '3', 'Upload the completed form through the Halogate portal');
+      ctx.y += 6;
 
-      doc.fontSize(14).font('Helvetica-Bold').text('Organization Details');
-      doc.moveDown(0.5);
-      doc.fontSize(10).font('Helvetica');
-      doc.text('Company Name: _________________________________________________');
-      doc.moveDown(0.3);
-      doc.text('Contact Person: ________________________________________________');
-      doc.moveDown(0.3);
-      doc.text('Email: _________________________________________________________');
-      doc.moveDown(0.3);
-      doc.text('Date: __________________________________________________________');
-      doc.moveDown();
+      pdfUtils.drawSectionHeading(ctx, 'Organization Details', 1);
+      pdfUtils.drawParagraph(ctx, 'Company Name: _________________________________________________', 10);
+      pdfUtils.drawParagraph(ctx, 'Contact Person: ________________________________________________', 10);
+      pdfUtils.drawParagraph(ctx, 'Email: _________________________________________________________', 10);
+      pdfUtils.drawParagraph(ctx, 'Date: __________________________________________________________', 10);
 
       for (const section of questionnairesSections) {
-        if (section.id === 'blockchain_security' && !isBlockchainFocused) {
-          continue;
-        }
+        if (section.id === 'blockchain_security' && !isBlockchainFocused) continue;
 
-        doc.addPage();
-        doc.fontSize(16).font('Helvetica-Bold').text(section.title);
-        doc.fontSize(10).font('Helvetica').fillColor('#666').text(section.description);
-        doc.fillColor('#000').moveDown();
+        pdfUtils.newPage(ctx);
+        pdfUtils.drawSectionHeading(ctx, section.title, 1);
+        pdfUtils.drawParagraph(ctx, section.description, 9);
+        ctx.y += 4;
 
         for (const question of section.questions) {
           if (question.blockchainOnly && !isBlockchainFocused) continue;
 
-          doc.fontSize(11).font('Helvetica-Bold').text(question.question);
-          doc.moveDown(0.3);
-
+          pdfUtils.checkPageBreak(ctx, 30);
+          pdfUtils.drawSectionHeading(ctx, question.question, 3);
           if (question.options) {
-            doc.fontSize(10).font('Helvetica');
             for (const option of question.options) {
-              doc.text(`  [ ] ${option.label}`);
+              pdfUtils.drawParagraph(ctx, `  [ ] ${option.label}`, 9);
             }
           } else if (question.type === 'boolean') {
-            doc.fontSize(10).font('Helvetica');
-            doc.text('  [ ] Yes    [ ] No');
+            pdfUtils.drawParagraph(ctx, '  [ ] Yes    [ ] No', 9);
           } else if (question.type === 'text') {
-            doc.text('  _______________________________________________________________');
+            pdfUtils.drawParagraph(ctx, '  _______________________________________________________________', 9);
           }
-          doc.moveDown(0.5);
+          ctx.y += 3;
         }
       }
 
-      drawCertificateFooter(doc, pageWidth, pageHeight, { verifyUrl: 'www.halogate.io/verify' });
-      doc.addPage();
-      doc.moveDown(0.5);
-      doc.text('Please submit this completed questionnaire through the Halogate portal or email it to your designated contact.');
-      doc.moveDown();
-      doc.text('For questions about this assessment, please contact your Halogate representative.');
-      doc.moveDown(2);
+      pdfUtils.newPage(ctx);
+      pdfUtils.drawParagraph(ctx, 'Please submit this completed questionnaire through the Halogate portal or email it to your designated contact.', 10);
+      pdfUtils.drawParagraph(ctx, 'For questions about this assessment, please contact your Halogate representative.', 10);
 
-      doc.end();
+      pdfUtils.finalizePdf(ctx);
+      const pdfBuffer = await pdfPromise;
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="security-questionnaire-template.pdf"');
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.send(pdfBuffer);
     } catch (error) {
       logger.error("Error generating questionnaire template:", error);
       res.status(500).json({ error: "Failed to generate questionnaire template" });

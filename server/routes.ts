@@ -1237,206 +1237,56 @@ export async function registerRoutes(
   // Blockchain Compliance Tools Guide PDF - Public endpoint for marketing
   app.get("/api/blockchain-compliance-tools-guide.pdf", asyncHandler(async (req: Request, res: Response) => {
     try {
-      const PDFDocument = (await import("pdfkit")).default;
-      const { drawHalogateHeader, drawCertificateFooter, HALOGATE_COLORS } = await import("./documents/pdfBranding");
+      const pdfUtils = await import("./lib/pdfUtils");
 
-      const doc = new PDFDocument({ 
-        size: 'A4', 
-        margins: { top: 50, bottom: 50, left: 50, right: 50 }
-      });
-      const buffers: Buffer[] = [];
-      doc.on('data', (chunk: Buffer) => buffers.push(chunk));
-      doc.on('end', () => {
-        const pdfBuffer = Buffer.concat(buffers);
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', 'attachment; filename="Halogate-Blockchain-Compliance-Tools-Guide.pdf"');
-        res.send(pdfBuffer);
+      const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+        title: 'Blockchain Compliance Tools Guide',
+        subtitle: 'A comprehensive overview of enterprise-grade blockchain compliance solutions for Web3 businesses, crypto exchanges, DeFi protocols, and regulated digital asset service providers.',
+        classification: 'public',
+        size: 'A4',
       });
 
-      const pageWidth = doc.page.width;
-      const pageHeight = doc.page.height;
-      const contentWidth = pageWidth - 100;
+      pdfUtils.drawCoverPage(ctx, {
+        title: 'Blockchain Compliance Tools Guide',
+        subtitle: 'Enterprise-grade blockchain compliance solutions',
+      });
 
-      // Page 1: Header and Introduction
-      let yPos = drawHalogateHeader(doc, pageWidth, 40, { useImage: true });
-      yPos += 20;
+      pdfUtils.drawSectionHeading(ctx, 'Why Blockchain Compliance Matters', 1);
+      pdfUtils.drawParagraph(ctx, 'The regulatory landscape for blockchain and digital assets is evolving rapidly. Organizations operating in this space face unique compliance challenges including cross-border regulations, pseudonymous transactions, immutable data records, and decentralized governance structures. Halogate provides specialized tools to help organizations navigate these challenges while maintaining competitive advantage.', 9);
+      ctx.y += 6;
 
-      doc.fillColor(HALOGATE_COLORS.deepNavy)
-         .fontSize(22)
-         .font('Helvetica-Bold')
-         .text('Blockchain Compliance Tools Guide', 50, yPos, { align: 'center', width: contentWidth });
-      yPos += 40;
-
-      doc.fillColor(HALOGATE_COLORS.lightGray)
-         .fontSize(11)
-         .font('Helvetica')
-         .text('A comprehensive overview of enterprise-grade blockchain compliance solutions for Web3 businesses, crypto exchanges, DeFi protocols, and regulated digital asset service providers.', 50, yPos, { align: 'center', width: contentWidth });
-      yPos += 50;
-
-      // Introduction section
-      doc.fillColor(HALOGATE_COLORS.deepNavy)
-         .fontSize(14)
-         .font('Helvetica-Bold')
-         .text('Why Blockchain Compliance Matters', 50, yPos);
-      yPos += 20;
-
-      doc.fillColor('#333333')
-         .fontSize(10)
-         .font('Helvetica')
-         .text('The regulatory landscape for blockchain and digital assets is evolving rapidly. Organizations operating in this space face unique compliance challenges including cross-border regulations, pseudonymous transactions, immutable data records, and decentralized governance structures. Halogate provides specialized tools to help organizations navigate these challenges while maintaining competitive advantage.', 50, yPos, { width: contentWidth, align: 'justify' });
-      yPos += 70;
-
-      // Tool definitions
-      const tools = [
-        {
-          name: 'MiCA Readiness Assessment',
-          regulation: 'EU Markets in Crypto-Assets Regulation (MiCA)',
-          purpose: 'Prepare crypto-asset service providers for EU regulatory authorization by assessing operational, technical, and governance requirements across 9 key compliance domains.',
-          usage: 'Compliance officers use this tool to identify gaps in authorization requirements, generate pre-submission documentation, and track remediation progress toward CASP licensing.'
-        },
-        {
-          name: 'Travel Rule Compliance',
-          regulation: 'FATF Recommendation 16 / EU Transfer of Funds Regulation',
-          purpose: 'Automate originator and beneficiary information exchange for virtual asset transfers above regulatory thresholds to prevent money laundering and terrorist financing.',
-          usage: 'Transaction monitoring teams configure counterparty verification workflows, manage VASP discovery, and generate audit-ready transmission records for regulatory examinations.'
-        },
-        {
-          name: 'Crypto-Shredding',
-          regulation: 'GDPR Article 17 (Right to Erasure)',
-          purpose: 'Enable GDPR-compliant data erasure for personal data stored on or referenced by immutable blockchain systems through cryptographic key destruction.',
-          usage: 'Data protection officers execute verified erasure requests by destroying encryption keys, generating destruction certificates, and maintaining auditable erasure evidence for regulatory compliance.'
-        },
-        {
-          name: 'Stablecoin Reserve Attestation',
-          regulation: 'MiCA Title III & IV / State Money Transmitter Requirements',
-          purpose: 'Provide cryptographic proof of stablecoin reserve backing through on-chain attestations, supporting transparency requirements for e-money token and asset-referenced token issuers.',
-          usage: 'Treasury and compliance teams schedule reserve attestations, configure multi-chain verification, and publish proof-of-reserves to meet regulatory disclosure obligations.'
-        }
+      const allTools = [
+        { name: 'MiCA Readiness Assessment', regulation: 'EU Markets in Crypto-Assets Regulation (MiCA)', purpose: 'Prepare crypto-asset service providers for EU regulatory authorization by assessing operational, technical, and governance requirements across 9 key compliance domains.', usage: 'Compliance officers use this tool to identify gaps in authorization requirements, generate pre-submission documentation, and track remediation progress toward CASP licensing.' },
+        { name: 'Travel Rule Compliance', regulation: 'FATF Recommendation 16 / EU Transfer of Funds Regulation', purpose: 'Automate originator and beneficiary information exchange for virtual asset transfers above regulatory thresholds to prevent money laundering and terrorist financing.', usage: 'Transaction monitoring teams configure counterparty verification workflows, manage VASP discovery, and generate audit-ready transmission records for regulatory examinations.' },
+        { name: 'Crypto-Shredding', regulation: 'GDPR Article 17 (Right to Erasure)', purpose: 'Enable GDPR-compliant data erasure for personal data stored on or referenced by immutable blockchain systems through cryptographic key destruction.', usage: 'Data protection officers execute verified erasure requests by destroying encryption keys, generating destruction certificates, and maintaining auditable erasure evidence for regulatory compliance.' },
+        { name: 'Stablecoin Reserve Attestation', regulation: 'MiCA Title III & IV / State Money Transmitter Requirements', purpose: 'Provide cryptographic proof of stablecoin reserve backing through on-chain attestations, supporting transparency requirements for e-money token and asset-referenced token issuers.', usage: 'Treasury and compliance teams schedule reserve attestations, configure multi-chain verification, and publish proof-of-reserves to meet regulatory disclosure obligations.' },
+        { name: 'DORA Resilience Testing', regulation: 'EU Digital Operational Resilience Act (DORA)', purpose: 'Assess ICT risk management capabilities, incident response procedures, and third-party dependency risks for financial entities operating digital asset services.', usage: 'IT security and risk management teams conduct resilience assessments, document ICT controls, and prepare for mandatory threat-led penetration testing requirements.' },
+        { name: 'VASP Licensing Manager', regulation: 'National VASP Registration Requirements / 5AMLD & 6AMLD', purpose: 'Streamline virtual asset service provider registration across multiple jurisdictions by tracking licensing requirements, submission deadlines, and ongoing compliance obligations.', usage: 'Legal and compliance teams manage multi-jurisdictional licensing applications, track renewal deadlines, and maintain centralized documentation for regulatory correspondence.' },
+        { name: 'Smart Contract Audit Prep', regulation: 'MiCA Technical Standards / Industry Security Best Practices', purpose: 'Prepare smart contracts for external security audits by conducting preliminary static analysis, identifying common vulnerability patterns, and generating remediation roadmaps.', usage: 'Development and security teams run pre-audit assessments, prioritize vulnerability fixes, and generate comprehensive audit packs that reduce external audit timelines and costs.' },
+        { name: 'DAO Governance Compliance', regulation: 'Emerging DAO Regulatory Frameworks / Corporate Governance Standards', purpose: 'Apply governance controls to decentralized autonomous organizations including voting compliance, proposal risk assessment, and legal entity wrapper requirements.', usage: 'DAO operators and legal counsel configure governance policies, assess regulatory implications of proposals, and maintain compliance documentation for hybrid legal structures.' },
       ];
 
-      for (const tool of tools) {
-        if (yPos > pageHeight - 180) {
-          doc.addPage();
-          yPos = 50;
-        }
-
-        doc.fillColor(HALOGATE_COLORS.teal)
-           .fontSize(12)
-           .font('Helvetica-Bold')
-           .text(tool.name, 50, yPos);
-        yPos += 18;
-
-        doc.fillColor(HALOGATE_COLORS.lightGray)
-           .fontSize(9)
-           .font('Helvetica-Oblique')
-           .text(tool.regulation, 50, yPos);
-        yPos += 16;
-
-        doc.fillColor('#333333')
-           .fontSize(10)
-           .font('Helvetica-Bold')
-           .text('Regulatory Purpose: ', 50, yPos, { continued: true })
-           .font('Helvetica')
-           .text(tool.purpose, { width: contentWidth, align: 'justify' });
-        yPos += doc.heightOfString(tool.purpose, { width: contentWidth - 100 }) + 20;
-
-        doc.fillColor('#333333')
-           .fontSize(10)
-           .font('Helvetica-Bold')
-           .text('Professional Usage: ', 50, yPos, { continued: true })
-           .font('Helvetica')
-           .text(tool.usage, { width: contentWidth, align: 'justify' });
-        yPos += doc.heightOfString(tool.usage, { width: contentWidth - 100 }) + 25;
+      for (const tool of allTools) {
+        pdfUtils.checkPageBreak(ctx, 60);
+        pdfUtils.drawSectionHeading(ctx, tool.name, 2);
+        pdfUtils.drawParagraph(ctx, tool.regulation, 8);
+        pdfUtils.drawKeyValueTable(ctx, [
+          { label: 'Regulatory Purpose', value: tool.purpose },
+          { label: 'Professional Usage', value: tool.usage },
+        ]);
+        ctx.y += 6;
       }
 
-      // Page 2: More tools
-      doc.addPage();
-      yPos = 50;
+      pdfUtils.drawSectionHeading(ctx, 'Getting Started', 1);
+      pdfUtils.drawParagraph(ctx, 'Each tool integrates with the Halogate compliance platform, providing unified audit trails, automated evidence collection, and real-time compliance scoring. Schedule a demo at www.halogate.io to see these tools in action.', 9);
 
-      const toolsPage2 = [
-        {
-          name: 'DORA Resilience Testing',
-          regulation: 'EU Digital Operational Resilience Act (DORA)',
-          purpose: 'Assess ICT risk management capabilities, incident response procedures, and third-party dependency risks for financial entities operating digital asset services.',
-          usage: 'IT security and risk management teams conduct resilience assessments, document ICT controls, and prepare for mandatory threat-led penetration testing requirements.'
-        },
-        {
-          name: 'VASP Licensing Manager',
-          regulation: 'National VASP Registration Requirements / 5AMLD & 6AMLD',
-          purpose: 'Streamline virtual asset service provider registration across multiple jurisdictions by tracking licensing requirements, submission deadlines, and ongoing compliance obligations.',
-          usage: 'Legal and compliance teams manage multi-jurisdictional licensing applications, track renewal deadlines, and maintain centralized documentation for regulatory correspondence.'
-        },
-        {
-          name: 'Smart Contract Audit Prep',
-          regulation: 'MiCA Technical Standards / Industry Security Best Practices',
-          purpose: 'Prepare smart contracts for external security audits by conducting preliminary static analysis, identifying common vulnerability patterns, and generating remediation roadmaps.',
-          usage: 'Development and security teams run pre-audit assessments, prioritize vulnerability fixes, and generate comprehensive audit packs that reduce external audit timelines and costs.'
-        },
-        {
-          name: 'DAO Governance Compliance',
-          regulation: 'Emerging DAO Regulatory Frameworks / Corporate Governance Standards',
-          purpose: 'Apply governance controls to decentralized autonomous organizations including voting compliance, proposal risk assessment, and legal entity wrapper requirements.',
-          usage: 'DAO operators and legal counsel configure governance policies, assess regulatory implications of proposals, and maintain compliance documentation for hybrid legal structures.'
-        }
-      ];
+      pdfUtils.finalizePdf(ctx);
+      const pdfBuffer = await pdfPromise;
 
-      for (const tool of toolsPage2) {
-        if (yPos > pageHeight - 180) {
-          doc.addPage();
-          yPos = 50;
-        }
-
-        doc.fillColor(HALOGATE_COLORS.teal)
-           .fontSize(12)
-           .font('Helvetica-Bold')
-           .text(tool.name, 50, yPos);
-        yPos += 18;
-
-        doc.fillColor(HALOGATE_COLORS.lightGray)
-           .fontSize(9)
-           .font('Helvetica-Oblique')
-           .text(tool.regulation, 50, yPos);
-        yPos += 16;
-
-        doc.fillColor('#333333')
-           .fontSize(10)
-           .font('Helvetica-Bold')
-           .text('Regulatory Purpose: ', 50, yPos, { continued: true })
-           .font('Helvetica')
-           .text(tool.purpose, { width: contentWidth, align: 'justify' });
-        yPos += doc.heightOfString(tool.purpose, { width: contentWidth - 100 }) + 20;
-
-        doc.fillColor('#333333')
-           .fontSize(10)
-           .font('Helvetica-Bold')
-           .text('Professional Usage: ', 50, yPos, { continued: true })
-           .font('Helvetica')
-           .text(tool.usage, { width: contentWidth, align: 'justify' });
-        yPos += doc.heightOfString(tool.usage, { width: contentWidth - 100 }) + 25;
-      }
-
-      // Summary section
-      if (yPos > pageHeight - 150) {
-        doc.addPage();
-        yPos = 50;
-      }
-
-      yPos += 10;
-      doc.fillColor(HALOGATE_COLORS.deepNavy)
-         .fontSize(14)
-         .font('Helvetica-Bold')
-         .text('Getting Started', 50, yPos);
-      yPos += 20;
-
-      doc.fillColor('#333333')
-         .fontSize(10)
-         .font('Helvetica')
-         .text('Each tool integrates with the Halogate compliance platform, providing unified audit trails, automated evidence collection, and real-time compliance scoring. Schedule a demo at www.halogate.io to see these tools in action.', 50, yPos, { width: contentWidth, align: 'justify' });
-
-      // Footer on last page
-      drawCertificateFooter(doc, pageWidth, pageHeight, { verifyUrl: 'www.halogate.io' });
-
-      doc.end();
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="Halogate-Blockchain-Compliance-Tools-Guide.pdf"');
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.send(pdfBuffer);
     } catch (error) {
       logger.error("Error generating blockchain tools PDF:", error);
       res.status(500).json({ error: "Failed to generate PDF" });

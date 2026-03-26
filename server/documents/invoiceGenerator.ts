@@ -656,140 +656,51 @@ export function generateInvoiceNumber(orgPrefix: string = 'HG'): string {
 }
 
 // Generate receipt PDF
-export function generateReceiptPDF(data: {
+export async function generateReceiptPDF(data: {
   payment: any;
   invoice: Invoice;
   billingAccount: BillingAccount;
   organizationName: string;
 }): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    try {
-      const { payment, invoice, billingAccount, organizationName } = data;
-      
-      const doc = new PDFDocument({
-        size: 'LETTER',
-        margins: { top: 50, bottom: 50, left: 50, right: 50 },
-      });
+  const pdfUtils = await import("../lib/pdfUtils");
+  const { payment, invoice, billingAccount, organizationName } = data;
+  const paymentDate = payment.settledAt || payment.processedAt || payment.initiatedAt;
 
-      const chunks: Buffer[] = [];
-      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
-      doc.on('end', () => resolve(Buffer.concat(chunks)));
-      doc.on('error', reject);
-
-      const pageWidth = doc.page.width;
-      
-      // Header with logo
-      const logoPath = path.join(process.cwd(), 'attached_assets', 'logo.png');
-      if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, 50, 50, { height: 28 });
-      }
-      
-      doc.fontSize(24)
-         .fillColor(HALOGATE_COLORS.deepNavy)
-         .font('Helvetica-Bold')
-         .text('HALOGATE', 220, 50);
-      
-      doc.fontSize(10)
-         .fillColor(HALOGATE_COLORS.lightGray)
-         .font('Helvetica')
-         .text(COMPANY_INFO.tagline, 220, 78);
-      
-      // Receipt title
-      doc.fontSize(28)
-         .fillColor(COLORS.success)
-         .font('Helvetica-Bold')
-         .text('PAYMENT RECEIPT', pageWidth - 250, 50, { width: 200, align: 'right' });
-      
-      doc.fontSize(11)
-         .fillColor(COLORS.text)
-         .font('Helvetica')
-         .text(`Receipt #${payment.receiptNumber}`, pageWidth - 250, 82, { width: 200, align: 'right' });
-      
-      // Divider
-      doc.moveTo(50, 110)
-         .lineTo(pageWidth - 50, 110)
-         .strokeColor(COLORS.border)
-         .lineWidth(1)
-         .stroke();
-      
-      // Payment confirmation message
-      doc.fontSize(14)
-         .fillColor(COLORS.success)
-         .font('Helvetica-Bold')
-         .text('Payment Received - Thank You!', 50, 130, { width: pageWidth - 100, align: 'center' });
-      
-      // Payment details
-      const detailsY = 170;
-      const leftCol = 50;
-      const rightCol = pageWidth / 2 + 20;
-      
-      const paymentDate = payment.settledAt || payment.processedAt || payment.initiatedAt;
-      
-      const details = [
-        { label: 'Payment Date', value: format(new Date(paymentDate), 'MMMM d, yyyy') },
-        { label: 'Payment Method', value: payment.paymentMethod?.toUpperCase() || 'ACH' },
-        { label: 'Amount Paid', value: formatCurrency(Number(payment.amount)) },
-        { label: 'Invoice Reference', value: `#${invoice.invoiceNumber}` },
-        { label: 'Transaction ID', value: payment.transactionId || 'N/A' },
-      ];
-      
-      let y = detailsY;
-      details.forEach((detail, index) => {
-        const x = index % 2 === 0 ? leftCol : rightCol;
-        if (index > 0 && index % 2 === 0) y += 40;
-        
-        doc.fontSize(9)
-           .fillColor(COLORS.lightText)
-           .font('Helvetica')
-           .text(detail.label, x, y);
-        
-        doc.fontSize(12)
-           .fillColor(COLORS.text)
-           .font('Helvetica-Bold')
-           .text(detail.value, x, y + 14);
-      });
-      
-      // Customer info
-      y += 80;
-      doc.fontSize(10)
-         .fillColor(COLORS.lightText)
-         .font('Helvetica-Bold')
-         .text('RECEIVED FROM', 50, y);
-      
-      doc.fontSize(12)
-         .fillColor(COLORS.text)
-         .font('Helvetica-Bold')
-         .text(billingAccount.billingName || organizationName, 50, y + 18);
-      
-      doc.fontSize(10)
-         .font('Helvetica')
-         .text(billingAccount.billingEmail || '', 50, y + 34);
-      
-      // Footer message
-      const footerY = doc.page.height - 150;
-      
-      doc.moveTo(50, footerY)
-         .lineTo(pageWidth - 50, footerY)
-         .strokeColor(COLORS.border)
-         .stroke();
-      
-      doc.fontSize(11)
-         .fillColor(COLORS.text)
-         .font('Helvetica-Oblique')
-         .text(
-           'We appreciate your prompt payment and continued trust in Halogate. This receipt confirms that your payment has been successfully processed and applied to your account.',
-           50, footerY + 20,
-           { width: pageWidth - 100, align: 'center' }
-         );
-      
-      doc.fontSize(9)
-         .fillColor(COLORS.lightText)
-         .font('Helvetica')
-         .text(`Questions? Contact us at ${COMPANY_INFO.email}`, 50, footerY + 60, { width: pageWidth - 100, align: 'center' });
-      
-      doc.end();
-    } catch (error) {
-      reject(error);
-    }
+  const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+    title: 'Payment Receipt',
+    subtitle: `Receipt #${payment.receiptNumber}`,
+    orgName: billingAccount.billingName || organizationName,
+    classification: 'confidential',
+    size: 'LETTER',
   });
+
+  pdfUtils.drawCoverPage(ctx, {
+    title: 'Payment Receipt',
+    subtitle: `Receipt #${payment.receiptNumber}`,
+    orgName: billingAccount.billingName || organizationName,
+  });
+
+  pdfUtils.drawSectionHeading(ctx, 'Payment Received - Thank You!', 1);
+  pdfUtils.drawKeyValueTable(ctx, [
+    { label: 'Payment Date', value: format(new Date(paymentDate), 'MMMM d, yyyy') },
+    { label: 'Payment Method', value: payment.paymentMethod?.toUpperCase() || 'ACH' },
+    { label: 'Amount Paid', value: formatCurrency(Number(payment.amount)) },
+    { label: 'Invoice Reference', value: `#${invoice.invoiceNumber}` },
+    { label: 'Transaction ID', value: payment.transactionId || 'N/A' },
+  ]);
+  ctx.y += 8;
+
+  pdfUtils.drawSectionHeading(ctx, 'Received From', 2);
+  pdfUtils.drawKeyValueTable(ctx, [
+    { label: 'Name', value: billingAccount.billingName || organizationName },
+    { label: 'Email', value: billingAccount.billingEmail || 'N/A' },
+  ]);
+  ctx.y += 10;
+
+  pdfUtils.drawParagraph(ctx, 'We appreciate your prompt payment and continued trust in Halogate. This receipt confirms that your payment has been successfully processed and applied to your account.', 9);
+  ctx.y += 4;
+  pdfUtils.drawParagraph(ctx, `Questions? Contact us at ${COMPANY_INFO.email}`, 8);
+
+  pdfUtils.finalizePdf(ctx);
+  return pdfPromise;
 }

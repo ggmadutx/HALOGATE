@@ -1281,110 +1281,44 @@ QUIZ TOPICS:
         ? new Date(moduleProgress.completedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
         : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-      // Create PDF document in landscape orientation
-      const doc = new PDFDocument({ 
-        size: 'LETTER', 
-        layout: 'landscape',
-        margins: { top: 50, bottom: 50, left: 50, right: 50 }
+      const pdfUtils = await import("../lib/pdfUtils");
+
+      const { ctx, promise: pdfPromise } = pdfUtils.createProfessionalPdf({
+        title: 'Certificate of Completion',
+        subtitle: module.title,
+        classification: 'internal',
+        size: 'LETTER',
       });
 
-      // Set response headers for PDF download
+      pdfUtils.drawCoverPage(ctx, {
+        title: 'Certificate of Completion',
+        subtitle: module.title,
+      });
+
+      pdfUtils.drawSectionHeading(ctx, 'This is to certify that', 2);
+      pdfUtils.drawParagraph(ctx, userName, 14);
+      ctx.y += 6;
+      pdfUtils.drawParagraph(ctx, 'has successfully completed the training module', 10);
+      ctx.y += 4;
+      pdfUtils.drawParagraph(ctx, module.title, 12);
+      ctx.y += 4;
+      pdfUtils.drawParagraph(ctx, `Score: ${moduleProgress.score}%`, 12);
+      ctx.y += 6;
+      pdfUtils.drawParagraph(ctx, 'demonstrating competency in privacy compliance and data protection principles', 9);
+      ctx.y += 10;
+
+      pdfUtils.drawKeyValueTable(ctx, [
+        { label: 'Completion Date', value: completionDate },
+        { label: 'Certificate ID', value: certificateId },
+      ]);
+
+      pdfUtils.finalizePdf(ctx);
+      const pdfBuffer = await pdfPromise;
+
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="certificate-${moduleId}-${certificateId}.pdf"`);
-
-      // Pipe the PDF to response
-      doc.pipe(res);
-
-      const pageWidth = 792;
-      const pageHeight = 612;
-      const centerX = pageWidth / 2;
-
-      // Draw certificate border using shared branding
-      drawCertificateBorder(doc, pageWidth, pageHeight);
-
-      // Draw Halogate header using shared branding
-      const contentStartY = drawHalogateHeader(doc, pageWidth, 55, { useImage: true });
-
-
-
-
-      // Certificate Title
-      doc.fillColor('#0A192F')
-         .fontSize(36)
-         .font('Helvetica-Bold')
-         .text('Certificate of Completion', 50, 220, { align: 'center', width: pageWidth - 100 });
-
-      // "This certifies that" text
-      doc.fillColor('#8892B0')
-         .fontSize(14)
-         .font('Helvetica')
-         .text('This is to certify that', 50, 280, { align: 'center', width: pageWidth - 100 });
-
-      // Recipient Name
-      doc.fillColor('#0A192F')
-         .fontSize(28)
-         .font('Helvetica-Bold')
-         .text(userName, 50, 310, { align: 'center', width: pageWidth - 100 });
-
-      // Decorative line under name
-      doc.strokeColor('#64FFDA')
-         .lineWidth(1)
-         .moveTo(centerX - 150, 350)
-         .lineTo(centerX + 150, 350)
-         .stroke();
-
-      // "has successfully completed" text
-      doc.fillColor('#8892B0')
-         .fontSize(14)
-         .font('Helvetica')
-         .text('has successfully completed the training module', 50, 375, { align: 'center', width: pageWidth - 100 });
-
-      // Module Title
-      doc.fillColor('#0A192F')
-         .fontSize(22)
-         .font('Helvetica-Bold')
-         .text(module.title, 50, 405, { align: 'center', width: pageWidth - 100 });
-
-      // Score
-      doc.fillColor('#64FFDA')
-         .fontSize(16)
-         .font('Helvetica-Bold')
-         .text(`Score: ${moduleProgress.score}%`, 50, 445, { align: 'center', width: pageWidth - 100 });
-
-      // Achievement message
-      doc.fillColor('#8892B0')
-         .fontSize(12)
-         .font('Helvetica')
-         .text('demonstrating competency in privacy compliance and data protection principles', 50, 475, { align: 'center', width: pageWidth - 100 });
-
-      // Completion Date and Certificate ID
-      doc.fillColor('#0A192F')
-         .fontSize(12)
-         .font('Helvetica')
-         .text(`Completion Date: ${completionDate}`, 100, 500);
-
-      doc.fillColor('#0A192F')
-         .fontSize(12)
-         .font('Helvetica')
-         .text(`Certificate ID: ${certificateId}`, pageWidth - 300, 500);
-
-      // Signature line
-      doc.strokeColor('#0A192F')
-         .lineWidth(1)
-         .moveTo(centerX - 100, 530)
-         .lineTo(centerX + 100, 530)
-         .stroke();
-
-      doc.fillColor('#8892B0')
-         .fontSize(10)
-         .font('Helvetica')
-         .text('Authorized Signature', 50, 545, { align: 'center', width: pageWidth - 100 });
-
-      // Footer using shared branding
-      drawCertificateFooter(doc, pageWidth, pageHeight, { verifyUrl: 'www.halogate.io/verify' });
-
-      // Finalize PDF
-      doc.end();
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.send(pdfBuffer);
 
     } catch (error) {
       logger.error("Error generating certificate:", error);
