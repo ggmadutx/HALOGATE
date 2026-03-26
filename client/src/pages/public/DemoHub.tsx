@@ -137,7 +137,7 @@ const demos: Demo[] = [
  title: "Workflow Automation",
  description: "Build custom compliance workflows with 30 pre-built templates,",
  icon: Activity,
- path: "/demos",
+ path: "/demos/workflow-automation",
  category: "enterprise-integration",
  track: "both"},
  {
@@ -145,7 +145,7 @@ const demos: Demo[] = [
  title: "Enterprise Controls Library",
  description: "Access 2,000+ controls",
  icon: Settings,
- path: "/demos",
+ path: "/demos/enterprise-controls",
  category: "enterprise-integration",
  track: "both"},
  {
@@ -396,7 +396,7 @@ export default function DemoHub() {
  })}
  </div> </div> </section> )}
 
- <section className="py-8 md:py-12 px-4 border-t" data-testid="section-regional-demos"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Globe className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-regional-demos">Regional Compliance Demos</h2> <p className="text-muted-foreground text-sm">Industry-specific compliance scenarios by geography</p> </div> </div> <Card className="hover-elevate" data-testid="card-regional-demos-promo"> <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-4"> <div className="flex -space-x-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-0">EU</Badge> <Badge variant="outline" className="bg-red-500/10 text-red-700 dark:text-red-400 border-0">UK</Badge> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-0">US</Badge> <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-0">SG</Badge> <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-0">UAE</Badge> </div> <div> <h3 className="font-semibold">11 Regional Scenarios</h3> <p className="text-sm text-muted-foreground">MiCA, DORA, GDPR, FCA, SOC 2, HIPAA,</p> </div> </div> <Button asChild data-testid="button-explore-regional"><Link href="/demos/regional"> <Globe className="mr-2 h-4 w-4" /> Explore Regional Demos
+ <section className="py-8 md:py-12 px-4 border-t" data-testid="section-regional-demos"> <div className="max-w-7xl mx-auto"> <div className="flex items-center gap-3 mb-6"> <div className="p-2 rounded-lg bg-primary/10"> <Globe className="w-5 h-5 text-primary" /> </div> <div> <h2 className="text-2xl font-bold" data-testid="heading-regional-demos">Regional Compliance Demos</h2> <p className="text-muted-foreground text-sm">Industry-specific compliance scenarios by geography</p> </div> </div> <Card className="hover-elevate" data-testid="card-regional-demos-promo"> <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-4"> <div className="flex -space-x-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-400 border-0">EU</Badge> <Badge variant="outline" className="bg-red-500/10 text-red-700 dark:text-red-400 border-0">UK</Badge> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-0">US</Badge> <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-0">SG</Badge> <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-0">UAE</Badge> </div> <div> <h3 className="font-semibold">11 Regional Scenarios</h3> <p className="text-sm text-muted-foreground">MiCA, DORA, GDPR, FCA, SOC 2, HIPAA & more</p> </div> </div> <Button asChild data-testid="button-explore-regional"><Link href="/demos/regional"> <Globe className="mr-2 h-4 w-4" /> Explore Regional Demos
  <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> </CardContent> </Card> </div> </section> <section className="py-16 md:py-20 px-4 border-t bg-muted/30"> <div className="max-w-3xl mx-auto text-center"> <h2 className="text-2xl md:text-3xl font-bold mb-4" data-testid="text-cta-heading">Ready to Get Started?</h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Transform your privacy compliance with Halogate</p> <div className="flex flex-wrap items-center justify-center gap-4"> <Button size="lg" asChild data-testid="button-request-demo"><Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Get Started
  </Link></Button> <Button 
  size="lg" 

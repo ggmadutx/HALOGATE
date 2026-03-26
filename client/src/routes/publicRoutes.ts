@@ -268,6 +268,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/demos/capacity-dashboard", component: CapacityDashboard, category: "public" },
   { path: "/demos/live-anchoring", component: LiveBlockchainAnchoringDemo, category: "public" },
   { path: "/demos/wallet-screening", component: WalletScreeningDemo, category: "public" },
+  { path: "/demos/workflow-automation", component: DemoHub, category: "public" },
+  { path: "/demos/enterprise-controls", component: DemoHub, category: "public" },
   { path: "/chain-networks", component: ChainNetworksDashboard, category: "public" },
   { path: "/chain-status", component: ChainStatus, category: "public" },
   { path: "/activate", component: Activate, category: "public" },
