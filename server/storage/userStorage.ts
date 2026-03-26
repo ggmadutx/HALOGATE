@@ -128,7 +128,8 @@ export async function upsertUserPreferences(userId: string, prefs: Partial<Inser
       .returning();
     return result;
   } catch (err: any) {
-    if (err?.code === '23503' && err?.constraint?.includes('user_id')) {
+    if (err?.code === '23503' && err?.constraint?.includes('user_id') && process.env.DEV_AUTH_BYPASS === 'true') {
+      logger.warn(`Auto-creating missing user record for ${userId} (dev mode only)`);
       await db.insert(users).values({ id: userId, email: `${userId}@dev.local` }).onConflictDoNothing();
       const [result] = await db
         .insert(userPreferences)
