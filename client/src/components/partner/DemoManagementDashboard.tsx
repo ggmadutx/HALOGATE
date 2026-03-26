@@ -47,6 +47,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { fetchWithCsrf } from "@/lib/queryClient";
 
 interface DemoEnvironment {
   id: string;
@@ -115,7 +116,7 @@ export function DemoManagementDashboard() {
   // Create demo mutation
   const createDemoMutation = useMutation({
     mutationFn: async (data: typeof createForm) => {
-      const response = await fetch("/api/partner-demo/environments", {
+      const response = await fetchWithCsrf("/api/partner-demo/environments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

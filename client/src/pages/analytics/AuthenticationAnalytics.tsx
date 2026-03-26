@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+import { fetchWithCsrf } from "@/lib/queryClient";
  AlertCircle,
  Shield,
  TrendingUp,
@@ -131,7 +132,7 @@ export default function AuthenticationAnalytics() {
 
  const generateAuditReport = async () => {
  try {
- const response = await fetch("/api/admin/auth/audit-report", {
+ const response = await fetchWithCsrf("/api/admin/auth/audit-report", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",

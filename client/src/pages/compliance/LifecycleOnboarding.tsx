@@ -17,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, fetchWithCsrf} from "@/lib/queryClient";
 import { Building2, Globe, Shield, Database, Target, Check, ChevronLeft, ChevronRight, Loader2, X, Plus, AlertTriangle, Zap, Rocket, FileText, Users, Clock, ArrowRight, Download, CheckCircle2, BookOpen, ShieldCheck, BarChart3, Sun, Moon, Calculator, Flame, ExternalLink, Play, HelpCircle, ChevronDown, TrendingUp, DollarSign, Timer, Lightbulb, Upload, File, SkipForward, XCircle, CircleDot, Star, ArrowRightLeft, Code, Image, Coins, Vote, Vault, Sparkles, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -903,7 +903,7 @@ export default function LifecycleOnboarding() {
  const formData = new FormData();
  formData.append("auditFile", file);
  
- const response = await fetch("/api/audit-ingestion/upload", {
+ const response = await fetchWithCsrf("/api/audit-ingestion/upload", {
  method: "POST",
  body: formData,
  credentials: "include"});

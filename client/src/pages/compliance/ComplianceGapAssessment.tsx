@@ -13,7 +13,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
  ArrowLeft,
@@ -370,7 +370,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
 
  const generatePDFMutation = useMutation({
  mutationFn: async () => {
- const response = await fetch("/api/gap-assessment/generate-pdf", {
+ const response = await fetchWithCsrf("/api/gap-assessment/generate-pdf", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Download, FileText, File, Loader2 } from "lucide-react";
-import { getCsrfToken } from "@/lib/queryClient";
+import { getCsrfToken, fetchWithCsrf} from "@/lib/queryClient";
 
 interface RCSAControlExportDialogProps {
   open: boolean;
@@ -58,7 +58,7 @@ export default function RCSAControlExportDialog({
           headers["x-csrf-token"] = csrfToken;
         }
         
-        const response = await fetch(`/api/orgs/${orgProfileId}/rcsa-controls/bulk-export/download`, {
+        const response = await fetchWithCsrf(`/api/orgs/${orgProfileId}/rcsa-controls/bulk-export/download`, {
           method: "POST",
           headers,
           credentials: "include",

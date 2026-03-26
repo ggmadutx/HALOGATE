@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Check, AlertCircle, CreditCard, ExternalLink } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { fetchWithCsrf } from "@/lib/queryClient";
 
 interface BillingAccount {
  id: string;
@@ -127,7 +128,7 @@ export default function BillingSettings() {
  const handleManageSubscription = async () => {
  setOpeningPortal(true);
  try {
- const response = await fetch("/api/billing/paddle-portal", {
+ const response = await fetchWithCsrf("/api/billing/paddle-portal", {
  method: "POST",
  credentials: "include"});
 
@@ -162,7 +163,7 @@ export default function BillingSettings() {
 
  setValidating(true);
  try {
- const response = await fetch("/api/billing/validate-vat", {
+ const response = await fetchWithCsrf("/api/billing/validate-vat", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",
@@ -208,7 +209,7 @@ export default function BillingSettings() {
 
  setSaving(true);
  try {
- const response = await fetch("/api/billing/account", {
+ const response = await fetchWithCsrf("/api/billing/account", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",

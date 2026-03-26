@@ -31,7 +31,7 @@ import {
  AlertDialogTitle} from "@/components/ui/alert-dialog";
 import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast, toast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, fetchWithCsrf} from "@/lib/queryClient";
 import {
  Key,
  Search,
@@ -473,7 +473,7 @@ function CryptoShreddingDemo({ isOpen, onClose }: { isOpen: boolean; onClose: ()
  const certHash = cert.verification?.proofHash || 
  Array.from(new TextEncoder().encode(cert.certificateNumber + cert.timestamp))
  .map((b: number) => b.toString(16).padStart(2, '0')).join('').slice(0, 64);
- const response = await fetch('/api/erasure-certificates/generate', {
+ const response = await fetchWithCsrf('/api/erasure-certificates/generate', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  credentials: 'include',

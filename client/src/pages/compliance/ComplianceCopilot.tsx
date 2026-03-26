@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest, getCsrfToken } from "@/lib/queryClient";
+import { queryClient, apiRequest, getCsrfToken, fetchWithCsrf} from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -265,7 +265,7 @@ export default function ComplianceCopilot() {
  const headers: Record<string, string> = { "Content-Type": "application/json" };
  if (token) headers["x-csrf-token"] = token;
 
- const response = await fetch(`/api/conversations/${convId}/messages`, {
+ const response = await fetchWithCsrf(`/api/conversations/${convId}/messages`, {
  method: "POST",
  headers,
  body: JSON.stringify({ content }),

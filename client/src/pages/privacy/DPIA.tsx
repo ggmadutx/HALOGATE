@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -391,7 +391,7 @@ export default function DPIA() {
  try {
  const orgName = (user as any)?.demoScenarioMeta?.orgName || (user as any)?.orgName || 'Your Organization';
  const preparedBy = (user as any)?.userName || 'Data Protection Officer';
- const response = await fetch('/api/dpia/generate-template', {
+ const response = await fetchWithCsrf('/api/dpia/generate-template', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  credentials: 'include',

@@ -45,7 +45,7 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import {
  DropdownMenu,
  DropdownMenuContent,
@@ -1207,7 +1207,7 @@ function InvoicesTab() {
 
  const handleBatchExport = async () => {
  try {
- const response = await fetch("/api/admin/billing/invoices/batch/export", {
+ const response = await fetchWithCsrf("/api/admin/billing/invoices/batch/export", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -369,7 +369,7 @@ function TemplateDetailDialog({
 
  const downloadMutation = useMutation({
  mutationFn: async ({ format }: { format: "html" | "txt" }) => {
- const response = await fetch(`/api/platform/legal/templates/${template?.id}/download/${format}`, {
+ const response = await fetchWithCsrf(`/api/platform/legal/templates/${template?.id}/download/${format}`, {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  body: JSON.stringify({ customizations }),
@@ -433,7 +433,7 @@ function TemplateDetailDialog({
  </Button> </CardContent> </Card> </div> <div className="bg-muted/50 p-4 rounded-md border"> <div className="flex items-start gap-2"> <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5" /> <div className="text-sm"> <p className="font-semibold">Legal Disclaimer</p> <p className="text-muted-foreground mt-1">These templates are provided</p> </div> </div> </div> </div> </TabsContent> <TabsContent value="esign" className="mt-0"> <div className="space-y-6 p-4"> <div className="flex items-center gap-2 mb-4"> <Pen className="h-5 w-5 text-muted-foreground" /> <h3 className="font-semibold">Electronic Signature</h3> </div> <Card className="p-6"> <div className="flex items-start gap-4"> <div className="p-3 rounded-full bg-primary/10"> <Send className="h-6 w-6 text-primary" /> </div> <div className="flex-1"> <h4 className="font-semibold text-lg">Send for E-Signature</h4> <p className="text-sm text-muted-foreground mt-1 mb-4">Send this document to one or more</p> <div className="grid gap-3 md:grid-cols-2 mb-4"> <div className="flex items-center gap-2 text-sm"> <CheckCircle className="h-4 w-4 text-green-500" /> <span>ESIGN Act compliant (US)</span> </div> <div className="flex items-center gap-2 text-sm"> <CheckCircle className="h-4 w-4 text-green-500" /> <span>eIDAS compliant (EU)</span> </div> <div className="flex items-center gap-2 text-sm"> <CheckCircle className="h-4 w-4 text-green-500" /> <span>SHA-256 document hash verification</span> </div> <div className="flex items-center gap-2 text-sm"> <CheckCircle className="h-4 w-4 text-green-500" /> <span>Complete audit trail with IP logging</span> </div> </div> <Button
  onClick={async () => {
  try {
- const response = await fetch(`/api/platform/legal/templates/${template.id}/generate`, {
+ const response = await fetchWithCsrf(`/api/platform/legal/templates/${template.id}/generate`, {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  body: JSON.stringify({ customizations }),

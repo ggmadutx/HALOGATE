@@ -77,6 +77,21 @@ export function clearCsrfToken(): void {
   csrfToken = null;
 }
 
+export async function fetchWithCsrf(url: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method || "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const token = await getCsrfToken();
+    if (token) {
+      headers.set("x-csrf-token", token);
+    }
+  }
+  if (!headers.has("credentials")) {
+    (init as any).credentials = init.credentials || "include";
+  }
+  return fetch(url, { ...init, headers });
+}
+
 export async function apiRequest(
   method: string,
   url: string,

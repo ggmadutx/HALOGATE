@@ -45,6 +45,7 @@ import { useToast } from "@/hooks/use-toast";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { useComprehensiveProgram, useAppStorage } from "@/hooks/useAppStorage";
 import {
+import { fetchWithCsrf } from "@/lib/queryClient";
  type ProgramPriority,
  getProgramPriorityBadgeVariant,
  getProgramPriorityLabel} from "@shared/status-enums";
@@ -159,7 +160,7 @@ export default function ComprehensiveProgram() {
  selectedItem.priority === 'critical' ? 'quarterly' : 'annual';
 
  // Create evidence requirement
- const response = await fetch('/api/evidence/requirements', {
+ const response = await fetchWithCsrf('/api/evidence/requirements', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  credentials: 'include',
@@ -191,7 +192,7 @@ export default function ComprehensiveProgram() {
 
  const exportMutation = useMutation({
  mutationFn: async (format: 'csv' | 'json') => {
- const response = await fetch('/api/comprehensive-program/export', {
+ const response = await fetchWithCsrf('/api/comprehensive-program/export', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  credentials: 'include',

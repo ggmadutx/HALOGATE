@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Bitcoin, ExternalLink, Download, Check, Clock } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
+import { fetchWithCsrf } from "@/lib/queryClient";
 
 interface Invoice {
  id: string;
@@ -95,7 +96,7 @@ export default function InvoiceDetail() {
  const handlePayWithBitPay = async () => {
  setPaying(true);
  try {
- const response = await fetch(`/api/billing/invoices/${id}/pay`, {
+ const response = await fetchWithCsrf(`/api/billing/invoices/${id}/pay`, {
  method: "POST",
  credentials: "include"});
 

@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient, fetchWithCsrf} from "@/lib/queryClient";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -605,7 +605,7 @@ export default function CustomerChainEvidence({ showHeader = true }: { showHeade
  toast({
  title: "PDF Export",
  description: "Generating your audit PDF, please wait…"});
- const response = await fetch("/api/customer/chain-evidence/export-pdf", {
+ const response = await fetchWithCsrf("/api/customer/chain-evidence/export-pdf", {
  method: "POST",
  headers: { "Content-Type": "application/json" },
  credentials: "include",

@@ -17,6 +17,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import {
+import { fetchWithCsrf } from "@/lib/queryClient";
  Shield,
  CheckCircle,
  Clock,
@@ -452,7 +453,7 @@ export default function BlockchainAuditReadiness({ showHeader = true }: { showHe
  const handleDownloadEvidencePackage = async () => {
  setIsGeneratingPackage(true);
  try {
- const response = await fetch("/api/blockchain-audit-readiness/evidence-package", {
+ const response = await fetchWithCsrf("/api/blockchain-audit-readiness/evidence-package", {
  method: "POST",
  headers: {
  "Content-Type": "application/json"},

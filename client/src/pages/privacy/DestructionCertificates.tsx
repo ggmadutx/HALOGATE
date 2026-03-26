@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient, apiRequest } from "@/lib/queryClient";
+import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,7 +135,7 @@ export default function DestructionCertificates() {
  new TextEncoder().encode(cert.certificateNumber + cert.transactionId + cert.keyDeletionTimestamp)
  ).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 64);
 
- const response = await fetch('/api/erasure-certificates/generate', {
+ const response = await fetchWithCsrf('/api/erasure-certificates/generate', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  credentials: 'include',

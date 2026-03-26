@@ -11,6 +11,7 @@ import { PublicLayout } from "@/components/public/PublicLayout";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import {
+import { fetchWithCsrf } from "@/lib/queryClient";
   ArrowLeft,
   ArrowRight,
   FileText,
@@ -87,7 +88,7 @@ export function WhitepaperTemplate({
 
   const submitCommentMutation = useMutation({
     mutationFn: async (data: { content: string; email?: string; name?: string }) => {
-      const response = await fetch("/api/whitepaper/comments", {
+      const response = await fetchWithCsrf("/api/whitepaper/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),

@@ -28,7 +28,7 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, getCsrfToken } from "@/lib/queryClient";
+import { apiRequest, getCsrfToken, fetchWithCsrf} from "@/lib/queryClient";
 import {
  Building2,
  CheckCircle,
@@ -399,7 +399,7 @@ function MicaReadinessDemoDialog({ isOpen, onClose }: { isOpen: boolean; onClose
  headers["x-csrf-token"] = csrfToken;
  }
  
- const response = await fetch("/api/demos/mica/export", {
+ const response = await fetchWithCsrf("/api/demos/mica/export", {
  method: "POST",
  headers,
  credentials: "include",
@@ -436,7 +436,7 @@ function MicaReadinessDemoDialog({ isOpen, onClose }: { isOpen: boolean; onClose
  headers["x-csrf-token"] = csrfToken;
  }
  
- const response = await fetch("/api/demos/mica/export", {
+ const response = await fetchWithCsrf("/api/demos/mica/export", {
  method: "POST",
  headers,
  credentials: "include",
