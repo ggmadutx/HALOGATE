@@ -166,7 +166,7 @@ function buildQueueItems(
   if (alerts && Array.isArray(alerts)) {
     for (const alert of alerts.slice(0, 20)) {
       items.push({
-        id: `alert-${alert.id || Math.random()}`,
+        id: `alert-${alert.id || `idx-${items.length}`}`,
         title: alert.title || alert.message || "Agent Alert",
         description: alert.description || alert.details || "",
         status: alert.resolved ? "auto-handled" : alert.severity === "critical" ? "needs-input" : "pending",
@@ -183,7 +183,7 @@ function buildQueueItems(
   if (healthAlerts && Array.isArray(healthAlerts)) {
     for (const ha of healthAlerts.slice(0, 10)) {
       items.push({
-        id: `health-${ha.id || Math.random()}`,
+        id: `health-${ha.id || `idx-${items.length}`}`,
         title: ha.title || ha.alertType || "Health Alert",
         description: ha.message || ha.description || "",
         status: ha.acknowledged ? "auto-handled" : "needs-input",

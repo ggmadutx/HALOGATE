@@ -224,12 +224,7 @@ function QuickActionsPanel() {
 
   const reportMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("POST", "/api/reports/generate", {
-        reportType: "compliance_summary",
-        format: "pdf",
-        filters: [],
-        columns: [],
-      });
+      return apiRequest("POST", "/api/reports/generate/executive-posture", {});
     },
     onSuccess: () => {
       toast({ title: "Report generation started", description: "Your executive summary is being prepared." });
