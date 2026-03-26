@@ -103,6 +103,7 @@ export const protectedRedirectPaths = [
   "/consortium-alerts",
   "/controls-library",
   "/cookie-profiling",
+  "/operations-center",
   "/cross-border-transfers",
   "/crypto-shredding",
   "/customer-portal-manual",

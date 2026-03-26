@@ -27,6 +27,7 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
+import { AIActivityBanner } from "@/components/operations/AIActivityBanner";
 
 interface AgentMetrics {
  totalRuns: number;
@@ -372,7 +373,7 @@ export default function AutonomousAgents() {
  const complianceImprovement = metrics ? Math.round((metrics.totalAutoRemediations / Math.max(metrics.totalIssuesDetected, 1)) * 100) : 0;
 
  return (
- <div className="p-6 space-y-6" data-testid="page-autonomous-agents"> <div className="flex flex-col gap-2"> <h1 className="text-2xl font-bold">Autonomous Compliance Agents</h1> <p className="text-muted-foreground">Intelligent agents continuously monitor your compliance</p> </div> <section className="space-y-4" data-testid="section-metrics"> <h2 className="text-lg font-semibold">Metrics Overview</h2> {metricsLoading ? (
+ <div className="p-6 space-y-6" data-testid="page-autonomous-agents"> <div className="flex flex-col gap-2"> <h1 className="text-2xl font-bold">Autonomous Compliance Agents</h1> <p className="text-muted-foreground">Intelligent agents continuously monitor your compliance</p> </div> <AIActivityBanner /> <section className="space-y-4" data-testid="section-metrics"> <h2 className="text-lg font-semibold">Metrics Overview</h2> {metricsLoading ? (
  <StatGrid> {[1, 2, 3, 4].map(i => (
  <Skeleton key={i} className="h-24" /> ))}
  </StatGrid> ) : metrics ? (

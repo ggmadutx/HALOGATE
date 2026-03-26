@@ -52,6 +52,9 @@ import CascadeWorkflowPanel from "@/components/platform/CascadeWorkflowPanel";
 import SmartAssignmentDashboard from "@/components/platform/SmartAssignmentDashboard";
 import { AutomationRulesManagerContent } from "./AutomationRulesManager";
 import { WorkflowBuilderContent } from "./WorkflowBuilder";
+import { AIActivityBanner } from "@/components/operations/AIActivityBanner";
+import WorkflowProgressDashboard from "@/components/dashboard/WorkflowProgressDashboard";
+import type { WorkflowInstance } from "@shared/schema";
 
 interface AutomationSummary {
  totalEvidence: number;
@@ -544,19 +547,29 @@ function AutomationDashboardContent() {
  </CardContent> </Card> </TabsContent> </Tabs> </div> );
 }
 
-const AH_VALID_TABS = ["dashboard", "rules", "studio", "orchestration"] as const;
+function WorkflowProgressContent() {
+ const { data: workflows, isLoading } = useQuery<WorkflowInstance[]>({
+  queryKey: ["/api/workflow-instances"],
+ });
+
+ if (isLoading) return <TabLoadingFallback />;
+ return <WorkflowProgressDashboard workflowInstances={workflows || []} />;
+}
+
+const AH_VALID_TABS = ["dashboard", "rules", "studio", "workflows", "cascades", "activity", "assignment", "progress"] as const;
 
 export default function AutomationHub() {
  const [activeTab, handleTabChange] = useTabUrl("/automation-hub", "dashboard", AH_VALID_TABS);
 
  return (
  <div className="space-y-6"> <div data-testid="header-automation-hub"> <h1 className="text-3xl font-semibold" data-testid="title-automation-hub"> Automation Hub
- </h1> <p className="text-muted-foreground mt-1" data-testid="description-automation-hub">Centralized automation management</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-automation-hub"> <TabsTrigger value="dashboard" data-testid="tab-dashboard"> <Gauge className="h-4 w-4 mr-1" /> Dashboard
+ </h1> <p className="text-muted-foreground mt-1" data-testid="description-automation-hub">Centralized automation management</p> </div> <AIActivityBanner className="mb-2" /> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-automation-hub"> <TabsTrigger value="dashboard" data-testid="tab-dashboard"> <Gauge className="h-4 w-4 mr-1" /> Dashboard
  </TabsTrigger> <TabsTrigger value="studio" data-testid="tab-studio"> <PenTool className="h-4 w-4 mr-1" /> Studio
  </TabsTrigger> <TabsTrigger value="rules" data-testid="tab-rules"> <Zap className="h-4 w-4 mr-1" /> Rules
  </TabsTrigger> <TabsTrigger value="workflows" data-testid="tab-workflows"> <Workflow className="h-4 w-4 mr-1" /> Workflows
  </TabsTrigger> <TabsTrigger value="cascades" data-testid="tab-cascades"> <Link2 className="h-4 w-4 mr-1" /> Cascades
  </TabsTrigger> <TabsTrigger value="activity" data-testid="tab-activity"> <Activity className="h-4 w-4 mr-1" /> Activity Feed
  </TabsTrigger> <TabsTrigger value="assignment" data-testid="tab-assignment"> <Users className="h-4 w-4 mr-1" /> Assignment
- </TabsTrigger> </TabsList> <TabsContent value="dashboard"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationDashboardContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="studio"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationStudioContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="rules"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationRulesManagerContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="workflows"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <WorkflowBuilderContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="cascades"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <CascadeWorkflowPanel /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="activity"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <UnifiedActivityFeed /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="assignment"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <SmartAssignmentDashboard /> </Suspense> </ErrorBoundary> </TabsContent> </Tabs> </div> );
+ </TabsTrigger> <TabsTrigger value="progress" data-testid="tab-progress"> <Target className="h-4 w-4 mr-1" /> Progress
+ </TabsTrigger> </TabsList> <TabsContent value="dashboard"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationDashboardContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="studio"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationStudioContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="rules"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <AutomationRulesManagerContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="workflows"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <WorkflowBuilderContent /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="cascades"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <CascadeWorkflowPanel /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="activity"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <UnifiedActivityFeed /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="assignment"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <SmartAssignmentDashboard /> </Suspense> </ErrorBoundary> </TabsContent> <TabsContent value="progress"> <ErrorBoundary> <Suspense fallback={<TabLoadingFallback />}> <WorkflowProgressContent /> </Suspense> </ErrorBoundary> </TabsContent> </Tabs> </div> );
 }

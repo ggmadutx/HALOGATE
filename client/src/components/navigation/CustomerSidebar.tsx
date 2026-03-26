@@ -204,8 +204,10 @@ const sidebarNavGroups: NavGroup[] = [
     icon: Bot,
     defaultOpen: false,
     items: [
-      { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Bot },
+      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Gauge, badge: "New" },
       { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
+      { id: "autonomous-agents", title: "Autonomous Agents", href: "/autonomous-agents", icon: Bot },
+      { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
       { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
       { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
       { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
