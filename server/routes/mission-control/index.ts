@@ -331,13 +331,13 @@ export function registerMissionControlRoutes(app: Express) {
       const recommendations: string[] = [];
 
       if (domain === "blockchain_web3" && activityLevel === "high") {
-        recommendations.push("Try AI Copilot - Get 10x faster");
+        recommendations.push("Try Halo - Get 10x faster");
         recommendations.push("High activity in Travel Rule compliance");
       } else if (domain === "program_core") {
         recommendations.push("Recommended for GDPR compliance");
         recommendations.push("Complete DSAR setup");
       } else if (domain === "automation_intelligence" && activityLevel === "low") {
-        recommendations.push("Try AI Copilot - Automate compliance tasks");
+        recommendations.push("Try Halo - Automate compliance tasks");
         recommendations.push("Enable smart notifications");
       } else if (domain === "governance_evidence") {
         recommendations.push("Audit season approaching - Prepare now");

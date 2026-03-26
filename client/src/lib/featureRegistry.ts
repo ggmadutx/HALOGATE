@@ -185,7 +185,7 @@ export const domainMeta: Record<FeatureDomain, { title: string; description: str
   },
   automation_intelligence: {
     title: "AI & Automation",
-    description: "AI copilot, governance, workflow automation, and analytics",
+    description: "Halo, governance, workflow automation, and analytics",
     icon: Brain,
     color: "purple"
   },

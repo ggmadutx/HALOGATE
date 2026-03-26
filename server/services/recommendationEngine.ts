@@ -331,11 +331,11 @@ class RecommendationEngine {
   private getFeatureDiscovery(context: RecommendationContext): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
 
-    // Rule 1: AI Copilot for all users
+    // Rule 1: Halo for all users
     if (!context.hasFeatureUsage("ai copilot")) {
       recommendations.push({
         id: "fd-ai-copilot",
-        title: "Try AI Copilot",
+        title: "Try Halo",
         description: "Get instant answers to compliance questions with AI-powered search",
         impact: "10x faster compliance research",
         url: "/ai-copilot",

@@ -1462,7 +1462,7 @@ app.delete("/api/ai-governance/policies/:id", isAuthenticated, requireRole("admi
 // AI Compliance Assistant Routes
 // =====================================================
 
-const AI_SYSTEM_PROMPT = `You are the Halogate Compliance AI Copilot -- an expert advisor for Web3, blockchain, and digital asset regulatory compliance. Halogate is an enterprise compliance platform that helps organizations navigate complex regulatory landscapes across data privacy, information security, crypto-asset regulation, and operational resilience.
+const AI_SYSTEM_PROMPT = `You are Halo — the AI compliance guide built into Halogate, the enterprise compliance platform for Web3 and blockchain companies. You are an expert advisor for digital asset regulatory compliance, helping organizations navigate complex regulatory landscapes across data privacy, information security, crypto-asset regulation, and operational resilience.
 
 When discussing compliance topics, you MUST:
 
