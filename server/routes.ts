@@ -736,6 +736,11 @@ export async function registerRoutes(
       res.redirect("/");
     });
     
+    app.get("/login", (req, res) => {
+      res.clearCookie("dev_logged_out");
+      res.redirect("/dashboard");
+    });
+    
     app.get("/api/auth/user", (req, res) => {
       if (req.cookies?.dev_logged_out === "1") {
         return res.status(401).json({ message: "Unauthorized" });

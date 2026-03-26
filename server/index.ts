@@ -123,11 +123,16 @@ app.get("/__healthz", (_req, res) => {
   res.status(200).json({ status: "ok", ts: Date.now() });
 });
 
-app.use('/api', createRateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 200,
-  message: 'Too many requests, please try again later.',
-}));
+app.use('/api', (req, res, next) => {
+  if (req.path === '/auth/user' || req.path === '/logout') {
+    return next();
+  }
+  return createRateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 200,
+    message: 'Too many requests, please try again later.',
+  })(req, res, next);
+});
 app.use(securityHeaders);
 app.use(cspNonceInjector());
 app.use(sanitizeRequest);
