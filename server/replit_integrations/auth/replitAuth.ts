@@ -221,6 +221,15 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       compliance_officer: { name: "Compliance Officer", firstName: "Compliance", lastName: "Officer", email: "compliance@halogate.io" },
     };
     const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
+    try {
+      const { upsertUser } = await import("../../storage/userStorage");
+      await upsertUser({
+        id: "dev-user-1",
+        email: identity.email,
+        firstName: identity.firstName,
+        lastName: identity.lastName,
+      });
+    } catch (_e) {}
     (req as any).user = {
       id: "dev-user-1",
       email: identity.email,

@@ -117,15 +117,31 @@ export async function upsertUserPreferences(userId: string, prefs: Partial<Inser
     }
   }
   
-  const [result] = await db
-    .insert(userPreferences)
-    .values({ userId, ...mergedPrefs })
-    .onConflictDoUpdate({
-      target: userPreferences.userId,
-      set: { ...mergedPrefs, updatedAt: new Date() },
-    })
-    .returning();
-  return result;
+  try {
+    const [result] = await db
+      .insert(userPreferences)
+      .values({ userId, ...mergedPrefs })
+      .onConflictDoUpdate({
+        target: userPreferences.userId,
+        set: { ...mergedPrefs, updatedAt: new Date() },
+      })
+      .returning();
+    return result;
+  } catch (err: any) {
+    if (err?.code === '23503' && err?.constraint?.includes('user_id')) {
+      await db.insert(users).values({ id: userId, email: `${userId}@dev.local` }).onConflictDoNothing();
+      const [result] = await db
+        .insert(userPreferences)
+        .values({ userId, ...mergedPrefs })
+        .onConflictDoUpdate({
+          target: userPreferences.userId,
+          set: { ...mergedPrefs, updatedAt: new Date() },
+        })
+        .returning();
+      return result;
+    }
+    throw err;
+  }
 }
 
 export async function updateUser(id: string, data: Partial<User>): Promise<User | undefined> {
