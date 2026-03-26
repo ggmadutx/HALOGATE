@@ -196,16 +196,6 @@ app.use((req, res, next) => {
 });
 
 const port = parseInt(process.env.PORT || "5000", 10);
-httpServer.listen(
-  {
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  },
-  () => {
-    log(`serving on port ${port}`);
-  }
-);
 
 (async () => {
   const { testConnection } = await import("./db");
@@ -272,6 +262,17 @@ httpServer.listen(
     const { setupVite } = await import("./vite");
     await setupVite(httpServer, app);
   }
+
+  httpServer.listen(
+    {
+      port,
+      host: "0.0.0.0",
+      reusePort: true,
+    },
+    () => {
+      log(`serving on port ${port}`);
+    }
+  );
 
       const cacheResult = await cache.initialize();
       log(`[Cache] ${cacheResult.message} (Layer: ${cacheResult.activeLayer})`);
