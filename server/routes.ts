@@ -728,6 +728,25 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+    logger.warn("[Auth] DEV_AUTH_BYPASS enabled — returning mock admin user for /api/auth/user");
+    app.get("/api/auth/user", (req, res) => {
+      const devRole = (req.query.role as string) || "halogate_admin";
+      res.json({
+        id: "dev-user-1",
+        email: "dev@halogate.local",
+        name: "Dev Admin",
+        firstName: "Dev",
+        lastName: "Admin",
+        role: devRole,
+        orgId: "dev-org-1",
+        orgProfileId: "dev-org-profile-1",
+        permissions: ["audit", "operations", "billing", "partners", "security"],
+        platformStaffRole: devRole === "halogate_admin" ? "super_admin" : undefined,
+      });
+    });
+  }
+
   // Setup auth - gracefully handles failures for non-Replit deployments
   try {
     await setupAuth(app);

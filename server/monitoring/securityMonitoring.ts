@@ -360,6 +360,10 @@ const BLOCK_EXEMPT_PATHS = [
 
 export function blockSuspiciousRequests(): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
+    if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+      return next();
+    }
+
     const isExempt = BLOCK_EXEMPT_PATHS.some(p => req.path.startsWith(p));
     if (isExempt) {
       return next();
