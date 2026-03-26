@@ -29,7 +29,6 @@ router.post("/export", asyncHandler(async (req: Request, res: Response) => {
       return res.status(403).json({ error: "Organization context required" });
     }
 
-    // Validate request body
     const validationResult = exportPackageSchema.safeParse(req.body);
     if (!validationResult.success) {
       return res.status(400).json({
@@ -45,22 +44,16 @@ router.post("/export", asyncHandler(async (req: Request, res: Response) => {
 
     logger.info(`[AuditPackage] Export requested for org ${orgId}`);
 
-    // Generate the package
+    req.setTimeout(300_000);
+    res.setTimeout(300_000);
+
     const { stream, metadata } = await auditPackageExporter.generatePackage(options);
 
-    // Set response headers
     const filename = `audit-package-${orgId}-${Date.now()}.zip`;
     res.setHeader("Content-Type", "application/zip");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    res.setHeader("X-Package-Metadata", JSON.stringify(metadata));
+    res.setHeader("X-Package-File-Count", String(metadata.fileCount || 0));
 
-    // Pipe archive to response
-    stream.pipe(res);
-
-    // Finalize the archive
-    stream.finalize();
-
-    // Handle errors
     stream.on("error", (err) => {
       logger.error("[AuditPackage] Stream error:", err);
       if (!res.headersSent) {
@@ -71,6 +64,9 @@ router.post("/export", asyncHandler(async (req: Request, res: Response) => {
     stream.on("end", () => {
       logger.info(`[AuditPackage] Package exported successfully: ${filename}`);
     });
+
+    stream.pipe(res);
+    stream.finalize();
   } catch (error) {
     logger.error("[AuditPackage] Export error:", error);
     if (!res.headersSent) {
