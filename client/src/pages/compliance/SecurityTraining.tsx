@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ContentSkeleton } from "@/components/ui/content-skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -90,12 +91,7 @@ const completionFormSchema = z.object({
 type CompletionFormValues = z.infer<typeof completionFormSchema>;
 
 function LoadingSkeleton() {
- return (
- <div className="space-y-4" data-testid="loading-skeleton"> <div className="grid grid-cols-2 md:grid-cols-4 gap-4"> {Array.from({ length: 4 }).map((_, i) => (
- <Card key={i}> <CardContent className="p-4"> <Skeleton className="h-5 w-10 mb-2" /> <Skeleton className="h-8 w-16 mb-1" /> <Skeleton className="h-3 w-24" /> </CardContent> </Card> ))}
- </div> <Card> <CardContent className="p-4"> {Array.from({ length: 5 }).map((_, i) => (
- <div key={i} className="flex gap-4 py-3"> <Skeleton className="h-4 w-32" /> <Skeleton className="h-4 w-20" /> <Skeleton className="h-4 w-16" /> <Skeleton className="h-4 w-16" /> <Skeleton className="h-4 w-24" /> </div> ))}
- </CardContent> </Card> </div> );
+ return <ContentSkeleton cards={4} />;
 }
 
 function statusBadgeVariant(status: string): "default" | "destructive" | "secondary" | "outline" {

@@ -31,6 +31,10 @@ interface CacheWarmingConfig {
   warmOnStartup: boolean;
   /** Whether to log warming progress */
   verbose: boolean;
+  /** Lazy mode: warm only top N active orgs on startup, populate others on first access */
+  lazy: boolean;
+  /** In lazy mode, how many top orgs to eagerly warm on startup */
+  lazyEagerCount: number;
 }
 
 const config: CacheWarmingConfig = {
@@ -38,6 +42,8 @@ const config: CacheWarmingConfig = {
   maxOrgs: parseInt(process.env.CACHE_WARMING_MAX_ORGS || '20'),
   warmOnStartup: process.env.CACHE_WARMING_ON_STARTUP !== 'false',
   verbose: process.env.CACHE_WARMING_VERBOSE === 'true',
+  lazy: process.env.CACHE_WARMING_LAZY !== 'false',
+  lazyEagerCount: parseInt(process.env.CACHE_WARMING_EAGER_COUNT || '5'),
 };
 
 /**
@@ -373,16 +379,20 @@ async function warmOrganizationCaches(orgProfileId: string): Promise<number> {
   return warmed;
 }
 
+const warmedOrgs = new Set<string>();
+const warmingInFlight = new Map<string, Promise<number>>();
+
 /**
  * Get active organizations to warm (limit to most active)
  */
 async function getOrganizationsToWarm(maxOrgs: number): Promise<string[]> {
   try {
-    // Get most recently active organizations
+    const { desc } = await import('drizzle-orm');
+    const orderCol = orgProfiles.updatedAt || orgProfiles.createdAt;
     const orgs = await db
       .select({ id: orgProfiles.id })
       .from(orgProfiles)
-      .orderBy(orgProfiles.createdAt)
+      .orderBy(desc(orderCol))
       .limit(maxOrgs);
 
     return orgs.map(org => org.id);
@@ -410,7 +420,6 @@ export async function warmCriticalCaches(options: {
       'executive-summary': 0,
       'compliance-scores': 0,
       'vendors-list': 0,
-      // Sprint 3.3 Day 4: Added Day 3 extended caching types
       'data-inventory': 0,
       'privacy-risks': 0,
       'privacy-controls': 0,
@@ -426,17 +435,17 @@ export async function warmCriticalCaches(options: {
   logger.info('[Cache Warming] Starting cache warming...');
 
   try {
-    // Warm global caches
     if (options.includeGlobal !== false) {
       const globalWarmed = await warmGlobalCaches();
       stats.cachesWarmed += globalWarmed;
       stats.cachesByType['global'] = globalWarmed;
     }
 
-    // Get organizations to warm
-    const orgIds = options.orgIds || await getOrganizationsToWarm(
-      options.maxOrgs || config.maxOrgs
-    );
+    const effectiveMaxOrgs = config.lazy
+      ? config.lazyEagerCount
+      : (options.maxOrgs || config.maxOrgs);
+
+    const orgIds = options.orgIds || await getOrganizationsToWarm(effectiveMaxOrgs);
 
     if (orgIds.length === 0) {
       logger.info('[Cache Warming] No organizations to warm');
@@ -445,24 +454,29 @@ export async function warmCriticalCaches(options: {
       return stats;
     }
 
-    logger.info(`[Cache Warming] Warming caches for ${orgIds.length} organizations...`);
+    if (config.lazy) {
+      logger.info(`[Cache Warming] Lazy mode: eagerly warming top ${orgIds.length} most-active orgs (others warmed on first access)`);
+    } else {
+      logger.info(`[Cache Warming] Warming caches for ${orgIds.length} organizations...`);
+    }
 
     const BATCH_SIZE = 3;
     for (let i = 0; i < orgIds.length; i += BATCH_SIZE) {
       const batch = orgIds.slice(i, i + BATCH_SIZE);
-      const results = await Promise.all(
+      await Promise.all(
         batch.map(async (orgId) => {
           try {
             const orgCachesWarmed = await warmOrganizationCaches(orgId);
+            if (orgCachesWarmed >= 7) {
+              warmedOrgs.add(orgId);
+            }
             stats.orgsWarmed++;
             stats.cachesWarmed += orgCachesWarmed;
 
-            // Track by type (rough estimate)
             stats.cachesByType['dashboard-stats']++;
             stats.cachesByType['executive-summary']++;
             stats.cachesByType['compliance-scores']++;
             stats.cachesByType['vendors-list']++;
-            // Sprint 3.3 Day 4: Track Day 3 extended caching types
             stats.cachesByType['data-inventory']++;
             stats.cachesByType['privacy-risks']++;
             stats.cachesByType['privacy-controls']++;
@@ -496,18 +510,61 @@ export async function warmCriticalCaches(options: {
 }
 
 /**
- * Warm caches for a specific organization
+ * Warm caches for a specific organization.
+ * In lazy mode, skips if already warmed (unless force=true).
+ * Deduplicates concurrent calls for the same org.
  */
-export async function warmOrganizationCache(orgId: string): Promise<number> {
+export async function warmOrganizationCache(orgId: string, options?: { force?: boolean }): Promise<number> {
   if (!config.enabled) {
     return 0;
   }
 
-  logger.info(`[Cache Warming] Warming caches for organization ${orgId}...`);
-  const warmed = await warmOrganizationCaches(orgId);
-  logger.info(`[Cache Warming] Warmed ${warmed} caches for organization ${orgId}`);
+  if (!options?.force && warmedOrgs.has(orgId)) {
+    if (config.verbose) {
+      logger.info(`[Cache Warming] Org ${orgId} already warmed, skipping`);
+    }
+    return 0;
+  }
 
-  return warmed;
+  const existing = warmingInFlight.get(orgId);
+  if (existing && !options?.force) {
+    return existing;
+  }
+
+  const warmPromise = (async () => {
+    try {
+      if (config.verbose) {
+        logger.info(`[Cache Warming] ${warmedOrgs.has(orgId) ? 'Re-warming' : 'Lazy-warming'} caches for org ${orgId}...`);
+      }
+      const warmed = await warmOrganizationCaches(orgId);
+      const WARMER_COUNT = 7;
+      if (warmed >= WARMER_COUNT) {
+        warmedOrgs.add(orgId);
+      }
+      logger.info(`[Cache Warming] Warmed ${warmed}/${WARMER_COUNT} caches for org ${orgId}`);
+      return warmed;
+    } finally {
+      warmingInFlight.delete(orgId);
+    }
+  })();
+
+  warmingInFlight.set(orgId, warmPromise);
+  return warmPromise;
+}
+
+/**
+ * Lazily ensure an org's caches are warm.
+ * Call this on first access paths (e.g., dashboard API routes).
+ * Returns immediately if already warmed; warms in background otherwise.
+ */
+export function ensureOrgCacheWarmed(orgId: string): void {
+  if (!config.enabled || !config.lazy || warmedOrgs.has(orgId) || warmingInFlight.has(orgId)) {
+    return;
+  }
+
+  warmOrganizationCache(orgId).catch(error => {
+    logger.error(`[Cache Warming] Lazy warming failed for org ${orgId}:`, error);
+  });
 }
 
 /**

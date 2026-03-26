@@ -85,6 +85,7 @@ import {
  type WorkflowInstanceStatus,
  getWorkflowInstanceBadgeVariant,
  getWorkflowInstanceLabel} from "@shared/status-enums";
+import { useWorkflowInstances } from "@/lib/workflowUtils";
 
 type WorkflowCategory = "all" | "vendor" | "dsar" | "breach" | "audit" | "training" | "consent" | "risk" | "compliance" | "policy";
 type TriggerType = "manual" | "scheduled" | "event" | "api";
@@ -728,10 +729,7 @@ function DesignerTab() {
 }
 
 function DashboardTab() {
- const { data: instancesResponse, isLoading } = useQuery<{ instances: WorkflowInstance[]; total: number }>({
- queryKey: ["/api/workflows/instances"]});
- const instances = Array.isArray(instancesResponse?.instances) ? instancesResponse.instances : [];
-
+ const { instances, isLoading } = useWorkflowInstances();
  const { toast } = useToast();
 
  const handleStatusChange = (id: string, status: InstanceStatus) => {
@@ -745,22 +743,9 @@ function DashboardTab() {
  return <Skeleton className="h-96" />;
  }
 
- const dashboardInstances = instances.map(inst => ({
- id: inst.id,
- workflowId: inst.workflowId || inst.id,
- workflowName: inst.workflowName,
- status: inst.status,
- currentStep: inst.currentStep,
- totalSteps: inst.totalSteps,
- assignedTo: inst.assignedTo,
- startedAt: inst.startedAt,
- dueDate: inst.startedAt ? new Date(inst.startedAt).toISOString() : undefined,
- priority: "medium" as const,
- slaBreached: false}));
-
  return (
  <WorkflowProgressDashboard
- workflowInstances={dashboardInstances}
+ workflowInstances={instances}
  onStatusChange={(id, status) => handleStatusChange(id, status as InstanceStatus)}
  /> );
 }

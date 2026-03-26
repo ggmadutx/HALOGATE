@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
+import { type ApiEnvelope, unwrapEnvelope } from "@/lib/apiUtils";
+import { type WorkflowApiResponse } from "@/lib/workflowUtils";
 
 type ActionStatus = "auto-handled" | "needs-input" | "insight-ready" | "pending" | "failed";
 type ActionPriority = "critical" | "high" | "medium" | "low";
@@ -71,10 +73,6 @@ const categoryIcons: Record<string, typeof Shield> = {
   workflow: Zap,
 };
 
-interface ApiEnvelope<T> {
-  success: boolean;
-  data: T;
-}
 
 interface AlertItem {
   id?: string;
@@ -122,30 +120,6 @@ interface AutomationSummaryData {
   overdueTasksCount?: number;
 }
 
-interface DbWorkflowInstance {
-  id: number;
-  workflowDefinitionId: number;
-  name: string;
-  status: string;
-  currentStepId: string | null;
-  startedBy: string | null;
-  startedAt: string | null;
-  completedAt: string | null;
-  stepExecutions?: Array<{ assignedTo?: string; status?: string }>;
-}
-
-interface WorkflowApiResponse {
-  instances: DbWorkflowInstance[];
-  total: number;
-}
-
-function unwrapEnvelope<T>(raw: unknown): T | undefined {
-  if (!raw) return undefined;
-  if (typeof raw === "object" && raw !== null && "success" in raw && "data" in raw) {
-    return (raw as ApiEnvelope<T>).data;
-  }
-  return raw as T;
-}
 
 function buildQueueItems(
   rawAlerts: unknown,

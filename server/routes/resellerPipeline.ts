@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { isAuthenticated } from "./shared/middleware";
 import { smartContractAuditService } from "../services/smartContractAuditService";
 import { cache } from "../lib/cache";
+import { ensureOrgCacheWarmed } from "../lib/cache-warming";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 
@@ -205,8 +206,10 @@ export function registerResellerPipelineRoutes(app: Express): void {
         return res.status(403).json({ error: "No organization associated with user" });
       }
 
-      // Cache-aside pattern: Check cache first (Sprint 3.2)
-      // Cache key includes orgId for tenant isolation
+      if (orgProfileId) {
+        ensureOrgCacheWarmed(orgProfileId);
+      }
+
       const cacheKey = `dashboard:stats:${orgProfileId || 'platform'}`;
       const cached = await cache.get<any>(cacheKey);
 

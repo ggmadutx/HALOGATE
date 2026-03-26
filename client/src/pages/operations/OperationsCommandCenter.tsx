@@ -12,7 +12,7 @@ import { TabLoadingFallback } from "@/components/ui/TabLoadingFallback";
 import { AIActivityBanner } from "@/components/operations/AIActivityBanner";
 import { AIActionQueue } from "@/components/operations/AIActionQueue";
 import { WorkflowProgressDashboard } from "@/components/dashboard/WorkflowProgressDashboard";
-import type { WorkflowInstance } from "@/components/dashboard/WorkflowProgressDashboard";
+import { useWorkflowInstances } from "@/lib/workflowUtils";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import {
   Activity,
@@ -31,11 +31,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
-
-interface ApiEnvelope<T> {
-  success: boolean;
-  data: T;
-}
+import { type ApiEnvelope, unwrapEnvelope } from "@/lib/apiUtils";
 
 interface AutomationSummaryData {
   totalEvidence: number;
@@ -54,13 +50,6 @@ interface AgentMetricsData {
   avgResponseTime: number;
 }
 
-function unwrap<T>(raw: ApiEnvelope<T> | T | undefined): T | undefined {
-  if (!raw) return undefined;
-  if (typeof raw === "object" && "success" in raw && "data" in raw) {
-    return (raw as ApiEnvelope<T>).data;
-  }
-  return raw as T;
-}
 
 function QuickActionButton({
   icon: Icon,
@@ -118,8 +107,8 @@ function StatusCards() {
     );
   }
 
-  const summary = unwrap<AutomationSummaryData>(summaryRaw);
-  const agentMetrics = unwrap<AgentMetricsData>(agentMetricsRaw);
+  const summary = unwrapEnvelope<AutomationSummaryData>(summaryRaw);
+  const agentMetrics = unwrapEnvelope<AgentMetricsData>(agentMetricsRaw);
   const healthScore = summary?.healthScore ?? 0;
   const automationRate = summary?.automationRate ?? 0;
   const activeAgents = agentMetrics?.activeAgents ?? 0;
@@ -290,49 +279,15 @@ function QuickActionsPanel() {
   );
 }
 
-interface DbWorkflowInstance {
-  id: number;
-  workflowDefinitionId: number;
-  name: string;
-  status: string;
-  currentStepId: string | null;
-  startedBy: string | null;
-  startedAt: string | null;
-  completedAt: string | null;
-  stepExecutions?: Array<{ assignedTo?: string; status?: string }>;
-}
-
-function mapDbToUiInstance(inst: DbWorkflowInstance): WorkflowInstance {
-  const steps = inst.stepExecutions || [];
-  const completedSteps = steps.filter(s => s.status === "completed").length;
-  return {
-    id: String(inst.id),
-    workflowId: String(inst.workflowDefinitionId || inst.id),
-    workflowName: inst.name || "Unnamed Workflow",
-    status: (inst.status === "in_progress" || inst.status === "pending" || inst.status === "completed" || inst.status === "failed" || inst.status === "cancelled") ? inst.status as WorkflowInstance["status"] : "pending",
-    currentStep: completedSteps,
-    totalSteps: Math.max(steps.length, 1),
-    assignedTo: steps[0]?.assignedTo || inst.startedBy || "Unassigned",
-    startedAt: inst.startedAt || new Date().toISOString(),
-    dueDate: undefined,
-    priority: "medium",
-    slaBreached: false,
-  };
-}
-
 function WorkflowProgressSection() {
-  const { data: response, isLoading } = useQuery<{ instances: DbWorkflowInstance[]; total: number }>({
-    queryKey: ["/api/workflows/instances"],
-  });
+  const { instances, isLoading } = useWorkflowInstances();
 
   if (isLoading) {
     return <TabLoadingFallback />;
   }
 
-  const instances = Array.isArray(response?.instances) ? response.instances : [];
-  const mapped = instances.map(mapDbToUiInstance);
   return (
-    <WorkflowProgressDashboard workflowInstances={mapped} />
+    <WorkflowProgressDashboard workflowInstances={instances} />
   );
 }
 
