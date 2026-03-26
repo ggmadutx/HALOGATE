@@ -208,6 +208,32 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+    if (req.cookies?.dev_logged_out === "1") {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const devRole = (req.query?.role as string) || "halogate_admin";
+    const devNames: Record<string, { name: string; firstName: string; lastName: string; email: string }> = {
+      halogate_admin: { name: "Halogate Admin", firstName: "Halogate", lastName: "Admin", email: "admin@halogate.io" },
+      halogate_support: { name: "Halogate Support", firstName: "Halogate", lastName: "Support", email: "support@halogate.io" },
+      reseller: { name: "Partner Manager", firstName: "Partner", lastName: "Manager", email: "partner@halogate.io" },
+      admin: { name: "Org Admin", firstName: "Org", lastName: "Admin", email: "orgadmin@halogate.io" },
+      compliance_officer: { name: "Compliance Officer", firstName: "Compliance", lastName: "Officer", email: "compliance@halogate.io" },
+    };
+    const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
+    (req as any).user = {
+      id: "dev-user-1",
+      email: identity.email,
+      name: identity.name,
+      claims: { sub: "dev-user-1", first_name: identity.firstName, last_name: identity.lastName },
+      role: devRole,
+      orgId: "dev-org-1",
+      orgProfileId: "dev-org-profile-1",
+      expires_at: Math.floor(Date.now() / 1000) + 86400,
+    };
+    return next();
+  }
+
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {
