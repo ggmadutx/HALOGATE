@@ -241,8 +241,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
               <div className="border-t border-gray-200 dark:border-white/10 pt-4 md:border-0 md:pt-0">
                 <h4 className="font-semibold mb-4 text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">Resources</h4>
                 <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-500">
-                  <li><Link href="/insights" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-insights">Insights</Link></li>
-                  <li><Link href="/blog" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-blog">Blog</Link></li>
+                  <li><Link href="/insights" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-insights">Insights & Blog</Link></li>
                   <li><Link href="/compliance-guide" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-compliance-guide">Compliance Guide</Link></li>
                   <li><Link href="/verify" className="hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-teal-600 dark:text-teal-400" data-testid="footer-link-verify">Verify Evidence</Link></li>
                   <li><Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security">Security</Link></li>
