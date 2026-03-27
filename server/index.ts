@@ -353,8 +353,12 @@ const port = parseInt(process.env.PORT || "5000", 10);
           autoAnchoringService.initialize();
           logger.info("[STARTUP] Auto-anchoring & regulatory monitoring started");
 
-          syntheticMonitor.start(120);
-          logger.info("[STARTUP] Synthetic transaction monitoring started (120s interval)");
+          if (!isProduction) {
+            syntheticMonitor.start(120);
+            logger.info("[STARTUP] Synthetic transaction monitoring started (120s interval)");
+          } else {
+            logger.info("[STARTUP] Synthetic monitoring disabled in production to conserve memory");
+          }
 
           log("[STARTUP] Phase 3 complete — full initialization done");
         } catch (err: any) {
