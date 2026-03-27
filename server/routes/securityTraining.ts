@@ -9,6 +9,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { onTrainingCompleted } from "../services/operationalEvidenceCaptureService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -89,6 +90,25 @@ export function registerSecurityTrainingRoutes(app: Express): void {
       }
 
       const [created] = await db.insert(trainingCompletions).values(parsed.data).returning();
+
+      // Evidence capture: training completed → auto-create evidence record (only when status = completed)
+      if (parsed.data.status === "completed" || parsed.data.completedAt) {
+        const program = parsed.data.programId
+          ? await db.select({ title: trainingPrograms.title }).from(trainingPrograms)
+              .where(eq(trainingPrograms.id, parsed.data.programId)).limit(1)
+              .then(r => r[0])
+              .catch(() => null)
+          : null;
+        onTrainingCompleted({
+          type: "training_completed",
+          orgProfileId,
+          userId: parsed.data.userEmail || parsed.data.userName,
+          moduleTitle: program?.title || "Security Training Module",
+          score: parsed.data.score ?? undefined,
+          completedAt: parsed.data.completedAt ? new Date(parsed.data.completedAt) : new Date(),
+        }).catch(err => logger.warn("[EvidenceCapture] Training evidence capture failed:", err));
+      }
+
       return sendCreated(res, created, "Training completion recorded successfully");
     } catch (error: any) {
       logger.error("[SecurityTraining] Failed to record completion:", error);

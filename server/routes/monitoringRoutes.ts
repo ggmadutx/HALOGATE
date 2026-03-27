@@ -10,6 +10,7 @@ import { paginateArray, createPaginatedResponse } from "../security/inputValidat
 import { insertAuditFindingSchema, insertDsarSlaConfigSchema, insertKpiMetricSchema, insertMaturityAssessmentSchema, insertMaturityQuestionSchema, insertMaturityResponseSchema, insertPiaTemplateSchema, insertPrivacyRiskRegisterSchema, insertRopaRecordSchema, insertTransferImpactAssessmentSchema } from "@shared/schema";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";
+import { onFindingRemediated } from "../services/operationalEvidenceCaptureService";
 
 export function registerDpaDatasetMonitoringRoutes(app: Express) {
 // --- DPA Expiry Monitoring (HIGH FIX #5: GDPR Article 28 Compliance) ---
@@ -959,6 +960,22 @@ app.patch("/api/audit-findings/:id", isAuthenticated, requireRole("admin", "comp
     if (!finding) {
       return res.status(404).json({ error: "Audit finding not found" });
     }
+
+    // Evidence capture: finding closed/remediated → auto-create evidence record
+    if (updateData.status === "closed" || updateData.status === "verified_closed") {
+      const orgProfileId = finding.orgProfileId || (user?.claims?.metadata?.orgProfileId);
+      if (orgProfileId) {
+        onFindingRemediated({
+          type: "finding_remediated",
+          orgProfileId,
+          findingId: finding.id,
+          findingTitle: finding.title,
+          remediationSummary: updateData.remediationNotes || updateData.remediationPlan || "Finding closed",
+          remediatedBy: user?.claims?.sub,
+        }).catch(err => logger.warn("[EvidenceCapture] Finding remediation evidence capture failed:", err));
+      }
+    }
+
     res.json(finding);
   } catch (error) {
     logger.error("Error updating audit finding:", error);

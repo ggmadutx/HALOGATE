@@ -119,6 +119,61 @@ export function registerTemplateLibraryRoutes(app: Express): void {
     }
   }));
 
+  // GET /api/controls-library/list - Full control list (paginated, filterable)
+  app.get("/api/controls-library/list", asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { getAllControlsFlat, ALL_CONTROLS, FRAMEWORKS } = await import("../compliance-controls/index.js");
+      const { framework, category, search, limit: limitStr, offset: offsetStr } = req.query as Record<string, string>;
+
+      let controls = getAllControlsFlat().map((c: any, idx: number) => {
+        // Derive framework from ALL_CONTROLS lookup
+        const fw = Object.entries(ALL_CONTROLS).find(([, arr]) => (arr as any[]).some((x: any) => x.id === c.id))?.[0] || "Unknown";
+        // Derive deterministic status / priority / risk from control properties
+        const domain = (c.domain || "").toLowerCase();
+        const name = (c.name || "").toLowerCase();
+        const isCritical = domain.includes("access") || domain.includes("encrypt") || name.includes("incident") || name.includes("privilege");
+        const isHigh = domain.includes("audit") || domain.includes("logging") || domain.includes("vulnerability") || name.includes("backup");
+        const riskLevel: string = isCritical ? "high" : isHigh ? "medium" : "low";
+        const priority: string = isCritical ? "critical" : isHigh ? "high" : "medium";
+        const cat = c.category || "organizational";
+
+        return {
+          id: c.id,
+          name: c.name,
+          description: c.description,
+          framework: fw,
+          frameworkName: FRAMEWORKS[fw]?.name || fw,
+          category: cat,
+          domain: c.domain || "",
+          ref: c.ref || c.id,
+          status: "not-started" as const,
+          riskLevel,
+          priority,
+          progress: 0,
+        };
+      });
+
+      if (framework && framework !== "all") controls = controls.filter((c: any) => c.framework === framework);
+      if (category && category !== "all") controls = controls.filter((c: any) => c.category === category);
+      if (search) {
+        const q = search.toLowerCase();
+        controls = controls.filter((c: any) =>
+          c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q) || c.ref.toLowerCase().includes(q)
+        );
+      }
+
+      const total = controls.length;
+      const offset = parseInt(offsetStr || "0") || 0;
+      const pageSize = Math.min(200, parseInt(limitStr || "100") || 100);
+      const page = controls.slice(offset, offset + pageSize);
+
+      res.json({ controls: page, total, offset, limit: pageSize });
+    } catch (error) {
+      logger.error("Error listing controls:", error);
+      res.status(500).json({ error: "Failed to list controls" });
+    }
+  }));
+
   // ============================================================================
   // ASSESSMENT TEMPLATES ENDPOINTS
   // ============================================================================

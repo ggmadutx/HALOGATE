@@ -18,6 +18,7 @@ import { strictRateLimiter, auditLog } from "../middleware/security";
 import { storage } from "../storage";
 import { db } from "../db";
 import { phase2AutomationService } from "../services/phase2AutomationService";
+import { onPolicyPublished } from "../services/operationalEvidenceCaptureService";
 import {
   policyDrafts, policyDraftApprovals, customerPolicyDeployments,
   policyTemplates as policyTemplatesTable, orgProfiles,
@@ -599,6 +600,17 @@ export function registerPolicyWorkspaceRoutes(app: Express): void {
       phase2AutomationService
         .setPolicyReviewSchedule(policy, orgProfileId)
         .catch(err => logger.warn("[AutomationWarn] Policy review schedule creation failed:", err));
+
+      // Evidence capture: policy published → auto-create evidence record linked to controls
+      onPolicyPublished({
+        type: "policy_published",
+        orgProfileId,
+        policyId: policy.id,
+        policyTitle: policy.title,
+        policyType: policy.type || "general",
+        version: policy.version || "1.0",
+        publishedBy: createdBy,
+      }).catch(err => logger.warn("[EvidenceCapture] Policy evidence capture failed:", err));
 
       res.status(201).json({ success: true, policy });
     } catch (error: any) {

@@ -27,6 +27,7 @@ import {
   bridgeProtocols, bridgeIncidents, bridgeRiskAssessments,
   auditUploads, parsedFindings, smartPathPlans, smartPathItems,
   travelRuleTransfers, insertTravelRuleTransferSchema,
+  regulatorSubmissionJobs,
 } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
 
@@ -244,33 +245,203 @@ export function registerComplianceAutomationRoutes(app: Express): void {
     }
   });
 
-  // Regulator Submissions
-  app.get("/api/submissions/templates", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      // Reference data table - shared across tenants (no tenant scoping needed)
-      const templates = await db.execute(sql`SELECT * FROM regulator_templates WHERE active = true ORDER BY regulator_name`);
-      res.json({ templates: templates.rows, total: templates.rows.length });
-    } catch (error) {
-      logger.error("Error fetching submission templates:", error);
-      res.status(500).json({ error: "Failed to fetch submission templates" });
-    }
-  });
+  // ---------------------------------------------------------------------------
+  // Regulator Submissions — static template library + org-scoped job tracking
+  // ---------------------------------------------------------------------------
 
-  app.get("/api/submissions/packages", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      // NOTE: submission_packages has org_id column - tenant scoping applied via session
-      const user = req.user as any;
-      const orgId = parseInt(user?.claims?.metadata?.orgId || "0");
-      if (!orgId) {
-        return res.status(403).json({ error: "Organization context required" });
-      }
-      const packages = await db.execute(sql`SELECT sp.*, rt.template_name, rt.regulator_name FROM submission_packages sp LEFT JOIN regulator_templates rt ON sp.template_id = rt.id WHERE sp.org_id = ${orgId} ORDER BY sp.created_at DESC`);
-      res.json({ packages: packages.rows, total: packages.rows.length });
-    } catch (error) {
-      logger.error("Error fetching submission packages:", error);
-      res.status(500).json({ error: "Failed to fetch submission packages" });
+  const REGULATORY_TEMPLATES = [
+    {
+      id: "mica-q-report",
+      regulatorName: "European Securities and Markets Authority (ESMA)",
+      regulatorCode: "ESMA",
+      templateName: "MiCA Quarterly Compliance Report",
+      jurisdiction: "EU",
+      frequency: "quarterly" as const,
+      category: "Crypto-Asset Regulation",
+      lastUpdated: "2024-12-01",
+      fieldsCount: 47,
+      automationLevel: 85,
+    },
+    {
+      id: "gdpr-annual-report",
+      regulatorName: "Data Protection Authority (DPA)",
+      regulatorCode: "DPA",
+      templateName: "GDPR Annual Data Processing Report",
+      jurisdiction: "EU",
+      frequency: "annual" as const,
+      category: "Data Protection",
+      lastUpdated: "2024-11-15",
+      fieldsCount: 62,
+      automationLevel: 78,
+    },
+    {
+      id: "dora-ict-report",
+      regulatorName: "European Banking Authority (EBA)",
+      regulatorCode: "EBA",
+      templateName: "DORA ICT Risk & Incident Report",
+      jurisdiction: "EU",
+      frequency: "quarterly" as const,
+      category: "Operational Resilience",
+      lastUpdated: "2025-01-01",
+      fieldsCount: 38,
+      automationLevel: 72,
+    },
+    {
+      id: "aml-sar",
+      regulatorName: "Financial Intelligence Unit (FIU)",
+      regulatorCode: "FIU",
+      templateName: "AML Suspicious Activity Report",
+      jurisdiction: "Multi-jurisdiction",
+      frequency: "ad-hoc" as const,
+      category: "Anti-Money Laundering",
+      lastUpdated: "2024-10-20",
+      fieldsCount: 29,
+      automationLevel: 60,
+    },
+    {
+      id: "fatf-travel-rule",
+      regulatorName: "Financial Action Task Force (FATF)",
+      regulatorCode: "FATF",
+      templateName: "Travel Rule VASP Disclosure",
+      jurisdiction: "Global",
+      frequency: "ad-hoc" as const,
+      category: "Travel Rule",
+      lastUpdated: "2024-09-01",
+      fieldsCount: 18,
+      automationLevel: 92,
+    },
+    {
+      id: "mica-whitepaper",
+      regulatorName: "National Competent Authority (NCA)",
+      regulatorCode: "NCA",
+      templateName: "MiCA Crypto-Asset White Paper Filing",
+      jurisdiction: "EU",
+      frequency: "ad-hoc" as const,
+      category: "Token Issuance",
+      lastUpdated: "2024-11-01",
+      fieldsCount: 84,
+      automationLevel: 45,
+    },
+    {
+      id: "soc2-readiness",
+      regulatorName: "American Institute of CPAs (AICPA)",
+      regulatorCode: "AICPA",
+      templateName: "SOC 2 Type II Audit Readiness Package",
+      jurisdiction: "USA",
+      frequency: "annual" as const,
+      category: "Trust Services",
+      lastUpdated: "2024-12-15",
+      fieldsCount: 53,
+      automationLevel: 88,
+    },
+    {
+      id: "iso27001-surveillance",
+      regulatorName: "International Organization for Standardization (ISO)",
+      regulatorCode: "ISO",
+      templateName: "ISO 27001 Surveillance Audit Package",
+      jurisdiction: "Global",
+      frequency: "annual" as const,
+      category: "Information Security",
+      lastUpdated: "2024-08-20",
+      fieldsCount: 71,
+      automationLevel: 80,
+    },
+  ];
+
+  function getOrgProfileId(req: Request): string | null {
+    return (req as any).user?.claims?.metadata?.orgProfileId || null;
+  }
+
+  app.get("/api/submissions/templates", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const stats = {
+      templatesAvailable: REGULATORY_TEMPLATES.length,
+      pendingSubmissions: 0,
+      completedSubmissions: 0,
+      successRate: 0,
+    };
+
+    // Compute stats from this org's jobs
+    const orgProfileId = getOrgProfileId(req);
+    if (orgProfileId) {
+      const jobs = await db.select().from(regulatorSubmissionJobs)
+        .where(eq(regulatorSubmissionJobs.orgProfileId, orgProfileId));
+      stats.pendingSubmissions = jobs.filter(j => j.status === "pending" || j.status === "in-progress" || j.status === "scheduled").length;
+      stats.completedSubmissions = jobs.filter(j => j.status === "completed").length;
+      const total = jobs.filter(j => j.status === "completed" || j.status === "failed").length;
+      stats.successRate = total > 0 ? Math.round((stats.completedSubmissions / total) * 100) : 0;
     }
-  });
+
+    res.json({ templates: REGULATORY_TEMPLATES, stats });
+  }));
+
+  app.get("/api/submissions/jobs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = getOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
+
+    const jobs = await db.select().from(regulatorSubmissionJobs)
+      .where(eq(regulatorSubmissionJobs.orgProfileId, orgProfileId))
+      .orderBy(desc(regulatorSubmissionJobs.createdAt));
+
+    res.json({ jobs });
+  }));
+
+  app.post("/api/submissions/jobs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = getOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
+
+    const { templateId, dueDate } = req.body;
+    if (!templateId) {
+      return res.status(400).json({ error: "templateId is required" });
+    }
+
+    const template = REGULATORY_TEMPLATES.find(t => t.id === templateId);
+    if (!template) {
+      return res.status(404).json({ error: "Template not found" });
+    }
+
+    const [job] = await db.insert(regulatorSubmissionJobs).values({
+      orgProfileId,
+      templateId,
+      templateName: template.templateName,
+      regulatorName: template.regulatorName,
+      status: "pending",
+      dueDate: dueDate || null,
+      progress: 0,
+    }).returning();
+
+    res.status(201).json(job);
+  }));
+
+  app.patch("/api/submissions/jobs/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const orgProfileId = getOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "Organization context required" });
+    }
+
+    const { id } = req.params;
+    const { status, progress, errorMessage } = req.body;
+
+    const updateData: Record<string, any> = { updatedAt: new Date() };
+    if (status !== undefined) updateData.status = status;
+    if (progress !== undefined) updateData.progress = progress;
+    if (errorMessage !== undefined) updateData.errorMessage = errorMessage;
+    if (status === "completed") updateData.submittedAt = new Date();
+
+    const [updated] = await db.update(regulatorSubmissionJobs)
+      .set(updateData)
+      .where(and(eq(regulatorSubmissionJobs.id, id), eq(regulatorSubmissionJobs.orgProfileId, orgProfileId)))
+      .returning();
+
+    if (!updated) {
+      return res.status(404).json({ error: "Submission job not found" });
+    }
+
+    res.json(updated);
+  }));
 
   // ===========================================================================
   // PROTOCOL SECURITY FEATURES - PHASE 4: NETWORK LOCK-IN

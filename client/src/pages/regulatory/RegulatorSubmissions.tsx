@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchWithCsrf } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -81,8 +82,50 @@ const formatStatus = (status: string): string => {
 
 export default function RegulatorSubmissions() {
  const { toast } = useToast();
+ const queryClient = useQueryClient();
  const [startedJobs, setStartedJobs] = useState<Set<string>>(new Set());
  const [activeTab, setActiveTab] = useState("jobs");
+
+ const createJobMutation = useMutation({
+   mutationFn: async (template: SubmissionTemplate) => {
+     const res = await fetchWithCsrf("/api/submissions/jobs", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ templateId: template.id }),
+     });
+     if (!res.ok) throw new Error("Failed to create submission job");
+     return res.json();
+   },
+   onSuccess: (_, template) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/submissions/jobs"] });
+     queryClient.invalidateQueries({ queryKey: ["/api/submissions/templates"] });
+     toast({ title: "Submission Job Created", description: `${template.templateName} job added to queue` });
+     setActiveTab("jobs");
+   },
+   onError: () => {
+     toast({ title: "Failed to create job", variant: "destructive" });
+   },
+ });
+
+ const startJobMutation = useMutation({
+   mutationFn: async (jobId: string) => {
+     const res = await fetchWithCsrf(`/api/submissions/jobs/${jobId}`, {
+       method: "PATCH",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ status: "in-progress" }),
+     });
+     if (!res.ok) throw new Error("Failed to start job");
+     return res.json();
+   },
+   onSuccess: (_, jobId) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/submissions/jobs"] });
+     queryClient.invalidateQueries({ queryKey: ["/api/submissions/templates"] });
+     setStartedJobs(prev => new Set(prev).add(jobId));
+   },
+   onError: () => {
+     toast({ title: "Failed to start submission", variant: "destructive" });
+   },
+ });
 
  const { data: templatesData, isLoading: isLoadingTemplates } = useQuery<{
  templates: SubmissionTemplate[];
@@ -133,7 +176,7 @@ export default function RegulatorSubmissions() {
  <span className="flex items-center gap-1"> <CheckCircle className="h-3 w-3 text-green-500" /> Submitted: {job.submittedAt}
  </span> )}
  </div> {job.status === "pending" && (
- <Button size="sm" data-testid={`button-start-job-${job.id}`} onClick={() => { setStartedJobs(prev => new Set(prev).add(job.id)); toast({ title: "Submission Started", description: `${job.templateName}submission job is now in progress` }); }}> <Play className="h-3 w-3 mr-1" /> {startedJobs.has(job.id) ? "Running..." : "Start"}
+ <Button size="sm" data-testid={`button-start-job-${job.id}`} disabled={startJobMutation.isPending} onClick={() => startJobMutation.mutate(job.id)}> <Play className="h-3 w-3 mr-1" /> {startedJobs.has(job.id) ? "Running..." : "Start"}
  </Button> )}
  </div> </div> );
  })}
@@ -153,7 +196,7 @@ export default function RegulatorSubmissions() {
  </p> </div> </div> <div className="flex items-center gap-2"> <Badge className={frequencyColors[template.frequency]} variant="outline"> {template.frequency}
  </Badge> </div> </div> <div className="flex items-center justify-between mb-3"> <span className="text-sm text-muted-foreground"> {template.jurisdiction} - {template.category}
  </span> </div> <div className="flex items-center justify-between"> <div className="flex items-center gap-4 text-sm text-muted-foreground"> <span>{template.fieldsCount} fields</span> <span>Updated: {template.lastUpdated}</span> </div> <div className="flex items-center gap-2"> <div className="text-xs text-muted-foreground"> {template.automationLevel}% automated
- </div> <Button size="sm" variant="outline" data-testid={`button-use-template-${template.id}`} onClick={() => { toast({ title: "Template Applied", description: `${template.templateName}template loaded into submission workspace` }); }}> <Upload className="h-3 w-3 mr-1" /> Use Template
+ </div> <Button size="sm" variant="outline" data-testid={`button-use-template-${template.id}`} disabled={createJobMutation.isPending} onClick={() => createJobMutation.mutate(template)}> <Upload className="h-3 w-3 mr-1" /> Use Template
  </Button> </div> </div> </div> ))}
  </div> </ScrollArea> )}
  </CardContent> </Card> </TabsContent> </Tabs> </div> );

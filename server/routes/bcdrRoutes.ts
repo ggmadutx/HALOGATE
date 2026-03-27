@@ -7,6 +7,7 @@ import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } fro
 import { logger } from "../logger";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";
+import { onBcdrTestCompleted } from "../services/operationalEvidenceCaptureService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -158,6 +159,22 @@ export function registerBcdrRoutes(app: Express): void {
         previousStatus: existing.status,
         newStatus: updated.status,
       });
+
+      // Evidence capture: BCDR test completed → auto-create evidence record
+      const completedStatuses = ["passed", "failed", "partial"];
+      if (completedStatuses.includes(updated.status ?? "") && !completedStatuses.includes(existing.status ?? "")) {
+        onBcdrTestCompleted({
+          type: "bcdr_test_completed",
+          orgProfileId,
+          testId: updated.id,
+          testName: updated.testName || `Test ${updated.id}`,
+          planId: existing.planId,
+          result: (updated.status as "passed" | "failed" | "partial"),
+          rtoAchieved: updated.rtoAchieved ?? undefined,
+          rpoAchieved: updated.rpoAchieved ?? undefined,
+          testedBy: getUserId(req) || undefined,
+        }).catch(err => logger.warn("[EvidenceCapture] BCDR test evidence capture failed:", err));
+      }
 
       return sendSuccess(res, updated, "BCDR test updated successfully");
     } catch (error: any) {

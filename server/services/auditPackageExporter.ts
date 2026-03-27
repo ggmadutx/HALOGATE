@@ -11,7 +11,8 @@ import {
   evidenceControlLinks,
   users,
   orgProfiles,
-  governanceSignoffs
+  governanceSignoffs,
+  riskRegister,
 } from "@shared/schema";
 import { eq, and, or, inArray, sql } from "drizzle-orm";
 import { logger } from "../logger";
@@ -43,6 +44,8 @@ export interface AuditPackageOptions {
   includeFindings?: boolean;
   includeTraining?: boolean;
   includeVendors?: boolean;
+  includeGovernance?: boolean;
+  includeRisks?: boolean;
   format?: "zip" | "pdf";
 }
 
@@ -173,7 +176,8 @@ export class AuditPackageExporter {
       const findingsData = options.includeFindings ? await this.fetchFindings(orgIdVariants, options.framework) : [];
       const trainingData = options.includeTraining ? await this.fetchTraining(orgIdVariants) : [];
       const vendorData = options.includeVendors ? await this.fetchVendors(orgIdVariants) : [];
-      const signoffData = await this.fetchGovernanceSignoffs(orgIdVariants);
+      const signoffData = options.includeGovernance !== false ? await this.fetchGovernanceSignoffs(orgIdVariants) : [];
+      const riskData = options.includeRisks !== false ? await this.fetchRisks(orgIdVariants) : [];
 
       const readmePdf = await this.generateReadmePdf(orgName, options, genDate, {
         controls: controlsData.length,
@@ -183,6 +187,7 @@ export class AuditPackageExporter {
         training: trainingData.length,
         vendors: vendorData.length,
         signoffs: signoffData.length,
+        risks: riskData.length,
       });
       archive.append(readmePdf, { name: "00_INDEX/README.pdf" });
       fileIndex.push({ path: "00_INDEX/README.pdf", size: readmePdf.length, format: "PDF", section: "Index" });
@@ -271,7 +276,7 @@ export class AuditPackageExporter {
         metadata.sections.push({ name: "Findings", count: 1 });
       }
 
-      if (signoffData.length > 0) {
+      if (options.includeGovernance !== false && signoffData.length > 0) {
         const signoffXlsx = await this.generateGovernanceXlsx(signoffData, orgName, genDate);
         archive.append(signoffXlsx, { name: "07_Governance/Governance-Signoff-Register.xlsx" });
         fileIndex.push({ path: "07_Governance/Governance-Signoff-Register.xlsx", size: signoffXlsx.length, format: "XLSX", section: "Governance" });
@@ -284,6 +289,13 @@ export class AuditPackageExporter {
           fileIndex.push({ path: fileName, size: certPdf.length, format: "PDF", section: "Governance" });
         }
         metadata.sections.push({ name: "Governance", count: fileIndex.filter(f => f.section === "Governance").length });
+      }
+
+      if (options.includeRisks !== false && riskData.length > 0) {
+        const risksXlsx = await this.generateRisksXlsx(riskData, orgName, genDate);
+        archive.append(risksXlsx, { name: "08_Risks/Risk-Register.xlsx" });
+        fileIndex.push({ path: "08_Risks/Risk-Register.xlsx", size: risksXlsx.length, format: "XLSX", section: "Risks" });
+        metadata.sections.push({ name: "Risks", count: 1 });
       }
 
       fileIndex.push({ path: "00_INDEX/MANIFEST.json", size: 0, format: "JSON", section: "Index" });
@@ -301,6 +313,68 @@ export class AuditPackageExporter {
       archive.append(`Error generating package: ${error}\n`, { name: "ERROR.txt" });
       return { stream: archive, metadata: { ...metadata, error: String(error) } };
     }
+  }
+
+  async previewPackage(options: AuditPackageOptions): Promise<{
+    orgId: string;
+    framework: string;
+    sections: Array<{ name: string; count: number; fileFormats: string[] }>;
+    estimatedFileCount: number;
+  }> {
+    const orgIdVariants = [String(options.orgId)];
+    const framework = options.framework || "all";
+
+    const [controlsData, evidenceData, policyData, findingsData, trainingData, vendorData, signoffData, riskData] = await Promise.all([
+      options.includeControls !== false ? this.fetchControls(options.framework) : Promise.resolve([]),
+      options.includeEvidence !== false ? this.fetchEvidence(orgIdVariants, options.framework) : Promise.resolve([]),
+      options.includePolicies !== false ? this.fetchPolicies(orgIdVariants, options.framework) : Promise.resolve([]),
+      options.includeFindings !== false ? this.fetchFindings(orgIdVariants, options.framework) : Promise.resolve([]),
+      options.includeTraining !== false ? this.fetchTraining(orgIdVariants) : Promise.resolve([]),
+      options.includeVendors !== false ? this.fetchVendors(orgIdVariants) : Promise.resolve([]),
+      options.includeGovernance !== false ? this.fetchGovernanceSignoffs(orgIdVariants) : Promise.resolve([]),
+      options.includeRisks !== false ? this.fetchRisks(orgIdVariants) : Promise.resolve([]),
+    ]);
+
+    const sections: Array<{ name: string; count: number; fileFormats: string[] }> = [];
+    let estimatedFileCount = 2; // README.pdf + MANIFEST.json always included
+
+    if (policyData.length > 0) {
+      const pdfCount = Math.min(policyData.length, 50);
+      sections.push({ name: "Policies", count: policyData.length, fileFormats: ["PDF", "XLSX"] });
+      estimatedFileCount += pdfCount + 1; // individual PDFs + index XLSX
+    }
+    if (controlsData.length > 0) {
+      sections.push({ name: "Controls", count: controlsData.length, fileFormats: ["XLSX"] });
+      estimatedFileCount += 2; // controls register + control-evidence matrix
+    }
+    if (evidenceData.length > 0) {
+      const pdfCount = Math.min(evidenceData.length, 20);
+      sections.push({ name: "Evidence", count: evidenceData.length, fileFormats: ["PDF", "XLSX"] });
+      estimatedFileCount += pdfCount + 1;
+    }
+    if (trainingData.length > 0) {
+      sections.push({ name: "Training", count: trainingData.length, fileFormats: ["XLSX"] });
+      estimatedFileCount += 1;
+    }
+    if (vendorData.length > 0) {
+      sections.push({ name: "Vendors", count: vendorData.length, fileFormats: ["XLSX"] });
+      estimatedFileCount += 1;
+    }
+    if (findingsData.length > 0) {
+      sections.push({ name: "Findings", count: findingsData.length, fileFormats: ["XLSX"] });
+      estimatedFileCount += 1;
+    }
+    if (signoffData.length > 0) {
+      const certCount = Math.min(signoffData.length, 20);
+      sections.push({ name: "Governance", count: signoffData.length, fileFormats: ["PDF", "XLSX"] });
+      estimatedFileCount += certCount + 1;
+    }
+    if (riskData.length > 0) {
+      sections.push({ name: "Risks", count: riskData.length, fileFormats: ["XLSX"] });
+      estimatedFileCount += 1;
+    }
+
+    return { orgId: String(options.orgId), framework, sections, estimatedFileCount };
   }
 
   private async generateReadmePdf(
@@ -343,6 +417,7 @@ export class AuditPackageExporter {
       ["05_Vendors/", `${counts.vendors} third-party vendor risk assessments (XLSX)`],
       ["06_Findings/", `${counts.findings} audit findings with remediation tracking (XLSX)`],
       ["07_Governance/", `${counts.signoffs} governance sign-off certificates (PDF) + register (XLSX)`],
+      ["08_Risks/", `${counts.risks ?? 0} risk register entries with treatment status and scores (XLSX)`],
     ];
     drawTable(ctx, ["Folder", "Contents"], sectionTable, [120, 392]);
     ctx.y += 12;
@@ -1087,7 +1162,10 @@ export class AuditPackageExporter {
     try {
       const allFindings: any[] = [];
       for (const orgId of orgIds) {
-        const findings = await db.select().from(auditFindings).where(eq(auditFindings.orgProfileId, orgId));
+        const condition = framework && framework !== "all"
+          ? and(eq(auditFindings.orgProfileId, orgId), eq(auditFindings.complianceFramework, framework))
+          : eq(auditFindings.orgProfileId, orgId);
+        const findings = await db.select().from(auditFindings).where(condition);
         allFindings.push(...findings);
       }
       const seen = new Set<string>();
@@ -1104,7 +1182,22 @@ export class AuditPackageExporter {
 
   private async fetchTraining(orgIds: string[]) {
     try {
-      return db.select().from(trainingProgress);
+      return db.select({
+        id: trainingProgress.id,
+        userId: trainingProgress.userId,
+        moduleId: trainingProgress.moduleId,
+        assignmentId: trainingProgress.assignmentId,
+        status: trainingProgress.status,
+        score: trainingProgress.score,
+        startedAt: trainingProgress.startedAt,
+        completedAt: trainingProgress.completedAt,
+        dueDate: trainingProgress.dueDate,
+        certificateUrl: trainingProgress.certificateUrl,
+        createdAt: trainingProgress.createdAt,
+        updatedAt: trainingProgress.updatedAt,
+      }).from(trainingProgress)
+        .innerJoin(users, eq(trainingProgress.userId, users.id))
+        .where(inArray(users.orgProfileId, orgIds));
     } catch (e) {
       logger.warn("[AuditPackageExporter] Could not fetch training:", e);
       return [];
@@ -1148,6 +1241,75 @@ export class AuditPackageExporter {
       logger.warn("[AuditPackageExporter] Could not fetch governance signoffs:", e);
       return [];
     }
+  }
+
+  private async fetchRisks(orgIds: string[]) {
+    try {
+      const allRisks: any[] = [];
+      for (const orgId of orgIds) {
+        const risks = await db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgId));
+        allRisks.push(...risks);
+      }
+      return allRisks;
+    } catch (e) {
+      logger.warn("[AuditPackageExporter] Could not fetch risks:", e);
+      return [];
+    }
+  }
+
+  private async generateRisksXlsx(risks: any[], orgName: string, genDate: string): Promise<Buffer> {
+    const wb = new ExcelJS.Workbook();
+    wb.creator = "Halogate Audit Package";
+    const ws = wb.addWorksheet("Risk Register");
+    ws.columns = [
+      { header: "#", key: "num", width: 6 },
+      { header: "Title", key: "title", width: 35 },
+      { header: "Category", key: "category", width: 20 },
+      { header: "Status", key: "status", width: 14 },
+      { header: "Treatment", key: "treatment", width: 16 },
+      { header: "Likelihood", key: "likelihood", width: 12 },
+      { header: "Impact", key: "impact", width: 12 },
+      { header: "Inherent Score", key: "inherent", width: 14 },
+      { header: "Residual Score", key: "residual", width: 14 },
+      { header: "Risk Accepted", key: "accepted", width: 14 },
+      { header: "Owner", key: "owner", width: 20 },
+      { header: "Description", key: "description", width: 50 },
+    ];
+    risks.forEach((r, idx) => {
+      ws.addRow({
+        num: idx + 1,
+        title: r.title || "",
+        category: r.category || "",
+        status: r.status || "",
+        treatment: r.treatmentOption || "",
+        likelihood: r.likelihood ?? "",
+        impact: r.impact ?? "",
+        inherent: r.inherentRiskScore ?? "",
+        residual: r.residualRiskScore ?? "",
+        accepted: r.riskAccepted ? "Yes" : "No",
+        owner: r.riskOwner || "",
+        description: r.description || "",
+      });
+    });
+    styleXlsxSheet(ws);
+    styleXlsxDataRows(ws);
+
+    ws.eachRow((row, rowNum) => {
+      if (rowNum > 1) {
+        const scoreCell = row.getCell(8); // inherent score
+        const score = Number(scoreCell.value) || 0;
+        if (score >= 20) {
+          scoreCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+          scoreCell.font = { ...XLSX_BODY_FONT, color: { argb: "FF991B1B" }, bold: true };
+        } else if (score >= 15) {
+          scoreCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+          scoreCell.font = { ...XLSX_BODY_FONT, color: { argb: "FF92400E" } };
+        }
+      }
+    });
+
+    const buf = await wb.xlsx.writeBuffer();
+    return Buffer.from(buf);
   }
 }
 

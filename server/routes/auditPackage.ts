@@ -14,6 +14,8 @@ const exportPackageSchema = z.object({
   includeFindings: z.boolean().default(true),
   includeTraining: z.boolean().default(true),
   includeVendors: z.boolean().default(true),
+  includeGovernance: z.boolean().default(true),
+  includeRisks: z.boolean().default(true),
 });
 
 /**
@@ -83,21 +85,15 @@ router.get("/preview", asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
-    
+
     if (!orgId) {
       return res.status(403).json({ error: "Organization context required" });
     }
-    
-    const framework = req.query.framework as string | undefined;
 
-    // Query all relevant data to show preview
-    const preview = {
+    const preview = await auditPackageExporter.previewPackage({
       orgId,
-      framework: framework || "All Frameworks",
-      sections: [],
-      estimatedFileCount: 0,
-      // Could add more detailed preview data here
-    };
+      framework: req.query.framework as string | undefined,
+    });
 
     res.json(preview);
   } catch (error) {

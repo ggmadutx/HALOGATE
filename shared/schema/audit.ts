@@ -1278,6 +1278,7 @@ export const auditExportRequests = pgTable("audit_export_requests", {
   status: varchar("status").default("processing"),
   estimatedCompletionTime: varchar("estimated_completion_time"),
   downloadUrl: varchar("download_url"),
+  metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
@@ -1292,6 +1293,37 @@ export const insertAuditExportRequestSchema = createInsertSchema(auditExportRequ
 });
 export type AuditExportRequest = typeof auditExportRequests.$inferSelect;
 export type InsertAuditExportRequest = z.infer<typeof insertAuditExportRequestSchema>;
+
+// ============================================================================
+// REGULATOR SUBMISSIONS - Org-Scoped Submission Jobs
+// ============================================================================
+
+export const regulatorSubmissionJobs = pgTable("regulator_submission_jobs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  templateId: varchar("template_id").notNull(),
+  templateName: varchar("template_name").notNull(),
+  regulatorName: varchar("regulator_name").notNull(),
+  status: varchar("status").default("pending"),
+  dueDate: varchar("due_date"),
+  submittedAt: timestamp("submitted_at"),
+  progress: integer("progress").default(0),
+  errorMessage: text("error_message"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("regulator_submission_jobs_org_idx").on(table.orgProfileId),
+  statusIdx: index("regulator_submission_jobs_status_idx").on(table.status),
+}));
+
+export const insertRegulatorSubmissionJobSchema = createInsertSchema(regulatorSubmissionJobs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type RegulatorSubmissionJob = typeof regulatorSubmissionJobs.$inferSelect;
+export type InsertRegulatorSubmissionJob = z.infer<typeof insertRegulatorSubmissionJobSchema>;
 
 // ============================================================================
 // Platform Status - Customer-Facing System Health

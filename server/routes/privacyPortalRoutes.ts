@@ -10,6 +10,8 @@ import { regulatoryIntelligenceService } from "../services/regulatoryIntelligenc
 import { insertIntegrationSchema, insertThirdPartyVendorSchema, insertVendorAssessmentSchema, insertVendorQuestionnaireSchema } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { asyncHandler } from "../asyncHandler";
+import { onVendorAssessed } from "../services/operationalEvidenceCaptureService";
+import { thirdPartyVendors } from "@shared/schema";
 
 export function registerPrivacyPortalRoutes(app: Express) {
 // ===== Regulatory Intelligence Monitoring Endpoints =====
@@ -350,6 +352,24 @@ app.post("/api/third-party/vendors/:id/assessments", isAuthenticated, requireRol
       assessorId: user?.claims?.sub,
     });
     await logAuditEvent(req, "CREATE", "vendor_assessment", assessment.id, `Assessment for vendor ${req.params.id}`);
+
+    // Evidence capture: vendor assessed → auto-create evidence record (fire-and-forget)
+    const dbUser = await storage.getUser(user?.claims?.sub).catch(() => null);
+    const orgProfileId = (dbUser as any)?.orgProfileId;
+    if (orgProfileId) {
+      const vendor = await db.select({ vendorName: thirdPartyVendors.vendorName, riskLevel: thirdPartyVendors.riskLevel })
+        .from(thirdPartyVendors).where(eq(thirdPartyVendors.id, req.params.id)).limit(1)
+        .then(r => r[0]).catch(() => null);
+      onVendorAssessed({
+        type: "vendor_assessed",
+        orgProfileId,
+        vendorName: vendor?.vendorName || `Vendor ${req.params.id}`,
+        assessmentType: req.body.assessmentType || "privacy",
+        riskLevel: vendor?.riskLevel || req.body.riskLevel,
+        assessedBy: user?.claims?.sub,
+      }).catch(err => logger.warn("[EvidenceCapture] Vendor assessment evidence capture failed:", err));
+    }
+
     res.status(201).json(assessment);
   } catch (error) {
     logger.error("Error creating vendor assessment:", error);

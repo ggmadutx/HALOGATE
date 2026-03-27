@@ -6,6 +6,7 @@ import { isAuthenticated, requireRole } from "./shared/middleware";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { onRiskAssessed } from "../services/operationalEvidenceCaptureService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -99,6 +100,20 @@ export function registerRiskAssessmentRoutes(app: Express): void {
         .set({ ...parsed.data, updatedAt: new Date() })
         .where(and(eq(riskRegister.id, id), eq(riskRegister.orgProfileId, orgProfileId)))
         .returning();
+
+      // Evidence capture: risk treatment finalised → auto-create evidence record
+      const terminalStatuses = ["mitigated", "accepted", "closed"];
+      if (terminalStatuses.includes(updated.status ?? "") && !terminalStatuses.includes(existing.status ?? "")) {
+        onRiskAssessed({
+          type: "risk_assessed",
+          orgProfileId,
+          riskId: updated.id,
+          riskTitle: updated.title,
+          treatmentOption: updated.treatmentOption || "mitigate",
+          residualRiskScore: updated.residualRiskScore ?? undefined,
+          assessedBy: (req as any).user?.claims?.sub,
+        }).catch(err => logger.warn("[EvidenceCapture] Risk assessment evidence capture failed:", err));
+      }
 
       return sendSuccess(res, updated, "Risk updated successfully");
     } catch (error: any) {

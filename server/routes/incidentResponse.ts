@@ -8,6 +8,7 @@ import { logger } from "../logger";
 import { z } from "zod";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";
+import { onIncidentClosed } from "../services/operationalEvidenceCaptureService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -748,6 +749,16 @@ export function registerIncidentResponseRoutes(app: Express): void {
       phase2AutomationService
         .createIncidentClosureEvidence(updated)
         .catch(err => logger.warn("[AutomationWarn] Incident closure evidence creation failed:", err));
+
+      onIncidentClosed({
+        type: "incident_closed",
+        orgProfileId,
+        incidentId: updated.id,
+        incidentTitle: updated.title,
+        severity: updated.severity || "medium",
+        isDataBreach: updated.isDataBreach ?? false,
+        closedBy: closedBy || getUserName(req) || getUserId(req) || undefined,
+      }).catch(err => logger.warn("[EvidenceCapture] Incident evidence capture failed:", err));
 
       logger.info(`[IncidentResponse] Incident ${id} closed`);
       return sendSuccess(res, updated, "Incident closed successfully");

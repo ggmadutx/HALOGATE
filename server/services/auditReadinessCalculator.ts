@@ -18,6 +18,7 @@ import {
   bcdrTests,
   incidents,
   users,
+  riskRegister,
 } from "@shared/schema";
 import { eq, and, or, lt, gte, count, sql, inArray } from "drizzle-orm";
 import { logger } from "../logger";
@@ -34,6 +35,7 @@ interface AuditReadinessData {
     capa: CategoryStatus;
     bcdr: CategoryStatus;
     documents: CategoryStatus;
+    risks: CategoryStatus;
   };
   blockers: Blocker[];
   frameworkReadiness: FrameworkReadiness[];
@@ -106,6 +108,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       allBcdrPlans,
       allBcdrTests,
       allIncidents,
+      allRisks,
     ] = await Promise.all([
       db.query.evidenceItems.findMany({ where: eq(evidenceItems.orgProfileId, orgIdStr) }),
       db.query.policies.findMany({ where: eq(policies.orgProfileId, orgIdStr) }),
@@ -120,6 +123,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       db.query.bcdrPlans.findMany({ where: eq(bcdrPlans.orgProfileId, orgIdStr) }),
       db.query.bcdrTests.findMany({ where: eq(bcdrTests.orgProfileId, orgIdStr) }),
       db.query.incidents.findMany({ where: eq(incidents.orgProfileId, orgIdStr) }),
+      db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgIdStr)).catch(() => [] as any[]),
     ]);
 
     // Calculate Evidence Category
@@ -146,6 +150,9 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
     // Calculate Documents Category
     const documentsCategory = calculateDocumentStatus(allPolicies);
 
+    // Calculate Risks Category
+    const risksCategory = calculateRiskStatus(allRisks);
+
     // Calculate Overall Score
     const categories = {
       evidence: evidenceCategory,
@@ -156,6 +163,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       capa: capaCategory,
       bcdr: bcdrCategory,
       documents: documentsCategory,
+      risks: risksCategory,
     };
 
     const overallScore = Math.round(
@@ -166,7 +174,8 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
         vendorsCategory.percentage +
         capaCategory.percentage +
         bcdrCategory.percentage +
-        documentsCategory.percentage) / 8
+        documentsCategory.percentage +
+        risksCategory.percentage) / 9
     );
 
     const overallStatus: 'audit_ready' | 'needs_work' | 'critical_gaps' =
@@ -182,7 +191,8 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       allCapas,
       allBcdrPlans,
       allBcdrTests,
-      allIncidents
+      allIncidents,
+      allRisks
     );
 
     // Calculate Framework Readiness
@@ -218,6 +228,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
         capa: { completed: 0, total: 0, percentage: 0, status: 'warning' },
         bcdr: { completed: 0, total: 0, percentage: 0, status: 'warning' },
         documents: { completed: 0, total: 0, percentage: 0, status: 'warning' },
+        risks: { completed: 0, total: 0, percentage: 0, status: 'warning' },
       },
       blockers: [],
       frameworkReadiness: [],
@@ -306,6 +317,14 @@ function calculateBcdrStatus(plans: any[], tests: any[]): CategoryStatus {
   return { completed, total, percentage, status };
 }
 
+function calculateRiskStatus(risks: any[]): CategoryStatus {
+  const total = risks.length || 1;
+  const treated = risks.filter(r => ["mitigated", "accepted", "closed"].includes(r.status || "")).length;
+  const percentage = Math.round((treated / total) * 100);
+  const status = percentage >= 80 ? 'good' : percentage >= 60 ? 'warning' : 'critical';
+  return { completed: treated, total, percentage, status };
+}
+
 function calculateDocumentStatus(policyList: any[]): CategoryStatus {
   const total = policyList.length || 1;
   const oneYearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
@@ -328,7 +347,8 @@ function identifyBlockers(
   capas: any[],
   bcdrPlansList: any[],
   bcdrTestsList: any[],
-  incidentsList: any[]
+  incidentsList: any[],
+  risksList: any[] = []
 ): Blocker[] {
   const blockers: Blocker[] = [];
 
@@ -446,6 +466,22 @@ function identifyBlockers(
       severity: 'critical',
       category: 'incidents',
       link: '/incidents',
+    });
+  }
+
+  // Untreated high-score risks
+  const untreatedHighRisks = risksList.filter(
+    r => !["mitigated", "accepted", "closed"].includes(r.status || "") &&
+         (r.inherentRiskScore ?? 0) >= 15
+  );
+  if (untreatedHighRisks.length > 0) {
+    blockers.push({
+      id: 'untreated-high-risks',
+      title: `${untreatedHighRisks.length} Untreated High/Critical Risks`,
+      description: 'High and critical risks must be treated or accepted before audit',
+      severity: 'high',
+      category: 'risks',
+      link: '/risk-register',
     });
   }
 

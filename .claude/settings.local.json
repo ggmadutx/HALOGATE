@@ -246,7 +246,32 @@
       "Bash(echo \"Checking for /partners/portal in all routes:\"\ngrep -r \"/partners/portal\" /home/runner/workspace/client/src/routes/)",
       "Bash(echo \"=== DEAD LINK: /billing/settings ===\"\necho \"Expected route: /billing-settings \\(with hyphen\\)\"\ngrep -n \"navigate\\(\\\\\"/billing/settings\\\\\"\\)\" /home/runner/workspace/client/src/pages/settings/Invoices.tsx\n\necho \"\"\necho \"=== DEAD LINK: /billing/invoices ===\"\necho \"Expected route: /invoices \\(not /billing/invoices\\)\"\ngrep -n \"navigate\\(\\\\\"/billing/invoices\\\\\"\\)\" /home/runner/workspace/client/src/pages/settings/InvoiceDetail.tsx)",
       "Bash(echo \"Available billing/invoice related routes:\"\ngrep -E '{ path: \"/\\(billing|invoices\\)' /home/runner/workspace/client/src/routes/authenticatedRoutes.ts)",
-      "Bash(grep -rnh \"navigate\\(\" /home/runner/workspace/client/src/pages/partner-portal/*.tsx | grep -oE 'navigate\\\\\\([\"\\\\x27]\\(/[^\"\\\\x27\\\\\\)]*\\)[\"\\\\x27]\\\\\\)' | sort -u)"
+      "Bash(grep -rnh \"navigate\\(\" /home/runner/workspace/client/src/pages/partner-portal/*.tsx | grep -oE 'navigate\\\\\\([\"\\\\x27]\\(/[^\"\\\\x27\\\\\\)]*\\)[\"\\\\x27]\\\\\\)' | sort -u)",
+      "Bash(./node_modules/.bin/tsc --noEmit)",
+      "Bash(node_modules/.bin/tsx --version)",
+      "Bash(node -e \"require\\(''''./server/services/auditorExportService.ts''''\\)\")",
+      "Bash(node_modules/.bin/tsx --tsconfig tsconfig.json --experimental-specifier-resolution=node server/services/auditorExportService.ts)",
+      "Bash(node_modules/.bin/tsx check:*)",
+      "Bash(node_modules/.bin/tsx server/services/operationalEvidenceCaptureService.ts)",
+      "Bash(node_modules/.bin/tsx server/routes/securityTraining.ts)",
+      "Bash(node_modules/.bin/tsx server/routes/governanceSignoffRoutes.ts)",
+      "Bash(node_modules/.bin/tsx server/routes/policyWorkspaceRoutes.ts)",
+      "Bash(node_modules/.bin/tsx --no-deprecation -e \"import\\(''''./server/services/operationalEvidenceCaptureService.ts''''\\).then\\(\\(\\) => console.log\\(''''OK''''\\)\\).catch\\(e => console.error\\(e.message\\)\\)\")",
+      "Bash(node_modules/.bin/tsx server/routes/privacyPortalRoutes.ts)",
+      "Bash(node_modules/.bin/tsx server/routes/monitoringRoutes.ts)",
+      "Bash(node_modules/.bin/tsx --noEmit -e \":*)",
+      "Bash(node_modules/.bin/tsx -e \"\nimport\\('./server/services/operationalEvidenceCaptureService.ts'\\)\n  .then\\(m => console.log\\('Exports:', Object.keys\\(m\\).join\\(', '\\)\\)\\)\n  .catch\\(e => console.error\\('Error:', e.message\\)\\);\n\" 2>&1)",
+      "Bash(node_modules/.bin/drizzle-kit push:*)",
+      "Bash(node_modules/.bin/tsx -e \"\nimport { db } from './server/db.ts';\nimport { sql } from 'drizzle-orm';\ndb.execute\\(sql\\\\`ALTER TABLE audit_export_requests ADD COLUMN IF NOT EXISTS metadata jsonb\\\\`\\)\n  .then\\(\\(\\) => { console.log\\('Migration applied'\\); process.exit\\(0\\); }\\)\n  .catch\\(e => { console.error\\('Error:', e.message\\); process.exit\\(1\\); }\\);\n\" 2>&1)",
+      "Bash(node_modules/.bin/tsx -e \"\nimport { db } from './server/db.ts';\nimport { sql } from 'drizzle-orm';\ndb.execute\\(sql\\\\`\n  CREATE TABLE IF NOT EXISTS regulator_submission_jobs \\(\n    id varchar PRIMARY KEY DEFAULT gen_random_uuid\\(\\),\n    org_profile_id varchar NOT NULL REFERENCES org_profiles\\(id\\),\n    template_id varchar NOT NULL,\n    template_name varchar NOT NULL,\n    regulator_name varchar NOT NULL,\n    status varchar DEFAULT 'pending',\n    due_date varchar,\n    submitted_at timestamp,\n    progress integer DEFAULT 0,\n    error_message text,\n    metadata jsonb,\n    created_at timestamp DEFAULT now\\(\\),\n    updated_at timestamp DEFAULT now\\(\\)\n  \\);\n  CREATE INDEX IF NOT EXISTS regulator_submission_jobs_org_idx ON regulator_submission_jobs\\(org_profile_id\\);\n  CREATE INDEX IF NOT EXISTS regulator_submission_jobs_status_idx ON regulator_submission_jobs\\(status\\);\n\\\\`\\)\n  .then\\(\\(\\) => { console.log\\('Migration applied'\\); process.exit\\(0\\); }\\)\n  .catch\\(e => { console.error\\('Error:', e.message\\); process.exit\\(1\\); }\\);\n\" 2>&1)",
+      "Bash(node_modules/.bin/tsx -e \"\nimport\\('./server/routes/riskAssessment.ts'\\)\n  .then\\(m => console.log\\('OK:', Object.keys\\(m\\).join\\(', '\\)\\)\\)\n  .catch\\(e => console.error\\('Error:', e.message\\)\\);\n\" 2>&1)",
+      "Bash(node_modules/.bin/tsx -e \"import\\('@shared/schema'\\).then\\(m => { const r = m.riskRegister; console.log\\(r ? 'found riskRegister, cols: ' + Object.keys\\(r\\).slice\\(0,5\\).join\\(','\\) : 'NOT FOUND'\\); }\\).catch\\(e=>console.error\\(e.message\\)\\);\" 2>&1)",
+      "Bash(node_modules/.bin/tsx -e \"\nPromise.all\\([\n  import\\('./server/routes/riskAssessment.ts'\\),\n  import\\('./server/routes/bcdrRoutes.ts'\\),\n  import\\('./server/services/operationalEvidenceCaptureService.ts'\\),\n]\\).then\\(\\([r, b, e]\\) => {\n  console.log\\('riskAssessment:', Object.keys\\(r\\).join\\(', '\\)\\);\n  console.log\\('bcdrRoutes:', Object.keys\\(b\\).join\\(', '\\)\\);\n  console.log\\('evidenceCapture exports:', Object.keys\\(e\\).length, 'handlers'\\);\n}\\).catch\\(e => console.error\\('Error:', e.message, e.stack?.split\\('\\\\n'\\)[1]\\)\\);\n\" 2>&1)",
+      "Bash(tsx --version)",
+      "Bash(tsx -e \"import\\(''''./server/services/auditReadinessCalculator.ts''''\\).then\\(m => console.log\\(''''OK:'''', Object.keys\\(m\\)\\)\\).catch\\(e => console.error\\(''''ERROR:'''', e.message\\)\\)\")",
+      "Bash(node_modules/.bin/tsc --noEmit)",
+      "Bash(/home/runner/workspace/node_modules/typescript/bin/tsc --version)",
+      "Bash(/home/runner/workspace/node_modules/.bin/drizzle-kit push:*)"
     ]
   }
 }

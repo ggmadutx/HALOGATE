@@ -8,6 +8,7 @@ import { logger } from "../logger";
 import { DOCUMENT_DRAFTS } from "../governance/documentDrafts";
 import { generateGovernanceDocumentPDF, type DocumentClassification } from "../lib/pdfGenerator";
 import { asyncHandler } from "../asyncHandler";
+import { onGovernanceSigned } from "../services/operationalEvidenceCaptureService";
 
 const router = Router();
 
@@ -288,6 +289,19 @@ router.post("/sign", isAuthenticated, asyncHandler(async (req: Request, res: Res
       signerRole,
       signoffId: inserted.id,
     });
+
+    // Evidence capture: governance document signed → auto-create evidence record
+    onGovernanceSigned({
+      type: "governance_signed",
+      orgProfileId,
+      signoffId: inserted.id,
+      documentType,
+      documentTitle,
+      documentVersion: documentVersion || "1.0",
+      signerName,
+      signerRole,
+      signedAt: signedAtDate,
+    }).catch(err => logger.warn("[EvidenceCapture] Governance signoff evidence capture failed:", err));
 
     res.json({
       success: true,

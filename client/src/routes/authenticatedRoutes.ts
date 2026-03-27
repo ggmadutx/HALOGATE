@@ -46,6 +46,7 @@ const ComprehensiveProgram = lazy(() => import("@/pages/compliance/Comprehensive
 const ComplianceGuidanceHub = lazy(() => import("@/pages/guidance/ComplianceGuidanceHub"));
 const AuditFindings = lazy(() => import("@/pages/audit/AuditFindings"));
 const AuditPackageExport = lazy(() => import("@/pages/audit/AuditPackageExport"));
+const ControlGapAnalysis = lazy(() => import("@/pages/audit/ControlGapAnalysis"));
 const PreFlightAuditCheck = lazy(() => import("@/pages/audit/PreFlightAuditCheck"));
 const VendorManagement = lazy(() => import("@/pages/third-party/VendorManagement"));
 const ThirdPartyRisk = lazy(() => import("@/pages/third-party/ThirdPartyRisk"));
@@ -89,6 +90,7 @@ const BCDRTesting = lazy(() => import("@/pages/security/BCDRTesting"));
 const PhysicalSecurity = lazy(() => import("@/pages/security/PhysicalSecurity"));
 const CyberInsurance = lazy(() => import("@/pages/security/CyberInsurance"));
 const MicaDora = lazy(() => import("@/pages/regulatory/MicaDora"));
+const MicaArticleMatrix = lazy(() => import("@/pages/blockchain/MicaArticleMatrix"));
 const MicaDoraIncidents = lazy(() => import("@/pages/regulatory/MicaDoraIncidents"));
 const MicaDoraHub = lazy(() => import("@/pages/regulatory/MicaDoraHub"));
 const NCAPassportTracker = lazy(() => import("@/pages/regulatory/NCAPassportTracker"));
@@ -229,6 +231,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/comprehensive-program", component: ComprehensiveProgram, category: "authenticated", requiresAuth: true },
   { path: "/guidance/:topic", component: ComplianceGuidanceHub, category: "authenticated", requiresAuth: true },
   { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=overview" },
+  { path: "/control-gap-analysis", component: ControlGapAnalysis, category: "authenticated", requiresAuth: true },
   { path: "/stage2-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub" },
   { path: "/stage2-readiness-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub" },
   { path: "/audit-package-export", component: AuditPackageExport, category: "authenticated", requiresAuth: true },
@@ -292,6 +295,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/ai-agent-governance", component: AIAgentGovernance, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
   { path: "/ai-trust-dashboard", component: AITrustDashboardPage, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
   { path: "/mica-dora", component: MicaDora, category: "authenticated", requiresAuth: true },
+  { path: "/mica-article-matrix", component: MicaArticleMatrix, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-hub", component: MicaDoraHub, category: "authenticated", requiresAuth: true },
   { path: "/global-market-access", component: GlobalMarketAccess, category: "authenticated", requiresAuth: true },
   { path: "/mica-dora-incidents", component: MicaDoraIncidents, category: "authenticated", requiresAuth: true },

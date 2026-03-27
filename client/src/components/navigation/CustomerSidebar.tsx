@@ -165,6 +165,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "evidence-hub", title: "Evidence Hub", href: "/evidence-hub", icon: Shield },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
+      { id: "control-gap-analysis", title: "Control Evidence Gaps", href: "/control-gap-analysis", icon: AlertTriangle },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
       { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
@@ -182,6 +183,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "blockchain-hub", title: "Blockchain Hub", href: "/blockchain-hub", icon: Blocks },
       { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
+      { id: "mica-article-matrix", title: "Article Compliance Matrix", href: "/mica-article-matrix", icon: ClipboardList },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
       { id: "dao-governance", title: "DAO Governance", href: "/dao-governance", icon: Users },

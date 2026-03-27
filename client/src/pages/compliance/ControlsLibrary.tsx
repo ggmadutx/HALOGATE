@@ -184,39 +184,11 @@ function formatCategory(category: string): string {
  .join(" ");
 }
 
-function generateMockControls(frameworks: Record<string, { count: number; name: string; description: string }>): Control[] {
- const controls: Control[] = [];
- const statuses: ControlImplementationStatus[] = ["implemented", "partial", "not-started", "not-applicable"];
- const risks: RiskLevel[] = ["high", "medium", "low"];
- const priorities: ControlPriority[] = ["critical", "high", "medium", "low"];
- const categories = ["Access Control", "Data Protection", "Network Security", "Incident Response", "Governance", "Risk Assessment", "Compliance Monitoring", "Audit & Logging"];
- const owners = ["John Smith", "Jane Doe", "Mike Johnson", undefined, "Sarah Wilson", undefined, "Alex Brown"];
- 
- Object.entries(frameworks).forEach(([frameworkId, data]) => {
- for (let i = 0; i < Math.min(data.count, 15); i++) {
- const statusIndex = Math.floor(Math.random() * 100);
- let status: ControlImplementationStatus;
- if (statusIndex < 45) status = "implemented";
- else if (statusIndex < 70) status = "partial";
- else if (statusIndex < 90) status = "not-started";
- else status = "not-applicable";
- 
- controls.push({
- id: `${frameworkId}-${i + 1}`,
- name: `${frameworkId} Control ${i + 1}`,
- description: `Requirements for${data.name}compliance standard`,
- framework: frameworkId,
- category: categories[i % categories.length],
- status,
- riskLevel: risks[Math.floor(Math.random() * risks.length)],
- priority: priorities[Math.floor(Math.random() * priorities.length)],
- ref: `${frameworkId}-${(i + 1).toString().padStart(3, '0')}`,
- progress: status === "implemented" ? 100 : status === "partial" ? Math.floor(Math.random() * 50) + 25 : status === "not-started" ? 0 : 100,
- owner: owners[Math.floor(Math.random() * owners.length)]});
- }
- });
- 
- return controls;
+interface ControlsListResponse {
+ controls: Control[];
+ total: number;
+ offset: number;
+ limit: number;
 }
 
 function FrameworkProgressCard({ 
@@ -390,29 +362,37 @@ export default function ControlsLibrary() {
  const { data: stats, isLoading } = useQuery<ControlsLibraryStats>({
  queryKey: ["/api/controls-library/stats"]});
 
+ const { data: controlsData, isLoading: isLoadingControls } = useQuery<ControlsListResponse>({
+ queryKey: ["/api/controls-library/list", frameworkFilter],
+ queryFn: async () => {
+  const params = new URLSearchParams({ limit: "500" });
+  if (frameworkFilter && frameworkFilter !== "all") params.set("framework", frameworkFilter);
+  const res = await fetch(`/api/controls-library/list?${params}`, { credentials: "include" });
+  if (!res.ok) throw new Error("Failed to load controls");
+  return res.json();
+ },
+ staleTime: 5 * 60 * 1000,
+ });
+
  const frameworks = stats?.frameworks || {};
  const frameworkList = Object.entries(frameworks)
  .map(([id, data]) => ({ id, ...data }))
  .sort((a, b) => b.count - a.count);
- 
- const controls = useMemo(() => {
- return generateMockControls(frameworks);
- }, [frameworks]);
+
+ const controls = controlsData?.controls || [];
  
  const filteredControls = useMemo(() => {
  return controls.filter(control => {
- const matchesSearch = searchQuery === "" || 
+ const matchesSearch = searchQuery === "" ||
  control.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
- control.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+ (control.description || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
  control.ref.toLowerCase().includes(searchQuery.toLowerCase());
- const matchesFramework = frameworkFilter === "all" || control.framework === frameworkFilter;
  const matchesStatus = statusFilter === "all" || control.status === statusFilter;
  const matchesRisk = riskFilter === "all" || control.riskLevel === riskFilter;
  const matchesPriority = priorityFilter === "all" || control.priority === priorityFilter;
- 
- return matchesSearch && matchesFramework && matchesStatus && matchesRisk && matchesPriority;
+ return matchesSearch && matchesStatus && matchesRisk && matchesPriority;
  });
- }, [controls, searchQuery, frameworkFilter, statusFilter, riskFilter, priorityFilter]);
+ }, [controls, searchQuery, statusFilter, riskFilter, priorityFilter]);
 
  useEffect(() => {
  setSelectedControlIds(prev => {

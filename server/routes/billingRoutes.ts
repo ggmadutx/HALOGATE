@@ -277,7 +277,7 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
         invoiceId: `DEMO-INV-${Date.now()}`,
         clientId,
         clientName: clientName || "Demo Client",
-        invoiceNumber: `HG-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+        invoiceNumber: `HG-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getTime()).slice(-6)}`,
         amount: 799.00, // Professional tier default
         periodStart: now.toISOString(),
         periodEnd: periodEnd.toISOString(),

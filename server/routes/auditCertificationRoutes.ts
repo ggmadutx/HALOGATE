@@ -6,6 +6,7 @@ import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import crypto from "crypto";
 import { phase2AutomationService } from "../services/phase2AutomationService";
+import { onFindingRemediated } from "../services/operationalEvidenceCaptureService";
 import {
   statementOfApplicability, soaControlEntries, managementReviews, capaRegister,
   riskTreatmentPlans, assetRegister, isoClauseMapping, controlClauseLinks,
@@ -424,6 +425,15 @@ export function registerAuditCertificationRoutes(app: Express): void {
         phase2AutomationService
           .createCapaClosureEvidence(updated)
           .catch(err => logger.warn("[AutomationWarn] CAPA closure evidence creation failed:", err));
+
+        onFindingRemediated({
+          type: "finding_remediated",
+          orgProfileId,
+          findingId: updated.id,
+          findingTitle: updated.title || `CAPA ${updated.id}`,
+          remediationSummary: updated.closureNotes || updated.description || "CAPA closed",
+          remediatedBy: updated.closedBy || updated.ownerId || undefined,
+        }).catch(err => logger.warn("[EvidenceCapture] CAPA evidence capture failed:", err));
       }
 
       res.json(updated);

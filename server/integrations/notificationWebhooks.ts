@@ -361,18 +361,17 @@ export async function sendSlackNotification(
   const message = formatSlackMessage(payload);
   
   try {
-    // In production, this would make a real HTTP request
     logger.info(`[NotificationWebhook] Sending Slack notification: ${payload.title}`);
-    logger.debug(`[NotificationWebhook] Webhook URL: ${webhookUrl.substring(0, 50)}...`);
-    logger.debug(`[NotificationWebhook] Payload`, { message });
-    
-    // Stub: Would use fetch() in production
-    // const response = await fetch(webhookUrl, {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(message),
-    // });
-    
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      logger.error(`[NotificationWebhook] Slack responded ${response.status}: ${body}`);
+      return { success: false, error: `Slack responded ${response.status}` };
+    }
     return { success: true };
   } catch (error: any) {
     logger.error('[NotificationWebhook] Slack send failed', { error });
@@ -392,22 +391,22 @@ export async function sendJiraWebhook(
   const issue = formatJiraIssue(payload, projectKey);
   
   try {
-    logger.info(`[NotificationWebhook] Creating Jira issue: ${payload.title}`);
-    logger.debug(`[NotificationWebhook] Jira URL: ${baseUrl}`);
-    logger.debug(`[NotificationWebhook] Project: ${projectKey}`);
-    logger.debug(`[NotificationWebhook] Issue`, { issue });
-    
-    // Stub: Would use fetch() in production
-    // const response = await fetch(`${baseUrl}/rest/api/2/issue`, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Authorization': `Basic ${Buffer.from(`email:${apiToken}`).toString('base64')}`,
-    //     'Content-Type': 'application/json',
-    //   },
-    //   body: JSON.stringify(issue),
-    // });
-    
-    return { success: true, issueKey: `${projectKey}-STUB` };
+    logger.info(`[NotificationWebhook] Creating Jira issue in project ${projectKey}: ${payload.title}`);
+    const response = await fetch(`${baseUrl}/rest/api/2/issue`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${Buffer.from(`admin:${apiToken}`).toString('base64')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(issue),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      logger.error(`[NotificationWebhook] Jira responded ${response.status}: ${body}`);
+      return { success: false, error: `Jira responded ${response.status}` };
+    }
+    const data = await response.json() as { key?: string };
+    return { success: true, issueKey: data.key };
   } catch (error: any) {
     logger.error('[NotificationWebhook] Jira send failed', { error });
     return { success: false, error: error.message };
@@ -427,20 +426,22 @@ export async function sendServiceNowWebhook(
   
   try {
     logger.info(`[NotificationWebhook] Creating ServiceNow incident: ${payload.title}`);
-    logger.debug(`[NotificationWebhook] Instance URL: ${instanceUrl}`);
-    logger.debug(`[NotificationWebhook] Incident`, { incident });
-    
-    // Stub: Would use fetch() in production
-    // const response = await fetch(`${instanceUrl}/api/now/table/incident`, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Authorization': `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
-    //     'Content-Type': 'application/json',
-    //   },
-    //   body: JSON.stringify(incident),
-    // });
-    
-    return { success: true, incidentNumber: 'INC0000001-STUB' };
+    const response = await fetch(`${instanceUrl}/api/now/table/incident`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify(incident),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      logger.error(`[NotificationWebhook] ServiceNow responded ${response.status}: ${body}`);
+      return { success: false, error: `ServiceNow responded ${response.status}` };
+    }
+    const data = await response.json() as { result?: { number?: string } };
+    return { success: true, incidentNumber: data.result?.number };
   } catch (error: any) {
     logger.error('[NotificationWebhook] ServiceNow send failed', { error });
     return { success: false, error: error.message };
@@ -460,18 +461,19 @@ export async function sendWebhook(
   
   try {
     logger.info(`[NotificationWebhook] Sending generic webhook to: ${config.url.substring(0, 50)}...`);
-    
-    // Stub: Would use fetch() in production
-    // const response = await fetch(config.url, {
-    //   method: 'POST',
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     ...(config.secret && { 'X-Webhook-Secret': config.secret }),
-    //     ...config.headers,
-    //   },
-    //   body: JSON.stringify(payload),
-    // });
-    
+    const response = await fetch(config.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(config.secret && { 'X-Webhook-Secret': config.secret }),
+        ...config.headers,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      logger.error(`[NotificationWebhook] Generic webhook responded ${response.status}`);
+      return { success: false, error: `Webhook responded ${response.status}` };
+    }
     return { success: true };
   } catch (error: any) {
     logger.error('[NotificationWebhook] Generic webhook failed', { error });

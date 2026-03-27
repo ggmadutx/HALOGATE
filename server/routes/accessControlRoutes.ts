@@ -8,6 +8,7 @@ import { eq, and, or, desc } from "drizzle-orm";
 import { sql as drizzleSql } from "drizzle-orm";
 import { asyncHandler } from "../asyncHandler";
 import { accessReviewCampaigns, accessReviewCertifications, users } from "@shared/schema";
+import { onAccessReviewCompleted, onPamAccessGranted } from "../services/operationalEvidenceCaptureService";
 
 const isUserPlatformStaff = (role: string | null | undefined): boolean => {
   return ['halogate_admin', 'halogate_support', 'owner'].includes(role || '');
@@ -232,7 +233,23 @@ app.patch("/api/access-reviews/certifications/:id", isAuthenticated, requireRole
       updatedAt: new Date(),
     })
     .where(eq(accessReviewCampaigns.id, certification.campaignId));
-  
+
+  if (isComplete) {
+    const campaignOrgProfileId = accessCheck.campaign?.orgProfileId;
+    if (campaignOrgProfileId) {
+      onAccessReviewCompleted({
+        type: "access_review_completed",
+        orgProfileId: campaignOrgProfileId,
+        campaignId: certification.campaignId,
+        campaignName: accessCheck.campaign?.name || `Campaign ${certification.campaignId}`,
+        totalReviewed: allCerts.length,
+        certifiedCount: counts.certifiedCount,
+        revokedCount: counts.revokedCount,
+        completedBy: ((user.firstName || '') + ' ' + (user.lastName || '')).trim() || user.email,
+      }).catch(err => logger.warn("[EvidenceCapture] Access review evidence capture failed:", err));
+    }
+  }
+
   res.json(certification);
 }));
 
@@ -481,6 +498,19 @@ app.patch("/api/pam/requests/:id/decision", isAuthenticated, requireRole("admin"
     .returning();
 
   await logAuditEvent(req, "UPDATE", "pam_request", id, `PAM request ${decision}`);
+
+  if (decision === 'approved' && updated.orgProfileId) {
+    onPamAccessGranted({
+      type: "pam_access_granted",
+      orgProfileId: updated.orgProfileId,
+      requestId: updated.id,
+      requesterName: updated.requesterName || updated.requesterEmail || "Unknown",
+      requestedAccessLevel: updated.requestedAccessLevel || "privileged",
+      justification: updated.justification || "",
+      approvedDurationHours: updated.approvedDurationHours ?? undefined,
+      approvedBy: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
+    }).catch(err => logger.warn("[EvidenceCapture] PAM access evidence capture failed:", err));
+  }
 
   res.json(updated);
 }));

@@ -353,7 +353,17 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      res.json({ registrations: [], stats: { total: 0, cftc_active: 0, sec_active: 0, provisional: 0, days_remaining: 90 } });
+      const registrations = await db.select().from(caspLicenses)
+        .where(and(eq(caspLicenses.orgProfileId, orgId), eq(caspLicenses.jurisdiction, "US")))
+        .orderBy(desc(caspLicenses.id));
+      const stats = {
+        total: registrations.length,
+        cftc_active: registrations.filter(r => r.licenseType?.includes("CFTC") && r.applicationStatus === "approved").length,
+        sec_active: registrations.filter(r => r.licenseType?.includes("SEC") && r.applicationStatus === "approved").length,
+        provisional: registrations.filter(r => r.applicationStatus === "provisional").length,
+        days_remaining: 90,
+      };
+      res.json({ registrations, stats });
     } catch (error) {
       logger.error("Error fetching US registrations:", error);
       res.status(500).json({ error: "Failed to fetch US registrations" });
@@ -370,7 +380,19 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      res.json({ customers: [], stats: { total: 0, high_risk: 0, pending_kyc: 0, pep_flagged: 0, sanctions_hits: 0 } });
+      // Use blockchain customer connections as the KYC customer register
+      const { blockchainCustomerConnections } = await import("@shared/schema");
+      const customers = await db.select().from(blockchainCustomerConnections)
+        .where(eq(blockchainCustomerConnections.orgProfileId, String(orgId)))
+        .orderBy(desc(blockchainCustomerConnections.createdAt));
+      const stats = {
+        total: customers.length,
+        high_risk: customers.filter(c => (c as any).riskLevel === "high" || (c as any).riskLevel === "critical").length,
+        pending_kyc: customers.filter(c => c.status === "pending_setup").length,
+        pep_flagged: 0,
+        sanctions_hits: 0,
+      };
+      res.json({ customers, stats });
     } catch (error) {
       logger.error("Error fetching BSA/AML customers:", error);
       res.status(500).json({ error: "Failed to fetch customers" });
@@ -383,7 +405,16 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      res.json({ filings: [], stats: { total: 0, pending: 0, submitted: 0, overdue: 0 } });
+      const filings = await db.select().from(sarFilings)
+        .where(eq(sarFilings.orgProfileId, orgId))
+        .orderBy(desc(sarFilings.id));
+      const stats = {
+        total: filings.length,
+        pending: filings.filter(f => f.filingStatus === "draft" || f.filingStatus === "pending").length,
+        submitted: filings.filter(f => f.filingStatus === "submitted" || f.filingStatus === "acknowledged").length,
+        overdue: filings.filter(f => f.filingStatus === "overdue").length,
+      };
+      res.json({ filings, stats });
     } catch (error) {
       logger.error("Error fetching SAR filings:", error);
       res.status(500).json({ error: "Failed to fetch SAR filings" });
@@ -396,7 +427,17 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
       if (!orgId) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      res.json({ results: [], stats: { total_screened: 0, confirmed_matches: 0, false_positives: 0, pending_review: 0 } });
+      // Market abuse alerts flagged as sanctions-related
+      const alerts = await db.select().from(marketAbuseAlerts)
+        .where(and(eq(marketAbuseAlerts.orgProfileId, orgId), eq(marketAbuseAlerts.alertType, "sanctions_hit")))
+        .orderBy(desc(marketAbuseAlerts.id));
+      const stats = {
+        total_screened: alerts.length,
+        confirmed_matches: alerts.filter(a => a.status === "confirmed").length,
+        false_positives: alerts.filter(a => a.status === "dismissed").length,
+        pending_review: alerts.filter(a => a.status === "open" || a.status === "under_review").length,
+      };
+      res.json({ results: alerts, stats });
     } catch (error) {
       logger.error("Error fetching sanctions results:", error);
       res.status(500).json({ error: "Failed to fetch sanctions results" });
@@ -406,10 +447,21 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   app.get("/api/bsa-aml/program-documents", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgId = (req as any).tenantContext?.orgId;
-      if (!orgId) {
+      const orgProfileId = (req as any).user?.claims?.metadata?.orgProfileId || (req as any).user?.orgProfileId;
+      const id = orgProfileId || String(orgId || "");
+      if (!id) {
         return res.status(403).json({ error: "Organization context required" });
       }
-      res.json({ documents: [] });
+      const { evidenceItems } = await import("@shared/schema");
+      const { sql: sqlExpr } = await import("drizzle-orm");
+      const documents = await db.select().from(evidenceItems)
+        .where(and(
+          eq(evidenceItems.orgProfileId, id),
+          sqlExpr`${evidenceItems.tags}::text ilike '%aml%' or ${evidenceItems.tags}::text ilike '%bsa%' or ${evidenceItems.tags}::text ilike '%kyc%'`
+        ))
+        .orderBy(desc(evidenceItems.createdAt))
+        .limit(50);
+      res.json({ documents });
     } catch (error) {
       logger.error("Error fetching program documents:", error);
       res.status(500).json({ error: "Failed to fetch program documents" });

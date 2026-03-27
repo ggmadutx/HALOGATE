@@ -254,6 +254,9 @@ import auditReadinessRouter from "./routes/auditReadiness";
 import validationRouter from "./routes/validation";
 import { ismsRoleDescriptionsRouter, orgChartArtifactsRouter, backgroundChecksRouter } from "./routes/auditReadinessRoutes";
 import auditPackageRouter from "./routes/auditPackage";
+import notificationsRouter from "./routes/notificationsRoute";
+import gapAnalysisRouter from "./routes/gapAnalysisRoute";
+import micaArticleMatrixRouter from "./routes/micaArticleMatrixRoute";
 import preFlightCheckRouter from "./routes/preFlightCheck";
 import auditorExportRouter from './routes/auditorExportRoutes';
 import aiRecommendationsRouter from "./routes/aiRecommendations";
@@ -900,6 +903,15 @@ export async function registerRoutes(
 
   // Register Audit Package Export routes
   app.use("/api/audit-package", isAuthenticated, auditPackageRouter);
+
+  // Register Notifications routes (in-app notification bell)
+  app.use("/api/notifications", notificationsRouter);
+
+  // Register live Control-to-Evidence Gap Analysis
+  app.use("/api/compliance/gap-analysis", isAuthenticated, gapAnalysisRouter);
+
+  // Register MiCA/DORA Article-level Compliance Matrix
+  app.use("/api/mica/article-matrix", isAuthenticated, micaArticleMatrixRouter);
 
   // Register Big 4 Auditor Export routes
   app.use("/api/auditor-exports", isAuthenticated, auditorExportRouter);

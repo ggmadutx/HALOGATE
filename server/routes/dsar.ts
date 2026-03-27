@@ -132,6 +132,7 @@ import { db } from "../db";
 import { logger } from "../logger";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
+import { onDsarFulfilled } from "../services/operationalEvidenceCaptureService";
 
 // Local audit logging helper
 async function logAuditEvent(
@@ -503,6 +504,19 @@ router.patch(
         id,
         `Updated DSAR request: ${updated.ticketNumber} - Status: ${updates.status || "no change"}`
       );
+
+      if (updates.status === "completed" && updated.orgProfileId) {
+        onDsarFulfilled({
+          type: "dsar_fulfilled",
+          orgProfileId: updated.orgProfileId,
+          dsarId: updated.id,
+          ticketNumber: updated.ticketNumber,
+          requestType: updated.type || "access",
+          jurisdiction: updated.jurisdiction || "gdpr",
+          responseDays: updates.responseTime ?? 0,
+          fulfilledBy: (req as any).user?.email,
+        }).catch(err => logger.warn("[EvidenceCapture] DSAR evidence capture failed:", err));
+      }
 
       res.json(updated);
     } catch (error) {

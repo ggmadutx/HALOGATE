@@ -37,6 +37,7 @@ import {
   createIncidentStalledEscalationTask,
   createStalledControlEscalationTask,
 } from '../services/phase2AutomationService';
+import { notifyOrg } from '../services/complianceNotificationService';
 
 async function checkPolicyExpiration(): Promise<void> {
   const startTime = Date.now();
@@ -79,6 +80,21 @@ async function checkPolicyExpiration(): Promise<void> {
         `[ComplianceJobs:PolicyExpiration] CRITICAL: ${overdue.length} policy(ies) past review date`,
         { policies: overdue.map((p) => ({ id: p.id, title: p.title, reviewDate: p.nextReviewDate })) }
       );
+      // Group by org and notify
+      const byOrg = new Map<string, number>();
+      for (const p of overdue) {
+        if (p.orgProfileId) byOrg.set(p.orgProfileId, (byOrg.get(p.orgProfileId) ?? 0) + 1);
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "policy_review",
+          title: `${count} Polic${count > 1 ? 'ies' : 'y'} Past Review Date`,
+          message: `${count} polic${count > 1 ? 'ies are' : 'y is'} overdue for review. Update them to maintain compliance posture.`,
+          link: "/policy-workspace",
+          priority: "urgent",
+        });
+      }
     }
 
     if (critical.length > 0) {
@@ -86,6 +102,20 @@ async function checkPolicyExpiration(): Promise<void> {
         `[ComplianceJobs:PolicyExpiration] ${critical.length} policy(ies) review due within 7 days`,
         { policies: critical.map((p) => ({ id: p.id, title: p.title, reviewDate: p.nextReviewDate })) }
       );
+      const byOrg = new Map<string, number>();
+      for (const p of critical) {
+        if (p.orgProfileId) byOrg.set(p.orgProfileId, (byOrg.get(p.orgProfileId) ?? 0) + 1);
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "policy_review",
+          title: `${count} Polic${count > 1 ? 'ies' : 'y'} Due for Review This Week`,
+          message: `${count} polic${count > 1 ? 'ies require' : 'y requires'} review within 7 days.`,
+          link: "/policy-workspace",
+          priority: "high",
+        });
+      }
     }
 
     logger.info(
@@ -252,12 +282,47 @@ async function checkVendorAssessmentReviews(): Promise<void> {
           thirdPartyVendors: pastDueThirdParty.map((v) => ({ id: v.id, name: v.vendorName, riskLevel: v.riskLevel })),
         }
       );
+      // Notify by org
+      const byOrg = new Map<string, number>();
+      for (const v of pastDueModuleVendors) {
+        if (v.orgProfileId) byOrg.set(v.orgProfileId, (byOrg.get(v.orgProfileId) ?? 0) + 1);
+      }
+      for (const v of pastDueThirdParty) {
+        if (v.orgProfileId) byOrg.set(v.orgProfileId, (byOrg.get(v.orgProfileId) ?? 0) + 1);
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "system",
+          title: `${count} Vendor${count > 1 ? 's' : ''} Past Assessment Due Date`,
+          message: `${count} vendor${count > 1 ? 's are' : ' is'} overdue for risk reassessment.`,
+          link: "/vendor-management",
+          priority: "high",
+        });
+      }
     }
 
     if (totalUpcoming > 0) {
       logger.warn(
         `[ComplianceJobs:VendorReview] ${totalUpcoming} vendor(s) due for reassessment within 30 days`
       );
+      const byOrg = new Map<string, number>();
+      for (const v of [...overdueModuleVendors, ...overdueThirdPartyVendors]) {
+        const orgId = (v as any).orgProfileId;
+        if (orgId && !(('nextAssessmentDate' in v) && v.nextAssessmentDate && v.nextAssessmentDate < new Date())) {
+          byOrg.set(orgId, (byOrg.get(orgId) ?? 0) + 1);
+        }
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "system",
+          title: `${count} Vendor${count > 1 ? 's' : ''} Due for Reassessment`,
+          message: `${count} vendor${count > 1 ? 's require' : ' requires'} risk reassessment within 30 days.`,
+          link: "/vendor-management",
+          priority: "normal",
+        });
+      }
     }
 
     if (totalPastDue === 0 && totalUpcoming === 0) {
@@ -417,7 +482,10 @@ async function checkDsarSlaBreaches(): Promise<void> {
 
     if (breachedDsars.length > 0) {
       logger.error(`[ComplianceJobs:DsarSla] ${breachedDsars.length} DSAR(s) past SLA deadline — creating escalation tasks`);
+      // Group by org for notification batching
+      const byOrg = new Map<string, number>();
       for (const dsar of breachedDsars) {
+        byOrg.set(dsar.orgProfileId, (byOrg.get(dsar.orgProfileId) ?? 0) + 1);
         createDsarSlaBreachEscalationTask({
           id: dsar.id,
           ticketNumber: dsar.ticketNumber,
@@ -427,6 +495,16 @@ async function checkDsarSlaBreaches(): Promise<void> {
         }).catch((err) =>
           logger.warn('[ComplianceJobs:DsarSla] Escalation task creation failed:', err)
         );
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "dsar_update",
+          title: `${count} DSAR${count > 1 ? "s" : ""} Past SLA Deadline`,
+          message: `${count} data subject request${count > 1 ? "s are" : " is"} overdue. Immediate action required to avoid regulatory penalties.`,
+          link: "/dsar",
+          priority: "urgent",
+        });
       }
     } else {
       logger.info('[ComplianceJobs:DsarSla] No DSAR SLA breaches found');
@@ -491,6 +569,79 @@ async function checkExpiredEvidenceItems(): Promise<void> {
     logger.info(`[ComplianceJobs:EvidenceExpiry] Check complete in ${Date.now() - startTime}ms`, { expired: expiredItems.length });
   } catch (error) {
     logger.error('[ComplianceJobs:EvidenceExpiry] Failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
+// Gap B2: Evidence expiry warning — notify 30 days before expiration
+async function checkExpiringEvidenceItems(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:EvidenceExpiryWarning] Starting 30-day evidence expiry warning check');
+
+  try {
+    const now = new Date();
+    const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+    const expiringItems = await db
+      .select({
+        id: evidenceItems.id,
+        title: evidenceItems.title,
+        orgProfileId: evidenceItems.orgProfileId,
+        expirationDate: evidenceItems.expirationDate,
+      })
+      .from(evidenceItems)
+      .where(
+        and(
+          eq(evidenceItems.status, 'active'),
+          isNotNull(evidenceItems.expirationDate),
+          sql`${evidenceItems.expirationDate} >= ${now}`,
+          sql`${evidenceItems.expirationDate} <= ${thirtyDaysFromNow}`
+        )
+      );
+
+    if (expiringItems.length > 0) {
+      logger.warn(
+        `[ComplianceJobs:EvidenceExpiryWarning] ${expiringItems.length} evidence item(s) expiring within 30 days`,
+        { count: expiringItems.length, items: expiringItems.map(i => ({ id: i.id, title: i.title, expiresAt: i.expirationDate })) }
+      );
+      // Create renewal tasks for items expiring within 7 days (urgent)
+      const sevenDaysFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      const urgentItems = expiringItems.filter(i => i.expirationDate && i.expirationDate <= sevenDaysFromNow);
+      for (const item of urgentItems) {
+        createEvidenceRenewalTask({
+          id: item.id,
+          title: item.title,
+          orgProfileId: item.orgProfileId,
+          expirationDate: item.expirationDate!,
+        }).catch((err) =>
+          logger.warn('[ComplianceJobs:EvidenceExpiryWarning] Renewal task creation failed:', err)
+        );
+      }
+      if (urgentItems.length > 0) {
+        logger.info(`[ComplianceJobs:EvidenceExpiryWarning] Queued ${urgentItems.length} urgent renewal task(s) for items expiring ≤7 days`);
+      }
+      // In-app notifications by org
+      const byOrg = new Map<string, number>();
+      for (const item of expiringItems) {
+        byOrg.set(item.orgProfileId, (byOrg.get(item.orgProfileId) ?? 0) + 1);
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "system",
+          title: `${count} Evidence Item${count > 1 ? "s" : ""} Expiring Soon`,
+          message: `${count} evidence item${count > 1 ? "s are" : " is"} expiring within 30 days. Renew them to maintain audit readiness.`,
+          link: "/evidence-library",
+          priority: count >= 5 ? "high" : "normal",
+        });
+      }
+    } else {
+      logger.info('[ComplianceJobs:EvidenceExpiryWarning] No evidence items expiring within 30 days');
+    }
+
+    logger.info(`[ComplianceJobs:EvidenceExpiryWarning] Check complete in ${Date.now() - startTime}ms`, { expiringSoon: expiringItems.length });
+  } catch (error) {
+    logger.error('[ComplianceJobs:EvidenceExpiryWarning] Failed', { error, durationMs: Date.now() - startTime });
     throw error;
   }
 }
@@ -569,7 +720,9 @@ async function checkStalledIncidents(): Promise<void> {
 
     if (stalledIncidents.length > 0) {
       logger.warn(`[ComplianceJobs:StalledIncidents] ${stalledIncidents.length} incident(s) unresolved >14 days`);
+      const byOrg = new Map<string, number>();
       for (const incident of stalledIncidents) {
+        byOrg.set(incident.orgProfileId, (byOrg.get(incident.orgProfileId) ?? 0) + 1);
         createIncidentStalledEscalationTask({
           id: incident.id,
           title: incident.title,
@@ -580,6 +733,16 @@ async function checkStalledIncidents(): Promise<void> {
         }).catch((err) =>
           logger.warn('[ComplianceJobs:StalledIncidents] Escalation task creation failed:', err)
         );
+      }
+      for (const [orgId, count] of byOrg) {
+        notifyOrg({
+          orgProfileId: orgId,
+          type: "incident_alert",
+          title: `${count} Stalled Incident${count > 1 ? "s" : ""} Need Attention`,
+          message: `${count} security incident${count > 1 ? "s have" : " has"} been open for more than 14 days without resolution.`,
+          link: "/incidents",
+          priority: "high",
+        });
       }
     } else {
       logger.info('[ComplianceJobs:StalledIncidents] No stalled incidents found');
@@ -729,6 +892,21 @@ export function registerComplianceJobs(): void {
     }
   );
 
+  registerScheduledJob(
+    'evidence-expiry-warning',
+    '0 3 * * *',
+    checkExpiringEvidenceItems,
+    {
+      id: 'evidence-expiry-warning',
+      description: 'Warn about evidence items expiring within 30 days (daily 3:00 AM)',
+      priority: 'medium',
+      category: 'compliance',
+      timeoutMs: 120000,
+      retryOnFailure: true,
+      maxRetries: 2,
+    }
+  );
+
   logger.info('[ComplianceJobs] Compliance monitoring jobs registered:');
   logger.info('  - Policy Expiration Check: daily at 2:00 AM');
   logger.info('  - Training Overdue Check: daily at 2:15 AM (now with 7d+ escalation)');
@@ -739,4 +917,5 @@ export function registerComplianceJobs(): void {
   logger.info('  - Evidence Expiry Check: daily at 4:30 AM [NEW]');
   logger.info('  - Vendor Cert Expiry Check: daily at 5:00 AM [NEW]');
   logger.info('  - Stalled Incidents Check: daily at 4:45 AM [NEW]');
+  logger.info('  - Evidence Expiry Warning: daily at 3:00 AM [NEW]');
 }

@@ -21,7 +21,9 @@ import {
  Target,
  ClipboardCheck,
  LifeBuoy,
- FolderOpen} from "lucide-react";
+ FolderOpen,
+ Package,
+ ArrowRight} from "lucide-react";
 import { useLocation } from "wouter";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { useToast } from "@/hooks/use-toast";
@@ -80,7 +82,8 @@ const categoryIcons: Record<string, typeof FileCheck> = {
  vendors: Briefcase,
  capa: ClipboardCheck,
  bcdr: LifeBuoy,
- documents: FolderOpen};
+ documents: FolderOpen,
+ risks: AlertTriangle};
 
 // Demo data for when API is unavailable or user not authenticated
 const demoReadinessData: AuditReadinessData = {
@@ -146,6 +149,15 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  queryKey: ['/api/audit-readiness/dashboard'],
  retry: 1});
 
+ const { data: packagePreview } = useQuery<{
+   sections: Array<{ name: string; count: number; fileFormats: string[] }>;
+   estimatedFileCount: number;
+ }>({
+   queryKey: ['/api/audit-package/preview'],
+   retry: false,
+   staleTime: 60_000,
+ });
+
  const handleExportReport = () => {
  toast({
  title: "Report Export Started",
@@ -182,7 +194,8 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </span> </div> )}
 
  {showHeader && (
- <div className="flex items-center justify-between flex-wrap gap-2"> <div> <h1 className="text-3xl font-bold tracking-tight">Audit Readiness Dashboard</h1> <p className="text-muted-foreground mt-1">view of your compliance readiness</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => navigate('/audit-center')}> <ExternalLink className="w-4 h-4 mr-2" /> Audit Center
+ <div className="flex items-center justify-between flex-wrap gap-2"> <div> <h1 className="text-3xl font-bold tracking-tight">Audit Readiness Dashboard</h1> <p className="text-muted-foreground mt-1">view of your compliance readiness</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => navigate('/control-gap-analysis')}> <AlertTriangle className="w-4 h-4 mr-2" /> Gap Analysis
+ </Button> <Button variant="outline" onClick={() => navigate('/audit-center')}> <ExternalLink className="w-4 h-4 mr-2" /> Audit Center
  </Button> <Button variant="outline" onClick={handleExportReport} data-testid="button-export-report"> <Download className="w-4 h-4 mr-2" /> Export Report
  </Button> </div> </div> )}
 
@@ -258,7 +271,15 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </div> <p className="text-sm font-medium">{deadline.title}</p> <p className="text-xs text-muted-foreground"> {new Date(deadline.date).toLocaleDateString()}
  </p> </div> </div> ))
  )}
- </CardContent> </Card> </div> {/* Recent Progress */}
+ </CardContent> </Card> </div> {/* Audit Package Contents */}
+ {packagePreview && packagePreview.sections.length > 0 && (
+ <Card> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Package className="w-5 h-5" /> Audit Package Contents
+ </CardTitle> <CardDescription>Auto-captured evidence ready for export</CardDescription> </div> <Button variant="outline" size="sm" onClick={() => navigate('/audit-package-export')}> <ArrowRight className="w-4 h-4 mr-1" /> Export
+ </Button> </div> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"> {packagePreview.sections.map((section) => (
+ <div key={section.name} className="text-center p-3 bg-muted rounded-lg"> <p className="text-2xl font-bold">{section.count}</p> <p className="text-xs text-muted-foreground mt-1">{section.name}</p> </div> ))}
+ </div> <p className="text-xs text-muted-foreground mt-3 text-right">~{packagePreview.estimatedFileCount} files in next export</p> </CardContent> </Card> )}
+
+ {/* Recent Progress */}
  <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <TrendingUp className="w-5 h-5" /> Recent Progress
  </CardTitle> <CardDescription>Latest completed items</CardDescription> </CardHeader> <CardContent> {!readinessData.recentProgress?.length ? (
  <p className="text-sm text-muted-foreground text-center py-4"> No recent activity
@@ -283,7 +304,8 @@ function getCategoryLink(category: string): string {
  vendors: '/vendor-management',
  capa: '/operations/capa',
  bcdr: '/operations/bcdr',
- documents: '/documents'};
+ documents: '/documents',
+ risks: '/risk-register'};
  return links[category] || '/dashboard';
 }
 
@@ -295,4 +317,5 @@ const categoryLabels: Record<string, string> = {
  vendors: 'Vendors',
  capa: 'CAPA',
  bcdr: 'BCDR',
- documents: 'Documents'};
+ documents: 'Documents',
+ risks: 'Risk Register'};
