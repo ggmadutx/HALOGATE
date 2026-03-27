@@ -14,7 +14,7 @@ const Policies = lazy(() => import("@/pages/compliance/Policies"));
 const PolicyDetail = lazy(() => import("@/pages/compliance/PolicyDetail"));
 const AccessControl = lazy(() => import("@/pages/security/AccessControl"));
 const AccessReviews = lazy(() => import("@/pages/security/AccessReviews"));
-const SecurityPosture = lazy(() => import("@/pages/security/SecurityPosture"));
+
 const PrivacyControls = lazy(() => import("@/pages/compliance/PrivacyControls"));
 const EnterpriseControls = lazy(() => import("@/pages/compliance/EnterpriseControls"));
 const RegulatoryIntelligence = lazy(() => import("@/pages/regulatory/RegulatoryIntelligence"));
@@ -240,7 +240,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/achievements", component: Achievements, category: "authenticated", requiresAuth: true },
   { path: "/privacy-controls", component: PrivacyControls, category: "authenticated", requiresAuth: true },
   { path: "/enterprise-controls", component: EnterpriseControls, category: "authenticated", requiresAuth: true },
-  { path: "/security-posture", component: SecurityPosture, category: "authenticated", requiresAuth: true },
+
   { path: "/crypto-shredding", component: CryptoShredding, category: "authenticated", requiresAuth: true },
   { path: "/access-control", component: AccessControl, category: "authenticated", requiresAuth: true },
   { path: "/access-reviews", component: AccessReviews, category: "authenticated", requiresAuth: true },
