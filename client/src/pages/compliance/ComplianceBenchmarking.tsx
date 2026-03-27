@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,46 @@ const timeToComplianceData = [
  weeks: 20},
 ];
 
+interface BenchmarkScore {
+ framework: string;
+ category: string;
+ score?: number;
+ industryAverage?: number;
+}
+
+const FRAMEWORK_COLORS: Record<string, string> = {
+ gdpr: "hsl(166, 100%, 45%)",
+ soc2: "hsl(166, 80%, 50%)",
+ iso27001: "hsl(166, 60%, 55%)",
+ mica: "hsl(200, 70%, 50%)",
+ dora: "hsl(200, 50%, 55%)",
+ ccpa: "hsl(220, 60%, 55%)",
+};
+
 function BenchmarkingSections() {
+ const { data: comparisonData } = useQuery<{ orgScores: BenchmarkScore[] }>({
+   queryKey: ["/api/benchmarks/comparison"],
+   retry: false,
+   staleTime: 5 * 60 * 1000,
+ });
+
+ const chartData = (() => {
+   if (comparisonData?.orgScores && comparisonData.orgScores.length > 0) {
+     const byFramework = new Map<string, number[]>();
+     for (const s of comparisonData.orgScores) {
+       const list = byFramework.get(s.framework) ?? [];
+       list.push(s.industryAverage ?? 65);
+       byFramework.set(s.framework, list);
+     }
+     return Array.from(byFramework.entries()).map(([fw, scores]) => ({
+       name: fw.toUpperCase().replace("SOC2", "SOC 2").replace("ISO27001", "ISO 27001").replace("MICA", "MiCA"),
+       adoption: Math.round(scores.reduce((a, b) => a + b, 0) / scores.length),
+       fill: FRAMEWORK_COLORS[fw] ?? "hsl(166, 100%, 45%)",
+     }));
+   }
+   return frameworkAdoptionData;
+ })();
+
  return (
  <div className="space-y-8"> <section data-testid="section-industry-comparison"> <div className="max-w-7xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-3xl font-bold tracking-tight mb-3"> Industry Comparison
  </h2> <p className="text-muted-foreground"> Average compliance metrics by industry vertical{" "}
@@ -123,7 +163,7 @@ function BenchmarkingSections() {
  <Badge variant="secondary" className="ml-2"> (Aggregated Data)
  </Badge> </p> </div> <Card data-testid="card-framework-chart"> <CardHeader> <CardTitle className="flex items-center gap-2"> <BarChart3 className="h-5 w-5" /> Compliance Framework Adoption
  </CardTitle> <CardDescription>Based on aggregated platform data</CardDescription> </CardHeader> <CardContent> <ResponsiveContainer width="100%" height={350}> <BarChart
- data={frameworkAdoptionData}
+ data={chartData}
  layout="vertical"
  margin={{ top: 20, right: 30, left: 80, bottom: 5 }}
  > <CartesianGrid strokeDasharray="3 3" className="stroke-muted" horizontal={true} vertical={false} /> <XAxis
@@ -143,9 +183,9 @@ function BenchmarkingSections() {
  border: "1px solid hsl(var(--border))",
  borderRadius: "8px"}}
  labelStyle={{ color: "hsl(var(--foreground))" }}
- /> <Bar dataKey="adoption" radius={[0, 4, 4, 0]} barSize={32}> {frameworkAdoptionData.map((entry, index) => (
+ /> <Bar dataKey="adoption" radius={[0, 4, 4, 0]} barSize={32}> {chartData.map((entry, index) => (
  <Cell key={`cell-${index}`} fill={entry.fill} /> ))}
- </Bar> </BarChart> </ResponsiveContainer> <div className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-4"> {frameworkAdoptionData.map((framework) => (
+ </Bar> </BarChart> </ResponsiveContainer> <div className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-4"> {chartData.map((framework) => (
  <div
  key={framework.name}
  className="text-center p-3 rounded-lg bg-muted/50"

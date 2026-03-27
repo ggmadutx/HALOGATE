@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -252,6 +253,29 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
  const [currentQuestion, setCurrentQuestion] = useState(0);
  const [answers, setAnswers] = useState<Record<string, string>>({});
  const [showResults, setShowResults] = useState(false);
+
+ const saveResultsMutation = useMutation({
+   mutationFn: async (overallScore: number) => {
+     const res = await fetch("/api/benchmarks/calculate", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       credentials: "include",
+       body: JSON.stringify({ industry: "certification_readiness", overallScore }),
+     });
+     if (!res.ok) throw new Error("Failed to save results");
+     return res.json();
+   },
+ });
+
+ // Auto-save results whenever assessment is completed
+ const savedRef = useState(false);
+ useEffect(() => {
+   if (showResults && !savedRef[0]) {
+     savedRef[1](true);
+     const results = calculateResults();
+     saveResultsMutation.mutate(results.overall);
+   }
+ }, [showResults]); // eslint-disable-line react-hooks/exhaustive-deps
 
  const handleAnswer = (questionId: string, value: string) => {
  setAnswers((prev) => ({ ...prev, [questionId]: value }));

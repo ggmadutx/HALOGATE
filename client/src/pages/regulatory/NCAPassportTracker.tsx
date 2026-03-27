@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -552,6 +553,28 @@ function NotificationStatusBadge({ status }: { status: string }) {
  </Badge> );
 }
 
+interface ApiNcaRequirement {
+ id: string;
+ ncaCode: string;
+ ncaName: string;
+ country: string;
+ countryCode: string;
+ processingDays?: number | null;
+}
+
+function mapNcaRequirementToCountry(nca: ApiNcaRequirement, index: number): NCACountry {
+ const deadlineYear = new Date().getFullYear() + 1;
+ return {
+   id: nca.id,
+   country: nca.country,
+   countryCode: nca.countryCode,
+   nca: nca.ncaCode,
+   ncaFullName: nca.ncaName,
+   status: "not_applied",
+   transitionDeadline: `${deadlineYear}-12-31`,
+ };
+}
+
 export default function NCAPassportTracker() {
  const [selectedCountry, setSelectedCountry] = useState<NCACountry | null>(null);
  const [countryFilter, setCountryFilter] = useState<string>("all");
@@ -559,17 +582,29 @@ export default function NCAPassportTracker() {
  const [notificationDialogOpen, setNotificationDialogOpen] = useState(false);
  const [applicationDialogOpen, setApplicationDialogOpen] = useState(false);
 
- const primaryAuthorization = SEED_NCA_DATA.find(c => c.id === "1");
+ const { data: ncaApiData } = useQuery<ApiNcaRequirement[]>({
+   queryKey: ["/api/nca-passport/ncas"],
+   staleTime: 10 * 60 * 1000,
+ });
 
- const filteredCountries = SEED_NCA_DATA.filter(country => {
+ const ncaData = useMemo<NCACountry[]>(() => {
+   if (ncaApiData && ncaApiData.length > 0) {
+     return ncaApiData.map(mapNcaRequirementToCountry);
+   }
+   return SEED_NCA_DATA;
+ }, [ncaApiData]);
+
+ const primaryAuthorization = ncaData.find(c => c.status === "authorized") ?? ncaData[0];
+
+ const filteredCountries = ncaData.filter(country => {
  if (statusFilter !== "all" && country.status !== statusFilter) return false;
  return true;
  });
 
- const authorizedCount = SEED_NCA_DATA.filter(c => c.status === "authorized").length;
- const pendingCount = SEED_NCA_DATA.filter(c => c.status === "pending").length;
- const notifiedCount = SEED_NCA_DATA.filter(c => c.status === "notified").length;
- const notAppliedCount = SEED_NCA_DATA.filter(c => c.status === "not_applied").length;
+ const authorizedCount = ncaData.filter(c => c.status === "authorized").length;
+ const pendingCount = ncaData.filter(c => c.status === "pending").length;
+ const notifiedCount = ncaData.filter(c => c.status === "notified").length;
+ const notAppliedCount = ncaData.filter(c => c.status === "not_applied").length;
 
  const upcomingDeadlines = SEED_DEADLINE_EVENTS
  .filter(e => new Date(e.date) > new Date())

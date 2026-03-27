@@ -230,9 +230,15 @@ export default function BlockchainAnalytics({ showHeader = true }: { showHeader?
 
  const scanWalletMutation = useMutation({
  mutationFn: async (walletId: string) => {
- // Mock implementation for demo
- await new Promise(resolve => setTimeout(resolve, 1000));
- return { walletId, scannedAt: new Date().toISOString(), riskScore: Math.floor(Math.random() * 40), riskLevel: "low" };
+ const res = await fetch(`/api/blockchain/wallets/${walletId}/scan`, {
+ method: "POST",
+ credentials: "include",
+ });
+ if (!res.ok) {
+ const body = await res.json().catch(() => ({}));
+ throw new Error(body.message || body.error || "Scan failed");
+ }
+ return res.json();
  },
  onSuccess: () => {
  queryClient.invalidateQueries({ queryKey: ["/api/blockchain/wallets"] });

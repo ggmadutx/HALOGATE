@@ -133,22 +133,6 @@ const demos: Demo[] = [
  category: "enterprise-integration",
  track: "both"},
  {
- id: "workflow-automation",
- title: "Workflow Automation",
- description: "Build custom compliance workflows with 30 pre-built templates,",
- icon: Activity,
- path: "/demos/workflow-automation",
- category: "enterprise-integration",
- track: "both"},
- {
- id: "enterprise-controls",
- title: "Enterprise Controls Library",
- description: "Access 2,000+ controls",
- icon: Settings,
- path: "/demos/enterprise-controls",
- category: "enterprise-integration",
- track: "both"},
- {
  id: "live-anchoring",
  title: "Live Blockchain Anchoring",
  description: "Anchor real compliance evidence on public blockchains",

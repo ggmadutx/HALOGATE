@@ -271,7 +271,8 @@
       "Bash(tsx -e \"import\\(''''./server/services/auditReadinessCalculator.ts''''\\).then\\(m => console.log\\(''''OK:'''', Object.keys\\(m\\)\\)\\).catch\\(e => console.error\\(''''ERROR:'''', e.message\\)\\)\")",
       "Bash(node_modules/.bin/tsc --noEmit)",
       "Bash(/home/runner/workspace/node_modules/typescript/bin/tsc --version)",
-      "Bash(/home/runner/workspace/node_modules/.bin/drizzle-kit push:*)"
+      "Bash(/home/runner/workspace/node_modules/.bin/drizzle-kit push:*)",
+      "Bash(node_modules/.bin/tsc --noEmit --project client/tsconfig.json)"
     ]
   }
 }

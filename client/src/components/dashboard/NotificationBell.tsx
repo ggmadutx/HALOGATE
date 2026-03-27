@@ -57,7 +57,7 @@ export function NotificationBell() {
   const [, navigate] = useLocation();
   const [open, setOpen] = useState(false);
 
-  const { data } = useQuery<{ data: Notification[]; pagination: any; unreadCount: number }>({
+  const { data } = useQuery<{ success: boolean; data: { notifications: Notification[]; unreadCount: number } }>({
     queryKey: ["/api/notifications"],
     refetchInterval: 30000,
   });
@@ -108,10 +108,10 @@ export function NotificationBell() {
     },
   });
 
-  const notifications = data?.data ?? [];
+  const notifications = data?.data?.notifications ?? [];
   const crossPortalNotifications = crossPortalData?.notifications ?? [];
   const regulatoryAlerts = alertsData?.alerts ?? [];
-  const notificationUnreadCount = data?.unreadCount ?? 0;
+  const notificationUnreadCount = data?.data?.unreadCount ?? 0;
   const crossPortalUnreadCount = crossPortalData?.unreadCount ?? 0;
   const regulatoryAlertsUnreadCount = alertsData?.unreadCount ?? 0;
   const totalUnreadCount = notificationUnreadCount + crossPortalUnreadCount + regulatoryAlertsUnreadCount;

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +52,65 @@ interface FrameworkProgress {
  percentComplete: number;
 }
 
-const remediationItems: RemediationItem[] = [
+interface CapaRecord {
+ id: string;
+ capaNumber: string;
+ type: string;
+ sourceType: string;
+ nonconformityDescription: string;
+ clauseReference?: string | null;
+ affectedProcess?: string | null;
+ affectedControls?: string[] | null;
+ actionPlan: string;
+ assignedTo?: string | null;
+ priority?: string | null;
+ status?: string | null;
+ targetCompletionDate?: string | null;
+ createdAt?: string | null;
+}
+
+function mapCapaToRemediation(c: CapaRecord): RemediationItem {
+ const now = new Date();
+ const due = c.targetCompletionDate ? new Date(c.targetCompletionDate) : null;
+ const rawStatus = c.status ?? "open";
+ let status: RemediationItem["status"] = "open";
+ if (rawStatus === "completed" || rawStatus === "closed" || rawStatus === "verified") {
+   status = "completed";
+ } else if (rawStatus === "in_progress" || rawStatus === "in progress") {
+   status = "in_progress";
+ } else if (rawStatus === "pending_review" || rawStatus === "pending review") {
+   status = "pending_review";
+ } else if (rawStatus === "open" && due && due < now) {
+   status = "overdue";
+ }
+ const progressMap: Record<string, number> = {
+   open: 0, overdue: 0, in_progress: 50, pending_review: 85, completed: 100,
+ };
+ const framework = c.sourceType
+   .replace(/_/g, " ")
+   .replace(/\b\w/g, (l) => l.toUpperCase());
+ return {
+   id: c.id,
+   title: c.nonconformityDescription.length > 80
+     ? c.nonconformityDescription.slice(0, 80) + "..."
+     : c.nonconformityDescription,
+   description: c.actionPlan,
+   framework,
+   controlId: c.clauseReference ?? c.capaNumber,
+   severity: (c.priority ?? "medium") as RemediationItem["severity"],
+   status,
+   owner: c.assignedTo ?? "Unassigned",
+   dueDate: due ? due.toISOString().split("T")[0] : "—",
+   createdDate: c.createdAt ? c.createdAt.split("T")[0] : "—",
+   progress: progressMap[status] ?? 0,
+   blockers: [],
+   evidenceRequired: c.affectedControls ?? [],
+   relatedFindings: 0,
+ };
+}
+
+// Placeholder until replaced by useQuery data below
+const _remediationItemsPlaceholder: RemediationItem[] = [
  {
  id: "rem-001",
  title: "Implement Multi-Factor Authentication for Admin Access",
@@ -294,15 +353,6 @@ const remediationItems: RemediationItem[] = [
  }
 ];
 
-const frameworkProgress: FrameworkProgress[] = [
- { framework: "SOC 2", totalItems: 18, completedItems: 6, inProgressItems: 8, overdueItems: 2, percentComplete: 33 },
- { framework: "GDPR", totalItems: 12, completedItems: 9, inProgressItems: 2, overdueItems: 0, percentComplete: 75 },
- { framework: "MiCA", totalItems: 10, completedItems: 3, inProgressItems: 4, overdueItems: 0, percentComplete: 30 },
- { framework: "DORA", totalItems: 8, completedItems: 4, inProgressItems: 3, overdueItems: 0, percentComplete: 50 },
- { framework: "PIPEDA", totalItems: 6, completedItems: 4, inProgressItems: 1, overdueItems: 0, percentComplete: 67 },
- { framework: "APPI/JFSA", totalItems: 9, completedItems: 5, inProgressItems: 3, overdueItems: 0, percentComplete: 56 }
-];
-
 export default function RemediationDashboard() {
  const [activeTab, setActiveTab] = useState("all");
  const [frameworkFilter, setFrameworkFilter] = useState("all");
@@ -312,6 +362,35 @@ export default function RemediationDashboard() {
  const [showAddForm, setShowAddForm] = useState(false);
  const [itemProgress, setItemProgress] = useState<Record<string, number>>({});
  const { toast } = useToast();
+
+ const { data: capaData, refetch } = useQuery<CapaRecord[]>({
+   queryKey: ["/api/capa"],
+   staleTime: 5 * 60 * 1000,
+ });
+
+ const remediationItems = useMemo<RemediationItem[]>(() => {
+   if (!capaData || capaData.length === 0) return _remediationItemsPlaceholder;
+   return capaData.map(mapCapaToRemediation);
+ }, [capaData]);
+
+ const frameworkProgress = useMemo<FrameworkProgress[]>(() => {
+   const byFramework = new Map<string, RemediationItem[]>();
+   for (const item of remediationItems) {
+     const list = byFramework.get(item.framework) ?? [];
+     list.push(item);
+     byFramework.set(item.framework, list);
+   }
+   return Array.from(byFramework.entries()).map(([framework, items]) => ({
+     framework,
+     totalItems: items.length,
+     completedItems: items.filter((i) => i.status === "completed").length,
+     inProgressItems: items.filter((i) => i.status === "in_progress").length,
+     overdueItems: items.filter((i) => i.status === "overdue").length,
+     percentComplete: items.length > 0
+       ? Math.round((items.filter((i) => i.status === "completed").length / items.length) * 100)
+       : 0,
+   }));
+ }, [remediationItems]);
 
  const getStatusColor = (status: string) => {
  switch (status) {
@@ -364,7 +443,7 @@ export default function RemediationDashboard() {
 
  return (
  <div className="p-6 space-y-6"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Target className="h-6 w-6 text-primary" /> Remediation Dashboard
- </h1> <p className="text-muted-foreground mt-1">Track compliance corrective actions</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => { setRefreshing(true); setTimeout(() => { setRefreshing(false); toast({ title: "Refreshed", description: "Remediation data has been refreshed." }); }, 1200); }}> <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} /> {refreshing ? "Refreshing..." : "Refresh"}
+ </h1> <p className="text-muted-foreground mt-1">Track compliance corrective actions</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" size="sm" data-testid="button-refresh" onClick={() => { setRefreshing(true); refetch().finally(() => { setRefreshing(false); toast({ title: "Refreshed", description: "Remediation data has been refreshed." }); }); }}> <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} /> {refreshing ? "Refreshing..." : "Refresh"}
  </Button> <Button size="sm" data-testid="button-add-item" onClick={() => setShowAddForm(!showAddForm)}> <ListChecks className="h-4 w-4 mr-2" /> {showAddForm ? "Cancel" : "Add Item"}
  </Button> </div> </div> {/* Summary Cards */}
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Overall Progress</p> <p className="text-2xl font-bold" data-testid="text-overall-progress">{overallProgress}%</p> </div> <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center"> <TrendingUp className="h-6 w-6 text-primary" /> </div> </div> <Progress value={overallProgress} className="mt-2" /> </CardContent> </Card> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Total Items</p> <p className="text-2xl font-bold" data-testid="text-total-items">{stats.total}</p> </div> <div className="h-12 w-12 rounded-full bg-blue-500/20 flex items-center justify-center"> <FileText className="h-6 w-6 text-blue-400" /> </div> </div> <p className="text-xs text-muted-foreground mt-2">{stats.completed} completed</p> </CardContent> </Card> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">In Progress</p> <p className="text-2xl font-bold" data-testid="text-in-progress">{stats.inProgress}</p> </div> <div className="h-12 w-12 rounded-full bg-blue-500/20 flex items-center justify-center"> <Zap className="h-6 w-6 text-blue-400" /> </div> </div> <p className="text-xs text-muted-foreground mt-2">Active remediation</p> </CardContent> </Card> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Overdue</p> <p className="text-2xl font-bold text-red-400" data-testid="text-overdue">{stats.overdue}</p> </div> <div className="h-12 w-12 rounded-full bg-red-500/20 flex items-center justify-center"> <AlertTriangle className="h-6 w-6 text-red-400" /> </div> </div> <p className="text-xs text-red-400 mt-2">Requires attention</p> </CardContent> </Card> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Critical Open</p> <p className="text-2xl font-bold text-orange-400" data-testid="text-critical">{stats.critical}</p> </div> <div className="h-12 w-12 rounded-full bg-orange-500/20 flex items-center justify-center"> <Shield className="h-6 w-6 text-orange-400" /> </div> </div> <p className="text-xs text-muted-foreground mt-2">High priority</p> </CardContent> </Card> </div> {/* Framework Progress */}

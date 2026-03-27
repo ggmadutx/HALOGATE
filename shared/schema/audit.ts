@@ -1326,6 +1326,90 @@ export type RegulatorSubmissionJob = typeof regulatorSubmissionJobs.$inferSelect
 export type InsertRegulatorSubmissionJob = z.infer<typeof insertRegulatorSubmissionJobSchema>;
 
 // ============================================================================
+// Audit Report Builder Tables
+// ============================================================================
+
+export const auditReportTemplates = pgTable("audit_report_templates", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  standard: varchar("standard", { length: 50 }).notNull(),
+  sections: jsonb("sections").notNull().default([]),
+  description: text("description").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const auditBuilderReports = pgTable("audit_reports", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  templateId: varchar("template_id", { length: 100 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  standard: varchar("standard", { length: 50 }).notNull().default(""),
+  scope: text("scope").notNull().default(""),
+  auditPeriodStart: varchar("audit_period_start", { length: 50 }).notNull().default(""),
+  auditPeriodEnd: varchar("audit_period_end", { length: 50 }).notNull().default(""),
+  auditorName: varchar("auditor_name", { length: 255 }).notNull().default(""),
+  auditorOrg: varchar("auditor_org", { length: 255 }).notNull().default(""),
+  status: varchar("status", { length: 50 }).notNull().default("draft"),
+  orgProfileId: varchar("org_profile_id", { length: 100 }).notNull(),
+  executiveSummary: text("executive_summary").notNull().default(""),
+  methodology: text("methodology").notNull().default(""),
+  conclusion: text("conclusion").notNull().default(""),
+  recommendations: text("recommendations").notNull().default(""),
+  overallRating: varchar("overall_rating", { length: 50 }).notNull().default("conforming"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("audit_builder_reports_org_idx").on(table.orgProfileId),
+  statusIdx: index("audit_builder_reports_status_idx").on(table.status),
+}));
+
+export const auditReportSections = pgTable("audit_report_sections", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  reportId: varchar("report_id", { length: 100 }).notNull(),
+  sectionType: varchar("section_type", { length: 50 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: jsonb("content").notNull().default({}),
+  sortOrder: integer("sort_order").notNull().default(0),
+  orgProfileId: varchar("org_profile_id", { length: 100 }).notNull(),
+}, (table) => ({
+  reportIdx: index("audit_report_sections_report_idx").on(table.reportId),
+}));
+
+export const auditReportFindings = pgTable("audit_report_findings", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  reportId: varchar("report_id", { length: 100 }).notNull(),
+  type: varchar("type", { length: 50 }).notNull(),
+  clauseRef: varchar("clause_ref", { length: 100 }).notNull().default(""),
+  controlRef: varchar("control_ref", { length: 255 }).notNull().default(""),
+  description: text("description").notNull().default(""),
+  evidence: text("evidence").notNull().default(""),
+  recommendation: text("recommendation").notNull().default(""),
+  riskRating: varchar("risk_rating", { length: 50 }).notNull().default("medium"),
+  status: varchar("status", { length: 50 }).notNull().default("open"),
+  orgProfileId: varchar("org_profile_id", { length: 100 }).notNull(),
+}, (table) => ({
+  reportIdx: index("audit_report_findings_report_idx").on(table.reportId),
+}));
+
+export const auditReportControlAssessments = pgTable("audit_report_control_assessments", {
+  id: varchar("id", { length: 100 }).primaryKey(),
+  reportId: varchar("report_id", { length: 100 }).notNull(),
+  controlId: varchar("control_id", { length: 100 }).notNull(),
+  controlName: varchar("control_name", { length: 255 }).notNull(),
+  clauseRef: varchar("clause_ref", { length: 100 }).notNull().default(""),
+  assessmentResult: varchar("assessment_result", { length: 50 }).notNull(),
+  evidenceReviewed: text("evidence_reviewed").notNull().default(""),
+  auditorNotes: text("auditor_notes").notNull().default(""),
+  orgProfileId: varchar("org_profile_id", { length: 100 }).notNull(),
+}, (table) => ({
+  reportIdx: index("audit_report_control_assessments_report_idx").on(table.reportId),
+  uniqueReportControl: unique("audit_report_control_assessments_unique").on(table.reportId, table.controlId),
+}));
+
+export const insertAuditBuilderReportSchema = createInsertSchema(auditBuilderReports).omit({ createdAt: true, updatedAt: true });
+export type InsertAuditBuilderReport = z.infer<typeof insertAuditBuilderReportSchema>;
+export type AuditBuilderReport = typeof auditBuilderReports.$inferSelect;
+
+// ============================================================================
 // Platform Status - Customer-Facing System Health
 // ============================================================================
 

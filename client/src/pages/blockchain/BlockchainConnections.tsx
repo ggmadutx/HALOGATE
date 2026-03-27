@@ -525,9 +525,15 @@ export default function BlockchainConnections({ showHeader = true }: { showHeade
 
  const syncConnectionMutation = useMutation({
  mutationFn: async (connectionId: string) => {
- // Mock implementation for demo
- await new Promise(resolve => setTimeout(resolve, 1000));
- return { connectionId, syncedAt: new Date().toISOString(), recordsProcessed: Math.floor(Math.random() * 100) + 10 };
+ const res = await fetch(`/api/blockchain-connections/${connectionId}/sync`, {
+ method: "POST",
+ credentials: "include",
+ });
+ if (!res.ok) {
+ const body = await res.json().catch(() => ({}));
+ throw new Error(body.error || "Sync failed");
+ }
+ return res.json();
  },
  onSuccess: () => {
  queryClient.invalidateQueries({ queryKey: ["/api/blockchain-connections"] });

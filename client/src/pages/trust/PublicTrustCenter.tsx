@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRoute } from "wouter";
+import { useParams } from "wouter";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +72,7 @@ const formatStatus = (status: string): string => {
 };
 
 export default function PublicTrustCenter() {
- const [, params] = useRoute("/trust/:slug");
+ const params = useParams<{ slug: string }>();
  const slug = params?.slug;
 
  const { data, isLoading, error } = useQuery<TrustCenterData>({

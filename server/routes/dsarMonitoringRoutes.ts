@@ -2132,7 +2132,8 @@ app.get("/api/exports/history", isAuthenticated, async (req: Request, res: Respo
     const exports = await storage.getDashboardExports(orgProfileId);
     res.json(exports);
   } catch (error) {
-    res.json([]);
+    logger.error("Error fetching export history:", error);
+    res.status(500).json({ error: "Failed to fetch export history" });
   }
 });
 
@@ -2144,7 +2145,8 @@ app.get("/api/automation-rules", isAuthenticated, async (req: Request, res: Resp
     const rules = allRules.filter((r: any) => r.orgProfileId === orgProfileId);
     res.json(rules);
   } catch (error) {
-    res.json([]);
+    logger.error("Error fetching automation rules:", error);
+    res.status(500).json({ error: "Failed to fetch automation rules" });
   }
 });
 
