@@ -56,7 +56,6 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
   const navLinks = [
     { label: "Features", href: "/#features" },
     { label: "Verify", href: "/verify" },
-    { label: "Networks", href: "/chain-networks" },
     { label: "Trust Center", href: "/trust" },
     { label: "Insights", href: "/insights" },
     { label: "Security", href: "/security" },
@@ -246,8 +245,8 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><Link href="/blog" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-blog">Blog</Link></li>
                   <li><Link href="/compliance-guide" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-compliance-guide">Compliance Guide</Link></li>
                   <li><Link href="/verify" className="hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-teal-600 dark:text-teal-400" data-testid="footer-link-verify">Verify Evidence</Link></li>
-                  <li><Link href="/security" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security">Security</Link></li>
-                  <li><Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security-posture">Security Posture</Link></li>
+                  <li><Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security">Security</Link></li>
+                  <li><Link href="/chain-networks" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-networks">Chain Networks</Link></li>
                 </ul>
               </div>
               
@@ -257,6 +256,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><Link href="/about" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-about">About</Link></li>
                   <li><Link href="/partner-program" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-partners">Partners</Link></li>
                   <li><Link href="/request-demo" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-contact">Contact</Link></li>
+                  <li><a href="mailto:support@halogate.io" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-support">support@halogate.io</a></li>
                 </ul>
                 <div className="flex items-center gap-3 mt-4">
                   <a 
@@ -287,7 +287,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
             <div className="pt-8 border-t border-gray-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-600">
               <span>&copy; {new Date().getFullYear()} Halogate. All rights reserved.</span>
               <div className="flex items-center gap-6">
-                <Link href="/security" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-security">Security</Link>
+                <Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-security">Security</Link>
                 <Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-privacy">Privacy</Link>
                 <Link href="/terms" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-terms">Terms</Link>
               </div>
