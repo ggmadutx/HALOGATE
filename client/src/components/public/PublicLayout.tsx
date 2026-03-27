@@ -236,7 +236,6 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><a href="/#features" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-features">Features</a></li>
                   <li><Link href="/pricing" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-pricing">Pricing</Link></li>
                   <li><Link href="/demos" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-demos">Live Demos</Link></li>
-                  <li><Link href="/guidance-center" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-guidance-center">Guidance Center</Link></li>
                 </ul>
               </div>
               
