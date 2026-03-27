@@ -236,6 +236,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><a href="/#features" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-features">Features</a></li>
                   <li><Link href="/pricing" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-pricing">Pricing</Link></li>
                   <li><Link href="/demos" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-demos">Live Demos</Link></li>
+                  <li><Link href="/guidance-center" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-guidance-center">Guidance Center</Link></li>
                 </ul>
               </div>
               
@@ -247,6 +248,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <li><Link href="/compliance-guide" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-compliance-guide">Compliance Guide</Link></li>
                   <li><Link href="/verify" className="hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-teal-600 dark:text-teal-400" data-testid="footer-link-verify">Verify Evidence</Link></li>
                   <li><Link href="/security" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security">Security</Link></li>
+                  <li><Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-link-security-posture">Security Posture</Link></li>
                 </ul>
               </div>
               
