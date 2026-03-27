@@ -48,7 +48,7 @@ export default function GuidanceCenter() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <a href="https://RedFlag.GilliamSecurity.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-gilliam-security">
+            <a href="https://gilliamsecurity.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-gilliam-security">
               <div className="p-5 rounded-xl border-2 border-red-500/30 bg-gradient-to-r from-red-500/5 via-red-500/10 to-transparent hover:border-red-500/50 transition-all">
                 <div className="flex items-start gap-4">
                   <div className="p-3 rounded-xl bg-red-500/10 flex-shrink-0">

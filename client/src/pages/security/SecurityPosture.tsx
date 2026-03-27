@@ -321,7 +321,7 @@ export default function SecurityPosture() {
  and is a shared responsibility. Our platform supports 21 frameworks with 2K+ pre-built controls.
  </p> </div> </CardContent> </Card> </section> <section id="security-tools"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Shield className="h-5 w-5" /> Free Security Assessment Tools
             </CardTitle> <CardDescription>Tools and services we recommend to assess and strengthen your security posture.</CardDescription> </CardHeader> <CardContent className="space-y-6">
- <a href="https://RedFlag.GilliamSecurity.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-gilliam-security">
+ <a href="https://gilliamsecurity.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-gilliam-security">
  <div className="p-6 rounded-xl border-2 border-red-500/30 bg-gradient-to-r from-red-500/5 via-red-500/10 to-transparent hover:border-red-500/50 transition-all">
  <div className="flex items-start gap-4">
  <div className="p-3 rounded-xl bg-red-500/10 flex-shrink-0">
