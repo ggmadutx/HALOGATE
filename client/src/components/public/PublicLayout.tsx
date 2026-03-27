@@ -58,7 +58,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
     { label: "Verify", href: "/verify" },
     { label: "Trust Center", href: "/trust" },
     { label: "Insights", href: "/insights" },
-    { label: "Security", href: "/security" },
+    { label: "Security", href: "/security-posture" },
     { label: "Pricing", href: "/pricing" },
     { label: "Live Demos", href: "/demos" },
   ];
