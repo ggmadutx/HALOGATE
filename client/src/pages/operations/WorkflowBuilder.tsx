@@ -395,21 +395,18 @@ function MyWorkflowsTab() {
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {new Date(workflow.createdAt).toLocaleDateString()}
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  size="icon"
- aria-label="Action" 
  variant="ghost" 
- aria-label="Edit" onClick={() => setViewWorkflow(workflow)}
+ onClick={() => setViewWorkflow(workflow)}
  data-testid={`button-edit-${workflow.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button 
  size="icon"
- aria-label="Edit" 
  variant="ghost" 
- aria-label="Edit" onClick={() => setViewWorkflow(workflow)}
+ onClick={() => setViewWorkflow(workflow)}
  data-testid={`button-view-${workflow.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button 
  size="icon"
- aria-label="View details" 
  variant="ghost"
- aria-label="Action" onClick={() => toggleMutation.mutate({ 
+ onClick={() => toggleMutation.mutate({ 
  id: workflow.id, 
  status: workflow.status === "active" ? "inactive" : "active" 
  })}
@@ -417,9 +414,8 @@ function MyWorkflowsTab() {
  > {workflow.status === "active" ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
  </Button> <Button 
  size="icon"
- aria-label="Action" 
  variant="ghost" 
- aria-label="Edit" onClick={() => startWorkflowMutation.mutate(workflow.id)}
+ onClick={() => startWorkflowMutation.mutate(workflow.id)}
  disabled={startWorkflowMutation.isPending}
  data-testid={`button-start-${workflow.id}`}
  > {startWorkflowMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
@@ -551,15 +547,14 @@ function RunningTab() {
  </Badge> </TableCell> <TableCell> <div className="flex items-center gap-2 min-w-[120px]"> <Progress value={progressPercent} className="h-2 flex-1" /> <span className="text-xs text-muted-foreground whitespace-nowrap"> {instance.currentStep}/{instance.totalSteps}
  </span> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> <Users className="h-3 w-3 text-muted-foreground" /> <span className="text-sm">{instance.assignedTo}</span> </div> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  size="icon"
- aria-label="Users" 
  variant="ghost" 
- aria-label="Edit" onClick={() => setViewInstance(instance)}
+ onClick={() => setViewInstance(instance)}
  data-testid={`button-view-instance-${instance.id}`}
  > <Eye className="h-4 w-4" /> </Button> {instance.status === "in_progress" && (
  <Button 
  size="icon" 
  variant="ghost" 
- aria-label="Edit" onClick={() => advanceMutation.mutate(instance.id)}
+ onClick={() => advanceMutation.mutate(instance.id)}
  disabled={advanceMutation.isPending}
  data-testid={`button-advance-${instance.id}`}
  > {advanceMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
@@ -568,7 +563,7 @@ function RunningTab() {
  <Button 
  size="icon" 
  variant="ghost" 
- aria-label="Edit" onClick={() => cancelMutation.mutate(instance.id)}
+ onClick={() => cancelMutation.mutate(instance.id)}
  disabled={cancelMutation.isPending}
  data-testid={`button-cancel-${instance.id}`}
  > {cancelMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
@@ -827,9 +822,8 @@ function TriggersTab() {
  /> </TableCell> <TableCell className="text-sm text-muted-foreground"> {trigger.last_triggered_at ? new Date(trigger.last_triggered_at).toLocaleString() : "Never"}
  </TableCell> <TableCell className="text-right"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Delete" onClick={() => deleteMutation.mutate(trigger.id)}
+ onClick={() => deleteMutation.mutate(trigger.id)}
  data-testid={`button-delete-trigger-${trigger.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  {triggers.length === 0 && (
@@ -858,8 +852,7 @@ function TriggersTab() {
  /> <Button
  variant="outline"
  size="icon"
- aria-label="Action"
- aria-label="Copy" onClick={() => {
+ onClick={() => {
  navigator.clipboard.writeText(`${window.location.origin}/api/webhooks/workflow-trigger/${selectedDefinition}`);
  toast({ title: "Copied to clipboard" });
  }}
@@ -947,16 +940,14 @@ function ConnectorsTab() {
  </Badge> </TableCell> <TableCell className="text-sm text-muted-foreground"> {connector.last_sync_at ? new Date(connector.last_sync_at).toLocaleString() : "Never"}
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Delete" onClick={() => testMutation.mutate(connector.id)}
+ onClick={() => testMutation.mutate(connector.id)}
  disabled={testMutation.isPending}
  data-testid={`button-test-connector-${connector.id}`}
  > <RefreshCw className={`h-4 w-4 ${testMutation.isPending ? "animate-spin" : ""}`} /> </Button> <Button
  size="icon"
- aria-label="Refresh"
  variant="ghost"
- aria-label="Delete" onClick={() => deleteMutation.mutate(connector.id)}
+ onClick={() => deleteMutation.mutate(connector.id)}
  data-testid={`button-delete-connector-${connector.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );
  })}

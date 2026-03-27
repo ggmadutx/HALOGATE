@@ -216,7 +216,7 @@ export function TemplateBrowserModal({
               <Button 
                 variant="ghost" 
                 size="icon" 
-                aria-label="Go back" onClick={() => setSelectedTemplate(null)}
+                onClick={() => setSelectedTemplate(null)}
                 data-testid="button-back-to-list"
               >
                 <ArrowLeft className="h-4 w-4" />

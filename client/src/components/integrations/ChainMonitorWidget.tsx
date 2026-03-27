@@ -104,7 +104,7 @@ export function ChainMonitorWidget() {
           variant="ghost" 
           size="icon" 
           className="h-8 w-8"
-          aria-label="Refresh" onClick={() => refetchNetworks()}
+          onClick={() => refetchNetworks()}
           data-testid="button-refresh-chains"
         >
           <RefreshCw className="h-3.5 w-3.5" />
@@ -295,7 +295,7 @@ export function LiveBalanceProbe({
         variant="ghost" 
         size="icon" 
         className="h-8 w-8 ml-2"
-        aria-label="Refresh" onClick={() => refetch()}
+        onClick={() => refetch()}
         disabled={isFetching}
         data-testid="button-refresh-balance"
       >

@@ -664,8 +664,7 @@ export default function CustodyOutsourcing() {
  </Badge> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Delete" onClick={() => setAssessmentToDelete(assessment)}
+ onClick={() => setAssessmentToDelete(assessment)}
  data-testid={`button-delete-assessment-${assessment.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </div> <CardDescription> {assessment.assessmentDate
  ? format(new Date(assessment.assessmentDate), "MMM d, yyyy")

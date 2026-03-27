@@ -686,9 +686,8 @@ function ConnectionsTable({
  : "Never"}
  </TableCell> <TableCell> <div className="flex justify-end gap-1"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Loading" onClick={() => onTest(connection.id)}
+ onClick={() => onTest(connection.id)}
  disabled={testingId === connection.id}
  data-testid={`button-test-${connection.id}`}
  > {testingId === connection.id ? (
@@ -696,9 +695,8 @@ function ConnectionsTable({
  <Play className="h-4 w-4" /> )}
  </Button> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Loading" onClick={() => onSync(connection.id)}
+ onClick={() => onSync(connection.id)}
  disabled={syncingId === connection.id}
  data-testid={`button-sync-${connection.id}`}
  > {syncingId === connection.id ? (
@@ -706,15 +704,13 @@ function ConnectionsTable({
  <RefreshCw className="h-4 w-4" /> )}
  </Button> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Loading" onClick={() => onEdit(connection)}
+ onClick={() => onEdit(connection)}
  data-testid={`button-edit-${connection.id}`}
  > <Pencil className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="Edit"
  variant="ghost"
- aria-label="Loading" onClick={() => onDelete(connection)}
+ onClick={() => onDelete(connection)}
  data-testid={`button-delete-${connection.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> </CardContent> </Card> );

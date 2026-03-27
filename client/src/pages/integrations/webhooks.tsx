@@ -136,7 +136,6 @@ function WebhookCard({
  <Card data-testid={`card-webhook-${webhook.id}`}> <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3"> <div className="min-w-0 flex-1"> <div className="flex items-center gap-2 flex-wrap"> <CardTitle className="text-lg" data-testid={`text-webhook-name-${webhook.id}`}> {webhook.name}
  </CardTitle> <WebhookStatusBadge isActive={webhook.isActive} /> </div> <CardDescription className="mt-1 flex items-center gap-1 truncate" data-testid={`text-webhook-url-${webhook.id}`}> <ExternalLink className="w-3 h-3 flex-shrink-0" /> <span className="truncate">{webhook.url}</span> </CardDescription> </div> <div className="flex items-center gap-1 flex-shrink-0"> <Button
  size="icon"
- aria-label="Open link"
  variant="ghost"
  onClick={onEdit}
  data-testid={`button-edit-webhook-${webhook.id}`}
@@ -347,7 +346,6 @@ function SecretDialog({
  > {secret}
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="outline"
  onClick={handleCopy}
  data-testid="button-copy-secret"

@@ -219,7 +219,7 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Copy" onClick={() => handleCopy(createdLink, "created")}
+                onClick={() => handleCopy(createdLink, "created")}
                 data-testid="button-copy-created-link"
               >
                 {copiedId === "created" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -271,7 +271,7 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Action" onClick={() => handleCopy(buildLinkUrl(link.token), link.id)}
+                        onClick={() => handleCopy(buildLinkUrl(link.token), link.id)}
                         disabled={!link.isValid}
                         data-testid={`button-copy-link-${link.id}`}
                       >
@@ -281,7 +281,7 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label="Action" onClick={() => revokeMutation.mutate(link.id)}
+                          onClick={() => revokeMutation.mutate(link.id)}
                           disabled={revokeMutation.isPending}
                           data-testid={`button-revoke-link-${link.id}`}
                         >

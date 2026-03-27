@@ -236,7 +236,7 @@ export function MilestoneNudge({
         size="icon"
         variant="ghost"
         className="absolute top-2 right-2 opacity-60"
-        aria-label="Close" onClick={() => { recordDismiss(); onDismiss?.(); }}
+        onClick={() => { recordDismiss(); onDismiss?.(); }}
         data-testid="button-dismiss-milestone-nudge"
       >
         <X className="h-4 w-4" />

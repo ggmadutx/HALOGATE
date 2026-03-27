@@ -386,15 +386,13 @@ export default function ComplianceCalendar() {
  <div className="flex items-center gap-2"> <Button 
  variant="outline" 
  size="icon"
- aria-label="Action" 
- aria-label="Previous" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+ onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
  data-testid="button-prev-month"
  > <ChevronLeft className="h-4 w-4" /> </Button> <span className="font-medium min-w-[140px] text-center"> {format(currentMonth, "MMMM yyyy")}
  </span> <Button 
  variant="outline" 
  size="icon"
- aria-label="Action" 
- aria-label="Previous" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+ onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
  data-testid="button-next-month"
  > <ChevronRight className="h-4 w-4" /> </Button> </div> )}
  </div> </div> </CardHeader> <CardContent> {eventsLoading ? (
@@ -422,8 +420,7 @@ export default function ComplianceCalendar() {
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Edit" onClick={(e) => {
+ onClick={(e) => {
  e.stopPropagation();
  handleEditEvent(event);
  }}
@@ -431,8 +428,7 @@ export default function ComplianceCalendar() {
  > <Edit className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
- aria-label="Edit"
- aria-label="Edit" onClick={(e) => {
+ onClick={(e) => {
  e.stopPropagation();
  deleteMutation.mutate(event.id);
  }}

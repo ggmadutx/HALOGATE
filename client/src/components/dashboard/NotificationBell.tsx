@@ -290,7 +290,7 @@ export function NotificationBell() {
                         variant="ghost"
                         size="icon"
                         className="h-5 w-5"
-                        aria-label="Close" onClick={(e) => handleDismiss(e, notification)}
+                        onClick={(e) => handleDismiss(e, notification)}
                         data-testid={`button-dismiss-${notification.id}`}
                       >
                         <X className="h-3 w-3" />

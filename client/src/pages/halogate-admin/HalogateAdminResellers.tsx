@@ -295,9 +295,8 @@ function PartnersTab() {
  </code> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
  className="h-6 w-6"
- aria-label="Copy" onClick={() => copyPartnerCode(partner.partnerCode)}
+ onClick={() => copyPartnerCode(partner.partnerCode)}
  data-testid={`button-copy-code-${partner.id}`}
  > {copiedCode === partner.partnerCode ? (
  <Check className="h-3 w-3 text-green-500" /> ) : (

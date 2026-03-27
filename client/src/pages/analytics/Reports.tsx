@@ -337,7 +337,7 @@ function GeneratedReportsTab() {
  <Button
  size="icon"
  variant="ghost"
- aria-label="Delete" onClick={() => deleteReportMutation.mutate(report.id)}
+ onClick={() => deleteReportMutation.mutate(report.id)}
  disabled={deleteReportMutation.isPending}
  data-testid={`button-delete-${report.id}`}
  > <Trash2 className="w-4 h-4" /> </Button> </div> </TableCell> </TableRow> ))}

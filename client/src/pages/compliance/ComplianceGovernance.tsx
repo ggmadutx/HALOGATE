@@ -406,8 +406,7 @@ function DependenciesTab() {
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Edit" onClick={() => {
+ onClick={() => {
  setEditDep(dep);
  setEditOpen(true);
  }}
@@ -456,8 +455,7 @@ function BusinessContinuityTab() {
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Edit" onClick={() => {
+ onClick={() => {
  setEditTarget(t);
  setEditOpen(true);
  }}

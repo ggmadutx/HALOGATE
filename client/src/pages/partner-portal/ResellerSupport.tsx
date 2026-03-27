@@ -161,8 +161,7 @@ export default function ResellerSupport() {
  <div className="space-y-6"> <div className="flex items-center gap-4"> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Go back" onClick={() => setSelectedTicketId(null)}
+ onClick={() => setSelectedTicketId(null)}
  data-testid="button-back-to-list"
  > <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1"> <div className="flex items-center gap-2 flex-wrap"> <h1 className="text-2xl font-semibold" data-testid="text-ticket-number"> {selectedTicket.ticketNumber}
  </h1> <Badge variant={getSupportTicketStatusBadgeVariant((selectedTicket.status as SupportTicketStatus) || "open")}> {getSupportTicketStatusLabel((selectedTicket.status as SupportTicketStatus) || "open")}
@@ -201,7 +200,6 @@ export default function ResellerSupport() {
  onClick={handleAddComment}
  disabled={!newComment.trim() || addCommentMutation.isPending}
  size="icon"
- aria-label="Action"
  className="self-end"
  data-testid="button-send-comment"
   aria-label="Send"> <Send className="h-4 w-4" /> </Button> </div> )}

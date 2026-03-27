@@ -365,7 +365,7 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                           <Button
                             size="icon"
                             variant="ghost"
-                            aria-label="Action" onClick={() => {
+                            onClick={() => {
                               handlePreview(template);
                               toast({ title: "Previewing template", description: `Opened preview for "${template.name}"` });
                             }}
@@ -376,7 +376,7 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                           <Button
                             size="icon"
                             variant="ghost"
-                            aria-label="Action" onClick={() => handleCopyContent(template.content)}
+                            onClick={() => handleCopyContent(template.content)}
                             data-testid={`button-copy-${template.id}`}
                           >
                             <Copy className="h-4 w-4" />
@@ -400,7 +400,7 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  aria-label="Favorite" onClick={() => setDefaultMutation.mutate(template.id)}
+                                  onClick={() => setDefaultMutation.mutate(template.id)}
                                   data-testid={`button-set-default-${template.id}`}
                                 >
                                   <Star className="h-4 w-4" />
@@ -409,7 +409,7 @@ export function DSARTemplates({ onSelectTemplate, dsarForPreview, mode = "librar
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                aria-label="Delete" onClick={() => deleteMutation.mutate(template.id)}
+                                onClick={() => deleteMutation.mutate(template.id)}
                                 data-testid={`button-delete-${template.id}`}
                               >
                                 <Trash2 className="h-4 w-4 text-destructive" />

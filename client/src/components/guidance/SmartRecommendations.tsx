@@ -139,7 +139,7 @@ export function SmartRecommendations() {
           <Button 
             variant="ghost" 
             size="icon"
-            aria-label="Refresh" onClick={() => refetch()}
+            onClick={() => refetch()}
             data-testid="button-refresh-recommendations"
           >
             <RefreshCw className="w-4 h-4" />

@@ -299,7 +299,7 @@ export function BlockchainAnchorPanel() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Refresh" onClick={() => {
+            onClick={() => {
               queryClient.invalidateQueries({ queryKey: ["/api/testnet-anchor/evidence"] });
             }}
             data-testid="button-refresh-evidence"

@@ -337,7 +337,7 @@ export default function Notifications() {
  <Button
  variant="ghost"
  size="icon"
- aria-label="Delete" onClick={(e) => {
+ onClick={(e) => {
  e.stopPropagation();
  deleteMutation.mutate(notification.id as number);
  }}

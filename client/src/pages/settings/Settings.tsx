@@ -328,16 +328,14 @@ function TeamManagement() {
  </Badge> {!isCurrentUser(member.id) && member.status !== "deactivated" && (
  <div className="flex gap-1"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Edit" onClick={() => openEditRoleDialog(member)}
+ onClick={() => openEditRoleDialog(member)}
  data-testid={`button-edit-role-${member.id}`}
  title="Edit Role"
  > <Pencil className="w-4 h-4" /> </Button> <Button
  size="icon"
- aria-label="Edit"
  variant="ghost"
- aria-label="Edit" onClick={() => openRemoveDialog(member)}
+ onClick={() => openRemoveDialog(member)}
  data-testid={`button-remove-access-${member.id}`}
  title="Remove Access"
  > <UserX className="w-4 h-4" /> </Button> </div> )}
@@ -399,16 +397,14 @@ function TeamManagement() {
  </span> </div> </div> <Badge variant="outline" className="capitalize shrink-0"> {roleLabels[invitation.role] || invitation.role}
  </Badge> <div className="flex gap-1 shrink-0"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Edit" onClick={() => copyInviteLink((invitation as any).token)}
+ onClick={() => copyInviteLink((invitation as any).token)}
  data-testid={`button-copy-team-invite-${invitation.id}`}
  title="Copy invitation link"
  > <Copy className="w-4 h-4" /> </Button> <Button
  size="icon"
- aria-label="Copy"
  variant="ghost"
- aria-label="Edit" onClick={() => revokeMutation.mutate(invitation.id)}
+ onClick={() => revokeMutation.mutate(invitation.id)}
  disabled={revokingId === invitation.id}
  data-testid={`button-revoke-team-invite-${invitation.id}`}
  title="Revoke invitation"

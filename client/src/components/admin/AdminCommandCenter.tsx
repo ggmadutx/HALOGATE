@@ -466,7 +466,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             size="icon"
             className="md:hidden"
             data-testid="button-mobile-search"
-            aria-label="Search" onClick={() => openCommandPalette()}
+            onClick={() => openCommandPalette()}
           >
             <Search className="h-5 w-5" />
           </Button>

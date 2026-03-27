@@ -16,8 +16,8 @@ import {
  DialogTitle} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import {
 import { fetchWithCsrf } from "@/lib/queryClient";
+import {
  Shield,
  CheckCircle,
  Clock,
@@ -505,8 +505,7 @@ export default function BlockchainAuditReadiness({ showHeader = true }: { showHe
  </div> <div> <CardTitle className="text-lg">{auditor.name}</CardTitle> <p className="text-xs text-muted-foreground">Founded {auditor.founded}</p> </div> </div> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Open link" onClick={() => window.open(auditor.website, "_blank")}
+ onClick={() => window.open(auditor.website, "_blank")}
  data-testid={`button-visit-${auditor.id}`}
  > <ExternalLink className="h-4 w-4" /> </Button> </div> </CardHeader> <CardContent className="space-y-4"> <p className="text-sm text-muted-foreground">{auditor.description}</p> <div className="flex flex-wrap gap-1"> {auditor.specialties.slice(0, 4).map((specialty) => (
  <Badge key={specialty} variant="secondary" className="text-xs"> {specialty}

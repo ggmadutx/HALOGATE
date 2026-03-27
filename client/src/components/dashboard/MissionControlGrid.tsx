@@ -327,7 +327,7 @@ export function MissionControlGrid() {
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
-                  aria-label="Action" onClick={() => setLocation("/support")}
+                  onClick={() => setLocation("/support")}
                   data-testid="button-header-help"
                 >
                   <LifeBuoy className="h-4 w-4" />

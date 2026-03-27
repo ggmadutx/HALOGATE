@@ -198,7 +198,7 @@ export function DiagramCanvas({
             <Button
               size="icon"
               variant="ghost"
-              aria-label="Lock" onClick={() => setIsLocked(!isLocked)}
+              onClick={() => setIsLocked(!isLocked)}
               data-testid="button-toggle-lock"
             >
               {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}

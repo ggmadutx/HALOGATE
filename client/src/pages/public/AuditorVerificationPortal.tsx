@@ -527,9 +527,8 @@ export default function AuditorVerificationPortal() {
  </p> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Issued</p> <p className="text-sm text-[#E8EEF2]" data-testid="text-result-issued"> {heroSearchResult.issuedAt ? new Date(heroSearchResult.issuedAt).toLocaleDateString() : "N/A"}
  </p> </div> </CardContent> </Card> </div> <div className="flex items-center gap-2 p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54]" data-testid="text-shareable-link"> <Link2 className="w-4 h-4 text-[#A0B1C0] flex-shrink-0" /> <span className="text-xs text-[#A0B1C0]">Shareable verification link:</span> <code className="text-xs font-mono text-[#64FFDA] truncate flex-1">{getShareableLink()}</code> <Button
  size="icon"
- aria-label="Copy link"
  variant="ghost"
- aria-label="Confirm" onClick={() => copyToClipboard(getShareableLink())}
+ onClick={() => copyToClipboard(getShareableLink())}
  className="flex-shrink-0"
  data-testid="button-copy-share-link"
  aria-label="Copy shareable verification link"
@@ -790,29 +789,29 @@ export default function AuditorVerificationPortal() {
  </p> <div className="space-y-3"> <h3 className="text-[#E8EEF2] font-medium text-sm">How to use the offline script</h3> <div className="space-y-4"> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">1</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Download the Verification Package</p> <p>Use the "Certificate ID" tab above to look up a certificate, then click "Download Verification Package" to save the full proof chain JSON. This package contains the document hash, tenant proof path, meta proof path, and Bitcoin anchor details.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">2</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Obtain the verification script</p> <p>Request <code className="text-[#64FFDA] bg-[#0d1117] px-1.5 py-0.5 rounded text-xs">verify-evidence.cjs</code> from your Halogate contact. The script is a single file with zero external dependencies.</p> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">3</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Run the verification</p> <p>Open a terminal and run one of the following commands:</p> <div className="mt-2 space-y-2"> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a full verification package (recommended):</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --package verification-package.json
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
+ onClick={() => copyToClipboard("node verify-evidence.cjs --package verification-package.json")}
  data-testid="button-copy-cmd-pkg"
+ aria-label="Copy package verification command"
  > {copiedText === "node verify-evidence.cjs --package verification-package.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a certificate file:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --certificate certificate.json
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --certificate certificate.json")}
+ onClick={() => copyToClipboard("node verify-evidence.cjs --certificate certificate.json")}
  data-testid="button-copy-cmd-cert"
+ aria-label="Copy certificate verification command"
  > {copiedText === "node verify-evidence.cjs --certificate certificate.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> <div> <p className="text-xs text-[#A0B1C0]/70 mb-1">Verify a document file against a proof:</p> <div className="flex items-center gap-2"> <code className="block flex-1 p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[#64FFDA] text-xs font-mono"> node verify-evidence.cjs --file document.pdf --proof proof.json
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="text-[#A0B1C0] flex-shrink-0"
- aria-label="Action" onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}
+ onClick={() => copyToClipboard("node verify-evidence.cjs --file document.pdf --proof proof.json")}
  data-testid="button-copy-cmd-file"
+ aria-label="Copy file verification command"
  > {copiedText === "node verify-evidence.cjs --file document.pdf --proof proof.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> </div> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">4</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Confirm on Bitcoin independently</p> <p>The script output will include a mempool.space URL. Open it in your browser to confirm the Bitcoin transaction exists. Check that the OP_RETURN data in the transaction contains the meta-root hash that the script computed. This is the final, trustless confirmation that your evidence was anchored to the Bitcoin blockchain at the stated block height.</p> </div> </div> </div> </div> <div className="p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54] text-xs text-[#A0B1C0] mt-4" data-testid="text-offline-note"> <p><strong className="text-[#E8EEF2]">Note for auditors:</strong> The verification script performs standard SHA-256 hashing and binary Merkle tree traversal to validate the proof chain from document hash through tenant root and meta-root to the Bitcoin OP_RETURN anchor. The script makes no network calls to Halogate servers. The only external reference is the mempool.space URL for on-chain confirmation, which you navigate to manually. For a complete guide, visit the <a href="/auditor-guide" className="text-[#64FFDA] hover:underline">Auditor Verification Guide</a>.</p> </div> </CardContent> </Card> </div> </section> {/* Footer */}
  <footer className="py-12 px-4 sm:px-6 border-t border-[#2D3F54] bg-[#0a0e14]" data-testid="footer-verification"> <div className="max-w-4xl mx-auto text-center"> <div className="flex items-center justify-center gap-3 mb-4"> <ShieldCheck className="w-6 h-6 text-[#64FFDA]" /> <span className="text-lg font-bold text-[#E8EEF2]">Halogate</span> </div> <p className="text-sm text-[#A0B1C0] mb-2" data-testid="text-footer-tagline"> Powered by cryptographic attestation and Bitcoin anchoring

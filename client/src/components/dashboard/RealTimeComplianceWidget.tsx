@@ -309,7 +309,7 @@ export function RealTimeComplianceWidget({ orgId }: RealTimeComplianceWidgetProp
           <Button
             size="icon"
             variant="ghost"
-            aria-label="Refresh" onClick={() => refetch()}
+            onClick={() => refetch()}
             disabled={isFetching}
             data-testid="button-refresh-compliance"
           >

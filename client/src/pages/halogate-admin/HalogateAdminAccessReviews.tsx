@@ -341,34 +341,30 @@ function CampaignDetailsDialog({
  </TableCell> <TableCell> <div className="flex items-center justify-end gap-1"> {cert.decision === "pending" ? (
  <> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="text-green-600"
- aria-label="Action" onClick={() => handleDecision(cert.id, "certified")}
+ onClick={() => handleDecision(cert.id, "certified")}
  title="Certify"
  data-testid={`button-certify-staff-${cert.id}`}
  > <ShieldCheck className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="Verified"
  variant="ghost"
  className="text-red-600"
- aria-label="Action" onClick={() => handleDecision(cert.id, "revoked")}
+ onClick={() => handleDecision(cert.id, "revoked")}
  title="Revoke"
  data-testid={`button-revoke-staff-${cert.id}`}
  > <ShieldX className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="text-purple-600"
- aria-label="Edit" onClick={() => handleDecision(cert.id, "modified")}
+ onClick={() => handleDecision(cert.id, "modified")}
  title="Modify Role"
  data-testid={`button-modify-staff-${cert.id}`}
  > <Edit3 className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="Edit"
  variant="ghost"
  className="text-amber-600"
- aria-label="Action" onClick={() => handleDecision(cert.id, "escalated")}
+ onClick={() => handleDecision(cert.id, "escalated")}
  title="Escalate"
  data-testid={`button-escalate-staff-${cert.id}`}
  > <ArrowUpCircle className="h-4 w-4" /> </Button> </> ) : (

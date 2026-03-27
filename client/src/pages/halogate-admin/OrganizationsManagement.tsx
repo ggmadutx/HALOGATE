@@ -306,8 +306,7 @@ export default function OrganizationsManagement() {
  </SelectContent> </Select> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-40" data-testid="select-filter-status"> <SelectValue placeholder="Filter by status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="active">Active</SelectItem> <SelectItem value="onboarding">Onboarding</SelectItem> </SelectContent> </Select> <Button
  variant="outline"
  size="icon"
- aria-label="Action"
- aria-label="Refresh" onClick={() => refetch()}
+ onClick={() => refetch()}
  disabled={isFetching}
  data-testid="button-refresh-orgs"
  > <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> </Button> <Badge variant="outline" className="text-muted-foreground" data-testid="text-org-count"> {filteredOrgs.length} organization{filteredOrgs.length !== 1 ? "s" : ""}
@@ -348,7 +347,6 @@ export default function OrganizationsManagement() {
  </span> </TableCell> <TableCell className="text-right"> <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="icon"
- aria-label="More actions"
  data-testid={`button-actions-org-${org.id}`}
   aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem asChild data-testid={`action-view-details-${org.id}`}><Link href={`/halogate-admin/customer-health?org=${org.id}`}> <Activity className="h-4 w-4 mr-2" /> View Health
  </Link> </DropdownMenuItem> <DropdownMenuItem asChild data-testid={`action-view-billing-${org.id}`}><Link href={`/halogate-admin/billing?org=${org.id}`}> <DollarSign className="h-4 w-4 mr-2" /> View Billing

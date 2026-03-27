@@ -280,7 +280,6 @@ export default function ResellerClientForm() {
  </h1> <p className="text-lg text-muted-foreground mb-6" data-testid="text-success-message">Your client submission has been received</p> <Card className="mb-8" data-testid="card-submission-number"> <CardContent className="pt-6"> <div className="flex items-center justify-center gap-3"> <span className="text-sm text-muted-foreground">Submission Reference:</span> <code className="text-lg font-mono font-semibold bg-muted px-3 py-1 rounded" data-testid="text-submission-number"> {submissionNumber}
  </code> <Button 
  size="icon"
- aria-label="Action" 
  variant="ghost" 
  onClick={copySubmissionNumber}
  data-testid="button-copy-submission"

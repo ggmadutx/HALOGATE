@@ -264,7 +264,6 @@ function ControlCard({
  </div> <div className="flex items-center gap-1" style={{ visibility: 'visible' }}> <DropdownMenu> <DropdownMenuTrigger asChild><Button 
  variant="ghost" 
  size="icon"
- aria-label="Action" 
  className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
  data-testid={`button-actions-${control.id}`}
   aria-label="View details"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem data-testid={`action-view-${control.id}`}> <Eye className="h-4 w-4 mr-2" /> View Details

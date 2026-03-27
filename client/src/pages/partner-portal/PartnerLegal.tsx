@@ -420,8 +420,7 @@ export default function PartnerLegal() {
  </Badge> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Open link" onClick={() => handleViewEsignHistory(request)}
+ onClick={() => handleViewEsignHistory(request)}
  data-testid={`button-view-history-${request.id}`}
  > <ExternalLink className="h-4 w-4" /> </Button> </div> </div> ))}
  </div> )}

@@ -567,7 +567,7 @@ export default function ScheduledReports() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label="Action" onClick={() => runNowMutation.mutate(report.id)}
+                          onClick={() => runNowMutation.mutate(report.id)}
                           disabled={runNowMutation.isPending}
                           data-testid={`button-run-${report.id}`}
                         >
@@ -580,7 +580,7 @@ export default function ScheduledReports() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label="Action" onClick={() => openEditDialog(report)}
+                          onClick={() => openEditDialog(report)}
                           data-testid={`button-edit-${report.id}`}
                         >
                           <Edit className="w-4 h-4" />
@@ -588,7 +588,7 @@ export default function ScheduledReports() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          aria-label="Action" onClick={() => deleteMutation.mutate(report.id)}
+                          onClick={() => deleteMutation.mutate(report.id)}
                           disabled={deleteMutation.isPending}
                           data-testid={`button-delete-${report.id}`}
                         >

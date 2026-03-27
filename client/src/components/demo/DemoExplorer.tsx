@@ -166,7 +166,7 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label="Close" onClick={() => setPanelOpen(false)}
+                onClick={() => setPanelOpen(false)}
                 data-testid="button-close-explorer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -222,7 +222,7 @@ export function DemoExplorer({ demoLabel, demoScenario, demoScenarioMeta }: Demo
           size="icon"
           variant="default"
           className="rounded-full shadow-lg"
-          aria-label="Collapse" onClick={() => setPanelOpen(!panelOpen)}
+          onClick={() => setPanelOpen(!panelOpen)}
           data-testid="button-toggle-explorer"
         >
           {panelOpen ? (

@@ -361,9 +361,8 @@ function RiskRegisterTab() {
  </TableCell> <TableCell data-testid={`badge-risk-status-${risk.id}`}> <Badge variant={risk.status === "open" ? "destructive" : risk.status === "closed" ? "outline" : "secondary"}> {risk.status}
  </Badge> </TableCell> <TableCell> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Edit" onClick={() => { setEditRisk(risk); setEditOpen(true); }}
+ onClick={() => { setEditRisk(risk); setEditOpen(true); }}
  data-testid={`button-edit-risk-${risk.id}`}
  > <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}

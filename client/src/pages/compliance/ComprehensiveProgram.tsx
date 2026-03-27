@@ -44,11 +44,12 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { useComprehensiveProgram, useAppStorage } from "@/hooks/useAppStorage";
-import {
 import { fetchWithCsrf } from "@/lib/queryClient";
- type ProgramPriority,
- getProgramPriorityBadgeVariant,
- getProgramPriorityLabel} from "@shared/status-enums";
+import {
+  type ProgramPriority,
+  getProgramPriorityBadgeVariant,
+  getProgramPriorityLabel
+} from "@shared/status-enums";
 
 interface ProgramItem {
  id: string;

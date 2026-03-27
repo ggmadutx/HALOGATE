@@ -509,31 +509,29 @@ function EvidenceListView({
  <> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
  title="View"
  data-testid={`button-view-evidence-${item.id}`}
- aria-label="View details" onClick={() => window.open(item.artifactPath || "", "_blank")}
+ onClick={() => window.open(item.artifactPath || "", "_blank")}
  > <Eye className="h-4 w-4" /> </Button> <Button
  variant="ghost"
  size="icon"
- aria-label="View details"
  title="Download"
  data-testid={`button-download-evidence-${item.id}`}
- aria-label="Download" onClick={() => toast({ title: "Downloading", description: `Downloading evidence file:${item.fileName}` })}
+ onClick={() => toast({ title: "Downloading", description: `Downloading evidence file:${item.fileName}` })}
  > <Download className="h-4 w-4" /> </Button> </> )}
  {status === "pending" && (
  <Button
  variant="ghost"
  size="icon"
  title="Verify"
- aria-label="Action" onClick={() => onVerify(item.id)}
+ onClick={() => onVerify(item.id)}
  data-testid={`button-verify-evidence-${item.id}`}
  > <CheckCircle2 className="h-4 w-4 text-green-600" /> </Button> )}
  <Button
  variant="ghost"
  size="icon"
  title="Delete"
- aria-label="Delete" onClick={() => onDelete(item.id)}
+ onClick={() => onDelete(item.id)}
  data-testid={`button-delete-evidence-${item.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> </div> </TableCell> </TableRow> );
  })}

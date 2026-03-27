@@ -189,9 +189,8 @@ export default function AdminDiagramHub() {
  </p> </CardContent> </Link> <div className="px-6 pb-4"> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
  className="text-muted-foreground"
- aria-label="Delete" onClick={(e) => {
+ onClick={(e) => {
  e.preventDefault();
  e.stopPropagation();
  setDeleteTarget(diagram);

@@ -1008,9 +1008,8 @@ export default function OperationsManual() {
  > <code className="flex-1 truncate">{cmd}</code> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
  className="h-6 w-6 shrink-0"
- aria-label="Copy" onClick={() => handleCopyCommand(cmd, `${ref.id}-${idx}`)}
+ onClick={() => handleCopyCommand(cmd, `${ref.id}-${idx}`)}
  data-testid={`button-copy-${ref.id}-${idx}`}
  > {copiedId === `${ref.id}-${idx}` ? (
  <Check className="h-3 w-3 text-green-500" /> ) : (

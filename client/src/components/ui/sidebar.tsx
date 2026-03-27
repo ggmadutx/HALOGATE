@@ -267,7 +267,7 @@ function SidebarTrigger({
       variant="ghost"
       size="icon"
       className={cn("h-7 w-7", className)}
-      aria-label="Action" onClick={(event) => {
+      onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
       }}

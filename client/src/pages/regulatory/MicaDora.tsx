@@ -447,8 +447,7 @@ export default function MicaDora() {
  </TableCell> <TableCell className="text-muted-foreground">{obligation.assignedTo || "-"}</TableCell> <TableCell className="text-right"> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Action" 
- aria-label="Edit" onClick={() => handleEditObligation(obligation)}
+ onClick={() => handleEditObligation(obligation)}
  data-testid={`button-edit-obligation-${obligation.id}`}
  > <Edit className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (

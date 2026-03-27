@@ -835,7 +835,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                       <Button
                         variant="ghost" size="icon"
                         className="w-6 h-6"
-                        aria-label="Action" onClick={() => {
+                        onClick={() => {
                           if (allPendingSelected) setSelectedEvents(new Set());
                           else setSelectedEvents(new Set(selectablePendingEvents.map(e => e.id)));
                         }}
@@ -921,7 +921,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "reviewed" })}
                                     data-testid={`btn-review-${event.id}`}
                                     title="Mark as reviewed"
                                   >
@@ -930,7 +930,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "flagged" })}
                                     data-testid={`btn-flag-${event.id}`}
                                     title="Flag for follow-up"
                                   >
@@ -939,7 +939,7 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
                                   <Button
                                     size="icon" variant="ghost"
                                     disabled={isMutating}
-                                    aria-label="Action" onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
+                                    onClick={() => eventMutation.mutate({ id: event.id, reviewStatus: "escalated" })}
                                     data-testid={`btn-escalate-${event.id}`}
                                     title="Escalate"
                                   >

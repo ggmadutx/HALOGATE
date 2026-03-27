@@ -175,15 +175,14 @@ export default function PartnerDemoAccess() {
  </td> <td className="py-3 pr-4"> <StatusBadge status={status} /> </td> <td className="py-3"> <div className="flex items-center gap-1"> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Copy" onClick={() => handleCopyLink(entry.link.token)}
+ onClick={() => handleCopyLink(entry.link.token)}
  disabled={status === "revoked"}
  data-testid={`partner-button-copy-link-${entry.link.id}`}
  > <Copy className="h-4 w-4" /> </Button> {status === "active" && (
  <Button
  variant="ghost"
  size="icon"
- aria-label="Copy" onClick={() => revokeMutation.mutate(entry.link.id)}
+ onClick={() => revokeMutation.mutate(entry.link.id)}
  disabled={revokeMutation.isPending}
  data-testid={`partner-button-revoke-link-${entry.link.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> )}
@@ -240,8 +239,7 @@ export default function PartnerDemoAccess() {
  /> <Button
  variant="outline"
  size="icon"
- aria-label="Action"
- aria-label="Copy" onClick={() => {
+ onClick={() => {
  if (newLink?.url) {
  navigator.clipboard.writeText(newLink.url).then(() => {
  toast({ title: "Link copied to clipboard" });

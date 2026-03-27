@@ -303,7 +303,7 @@ export default function CompetenceMatrix({ showHeader = true }: { showHeader?: b
  <Button
  size="icon"
  variant="ghost"
- aria-label="Action" onClick={() => handleAttest(entry)}
+ onClick={() => handleAttest(entry)}
  disabled={attestingIds.has(entry.id)}
  data-testid={`button-attest-competence-${entry.id}`}
  > <ShieldCheck className="h-4 w-4" /> </Button> )}

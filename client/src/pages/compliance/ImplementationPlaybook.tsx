@@ -222,7 +222,7 @@ function ActionItemRow({ item }: { item: PlaybookActionItem }) {
  <Button 
  variant="ghost" 
  size="icon"
- aria-label="Play" onClick={() => handleStatusChange("in_progress")}
+ onClick={() => handleStatusChange("in_progress")}
  disabled={updateMutation.isPending}
  data-testid={`button-start-action-${item.id}`}
  > <Play className="h-4 w-4" /> </Button> )}

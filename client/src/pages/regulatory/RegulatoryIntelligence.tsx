@@ -411,7 +411,7 @@ export default function RegulatoryIntelligence() {
  <Button
  size="icon"
  variant="ghost"
- aria-label="Confirm" onClick={(e) => {
+ onClick={(e) => {
  e.stopPropagation();
  markReadMutation.mutate(alert.id);
  }}

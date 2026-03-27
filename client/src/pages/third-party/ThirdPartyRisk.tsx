@@ -377,21 +377,18 @@ export function ThirdPartyRiskTab() {
  </TableCell> <TableCell className="text-muted-foreground text-sm"> {vendor.lastAssessmentDate ? format(new Date(vendor.lastAssessmentDate), "MMM d, yyyy") : "Never"}
  </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="View details" onClick={() => setSelectedVendor(vendor)}
+ onClick={() => setSelectedVendor(vendor)}
  data-testid={`button-view-${vendor.id}`}
  > <Eye className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="View details"
  variant="ghost"
- aria-label="View details" onClick={() => openEditDialog(vendor)}
+ onClick={() => openEditDialog(vendor)}
  data-testid={`button-edit-${vendor.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button
  size="icon"
- aria-label="Edit"
  variant="ghost"
- aria-label="View details" onClick={() => deleteVendorMutation.mutate(vendor.id)}
+ onClick={() => deleteVendorMutation.mutate(vendor.id)}
  data-testid={`button-delete-${vendor.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}

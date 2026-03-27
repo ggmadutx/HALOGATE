@@ -2025,7 +2025,7 @@ export default function LifecycleOnboarding() {
  <Button
  variant="ghost"
  size="icon"
- aria-label="Close" onClick={() => removeAuditFile(file.id)}
+ onClick={() => removeAuditFile(file.id)}
  data-testid={`button-remove-file-${file.id}`}
  > <X className="h-4 w-4" /> </Button> )}
  </div> ))}
@@ -2440,7 +2440,6 @@ export default function LifecycleOnboarding() {
  > <CardHeader className="text-center pb-2"> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Action" 
  className="absolute top-2 right-2"
  onClick={handleExitPopupDismiss}
  aria-label="Close popup"
@@ -2479,9 +2478,8 @@ export default function LifecycleOnboarding() {
  > <CardHeader className="text-center pb-2"> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Action" 
  className="absolute top-2 right-2"
- aria-label="Close" onClick={() => setShowFastTrackModal(false)}
+ onClick={() => setShowFastTrackModal(false)}
  aria-label="Close modal"
  data-testid="button-fast-track-close"
  > <X className="h-4 w-4" /> </Button> <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3"> <Zap className="h-6 w-6 text-primary" aria-hidden="true" /> </div> <CardTitle id="fast-track-modal-title" className="text-xl">Fast-Track Setup</CardTitle> <CardDescription>Get to your dashboard in 2 clicks</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-3"> <label className="text-sm font-medium">Select your company type</label> <div className="grid grid-cols-2 gap-2"> {EXPRESS_PRESETS.map((preset) => (

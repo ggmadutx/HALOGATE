@@ -81,11 +81,11 @@ export default function VerifyWidgetDemo() {
  </CardTitle> <CardDescription>Drop two tags into any HTML page</CardDescription> </CardHeader> <CardContent className="space-y-3"> <div className="relative"> <pre className="text-sm bg-muted rounded-lg p-4 overflow-x-auto font-mono whitespace-pre"> {SNIPPET_DIV(certId)}
  </pre> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="absolute top-2 right-2"
- aria-label="Copy" onClick={() => copy(SNIPPET_DIV(certId), "single")}
+ onClick={() => copy(SNIPPET_DIV(certId), "single")}
  data-testid="button-copy-single"
+ aria-label="Copy single embed snippet"
  > {copiedKey === "single" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
  </Button> </div> <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside"> <li>Replace <code className="bg-muted px-1 rounded text-xs">{certId}</code> with the actual certificate ID</li> <li>Works with any CSP that allows <code className="bg-muted px-1 rounded text-xs">halogate.io</code> as a script source</li> <li>Renders a 380 px wide card — fluid inside smaller containers</li> </ul> </CardContent> </Card> {/* Multiple certificates */}
  <Card data-testid="card-snippet-multi"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Terminal className="h-5 w-5" /> Multiple Certificates
@@ -93,11 +93,11 @@ export default function VerifyWidgetDemo() {
  </CardDescription> </CardHeader> <CardContent className="space-y-3"> <div className="relative"> <pre className="text-sm bg-muted rounded-lg p-4 overflow-x-auto font-mono whitespace-pre"> {SNIPPET_MULTI}
  </pre> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
  className="absolute top-2 right-2"
- aria-label="Copy" onClick={() => copy(SNIPPET_MULTI, "multi")}
+ onClick={() => copy(SNIPPET_MULTI, "multi")}
  data-testid="button-copy-multi"
+ aria-label="Copy multi embed snippet"
  > {copiedKey === "multi" ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
  </Button> </div> </CardContent> </Card> {/* What the widget shows */}
  <Card data-testid="card-widget-features"> <CardHeader> <CardTitle>What the Widget Displays</CardTitle> </CardHeader> <CardContent> <div className="grid md:grid-cols-2 gap-4"> {[

@@ -621,8 +621,7 @@ function CreateInvoiceDialog({
  type="button"
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Delete" onClick={() => remove(index)}
+ onClick={() => remove(index)}
  disabled={fields.length === 1}
  data-testid={`button-remove-line-item-${index}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </div> );
@@ -1130,8 +1129,7 @@ function AccountsTab() {
  </TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Settings" onClick={() => handleViewAccount(account)}
+ onClick={() => handleViewAccount(account)}
  data-testid={`button-account-settings-${account.id}`}
  > <Settings className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (
@@ -1417,7 +1415,6 @@ function InvoicesTab() {
  </Badge> </TableCell> <TableCell>{formatDate(invoice.createdAt)}</TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild><Button
  variant="ghost"
  size="icon"
- aria-label="More actions"
  data-testid={`button-invoice-actions-${invoice.id}`}
   aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end" data-testid={`dropdown-invoice-actions-${invoice.id}`}> {(invoice.status === "draft" || invoice.status === "pending") && (
  <DropdownMenuItem
@@ -1605,8 +1602,7 @@ function PaymentsTab() {
  </Badge> </TableCell> <TableCell>{formatDate(payment.paymentDate)}</TableCell> <TableCell> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
- aria-label="Settings" onClick={() => handleViewPayment(payment)}
+ onClick={() => handleViewPayment(payment)}
  data-testid={`button-view-payment-${payment.id}`}
  > <FileText className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (

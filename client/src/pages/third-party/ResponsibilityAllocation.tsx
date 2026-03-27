@@ -390,9 +390,8 @@ export default function ResponsibilityAllocation() {
  </TableCell> <TableCell data-testid={`cell-supervisor-${entry.id}`}> {entry.supervisorParty || "-"}
  </TableCell> <TableCell> <ImplementationStatusBadge status={entry.implementationStatus} /> </TableCell> <TableCell> <Button
  size="icon"
- aria-label="Action"
  variant="ghost"
- aria-label="Delete" onClick={() => deleteEntryMutation.mutate(entry.id)}
+ onClick={() => deleteEntryMutation.mutate(entry.id)}
  data-testid={`button-delete-entry-${entry.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}

@@ -265,16 +265,14 @@ export default function PrivacyLinter() {
  </Button> </CardContent> </Card> </div> <Card> <CardHeader> <CardTitle>Quick Setup Commands</CardTitle> <CardDescription>Copy these commands to quickly set up</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label>Install Husky</Label> <div className="flex gap-2"> <code className="flex-1 p-3 bg-muted rounded-md font-mono text-sm"> npm install husky --save-dev && npx husky install
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="outline"
- aria-label="Copy" onClick={() => copyToClipboard("npm install husky --save-dev && npx husky install")}
+ onClick={() => copyToClipboard("npm install husky --save-dev && npx husky install")}
  data-testid="button-copy-husky"
  > <Copy className="h-4 w-4" /> </Button> </div> </div> <div className="space-y-2"> <Label>Create .husky directory</Label> <div className="flex gap-2"> <code className="flex-1 p-3 bg-muted rounded-md font-mono text-sm"> mkdir -p .husky && chmod +x .husky/pre-commit
  </code> <Button
  size="icon"
- aria-label="Action"
  variant="outline"
- aria-label="Copy" onClick={() => copyToClipboard("mkdir -p .husky && chmod +x .husky/pre-commit")}
+ onClick={() => copyToClipboard("mkdir -p .husky && chmod +x .husky/pre-commit")}
  data-testid="button-copy-mkdir"
  > <Copy className="h-4 w-4" /> </Button> </div> </div> </CardContent> </Card> </TabsContent> <TabsContent value="history" className="space-y-4"> <Card> <CardHeader> <CardTitle>Scan History</CardTitle> <CardDescription>Previous privacy scans and their results</CardDescription> </CardHeader> <CardContent> {scansLoading ? (
  <div className="flex items-center justify-center h-32"> <Loader2 className="h-6 w-6 animate-spin" /> </div> ) : historicalScans.length === 0 ? (

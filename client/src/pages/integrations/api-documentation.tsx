@@ -62,7 +62,6 @@ function CodeBlock({ code, title }: { code: string; title?: string }) {
  <div className="relative"> <pre className="bg-muted/50 p-4 rounded-lg overflow-x-auto text-sm font-mono border"> <code>{code}</code> </pre> <Button
  variant="ghost"
  size="icon"
- aria-label="Action"
  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
  onClick={handleCopy}
  data-testid={`button-copy-${title?.toLowerCase().replace(/\s+/g, '-') || 'code'}`}

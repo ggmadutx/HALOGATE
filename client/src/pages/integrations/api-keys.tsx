@@ -168,7 +168,7 @@ function ApiKeysTable({
  <Button
  variant="ghost"
  size="icon"
- aria-label="Delete" onClick={() => onRevoke(row)}
+ onClick={() => onRevoke(row)}
  data-testid={`button-revoke-${row.id}`}
  aria-label={`Revoke API key ${row.name}`}
  > <Trash2 className="w-4 h-4 text-destructive" /> </Button> )},
@@ -351,7 +351,6 @@ function ShowKeyDialog({
  </code> <Button
  variant="outline"
  size="icon"
- aria-label="Action"
  onClick={handleCopy}
  data-testid="button-copy-key"
   aria-label="Copy"> {copied ? (

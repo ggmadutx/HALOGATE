@@ -399,20 +399,17 @@ function CertificationTrackingPage({ showHeader = true }: { showHeader?: boolean
  </span> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Action" 
- aria-label="Upload" onClick={() => handleUploadEvidence(cert.id)}
+ onClick={() => handleUploadEvidence(cert.id)}
  data-testid={`button-upload-${cert.id}`}
  > <Upload className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Upload" 
- aria-label="Upload" onClick={() => openEditDialog(cert)}
+ onClick={() => openEditDialog(cert)}
  data-testid={`button-edit-${cert.id}`}
  > <Edit className="h-4 w-4" /> </Button> <Button 
  variant="ghost" 
  size="icon"
- aria-label="Edit" 
- aria-label="Upload" onClick={() => deleteMutation.mutate(cert.id)}
+ onClick={() => deleteMutation.mutate(cert.id)}
  data-testid={`button-delete-${cert.id}`}
  > <Trash2 className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> );
  })}
