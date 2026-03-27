@@ -329,7 +329,7 @@ export default function SecurityPosture() {
  </div>
  <div className="flex-1">
  <div className="flex items-center gap-2 mb-1">
- <h4 className="font-bold text-base">Gilliam Security — RedFlag</h4>
+ <h4 className="font-bold text-base">Gilliam Security</h4>
  <Badge className="bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30 text-xs">Recommended</Badge>
  <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-red-500 transition-colors ml-auto" />
  </div>
