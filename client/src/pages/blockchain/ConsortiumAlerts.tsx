@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,21 @@ const formatStatus = (status: string): string => {
 
 export default function ConsortiumAlerts() {
  const [activeTab, setActiveTab] = useState("alerts");
+ const queryClient = useQueryClient();
+
+ const acknowledgeMutation = useMutation({
+   mutationFn: async (alertId: string) => {
+     const res = await fetch(`/api/consortium/alerts/${alertId}/acknowledge`, {
+       method: "PATCH",
+       credentials: "include",
+     });
+     if (!res.ok) throw new Error("Failed to acknowledge alert");
+     return res.json();
+   },
+   onSuccess: () => {
+     queryClient.invalidateQueries({ queryKey: ["/api/consortium/alerts"] });
+   },
+ });
 
  const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<{
  alerts: ConsortiumAlert[];
@@ -133,7 +148,7 @@ export default function ConsortiumAlerts() {
  </div> <div className="flex items-center justify-between"> <div className="flex items-center gap-4 text-sm text-muted-foreground"> <span className="flex items-center gap-1"> <Clock className="h-3 w-3" /> {alert.createdAt}
  </span> <span className="flex items-center gap-1"> <Eye className="h-3 w-3" /> {alert.acknowledgedCount} acknowledged
  </span> </div> {alert.status === "active" && (
- <Button size="sm" variant="outline" data-testid={`button-acknowledge-${alert.id}`} onClick={() => { const el = document.querySelector(`[data-testid="card-alert-${alert.id}"]`); if (el) el.classList.add("opacity-50"); }}> <CheckCircle className="h-3 w-3 mr-1" /> Acknowledge
+ <Button size="sm" variant="outline" data-testid={`button-acknowledge-${alert.id}`} disabled={acknowledgeMutation.isPending} onClick={() => acknowledgeMutation.mutate(alert.id)}> <CheckCircle className="h-3 w-3 mr-1" /> Acknowledge
  </Button> )}
  </div> </div> );
  })}

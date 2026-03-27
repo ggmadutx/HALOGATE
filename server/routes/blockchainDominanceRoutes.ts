@@ -1484,6 +1484,76 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // ---------------------------------------------------------------------------
+  // TIER 5: Consortium Alerts & Members (UI-facing endpoints)
+  // ---------------------------------------------------------------------------
+
+  // In-memory acknowledge store (persists per server session; add DB column for durability)
+  const acknowledgedAlerts = new Set<number>();
+
+  // GET /api/consortium/alerts - List threat alerts formatted for UI
+  app.get("/api/consortium/alerts", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const threats = await db.select().from(consortiumThreatIntel).orderBy(desc(consortiumThreatIntel.createdAt));
+      const alerts = threats.map((t) => ({
+        id: String(t.id),
+        severity: (t.severity as "critical" | "high" | "medium" | "low") ?? "medium",
+        threatType: (t.threatType as "wallet" | "contract" | "domain" | "ip" | "phishing" | "exploit") ?? "wallet",
+        title: t.title,
+        description: t.description ?? "",
+        source: t.reportedBy ?? "Consortium",
+        affectedChains: [] as string[],
+        createdAt: t.reportedAt ? t.reportedAt.toISOString() : (t.createdAt?.toISOString() ?? ""),
+        acknowledgedCount: acknowledgedAlerts.has(t.id) ? 1 : 0,
+        status: acknowledgedAlerts.has(t.id) ? "acknowledged" : "active",
+      }));
+      const stats = {
+        activeAlerts: alerts.filter((a) => a.status === "active").length,
+        totalMembers: 0,
+        threatsShared: threats.length,
+        avgResponseRate: 0,
+      };
+      res.json({ alerts, stats });
+    } catch (error) {
+      logger.error("Error fetching consortium alerts:", error);
+      res.status(500).json({ error: "Failed to fetch alerts" });
+    }
+  });
+
+  // PATCH /api/consortium/alerts/:id/acknowledge - Acknowledge an alert
+  app.patch("/api/consortium/alerts/:id/acknowledge", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) return res.status(400).json({ error: "Invalid alert ID" });
+      acknowledgedAlerts.add(id);
+      res.json({ success: true, id, status: "acknowledged" });
+    } catch (error) {
+      logger.error("Error acknowledging consortium alert:", error);
+      res.status(500).json({ error: "Failed to acknowledge alert" });
+    }
+  });
+
+  // GET /api/consortium/members - List consortium members formatted for UI
+  app.get("/api/consortium/members", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const memberships = await db.select().from(consortiumMembership).orderBy(desc(consortiumMembership.createdAt));
+      const members = memberships.map((m) => ({
+        id: String(m.id),
+        organizationName: m.consortiumName,
+        memberSince: m.joinedAt ? m.joinedAt.toISOString().split("T")[0] : (m.createdAt?.toISOString().split("T")[0] ?? ""),
+        tier: (m.membershipType as "observer" | "member" | "contributor" | "founding") ?? "member",
+        alertsShared: 0,
+        alertsAcknowledged: 0,
+        responseRate: 0,
+        lastActive: m.createdAt?.toISOString().split("T")[0] ?? "",
+      }));
+      res.json({ members, total: members.length });
+    } catch (error) {
+      logger.error("Error fetching consortium members:", error);
+      res.status(500).json({ error: "Failed to fetch members" });
+    }
+  });
+
+  // ---------------------------------------------------------------------------
   // TIER 5: Auditor Certification
   // ---------------------------------------------------------------------------
 

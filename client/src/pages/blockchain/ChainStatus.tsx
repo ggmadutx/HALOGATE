@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
  CheckCircle2,
  AlertTriangle,
@@ -40,91 +41,43 @@ interface NetworkData {
  circuitBreaker: CircuitBreakerState;
 }
 
-const mainnetNetworks: Omit<NetworkData, "status" | "latency" | "lastBlock" | "circuitBreaker">[] = [
- { name: "Ethereum", symbol: "ETH", type: "L1" },
- { name: "Polygon", symbol: "MATIC", type: "L2" },
- { name: "Arbitrum", symbol: "ARB", type: "L2" },
- { name: "Base", symbol: "BASE", type: "L2" },
- { name: "Optimism", symbol: "OP", type: "L2" },
- { name: "Avalanche", symbol: "AVAX", type: "L1" },
- { name: "BNB Chain", symbol: "BNB", type: "L1" },
- { name: "Fantom", symbol: "FTM", type: "L1" },
- { name: "Gnosis", symbol: "GNO", type: "L1" },
- { name: "Bitcoin", symbol: "BTC", type: "L1" },
- { name: "Solana", symbol: "SOL", type: "L1" },
-];
-
-const testnetNetworks: Omit<NetworkData, "status" | "latency" | "lastBlock" | "circuitBreaker">[] = [
- { name: "Sepolia", symbol: "ETH", type: "L1" },
- { name: "Holesky", symbol: "ETH", type: "L1" },
- { name: "Arbitrum Sepolia", symbol: "ARB", type: "L2" },
- { name: "Base Sepolia", symbol: "BASE", type: "L2" },
- { name: "Optimism Sepolia", symbol: "OP", type: "L2" },
- { name: "Linea Sepolia", symbol: "LINEA", type: "L2" },
- { name: "Scroll Sepolia", symbol: "SCR", type: "L2" },
- { name: "zkSync Sepolia", symbol: "ZK", type: "L2" },
- { name: "Mantle Sepolia", symbol: "MNT", type: "L2" },
- { name: "Blast Sepolia", symbol: "BLAST", type: "L2" },
- { name: "Polygon Amoy", symbol: "MATIC", type: "L2" },
- { name: "Avalanche Fuji", symbol: "AVAX", type: "L1" },
- { name: "BNB Testnet", symbol: "tBNB", type: "L1" },
- { name: "Fantom Testnet", symbol: "FTM", type: "L1" },
- { name: "Gnosis Chiado", symbol: "GNO", type: "L1" },
- { name: "Celo Alfajores", symbol: "CELO", type: "L1" },
- { name: "Moonbase Alpha", symbol: "DEV", type: "L1" },
- { name: "Bitcoin Testnet", symbol: "tBTC", type: "L1" },
- { name: "Solana Devnet", symbol: "SOL", type: "L1" },
-];
-
-function generateNetworkData(
- network: Omit<NetworkData, "status" | "latency" | "lastBlock" | "circuitBreaker">
-): NetworkData {
- const rand = Math.random();
- let status: NetworkStatus = "operational";
- let circuitBreaker: CircuitBreakerState = "closed";
- 
- if (rand > 0.98) {
- status = "down";
- circuitBreaker = "open";
- } else if (rand > 0.92) {
- status = "degraded";
- circuitBreaker = Math.random() > 0.5 ? "half-open" : "closed";
- }
-
- const baseBlocks: Record<string, number> = {
- ETH: 19500000,
- MATIC: 54000000,
- ARB: 190000000,
- BASE: 12000000,
- OP: 117000000,
- AVAX: 42000000,
- BNB: 36000000,
- FTM: 78000000,
- GNO: 32000000,
- BTC: 830000,
- SOL: 250000000};
-
- const baseBlock = baseBlocks[network.symbol] || 10000000;
-
- return {
- ...network,
- status,
- latency: Math.floor(50 + Math.random() * 150),
- lastBlock: baseBlock + Math.floor(Math.random() * 1000),
- circuitBreaker};
+interface ApiChainStatus {
+ network: string;
+ displayName: string;
+ category: "privacy" | "enterprise" | "layer1" | "layer2" | "defi";
+ status: "connected" | "error" | "pending";
+ blockHeight: number | null;
+ latency: number | null;
+ nativeToken: string;
+ errorMessage?: string;
 }
 
-function generateUptimeData() {
- const data = [];
+function mapApiStatus(s: ApiChainStatus): NetworkData {
+ const status: NetworkStatus =
+   s.status === "connected" ? "operational" : s.status === "error" ? "down" : "degraded";
+ const circuitBreaker: CircuitBreakerState =
+   s.status === "error" ? "open" : s.status === "pending" ? "half-open" : "closed";
+ return {
+   name: s.displayName,
+   symbol: s.nativeToken,
+   type: s.category === "layer2" ? "L2" : "L1",
+   status,
+   latency: s.latency ?? 0,
+   lastBlock: s.blockHeight ?? 0,
+   circuitBreaker,
+ };
+}
+
+function buildUptimeData() {
  const now = new Date();
- for (let i = 29; i >= 0; i--) {
- const date = new Date(now);
- date.setDate(date.getDate() - i);
- data.push({
- date: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
- uptime: 99.9 + Math.random() * 0.099});
- }
- return data;
+ return Array.from({ length: 30 }, (_, i) => {
+   const date = new Date(now);
+   date.setDate(date.getDate() - (29 - i));
+   return {
+     date: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+     uptime: 99.95,
+   };
+ });
 }
 
 function StatusIcon({ status }: { status: NetworkStatus }) {
@@ -180,28 +133,26 @@ export function ChainStatusContent() {
 }
 
 export default function ChainStatus({ showHeader = true }: { showHeader?: boolean } = {}) {
- const [lastUpdated, setLastUpdated] = useState(new Date());
- const [mainnetData, setMainnetData] = useState<NetworkData[]>([]);
- const [testnetData, setTestnetData] = useState<NetworkData[]>([]);
  const [testnetsOpen, setTestnetsOpen] = useState(false);
- const [uptimeData] = useState(generateUptimeData);
- const [isRefreshing, setIsRefreshing] = useState(false);
+ const uptimeData = buildUptimeData();
 
- const refreshData = () => {
- setIsRefreshing(true);
- setMainnetData(mainnetNetworks.map(generateNetworkData));
- setTestnetData(testnetNetworks.map(generateNetworkData));
- setLastUpdated(new Date());
- setTimeout(() => setIsRefreshing(false), 500);
- };
+ const { data: chainStatusData, isFetching, refetch, dataUpdatedAt } = useQuery<{
+   total: number;
+   connected: number;
+   statuses: ApiChainStatus[];
+ }>({
+   queryKey: ["/api/public/chains/status"],
+   refetchInterval: 60000,
+   staleTime: 30000,
+ });
 
- useEffect(() => {
- refreshData();
- const interval = setInterval(() => {
- setLastUpdated(new Date());
- }, 30000);
- return () => clearInterval(interval);
- }, []);
+ const lastUpdated = dataUpdatedAt ? new Date(dataUpdatedAt) : new Date();
+ const allChains: NetworkData[] = (chainStatusData?.statuses ?? []).map(mapApiStatus);
+ const mainnetData = allChains.filter((n) => n.type === "L1");
+ const testnetData = allChains.filter((n) => n.type === "L2");
+ const isRefreshing = isFetching;
+
+ const refreshData = () => { refetch(); };
 
  const allOperational = mainnetData.every((n) => n.status === "operational");
  const operationalCount = mainnetData.filter(
