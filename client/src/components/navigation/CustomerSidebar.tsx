@@ -113,7 +113,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
       { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
-      { id: "health-score", title: "Health Score", href: "/guidance-center", icon: Gauge },
+      { id: "guidance-center", title: "Guidance Center", href: "/guidance-center", icon: Gauge },
     ],
   },
   {
