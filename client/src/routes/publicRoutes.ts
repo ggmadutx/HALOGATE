@@ -79,7 +79,6 @@ const About = lazy(() => import("@/pages/public/About"));
 const AITransparency = lazy(() => import("@/pages/public/legal/AITransparency"));
 const ComplianceGuide = lazy(() => import("@/pages/public/ComplianceGuide"));
 const SecurityPosture = lazy(() => import("@/pages/security/SecurityPosture"));
-const SecurityArchitecture = lazy(() => import("@/pages/security/SecurityArchitecture"));
 const CompliancePublic = lazy(() => import("@/pages/compliance/CompliancePublic"));
 const EnterpriseSSOGuide = lazy(() => import("@/pages/public/EnterpriseSSOGuide"));
 const GDPRGuide = lazy(() => import("@/pages/guides/GDPRGuide"));
@@ -273,7 +272,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/chain-status", component: ChainStatus, category: "public" },
   { path: "/activate", component: Activate, category: "public" },
   { path: "/security-posture", component: SecurityPosture, category: "public" },
-  { path: "/security", component: SecurityArchitecture, category: "public" },
+  { path: "/security", component: SecurityPosture, category: "public" },
   { path: "/compliance", component: CompliancePublic, category: "public" },
   { path: "/enterprise-sso", component: EnterpriseSSOGuide, category: "public" },
   { path: "/guidance", component: ComplianceGuidanceHub, category: "public" },

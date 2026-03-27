@@ -1,4 +1,4 @@
-import { Shield, Lock, Database, Users, Server, FileText, AlertTriangle, RefreshCw, UserCheck, Handshake, Award, Mail, Download, ExternalLink, Target, Clock, CheckCircle2, Circle, Loader2, Calendar, TrendingUp, Brain, BarChart3, Zap, Eye, Cloud, MessageCircle, HardDrive, Radio, Key, Wifi, GitBranch } from "lucide-react";
+import { Shield, Lock, Database, Users, Server, FileText, AlertTriangle, RefreshCw, UserCheck, Handshake, Award, Mail, Download, ExternalLink, Target, Clock, CheckCircle2, Circle, Loader2, Calendar, TrendingUp, Brain, BarChart3, Zap, Eye, Cloud, MessageCircle, HardDrive, Radio, Key, Wifi, GitBranch, Network, Globe, FileCheck, Timer, BookOpen, ShieldCheck } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +27,8 @@ export default function SecurityPosture() {
  { id: "governance", title: "2. Governance & Compliance", icon: Shield },
  { id: "data-protection", title: "3. Data Protection", icon: Lock },
  { id: "technical", title: "4. Technical Controls", icon: Server },
+ { id: "blockchain-infrastructure", title: "Blockchain Infrastructure", icon: Network },
+ { id: "encryption-architecture", title: "Encryption Architecture", icon: Key },
  { id: "access", title: "5. Access Management", icon: Users },
  { id: "infrastructure", title: "6. Inherited Controls", icon: Database },
  { id: "subprocessors", title: "7. Subprocessors", icon: Handshake },
@@ -36,6 +38,7 @@ export default function SecurityPosture() {
  { id: "customer", title: "11. Customer Responsibilities", icon: FileText },
  { id: "compliance", title: "12. Compliance & Certification", icon: Award },
  { id: "security-tools", title: "Security Assessment Tools", icon: ExternalLink },
+ { id: "vulnerability-reporting", title: "Vulnerability Reporting", icon: ShieldCheck },
  { id: "contact", title: "13. Contact", icon: Mail },
  ];
 
@@ -76,6 +79,39 @@ export default function SecurityPosture() {
  status: "planned" as const,
  targetDate: "Q4 2026",
  description: "International information security management certification (self-assessment complete)"},
+ ];
+
+ const chainEvidenceFeatures = [
+ { icon: Globe, title: "Multi-Chain Connectivity", description: "Native integration with 30 blockchain networks including Ethereum, Arbitrum, Bitcoin, Solana, and Polygon.", metric: "30 Networks" },
+ { icon: Zap, title: "Circuit Breaker Patterns", description: "Automatic fault isolation prevents cascade failures across blockchain providers.", metric: "99.9% Uptime" },
+ { icon: RefreshCw, title: "Multi-Provider Failover", description: "Redundant RPC providers per network with automatic failover and health monitoring.", metric: "3+ Providers/Chain" },
+ { icon: Clock, title: "Per-Network Timeouts", description: "Configurable 8-second timeouts per network prevent slow chains from blocking operations.", metric: "8s Max Latency" },
+ { icon: FileCheck, title: "Cryptographic Proof Generation", description: "SHA-256 hash chains and Merkle proofs for tamper-evident compliance evidence.", metric: "SHA-256 + Merkle" },
+ ];
+
+ const byokFeatures = [
+ { icon: Key, title: "AWS KMS Integration", description: "Enterprise-grade key management with FIPS 140-2 Level 3 hardware security modules.", metric: "FIPS 140-2 L3" },
+ { icon: Shield, title: "3-Point Handshake Protocol", description: "Secure key derivation with tenant, session, and operation binding for every cryptographic operation.", metric: "Triple Binding" },
+ { icon: Lock, title: "Envelope Encryption", description: "AES-256-GCM envelope encryption with unique Data Encryption Keys per record.", metric: "AES-256-GCM" },
+ { icon: AlertTriangle, title: "Instant Key Revocation", description: "Immediate cryptographic access termination with sub-second key revocation across all services.", metric: "<1s Revocation" },
+ { icon: RefreshCw, title: "Key Rotation Support", description: "Automated key rotation with zero-downtime re-encryption and full audit trail.", metric: "Zero Downtime" },
+ ];
+
+ const responsibleDisclosureRules = [
+ "Provide sufficient detail to reproduce the vulnerability",
+ "Allow reasonable time for remediation before public disclosure",
+ "Do not access, modify, or delete data belonging to other users",
+ "Do not perform denial-of-service attacks or social engineering",
+ "Do not use automated scanning tools without prior coordination",
+ ];
+
+ const inScopeAssets = [
+ "app.halogate.io — Primary application",
+ "api.halogate.io — API endpoints",
+ "verify.halogate.io — Evidence verification portal",
+ "Authentication and authorization flows",
+ "Cryptographic proof generation and verification",
+ "Multi-tenant isolation boundaries",
  ];
 
  const getStatusIcon = (status: "complete" | "in-progress" | "planned") => {
@@ -164,7 +200,71 @@ export default function SecurityPosture() {
  direct ownership.
  </p> </div> </div> <Separator /> <div> <h4 className="font-medium mb-3">4.4 Multi-Tenant Architecture</h4> <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4"> <div className="flex items-start gap-3"> <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0 mt-0.5" /> <div> <p className="text-sm font-medium text-green-600 dark:text-green-400 mb-1">Zero-Tolerance PII Leakage Policy</p> <p className="text-sm text-muted-foreground">Mandatory multi-tenant isolation is enforced at</p> </div> </div> </div> <Table> <TableHeader> <TableRow> <TableHead>Control</TableHead> <TableHead>Implementation</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Request Isolation</TableCell> <TableCell>AsyncLocalStorage-based tenant context with automatic lifecycle management</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Context Lifecycle</TableCell> <TableCell>Tenant context set on request start, cleared on response finish/close/error</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Cross-Tenant Prevention</TableCell> <TableCell>All database queries automatically scoped to tenant context</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Audit Logging</TableCell> <TableCell>Cross-tenant access attempts logged and blocked with security alerts</TableCell> </TableRow> </TableBody> </Table> </div> <Separator /> <div> <h4 className="font-medium mb-3">4.5 PII Protection System</h4> <p className="text-sm text-muted-foreground mb-4">Centralized PII protection service with 28</p> <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4"> {["Email Addresses", "Phone Numbers", "SSN/TIN", "Credit Cards", "API Keys", "JWT Tokens", "Blockchain Addresses", "IP Addresses"].map((pattern) => (
  <Badge key={pattern} variant="secondary" className="justify-center text-xs">{pattern}</Badge> ))}
- </div> <Table> <TableHeader> <TableRow> <TableHead>Feature</TableHead> <TableHead>Description</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Pattern Coverage</TableCell> <TableCell>28 sensitive data patterns including blockchain-specific identifiers</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">AWS Macie Integration</TableCell> <TableCell>Automated PII discovery with 9 dedicated API endpoints for data classification</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Log Sanitization</TableCell> <TableCell>All production logs routed through PII-masking logger</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Real-time Detection</TableCell> <TableCell>PII detected and masked before any external system exposure</TableCell> </TableRow> </TableBody> </Table> </div> <Separator /> <div> <h4 className="font-medium mb-3">4.6 Automation & Job Scheduling</h4> <p className="text-sm text-muted-foreground mb-4">Unified job scheduler with AWS EventBridge</p> <Table> <TableHeader> <TableRow> <TableHead>Capability</TableHead> <TableHead>Implementation</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Registered Jobs</TableCell> <TableCell>17 automated compliance jobs</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Production Scheduler</TableCell> <TableCell>AWS EventBridge with guaranteed delivery and retry logic</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Development Mode</TableCell> <TableCell>Local cron fallback for development and testing</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Job Categories</TableCell> <TableCell>Compliance monitoring, DSAR processing, regulatory intelligence, evidence collection</TableCell> </TableRow> </TableBody> </Table> </div> </CardContent> </Card> </section> <section id="access"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Users className="h-5 w-5" /> 5. Access Management
+ </div> <Table> <TableHeader> <TableRow> <TableHead>Feature</TableHead> <TableHead>Description</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Pattern Coverage</TableCell> <TableCell>28 sensitive data patterns including blockchain-specific identifiers</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">AWS Macie Integration</TableCell> <TableCell>Automated PII discovery with 9 dedicated API endpoints for data classification</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Log Sanitization</TableCell> <TableCell>All production logs routed through PII-masking logger</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Real-time Detection</TableCell> <TableCell>PII detected and masked before any external system exposure</TableCell> </TableRow> </TableBody> </Table> </div> <Separator /> <div> <h4 className="font-medium mb-3">4.6 Automation & Job Scheduling</h4> <p className="text-sm text-muted-foreground mb-4">Unified job scheduler with AWS EventBridge</p> <Table> <TableHeader> <TableRow> <TableHead>Capability</TableHead> <TableHead>Implementation</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Registered Jobs</TableCell> <TableCell>17 automated compliance jobs</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Production Scheduler</TableCell> <TableCell>AWS EventBridge with guaranteed delivery and retry logic</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Development Mode</TableCell> <TableCell>Local cron fallback for development and testing</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Job Categories</TableCell> <TableCell>Compliance monitoring, DSAR processing, regulatory intelligence, evidence collection</TableCell> </TableRow> </TableBody> </Table> </div> </CardContent> </Card> </section>
+
+ <section id="blockchain-infrastructure">
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Network className="h-5 w-5" /> Blockchain Infrastructure
+ </CardTitle>
+ <CardDescription>Enterprise-grade blockchain connectivity with resilience patterns for continuous compliance evidence collection</CardDescription>
+ </CardHeader>
+ <CardContent>
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ {chainEvidenceFeatures.map((feature, index) => (
+ <Card key={index} className="border-dashed">
+ <CardHeader className="pb-3">
+ <div className="flex items-center justify-between">
+ <div className="p-2 rounded-lg bg-primary/10">
+ <feature.icon className="h-5 w-5 text-primary" />
+ </div>
+ <Badge variant="outline" className="text-xs font-mono">{feature.metric}</Badge>
+ </div>
+ <CardTitle className="text-base mt-3">{feature.title}</CardTitle>
+ </CardHeader>
+ <CardContent>
+ <p className="text-sm text-muted-foreground">{feature.description}</p>
+ </CardContent>
+ </Card>
+ ))}
+ </div>
+ </CardContent>
+ </Card>
+ </section>
+
+ <section id="encryption-architecture">
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Key className="h-5 w-5" /> BYOK Encryption Architecture
+ </CardTitle>
+ <CardDescription>Bring Your Own Key architecture gives customers complete control over encryption keys with enterprise HSM backing</CardDescription>
+ </CardHeader>
+ <CardContent>
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+ {byokFeatures.map((feature, index) => (
+ <Card key={index} className="border-dashed">
+ <CardHeader className="pb-3">
+ <div className="flex items-center justify-between">
+ <div className="p-2 rounded-lg bg-primary/10">
+ <feature.icon className="h-5 w-5 text-primary" />
+ </div>
+ <Badge variant="outline" className="text-xs font-mono">{feature.metric}</Badge>
+ </div>
+ <CardTitle className="text-base mt-3">{feature.title}</CardTitle>
+ </CardHeader>
+ <CardContent>
+ <p className="text-sm text-muted-foreground">{feature.description}</p>
+ </CardContent>
+ </Card>
+ ))}
+ </div>
+ </CardContent>
+ </Card>
+ </section>
+
+ <section id="access"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Users className="h-5 w-5" /> 5. Access Management
  </CardTitle> </CardHeader> <CardContent className="space-y-6"> <div> <h4 className="font-medium mb-3">5.1 Authentication</h4> <Table> <TableHeader> <TableRow> <TableHead>Control</TableHead> <TableHead>Implementation</TableHead> </TableRow> </TableHeader> <TableBody> <TableRow> <TableCell className="font-medium">Single Sign-On</TableCell> <TableCell>Replit Auth (OpenID Connect) - no password management required</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">Session Management</TableCell> <TableCell>Secure session tokens with configurable timeout</TableCell> </TableRow> <TableRow> <TableCell className="font-medium">MFA</TableCell> <TableCell>Inherited from identity provider (Replit accounts)</TableCell> </TableRow> </TableBody> </Table> </div> <Separator /> <div> <h4 className="font-medium mb-3">5.2 Authorization</h4> <p className="text-sm text-muted-foreground mb-3">Role-based access control (RBAC) with principle of</p> <div className="grid grid-cols-2 sm:grid-cols-5 gap-2"> {["Owner", "Admin", "Privacy Officer", "Compliance Manager", "Viewer"].map((role) => (
  <Badge key={role} variant="outline" className="justify-center text-xs">{role}</Badge> ))}
  </div> </div> <Separator /> <div> <h4 className="font-medium mb-3">5.3 Audit Logging</h4> <p className="text-sm text-muted-foreground">All user actions are logged with timestamp,</p> </div> </CardContent> </Card> </section> <section id="infrastructure"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Database className="h-5 w-5" /> 6. Infrastructure & Inherited Controls
@@ -220,6 +320,90 @@ export default function SecurityPosture() {
  We do not claim that using our platform automatically makes customers compliant. Compliance requires customer action 
  and is a shared responsibility. Our platform supports 21 frameworks with 2K+ pre-built controls.
  </p> </div> </CardContent> </Card> </section> <section id="security-tools"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Shield className="h-5 w-5" /> Free Security Assessment Tools
-            </CardTitle> <CardDescription>We recommend these free third-party tools to help assess your security posture. These are independent resources not affiliated with Halogate.</CardDescription> </CardHeader> <CardContent> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <a href="https://securityheaders.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-security-headers"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Shield className="w-8 h-8 text-blue-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Security Headers</h4> <p className="text-xs text-muted-foreground">Scan your domain for HTTP security headers and get an instant letter grade.</p> </div> </a> <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-ssl-labs"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Lock className="w-8 h-8 text-green-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">SSL Labs</h4> <p className="text-xs text-muted-foreground">Deep analysis of your SSL/TLS configuration with a detailed security grade.</p> </div> </a> <a href="https://observatory.mozilla.org" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-mozilla-observatory"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Eye className="w-8 h-8 text-orange-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Mozilla Observatory</h4> <p className="text-xs text-muted-foreground">Comprehensive website security assessment from Mozilla's security team.</p> </div> </a> <a href="https://haveibeenpwned.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-hibp"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <AlertTriangle className="w-8 h-8 text-red-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Have I Been Pwned</h4> <p className="text-xs text-muted-foreground">Check if your email or domain has appeared in known data breaches.</p> </div> </a> </div> </CardContent> </Card> </section> <section id="contact"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Mail className="h-5 w-5" /> 13. Contact Information
+            </CardTitle> <CardDescription>We recommend these free third-party tools to help assess your security posture. These are independent resources not affiliated with Halogate.</CardDescription> </CardHeader> <CardContent> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <a href="https://securityheaders.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-security-headers"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Shield className="w-8 h-8 text-blue-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Security Headers</h4> <p className="text-xs text-muted-foreground">Scan your domain for HTTP security headers and get an instant letter grade.</p> </div> </a> <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-ssl-labs"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Lock className="w-8 h-8 text-green-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">SSL Labs</h4> <p className="text-xs text-muted-foreground">Deep analysis of your SSL/TLS configuration with a detailed security grade.</p> </div> </a> <a href="https://observatory.mozilla.org" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-mozilla-observatory"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <Eye className="w-8 h-8 text-orange-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Mozilla Observatory</h4> <p className="text-xs text-muted-foreground">Comprehensive website security assessment from Mozilla's security team.</p> </div> </a> <a href="https://haveibeenpwned.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-public-hibp"> <div className="p-4 rounded-lg border bg-card hover:bg-muted/50 transition-colors h-full"> <div className="flex items-start justify-between mb-2"> <AlertTriangle className="w-8 h-8 text-red-500" /> <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" /> </div> <h4 className="font-semibold text-sm mb-1">Have I Been Pwned</h4> <p className="text-xs text-muted-foreground">Check if your email or domain has appeared in known data breaches.</p> </div> </a> </div> </CardContent> </Card> </section>
+
+ <section id="vulnerability-reporting">
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <ShieldCheck className="h-5 w-5" /> Vulnerability Reporting
+ </CardTitle>
+ <CardDescription>Responsible disclosure program</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-6">
+ <div className="grid lg:grid-cols-2 gap-8">
+ <div>
+ <p className="text-sm text-muted-foreground mb-4">
+ We take security seriously and welcome reports from security researchers. If you discover a vulnerability, please follow our responsible disclosure process.
+ </p>
+ <Card className="border-dashed mb-4">
+ <CardContent className="p-4">
+ <div className="flex items-center gap-3 mb-3">
+ <div className="p-2 rounded-lg bg-primary/10">
+ <Mail className="h-5 w-5 text-primary" />
+ </div>
+ <div>
+ <p className="font-semibold text-sm">Report a Vulnerability</p>
+ <p className="text-sm text-muted-foreground">security@halogate.io</p>
+ </div>
+ </div>
+ <div className="flex items-center gap-3">
+ <div className="p-2 rounded-lg bg-primary/10">
+ <Timer className="h-5 w-5 text-primary" />
+ </div>
+ <div>
+ <p className="font-semibold text-sm">Response Time</p>
+ <p className="text-sm text-muted-foreground">Initial acknowledgment within 24 hours, triage within 72 hours</p>
+ </div>
+ </div>
+ </CardContent>
+ </Card>
+ <h4 className="text-sm font-medium mb-2">Disclosure Guidelines</h4>
+ <ul className="space-y-2">
+ {responsibleDisclosureRules.map((rule, index) => (
+ <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
+ <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+ {rule}
+ </li>
+ ))}
+ </ul>
+ </div>
+ <div>
+ <h4 className="text-sm font-medium mb-3">In-Scope Assets</h4>
+ <Card className="border-dashed">
+ <CardContent className="p-4 space-y-2">
+ {inScopeAssets.map((asset, index) => (
+ <div key={index} className="flex items-center gap-3 text-sm">
+ <div className="h-1.5 w-1.5 rounded-full bg-primary flex-shrink-0" />
+ <span className="font-mono text-xs">{asset}</span>
+ </div>
+ ))}
+ </CardContent>
+ </Card>
+ <Card className="border-dashed mt-4">
+ <CardContent className="p-4">
+ <h4 className="font-medium text-sm mb-3 flex items-center gap-2">
+ <BookOpen className="h-4 w-4 text-primary" /> Security Documentation
+ </h4>
+ <div className="space-y-2">
+ <Link href="/trust" className="flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors">
+ <span>Trust Center</span>
+ </Link>
+ <Link href="/subprocessors" className="flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors">
+ <span>Subprocessors List</span>
+ </Link>
+ <Link href="/privacy-policy" className="flex items-center justify-between text-sm text-muted-foreground hover:text-foreground transition-colors">
+ <span>Privacy Policy</span>
+ </Link>
+ </div>
+ </CardContent>
+ </Card>
+ </div>
+ </div>
+ </CardContent>
+ </Card>
+ </section>
+
+ <section id="contact"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Mail className="h-5 w-5" /> 13. Contact Information
  </CardTitle> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-3 gap-6"> <div> <h4 className="font-medium mb-2">Security Issues</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">Privacy Inquiries</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> <div> <h4 className="font-medium mb-2">General Questions</h4> <p className="text-sm text-muted-foreground">support@halogate.io</p> </div> </div> </CardContent> </Card> </section> <div className="text-center text-sm text-muted-foreground pb-8"> <p>Document Version 1.2 | Last Updated: March 8, 2026</p> <p className="mt-1">For the most current version, please contact support@halogate.io</p> </div> </main> </div> </div> </PublicLayout> );
 }
