@@ -12,3 +12,9 @@ id = "7RpXdpbTFwjlRq6KYmjHS"
 uri = "file://.local/customer-portal-ux-review.md"
 type = "text"
 title = "Halogate Customer Portal — Full UI/UX Assessment"
+
+[[outputs]]
+id = "ZxXtfuWna82NVkdILmBhc"
+uri = "file://.local/gilliam-security-linkedin-article.md"
+type = "text"
+title = "LinkedIn Article: Gilliam Security & RedFlag"
