@@ -23,7 +23,11 @@ import {
  Shield,
  Globe,
  Lock,
- Search as SearchIcon
+ Search as SearchIcon,
+ Flag,
+ ShieldCheck,
+ Target,
+ TrendingUp
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,10 +44,35 @@ export default function GuidanceCenter() {
               Recommended Security Tools
             </CardTitle>
             <CardDescription>
-              Free third-party tools to assess and improve your security posture. These are independent resources not affiliated with Halogate.
+              Tools and services we recommend to assess and strengthen your security posture.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-6">
+            <a href="https://RedFlag.GilliamSecurity.com" target="_blank" rel="noopener noreferrer" className="group block" data-testid="link-gilliam-security">
+              <div className="p-5 rounded-xl border-2 border-red-500/30 bg-gradient-to-r from-red-500/5 via-red-500/10 to-transparent hover:border-red-500/50 transition-all">
+                <div className="flex items-start gap-4">
+                  <div className="p-3 rounded-xl bg-red-500/10 flex-shrink-0">
+                    <Flag className="w-8 h-8 text-red-500" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-bold text-base">Gilliam Security — RedFlag</h4>
+                      <Badge className="bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30 text-xs">Recommended</Badge>
+                      <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-red-500 transition-colors ml-auto" />
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">Professional security consultations and guided remediation. RedFlag helps organizations identify vulnerabilities, prioritize fixes, and build a stronger security posture with expert guidance.</p>
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5 text-red-500" /> Security Consulting</span>
+                      <span className="flex items-center gap-1"><Target className="h-3.5 w-3.5 text-red-500" /> Vulnerability Guidance</span>
+                      <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5 text-red-500" /> Remediation Planning</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-3">Free Self-Assessment Tools</h4>
+              <p className="text-xs text-muted-foreground mb-4">These independent resources are not affiliated with Halogate.</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <a
                 href="https://securityheaders.com"
@@ -113,6 +142,7 @@ export default function GuidanceCenter() {
                   <Badge variant="outline" className="text-xs">Free</Badge>
                 </div>
               </a>
+            </div>
             </div>
           </CardContent>
         </Card> </TabsContent> <TabsContent value="onboarding" className="space-y-6"> <OnboardingChecklist /> </TabsContent> <TabsContent value="templates" className="space-y-6"> <QuickStartTemplates /> </TabsContent> <TabsContent value="recommendations" className="space-y-6"> <SmartRecommendations /> </TabsContent> <TabsContent value="knowledge" className="space-y-6"> <KnowledgeBase /> </TabsContent> <TabsContent value="glossary" className="space-y-6"> <Glossary /> </TabsContent> </Tabs> <div className="pt-4 border-t"> <ContextualHelpPanel pageKey="guidance-center" /> </div> </div> );
