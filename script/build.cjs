@@ -1,5 +1,5 @@
 const { execSync } = require("child_process");
-const { rm } = require("fs/promises");
+const { rm, unlink, readdir, stat } = require("fs/promises");
 
 console.log("Ensuring all dependencies are installed...");
 try {
@@ -103,15 +103,10 @@ async function buildAll() {
   });
 
   console.log("Build completed successfully!");
+  console.log("Running post-build cleanup to reduce deployment image size...");
 
-  console.log("Pruning dev dependencies to reduce image size...");
-  try {
-    execSync("npm prune --production --no-audit --no-fund 2>/dev/null || true", { stdio: "inherit" });
-  } catch (e) {
-    console.warn("npm prune warning (non-fatal):", e.message);
-  }
+  await rm("node_modules", { recursive: true, force: true }).catch(() => {});
 
-  console.log("Cleaning up unnecessary files...");
   const cleanupDirs = [
     "client",
     "server",
@@ -128,7 +123,11 @@ async function buildAll() {
     ".agents",
     ".cache",
     ".husky",
+    ".config",
+    ".upm",
+    ".pythonlibs",
     "coverage",
+    "images",
   ];
   for (const dir of cleanupDirs) {
     await rm(dir, { recursive: true, force: true }).catch(() => {});
@@ -146,13 +145,22 @@ async function buildAll() {
     ".eslintrc.json",
     ".prettierrc.json",
     ".prettierignore",
+    "replit.nix",
   ];
-  const { unlink } = require("fs/promises");
   for (const file of cleanupFiles) {
     await unlink(file).catch(() => {});
   }
 
-  console.log("Post-build cleanup completed!");
+  try {
+    const entries = await readdir(".");
+    for (const entry of entries) {
+      if (entry.endsWith(".tgz") || entry.endsWith(".tar.gz")) {
+        await unlink(entry).catch(() => {});
+      }
+    }
+  } catch (e) {}
+
+  console.log("Post-build cleanup completed! Only dist/ remains for deployment.");
 }
 
 buildAll().catch((err) => {
