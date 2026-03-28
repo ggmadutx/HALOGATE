@@ -23,6 +23,7 @@ import {
  Shield,
  Clock,
  Layers,
+ Target,
  Users,
  CheckCircle2,
  XCircle,
@@ -157,6 +158,7 @@ interface GapResult {
 
 function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: boolean }) {
  const [currentStep, setCurrentStep] = useState(0);
+ const [assessmentStarted, setAssessmentStarted] = useState(false);
  const [answers, setAnswers] = useState<AssessmentAnswers>({
  companyName: "",
  companyType: "",
@@ -401,6 +403,79 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  variant: "destructive"});
  }});
 
+ const renderIntroScreen = () => {
+ return (
+ <div className="space-y-8 py-8">
+ <div className="text-center space-y-4">
+ <Shield className="h-16 w-16 mx-auto text-primary" />
+ <h2 className="text-3xl font-bold">Compliance Gap Assessment</h2>
+ <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+ Identify privacy and compliance gaps specific to your organization. Takes about 10 minutes.
+ </p>
+ </div>
+
+ <div className="grid md:grid-cols-3 gap-6">
+ <Card>
+ <CardHeader>
+ <div className="flex items-center gap-3">
+ <Clock className="h-5 w-5 text-primary" />
+ <CardTitle className="text-base">Quick Assessment</CardTitle>
+ </CardHeader>
+ <CardContent>
+ <p className="text-sm text-muted-foreground">
+ Completes in approximately 10 minutes. No lengthy forms.
+ </p>
+ </CardContent>
+ </Card>
+
+ <Card>
+ <CardHeader>
+ <div className="flex items-center gap-3">
+ <Layers className="h-5 w-5 text-primary" />
+ <CardTitle className="text-base">What You'll Need</CardTitle>
+ </CardHeader>
+ <CardContent>
+ <ul className="text-sm text-muted-foreground space-y-1">
+ <li>• Company size & type</li>
+ <li>• Operating regions</li>
+ <li>• Applicable regulations</li>
+ </ul>
+ </CardContent>
+ </Card>
+
+ <Card>
+ <CardHeader>
+ <div className="flex items-center gap-3">
+ <Target className="h-5 w-5 text-primary" />
+ <CardTitle className="text-base">What You'll Get</CardTitle>
+ </CardHeader>
+ <CardContent>
+ <ul className="text-sm text-muted-foreground space-y-1">
+ <li>• Compliance score</li>
+ <li>• Risk assessment</li>
+ <li>• Identified gaps with priority</li>
+ </ul>
+ </CardContent>
+ </Card>
+ </div>
+
+ <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-6 text-center">
+ <p className="text-sm text-foreground mb-4">
+ No documents needed. We'll ask about your current state, and you'll get a detailed roadmap.
+ </p>
+ <Button 
+ size="lg" 
+ onClick={() => setAssessmentStarted(true)}
+ data-testid="button-start-gap-assessment"
+ >
+ Start Assessment
+ <ArrowRight className="ml-2 h-4 w-4" />
+ </Button>
+ </div>
+ </div>
+ );
+ };
+
  const renderStep = () => {
  switch (currentStep) {
  case 0:
@@ -583,7 +658,9 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
 
  if (!showHeader) {
  return (
- <div className="space-y-6" data-testid="page-compliance-gap-assessment"> <div className="max-w-3xl mx-auto"> {!showResults ? (
+ <div className="space-y-6" data-testid="page-compliance-gap-assessment"> <div className="max-w-4xl mx-auto"> {!assessmentStarted ? (
+ renderIntroScreen()
+ ) : !showResults ? (
  <Card> <CardHeader> <div className="flex items-center justify-between gap-4 mb-4"> <Badge variant="outline">Step {currentStep + 1} of {totalSteps}</Badge> <span className="text-sm text-muted-foreground">{Math.round(progress)}% complete</span> </div> <Progress value={progress} className="h-2" /> </CardHeader> <CardContent className="pt-6"> {renderStep()}
  </CardContent> <CardFooter className="flex justify-between gap-4 pt-6 border-t"> <Button 
  variant="outline" 
