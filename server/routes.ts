@@ -1016,6 +1016,24 @@ export async function registerRoutes(
       memoryEntries: cacheStats.memory.size,
     } as any;
 
+    // Synthetic transaction monitoring summary
+    try {
+      const { syntheticMonitor } = await import("./monitoring/synthetic-transactions.js");
+      const syntheticHealth = await syntheticMonitor.getHealthSummary();
+      checks.syntheticMonitoring = {
+        status: syntheticHealth.status,
+        successRate: syntheticHealth.successRate,
+        avgDuration: syntheticHealth.avgDuration,
+        lastCheck: syntheticHealth.lastCheck,
+        storage: syntheticHealth.storage,
+      } as any;
+      if (syntheticHealth.status === "critical" && overallStatus !== "unhealthy") {
+        overallStatus = "degraded";
+      }
+    } catch {
+      checks.syntheticMonitoring = { status: "unavailable" } as any;
+    }
+
     const statusCode = overallStatus === "unhealthy" ? 503 : 200;
     res.status(statusCode).json({
       status: overallStatus,

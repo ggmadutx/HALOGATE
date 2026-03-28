@@ -1085,3 +1085,25 @@ export const templateDeployments = pgTable("template_deployments", {
   templateIdx: index("template_deployments_template_idx").on(table.templateId),
 }));
 
+export const syntheticMonitoringResults = pgTable("synthetic_monitoring_results", {
+  id: serial("id").primaryKey(),
+  transactionType: varchar("transaction_type", { length: 100 }).notNull(),
+  success: boolean("success").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  error: text("error"),
+  details: jsonb("details"),
+  executedAt: timestamp("executed_at").defaultNow().notNull(),
+}, (table) => ({
+  executedAtIdx: index("idx_synthetic_monitoring_executed_at").on(table.executedAt),
+  typeIdx: index("idx_synthetic_monitoring_type").on(table.transactionType),
+  successIdx: index("idx_synthetic_monitoring_success").on(table.success),
+}));
+
+export const insertSyntheticMonitoringResultSchema = createInsertSchema(syntheticMonitoringResults).omit({
+  id: true,
+  executedAt: true,
+});
+
+export type InsertSyntheticMonitoringResult = z.infer<typeof insertSyntheticMonitoringResultSchema>;
+export type SyntheticMonitoringResult = typeof syntheticMonitoringResults.$inferSelect;
+

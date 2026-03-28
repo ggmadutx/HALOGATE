@@ -29,12 +29,12 @@ import { asyncHandler } from "../asyncHandler";
 export function registerMonitoringRoutes(app: Express): void {
   logger.info("[Routes] Registering monitoring routes");
 
-  // GET /api/monitoring/synthetic - Get synthetic transaction health
+  // GET /api/monitoring/synthetic - Get synthetic transaction health (DB-backed)
   app.get("/api/monitoring/synthetic", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { syntheticMonitor } = await import("../monitoring/synthetic-transactions.js");
-      const health = syntheticMonitor.getHealthSummary();
-      const recentResults = syntheticMonitor.getResults(50);
+      const health = await syntheticMonitor.getHealthSummary();
+      const recentResults = await syntheticMonitor.getResults(50);
 
       res.json({
         health,

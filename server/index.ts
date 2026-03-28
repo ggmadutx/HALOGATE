@@ -355,7 +355,25 @@ const port = parseInt(process.env.PORT || "5000", 10);
 
           const syntheticInterval = isProduction ? 300 : 120;
           syntheticMonitor.start(syntheticInterval);
-          logger.info(`[STARTUP] Synthetic transaction monitoring started (${syntheticInterval}s interval)`);
+          logger.info(`[STARTUP] Synthetic transaction monitoring started (${syntheticInterval}s interval, DB-backed)`);
+
+          const { registerScheduledJob } = await import("./services/unifiedJobScheduler");
+          registerScheduledJob(
+            'synthetic-monitoring-cleanup',
+            '0 3 * * *',
+            async () => {
+              const deleted = await syntheticMonitor.cleanupOldResults(30);
+              logger.info(`[SyntheticMonitor] Cleanup complete: removed ${deleted} results older than 30 days`);
+            },
+            {
+              id: 'synthetic-monitoring-cleanup',
+              description: 'Remove synthetic monitoring results older than 30 days',
+              priority: 'low',
+              category: 'maintenance',
+              timeoutMs: 60000,
+              retryOnFailure: false,
+            }
+          );
 
           log("[STARTUP] Phase 3 complete — full initialization done");
         } catch (err: any) {
