@@ -420,6 +420,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  <div className="flex items-center gap-3">
  <Clock className="h-5 w-5 text-primary" />
  <CardTitle className="text-base">Quick Assessment</CardTitle>
+ </div>
  </CardHeader>
  <CardContent>
  <p className="text-sm text-muted-foreground">
@@ -433,6 +434,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  <div className="flex items-center gap-3">
  <Layers className="h-5 w-5 text-primary" />
  <CardTitle className="text-base">What You'll Need</CardTitle>
+ </div>
  </CardHeader>
  <CardContent>
  <ul className="text-sm text-muted-foreground space-y-1">
@@ -448,6 +450,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  <div className="flex items-center gap-3">
  <Target className="h-5 w-5 text-primary" />
  <CardTitle className="text-base">What You'll Get</CardTitle>
+ </div>
  </CardHeader>
  <CardContent>
  <ul className="text-sm text-muted-foreground space-y-1">
