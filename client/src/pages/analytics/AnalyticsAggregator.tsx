@@ -175,7 +175,7 @@ export default function AnalyticsAggregator() {
  bgColor="bg-red-500/10"
  testId="stat-sanctioned-wallets"
  /> </StatGrid> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Activity className="h-5 w-5" /> Analytics Providers
- </CardTitle> <CardDescription>Connected blockchain analytics services</CardDescription> </CardHeader> <CardContent> {providersLoading ? (
+ </CardTitle> <CardDescription>Connected blockchain analytics services — view provider status, query limits, and sync health</CardDescription> </CardHeader> <CardContent> {providersLoading ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-32" /> ))}
  </div> ) : providers.length === 0 ? (
@@ -194,7 +194,7 @@ export default function AnalyticsAggregator() {
  </p> </div> </div> ))}
  </div> )}
  </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Search className="h-5 w-5" /> Unified Wallet Risk Search
- </CardTitle> <CardDescription>Search any wallet address</CardDescription> </CardHeader> <CardContent> <div className="flex gap-3"> <Input
+ </CardTitle> <CardDescription>Search any wallet address across all connected providers to get a unified risk score</CardDescription> </CardHeader> <CardContent> <div className="flex gap-3"> <Input
  placeholder="Enter wallet address (0x...)"
  value={searchAddress}
  onChange={(e) => setSearchAddress(e.target.value)}
@@ -208,7 +208,7 @@ export default function AnalyticsAggregator() {
  <Loader2 className="h-4 w-4 animate-spin mr-2" /> ) : (
  <Search className="h-4 w-4 mr-2" /> )}
  Scan
- </Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle>Wallet Risk Scores</CardTitle> <CardDescription>Aggregated risk assessments from all connected</CardDescription> </CardHeader> <CardContent> {scoresLoading ? (
+ </Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle>Wallet Risk Scores</CardTitle> <CardDescription>Aggregated risk assessments from all connected analytics providers — compare scores and identify flagged wallets</CardDescription> </CardHeader> <CardContent> {scoresLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16" /> ))}
  </div> ) : walletScores.length === 0 ? (
@@ -237,5 +237,5 @@ export default function AnalyticsAggregator() {
  </div> </TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}
  </CardContent> </Card> {/* Related Tools */}
- <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Explore connected compliance features</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"> <Link href="/blockchain-analytics"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-blockchain-analytics"> <div> <p className="font-medium">Blockchain Analytics</p> <p className="text-sm text-muted-foreground">On-chain transaction monitoring</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/chain-integrations"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-chain-integrations"> <div> <p className="font-medium">Chain Integrations</p> <p className="text-sm text-muted-foreground">Manage blockchain network connections</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/l2-bridge-monitoring"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-l2-bridge-monitoring"> <div> <p className="font-medium">L2 Bridge Monitoring</p> <p className="text-sm text-muted-foreground">Track cross-chain bridge activity</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/travel-rule"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-travel-rule"> <div> <p className="font-medium">Travel Rule</p> <p className="text-sm text-muted-foreground">FATF Travel Rule compliance</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
+ <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Navigate to related blockchain compliance tools</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"> <Link href="/blockchain-analytics"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-blockchain-analytics"> <div> <p className="font-medium">Blockchain Analytics</p> <p className="text-sm text-muted-foreground">Monitor on-chain transactions and wallet risk profiles</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/chain-integrations"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-chain-integrations"> <div> <p className="font-medium">Chain Integrations</p> <p className="text-sm text-muted-foreground">Connect to blockchain networks and configure data sources</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/l2-bridge-monitoring"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-l2-bridge-monitoring"> <div> <p className="font-medium">L2 Bridge Monitoring</p> <p className="text-sm text-muted-foreground">Track Layer 2 bridge transactions for cross-chain compliance risks</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/travel-rule"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-travel-rule"> <div> <p className="font-medium">Travel Rule</p> <p className="text-sm text-muted-foreground">Manage FATF Travel Rule compliance for crypto transfers over threshold amounts</p> </div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
 }

@@ -237,7 +237,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </div> {/* Framework Readiness & Upcoming Deadlines */}
  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> {/* Framework Readiness */}
  <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Shield className="w-5 h-5" /> Framework Readiness
- </CardTitle> <CardDescription>Compliance status by framework</CardDescription> </CardHeader> <CardContent className="space-y-4"> {(readinessData.frameworkReadiness || []).map((framework) => (
+ </CardTitle> <CardDescription>Compliance status by framework — see which frameworks are on track and which need attention before your next audit</CardDescription> </CardHeader> <CardContent className="space-y-4"> {(readinessData.frameworkReadiness || []).map((framework) => (
  <div key={framework.framework} className="space-y-2"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <span className="font-semibold">{framework.framework}</span> {framework.status === 'ready' && (
  <CheckCircle2 className="w-4 h-4 text-green-600" /> )}
  {framework.status === 'needs_work' && (
@@ -251,7 +251,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </div> </div> <Progress value={framework.percentage} className="h-2" /> </div> ))}
  </CardContent> </Card> {/* Upcoming Deadlines */}
  <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Calendar className="w-5 h-5" /> Upcoming Deadlines
- </CardTitle> <CardDescription>Important dates in the next 30 days</CardDescription> </CardHeader> <CardContent className="space-y-3"> {!readinessData.upcomingDeadlines?.length ? (
+ </CardTitle> <CardDescription>Important compliance dates in the next 30 days — certification renewals, audit deadlines, and submission due dates</CardDescription> </CardHeader> <CardContent className="space-y-3"> {!readinessData.upcomingDeadlines?.length ? (
  <p className="text-sm text-muted-foreground text-center py-4"> No upcoming deadlines in the next 30 days
  </p> ) : (
  readinessData.upcomingDeadlines?.map((deadline) => (
@@ -274,7 +274,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </CardContent> </Card> </div> {/* Audit Package Contents */}
  {packagePreview && packagePreview.sections.length > 0 && (
  <Card> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Package className="w-5 h-5" /> Audit Package Contents
- </CardTitle> <CardDescription>Auto-captured evidence ready for export</CardDescription> </div> <Button variant="outline" size="sm" onClick={() => navigate('/audit-package-export')}> <ArrowRight className="w-4 h-4 mr-1" /> Export
+ </CardTitle> <CardDescription>Auto-captured evidence ready for export — review and bundle evidence collected by automated collectors</CardDescription> </div> <Button variant="outline" size="sm" onClick={() => navigate('/audit-package-export')}> <ArrowRight className="w-4 h-4 mr-1" /> Export
  </Button> </div> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"> {packagePreview.sections.map((section) => (
  <div key={section.name} className="text-center p-3 bg-muted rounded-lg"> <p className="text-2xl font-bold">{section.count}</p> <p className="text-xs text-muted-foreground mt-1">{section.name}</p> </div> ))}
  </div> <p className="text-xs text-muted-foreground mt-3 text-right">~{packagePreview.estimatedFileCount} files in next export</p> </CardContent> </Card> )}

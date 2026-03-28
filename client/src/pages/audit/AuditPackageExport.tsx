@@ -432,7 +432,7 @@ export default function AuditPackageExport() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Related Tools</CardTitle>
-          <CardDescription>Explore connected compliance features</CardDescription>
+          <CardDescription>Navigate to related audit preparation tools</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -440,7 +440,7 @@ export default function AuditPackageExport() {
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer">
                 <div>
                   <p className="font-medium">Evidence Hub</p>
-                  <p className="text-sm text-muted-foreground">Centralized evidence repository</p>
+                  <p className="text-sm text-muted-foreground">Browse and manage all collected compliance evidence before packaging</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
@@ -449,7 +449,7 @@ export default function AuditPackageExport() {
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer">
                 <div>
                   <p className="font-medium">Pre-Flight Audit Check</p>
-                  <p className="text-sm text-muted-foreground">Validate readiness before export</p>
+                  <p className="text-sm text-muted-foreground">Run a readiness scan to catch gaps before exporting your audit package</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
@@ -458,7 +458,7 @@ export default function AuditPackageExport() {
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer">
                 <div>
                   <p className="font-medium">Audit Readiness</p>
-                  <p className="text-sm text-muted-foreground">Track overall preparation status</p>
+                  <p className="text-sm text-muted-foreground">See your overall preparation status and framework compliance scores</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
@@ -467,7 +467,7 @@ export default function AuditPackageExport() {
               <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer">
                 <div>
                   <p className="font-medium">Regulatory Filings</p>
-                  <p className="text-sm text-muted-foreground">Submit reports to regulators</p>
+                  <p className="text-sm text-muted-foreground">Submit compliance reports and filings directly to regulatory bodies</p>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>

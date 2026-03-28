@@ -287,7 +287,7 @@ export default function PreFlightAuditCheck() {
  const previousChecks = previousChecksQuery.data || [];
 
  return (
- <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Pre-Flight Audit Checker</h1> <p className="text-muted-foreground mt-1">Identify and fix issues BEFORE your audit starts</p> </div> <Card> <CardHeader> <CardTitle>Run Audit Readiness Check</CardTitle> <CardDescription>scan of your compliance program to identify</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex gap-4"> <div className="flex-1"> <Select value={framework} onValueChange={setFramework}> <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> <SelectContent> {frameworks.map((fw) => (
+ <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Pre-Flight Audit Checker</h1> <p className="text-muted-foreground mt-1">Identify and fix issues BEFORE your audit starts</p> </div> <Card> <CardHeader> <CardTitle>Run Audit Readiness Check</CardTitle> <CardDescription>Comprehensive scan of your compliance program to identify blockers, warnings, and improvement opportunities before your audit begins</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex gap-4"> <div className="flex-1"> <Select value={framework} onValueChange={setFramework}> <SelectTrigger data-testid="select-framework"> <SelectValue placeholder="Select framework" /> </SelectTrigger> <SelectContent> {frameworks.map((fw) => (
  <SelectItem key={fw.value} value={fw.value}> {fw.label}
  </SelectItem> ))}
  </SelectContent> </Select> </div> <Button

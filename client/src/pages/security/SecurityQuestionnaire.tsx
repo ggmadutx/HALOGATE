@@ -110,13 +110,13 @@ const EMPLOYEE_COUNT_OPTIONS = [
 
 function VirtualOfficerSidebar() {
  return (
- <div className="space-y-4 sticky top-4"> <Card className="border-primary/20 bg-gradient-to-b from-primary/5 to-transparent"> <CardHeader className="pb-3"> <div className="flex items-center gap-2 mb-2"> <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"> <UserCheck className="h-4 w-4 text-primary" /> </div> <CardTitle className="text-base">Virtual Officer Services</CardTitle> </div> <CardDescription>Need dedicated security</CardDescription> </CardHeader> <CardContent className="space-y-4"> <p className="text-sm text-muted-foreground">Our partner network provides experienced virtual</p> <div className="space-y-2"> <div className="flex items-start gap-2"> <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCISO</span> <p className="text-xs text-muted-foreground">Strategic cybersecurity leadership and risk management</p> </div> </div> <div className="flex items-start gap-2"> <Users className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCPO</span> <p className="text-xs text-muted-foreground">Privacy program development and GDPR/CCPA compliance</p> </div> </div> <div className="flex items-start gap-2"> <FileCheck className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCCO</span> <p className="text-xs text-muted-foreground">Regulatory compliance oversight and audit preparation</p> </div> </div> </div> <div className="pt-2 border-t"> <p className="text-xs text-muted-foreground mb-3">Scalable expertise for organizations of any size</p> <Button 
+ <div className="space-y-4 sticky top-4"> <Card className="border-primary/20 bg-gradient-to-b from-primary/5 to-transparent"> <CardHeader className="pb-3"> <div className="flex items-center gap-2 mb-2"> <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"> <UserCheck className="h-4 w-4 text-primary" /> </div> <CardTitle className="text-base">Virtual Officer Services</CardTitle> </div> <CardDescription>Need dedicated security and privacy leadership without the cost of a full-time hire?</CardDescription> </CardHeader> <CardContent className="space-y-4"> <p className="text-sm text-muted-foreground">Our partner network provides experienced virtual officers who embed into your team to manage compliance programs, lead audits, and handle regulatory obligations.</p> <div className="space-y-2"> <div className="flex items-start gap-2"> <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCISO</span> <p className="text-xs text-muted-foreground">Strategic cybersecurity leadership and risk management</p> </div> </div> <div className="flex items-start gap-2"> <Users className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCPO</span> <p className="text-xs text-muted-foreground">Privacy program development and GDPR/CCPA compliance</p> </div> </div> <div className="flex items-start gap-2"> <FileCheck className="h-4 w-4 text-primary mt-0.5 shrink-0" /> <div> <span className="text-sm font-medium">vCCO</span> <p className="text-xs text-muted-foreground">Regulatory compliance oversight and audit preparation</p> </div> </div> </div> <div className="pt-2 border-t"> <p className="text-xs text-muted-foreground mb-3">Scalable expertise for organizations of any size</p> <Button 
  className="w-full" 
  variant="default"
  onClick={() => window.open("https://gilliamsecurity.com/", "_blank")}
  data-testid="button-virtual-officer-cta"
  > Explore Virtual Officer Services
- <ExternalLink className="h-4 w-4 ml-2" /> </Button> </div> </CardContent> </Card> <Card> <CardContent className="pt-4"> <div className="flex items-start gap-3"> <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" /> <p className="text-xs text-muted-foreground">Virtual officers provide fractional executive services,</p> </div> </CardContent> </Card> </div> );
+ <ExternalLink className="h-4 w-4 ml-2" /> </Button> </div> </CardContent> </Card> <Card> <CardContent className="pt-4"> <div className="flex items-start gap-3"> <Info className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" /> <p className="text-xs text-muted-foreground">Virtual officers provide fractional executive services, giving you expert compliance leadership on a flexible, cost-effective basis.</p> </div> </CardContent> </Card> </div> );
 }
 
 export default function SecurityQuestionnaire() {
@@ -747,7 +747,7 @@ export default function SecurityQuestionnaire() {
  })}
  </CardContent> </Card> {strengths.length > 0 && (
  <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <CheckCircle2 className="h-5 w-5 text-green-500" /> Your Strengths
- </CardTitle> <CardDescription>Areas where your organization excels</CardDescription> </CardHeader> <CardContent className="space-y-3"> {strengths.map((strength, i) => (
+ </CardTitle> <CardDescription>Areas where your organization excels — these strengths demonstrate existing compliance maturity and can be leveraged in audit conversations</CardDescription> </CardHeader> <CardContent className="space-y-3"> {strengths.map((strength, i) => (
  <div key={i} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-100 dark:border-green-800/30"> <div className="flex items-center justify-between mb-1"> <span className="font-medium text-green-800 dark:text-green-300">{strength.area}</span> <Badge variant="outline" className="text-green-700 dark:text-green-400 border-green-200 dark:border-green-700"> {strength.score}%
  </Badge> </div> <p className="text-xs text-green-700 dark:text-green-400">{strength.message}</p> </div> ))}
  {strengths.length === 0 && (
@@ -755,14 +755,14 @@ export default function SecurityQuestionnaire() {
  </CardContent> </Card> )}
  </div> {results.recommendations.length > 0 && (
  <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <Info className="h-5 w-5 text-blue-500" /> Priority Recommendations
- </CardTitle> <CardDescription>Actionable steps to strengthen your privacy</CardDescription> </CardHeader> <CardContent> <div className="space-y-3"> {results.recommendations.slice(0, 5).map((rec, i) => (
+ </CardTitle> <CardDescription>Actionable steps to strengthen your privacy and security posture — prioritized by impact and compliance urgency</CardDescription> </CardHeader> <CardContent> <div className="space-y-3"> {results.recommendations.slice(0, 5).map((rec, i) => (
  <div key={i} className="flex items-start gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/30"> <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-medium"> {i + 1}
  </div> <p className="text-sm text-blue-800 dark:text-blue-300 leading-relaxed">{rec}</p> </div> ))}
  </div> </CardContent> </Card> )}
 
  {results.gaps.length > 0 && (
  <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <AlertCircle className="h-5 w-5 text-amber-500" /> Areas for Improvement
- </CardTitle> <CardDescription>These gaps represent opportunities to strengthen</CardDescription> </CardHeader> <CardContent> <div className="space-y-2"> {results.gaps.slice(0, 8).map((gap, i) => (
+ </CardTitle> <CardDescription>These gaps represent opportunities to strengthen your compliance program — addressing them reduces regulatory risk and improves audit readiness</CardDescription> </CardHeader> <CardContent> <div className="space-y-2"> {results.gaps.slice(0, 8).map((gap, i) => (
  <div key={i} className="flex items-start gap-2 p-2 rounded hover-elevate"> <div className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-amber-500 mt-2" /> <p className="text-sm text-muted-foreground">{gap}</p> </div> ))}
  </div> {results.gaps.length > 8 && (
  <p className="text-xs text-muted-foreground mt-3"> + {results.gaps.length - 8} additional items included in the full report
@@ -771,7 +771,7 @@ export default function SecurityQuestionnaire() {
 
  {results.gaps.length > 0 && (
  <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <CheckCircle2 className="h-5 w-5 text-primary" /> What to Do Next
- </CardTitle> <CardDescription>Prioritized action steps based on your</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"> {getNextSteps(results.gaps, results).map((step) => (
+ </CardTitle> <CardDescription>Prioritized action steps based on your assessment results — start with the highest-impact items to make the most progress quickly</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"> {getNextSteps(results.gaps, results).map((step) => (
  <button
  key={step.href}
  onClick={() => setLocation(step.href)}

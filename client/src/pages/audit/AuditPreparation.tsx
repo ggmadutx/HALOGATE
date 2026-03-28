@@ -76,66 +76,66 @@ const AUDIT_TYPES = [
  {
  id: "soc2",
  name: "SOC 2",
- description: "Service Organization Control 2",
+ description: "Demonstrates trust in your service organization's controls — required by enterprise clients and investors",
  icon: Shield},
  {
  id: "iso27001",
  name: "ISO 27001",
- description: "Information Security Management System",
+ description: "International standard for information security management — proves systematic risk management to global partners",
  icon: Lock},
  {
  id: "hipaa",
  name: "HIPAA",
- description: "Health Insurance Portability and Accountability Act",
+ description: "US healthcare data protection — required if you process or store protected health information (PHI)",
  icon: Heart},
  {
  id: "gdpr",
  name: "GDPR",
- description: "General Data Protection Regulation",
+ description: "EU data protection regulation — mandatory if you process personal data of EU residents",
  icon: Globe},
  {
  id: "certik",
  name: "CertiK Audit",
- description: "Smart contract security audit by CertiK",
+ description: "Industry-leading smart contract security audit — identifies vulnerabilities before deployment to mainnet",
  icon: Shield,
  isBlockchain: true},
  {
  id: "hacken",
  name: "Hacken Audit",
- description: "Blockchain security audit with community-backed bug bounty program",
+ description: "Blockchain security audit combining expert review with community bug bounty for comprehensive coverage",
  icon: Shield,
  isBlockchain: true},
  {
  id: "quantstamp",
  name: "Quantstamp Audit",
- description: "Ethereum/DeFi security audit",
+ description: "Specialized Ethereum and DeFi protocol security — trusted by leading DeFi projects for vulnerability assessment",
  icon: Shield,
  isBlockchain: true},
  {
  id: "openzeppelin",
  name: "OpenZeppelin Audit",
- description: "Smart contract audit with pre-audited library recommendations",
+ description: "Smart contract audit with battle-tested library recommendations — reduces risk through proven code patterns",
  icon: Shield,
  isBlockchain: true},
  {
  id: "hashlock",
  name: "Hashlock Audit",
- description: "Web3 security with VARA & DORA compliance expertise",
+ description: "Web3 security with VARA and DORA compliance expertise — ideal for regulated crypto operations in the EU and UAE",
  icon: Shield,
  isBlockchain: true},
  {
  id: "custom",
  name: "Custom Audit",
- description: "Configure a custom audit type",
+ description: "Configure a custom audit type for frameworks not listed above, or internal audit programs",
  icon: Settings},
 ];
 
 const WIZARD_STEPS = [
- { id: 1, title: "Select Audit Type", description: "Choose the audit framework" },
- { id: 2, title: "Review Readiness", description: "Check controls & evidence status" },
- { id: 3, title: "Evidence Package", description: "Select evidence to include" },
- { id: 4, title: "Schedule Audit", description: "Set dates & auditor details" },
- { id: 5, title: "Review & Submit", description: "Confirm and finalize" },
+ { id: 1, title: "Select Audit Type", description: "Choose the framework or standard you're preparing for — this determines the controls and evidence we'll check" },
+ { id: 2, title: "Review Readiness", description: "See which controls are in place and which evidence is missing — so you know exactly what to address before the audit" },
+ { id: 3, title: "Evidence Package", description: "Select and bundle the evidence documents the auditor will need — policies, logs, screenshots, and test results" },
+ { id: 4, title: "Schedule Audit", description: "Set the audit timeline and provide auditor contact details — we'll coordinate reminders and preparation deadlines" },
+ { id: 5, title: "Review & Submit", description: "Final review of your audit package — confirm everything is complete before submitting to your auditor" },
 ];
 
 const getCategoryIcon = (name: string | null | undefined) => {
@@ -408,7 +408,7 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  };
 
  const renderStep4 = () => (
- <div className="space-y-6"> <div className="text-center mb-6"> <h2 className="text-xl font-semibold">Schedule Audit Dates</h2> <p className="text-muted-foreground">Set the audit period and provide</p> </div> <div className="grid gap-6 md:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-base">Audit Period</CardTitle> <CardDescription>Select the start and end dates</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label>Start Date</Label> <Popover> <PopoverTrigger asChild><Button
+ <div className="space-y-6"> <div className="text-center mb-6"> <h2 className="text-xl font-semibold">Schedule Audit Dates</h2> <p className="text-muted-foreground">Set the audit period and provide</p> </div> <div className="grid gap-6 md:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-base">Audit Period</CardTitle> <CardDescription>Select the start and end dates for your audit engagement — this helps coordinate preparation timelines</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label>Start Date</Label> <Popover> <PopoverTrigger asChild><Button
  variant="outline"
  className={cn(
  "w-full justify-start text-left font-normal",
@@ -446,7 +446,7 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  : false
  }
  initialFocus
- /> </PopoverContent> </Popover> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base">Auditor Information</CardTitle> <CardDescription>Details about the auditing party</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label htmlFor="auditorName">Auditor Name</Label> <Input
+ /> </PopoverContent> </Popover> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-base">Auditor Information</CardTitle> <CardDescription>Details about the auditing party — we'll use this to coordinate communications and share the evidence package</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="space-y-2"> <Label htmlFor="auditorName">Auditor Name</Label> <Input
  id="auditorName"
  placeholder="Enter auditor's name"
  value={schedule.auditorName}
