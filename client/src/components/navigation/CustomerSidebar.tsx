@@ -197,13 +197,14 @@ const sidebarNavGroups: NavGroup[] = [
     id: "global-market",
     label: "Global Market Access",
     icon: Globe2,
-    defaultOpen: false,
+    defaultOpen: true,
     items: [
       { id: "market-access", title: "Market Access Hub", href: "/global-market-access", icon: Globe2, badge: "New" },
       { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Network },
       { id: "licensing-pathways", title: "Licensing Pathways", href: "/global-market-access?tab=pathways", icon: ArrowLeftRight },
+      { id: "pathway-compare", title: "Compare Pathways", href: "/global-market-access?tab=compare", icon: ArrowLeftRight },
       { id: "africa-eu-bridge", title: "Africa–EU Bridge", href: "/global-market-access?tab=africa-bridge", icon: Blocks },
-      { id: "us-eu-access", title: "US → EU Access", href: "/global-market-access?tab=us-eu", icon: Scale },
+      { id: "us-eu-access", title: "US → EU Access", href: "/global-market-access?tab=pathways", icon: Scale },
     ],
   },
   {
@@ -238,12 +239,24 @@ function getStoredFavorites(): string[] {
   }
 }
 
+const EXPANDED_INITIALIZED_KEY = "halogate_sidebar_market_init";
+
 function getStoredExpanded(): string[] {
   try {
     const stored = localStorage.getItem(EXPANDED_KEY);
-    return stored ? JSON.parse(stored) : ["essentials"];
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      const alreadyInit = localStorage.getItem(EXPANDED_INITIALIZED_KEY);
+      if (!alreadyInit && !parsed.includes("global-market")) {
+        parsed.push("global-market");
+        localStorage.setItem(EXPANDED_INITIALIZED_KEY, "1");
+      }
+      return parsed;
+    }
+    localStorage.setItem(EXPANDED_INITIALIZED_KEY, "1");
+    return ["essentials", "global-market"];
   } catch {
-    return ["essentials"];
+    return ["essentials", "global-market"];
   }
 }
 

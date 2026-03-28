@@ -36,11 +36,13 @@ import {
  Activity,
  Sparkles,
  Settings,
+ Globe,
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
 import { MilestoneNudge } from "@/components/ui/UpgradeNudge";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { PATHWAY_SUMMARIES } from "@/lib/jurisdictionMesh";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { useFeatureAccess, getTierLabel, type PremiumFeature } from "@/hooks/use-entitlements";
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
@@ -579,6 +581,63 @@ function KeyMetrics({ stats, predictiveAlertCount }: { stats?: DashboardStats; p
   );
 }
 
+function MarketAccessCard() {
+  const topPathways = PATHWAY_SUMMARIES.slice(0, 3);
+  const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
+  const complexityBg: Record<string, string> = {
+    low: "bg-emerald-500/10 text-emerald-600",
+    medium: "bg-amber-500/10 text-amber-600",
+    high: "bg-red-500/10 text-red-600",
+  };
+
+  return (
+    <Card data-testid="card-market-access">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Globe className="w-4 h-4 text-primary" />
+            Global Market Access
+          </CardTitle>
+          <Badge variant="secondary" className="text-xs">New</Badge>
+        </div>
+        <CardDescription className="text-xs">Recommended expansion pathways for your business</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {topPathways.map((pathway) => (
+          <Link href={`/global-market-access?tab=pathways&pathway=${pathway.id}`} key={pathway.id}>
+            <div
+              className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent/50 transition-all group border border-transparent hover:border-border"
+              data-testid={`market-pathway-${pathway.id}`}
+            >
+              <div className="flex items-center gap-1 text-lg shrink-0">
+                <span>{originFlags[pathway.originRegion]}</span>
+                <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                <span>🎯</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{pathway.name}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[11px] text-muted-foreground">~{pathway.totalEstimatedWeeks}w</span>
+                  <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium capitalize", complexityBg[pathway.complexity])}>
+                    {pathway.complexity}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+          </Link>
+        ))}
+        <Button variant="outline" size="sm" className="w-full mt-1 text-xs" asChild data-testid="button-view-all-pathways">
+          <Link href="/global-market-access">
+            Explore All Pathways
+            <ArrowRight className="w-3 h-3 ml-1" />
+          </Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AIInsightsSummary() {
   return (
     <Card data-testid="card-ai-insights">
@@ -936,8 +995,13 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div data-tour-step="dashboard-actions">
-        <AIInsightsSummary />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3" data-tour-step="dashboard-actions">
+          <AIInsightsSummary />
+        </div>
+        <div className="lg:col-span-2">
+          <MarketAccessCard />
+        </div>
       </div>
 
     </div>

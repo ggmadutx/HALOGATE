@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 import {
   Globe2,
   Network,
@@ -10,12 +9,22 @@ import {
   AlertCircle,
   Clock,
   ChevronRight,
+  ChevronDown,
   ArrowRight,
   Building2,
   FileCheck,
   Zap,
   Star,
   Info,
+  Download,
+  PlayCircle,
+  BarChart3,
+  Filter,
+  Search,
+  Compass,
+  X,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +37,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import {
   JURISDICTION_DISPLAY,
   PATHWAY_SUMMARIES,
   MESH_EDGES,
@@ -39,6 +56,7 @@ import {
   getRegionLabel,
   type PathwaySummary,
   type JurisdictionDisplay,
+  type JurisdictionRegion,
 } from "@/lib/jurisdictionMesh";
 import { cn } from "@/lib/utils";
 
@@ -306,21 +324,352 @@ function ValuePropositionCard({ target }: { target: "us" | "eu" | "africa" | "ha
 }
 
 // ---------------------------------------------------------------------------
+// Guided Entry (T005 — "I want to expand from X to Y")
+// ---------------------------------------------------------------------------
+
+function GuidedEntry({ onSelectPathway, onNavigateTab }: {
+  onSelectPathway: (p: PathwaySummary) => void;
+  onNavigateTab: (tab: string) => void;
+}) {
+  const [originFilter, setOriginFilter] = useState<string>("all");
+  const [complexityFilter, setComplexityFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"weeks" | "complexity" | "steps">("weeks");
+
+  const filtered = useMemo(() => {
+    let results = [...PATHWAY_SUMMARIES];
+    if (originFilter !== "all") results = results.filter(p => p.originRegion === originFilter);
+    if (complexityFilter !== "all") results = results.filter(p => p.complexity === complexityFilter);
+    if (sortBy === "weeks") results.sort((a, b) => a.totalEstimatedWeeks - b.totalEstimatedWeeks);
+    else if (sortBy === "complexity") {
+      const order = { low: 0, medium: 1, high: 2 };
+      results.sort((a, b) => order[a.complexity] - order[b.complexity]);
+    } else if (sortBy === "steps") results.sort((a, b) => a.stepCount - b.stepCount);
+    return results;
+  }, [originFilter, complexityFilter, sortBy]);
+
+  const originFlags: Record<string, string> = { us: "🇺🇸 US", eu: "🇪🇺 EU", africa: "🌍 Africa" };
+
+  return (
+    <Card className="border-primary/20 bg-primary/[0.02]" data-testid="card-guided-entry">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <Compass className="h-4 w-4 text-primary" />
+          Find Your Expansion Path
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Tell us where you are and where you want to go. We'll show the best regulatory pathway.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-3">
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground font-medium">I'm expanding from</label>
+            <Select value={originFilter} onValueChange={setOriginFilter}>
+              <SelectTrigger className="w-[160px] h-8 text-xs" data-testid="select-origin-filter">
+                <SelectValue placeholder="Any region" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Any region</SelectItem>
+                <SelectItem value="us">🇺🇸 United States</SelectItem>
+                <SelectItem value="eu">🇪🇺 European Union</SelectItem>
+                <SelectItem value="africa">🌍 Africa</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground font-medium">Complexity</label>
+            <Select value={complexityFilter} onValueChange={setComplexityFilter}>
+              <SelectTrigger className="w-[140px] h-8 text-xs" data-testid="select-complexity-filter">
+                <SelectValue placeholder="Any" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Any</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted-foreground font-medium">Sort by</label>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+              <SelectTrigger className="w-[140px] h-8 text-xs" data-testid="select-sort-by">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="weeks">Fastest first</SelectItem>
+                <SelectItem value="complexity">Easiest first</SelectItem>
+                <SelectItem value="steps">Fewest steps</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-4">No pathways match your criteria. Try broadening your filters.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-2">
+            {filtered.map(p => (
+              <button
+                key={p.id}
+                onClick={() => { onSelectPathway(p); onNavigateTab("pathways"); }}
+                className="text-left p-3 rounded-lg border hover:border-primary/50 hover:bg-accent/50 transition-all"
+                data-testid={`guided-pathway-${p.id}`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm">{originFlags[p.originRegion]}</span>
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                  <span className="text-xs font-medium">{p.targetMarket}</span>
+                </div>
+                <p className="text-xs font-semibold">{p.name}</p>
+                <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3 w-3" /> ~{p.totalEstimatedWeeks}w
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <FileCheck className="h-3 w-3" /> {p.stepCount} steps
+                  </span>
+                  <Badge variant="outline" className={cn(
+                    "text-[10px] capitalize h-4",
+                    p.complexity === "low" && "text-emerald-600 border-emerald-200",
+                    p.complexity === "medium" && "text-amber-600 border-amber-200",
+                    p.complexity === "high" && "text-red-600 border-red-200",
+                  )}>
+                    {p.complexity}
+                  </Badge>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pathway Comparison Tool (T004)
+// ---------------------------------------------------------------------------
+
+function PathwayComparisonTab() {
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const togglePathway = (id: string) => {
+    setSelectedIds(prev =>
+      prev.includes(id) ? prev.filter(i => i !== id) : prev.length < 4 ? [...prev, id] : prev
+    );
+  };
+
+  const selected = selectedIds
+    .map(id => PATHWAY_SUMMARIES.find(p => p.id === id))
+    .filter(Boolean) as PathwaySummary[];
+
+  const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
+  const complexityScore: Record<string, number> = { low: 1, medium: 2, high: 3 };
+
+  const comparisonRows: { label: string; getValue: (p: PathwaySummary) => string; highlight?: "lower-better" | "higher-better" }[] = [
+    { label: "Target Market", getValue: p => p.targetMarket },
+    { label: "Origin", getValue: p => `${originFlags[p.originRegion]} ${getRegionLabel(p.originRegion)}` },
+    { label: "Bridge Jurisdictions", getValue: p => p.bridgeJurisdictions.length > 0 ? p.bridgeJurisdictions.join(", ") : "Direct (no bridge)" },
+    { label: "Estimated Timeline", getValue: p => `~${p.totalEstimatedWeeks} weeks`, highlight: "lower-better" },
+    { label: "Complexity", getValue: p => p.complexity.charAt(0).toUpperCase() + p.complexity.slice(1), highlight: "lower-better" },
+    { label: "Steps Required", getValue: p => `${p.stepCount} steps`, highlight: "lower-better" },
+    { label: "Value for Your Firm", getValue: p => p.valueForOriginFirm },
+    { label: "Value for Target Market", getValue: p => p.valueForTargetMarket },
+  ];
+
+  const getBestValue = (row: typeof comparisonRows[0]) => {
+    if (!row.highlight || selected.length < 2) return -1;
+    const values = selected.map((p, i) => ({
+      index: i,
+      numeric: row.label === "Estimated Timeline" ? p.totalEstimatedWeeks
+        : row.label === "Complexity" ? complexityScore[p.complexity]
+        : row.label === "Steps Required" ? p.stepCount
+        : 0,
+    }));
+    if (row.highlight === "lower-better") {
+      const min = Math.min(...values.map(v => v.numeric));
+      return values.find(v => v.numeric === min)?.index ?? -1;
+    }
+    return -1;
+  };
+
+  return (
+    <div className="space-y-4" data-testid="pathway-comparison-tab">
+      <div className="space-y-3">
+        <h3 className="font-semibold text-sm flex items-center gap-2">
+          <BarChart3 className="h-4 w-4 text-primary" />
+          Select Pathways to Compare (up to 4)
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {PATHWAY_SUMMARIES.map(p => {
+            const isSelected = selectedIds.includes(p.id);
+            return (
+              <button
+                key={p.id}
+                onClick={() => togglePathway(p.id)}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-all",
+                  isSelected
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border hover:border-primary/50 text-muted-foreground hover:text-foreground"
+                )}
+                data-testid={`compare-toggle-${p.id}`}
+              >
+                {isSelected ? <Minus className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                <span>{originFlags[p.originRegion]}</span>
+                <span>{p.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {selected.length < 2 ? (
+        <Card className="py-12">
+          <CardContent className="flex flex-col items-center justify-center text-center text-muted-foreground">
+            <BarChart3 className="h-8 w-8 opacity-30 mb-2" />
+            <p className="text-sm">Select at least 2 pathways above to see a side-by-side comparison</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-xs" data-testid="comparison-table">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left p-3 font-semibold text-muted-foreground w-40 sticky left-0 bg-card">Criteria</th>
+                  {selected.map(p => (
+                    <th key={p.id} className="text-left p-3 font-semibold min-w-[200px]">
+                      <div className="flex items-center gap-1.5">
+                        <span>{originFlags[p.originRegion]}</span>
+                        <span className="truncate">{p.name}</span>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((row) => {
+                  const bestIdx = getBestValue(row);
+                  return (
+                    <tr key={row.label} className="border-b last:border-0 hover:bg-muted/30">
+                      <td className="p-3 font-medium text-muted-foreground sticky left-0 bg-card">{row.label}</td>
+                      {selected.map((p, i) => (
+                        <td
+                          key={p.id}
+                          className={cn("p-3", bestIdx === i && "text-emerald-600 font-semibold")}
+                        >
+                          {row.getValue(p)}
+                          {bestIdx === i && <Badge variant="outline" className="ml-1.5 text-[9px] h-4 text-emerald-600 border-emerald-200">Best</Badge>}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Export Pathway utility (T003)
+// ---------------------------------------------------------------------------
+
+function exportPathwayAsText(pathway: PathwaySummary) {
+  const originLabels: Record<string, string> = { us: "United States", eu: "European Union", africa: "Africa" };
+  const lines = [
+    `PATHWAY: ${pathway.name}`,
+    `${"=".repeat(60)}`,
+    ``,
+    `Target Market: ${pathway.targetMarket}`,
+    `Origin: ${originLabels[pathway.originRegion]}`,
+    `Bridge Jurisdictions: ${pathway.bridgeJurisdictions.length > 0 ? pathway.bridgeJurisdictions.join(", ") : "Direct (no bridge)"}`,
+    `Estimated Timeline: ~${pathway.totalEstimatedWeeks} weeks`,
+    `Complexity: ${pathway.complexity.charAt(0).toUpperCase() + pathway.complexity.slice(1)}`,
+    `Steps: ${pathway.stepCount}`,
+    ``,
+    `DESCRIPTION`,
+    `${"-".repeat(40)}`,
+    pathway.description,
+    ``,
+    `RATIONALE`,
+    `${"-".repeat(40)}`,
+    pathway.rationale,
+    ``,
+    `VALUE PROPOSITION`,
+    `${"-".repeat(40)}`,
+    `For Origin Firm: ${pathway.valueForOriginFirm}`,
+    pathway.valueForBridgeFirm ? `For Bridge Firm: ${pathway.valueForBridgeFirm}` : "",
+    `For Target Market: ${pathway.valueForTargetMarket}`,
+    `For Halogate: ${pathway.valueForHalogate}`,
+    ``,
+    `Generated by Halogate — ${new Date().toLocaleDateString()}`,
+  ].filter(Boolean);
+
+  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `halogate-pathway-${pathway.id.toLowerCase()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---------------------------------------------------------------------------
 // Main Page
 // ---------------------------------------------------------------------------
 
 export default function GlobalMarketAccessPage() {
+  const validTabs = ["overview", "mesh", "pathways", "compare", "africa-bridge"];
   const [location] = useLocation();
   const urlParams = new URLSearchParams(location.split("?")[1] || "");
-  const defaultTab = urlParams.get("tab") || "overview";
+  const rawTab = urlParams.get("tab") || "overview";
+  const defaultTab = validTabs.includes(rawTab) ? rawTab : "overview";
+  const defaultPathwayId = urlParams.get("pathway") || null;
 
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [selectedJurisdiction, setSelectedJurisdiction] = useState<string | null>(null);
-  const [selectedPathway, setSelectedPathway] = useState<PathwaySummary | null>(null);
+  const [selectedPathway, setSelectedPathway] = useState<PathwaySummary | null>(
+    defaultPathwayId ? PATHWAY_SUMMARIES.find(p => p.id === defaultPathwayId) || null : null
+  );
+  const [startedPathways, setStartedPathways] = useState<string[]>([]);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.split("?")[1] || "");
+    const tab = params.get("tab") || "overview";
+    const pathwayId = params.get("pathway") || null;
+    if (validTabs.includes(tab) && tab !== activeTab) setActiveTab(tab);
+    if (pathwayId) {
+      const p = PATHWAY_SUMMARIES.find(pw => pw.id === pathwayId);
+      if (p) setSelectedPathway(p);
+    }
+  }, [location]);
 
   const selectedJ = selectedJurisdiction
     ? JURISDICTION_DISPLAY.find(j => j.id === selectedJurisdiction)
     : null;
+
+  const handleStartPathway = (pathway: PathwaySummary) => {
+    setStartedPathways(prev => [...prev, pathway.id]);
+    toast({
+      title: "Pathway Started",
+      description: `"${pathway.name}" has been added to your compliance roadmap. Track progress in your Action Items.`,
+    });
+  };
+
+  const handleExportPathway = (pathway: PathwaySummary) => {
+    exportPathwayAsText(pathway);
+    toast({
+      title: "Pathway Exported",
+      description: `"${pathway.name}" details downloaded for stakeholder review.`,
+    });
+  };
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-6 space-y-6">
@@ -351,20 +700,24 @@ export default function GlobalMarketAccessPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="overview" className="text-xs">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="overview" className="text-xs" data-testid="tab-overview">
             <Globe2 className="h-3.5 w-3.5 mr-1.5" />
             Overview
           </TabsTrigger>
-          <TabsTrigger value="mesh" className="text-xs">
+          <TabsTrigger value="mesh" className="text-xs" data-testid="tab-mesh">
             <Network className="h-3.5 w-3.5 mr-1.5" />
-            Mesh Topology
+            Mesh
           </TabsTrigger>
-          <TabsTrigger value="pathways" className="text-xs">
+          <TabsTrigger value="pathways" className="text-xs" data-testid="tab-pathways">
             <ArrowLeftRight className="h-3.5 w-3.5 mr-1.5" />
             Pathways
           </TabsTrigger>
-          <TabsTrigger value="africa-bridge" className="text-xs">
+          <TabsTrigger value="compare" className="text-xs" data-testid="tab-compare">
+            <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
+            Compare
+          </TabsTrigger>
+          <TabsTrigger value="africa-bridge" className="text-xs" data-testid="tab-africa-bridge">
             <Building2 className="h-3.5 w-3.5 mr-1.5" />
             Africa Bridge
           </TabsTrigger>
@@ -468,6 +821,8 @@ export default function GlobalMarketAccessPage() {
               )}
             </div>
           </div>
+
+          <GuidedEntry onSelectPathway={setSelectedPathway} onNavigateTab={setActiveTab} />
 
           {/* Quick pathway cards */}
           <div>
@@ -610,13 +965,40 @@ export default function GlobalMarketAccessPage() {
                     </div>
                     <Separator />
                     <div className="flex gap-2">
-                      <Button size="sm" className="flex-1">
-                        Start This Pathway
-                        <ChevronRight className="h-3 w-3 ml-1" />
+                      {startedPathways.includes(selectedPathway.id) ? (
+                        <Button size="sm" className="flex-1" variant="outline" disabled data-testid="button-pathway-started">
+                          <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-500" />
+                          In Progress
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => handleStartPathway(selectedPathway)}
+                          data-testid="button-start-pathway"
+                        >
+                          <PlayCircle className="h-3 w-3 mr-1" />
+                          Start Pathway
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleExportPathway(selectedPathway)}
+                        data-testid="button-export-pathway"
+                      >
+                        <Download className="h-3 w-3 mr-1" />
+                        Export
                       </Button>
-                      <Button size="sm" variant="outline" className="flex-1">
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => setActiveTab("compare")} data-testid="button-compare-pathway">
+                        <BarChart3 className="h-3 w-3 mr-1" />
+                        Compare Pathways
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1" data-testid="button-view-controls">
+                        <Shield className="h-3 w-3 mr-1" />
                         View Controls
-                        <Shield className="h-3 w-3 ml-1" />
                       </Button>
                     </div>
                   </CardContent>
@@ -631,6 +1013,11 @@ export default function GlobalMarketAccessPage() {
               )}
             </div>
           </div>
+        </TabsContent>
+
+        {/* ── Compare Tab ────────────────────────────────────────────────── */}
+        <TabsContent value="compare" className="space-y-4">
+          <PathwayComparisonTab />
         </TabsContent>
 
         {/* ── Africa Bridge Tab ─────────────────────────────────────────────── */}
