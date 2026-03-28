@@ -44,12 +44,12 @@ import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
 
 const STEP_DEFINITIONS = [
- { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company" },
- { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define your regulatory landscape" },
- { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Configure your compliance program" },
- { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick risk assessment questionnaire" },
- { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up evidence collection" },
- { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members" },
+ { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context" },
+ { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MICA/DORA. We'll identify all applicable requirements." },
+ { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Configure your compliance program to align with your regulations. This is your foundation for building and managing controls." },
+ { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks." },
+ { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators." },
+ { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part." },
 ];
 
 const INDUSTRIES = [
