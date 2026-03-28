@@ -70,3 +70,13 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)
+
+## Database Maintenance
+-   **Total tables**: 686 (PostgreSQL via Drizzle ORM)
+-   **Synthetic Monitoring**: DB-backed via `synthetic_monitoring_results` table (cleanup: daily 3 AM, 30-day retention)
+-   **Jurisdiction Mesh**: 6 tables (`jurisdiction_nodes`, `licensing_edges`, `market_access_pathways`, `pathway_steps`, `jurisdiction_framework_applicability`, `cross_framework_mappings`) with 8 custom enums
+-   **Automated Cleanup Jobs** (registered in `server/index.ts` Phase 3):
+    -   `synthetic-monitoring-cleanup`: 3:00 AM daily, removes monitoring results > 30 days
+    -   `notification-cleanup`: 3:30 AM daily, removes notifications > 30 days (prevents 900K+ row bloat)
+    -   `session-cleanup`: 4:00 AM daily, removes expired sessions
+-   **Total scheduled jobs**: 39+ via UnifiedJobScheduler

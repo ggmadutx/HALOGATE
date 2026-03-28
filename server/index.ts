@@ -375,6 +375,61 @@ const port = parseInt(process.env.PORT || "5000", 10);
             }
           );
 
+          registerScheduledJob(
+            'notification-cleanup',
+            '30 3 * * *',
+            async () => {
+              const { db } = await import("./db");
+              const { sql: sqlTag } = await import("drizzle-orm");
+              const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+              let totalDeleted = 0;
+              const batchSize = 10000;
+              let batchDeleted: number;
+              do {
+                const result = await db.execute(
+                  sqlTag`DELETE FROM notifications WHERE id IN (SELECT id FROM notifications WHERE created_at < ${cutoff} LIMIT ${batchSize})`
+                );
+                batchDeleted = (result as any)?.rowCount || 0;
+                totalDeleted += batchDeleted;
+              } while (batchDeleted >= batchSize);
+              if (totalDeleted > 0) {
+                logger.info(`[NotificationCleanup] Removed ${totalDeleted} notifications older than 30 days`);
+              }
+            },
+            {
+              id: 'notification-cleanup',
+              description: 'Remove notifications older than 30 days to prevent table bloat',
+              priority: 'low',
+              category: 'maintenance',
+              timeoutMs: 120000,
+              retryOnFailure: false,
+            }
+          );
+
+          registerScheduledJob(
+            'session-cleanup',
+            '0 4 * * *',
+            async () => {
+              const { db } = await import("./db");
+              const { sql: sqlTag } = await import("drizzle-orm");
+              const result = await db.execute(
+                sqlTag`DELETE FROM sessions WHERE expire < NOW()`
+              );
+              const deletedCount = (result as any)?.rowCount || 0;
+              if (deletedCount > 0) {
+                logger.info(`[SessionCleanup] Removed ${deletedCount} expired sessions`);
+              }
+            },
+            {
+              id: 'session-cleanup',
+              description: 'Remove expired sessions',
+              priority: 'low',
+              category: 'maintenance',
+              timeoutMs: 30000,
+              retryOnFailure: false,
+            }
+          );
+
           log("[STARTUP] Phase 3 complete — full initialization done");
         } catch (err: any) {
           logger.error('[STARTUP] Phase 3 error (non-fatal)', { error: err.message });
