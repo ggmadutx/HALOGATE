@@ -221,7 +221,7 @@ export default function PublicTrustCenter() {
  > <Mail className="h-4 w-4" /> {organization.privacyEmail}
  </a> </div> )}
  </div> </CardContent> </Card> )}
- </main> <footer className="py-8 px-6 border-t mt-8"> <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground"> <p>Powered by Halogate Privacy Compliance Platform</p> {usingSampleData && (
+ </main> <footer className="py-8 px-6 border-t mt-8"> <div className="max-w-5xl mx-auto text-center text-sm text-muted-foreground"> <p>Powered by Halogate Enterprise Privacy Compliance Platform</p> {usingSampleData && (
  <p className="mt-2 text-amber-500/80"> This organization's Trust Center is pending publication. The information shown is illustrative. Please check back once the organization has published their security posture.
  </p> )}
  </div> </footer> </div> );
