@@ -65,6 +65,7 @@ async function buildAll() {
   console.log("building client...");
   await viteBuild({
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks: (id) => {
@@ -96,11 +97,62 @@ async function buildAll() {
       "process.env.NODE_ENV": '"production"',
     },
     minify: true,
+    sourcemap: false,
     external: nativeExternals,
     logLevel: "info",
   });
-  
+
   console.log("Build completed successfully!");
+
+  console.log("Pruning dev dependencies to reduce image size...");
+  try {
+    execSync("npm prune --production --no-audit --no-fund 2>/dev/null || true", { stdio: "inherit" });
+  } catch (e) {
+    console.warn("npm prune warning (non-fatal):", e.message);
+  }
+
+  console.log("Cleaning up unnecessary files...");
+  const cleanupDirs = [
+    "client",
+    "server",
+    "shared",
+    "script",
+    "scripts",
+    "references",
+    "drizzle",
+    "tests",
+    "__tests__",
+    "attached_assets",
+    ".local",
+    ".canvas",
+    ".agents",
+    ".cache",
+    ".husky",
+    "coverage",
+  ];
+  for (const dir of cleanupDirs) {
+    await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+
+  const cleanupFiles = [
+    "tsconfig.json",
+    "vite.config.ts",
+    "tailwind.config.ts",
+    "postcss.config.js",
+    "components.json",
+    "theme.json",
+    "drizzle.config.ts",
+    "generated-icon.png",
+    ".eslintrc.json",
+    ".prettierrc.json",
+    ".prettierignore",
+  ];
+  const { unlink } = require("fs/promises");
+  for (const file of cleanupFiles) {
+    await unlink(file).catch(() => {});
+  }
+
+  console.log("Post-build cleanup completed!");
 }
 
 buildAll().catch((err) => {
