@@ -37,7 +37,7 @@ export interface SyntheticTransactionConfig {
 export class SyntheticTransactionMonitor {
   private transactions: SyntheticTransactionConfig[] = [];
   private results: SyntheticTransactionResult[] = [];
-  private maxResults = 1000; // Keep last 1000 results
+  private maxResults = 50; // Keep last 50 results (reduced for memory efficiency)
   private intervalId: NodeJS.Timeout | null = null;
 
   constructor() {
@@ -193,18 +193,18 @@ Timestamp: ${result.timestamp.toISOString()}
 
     logger.error(message);
 
-    // Send to Slack if configured
-    try {
-      await sendSlackNotification({
-        channel: "#critical-alerts",
-        text: message,
-        severity: "critical"
-      });
-    } catch (err) {
-      logger.error("Failed to send Slack notification:", err);
+    // Send to Slack if webhook is configured
+    if (process.env.SLACK_WEBHOOK_URL) {
+      try {
+        await sendSlackNotification({
+          channel: "#critical-alerts",
+          text: message,
+          severity: "critical"
+        });
+      } catch (err) {
+        logger.error("Failed to send Slack notification:", err);
+      }
     }
-
-    // Could also integrate with PagerDuty, email, etc.
   }
 
   /**
