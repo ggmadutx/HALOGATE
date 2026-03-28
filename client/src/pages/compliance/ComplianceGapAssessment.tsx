@@ -480,7 +480,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  switch (currentStep) {
  case 0:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Building2 className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Let's start with your company</h2> <p className="text-muted-foreground mt-2">We'll assess your compliance posture based on your</p> </div> <div className="space-y-2"> <Label htmlFor="company-name">Company Name</Label> <Input
+ <div className="space-y-6"> <div className="text-center mb-8"> <Building2 className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Let's start with your company</h2> <p className="text-muted-foreground mt-2">We'll tailor the assessment to your business context so results are relevant to your organization</p> </div> <div className="space-y-2"> <Label htmlFor="company-name">Company Name</Label> <Input
  id="company-name"
  data-testid="input-company-name"
  placeholder="Enter your company name"
@@ -490,7 +490,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 1:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Coins className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">What type of business are you?</h2> <p className="text-muted-foreground mt-2">Different business types have different regulatory</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <Coins className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">What type of business are you?</h2> <p className="text-muted-foreground mt-2">Different business types face different regulatory obligations. Crypto businesses, for example, have stricter requirements than traditional finance in many regions.</p> </div> <RadioGroup
  value={answers.companyType}
  onValueChange={(value) => updateAnswer("companyType", value)}
  className="grid gap-3"
@@ -500,7 +500,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 2:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Users className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">How many employees?</h2> <p className="text-muted-foreground mt-2">Organization size affects compliance complexity</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <Users className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">How many employees?</h2> <p className="text-muted-foreground mt-2">Organization size directly impacts compliance complexity. Larger teams usually have more sophisticated governance, documentation, and control requirements.</p> </div> <RadioGroup
  value={answers.employeeCount}
  onValueChange={(value) => updateAnswer("employeeCount", value)}
  className="grid gap-3"
@@ -510,7 +510,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 3:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Globe className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Where do you operate?</h2> <p className="text-muted-foreground mt-2">Select all regions where you have customers</p> </div> <div className="grid gap-3"> {regionOptions.map((option) => (
+ <div className="space-y-6"> <div className="text-center mb-8"> <Globe className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Where do you operate?</h2> <p className="text-muted-foreground mt-2">Each region has different compliance laws. Operating in the EU means GDPR applies; operating in California means CCPA compliance is required. Select all regions where you have customers or users.</p> </div> <div className="grid gap-3"> {regionOptions.map((option) => (
  <div 
  key={option.value} 
  className="flex items-start space-x-3 p-4 rounded-md border hover-elevate cursor-pointer"
@@ -523,7 +523,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 4:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Shield className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Which regulations apply to you?</h2> <p className="text-muted-foreground mt-2">Select all that apply or are</p> </div> <div className="grid gap-3"> {regulationOptions.map((option) => (
+ <div className="space-y-6"> <div className="text-center mb-8"> <Shield className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Which regulations apply to you?</h2> <p className="text-muted-foreground mt-2">Select all regulations that apply to your business. Non-compliance can result in significant penalties, license revocation, or operational restrictions. We'll prioritize your highest-risk areas.</p> </div> <div className="grid gap-3"> {regulationOptions.map((option) => (
  <div 
  key={option.value} 
  className="flex items-start space-x-3 p-4 rounded-md border hover-elevate cursor-pointer"
@@ -540,7 +540,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 5:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <FileText className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have documented privacy policies?</h2> <p className="text-muted-foreground mt-2">Including data protection, retention</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <FileText className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have documented privacy policies?</h2> <p className="text-muted-foreground mt-2">Documented policies (data protection, retention, breach response) are essential for demonstrating compliance intent and protecting your organization legally. These are foundational to any compliance program.</p> </div> <RadioGroup
  value={answers.hasPrivacyPolicy}
  onValueChange={(value) => updateAnswer("hasPrivacyPolicy", value)}
  className="grid gap-3"
@@ -550,7 +550,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 6:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Users className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have a Data Protection Officer?</h2> <p className="text-muted-foreground mt-2">Or designated privacy/compliance lead</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <Users className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have a Data Protection Officer or privacy lead?</h2> <p className="text-muted-foreground mt-2">Having a designated privacy leader (DPO or compliance officer) signals that your organization takes compliance seriously and has governance structures in place. This significantly affects your risk profile.</p> </div> <RadioGroup
  value={answers.hasDPO}
  onValueChange={(value) => updateAnswer("hasDPO", value)}
  className="grid gap-3"
@@ -560,7 +560,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 7:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <AlertTriangle className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have an incident response plan?</h2> <p className="text-muted-foreground mt-2">For data breaches and security incidents</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <AlertTriangle className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you have an incident response plan?</h2> <p className="text-muted-foreground mt-2">An incident response plan for data breaches and security incidents is often a regulatory requirement. It demonstrates preparedness and can minimize penalties if a breach occurs.</p> </div> <RadioGroup
  value={answers.hasBreachPlan}
  onValueChange={(value) => updateAnswer("hasBreachPlan", value)}
  className="grid gap-3"
@@ -570,7 +570,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 8:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Eye className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you maintain a data inventory?</h2> <p className="text-muted-foreground mt-2">Records of processing activities (ROPA)</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <Eye className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">Do you maintain a data inventory?</h2> <p className="text-muted-foreground mt-2">A data inventory (Records of Processing Activities or ROPA) is mandatory under GDPR and many privacy laws. It documents what personal data you collect, why, how you use it, and who can access it.</p> </div> <RadioGroup
  value={answers.hasDataInventory}
  onValueChange={(value) => updateAnswer("hasDataInventory", value)}
  className="grid gap-3"
@@ -580,7 +580,7 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  
  case 9:
  return (
- <div className="space-y-6"> <div className="text-center mb-8"> <Scale className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">When was your last compliance audit?</h2> <p className="text-muted-foreground mt-2">Internal or external compliance assessment</p> </div> <RadioGroup
+ <div className="space-y-6"> <div className="text-center mb-8"> <Scale className="h-12 w-12 mx-auto text-primary mb-4" /> <h2 className="text-2xl font-semibold">When was your last compliance audit?</h2> <p className="text-muted-foreground mt-2">Recent audits (internal or external) indicate active compliance monitoring and lower risk. Organizations audited regularly demonstrate stronger compliance maturity to regulators and customers.</p> </div> <RadioGroup
  value={answers.lastAudit}
  onValueChange={(value) => updateAnswer("lastAudit", value)}
  className="grid gap-3"
