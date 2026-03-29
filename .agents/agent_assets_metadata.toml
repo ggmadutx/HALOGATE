@@ -18,3 +18,9 @@ id = "ZxXtfuWna82NVkdILmBhc"
 uri = "file://.local/gilliam-security-linkedin-article.md"
 type = "text"
 title = "LinkedIn Article: Gilliam Security (Revised)"
+
+[[outputs]]
+id = "tP5UyuEt_rQFrGh_Ty9Ww"
+uri = "file://.local/research/cross-border-compliance-pain-points.md"
+type = "text"
+title = "Cross-Border Compliance Pain Points & Halogate Market Opportunity"
