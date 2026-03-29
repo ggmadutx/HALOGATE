@@ -54,6 +54,10 @@ import {
   getComplexityColor,
   getStrengthColor,
   getRegionLabel,
+  getFrameworksForJurisdictions,
+  getOverlappingFrameworks,
+  getApplicablePathways,
+  getEdgesBetweenJurisdictions,
   type PathwaySummary,
   type JurisdictionDisplay,
   type JurisdictionRegion,
@@ -190,19 +194,27 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
   onSelectJurisdiction: (id: string) => void;
 }) {
   const nodes = [
-    { id: "US", x: 15, y: 50, color: "#3B82F6", flag: "🇺🇸", label: "US" },
-    { id: "EU", x: 85, y: 50, color: "#8B5CF6", flag: "🇪🇺", label: "EU" },
-    { id: "MU", x: 50, y: 20, color: "#10B981", flag: "🇲🇺", label: "Mauritius" },
-    { id: "ZA", x: 50, y: 80, color: "#F59E0B", flag: "🇿🇦", label: "S. Africa" },
+    { id: "US", x: 10, y: 45, color: "#3B82F6", flag: "🇺🇸", label: "US" },
+    { id: "EU", x: 90, y: 45, color: "#8B5CF6", flag: "🇪🇺", label: "EU" },
+    { id: "MU", x: 65, y: 15, color: "#10B981", flag: "🇲🇺", label: "Mauritius" },
+    { id: "ZA", x: 50, y: 85, color: "#F59E0B", flag: "🇿🇦", label: "S. Africa" },
+    { id: "KE", x: 72, y: 75, color: "#EF4444", flag: "🇰🇪", label: "Kenya" },
+    { id: "NG", x: 32, y: 20, color: "#06B6D4", flag: "🇳🇬", label: "Nigeria" },
+    { id: "RW", x: 55, y: 50, color: "#A855F7", flag: "🇷🇼", label: "Rwanda" },
   ];
 
   const edges = [
-    { from: "US", to: "MU", strength: "strong", label: "Bridge Partnership" },
-    { from: "MU", to: "EU", strength: "direct", label: "GDPR Adequacy + VAITOS" },
-    { from: "US", to: "ZA", strength: "moderate", label: "Bridge Partnership" },
-    { from: "ZA", to: "EU", strength: "moderate", label: "G20/FSB + MiCA" },
-    { from: "EU", to: "US", strength: "moderate", label: "Reg S + FinCEN" },
-    { from: "US", to: "EU", strength: "nascent", label: "Direct (MiCA hard)" },
+    { from: "US", to: "MU", strength: "strong" },
+    { from: "MU", to: "EU", strength: "direct" },
+    { from: "US", to: "ZA", strength: "moderate" },
+    { from: "ZA", to: "EU", strength: "moderate" },
+    { from: "EU", to: "US", strength: "moderate" },
+    { from: "US", to: "EU", strength: "nascent" },
+    { from: "KE", to: "EU", strength: "moderate" },
+    { from: "NG", to: "EU", strength: "moderate" },
+    { from: "NG", to: "US", strength: "moderate" },
+    { from: "ZA", to: "NG", strength: "strong" },
+    { from: "RW", to: "MU", strength: "moderate" },
   ];
 
   const strengthStyle: Record<string, string> = {
@@ -213,56 +225,68 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
   };
 
   return (
-    <div className="relative w-full aspect-[16/9] bg-muted/30 rounded-xl border overflow-hidden">
+    <div className="relative w-full aspect-[16/9] bg-muted/30 rounded-xl border overflow-hidden" data-testid="mesh-topology-diagram">
+      <div className="absolute top-2 left-2 bg-primary/10 backdrop-blur rounded-md px-2 py-1 text-[9px] font-medium text-primary border border-primary/20">
+        AFRICA BRIDGE MESH
+      </div>
       <svg viewBox="0 0 100 60" className="w-full h-full" preserveAspectRatio="xMidYMid meet">
-        {/* Draw edges */}
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="0.5" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <rect x="25%" y="8%" width="55%" height="82%" rx="3" ry="3" fill="none" stroke="#10B981" strokeWidth="0.15" strokeDasharray="1.5,1" opacity="0.4" />
+        <text x="52%" y="6%" textAnchor="middle" fontSize="1.6" fill="#10B981" opacity="0.6" fontWeight="600">AFRICA</text>
         {edges.map((edge, i) => {
           const from = nodes.find(n => n.id === edge.from)!;
           const to = nodes.find(n => n.id === edge.to)!;
-          const midX = (from.x + to.x) / 2;
-          const midY = (from.y + to.y) / 2;
           return (
             <g key={i}>
               <line
                 x1={`${from.x}%`} y1={`${from.y}%`}
                 x2={`${to.x}%`} y2={`${to.y}%`}
                 stroke={strengthStyle[edge.strength]}
-                strokeWidth="0.4"
+                strokeWidth={edge.strength === "direct" ? "0.6" : "0.35"}
                 strokeDasharray={edge.strength === "nascent" ? "1,1" : undefined}
-                opacity="0.7"
+                opacity="0.6"
               />
             </g>
           );
         })}
-        {/* Draw nodes */}
         {nodes.map(node => (
           <g
             key={node.id}
             style={{ cursor: "pointer" }}
             onClick={() => onSelectJurisdiction(node.id)}
+            data-testid={`mesh-node-${node.id}`}
           >
             <circle
               cx={`${node.x}%`}
               cy={`${node.y}%`}
-              r="4.5"
+              r={node.id === "US" || node.id === "EU" ? "5" : node.id === "MU" || node.id === "ZA" ? "4.5" : "3.8"}
               fill="white"
               stroke={node.color}
               strokeWidth="0.8"
+              filter="url(#glow)"
             />
             <text
               x={`${node.x}%`}
               y={`${node.y}%`}
               textAnchor="middle"
               dominantBaseline="middle"
-              fontSize="3.5"
+              fontSize={node.id === "US" || node.id === "EU" ? "4" : "3.2"}
             >
               {node.flag}
             </text>
             <text
               x={`${node.x}%`}
-              y={`${node.y + 7}%`}
+              y={`${node.y + (node.id === "US" || node.id === "EU" ? 8 : 7)}%`}
               textAnchor="middle"
-              fontSize="2.2"
+              fontSize="2"
               fill={node.color}
               fontWeight="600"
             >
@@ -271,10 +295,9 @@ function MeshTopologyDiagram({ onSelectJurisdiction }: {
           </g>
         ))}
       </svg>
-      {/* Legend */}
       <div className="absolute bottom-2 right-2 bg-background/80 backdrop-blur rounded-lg p-2 text-[10px] space-y-1">
         {[
-          { color: "#10B981", label: "Direct / Strong" },
+          { color: "#10B981", label: "Direct" },
           { color: "#3B82F6", label: "Strong" },
           { color: "#F59E0B", label: "Moderate" },
           { color: "#9CA3AF", label: "Nascent" },
@@ -318,6 +341,183 @@ function ValuePropositionCard({ target }: { target: "us" | "eu" | "africa" | "ha
           {vp.callToAction}
           <ChevronRight className="h-3 w-3 ml-1" />
         </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// "Where Do You Operate?" Interactive Entry (front door)
+// ---------------------------------------------------------------------------
+
+function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
+  onNavigateTab: (tab: string) => void;
+  onSelectPathway: (p: PathwaySummary) => void;
+}) {
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  const toggleJurisdiction = (id: string) => {
+    setSelectedIds(prev =>
+      prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+    );
+  };
+
+  const frameworkData = useMemo(() => getFrameworksForJurisdictions(selectedIds), [selectedIds]);
+  const overlapping = useMemo(() => getOverlappingFrameworks(selectedIds), [selectedIds]);
+  const applicablePathways = useMemo(() => getApplicablePathways(selectedIds), [selectedIds]);
+  const relevantEdges = useMemo(() => getEdgesBetweenJurisdictions(selectedIds), [selectedIds]);
+
+  const totalFrameworks = useMemo(() => {
+    const all = new Set<string>();
+    frameworkData.forEach(j => j.frameworks.forEach(f => all.add(f)));
+    return all.size;
+  }, [frameworkData]);
+
+  return (
+    <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/[0.03] to-primary/[0.08]" data-testid="card-where-operate">
+      <CardHeader className="pb-3">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <Globe2 className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-lg">Where does your company operate?</CardTitle>
+            <CardDescription className="text-sm">
+              Select every jurisdiction you operate in or plan to expand to. We'll show exactly which frameworks apply.
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {JURISDICTION_DISPLAY.map(j => {
+            const isSelected = selectedIds.includes(j.id);
+            const roleColors: Record<string, string> = {
+              primary_bridge: "border-emerald-300 dark:border-emerald-700",
+              secondary_bridge: "border-amber-300 dark:border-amber-700",
+              us_gateway: "border-blue-300 dark:border-blue-700",
+              none: "border-purple-300 dark:border-purple-700",
+            };
+            return (
+              <button
+                key={j.id}
+                onClick={() => toggleJurisdiction(j.id)}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 text-sm font-medium transition-all",
+                  isSelected
+                    ? "border-primary bg-primary/10 text-primary shadow-sm"
+                    : cn("hover:border-primary/50 text-muted-foreground hover:text-foreground bg-background", roleColors[j.bridgeRole])
+                )}
+                data-testid={`jurisdiction-toggle-${j.id}`}
+              >
+                <span className="text-lg">{j.flag}</span>
+                <span>{j.shortName}</span>
+                {isSelected && <CheckCircle2 className="h-3.5 w-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedIds.length > 0 && (
+          <div className="space-y-4 pt-2">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-xl bg-background border p-3 text-center">
+                <p className="text-2xl font-bold text-primary">{selectedIds.length}</p>
+                <p className="text-xs text-muted-foreground">Jurisdictions</p>
+              </div>
+              <div className="rounded-xl bg-background border p-3 text-center">
+                <p className="text-2xl font-bold text-amber-600">{totalFrameworks}</p>
+                <p className="text-xs text-muted-foreground">Frameworks Apply</p>
+              </div>
+              <div className="rounded-xl bg-background border p-3 text-center">
+                <p className="text-2xl font-bold text-emerald-600">{overlapping.length}</p>
+                <p className="text-xs text-muted-foreground">Shared Controls</p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {frameworkData.map(j => (
+                <div key={j.jurisdictionId} className="rounded-lg border bg-background p-3">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-base">{j.flag}</span>
+                    <span className="font-semibold text-sm">{j.jurisdictionName}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {j.frameworks.map(f => (
+                      <Badge
+                        key={f}
+                        variant="outline"
+                        className={cn(
+                          "text-xs",
+                          overlapping.includes(f) && "bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-400"
+                        )}
+                      >
+                        {f}
+                        {overlapping.includes(f) && <span className="ml-1 text-[9px]">shared</span>}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {relevantEdges.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Cross-Border Connections</h4>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {relevantEdges.map(edge => (
+                    <div key={edge.id} className="flex items-center gap-2 rounded-lg border bg-background p-2 text-xs">
+                      <div className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: getStrengthColor(edge.strength) }} />
+                      <span className="font-medium">{edge.fromName} → {edge.toName}</span>
+                      <span className="text-muted-foreground truncate">{edge.edgeType}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {applicablePathways.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Recommended Expansion Pathways</h4>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {applicablePathways.slice(0, 4).map(p => (
+                    <button
+                      key={p.id}
+                      onClick={() => { onSelectPathway(p); onNavigateTab("pathways"); }}
+                      className="text-left p-3 rounded-lg border bg-background hover:border-primary/50 hover:bg-accent/30 transition-all"
+                      data-testid={`pathway-suggestion-${p.id}`}
+                    >
+                      <p className="text-xs font-semibold mb-1">{p.name}</p>
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" /> ~{p.totalEstimatedWeeks}w
+                        </span>
+                        <Badge variant="outline" className={cn(
+                          "text-[10px] capitalize h-4",
+                          p.complexity === "low" && "text-emerald-600 border-emerald-200",
+                          p.complexity === "medium" && "text-amber-600 border-amber-200",
+                          p.complexity === "high" && "text-red-600 border-red-200",
+                        )}>
+                          {p.complexity}
+                        </Badge>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Button
+              className="w-full"
+              onClick={() => onNavigateTab("mesh")}
+              data-testid="button-explore-full-mesh"
+            >
+              <Network className="h-4 w-4 mr-2" />
+              Explore Full Jurisdiction Mesh
+              <ChevronRight className="h-4 w-4 ml-1" />
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -678,15 +878,14 @@ export default function GlobalMarketAccessPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Globe2 className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">Global Market Access</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">Jurisdiction Mapper</h1>
             <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
-              US · EU · Africa
+              40+ Jurisdictions
             </Badge>
           </div>
           <p className="text-muted-foreground text-sm max-w-2xl">
-            The three-way market connectivity mesh. US firms access EU markets via African bridge jurisdictions.
-            EU MiCA-authorised CASPs reach US distribution. African VASPs gain international standing.
-            Halogate is the compliance infrastructure connecting all three.
+            Your company crosses borders. Select where you operate — we show exactly which frameworks apply,
+            where they overlap, and the fastest path to compliance across every jurisdiction.
           </p>
         </div>
       </div>
@@ -725,8 +924,12 @@ export default function GlobalMarketAccessPage() {
 
         {/* ── Overview Tab ──────────────────────────────────────────────────── */}
         <TabsContent value="overview" className="space-y-4">
+          <WhereDoYouOperate
+            onNavigateTab={setActiveTab}
+            onSelectPathway={setSelectedPathway}
+          />
+
           <div className="grid lg:grid-cols-2 gap-6">
-            {/* Mesh diagram */}
             <div className="space-y-3">
               <h3 className="font-semibold text-sm flex items-center gap-2">
                 <Network className="h-4 w-4 text-primary" />
@@ -734,7 +937,7 @@ export default function GlobalMarketAccessPage() {
               </h3>
               <MeshTopologyDiagram onSelectJurisdiction={setSelectedJurisdiction} />
               <p className="text-xs text-muted-foreground text-center">
-                Click a jurisdiction to see details. Mauritius is the recommended bridge.
+                Click a jurisdiction to explore details. 7 jurisdictions mapped across US, EU, and Africa.
               </p>
             </div>
 
@@ -1022,17 +1225,21 @@ export default function GlobalMarketAccessPage() {
 
         {/* ── Africa Bridge Tab ─────────────────────────────────────────────── */}
         <TabsContent value="africa-bridge" className="space-y-4">
-          <div className="grid sm:grid-cols-3 gap-3 mb-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
             {[
               { label: "Mauritius", flag: "🇲🇺", role: "Primary Bridge", color: "emerald", note: "GDPR Adequate · VAITOS · IOSCO" },
-              { label: "South Africa", flag: "🇿🇦", role: "Primary Bridge", color: "amber", note: "FSCA · G20 · FSB" },
-              { label: "Kenya / Nigeria", flag: "🇰🇪🇳🇬", role: "Secondary Bridge", color: "blue", note: "CMA · SEC · Growing market" },
+              { label: "South Africa", flag: "🇿🇦", role: "Primary Bridge", color: "amber", note: "138+ CASP licences · G20 · POPIA" },
+              { label: "Kenya", flag: "🇰🇪", role: "Secondary Bridge", color: "blue", note: "VASP Act 2025 · Dual-regulator · DPA" },
+              { label: "Nigeria", flag: "🇳🇬", role: "Secondary Bridge", color: "cyan", note: "NDPA/GAID · SEC VASP · Largest market" },
+              { label: "Rwanda", flag: "🇷🇼", role: "Secondary Bridge", color: "violet", note: "KIFC · Innovation hub · Pro-business" },
             ].map(({ label, flag, role, color, note }) => (
               <Card key={label} className={cn(
                 "border-l-4",
                 color === "emerald" && "border-l-emerald-500",
                 color === "amber" && "border-l-amber-500",
                 color === "blue" && "border-l-blue-500",
+                color === "cyan" && "border-l-cyan-500",
+                color === "violet" && "border-l-violet-500",
               )}>
                 <CardContent className="pt-4 pb-4">
                   <div className="flex items-center gap-2 mb-1">

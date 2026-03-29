@@ -75,9 +75,9 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     euRelationshipNote: 'SEC-ESMA supervisory MoU. No MiCA equivalence decision. US firms need EU entity or African bridge for EU market access.',
     gdprAdequacy: false,
     fatfStatus: 'compliant',
-    strategicValue: 'Largest capital markets. Wants EU distribution via MiCA. EU CASPs want US marketing reach.',
+    strategicValue: 'Largest capital markets. Wants EU distribution via MiCA. EU CASPs want US marketing reach. GENIUS Act (2025) establishing federal stablecoin framework.',
     frameworks: ['US-SEC', 'US-FINCEN', 'US-CFTC', 'US-GENIUS', 'NY-BITLICENSE'],
-    color: '#3B82F6', // blue
+    color: '#3B82F6',
   },
   {
     id: 'EU',
@@ -87,12 +87,12 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     region: 'eu',
     bridgeRole: 'none',
     euRelationshipType: 'Home',
-    euRelationshipNote: 'MiCA CASP authorisation passports across all 27 EU member states.',
+    euRelationshipNote: 'MiCA fully in force (Dec 2024). 130+ CASP authorisations issued across 27 member states. DORA operational resilience deadline March 2026. EU AI Act phased enforcement through August 2026.',
     gdprAdequacy: true,
     fatfStatus: 'compliant',
-    strategicValue: 'MiCA is the universal connector. EU-licensed CASPs can passport across 27 states. Target market for US and African firms.',
-    frameworks: ['MiCA', 'DORA', 'GDPR'],
-    color: '#8B5CF6', // purple
+    strategicValue: 'MiCA is the universal connector. 130+ CASPs licensed. DORA ICT resilience mandatory for financial entities from March 2026. EU AI Act enforcement begins August 2026. Target market for US and African firms.',
+    frameworks: ['MiCA', 'DORA', 'GDPR', 'EU-AI-Act'],
+    color: '#8B5CF6',
   },
   {
     id: 'MU',
@@ -102,27 +102,27 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     region: 'africa',
     bridgeRole: 'primary_bridge',
     euRelationshipType: 'GDPR Adequacy + MoU',
-    euRelationshipNote: 'EU GDPR adequacy decision in force. FSC bilateral MoU with EU NCAs (AMF, BaFin, MFSA). Pursuing formal ESMA equivalence.',
+    euRelationshipNote: 'EU GDPR adequacy decision in force. FSC bilateral MoU with EU NCAs (AMF, BaFin, MFSA). ESMA equivalence negotiations advanced — formal decision expected H2 2026.',
     gdprAdequacy: true,
     fatfStatus: 'compliant',
-    strategicValue: 'PRIMARY BRIDGE: GDPR adequacy + VAITOS aligned with MiCA + IOSCO + English common law. Best path for US firms to EU.',
+    strategicValue: 'PRIMARY BRIDGE: GDPR adequacy + VAITOS aligned with MiCA + IOSCO + English common law. Best path for US firms to EU. ESMA equivalence expected H2 2026.',
     frameworks: ['MU-VAITOS', 'AML-KYC', 'TravelRule', 'GDPR'],
-    color: '#10B981', // emerald
+    color: '#10B981',
   },
   {
     id: 'ZA',
     name: 'South Africa',
-    shortName: 'South Africa',
+    shortName: 'S. Africa',
     flag: '🇿🇦',
     region: 'africa',
     bridgeRole: 'primary_bridge',
     euRelationshipType: 'MoU (G20/FSB)',
-    euRelationshipNote: 'FSCA engaged with ESMA. G20 + FSB membership provides institutional credibility. POPIA aligns with GDPR (SCCs required).',
+    euRelationshipNote: 'FSCA engaged with ESMA. G20 + FSB membership provides institutional credibility. 138+ CASP licences issued. POPIA April 2025 amendment strengthens cross-border transfer safeguards (SCCs required).',
     gdprAdequacy: false,
     fatfStatus: 'compliant',
-    strategicValue: 'Africa\'s most developed market. G20/FSB credibility with EU institutions. FATF grey list removed February 2025 — banking relationships restoring. Best for institutional-grade operators.',
+    strategicValue: 'Africa\'s most developed market. 138+ CASP licences issued by FSCA. FATF grey list removed February 2025 — banking relationships restored. POPIA April 2025 amendment aligns cross-border transfer provisions closer to GDPR Chapter V. Best for institutional-grade operators.',
     frameworks: ['ZA-FSCA', 'ZA-POPIA', 'AML-KYC', 'TravelRule'],
-    color: '#F59E0B', // amber
+    color: '#F59E0B',
   },
   {
     id: 'KE',
@@ -132,12 +132,12 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     region: 'africa',
     bridgeRole: 'secondary_bridge',
     euRelationshipType: 'MoU',
-    euRelationshipNote: 'CMA has MoUs with EU regulators. Kenya DPA 2019 mirrors GDPR. VASP Act 2025 dual-regulator mirrors EU approach.',
+    euRelationshipNote: 'CMA has MoUs with EU regulators. Kenya DPA 2019 mirrors GDPR. VASP Act 2025 introduced dual-regulator oversight (CBK + CMA). Capital Markets (Virtual Asset Service Providers) Regulations active.',
     gdprAdequacy: false,
     fatfStatus: 'compliant',
-    strategicValue: 'East Africa fintech hub. Dual-regulator VASP model mirrors EU. Growing US institutional interest.',
-    frameworks: ['KE-VASP', 'KE-DPA', 'AML-KYC'],
-    color: '#EF4444', // red
+    strategicValue: 'East Africa fintech hub. VASP Act 2025 dual-regulator (CBK + CMA) mirrors EU. Capital Markets VASP Regulations now active. ODPC actively enforcing Kenya DPA with cross-border transfer guidelines issued. Growing US institutional interest.',
+    frameworks: ['KE-VASP', 'KE-DPA', 'AML-KYC', 'TravelRule'],
+    color: '#EF4444',
   },
   {
     id: 'NG',
@@ -147,12 +147,27 @@ export const JURISDICTION_DISPLAY: JurisdictionDisplay[] = [
     region: 'africa',
     bridgeRole: 'secondary_bridge',
     euRelationshipType: 'MoU (IOSCO)',
-    euRelationshipNote: 'SEC Nigeria is IOSCO member. NDPA 2023 is GDPR-equivalent. Largest African economy.',
+    euRelationshipNote: 'SEC Nigeria is IOSCO member. NDPA 2023 (amended 2024) is GDPR-equivalent. NDPC General Application and Implementation Directive (GAID) effective September 2025. NDPC fined Meta $220M — active enforcement.',
     gdprAdequacy: false,
     fatfStatus: 'grey',
-    strategicValue: 'Africa\'s largest economy. SEC VASP licensing. NDPA GDPR-alignment. Major US diaspora investment flows. FATF grey list (Jun 2023) — remediation in progress; expected review 2026.',
-    frameworks: ['NG-SEC-VASP', 'NG-NDPA', 'AML-KYC'],
-    color: '#06B6D4', // cyan
+    strategicValue: 'Africa\'s largest economy. SEC VASP/ARIP licensing framework active. NDPC GAID (Sep 2025) provides sector-specific compliance rules. NDPC probing 1,368+ organisations for compliance. FATF grey list — mutual evaluation expected 2026.',
+    frameworks: ['NG-SEC-VASP', 'NG-NDPA', 'NG-GAID', 'AML-KYC', 'TravelRule'],
+    color: '#06B6D4',
+  },
+  {
+    id: 'RW',
+    name: 'Rwanda',
+    shortName: 'Rwanda',
+    flag: '🇷🇼',
+    region: 'africa',
+    bridgeRole: 'secondary_bridge',
+    euRelationshipType: 'MoU',
+    euRelationshipNote: 'Rwanda Finance Limited actively seeks EU regulatory partnerships. KIFC modelled on Mauritius and Singapore. Bilateral investment treaties with EU member states.',
+    gdprAdequacy: false,
+    fatfStatus: 'compliant',
+    strategicValue: 'Emerging innovation-friendly regulatory hub. Kigali International Financial Centre (KIFC) offering competitive VASP licensing. EU bilateral investment treaties. Pro-business regulatory environment.',
+    frameworks: ['RW-KIFC', 'AML-KYC', 'TravelRule'],
+    color: '#A855F7',
   },
 ];
 
@@ -221,6 +236,37 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     valueForOriginFirm: 'US institutional recognition + premium valuations as EU licensing bridge + partnership enquiries.',
     valueForTargetMarket: 'US firms gain pre-vetted, compliance-verified African bridge partners.',
     valueForHalogate: 'Revenue from both sides: African VASP compliance management + US firm compliance management.',
+    stepCount: 4,
+  },
+  {
+    id: 'NIGERIA-EU-EXPANSION',
+    name: 'Nigeria → EU via Compliance Bridge',
+    originRegion: 'africa',
+    targetMarket: 'EU (MiCA-regulated markets)',
+    bridgeJurisdictions: ['MU'],
+    totalEstimatedWeeks: 36,
+    complexity: 'high',
+    description: 'Nigerian fintech or VASP achieves NDPA/GAID compliance, partners with Mauritius FSC-licensed entity, then applies for MiCA Article 60 recognition for EU market access.',
+    rationale: 'Nigerian firms have product-market fit in Africa\'s largest market. NDPA GAID compliance + Mauritius bridge provides credible EU path. Halogate manages all three frameworks.',
+    valueForOriginFirm: 'EU market access from Africa\'s largest economy. International credibility via MiCA alignment. Premium partner valuations.',
+    valueForBridgeFirm: 'Nigerian market access + technology partnership + Halogate compliance platform.',
+    valueForTargetMarket: 'EU institutional investors gain access to Africa\'s largest fintech ecosystem via regulated, MiCA-compliant pathway.',
+    valueForHalogate: 'Manages NG (SEC/NDPA/GAID) + MU (VAITOS) + EU (MiCA/GDPR) in one platform. Revenue from cross-border corridor.',
+    stepCount: 5,
+  },
+  {
+    id: 'INTRA-AFRICA-EXPANSION',
+    name: 'Intra-Africa Multi-Jurisdiction',
+    originRegion: 'africa',
+    targetMarket: 'Pan-African (NG + ZA + KE)',
+    bridgeJurisdictions: [],
+    totalEstimatedWeeks: 16,
+    complexity: 'medium',
+    description: 'Fintech operating in one African market expands to others (e.g., Nigeria → South Africa → Kenya). Halogate maps overlapping NDPA/POPIA/Kenya DPA requirements and identifies shared controls.',
+    rationale: 'African fintechs expanding regionally face 3+ different data protection laws and VASP licensing requirements. Halogate shows exactly what overlaps and what\'s additive per market.',
+    valueForOriginFirm: 'Single platform for NDPA + POPIA + Kenya DPA. Identify shared controls that satisfy multiple frameworks. Faster expansion with pre-mapped requirements.',
+    valueForTargetMarket: 'Regulated fintech entry with proper compliance from day one.',
+    valueForHalogate: 'Multi-market subscription. Cross-framework control mapping demonstrates platform value.',
     stepCount: 4,
   },
 ];
@@ -302,6 +348,54 @@ export const MESH_EDGES: MeshEdgeDisplay[] = [
     legalBasis: 'SEC Regulation S + FinCEN MSB (31 CFR 1022)',
     notes: 'EU CASPs can serve US institutional clients + FinCEN MSB for US customer funds.',
   },
+  {
+    id: 'KE-EU-VASP',
+    fromId: 'KE',
+    toId: 'EU',
+    fromName: 'Kenya',
+    toName: 'EU',
+    edgeType: 'VASP Act → MiCA Art. 60',
+    strength: 'moderate',
+    direction: 'unidirectional',
+    legalBasis: 'Kenya VASP Act 2025 + MiCA Article 60 third-country pathway',
+    notes: 'Dual-regulator (CBK + CMA) structure mirrors EU approach. VASP Regulations active. East Africa entry + EU stepping stone.',
+  },
+  {
+    id: 'NG-EU-NDPA',
+    fromId: 'NG',
+    toId: 'EU',
+    fromName: 'Nigeria',
+    toName: 'EU',
+    edgeType: 'NDPA/GAID → GDPR alignment',
+    strength: 'moderate',
+    direction: 'unidirectional',
+    legalBasis: 'NDPA 2023 + GAID (Sep 2025) + SEC Nigeria VASP licensing',
+    notes: 'NDPA GDPR-equivalent. GAID provides sector-specific rules. SEC VASP/ARIP licensing active. Largest African crypto market by volume.',
+  },
+  {
+    id: 'NG-US-CORRIDOR',
+    fromId: 'NG',
+    toId: 'US',
+    fromName: 'Nigeria',
+    toName: 'US',
+    edgeType: 'Diaspora Investment Corridor',
+    strength: 'moderate',
+    direction: 'bidirectional',
+    legalBasis: 'IOSCO MMoU + Egmont Group (NFIU) + bilateral trade',
+    notes: 'Major diaspora investment flows. US VCs active in Nigerian fintech (Flutterwave, Interswitch). West Africa market access.',
+  },
+  {
+    id: 'ZA-NG-INTRA',
+    fromId: 'ZA',
+    toId: 'NG',
+    fromName: 'South Africa',
+    toName: 'Nigeria',
+    edgeType: 'Intra-Africa Corridor',
+    strength: 'strong',
+    direction: 'bidirectional',
+    legalBasis: 'AfCFTA + POPIA-NDPA cross-border data transfer provisions',
+    notes: 'Largest intra-Africa fintech corridor. POPIA and NDPA both GDPR-equivalent — mutual recognition pathway.',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -348,6 +442,63 @@ export function getRegionLabel(region: JurisdictionRegion): string {
     africa: 'Africa',
     global: 'Global',
   }[region];
+}
+
+export function getFrameworksForJurisdictions(ids: string[]): { jurisdictionId: string; jurisdictionName: string; flag: string; frameworks: string[] }[] {
+  return ids
+    .map(id => {
+      const j = JURISDICTION_DISPLAY.find(jd => jd.id === id);
+      if (!j) return null;
+      return { jurisdictionId: j.id, jurisdictionName: j.name, flag: j.flag, frameworks: j.frameworks };
+    })
+    .filter(Boolean) as { jurisdictionId: string; jurisdictionName: string; flag: string; frameworks: string[] }[];
+}
+
+export function getOverlappingFrameworks(ids: string[]): string[] {
+  const selected = ids.map(id => JURISDICTION_DISPLAY.find(j => j.id === id)).filter(Boolean) as JurisdictionDisplay[];
+  if (selected.length < 2) return [];
+  const frameworkSets = selected.map(j => new Set(j.frameworks));
+  const first = frameworkSets[0];
+  return [...first].filter(f => frameworkSets.every(s => s.has(f)));
+}
+
+export function getApplicablePathways(ids: string[]): PathwaySummary[] {
+  const idSet = new Set(ids);
+  const selectedRegions = new Set(
+    ids.map(id => JURISDICTION_DISPLAY.find(j => j.id === id)?.region).filter(Boolean) as JurisdictionRegion[]
+  );
+
+  return PATHWAY_SUMMARIES.filter(p => {
+    if (p.bridgeJurisdictions.some(bj => idSet.has(bj))) return true;
+
+    const originMatch = p.originRegion === 'us' ? idSet.has('US')
+      : p.originRegion === 'eu' ? idSet.has('EU')
+      : p.originRegion === 'africa' ? ids.some(id => JURISDICTION_DISPLAY.find(j => j.id === id)?.region === 'africa')
+      : false;
+
+    const targetMatch = p.targetMarket.includes('EU') ? idSet.has('EU') || selectedRegions.has('eu')
+      : p.targetMarket.includes('US') ? idSet.has('US') || selectedRegions.has('us')
+      : p.targetMarket.includes('Pan-African') || p.targetMarket.includes('Africa') ? selectedRegions.has('africa')
+      : false;
+
+    if (originMatch && targetMatch) return true;
+
+    if (p.id === 'INTRA-AFRICA-EXPANSION') {
+      const africaCount = ids.filter(id => JURISDICTION_DISPLAY.find(j => j.id === id)?.region === 'africa').length;
+      return africaCount >= 2;
+    }
+
+    if (p.id === 'NIGERIA-EU-EXPANSION') {
+      return idSet.has('NG') && (idSet.has('EU') || idSet.has('MU'));
+    }
+
+    return false;
+  });
+}
+
+export function getEdgesBetweenJurisdictions(ids: string[]): MeshEdgeDisplay[] {
+  const idSet = new Set(ids);
+  return MESH_EDGES.filter(e => idSet.has(e.fromId) || idSet.has(e.toId));
 }
 
 /** The three-way mesh value proposition */

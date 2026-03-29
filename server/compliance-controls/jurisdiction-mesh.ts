@@ -167,8 +167,8 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       notes: 'SEC-ESMA MoU; no formal crypto equivalence. EU CASPs can serve US institutional clients under Regulation S and reverse solicitation.'
     },
     bridgeRole: 'none',
-    strategicValue: 'MiCA CASP licence passports across 27 EU member states. EU is the target market for US and African firms. EU firms want US marketing reach.',
-    frameworks: ['MiCA', 'DORA', 'GDPR', 'MiFID II', 'AML-KYC', 'TravelRule'],
+    strategicValue: 'MiCA fully in force since December 2024 — 130+ CASP authorisations issued. DORA operational resilience mandatory from March 2026. EU AI Act phased enforcement through August 2026. Target market for US and African firms.',
+    frameworks: ['MiCA', 'DORA', 'GDPR', 'EU-AI-Act', 'MiFID II', 'AML-KYC', 'TravelRule'],
   },
 
   // ── Mauritius (PRIMARY BRIDGE) ────────────────────────────────────────────
@@ -209,7 +209,7 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       notes: 'FSCA is IOSCO member. US-SA bilateral trade relations. G20 membership. SEC MoU with FSCA. Most developed capital market in Africa — institutional US investors are familiar with SA financial infrastructure.'
     },
     bridgeRole: 'primary_bridge',
-    strategicValue: 'Africa\'s most developed financial market. FSCA CASP licensing aligns with MiCA Article 62 prudential requirements. US firms see South Africa as a credible, institutional-grade bridge. South African firms gain US notoriety through Halogate\'s network. G20 / FSB membership provides international standing.',
+    strategicValue: 'Africa\'s most developed financial market. 138+ CASP licences issued by FSCA. FATF grey list removed February 2025 — banking relationships restored. POPIA April 2025 amendment strengthens cross-border transfer safeguards, aligning closer to GDPR Chapter V. G20/FSB membership provides institutional standing.',
     frameworks: ['ZA-FSCA', 'ZA-POPIA', 'AML-KYC', 'TravelRule'],
   },
 
@@ -230,7 +230,7 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       notes: 'CMA is IOSCO member. FATF-compliant. Kenya is a regional fintech hub — Silicon Savannah attracts US tech investment. Bilateral trade framework with US. English common law jurisdiction.'
     },
     bridgeRole: 'secondary_bridge',
-    strategicValue: 'East Africa\'s fintech hub. Kenya VASP Act 2025 dual-regulator structure (CBK + CMA) parallels EU\'s approach. GDPR-equivalent data protection. Growing institutional interest from US and EU investors. US firms can use Kenya VASP licence as East Africa entry + stepping stone toward EU presence.',
+    strategicValue: 'East Africa\'s fintech hub. VASP Act 2025 dual-regulator (CBK + CMA) now active with Capital Markets VASP Regulations in force. ODPC actively enforcing Kenya DPA with cross-border transfer guidelines issued. Growing institutional interest from US and EU investors.',
     frameworks: ['KE-VASP', 'KE-DPA', 'AML-KYC', 'TravelRule'],
   },
 
@@ -251,8 +251,8 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       notes: 'SEC Nigeria is IOSCO member. NFIU is Egmont Group member (financial intelligence sharing). Nigeria has significant diaspora investment from US. US investors are active in Nigerian fintech (Flutterwave, Interswitch, etc.).'
     },
     bridgeRole: 'secondary_bridge',
-    strategicValue: 'Africa\'s largest economy and crypto market. Nigeria SEC VASP/ARIP licensing creates regulatory credibility. NDPA 2023 GDPR-alignment eases EU data-sharing. For US firms, Nigeria provides enormous West Africa market access. Nigerian firms listed on Halogate gain significant US institutional visibility.',
-    frameworks: ['NG-SEC-VASP', 'NG-NDPA', 'AML-KYC', 'TravelRule', 'NG-AI-Commission'],
+    strategicValue: 'Africa\'s largest economy and crypto market. SEC VASP/ARIP licensing active. NDPC General Application and Implementation Directive (GAID) effective September 2025 — sector-specific compliance rules. NDPC fined Meta $220M and probing 1,368+ organisations. FATF mutual evaluation expected 2026.',
+    frameworks: ['NG-SEC-VASP', 'NG-NDPA', 'NG-GAID', 'AML-KYC', 'TravelRule', 'NG-AI-Commission'],
   },
 
   // ── Rwanda ────────────────────────────────────────────────────────────────
@@ -273,7 +273,7 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
     },
     bridgeRole: 'secondary_bridge',
     strategicValue: 'Emerging as Africa\'s most innovation-friendly regulatory jurisdiction. KIFC offering competitive VASP licensing. EU bilateral investment treaties. Pro-business regulatory environment. Good stepping stone for firms that want a clean, emerging-market African licence.',
-    frameworks: ['AML-KYC', 'TravelRule'],
+    frameworks: ['RW-KIFC', 'AML-KYC', 'TravelRule'],
   },
 ];
 
