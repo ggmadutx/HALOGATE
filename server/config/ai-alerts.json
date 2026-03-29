@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "AI Quality Monitoring Alert Configuration",
+  "description": "Centralized configuration for AI template quality thresholds and alert notifications",
+  "version": "1.0.0",
+  "lastUpdated": "2026-01-06",
+
+  "thresholds": {
+    "description": "Quality metric thresholds that trigger alerts",
+    "rating": {
+      "min": 3.5,
+      "warning": 3.8,
+      "target": 4.0,
+      "description": "Average user rating (1-5 scale)"
+    },
+    "negativeFeedback": {
+      "max": 30,
+      "warning": 25,
+      "target": 20,
+      "description": "Percentage of ratings ≤2",
+      "unit": "percent"
+    },
+    "genericContent": {
+      "max": 30,
+      "warning": 25,
+      "target": 20,
+      "description": "Percentage of 'too_generic' feedback",
+      "unit": "percent"
+    },
+    "missingDetails": {
+      "max": 25,
+      "warning": 20,
+      "target": 15,
+      "description": "Percentage of 'missing_details' feedback",
+      "unit": "percent"
+    },
+    "cacheHitRate": {
+      "min": 40,
+      "warning": 45,
+      "target": 55,
+      "description": "Percentage of cached responses",
+      "unit": "percent"
+    },
+    "costIncrease": {
+      "max": 20,
+      "warning": 15,
+      "target": 10,
+      "description": "Cost increase compared to previous period",
+      "unit": "percent"
+    },
+    "latencyIncrease": {
+      "max": 50,
+      "warning": 40,
+      "target": 20,
+      "description": "Latency increase compared to previous period",
+      "unit": "percent"
+    },
+    "minSampleSize": {
+      "value": 100,
+      "description": "Minimum generations required for meaningful metrics"
+    }
+  },
+
+  "alerts": {
+    "description": "Alert definitions with severity levels and actions",
+    "ALERT_001": {
+      "name": "Average Rating Critically Low",
+      "severity": "critical",
+      "condition": "average_rating < thresholds.rating.min",
+      "threshold": "thresholds.rating.min",
+      "sampleSizeRequired": "thresholds.minSampleSize",
+      "message": "Average rating dropped to {current_value} (threshold: {threshold})",
+      "recommendation": "Review recent feedback for common issues. Consider reverting to previous version or implementing prompt improvements.",
+      "responseTime": "1 hour",
+      "escalation": ["pagerduty", "slack", "email"]
+    },
+    "ALERT_002": {
+      "name": "Negative Feedback Rate Critical",
+      "severity": "critical",
+      "condition": "negative_feedback_rate > thresholds.negativeFeedback.max",
+      "threshold": "thresholds.negativeFeedback.max",
+      "sampleSizeRequired": "thresholds.minSampleSize",
+      "message": "Negative feedback rate at {current_value}% (threshold: {threshold}%)",
+      "recommendation": "Analyze negative feedback for patterns. Consider A/B testing an improved version.",
+      "responseTime": "1 hour",
+      "escalation": ["pagerduty", "slack", "email"]
+    },
+    "ALERT_003": {
+      "name": "Too Generic Content High",
+      "severity": "high",
+      "condition": "too_generic_rate > thresholds.genericContent.max",
+      "threshold": "thresholds.genericContent.max",
+      "sampleSizeRequired": "thresholds.minSampleSize",
+      "message": "Too generic issues at {current_value}% (threshold: {threshold}%)",
+      "recommendation": "Enhance prompt with requirements for specific citations, concrete details, and examples.",
+      "responseTime": "4 hours",
+      "escalation": ["slack", "email"]
+    },
+    "ALERT_004": {
+      "name": "Cache Hit Rate Low",
+      "severity": "medium",
+      "condition": "cache_hit_rate < thresholds.cacheHitRate.min",
+      "threshold": "thresholds.cacheHitRate.min",
+      "sampleSizeRequired": null,
+      "message": "Cache hit rate dropped to {current_value}% (threshold: {threshold}%)",
+      "recommendation": "Review recent prompt changes that may have affected caching. Consider adjusting variable usage or cache TTL.",
+      "responseTime": "1 business day",
+      "escalation": ["slack"]
+    },
+    "ALERT_005": {
+      "name": "Cost Increase Significant",
+      "severity": "medium",
+      "condition": "cost_increase > thresholds.costIncrease.max",
+      "threshold": "thresholds.costIncrease.max",
+      "sampleSizeRequired": "thresholds.minSampleSize",
+      "message": "Cost increased {current_value}% (previous: {previous_cost} → current: {current_cost})",
+      "recommendation": "If rating improved significantly, cost increase may be acceptable. Otherwise, review prompt length and temperature settings.",
+      "responseTime": "1 business day",
+      "escalation": ["slack"]
+    },
+    "ALERT_006": {
+      "name": "Latency Increase Significant",
+      "severity": "low",
+      "condition": "latency_increase > thresholds.latencyIncrease.max",
+      "threshold": "thresholds.latencyIncrease.max",
+      "sampleSizeRequired": "thresholds.minSampleSize",
+      "message": "Latency increased {current_value}% (previous: {previous_latency}ms → current: {current_latency}ms)",
+      "recommendation": "Check OpenAI API status. If issue persists, consider reducing max_tokens or optimizing prompt length.",
+      "responseTime": "1 business day",
+      "escalation": ["slack"]
+    },
+    "ALERT_007": {
+      "name": "Declining Trend",
+      "severity": "low",
+      "condition": "trend == 'declining'",
+      "threshold": "stable",
+      "sampleSizeRequired": null,
+      "message": "Quality metrics show declining trend over past 7 days",
+      "recommendation": "Investigate recent changes. Review daily metrics to identify when decline started.",
+      "responseTime": "3 business days",
+      "escalation": ["dashboard"]
+    }
+  },
+
+  "notifications": {
+    "description": "Notification channel configuration",
+    "slack": {
+      "enabled": true,
+      "webhook": "env:SLACK_AI_QUALITY_WEBHOOK",
+      "channel": "#ai-quality-alerts",
+      "minimumSeverity": "low",
+      "rateLimit": {
+        "maxPerHour": 10,
+        "deduplicationWindow": "1 hour"
+      }
+    },
+    "email": {
+      "enabled": true,
+      "recipients": "env:AI_QUALITY_EMAIL_ALERTS",
+      "from": "AI Quality Monitor <ai-quality@company.com>",
+      "minimumSeverity": "high",
+      "rateLimit": {
+        "maxPerHour": 5,
+        "deduplicationWindow": "2 hours"
+      }
+    },
+    "pagerduty": {
+      "enabled": true,
+      "integrationKey": "env:PAGERDUTY_AI_QUALITY_KEY",
+      "minimumSeverity": "critical",
+      "rateLimit": {
+        "maxPerHour": 3,
+        "deduplicationWindow": "1 hour"
+      }
+    },
+    "dashboard": {
+      "enabled": true,
+      "url": "https://app.company.com/admin/ai-monitoring",
+      "minimumSeverity": "low"
+    }
+  },
+
+  "templateOverrides": {
+    "description": "Template-specific threshold overrides",
+    "policy_suggestion": {
+      "thresholds": {
+        "rating": {
+          "min": 3.8,
+          "description": "Higher threshold for critical policy generation"
+        },
+        "genericContent": {
+          "max": 25,
+          "description": "Stricter generic content tolerance"
+        }
+      }
+    },
+    "control_assessment": {
+      "thresholds": {
+        "rating": {
+          "min": 3.6,
+          "description": "Slightly lower threshold due to complexity"
+        }
+      },
+      "alerts": {
+        "ALERT_001": {
+          "responseTime": "30 minutes",
+          "description": "Faster response for control assessments"
+        }
+      }
+    }
+  },
+
+  "alertSuppressionRules": {
+    "description": "Rules for suppressing alerts in specific scenarios",
+    "rules": [
+      {
+        "name": "New Template Ramp-Up",
+        "condition": "template.age < 3 days AND template.total_usages < 100",
+        "suppressAlerts": ["ALERT_001", "ALERT_002", "ALERT_003"],
+        "reason": "Allow new templates to stabilize before alerting"
+      },
+      {
+        "name": "Low Traffic Templates",
+        "condition": "template.total_usages < thresholds.minSampleSize",
+        "suppressAlerts": ["ALERT_001", "ALERT_002"],
+        "reason": "Insufficient data for meaningful alerts"
+      },
+      {
+        "name": "Maintenance Window",
+        "schedule": "Saturday 02:00-04:00 UTC",
+        "suppressAlerts": ["ALERT_006"],
+        "reason": "Scheduled maintenance may cause temporary latency"
+      }
+    ]
+  },
+
+  "escalationPolicy": {
+    "description": "Escalation procedures when alerts are not acknowledged",
+    "levels": [
+      {
+        "level": 1,
+        "delay": "15 minutes",
+        "actions": ["Resend to primary on-call"],
+        "applicableSeverities": ["critical"]
+      },
+      {
+        "level": 2,
+        "delay": "30 minutes",
+        "actions": ["Escalate to AI Quality Lead"],
+        "applicableSeverities": ["critical"]
+      },
+      {
+        "level": 3,
+        "delay": "1 hour",
+        "actions": ["Escalate to Engineering Lead"],
+        "applicableSeverities": ["critical"]
+      },
+      {
+        "level": 4,
+        "delay": "2 hours",
+        "actions": ["Escalate to VP Engineering"],
+        "applicableSeverities": ["critical"]
+      }
+    ]
+  },
+
+  "healthChecks": {
+    "description": "Health check configuration for monitoring system itself",
+    "dailyQualityCheck": {
+      "schedule": "0 2 * * *",
+      "timeout": "10 minutes",
+      "alertOnFailure": true,
+      "failureEscalation": ["slack", "email"]
+    },
+    "dashboardRefresh": {
+      "schedule": "*/5 * * * *",
+      "timeout": "2 minutes",
+      "alertOnFailure": false
+    },
+    "alertDelivery": {
+      "testSchedule": "0 10 * * 1",
+      "testRecipients": ["ai-quality-oncall@company.com"],
+      "description": "Weekly test to verify alert delivery works"
+    }
+  },
+
+  "reportingSchedule": {
+    "description": "Automated reporting configuration",
+    "dailySummary": {
+      "enabled": true,
+      "schedule": "0 9 * * *",
+      "recipients": ["ai-quality@company.com"],
+      "format": "email",
+      "includeCharts": false
+    },
+    "weeklyReport": {
+      "enabled": true,
+      "schedule": "0 9 * * 1",
+      "recipients": ["ai-quality@company.com", "engineering-leads@company.com"],
+      "format": "email",
+      "includeCharts": true
+    },
+    "monthlyReport": {
+      "enabled": true,
+      "schedule": "0 9 1 * *",
+      "recipients": ["ai-quality@company.com", "vp-engineering@company.com"],
+      "format": "pdf",
+      "includeCharts": true,
+      "includeExecutiveSummary": true
+    }
+  },
+
+  "metadata": {
+    "configVersion": "1.0.0",
+    "lastModified": "2026-01-06T00:00:00Z",
+    "modifiedBy": "AI Quality Team",
+    "changeLog": [
+      {
+        "version": "1.0.0",
+        "date": "2026-01-06",
+        "changes": ["Initial configuration"],
+        "author": "AI Quality Team"
+      }
+    ],
+    "validationSchema": {
+      "url": "https://github.com/company/ai-quality-config-schema",
+      "version": "1.0.0"
+    }
+  },
+
+  "documentation": {
+    "alertRunbook": "docs/AI_QUALITY_MONITORING.md",
+    "deploymentGuide": "docs/AI_PHASE3_DEPLOYMENT_RUNBOOK.md",
+    "maintenanceProcedures": "docs/AI_MAINTENANCE_PROCEDURES.md",
+    "promptEngineeringGuide": "docs/AI_PROMPT_ENGINEERING_GUIDE.md"
+  }
+}

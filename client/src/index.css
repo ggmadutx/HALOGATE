@@ -1,0 +1,919 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::selection {
+  background-color: hsl(173 80% 40% / 0.2);
+  color: inherit;
+}
+
+.dark ::selection {
+  background-color: hsl(166 100% 70% / 0.25);
+}
+
+/* LIGHT MODE - Modern Clean SaaS (Customer Portal Default) */
+/* Brand Colors: Teal/Cyan (#64FFDA accent, 173 80% 40% primary) matching logo */
+/* Text: Charcoal (#1F2937 = 210 29% 17%) */
+:root {
+  --button-outline: rgba(0, 0, 0, 0.08);
+  --badge-outline: rgba(0, 0, 0, 0.06);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.06);
+  --background: 0 0% 100%;
+  --foreground: 210 29% 17%;
+  
+  /* Brand accent tokens - light mode (Teal/Cyan per logo) */
+  --surface-deep: 220 14% 97%;
+  --surface-deep-foreground: 210 29% 17%;
+  --surface-strong: 220 13% 93%;
+  --surface-strong-foreground: 210 29% 17%;
+  --accent-glow: 166 100% 70%;
+  --accent-warm: 38 92% 50%;
+  --accent-warm-foreground: 38 92% 98%;
+  --surface-light: 220 14% 97%;
+  --surface-light-foreground: 210 29% 17%;
+  --border: 220 13% 91%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 29% 17%;
+  --card-border: 220 14% 92%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 210 29% 17%;
+  --sidebar-border: 220 13% 90%;
+  --sidebar-primary: 173 80% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 173 60% 95%;
+  --sidebar-accent-foreground: 173 80% 30%;
+  --sidebar-ring: 173 80% 40%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 29% 17%;
+  --popover-border: 220 13% 90%;
+  --primary: 173 80% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 210 29% 17%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 13% 38%;
+  --accent: 173 60% 95%;
+  --accent-foreground: 173 80% 30%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 220 13% 90%;
+  --ring: 173 80% 40%;
+  --chart-1: 173 80% 40%;
+  --chart-2: 210 90% 55%;
+  --chart-3: 142 70% 45%;
+  --chart-4: 280 70% 50%;
+  --chart-5: 38 92% 50%;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: .5rem;
+  --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.10), 0 8px 16px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.12), 0 12px 24px rgba(0, 0, 0, 0.06);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+/* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* DARK MODE - Deep Navy with Teal/Cyan accents (matching logo) */
+.dark {
+  --button-outline: rgba(100, 255, 218, 0.15);
+  --badge-outline: rgba(100, 255, 218, 0.08);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(100, 255, 218, 0.03);
+  --elevate-2: rgba(100, 255, 218, 0.08);
+  --background: 215 60% 11%;
+  --foreground: 220 10% 92%;
+  
+  /* Brand accent tokens - dark mode (Teal/Cyan per logo) */
+  --surface-deep: 215 55% 14%;
+  --surface-deep-foreground: 220 10% 92%;
+  --surface-strong: 215 50% 18%;
+  --surface-strong-foreground: 220 10% 90%;
+  --accent-glow: 166 100% 70%;
+  --accent-warm: 42 92% 56%;
+  --accent-warm-foreground: 42 92% 10%;
+  --surface-light: 220 14% 96%;
+  --surface-light-foreground: 220 15% 20%;
+  --border: 215 40% 18%;
+  --card: 215 50% 13%;
+  --card-foreground: 220 10% 92%;
+  --card-border: 215 35% 16%;
+  --sidebar: 220 20% 8%;
+  --sidebar-foreground: 220 10% 90%;
+  --sidebar-border: 220 18% 18%;
+  --sidebar-primary: 166 100% 70%;
+  --sidebar-primary-foreground: 215 60% 11%;
+  --sidebar-accent: 173 50% 20%;
+  --sidebar-accent-foreground: 166 100% 70%;
+  --sidebar-ring: 166 100% 70%;
+  --popover: 215 55% 14%;
+  --popover-foreground: 220 10% 92%;
+  --popover-border: 215 50% 20%;
+  --primary: 166 100% 70%;
+  --primary-foreground: 215 60% 11%;
+  --secondary: 215 50% 18%;
+  --secondary-foreground: 220 10% 88%;
+  --muted: 215 50% 16%;
+  --muted-foreground: 220 10% 60%;
+  --accent: 173 50% 20%;
+  --accent-foreground: 166 100% 70%;
+  --destructive: 0 84% 55%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 215 50% 20%;
+  --ring: 166 100% 70%;
+  --chart-1: 166 100% 70%;
+  --chart-2: 210 90% 60%;
+  --chart-3: 142 70% 55%;
+  --chart-4: 280 70% 60%;
+  --chart-5: 38 92% 60%;
+  --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(100, 255, 218, 0.03);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(100, 255, 218, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(100, 255, 218, 0.04);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(100, 255, 218, 0.05);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(100, 255, 218, 0.05);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(100, 255, 218, 0.06);
+
+/* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* PARTNER PORTAL - Atlas Theme (Light Mode) */
+/* Light base with cobalt (HSL 215 80% 50%) primary */
+.partner-theme {
+  --button-outline: rgba(0, 0, 0, 0.08);
+  --badge-outline: rgba(0, 0, 0, 0.06);
+  --opaque-button-border-intensity: -6;
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.06);
+  --background: 0 0% 100%;
+  --foreground: 220 15% 20%;
+  
+  /* Partner Atlas tokens - light base + cobalt */
+  --surface-deep: 220 14% 96%;
+  --surface-deep-foreground: 220 15% 20%;
+  --surface-strong: 220 13% 91%;
+  --surface-strong-foreground: 220 15% 20%;
+  --accent-glow: 215 80% 50%;
+  --accent-warm: 45 85% 55%;
+  --accent-warm-foreground: 45 85% 15%;
+  --surface-light: 220 14% 96%;
+  --surface-light-foreground: 220 15% 20%;
+  --border: 220 13% 91%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 15% 20%;
+  --card-border: 220 13% 91%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 220 15% 20%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-primary: 215 80% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 215 80% 95%;
+  --sidebar-accent-foreground: 215 80% 35%;
+  --sidebar-ring: 215 80% 50%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 15% 20%;
+  --popover-border: 220 13% 91%;
+  --primary: 215 80% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 220 15% 20%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 13% 38%;
+  --accent: 220 14% 96%;
+  --accent-foreground: 220 15% 20%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 220 13% 91%;
+  --ring: 215 80% 50%;
+  --chart-1: 215 80% 50%;
+  --chart-2: 200 70% 45%;
+  --chart-3: 45 85% 55%;
+  --chart-4: 280 55% 50%;
+  --chart-5: 160 60% 42%;
+
+  /* Partner-specific tokens */
+  --partner-cobalt: 215 80% 50%;
+  --partner-cobalt-foreground: 0 0% 100%;
+  --partner-navy: 215 80% 35%;
+  --partner-navy-foreground: 0 0% 100%;
+  --partner-gold: 45 85% 55%;
+  --partner-gold-foreground: 45 85% 15%;
+  --partner-ivory: 0 0% 100%;
+  --partner-ivory-foreground: 220 15% 20%;
+
+  /* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* PARTNER PORTAL - Atlas Theme (Dark Mode) */
+.dark .partner-theme,
+.partner-theme.dark {
+  --button-outline: rgba(100, 160, 255, 0.18);
+  --badge-outline: rgba(100, 160, 255, 0.10);
+  --opaque-button-border-intensity: 8;
+  --elevate-1: rgba(100, 160, 255, 0.05);
+  --elevate-2: rgba(100, 160, 255, 0.12);
+  --background: 220 35% 10%;
+  --foreground: 40 15% 92%;
+  
+  /* Partner Atlas tokens - dark mode */
+  --surface-deep: 220 40% 18%;
+  --surface-deep-foreground: 40 15% 90%;
+  --surface-strong: 220 35% 25%;
+  --surface-strong-foreground: 40 20% 90%;
+  --accent-glow: 220 80% 68%;
+  --accent-warm: 38 90% 60%;
+  --accent-warm-foreground: 38 90% 12%;
+  --surface-light: 40 20% 95%;
+  --surface-light-foreground: 220 40% 15%;
+  --border: 220 30% 20%;
+  --card: 220 35% 14%;
+  --card-foreground: 40 15% 92%;
+  --card-border: 220 30% 18%;
+  --sidebar: 220 45% 12%;
+  --sidebar-foreground: 40 15% 92%;
+  --sidebar-border: 220 40% 18%;
+  --sidebar-primary: 220 80% 65%;
+  --sidebar-primary-foreground: 220 45% 12%;
+  --sidebar-accent: 220 35% 22%;
+  --sidebar-accent-foreground: 40 15% 92%;
+  --sidebar-ring: 220 80% 65%;
+  --popover: 220 40% 16%;
+  --popover-foreground: 40 15% 92%;
+  --popover-border: 220 30% 22%;
+  --primary: 220 80% 60%;
+  --primary-foreground: 220 45% 10%;
+  --secondary: 220 30% 20%;
+  --secondary-foreground: 40 15% 90%;
+  --muted: 220 25% 18%;
+  --muted-foreground: 220 15% 60%;
+  --accent: 220 40% 25%;
+  --accent-foreground: 220 80% 75%;
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 72% 98%;
+  --input: 220 25% 40%;
+  --ring: 220 80% 60%;
+  --chart-1: 220 80% 65%;
+  --chart-2: 200 70% 60%;
+  --chart-3: 38 90% 60%;
+  --chart-4: 280 60% 65%;
+  --chart-5: 160 55% 55%;
+
+  /* Partner-specific tokens - dark mode */
+  --partner-cobalt: 220 80% 60%;
+  --partner-cobalt-foreground: 220 45% 10%;
+  --partner-navy: 220 45% 12%;
+  --partner-navy-foreground: 40 15% 92%;
+  --partner-gold: 42 90% 60%;
+  --partner-gold-foreground: 42 90% 12%;
+  --partner-ivory: 40 15% 92%;
+  --partner-ivory-foreground: 220 35% 10%;
+
+  /* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* ADMIN PORTAL - Control Tower Theme (Light Mode) */
+/* Clean professional light admin with brand teal (HSL 173 80% 40%) primary */
+.admin-theme {
+  color-scheme: light;
+  --button-outline: rgba(0, 0, 0, 0.08);
+  --badge-outline: rgba(0, 0, 0, 0.06);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.06);
+  --background: 210 20% 98%;
+  --foreground: 210 29% 17%;
+
+  --surface-deep: 210 18% 95%;
+  --surface-deep-foreground: 210 29% 17%;
+  --surface-strong: 210 16% 91%;
+  --surface-strong-foreground: 210 29% 17%;
+  --accent-glow: 173 80% 40%;
+  --accent-warm: 38 92% 50%;
+  --accent-warm-foreground: 38 92% 98%;
+  --surface-light: 210 18% 95%;
+  --surface-light-foreground: 210 29% 17%;
+  --border: 210 16% 88%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 29% 17%;
+  --card-border: 210 16% 88%;
+  --sidebar: 210 20% 98%;
+  --sidebar-foreground: 210 29% 17%;
+  --sidebar-border: 210 16% 88%;
+  --sidebar-primary: 173 80% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 173 60% 93%;
+  --sidebar-accent-foreground: 173 80% 30%;
+  --sidebar-ring: 173 80% 40%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 29% 17%;
+  --popover-border: 210 16% 88%;
+  --primary: 173 80% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 18% 95%;
+  --secondary-foreground: 210 29% 17%;
+  --muted: 210 18% 95%;
+  --muted-foreground: 210 13% 42%;
+  --accent: 173 60% 93%;
+  --accent-foreground: 173 80% 30%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 210 16% 88%;
+  --ring: 173 80% 40%;
+  --chart-1: 173 80% 40%;
+  --chart-2: 210 90% 55%;
+  --chart-3: 142 70% 45%;
+  --chart-4: 280 70% 50%;
+  --chart-5: 38 92% 50%;
+
+  --admin-graphite: 210 18% 95%;
+  --admin-graphite-foreground: 210 29% 17%;
+  --admin-slate: 210 16% 88%;
+  --admin-slate-foreground: 210 29% 17%;
+  --admin-teal: 173 80% 40%;
+  --admin-teal-foreground: 0 0% 100%;
+  --admin-alert: 0 84% 60%;
+  --admin-alert-foreground: 0 0% 100%;
+
+  /* Fallback for older browsers */
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --primary-border: hsl(var(--primary));
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --secondary-border: hsl(var(--secondary));
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --muted-border: hsl(var(--muted));
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --accent-border: hsl(var(--accent));
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+
+  /* Fallback for older browsers */
+  --destructive-border: hsl(var(--destructive));
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+/* ADMIN PORTAL - Control Tower Theme (Dark Mode) */
+/* Deep navy admin with brand teal accents */
+.dark .admin-theme {
+  color-scheme: dark;
+  --button-outline: rgba(100, 255, 218, 0.15);
+  --badge-outline: rgba(100, 255, 218, 0.1);
+  --opaque-button-border-intensity: 8;
+  --elevate-1: rgba(255, 255, 255, 0.03);
+  --elevate-2: rgba(255, 255, 255, 0.06);
+  --background: 200 20% 10%;
+  --foreground: 180 15% 90%;
+
+  --surface-deep: 200 20% 7%;
+  --surface-deep-foreground: 180 15% 90%;
+  --surface-strong: 200 18% 14%;
+  --surface-strong-foreground: 180 15% 90%;
+  --accent-glow: 166 100% 70%;
+  --accent-warm: 38 92% 50%;
+  --accent-warm-foreground: 38 92% 95%;
+  --surface-light: 200 18% 14%;
+  --surface-light-foreground: 180 15% 90%;
+  --border: 200 15% 20%;
+  --card: 200 18% 12%;
+  --card-foreground: 180 15% 90%;
+  --card-border: 200 15% 20%;
+  --sidebar: 200 20% 10%;
+  --sidebar-foreground: 180 15% 90%;
+  --sidebar-border: 200 15% 20%;
+  --sidebar-primary: 173 80% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 173 60% 15%;
+  --sidebar-accent-foreground: 173 80% 80%;
+  --sidebar-ring: 173 80% 40%;
+  --popover: 200 18% 12%;
+  --popover-foreground: 180 15% 90%;
+  --popover-border: 200 15% 20%;
+  --primary: 173 80% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 200 18% 16%;
+  --secondary-foreground: 180 15% 90%;
+  --muted: 200 15% 18%;
+  --muted-foreground: 200 10% 55%;
+  --accent: 173 60% 15%;
+  --accent-foreground: 173 80% 80%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 200 15% 20%;
+  --ring: 173 80% 40%;
+  --chart-1: 173 80% 40%;
+  --chart-2: 200 65% 55%;
+  --chart-3: 142 70% 45%;
+  --chart-4: 0 65% 55%;
+  --chart-5: 280 55% 60%;
+
+  --admin-graphite: 200 18% 14%;
+  --admin-graphite-foreground: 180 15% 90%;
+  --admin-slate: 200 15% 20%;
+  --admin-slate-foreground: 180 15% 90%;
+  --admin-teal: 173 80% 40%;
+  --admin-teal-foreground: 0 0% 100%;
+  --admin-alert: 0 84% 60%;
+  --admin-alert-foreground: 0 0% 100%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/**
+ * Using the elevate system.
+ * Automatic contrast adjustment.
+ *
+ * <element className="hover-elevate" />
+ * <element className="active-elevate-2" />
+ *
+ * // Using the tailwind utility when a data attribute is "on"
+ * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
+ * // Or manually controlling the toggle state
+ * <element className="toggle-elevate toggle-elevated" />
+ *
+ * Elevation systems have to handle many states.
+ * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
+ * - toggled or not
+ * - focused or not (this is not handled with these utilities)
+ *
+ * Even without handling focused or not, this is six possible combinations that
+ * need to be distinguished from eachother visually.
+ */
+@layer utilities {
+
+  /* Hide ugly search cancel button in Chrome until we can style it properly */
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+
+  /* Safe area utilities for mobile devices with notches/dynamic islands */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .p-safe {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  /* Placeholder styling for contentEditable div */
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+
+  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
+   * buttons/badges can remove the automatic brightness adjustment on interactions
+   * and program their own. */
+  .no-default-hover-elevate {}
+
+  .no-default-active-elevate {}
+
+
+  /**
+   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
+   * This way they can stack/compound. Both will overlap the parent's borders!
+   * So borders will be automatically adjusted both on toggle, and hover/active,
+   * and they will be compounded.
+   */
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: -1;
+    /* sits behind content but above backdrop */
+  }
+
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+
+  /* Does not work on elements with overflow:hidden! */
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    /*border-radius: inherit;   match rounded corners */
+    border-radius: inherit;
+    z-index: 999;
+    /* sits in front of content */
+  }
+
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+
+  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
+
+/* Accessibility Improvements */
+
+/* Skip to content link for keyboard users */
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.skip-to-content:focus {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.75rem 1.5rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: var(--radius);
+  font-weight: 500;
+  text-decoration: none;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Enhanced focus styles for links */
+a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Better focus visibility for form inputs */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --border: 216 30% 70%;
+    --muted-foreground: 225 30% 25%;
+  }
+  
+  .dark {
+    --border: 216 40% 35%;
+    --muted-foreground: 225 20% 75%;
+  }
+}
+
+/* Custom Scrollbar Styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sidebar-specific scrollbar */
+.sidebar-scrollbar {
+  scrollbar-color: hsl(var(--sidebar-foreground) / 0.2) transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--sidebar-foreground) / 0.2);
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--sidebar-foreground) / 0.35);
+}
+
+@keyframes pulse-subtle {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px hsl(var(--primary) / 0);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
+
+@keyframes featureFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header :where(h1, .page-title) {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.page-header :where(.page-description) {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-header :where(h1, .page-title) {
+    font-size: 1.75rem;
+  }
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.3), hsl(var(--primary) / 0.6), hsl(var(--primary) / 0.3));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stat-card:hover::after {
+  opacity: 1;
+}
+
+.glass-surface {
+  background: hsl(var(--card) / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass-surface {
+  background: hsl(var(--card) / 0.6);
+}
+
+.mono-data {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
+.markdown-content h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.75rem; line-height: 1.3; }
+.markdown-content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; line-height: 1.3; }
+.markdown-content h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; line-height: 1.4; }
+.markdown-content h4 { font-size: 1rem; font-weight: 600; margin-top: 0.75rem; margin-bottom: 0.25rem; }
+.markdown-content p { margin-top: 0.5rem; margin-bottom: 0.5rem; line-height: 1.7; }
+.markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.markdown-content ol { list-style-type: decimal; padding-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.markdown-content li { margin-top: 0.25rem; margin-bottom: 0.25rem; line-height: 1.6; }
+.markdown-content li > ul, .markdown-content li > ol { margin-top: 0.125rem; margin-bottom: 0.125rem; }
+.markdown-content strong { font-weight: 600; }
+.markdown-content code { font-size: 0.875em; background: hsl(var(--muted)); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-family: ui-monospace, monospace; }
+.markdown-content pre { background: hsl(var(--muted)); padding: 0.75rem 1rem; border-radius: 0.375rem; overflow-x: auto; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.markdown-content pre code { background: none; padding: 0; }
+.markdown-content blockquote { border-left: 3px solid hsl(var(--primary)); padding-left: 1rem; margin-top: 0.5rem; margin-bottom: 0.5rem; color: hsl(var(--muted-foreground)); font-style: italic; }
+.markdown-content a { color: hsl(var(--primary)); text-decoration: underline; }
+.markdown-content hr { border-color: hsl(var(--border)); margin-top: 1rem; margin-bottom: 1rem; }
+.markdown-content table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.markdown-content th, .markdown-content td { border: 1px solid hsl(var(--border)); padding: 0.375rem 0.75rem; text-align: left; }
+.markdown-content th { font-weight: 600; background: hsl(var(--muted)); }
+.markdown-content > *:first-child { margin-top: 0; }

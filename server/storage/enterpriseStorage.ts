@@ -1,0 +1,1038 @@
+import { db } from "../db";
+import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { logger } from "../logger";
+import {
+  apiKeys,
+  apiUsageLogs,
+  certificationEvidence,
+  certificationReminders,
+  certifications,
+  diagramEdges,
+  diagramNodes,
+  diagrams,
+  evidenceControlLinks,
+  evidenceItems,
+  evidenceRequirements,
+  integrations,
+  privacyControls,
+  resellerClientSubmissions,
+  securityQuestionnaires,
+  thirdPartyVendors,
+  trustCenterCertifications,
+  trustCenterConfigs,
+  trustCenterDocuments,
+  trustCenterFaqs,
+  trustCenterPublications,
+  trustCenterSections,
+  vendorAssessments,
+  vendorQuestionnaires,
+  webhookLogs,
+  webhooks,
+  type ApiKey,
+  type ApiUsageLog,
+  type Certification,
+  type CertificationEvidence,
+  type CertificationReminder,
+  type Diagram,
+  type DiagramEdge,
+  type DiagramNode,
+  type EvidenceControlLink,
+  type EvidenceItem,
+  type EvidenceRequirement,
+  type InsertApiKey,
+  type InsertApiUsageLog,
+  type InsertCertification,
+  type InsertCertificationEvidence,
+  type InsertCertificationReminder,
+  type InsertDiagram,
+  type InsertDiagramEdge,
+  type InsertDiagramNode,
+  type InsertEvidenceControlLink,
+  type InsertEvidenceItem,
+  type InsertEvidenceRequirement,
+  type InsertIntegration,
+  type InsertSecurityQuestionnaire,
+  type InsertThirdPartyVendor,
+  type InsertTrustCenterCertification,
+  type InsertTrustCenterConfig,
+  type InsertTrustCenterDocument,
+  type InsertTrustCenterFaq,
+  type InsertTrustCenterPublication,
+  type InsertTrustCenterSection,
+  type InsertVendorAssessment,
+  type InsertVendorQuestionnaire,
+  type InsertWebhook,
+  type InsertWebhookLog,
+  type Integration,
+  type ResellerClientSubmission,
+  type SecurityQuestionnaire,
+  type ThirdPartyVendor,
+  type TrustCenterCertification,
+  type TrustCenterConfig,
+  type TrustCenterDocument,
+  type TrustCenterFaq,
+  type TrustCenterPublication,
+  type TrustCenterSection,
+  type VendorAssessment,
+  type VendorQuestionnaire,
+  type Webhook,
+  type WebhookLog,
+} from "@shared/schema";
+
+export async function getApiKeys(orgProfileId?: string): Promise<ApiKey[]> {
+  if (orgProfileId) {
+    return db.select().from(apiKeys).where(eq(apiKeys.orgProfileId, orgProfileId)).orderBy(desc(apiKeys.createdAt));
+  }
+  return db.select().from(apiKeys).orderBy(desc(apiKeys.createdAt));
+}
+
+export async function getApiKey(id: string): Promise<ApiKey | undefined> {
+  const [key] = await db.select().from(apiKeys).where(eq(apiKeys.id, id));
+  return key;
+}
+
+export async function getApiKeyByHash(keyHash: string): Promise<ApiKey | undefined> {
+  const [key] = await db.select().from(apiKeys).where(eq(apiKeys.keyHash, keyHash));
+  return key;
+}
+
+export async function createApiKey(key: Omit<InsertApiKey, 'keyHash'> & { keyHash: string }): Promise<ApiKey> {
+  const [created] = await db.insert(apiKeys).values(key).returning();
+  return created;
+}
+
+export async function updateApiKey(id: string, data: Partial<ApiKey>): Promise<ApiKey | undefined> {
+  const [updated] = await db
+    .update(apiKeys)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(apiKeys.id, id))
+    .returning();
+  return updated;
+}
+
+export async function revokeApiKey(id: string, revokedBy: string, reason?: string): Promise<ApiKey | undefined> {
+  const [updated] = await db
+    .update(apiKeys)
+    .set({
+      status: "revoked",
+      revokedAt: new Date(),
+      revokedBy,
+      revokeReason: reason,
+      updatedAt: new Date(),
+    })
+    .where(eq(apiKeys.id, id))
+    .returning();
+  return updated;
+}
+
+export async function getWebhooks(orgProfileId?: string): Promise<Webhook[]> {
+  if (orgProfileId) {
+    return db.select().from(webhooks).where(eq(webhooks.orgProfileId, orgProfileId)).orderBy(desc(webhooks.createdAt));
+  }
+  return db.select().from(webhooks).orderBy(desc(webhooks.createdAt));
+}
+
+export async function getWebhook(id: string): Promise<Webhook | undefined> {
+  const [webhook] = await db.select().from(webhooks).where(eq(webhooks.id, id));
+  return webhook;
+}
+
+export async function getWebhooksByEvent(eventType: string, orgProfileId?: string): Promise<Webhook[]> {
+  if (orgProfileId) {
+    const allWebhooks = await db.select().from(webhooks)
+      .where(and(
+        eq(webhooks.isActive, true),
+        eq(webhooks.orgProfileId, orgProfileId)
+      ));
+    return allWebhooks.filter(webhook => webhook.events?.includes(eventType));
+  }
+
+  // Platform admin or legacy call: no org filter
+  logger.debug('[Security] getWebhooksByEvent() called without orgProfileId - should only be used by platform admins');
+  const allWebhooks = await db.select().from(webhooks)
+    .where(eq(webhooks.isActive, true));
+  return allWebhooks.filter(webhook => webhook.events?.includes(eventType));
+}
+
+export async function createWebhook(webhook: InsertWebhook): Promise<Webhook> {
+  const [created] = await db.insert(webhooks).values(webhook).returning();
+  return created;
+}
+
+export async function updateWebhook(id: string, data: Partial<Webhook>): Promise<Webhook | undefined> {
+  const [updated] = await db
+    .update(webhooks)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(webhooks.id, id))
+    .returning();
+  return updated;
+}
+
+export async function deleteWebhook(id: string): Promise<void> {
+  await db.delete(webhooks).where(eq(webhooks.id, id));
+}
+
+export async function getWebhookLogs(webhookId: string, limit = 100, orgProfileId?: string): Promise<WebhookLog[]> {
+  if (orgProfileId) {
+    // Verify webhook belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: webhookLogs.id,
+      webhookId: webhookLogs.webhookId,
+      eventType: webhookLogs.eventType,
+      eventId: webhookLogs.eventId,
+      payload: webhookLogs.payload,
+      status: webhookLogs.status,
+      httpStatusCode: webhookLogs.httpStatusCode,
+      responseBody: webhookLogs.responseBody,
+      errorMessage: webhookLogs.errorMessage,
+      attemptNumber: webhookLogs.attemptNumber,
+      nextRetryAt: webhookLogs.nextRetryAt,
+      deliveredAt: webhookLogs.deliveredAt,
+      createdAt: webhookLogs.createdAt,
+    })
+      .from(webhookLogs)
+      .innerJoin(webhooks, eq(webhookLogs.webhookId, webhooks.id))
+      .where(and(
+        eq(webhookLogs.webhookId, webhookId),
+        eq(webhooks.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(webhookLogs.createdAt))
+      .limit(limit);
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getWebhookLogs() called without orgProfileId - webhook ownership not verified');
+  return db.select().from(webhookLogs)
+    .where(eq(webhookLogs.webhookId, webhookId))
+    .orderBy(desc(webhookLogs.createdAt))
+    .limit(limit);
+}
+
+export async function createWebhookLog(log: InsertWebhookLog): Promise<WebhookLog> {
+  const [created] = await db.insert(webhookLogs).values(log).returning();
+  return created;
+}
+
+export async function updateWebhookLog(id: string, data: Partial<WebhookLog>): Promise<WebhookLog | undefined> {
+  const [updated] = await db
+    .update(webhookLogs)
+    .set(data)
+    .where(eq(webhookLogs.id, id))
+    .returning();
+  return updated;
+}
+
+export async function createApiUsageLog(log: InsertApiUsageLog): Promise<ApiUsageLog> {
+  const [created] = await db.insert(apiUsageLogs).values(log).returning();
+  return created;
+}
+
+export async function updateApiUsageLog(id: string, data: Partial<ApiUsageLog>): Promise<ApiUsageLog | undefined> {
+  const [updated] = await db
+    .update(apiUsageLogs)
+    .set(data)
+    .where(eq(apiUsageLogs.id, id))
+    .returning();
+  return updated;
+}
+
+export async function getApiUsageLogs(apiKeyId: string, limit = 100, orgProfileId?: string): Promise<ApiUsageLog[]> {
+  if (orgProfileId) {
+    // Verify API key belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: apiUsageLogs.id,
+      apiKeyId: apiUsageLogs.apiKeyId,
+      endpoint: apiUsageLogs.endpoint,
+      method: apiUsageLogs.method,
+      statusCode: apiUsageLogs.statusCode,
+      responseTimeMs: apiUsageLogs.responseTimeMs,
+      ipAddress: apiUsageLogs.ipAddress,
+      userAgent: apiUsageLogs.userAgent,
+      createdAt: apiUsageLogs.createdAt,
+    })
+      .from(apiUsageLogs)
+      .innerJoin(apiKeys, eq(apiUsageLogs.apiKeyId, apiKeys.id))
+      .where(and(
+        eq(apiUsageLogs.apiKeyId, apiKeyId),
+        eq(apiKeys.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(apiUsageLogs.createdAt))
+      .limit(limit);
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getApiUsageLogs() called without orgProfileId - API key ownership not verified');
+  return db.select().from(apiUsageLogs)
+    .where(eq(apiUsageLogs.apiKeyId, apiKeyId))
+    .orderBy(desc(apiUsageLogs.createdAt))
+    .limit(limit);
+}
+
+export async function getIntegrations(): Promise<Integration[]> {
+  return db.select().from(integrations).orderBy(desc(integrations.createdAt));
+}
+
+export async function getIntegration(id: string): Promise<Integration | undefined> {
+  const [integration] = await db.select().from(integrations).where(eq(integrations.id, id));
+  return integration;
+}
+
+export async function createIntegration(data: InsertIntegration): Promise<Integration> {
+  const [integration] = await db.insert(integrations).values(data).returning();
+  return integration;
+}
+
+export async function updateIntegration(id: string, data: Partial<Integration>): Promise<Integration | undefined> {
+  const [integration] = await db.update(integrations).set({ ...data, updatedAt: new Date() }).where(eq(integrations.id, id)).returning();
+  return integration;
+}
+
+export async function deleteIntegration(id: string): Promise<void> {
+  await db.delete(integrations).where(eq(integrations.id, id));
+}
+
+export async function getSecurityQuestionnaires(): Promise<SecurityQuestionnaire[]> {
+  return db.select().from(securityQuestionnaires).orderBy(desc(securityQuestionnaires.createdAt));
+}
+
+export async function getSecurityQuestionnaire(id: number): Promise<SecurityQuestionnaire | undefined> {
+  const [questionnaire] = await db.select().from(securityQuestionnaires).where(eq(securityQuestionnaires.id, id));
+  return questionnaire;
+}
+
+export async function getSecurityQuestionnaireByOrg(orgId: string): Promise<SecurityQuestionnaire | undefined> {
+  const [questionnaire] = await db.select().from(securityQuestionnaires)
+    .where(eq(securityQuestionnaires.orgId, orgId))
+    .orderBy(desc(securityQuestionnaires.createdAt))
+    .limit(1);
+  return questionnaire;
+}
+
+export async function getSecurityQuestionnaireByUser(userId: string): Promise<SecurityQuestionnaire | undefined> {
+  const [questionnaire] = await db.select().from(securityQuestionnaires)
+    .where(eq(securityQuestionnaires.submittedBy, userId))
+    .orderBy(desc(securityQuestionnaires.createdAt))
+    .limit(1);
+  return questionnaire;
+}
+
+export async function createSecurityQuestionnaire(questionnaire: InsertSecurityQuestionnaire): Promise<SecurityQuestionnaire> {
+  const [created] = await db.insert(securityQuestionnaires).values({
+    ...(questionnaire as any),
+    startedAt: new Date(),
+  } as typeof securityQuestionnaires.$inferInsert).returning();
+  return created;
+}
+
+export async function updateSecurityQuestionnaire(id: number, data: Partial<SecurityQuestionnaire>): Promise<SecurityQuestionnaire | undefined> {
+  const [updated] = await db.update(securityQuestionnaires).set({
+    ...data,
+    updatedAt: new Date(),
+  }).where(eq(securityQuestionnaires.id, id)).returning();
+  return updated;
+}
+
+export async function deleteSecurityQuestionnaire(id: number): Promise<void> {
+  await db.delete(securityQuestionnaires).where(eq(securityQuestionnaires.id, id));
+}
+
+export async function getThirdPartyVendors(orgProfileId?: string): Promise<ThirdPartyVendor[]> {
+  if (orgProfileId) {
+    return db.select().from(thirdPartyVendors)
+      .where(eq(thirdPartyVendors.orgProfileId, orgProfileId))
+      .orderBy(desc(thirdPartyVendors.createdAt));
+  }
+  return db.select().from(thirdPartyVendors)
+    .orderBy(desc(thirdPartyVendors.createdAt));
+}
+
+export async function getThirdPartyVendor(id: string): Promise<ThirdPartyVendor | undefined> {
+  const [vendor] = await db.select().from(thirdPartyVendors)
+    .where(eq(thirdPartyVendors.id, id));
+  return vendor;
+}
+
+export async function createThirdPartyVendor(data: InsertThirdPartyVendor): Promise<ThirdPartyVendor> {
+  const [vendor] = await db.insert(thirdPartyVendors).values(data).returning();
+  return vendor;
+}
+
+export async function updateThirdPartyVendor(id: string, data: Partial<InsertThirdPartyVendor>): Promise<ThirdPartyVendor | undefined> {
+  const [vendor] = await db.update(thirdPartyVendors)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(thirdPartyVendors.id, id))
+    .returning();
+  return vendor;
+}
+
+export async function deleteThirdPartyVendor(id: string): Promise<void> {
+  await db.delete(thirdPartyVendors).where(eq(thirdPartyVendors.id, id));
+}
+
+export async function getVendorAssessments(vendorId: string, orgProfileId?: string): Promise<VendorAssessment[]> {
+  if (orgProfileId) {
+    // Verify vendor belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: vendorAssessments.id,
+      vendorId: vendorAssessments.vendorId,
+      assessmentType: vendorAssessments.assessmentType,
+      assessorId: vendorAssessments.assessorId,
+      assessmentDate: vendorAssessments.assessmentDate,
+      overallScore: vendorAssessments.overallScore,
+      dataSecurityScore: vendorAssessments.dataSecurityScore,
+      privacyComplianceScore: vendorAssessments.privacyComplianceScore,
+      contractualScore: vendorAssessments.contractualScore,
+      findings: vendorAssessments.findings,
+      recommendations: vendorAssessments.recommendations,
+      status: vendorAssessments.status,
+      nextReviewDate: vendorAssessments.nextReviewDate,
+      createdAt: vendorAssessments.createdAt,
+    })
+      .from(vendorAssessments)
+      .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+      .where(and(
+        eq(vendorAssessments.vendorId, vendorId),
+        eq(thirdPartyVendors.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(vendorAssessments.assessmentDate));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getVendorAssessments() called without orgProfileId - vendor ownership not verified');
+  return db.select().from(vendorAssessments)
+    .where(eq(vendorAssessments.vendorId, vendorId))
+    .orderBy(desc(vendorAssessments.assessmentDate));
+}
+
+export async function getVendorAssessment(id: string): Promise<VendorAssessment | undefined> {
+  const [assessment] = await db.select().from(vendorAssessments)
+    .where(eq(vendorAssessments.id, id));
+  return assessment;
+}
+
+export async function createVendorAssessment(data: InsertVendorAssessment): Promise<VendorAssessment> {
+  const [assessment] = await db.insert(vendorAssessments).values(data).returning();
+  return assessment;
+}
+
+export async function updateVendorAssessment(id: string, data: Partial<InsertVendorAssessment>): Promise<VendorAssessment | undefined> {
+  const [assessment] = await db.update(vendorAssessments)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(vendorAssessments.id, id))
+    .returning();
+  return assessment;
+}
+
+export async function deleteVendorAssessment(id: string): Promise<void> {
+  await db.delete(vendorAssessments).where(eq(vendorAssessments.id, id));
+}
+
+export async function getVendorQuestionnaires(vendorId: string, orgProfileId?: string): Promise<VendorQuestionnaire[]> {
+  if (orgProfileId) {
+    // Verify vendor belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: vendorQuestionnaires.id,
+      vendorId: vendorQuestionnaires.vendorId,
+      templateName: vendorQuestionnaires.templateName,
+      questions: vendorQuestionnaires.questions,
+      responses: vendorQuestionnaires.responses,
+      status: vendorQuestionnaires.status,
+      sentDate: vendorQuestionnaires.sentDate,
+      completedDate: vendorQuestionnaires.completedDate,
+      createdAt: vendorQuestionnaires.createdAt,
+      updatedAt: vendorQuestionnaires.updatedAt,
+    })
+      .from(vendorQuestionnaires)
+      .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
+      .where(and(
+        eq(vendorQuestionnaires.vendorId, vendorId),
+        eq(thirdPartyVendors.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(vendorQuestionnaires.createdAt));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getVendorQuestionnaires() called without orgProfileId - vendor ownership not verified');
+  return db.select().from(vendorQuestionnaires)
+    .where(eq(vendorQuestionnaires.vendorId, vendorId))
+    .orderBy(desc(vendorQuestionnaires.createdAt));
+}
+
+export async function getVendorQuestionnaire(id: string): Promise<VendorQuestionnaire | undefined> {
+  const [questionnaire] = await db.select().from(vendorQuestionnaires)
+    .where(eq(vendorQuestionnaires.id, id));
+  return questionnaire;
+}
+
+export async function createVendorQuestionnaire(data: InsertVendorQuestionnaire): Promise<VendorQuestionnaire> {
+  const [questionnaire] = await db.insert(vendorQuestionnaires).values(data).returning();
+  return questionnaire;
+}
+
+export async function updateVendorQuestionnaire(id: string, data: Partial<InsertVendorQuestionnaire>): Promise<VendorQuestionnaire | undefined> {
+  const [questionnaire] = await db.update(vendorQuestionnaires)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(vendorQuestionnaires.id, id))
+    .returning();
+  return questionnaire;
+}
+
+export async function deleteVendorQuestionnaire(id: string): Promise<void> {
+  await db.delete(vendorQuestionnaires).where(eq(vendorQuestionnaires.id, id));
+}
+
+export async function getEvidenceItems(orgProfileId?: string): Promise<EvidenceItem[]> {
+  if (orgProfileId) {
+    return db.select().from(evidenceItems)
+      .where(eq(evidenceItems.orgProfileId, orgProfileId))
+      .orderBy(desc(evidenceItems.createdAt));
+  }
+  return db.select().from(evidenceItems)
+    .orderBy(desc(evidenceItems.createdAt));
+}
+
+export async function getEvidenceItem(id: string): Promise<EvidenceItem | undefined> {
+  const [item] = await db.select().from(evidenceItems)
+    .where(eq(evidenceItems.id, id));
+  return item;
+}
+
+export async function createEvidenceItem(data: InsertEvidenceItem): Promise<EvidenceItem> {
+  const [item] = await db.insert(evidenceItems).values(data).returning();
+  return item;
+}
+
+export async function updateEvidenceItem(id: string, data: Partial<InsertEvidenceItem>): Promise<EvidenceItem | undefined> {
+  const [item] = await db.update(evidenceItems)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(evidenceItems.id, id))
+    .returning();
+  return item;
+}
+
+export async function deleteEvidenceItem(id: string): Promise<void> {
+  await db.delete(evidenceControlLinks).where(eq(evidenceControlLinks.evidenceId, id));
+  await db.delete(evidenceItems).where(eq(evidenceItems.id, id));
+}
+
+export async function getEvidenceControlLinks(evidenceId: string, orgProfileId?: string): Promise<EvidenceControlLink[]> {
+  if (orgProfileId) {
+    // Verify evidence belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: evidenceControlLinks.id,
+      evidenceId: evidenceControlLinks.evidenceId,
+      controlId: evidenceControlLinks.controlId,
+      linkType: evidenceControlLinks.linkType,
+      linkedAt: evidenceControlLinks.linkedAt,
+      linkedBy: evidenceControlLinks.linkedBy,
+      notes: evidenceControlLinks.notes,
+    })
+      .from(evidenceControlLinks)
+      .innerJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+      .where(and(
+        eq(evidenceControlLinks.evidenceId, evidenceId),
+        eq(evidenceItems.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(evidenceControlLinks.linkedAt));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getEvidenceControlLinks() called without orgProfileId - evidence ownership not verified');
+  return db.select().from(evidenceControlLinks)
+    .where(eq(evidenceControlLinks.evidenceId, evidenceId))
+    .orderBy(desc(evidenceControlLinks.linkedAt));
+}
+
+export async function getEvidenceControlLinksByControl(controlId: string, orgProfileId?: string): Promise<EvidenceControlLink[]> {
+  if (orgProfileId) {
+    // Verify control belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: evidenceControlLinks.id,
+      evidenceId: evidenceControlLinks.evidenceId,
+      controlId: evidenceControlLinks.controlId,
+      linkType: evidenceControlLinks.linkType,
+      linkedAt: evidenceControlLinks.linkedAt,
+      linkedBy: evidenceControlLinks.linkedBy,
+      notes: evidenceControlLinks.notes,
+    })
+      .from(evidenceControlLinks)
+      .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
+      .where(and(
+        eq(evidenceControlLinks.controlId, controlId),
+        eq(privacyControls.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(evidenceControlLinks.linkedAt));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getEvidenceControlLinksByControl() called without orgProfileId - control ownership not verified');
+  return db.select().from(evidenceControlLinks)
+    .where(eq(evidenceControlLinks.controlId, controlId))
+    .orderBy(desc(evidenceControlLinks.linkedAt));
+}
+
+export async function getEvidenceWithControlLinks(controlId: string, orgProfileId?: string): Promise<Array<EvidenceControlLink & { evidence: EvidenceItem | null }>> {
+  if (orgProfileId) {
+    // Verify control belongs to org and fetch evidence in single query
+    return db.select({
+      // Link fields
+      id: evidenceControlLinks.id,
+      evidenceId: evidenceControlLinks.evidenceId,
+      controlId: evidenceControlLinks.controlId,
+      linkType: evidenceControlLinks.linkType,
+      linkedAt: evidenceControlLinks.linkedAt,
+      linkedBy: evidenceControlLinks.linkedBy,
+      notes: evidenceControlLinks.notes,
+      // Evidence fields (nested as 'evidence')
+      evidence: {
+        id: evidenceItems.id,
+        orgProfileId: evidenceItems.orgProfileId,
+        title: evidenceItems.title,
+        description: evidenceItems.description,
+        fileName: evidenceItems.fileName,
+        fileUrl: evidenceItems.fileUrl,
+        fileSize: evidenceItems.fileSize,
+        mimeType: evidenceItems.mimeType,
+        uploadedBy: evidenceItems.uploadedBy,
+        uploadedAt: evidenceItems.uploadedAt,
+        documentType: evidenceItems.documentType,
+        tags: evidenceItems.tags,
+        status: evidenceItems.status,
+        reviewedBy: evidenceItems.reviewedBy,
+        reviewedAt: evidenceItems.reviewedAt,
+        expiresAt: evidenceItems.expiresAt,
+        createdAt: evidenceItems.createdAt,
+        updatedAt: evidenceItems.updatedAt,
+      }
+    } as any)
+      .from(evidenceControlLinks)
+      .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
+      .leftJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+      .where(and(
+        eq(evidenceControlLinks.controlId, controlId),
+        eq(privacyControls.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(evidenceControlLinks.linkedAt));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getEvidenceWithControlLinks() called without orgProfileId - control ownership not verified');
+  return db.select({
+    // Link fields
+    id: evidenceControlLinks.id,
+    evidenceId: evidenceControlLinks.evidenceId,
+    controlId: evidenceControlLinks.controlId,
+    linkType: evidenceControlLinks.linkType,
+    linkedAt: evidenceControlLinks.linkedAt,
+    linkedBy: evidenceControlLinks.linkedBy,
+    notes: evidenceControlLinks.notes,
+    // Evidence fields (nested as 'evidence')
+    evidence: {
+      id: evidenceItems.id,
+      orgProfileId: evidenceItems.orgProfileId,
+      title: evidenceItems.title,
+      description: evidenceItems.description,
+      fileName: evidenceItems.fileName,
+      fileUrl: evidenceItems.fileUrl,
+      fileSize: evidenceItems.fileSize,
+      mimeType: evidenceItems.mimeType,
+      uploadedBy: evidenceItems.uploadedBy,
+      uploadedAt: evidenceItems.uploadedAt,
+      documentType: evidenceItems.documentType,
+      tags: evidenceItems.tags,
+      status: evidenceItems.status,
+      reviewedBy: evidenceItems.reviewedBy,
+      reviewedAt: evidenceItems.reviewedAt,
+      expiresAt: evidenceItems.expiresAt,
+      createdAt: evidenceItems.createdAt,
+      updatedAt: evidenceItems.updatedAt,
+    }
+  } as any)
+    .from(evidenceControlLinks)
+    .leftJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+    .where(eq(evidenceControlLinks.controlId, controlId))
+    .orderBy(desc(evidenceControlLinks.linkedAt));
+}
+
+export async function createEvidenceControlLink(data: InsertEvidenceControlLink): Promise<EvidenceControlLink> {
+  const [link] = await db.insert(evidenceControlLinks).values(data).returning();
+  return link;
+}
+
+export async function deleteEvidenceControlLink(id: string): Promise<void> {
+  await db.delete(evidenceControlLinks).where(eq(evidenceControlLinks.id, id));
+}
+
+export async function getEvidenceRequirements(orgProfileId?: string): Promise<EvidenceRequirement[]> {
+  if (orgProfileId) {
+    return db.select().from(evidenceRequirements)
+      .where(eq(evidenceRequirements.orgProfileId, orgProfileId))
+      .orderBy(desc(evidenceRequirements.createdAt));
+  }
+  return db.select().from(evidenceRequirements)
+    .orderBy(desc(evidenceRequirements.createdAt));
+}
+
+export async function getEvidenceRequirement(id: string): Promise<EvidenceRequirement | undefined> {
+  const [req] = await db.select().from(evidenceRequirements)
+    .where(eq(evidenceRequirements.id, id));
+  return req;
+}
+
+export async function createEvidenceRequirement(data: InsertEvidenceRequirement): Promise<EvidenceRequirement> {
+  const [req] = await db.insert(evidenceRequirements).values(data).returning();
+  return req;
+}
+
+export async function updateEvidenceRequirement(id: string, data: Partial<InsertEvidenceRequirement>): Promise<EvidenceRequirement | undefined> {
+  const [req] = await db.update(evidenceRequirements)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(evidenceRequirements.id, id))
+    .returning();
+  return req;
+}
+
+export async function getTrustCenterSection(orgProfileId: string): Promise<TrustCenterSection | undefined> {
+  const [section] = await db.select().from(trustCenterSections)
+    .where(eq(trustCenterSections.orgProfileId, orgProfileId));
+  return section;
+}
+
+export async function upsertTrustCenterSection(data: InsertTrustCenterSection): Promise<TrustCenterSection> {
+  if (data.orgProfileId) {
+    const existing = await getTrustCenterSection(data.orgProfileId);
+    if (existing) {
+      const [updated] = await db.update(trustCenterSections)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(trustCenterSections.id, existing.id))
+        .returning();
+      return updated;
+    }
+  }
+  const [created] = await db.insert(trustCenterSections).values(data).returning();
+  return created;
+}
+
+export async function getTrustCenterCertifications(orgProfileId: string): Promise<TrustCenterCertification[]> {
+  return db.select().from(trustCenterCertifications)
+    .where(eq(trustCenterCertifications.orgProfileId, orgProfileId))
+    .orderBy(trustCenterCertifications.displayOrder);
+}
+
+export async function createTrustCenterCertification(data: InsertTrustCenterCertification): Promise<TrustCenterCertification> {
+  const [created] = await db.insert(trustCenterCertifications).values(data).returning();
+  return created;
+}
+
+export async function updateTrustCenterCertification(id: string, data: Partial<InsertTrustCenterCertification>): Promise<TrustCenterCertification | undefined> {
+  const [updated] = await db.update(trustCenterCertifications)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(trustCenterCertifications.id, id))
+    .returning();
+  return updated;
+}
+
+export async function deleteTrustCenterCertification(id: string): Promise<void> {
+  await db.delete(trustCenterCertifications).where(eq(trustCenterCertifications.id, id));
+}
+
+export async function getTrustCenterDocuments(orgProfileId: string): Promise<TrustCenterDocument[]> {
+  return db.select().from(trustCenterDocuments)
+    .where(eq(trustCenterDocuments.orgProfileId, orgProfileId))
+    .orderBy(trustCenterDocuments.displayOrder);
+}
+
+export async function createTrustCenterDocument(data: InsertTrustCenterDocument): Promise<TrustCenterDocument> {
+  const [created] = await db.insert(trustCenterDocuments).values(data).returning();
+  return created;
+}
+
+export async function updateTrustCenterDocument(id: string, data: Partial<InsertTrustCenterDocument>): Promise<TrustCenterDocument | undefined> {
+  const [updated] = await db.update(trustCenterDocuments)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(trustCenterDocuments.id, id))
+    .returning();
+  return updated;
+}
+
+export async function deleteTrustCenterDocument(id: string): Promise<void> {
+  await db.delete(trustCenterDocuments).where(eq(trustCenterDocuments.id, id));
+}
+
+export async function getTrustCenterFaqs(orgProfileId: string): Promise<TrustCenterFaq[]> {
+  return db.select().from(trustCenterFaqs)
+    .where(eq(trustCenterFaqs.orgProfileId, orgProfileId))
+    .orderBy(trustCenterFaqs.displayOrder);
+}
+
+export async function createTrustCenterFaq(data: InsertTrustCenterFaq): Promise<TrustCenterFaq> {
+  const [created] = await db.insert(trustCenterFaqs).values(data).returning();
+  return created;
+}
+
+export async function updateTrustCenterFaq(id: string, data: Partial<InsertTrustCenterFaq>): Promise<TrustCenterFaq | undefined> {
+  const [updated] = await db.update(trustCenterFaqs)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(trustCenterFaqs.id, id))
+    .returning();
+  return updated;
+}
+
+export async function deleteTrustCenterFaq(id: string): Promise<void> {
+  await db.delete(trustCenterFaqs).where(eq(trustCenterFaqs.id, id));
+}
+
+export async function getCertifications(orgProfileId: string): Promise<Certification[]> {
+  return db.select().from(certifications)
+    .where(eq(certifications.orgProfileId, orgProfileId))
+    .orderBy(desc(certifications.createdAt));
+}
+
+export async function getCertification(id: string): Promise<Certification | undefined> {
+  const [cert] = await db.select().from(certifications)
+    .where(eq(certifications.id, id));
+  return cert;
+}
+
+export async function createCertification(data: InsertCertification): Promise<Certification> {
+  const [created] = await db.insert(certifications).values(data).returning();
+  return created;
+}
+
+export async function updateCertification(id: string, data: Partial<InsertCertification>): Promise<Certification | undefined> {
+  const [updated] = await db.update(certifications)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(certifications.id, id))
+    .returning();
+  return updated;
+}
+
+export async function deleteCertification(id: string): Promise<void> {
+  await db.delete(certificationEvidence).where(eq(certificationEvidence.certificationId, id));
+  await db.delete(certificationReminders).where(eq(certificationReminders.certificationId, id));
+  await db.delete(certifications).where(eq(certifications.id, id));
+}
+
+export async function getCertificationEvidence(certificationId: string, orgProfileId?: string): Promise<CertificationEvidence[]> {
+  if (orgProfileId) {
+    // Verify certification belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: certificationEvidence.id,
+      certificationId: certificationEvidence.certificationId,
+      title: certificationEvidence.title,
+      description: certificationEvidence.description,
+      fileName: certificationEvidence.fileName,
+      fileUrl: certificationEvidence.fileUrl,
+      fileSize: certificationEvidence.fileSize,
+      uploadedBy: certificationEvidence.uploadedBy,
+      uploadedAt: certificationEvidence.uploadedAt,
+    })
+      .from(certificationEvidence)
+      .innerJoin(certifications, eq(certificationEvidence.certificationId, certifications.id))
+      .where(and(
+        eq(certificationEvidence.certificationId, certificationId),
+        eq(certifications.orgProfileId, orgProfileId)
+      ))
+      .orderBy(desc(certificationEvidence.uploadedAt));
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getCertificationEvidence() called without orgProfileId - certification ownership not verified');
+  return db.select().from(certificationEvidence)
+    .where(eq(certificationEvidence.certificationId, certificationId))
+    .orderBy(desc(certificationEvidence.uploadedAt));
+}
+
+export async function createCertificationEvidence(data: InsertCertificationEvidence): Promise<CertificationEvidence> {
+  const [created] = await db.insert(certificationEvidence).values(data).returning();
+  return created;
+}
+
+export async function deleteCertificationEvidence(id: string): Promise<void> {
+  await db.delete(certificationEvidence).where(eq(certificationEvidence.id, id));
+}
+
+export async function getCertificationReminders(certificationId: string, orgProfileId?: string): Promise<CertificationReminder[]> {
+  if (orgProfileId) {
+    // Verify certification belongs to org via JOIN for defense-in-depth
+    return db.select({
+      id: certificationReminders.id,
+      certificationId: certificationReminders.certificationId,
+      leadDays: certificationReminders.leadDays,
+      reminderDate: certificationReminders.reminderDate,
+      isSent: certificationReminders.isSent,
+      sentAt: certificationReminders.sentAt,
+      createdAt: certificationReminders.createdAt,
+    })
+      .from(certificationReminders)
+      .innerJoin(certifications, eq(certificationReminders.certificationId, certifications.id))
+      .where(and(
+        eq(certificationReminders.certificationId, certificationId),
+        eq(certifications.orgProfileId, orgProfileId)
+      ))
+      .orderBy(certificationReminders.reminderDate);
+  }
+
+  // Platform admin or legacy call: no org verification
+  logger.debug('[Security] getCertificationReminders() called without orgProfileId - certification ownership not verified');
+  return db.select().from(certificationReminders)
+    .where(eq(certificationReminders.certificationId, certificationId))
+    .orderBy(certificationReminders.reminderDate);
+}
+
+export async function createCertificationReminder(data: InsertCertificationReminder): Promise<CertificationReminder> {
+  const [created] = await db.insert(certificationReminders).values(data).returning();
+  return created;
+}
+
+export async function getUpcomingCertificationExpiries(orgProfileId: string, days: number): Promise<Certification[]> {
+  const { lte, gte } = await import("drizzle-orm");
+  const now = new Date();
+  const futureDate = new Date();
+  futureDate.setDate(futureDate.getDate() + days);
+  
+  return db.select().from(certifications)
+    .where(and(
+      eq(certifications.orgProfileId, orgProfileId),
+      gte(certifications.expiryDate, now),
+      lte(certifications.expiryDate, futureDate)
+    ))
+    .orderBy(certifications.expiryDate);
+}
+
+export async function getTrustCenterConfig(orgProfileId: string): Promise<TrustCenterConfig | undefined> {
+  const [config] = await db.select().from(trustCenterConfigs)
+    .where(eq(trustCenterConfigs.orgProfileId, orgProfileId));
+  return config;
+}
+
+export async function getTrustCenterConfigBySlug(slug: string): Promise<TrustCenterConfig | undefined> {
+  const [config] = await db.select().from(trustCenterConfigs)
+    .where(eq(trustCenterConfigs.customSlug, slug));
+  return config;
+}
+
+export async function createTrustCenterConfig(data: InsertTrustCenterConfig): Promise<TrustCenterConfig> {
+  const [config] = await db.insert(trustCenterConfigs).values(data).returning();
+  return config;
+}
+
+export async function updateTrustCenterConfig(orgProfileId: string, data: Partial<InsertTrustCenterConfig>): Promise<TrustCenterConfig | undefined> {
+  const [config] = await db.update(trustCenterConfigs)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(trustCenterConfigs.orgProfileId, orgProfileId))
+    .returning();
+  return config;
+}
+
+export async function upsertTrustCenterConfig(data: InsertTrustCenterConfig): Promise<TrustCenterConfig> {
+  const existing = await getTrustCenterConfig(data.orgProfileId);
+  if (existing) {
+    const [updated] = await db.update(trustCenterConfigs)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(trustCenterConfigs.id, existing.id))
+      .returning();
+    return updated;
+  }
+  return createTrustCenterConfig(data);
+}
+
+export async function getTrustCenterPublications(orgProfileId: string): Promise<TrustCenterPublication[]> {
+  return db.select().from(trustCenterPublications)
+    .where(eq(trustCenterPublications.orgProfileId, orgProfileId))
+    .orderBy(desc(trustCenterPublications.publishedAt));
+}
+
+export async function getActivePublication(orgProfileId: string): Promise<TrustCenterPublication | undefined> {
+  const [pub] = await db.select().from(trustCenterPublications)
+    .where(and(
+      eq(trustCenterPublications.orgProfileId, orgProfileId),
+      eq(trustCenterPublications.isActive, true)
+    ));
+  return pub;
+}
+
+export async function createTrustCenterPublication(data: InsertTrustCenterPublication): Promise<TrustCenterPublication> {
+  // Deactivate all existing publications for this org
+  await db.update(trustCenterPublications)
+    .set({ isActive: false })
+    .where(eq(trustCenterPublications.orgProfileId, data.orgProfileId));
+  
+  const [pub] = await db.insert(trustCenterPublications).values(data).returning();
+  return pub;
+}
+
+export async function getLatestPublicationVersion(orgProfileId: string): Promise<number> {
+  const [latest] = await db.select().from(trustCenterPublications)
+    .where(eq(trustCenterPublications.orgProfileId, orgProfileId))
+    .orderBy(desc(trustCenterPublications.version))
+    .limit(1);
+  return latest?.version || 0;
+}
+
+export async function getResellerClientSubmissionByOrgId(orgId: string): Promise<ResellerClientSubmission | undefined> {
+  const [submission] = await db.select().from(resellerClientSubmissions).where(eq(resellerClientSubmissions.provisionedOrgId, orgId));
+  return submission;
+}
+
+export async function getDiagrams(orgProfileId: string, type?: string): Promise<Diagram[]> {
+  const conditions = [eq(diagrams.orgProfileId, orgProfileId)];
+  if (type) {
+    conditions.push(eq(diagrams.type, type as any));
+  }
+  return await db.select().from(diagrams).where(and(...conditions)).orderBy(desc(diagrams.updatedAt));
+}
+
+export async function getDiagram(id: string, orgProfileId: string): Promise<Diagram | undefined> {
+  const [diagram] = await db.select().from(diagrams).where(and(eq(diagrams.id, id), eq(diagrams.orgProfileId, orgProfileId)));
+  return diagram;
+}
+
+export async function createDiagram(diagram: InsertDiagram): Promise<Diagram> {
+  const [created] = await db.insert(diagrams).values(diagram).returning();
+  return created;
+}
+
+export async function updateDiagram(id: string, orgProfileId: string, updates: Partial<InsertDiagram>): Promise<Diagram> {
+  const [updated] = await db.update(diagrams).set({ ...updates, updatedAt: new Date() }).where(and(eq(diagrams.id, id), eq(diagrams.orgProfileId, orgProfileId))).returning();
+  return updated;
+}
+
+export async function deleteDiagram(id: string, orgProfileId: string): Promise<void> {
+  const diagram = await getDiagram(id, orgProfileId);
+  if (diagram) {
+    await db.delete(diagramEdges).where(eq(diagramEdges.diagramId, id));
+    await db.delete(diagramNodes).where(eq(diagramNodes.diagramId, id));
+    await db.delete(diagrams).where(and(eq(diagrams.id, id), eq(diagrams.orgProfileId, orgProfileId)));
+  }
+}
+
+export async function getDiagramNodes(diagramId: string): Promise<DiagramNode[]> {
+  return await db.select().from(diagramNodes).where(eq(diagramNodes.diagramId, diagramId));
+}
+
+export async function getDiagramEdges(diagramId: string): Promise<DiagramEdge[]> {
+  return await db.select().from(diagramEdges).where(eq(diagramEdges.diagramId, diagramId));
+}
+
+export async function saveDiagramGraph(diagramId: string, orgProfileId: string, nodes: InsertDiagramNode[], edges: InsertDiagramEdge[]): Promise<{ nodes: DiagramNode[], edges: DiagramEdge[] }> {
+  const diagram = await getDiagram(diagramId, orgProfileId);
+  if (!diagram) throw new Error("Diagram not found");
+
+  await db.delete(diagramEdges).where(eq(diagramEdges.diagramId, diagramId));
+  await db.delete(diagramNodes).where(eq(diagramNodes.diagramId, diagramId));
+
+  let newNodes: DiagramNode[] = [];
+  let newEdges: DiagramEdge[] = [];
+
+  if (nodes.length > 0) {
+    newNodes = await db.insert(diagramNodes).values(nodes.map(n => ({ ...n, diagramId }))).returning();
+  }
+  if (edges.length > 0) {
+    newEdges = await db.insert(diagramEdges).values(edges.map(e => ({ ...e, diagramId }))).returning();
+  }
+
+  await db.update(diagrams).set({ updatedAt: new Date() }).where(eq(diagrams.id, diagramId));
+
+  return { nodes: newNodes, edges: newEdges };
+}

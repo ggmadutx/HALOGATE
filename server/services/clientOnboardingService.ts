@@ -1,0 +1,246 @@
+import { db } from "../db";
+import { eq, and, asc } from "drizzle-orm";
+import { logger } from "../logger";
+import { storage } from "../storage";
+import {
+  clientOnboardingChecklists,
+  type ClientOnboardingChecklist,
+} from "@shared/schema-onboarding";
+
+const ONBOARDING_STEPS = [
+  {
+    stepId: "org_profile",
+    stepTitle: "Organization Profile",
+    stepDescription: "Verify your organization name, industry, size, and headquarters location to personalize your compliance experience.",
+    category: "setup",
+    orderIndex: 1,
+    automatedAction: "Organization profile verified",
+  },
+  {
+    stepId: "regulatory_scope",
+    stepTitle: "Regulatory Scope Selection",
+    stepDescription: "Select which compliance frameworks apply to your organization (ISO 27001, DORA, MiCA, SOC 2, GDPR, etc.) and specify your operating jurisdictions.",
+    category: "compliance",
+    orderIndex: 2,
+    automatedAction: "Regulatory scope configured for compliance tracking",
+  },
+  {
+    stepId: "compliance_program",
+    stepTitle: "Compliance Program Generation",
+    stepDescription: "Auto-generate initial policies and controls based on your selected frameworks. This creates a tailored compliance program foundation.",
+    category: "compliance",
+    orderIndex: 3,
+    automatedAction: "Compliance program auto-generated with policies and controls",
+  },
+  {
+    stepId: "initial_assessment",
+    stepTitle: "Initial Risk Assessment",
+    stepDescription: "Auto-seed your risk register based on your industry profile and blockchain exposure. Identifies key risk areas to address.",
+    category: "compliance",
+    orderIndex: 4,
+    automatedAction: "Initial risk assessment populated based on industry profile",
+  },
+  {
+    stepId: "evidence_setup",
+    stepTitle: "Evidence Collection Setup",
+    stepDescription: "Configure evidence collection channels and set up your initial evidence library for audit readiness.",
+    category: "evidence",
+    orderIndex: 5,
+    automatedAction: "Evidence collection channels configured",
+  },
+  {
+    stepId: "team_setup",
+    stepTitle: "Team & Access Setup",
+    stepDescription: "Invite team members and assign compliance roles to establish your organization's governance structure.",
+    category: "team",
+    orderIndex: 6,
+    automatedAction: "Team roles and access configured",
+  },
+];
+
+const TIME_PER_STEP_MINUTES = 10;
+
+export class ClientOnboardingService {
+  async initializeOnboarding(orgProfileId: string): Promise<ClientOnboardingChecklist[]> {
+    logger.info("[ClientOnboardingService] Initializing onboarding", { orgProfileId });
+
+    const existing = await db
+      .select()
+      .from(clientOnboardingChecklists)
+      .where(eq(clientOnboardingChecklists.orgProfileId, orgProfileId));
+
+    if (existing.length > 0) {
+      logger.info("[ClientOnboardingService] Onboarding already initialized", { orgProfileId });
+      return existing;
+    }
+
+    const steps: ClientOnboardingChecklist[] = [];
+    for (const step of ONBOARDING_STEPS) {
+      const [inserted] = await db
+        .insert(clientOnboardingChecklists)
+        .values({
+          orgProfileId,
+          stepId: step.stepId,
+          stepTitle: step.stepTitle,
+          stepDescription: step.stepDescription,
+          category: step.category,
+          orderIndex: step.orderIndex,
+          status: "not_started",
+          automatedAction: step.automatedAction,
+        })
+        .returning();
+      steps.push(inserted);
+    }
+
+    logger.info("[ClientOnboardingService] Onboarding initialized with steps", {
+      orgProfileId,
+      stepCount: steps.length,
+    });
+
+    return steps;
+  }
+
+  async getChecklist(orgProfileId: string): Promise<{
+    steps: ClientOnboardingChecklist[];
+    overallProgress: number;
+    currentStep: string;
+  }> {
+    let steps = await db
+      .select()
+      .from(clientOnboardingChecklists)
+      .where(eq(clientOnboardingChecklists.orgProfileId, orgProfileId))
+      .orderBy(asc(clientOnboardingChecklists.orderIndex));
+
+    // Auto-initialize onboarding if no steps exist for this org
+    if (steps.length === 0) {
+      logger.info("[ClientOnboardingService] No steps found, auto-initializing onboarding", { orgProfileId });
+      steps = await this.initializeOnboarding(orgProfileId);
+    }
+
+    const completedOrSkipped = steps.filter(
+      (s) => s.status === "completed" || s.status === "skipped"
+    ).length;
+    const overallProgress = steps.length > 0 ? Math.round((completedOrSkipped / steps.length) * 100) : 0;
+
+    const currentStep =
+      steps.find((s) => s.status === "in_progress")?.stepId ||
+      steps.find((s) => s.status === "not_started")?.stepId ||
+      "";
+
+    return { steps, overallProgress, currentStep };
+  }
+
+  async completeStep(
+    orgProfileId: string,
+    stepId: string,
+    metadata?: any,
+    completedBy?: string
+  ): Promise<{ step: ClientOnboardingChecklist; nextStep?: string }> {
+    logger.info("[ClientOnboardingService] Completing step", { orgProfileId, stepId });
+
+    const updateValues: any = {
+      status: "completed",
+      completedAt: new Date(),
+      updatedAt: new Date(),
+    };
+    if (completedBy) updateValues.completedBy = completedBy;
+    if (metadata) updateValues.metadata = metadata;
+
+    const [updated] = await db
+      .update(clientOnboardingChecklists)
+      .set(updateValues)
+      .where(
+        and(
+          eq(clientOnboardingChecklists.orgProfileId, orgProfileId),
+          eq(clientOnboardingChecklists.stepId, stepId)
+        )
+      )
+      .returning();
+
+    if (!updated) {
+      throw new Error(`Step ${stepId} not found for org ${orgProfileId}`);
+    }
+
+    const allSteps = await db
+      .select()
+      .from(clientOnboardingChecklists)
+      .where(eq(clientOnboardingChecklists.orgProfileId, orgProfileId))
+      .orderBy(asc(clientOnboardingChecklists.orderIndex));
+
+    const nextStep = allSteps.find(
+      (s) => s.status === "not_started" || s.status === "in_progress"
+    );
+
+    const allDone = allSteps.every(
+      (s) => s.status === "completed" || s.status === "skipped"
+    );
+
+    if (allDone) {
+      const completer = completedBy || updated.completedBy || 'system';
+      logger.info("[ClientOnboardingService] All steps completed, triggering lifecycle completion", { orgProfileId, completer });
+      try {
+        await storage.completeOnboarding(orgProfileId, completer);
+        logger.info("[ClientOnboardingService] Lifecycle onboarding completion triggered successfully", { orgProfileId });
+      } catch (lcError) {
+        logger.error("[ClientOnboardingService] Lifecycle completion failed (non-blocking)", { orgProfileId, error: lcError });
+      }
+    }
+
+    logger.info("[ClientOnboardingService] Step completed", {
+      orgProfileId,
+      stepId,
+      nextStepId: nextStep?.stepId,
+      allDone,
+    });
+
+    return { step: updated, nextStep: nextStep?.stepId };
+  }
+
+  async skipStep(orgProfileId: string, stepId: string): Promise<void> {
+    logger.info("[ClientOnboardingService] Skipping step", { orgProfileId, stepId });
+
+    await db
+      .update(clientOnboardingChecklists)
+      .set({
+        status: "skipped",
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(clientOnboardingChecklists.orgProfileId, orgProfileId),
+          eq(clientOnboardingChecklists.stepId, stepId)
+        )
+      );
+  }
+
+  async getOnboardingSummary(orgProfileId: string): Promise<{
+    totalSteps: number;
+    completed: number;
+    skipped: number;
+    progress: number;
+    estimatedTimeRemaining: string;
+  }> {
+    const steps = await db
+      .select()
+      .from(clientOnboardingChecklists)
+      .where(eq(clientOnboardingChecklists.orgProfileId, orgProfileId));
+
+    const totalSteps = steps.length;
+    const completed = steps.filter((s) => s.status === "completed").length;
+    const skipped = steps.filter((s) => s.status === "skipped").length;
+    const remaining = totalSteps - completed - skipped;
+    const progress = totalSteps > 0 ? Math.round(((completed + skipped) / totalSteps) * 100) : 0;
+
+    const estimatedMinutes = remaining * TIME_PER_STEP_MINUTES;
+    const estimatedTimeRemaining =
+      estimatedMinutes === 0
+        ? "Complete"
+        : estimatedMinutes < 60
+        ? `${estimatedMinutes} minutes`
+        : `${Math.round(estimatedMinutes / 60)} hour(s)`;
+
+    return { totalSteps, completed, skipped, progress, estimatedTimeRemaining };
+  }
+}
+
+export const clientOnboardingChecklistService = new ClientOnboardingService();
