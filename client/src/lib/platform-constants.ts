@@ -5,11 +5,12 @@ export const PLATFORM_STATS = {
   blockchainNetworks: "30+",
   policyTemplates: "330+",
   industries: "8+",
+  jurisdictions: "40+",
 } as const;
 
 export const PLATFORM_STATS_DISPLAY = [
-  { number: PLATFORM_STATS.controls, label: "Pre-built controls" },
+  { number: PLATFORM_STATS.jurisdictions, label: "Jurisdictions covered" },
   { number: PLATFORM_STATS.frameworks, label: "Regulatory frameworks" },
+  { number: PLATFORM_STATS.controls, label: "Pre-built controls" },
   { number: PLATFORM_STATS.integrations, label: "Integration connectors" },
-  { number: PLATFORM_STATS.blockchainNetworks, label: "Blockchain networks" },
 ] as const;

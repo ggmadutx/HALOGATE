@@ -8,34 +8,41 @@ import chainEvidenceMeshImg from "@/assets/images/chain-evidence-mesh.png";
 import sovereignReportingImg from "@/assets/images/sovereign-reporting.png";
 import dsarAutomationImg from "@/assets/images/dsar-automation.png";
 import controlsLibraryImg from "@/assets/images/controls-library.png";
-import privacyVaultImg from "@/assets/images/privacy-vault.png";
 import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
 import {
   ArrowRight, Check, ChevronRight,
   Fingerprint, Network, FileSearch, Lock, ClipboardCheck,
   Target, BarChart3,
-  Briefcase, Gavel, ShieldCheck, Settings2,
-  Brain, Building2,
+  Briefcase, Gavel, ShieldCheck,
+  Building2,
   Trash2, Zap, Shield, Globe, Workflow,
-  LinkIcon, Search, BadgeCheck
+  Search, BadgeCheck, MapPin, Map
 } from "lucide-react";
 
 const features = [
+  {
+    id: "cross-border",
+    label: "Cross-Border Mapping",
+    icon: Globe,
+    description: `Tell us where you operate and where you're expanding. Halogate maps every applicable framework — NDPA, GDPR, MiCA, DORA, POPIA, Kenya Data Protection — and shows exactly where you stand in each jurisdiction.`,
+    bullets: ["Instant framework mapping by jurisdiction", "Africa, EU, and US coverage in one view", "See gaps the moment you enter a new market"],
+    image: controlsLibraryImg,
+  },
+  {
+    id: "controls",
+    label: "Unified Controls",
+    icon: ClipboardCheck,
+    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.`,
+    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "MiCA + GDPR + OCC + NDPA + more"],
+    image: controlsLibraryImg,
+  },
   {
     id: "chain-evidence",
     label: "Auditor-Ready Evidence",
     icon: Network,
     description: "Every compliance action generates a tamper-evident audit trail anchored to the blockchain. No more screenshot scrambles before audits.",
-    bullets: ["Tamper-evident audit trails", "No more screenshot scrambles", "Works across 30+ chains"],
+    bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence", "Immutable proof for any regulator"],
     image: chainEvidenceMeshImg,
-  },
-  {
-    id: "controls",
-    label: "Pre-Built Controls",
-    icon: ClipboardCheck,
-    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.`,
-    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "MiCA + GDPR + OCC + NDPA + more"],
-    image: controlsLibraryImg,
   },
   {
     id: "dsar",
@@ -44,14 +51,6 @@ const features = [
     description: "Find PII across every system, generate response packages automatically, and close DSARs in hours instead of weeks.",
     bullets: ["Find PII across systems", "Generate response packages", "Close requests in hours"],
     image: dsarAutomationImg,
-  },
-  {
-    id: "privacy-vault",
-    label: "Prove Deletion",
-    icon: Lock,
-    description: "Cryptographic proof that data was actually deleted. GDPR Article 17 compliance with auditor-ready deletion certificates.",
-    bullets: ["Deletion certificates", "GDPR Article 17 ready", "The hard problem, solved"],
-    image: privacyVaultImg,
   },
   {
     id: "reporting",
@@ -65,14 +64,14 @@ const features = [
 
 const personas = [
   {
-    title: "Web3 Founders",
-    subtitle: "Expand globally without compliance chaos",
-    pain: "MiCA + DORA + OCC + NDPA, all in one dashboard",
-    icon: Brain,
+    title: "Cross-Border Fintechs",
+    subtitle: "Expand into new markets without compliance chaos",
+    pain: "NDPA + GDPR + MiCA + POPIA, mapped in one dashboard",
+    icon: Globe,
   },
   {
     title: "Compliance Officers",
-    subtitle: "Multi-framework mapping made real",
+    subtitle: "Multi-jurisdiction mapping made real",
     pain: "One control, many jurisdictions. No tool switching.",
     icon: Gavel,
   },
@@ -83,15 +82,15 @@ const personas = [
     icon: ShieldCheck,
   },
   {
-    title: "Bank Innovation",
-    subtitle: "Enter digital assets with confidence",
-    pain: "OCC custody compliance mapped out",
+    title: "Digital Asset Companies",
+    subtitle: "Navigate MiCA, DORA, and OCC with confidence",
+    pain: "Crypto-specific regulations, fully mapped",
     icon: Building2,
   },
   {
     title: "Legal & Counsel",
     subtitle: "Sleep better before audits",
-    pain: "Audit trails that actually hold up",
+    pain: "Audit trails that actually hold up across borders",
     icon: Briefcase,
   },
 ];
@@ -101,20 +100,20 @@ const stats = PLATFORM_STATS_DISPLAY;
 const howItWorks = [
   {
     step: "01",
-    title: "Connect your systems",
-    description: `${PLATFORM_STATS.integrations} integrations pull evidence from your existing tools — cloud, identity, code repos, ticketing. No manual uploads.`,
-    icon: LinkIcon,
+    title: "Tell us where you operate",
+    description: "Select your jurisdictions — Nigeria, Kenya, EU, US, South Africa — and Halogate instantly maps every applicable framework to your business.",
+    icon: MapPin,
   },
   {
     step: "02",
-    title: "Map to frameworks",
-    description: "One control satisfies multiple regulations simultaneously. Map once for MiCA, GDPR, OCC, SOC 2, and NDPA — no framework switching.",
-    icon: Target,
+    title: "See what applies",
+    description: `${PLATFORM_STATS.frameworks} frameworks, ${PLATFORM_STATS.jurisdictions} jurisdictions. One control satisfies NDPA, GDPR, MiCA, POPIA, and DORA simultaneously. No duplication.`,
+    icon: Map,
   },
   {
     step: "03",
-    title: "Get audit-ready",
-    description: "Cryptographic evidence anchored on-chain. When auditors ask for proof, you have immutable trails — not screenshots.",
+    title: "Close the gaps",
+    description: "Evidence collection runs automatically across your systems. When regulators in Lagos or auditors in Frankfurt ask for proof, you have it.",
     icon: BadgeCheck,
   },
 ];
@@ -127,7 +126,7 @@ const trustSignals = [
 ];
 
 export default function LandingDatabox() {
-  const [activeFeature, setActiveFeature] = useState("chain-evidence");
+  const [activeFeature, setActiveFeature] = useState("cross-border");
   const [heroVisible, setHeroVisible] = useState(false);
   const [featureImgLoaded, setFeatureImgLoaded] = useState(false);
   const [featureImgError, setFeatureImgError] = useState(false);
@@ -143,7 +142,7 @@ export default function LandingDatabox() {
   }, [activeFeature]);
 
   useEffect(() => {
-    document.title = "Halogate | Compliance Platform for Crypto & Financial Institutions";
+    document.title = "Halogate | Cross-Border Compliance Intelligence for Regulated Companies";
 
     const setMetaTag = (property: string, content: string, isProperty = true) => {
       const attr = isProperty ? "property" : "name";
@@ -156,9 +155,9 @@ export default function LandingDatabox() {
       meta.setAttribute("content", content);
     };
 
-    setMetaTag("description", "Enterprise compliance automation for crypto companies and financial institutions. ISO 27001, SOC 2, GDPR, MiCA readiness with blockchain-anchored evidence and cryptographic proof.", false);
-    setMetaTag("og:title", "Halogate | Blockchain Compliance Platform");
-    setMetaTag("og:description", "Blockchain compliance auditor-ready. Across 75+ frameworks — MiCA, GDPR, OCC, NDPA, DORA, and more. Bitcoin-anchored evidence. Cryptographic proof of compliance.");
+    setMetaTag("description", "Cross-border compliance intelligence for regulated companies expanding across Africa, EU, and US. Map applicable frameworks — NDPA, GDPR, MiCA, DORA, POPIA — the moment you enter a new market.", false);
+    setMetaTag("og:title", "Halogate | Cross-Border Compliance Intelligence");
+    setMetaTag("og:description", "See exactly which frameworks apply when you expand across borders. NDPA, GDPR, MiCA, DORA, POPIA — mapped across 40+ jurisdictions with auditor-ready evidence.");
     setMetaTag("og:type", "website");
     setMetaTag("og:url", "https://halogate.io");
     setMetaTag("og:site_name", "Halogate");
@@ -167,8 +166,8 @@ export default function LandingDatabox() {
     setMetaTag("og:image:height", "400");
     setMetaTag("og:image:type", "image/jpeg");
     setMetaTag("twitter:card", "summary_large_image", false);
-    setMetaTag("twitter:title", "Halogate | Blockchain Compliance Platform", false);
-    setMetaTag("twitter:description", "Blockchain compliance auditor-ready. Across 75+ frameworks — MiCA, GDPR, OCC, NDPA, DORA, and more.", false);
+    setMetaTag("twitter:title", "Halogate | Cross-Border Compliance Intelligence", false);
+    setMetaTag("twitter:description", "Map applicable frameworks the moment you enter a new market. NDPA, GDPR, MiCA, DORA, POPIA — across 40+ jurisdictions.", false);
     setMetaTag("twitter:image", "https://halogate.io/halogate-logo.jpg", false);
 
     return () => { document.title = "Halogate"; };
@@ -190,16 +189,15 @@ export default function LandingDatabox() {
           }}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
-            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">FOR CRYPTO COMPANIES & REGULATED FINANCIAL INSTITUTIONS</span>
+            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">FOR REGULATED COMPANIES EXPANDING ACROSS BORDERS</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"Blockchain compliance "}
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>auditor-ready.</span>
+            {"Your company crosses borders. "}
             <br />
-            <span className="text-gray-500 dark:text-gray-400">Across every jurisdiction.</span>
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Your compliance should too.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            Get audit-ready across {PLATFORM_STATS.frameworks} frameworks — whether you're navigating MiCA, GDPR, or OCC custody requirements.
+            See exactly which frameworks apply — from NDPA to GDPR to MiCA — the moment you enter a new market. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
@@ -208,7 +206,7 @@ export default function LandingDatabox() {
               data-testid="button-hero-request-demo"
               asChild
             >
-              <Link href="/request-demo">See Where You Stand<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              <Link href="/global-market-access">Map Your Jurisdictions<ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
             <Button
               size="lg"
@@ -217,56 +215,58 @@ export default function LandingDatabox() {
               data-testid="button-mica-assessment"
               asChild
             >
-              <Link href="/mica-assessment">MiCA authorisation required? Free assessment →</Link>
+              <Link href="/mica-assessment">Expanding into the EU? Free MiCA assessment →</Link>
             </Button>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-500 mb-16">
             {"We use Halogate ourselves. "}
-            <Link href="/trust" className="text-teal-600 dark:text-teal-400 hover:underline">See our Trust Center →</Link>
+            <Link href="/trust" className="text-teal-600 dark:text-teal-400 hover:underline" data-testid="link-hero-trust-center">See our Trust Center →</Link>
           </p>
 
-          {/* Dashboard mockup */}
+          {/* Dashboard mockup — jurisdiction-focused */}
           <div className="max-w-4xl mx-auto rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.02] overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/30">
             <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-100 dark:bg-white/[0.04] border-b border-gray-200 dark:border-white/10">
               <div className="w-3 h-3 rounded-full bg-red-400/70" />
               <div className="w-3 h-3 rounded-full bg-yellow-400/70" />
               <div className="w-3 h-3 rounded-full bg-green-400/70" />
-              <span className="text-xs text-gray-400 ml-2 font-mono">halogate — compliance dashboard</span>
+              <span className="text-xs text-gray-400 ml-2 font-mono">halogate — cross-border compliance</span>
             </div>
             <div className="p-6 md:p-8 space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
-                  <div className="text-xs text-gray-500 mb-1 font-mono">Compliance Score</div>
-                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">94%</div>
-                  <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
-                    <div className="bg-teal-500 h-1.5 rounded-full" style={{ width: "94%" }} />
+                  <div className="text-xs text-gray-500 mb-1 font-mono">Active Jurisdictions</div>
+                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">6</div>
+                  <div className="flex gap-1 mt-2 flex-wrap">
+                    {["NG", "EU", "ZA", "KE"].map((j) => (
+                      <span key={j} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{j}</span>
+                    ))}
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+2</span>
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
-                  <div className="text-xs text-gray-500 mb-1 font-mono">Active Frameworks</div>
-                  <div className="text-2xl font-bold text-foreground">12</div>
+                  <div className="text-xs text-gray-500 mb-1 font-mono">Frameworks Mapped</div>
+                  <div className="text-2xl font-bold text-foreground">14</div>
                   <div className="flex gap-1 mt-2 flex-wrap">
-                    {["SOC 2", "GDPR", "MiCA"].map((f) => (
+                    {["NDPA", "GDPR", "MiCA"].map((f) => (
                       <span key={f} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{f}</span>
                     ))}
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+9</span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+11</span>
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
-                  <div className="text-xs text-gray-500 mb-1 font-mono">Evidence Anchored</div>
-                  <div className="text-2xl font-bold text-foreground">847</div>
-                  <div className="flex items-center gap-1 mt-2">
-                    <Fingerprint className="w-3 h-3 text-teal-500" />
-                    <span className="text-[9px] font-mono text-gray-500">Bitcoin-verified</span>
+                  <div className="text-xs text-gray-500 mb-1 font-mono">Overall Compliance</div>
+                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">87%</div>
+                  <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                    <div className="bg-teal-500 h-1.5 rounded-full" style={{ width: "87%" }} />
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: "Controls Mapped", value: "312/340", pct: 92 },
-                  { label: "DSARs Resolved", value: "28/30", pct: 93 },
-                  { label: "Risk Items", value: "3 open", pct: 85 },
-                  { label: "Audit Ready", value: "On track", pct: 100 },
+                  { label: "Nigeria (NDPA)", value: "92%", pct: 92 },
+                  { label: "EU (GDPR/MiCA)", value: "88%", pct: 88 },
+                  { label: "South Africa (POPIA)", value: "85%", pct: 85 },
+                  { label: "Kenya (DPA)", value: "78%", pct: 78 },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-3">
                     <div className="text-[10px] text-gray-500 font-mono mb-1">{item.label}</div>
@@ -304,10 +304,10 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Built For</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Built for the people who do the work
+              Built for companies that operate across borders
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              Whether you're a Web3 founder or a bank compliance officer, Halogate fits your workflow.
+              Whether you're a fintech expanding into Africa or a crypto company navigating MiCA, Halogate maps the path.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -339,7 +339,7 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">How It Works</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              From zero to audit-ready
+              From new market to audit-ready
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
               Three steps. No consultants required.
@@ -384,7 +384,7 @@ export default function LandingDatabox() {
               Everything you need. Nothing you don't.
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              Five core capabilities that replace the spreadsheet scramble before every audit.
+              Cross-border compliance mapping, unified controls, and auditor-ready evidence — in one platform.
             </p>
           </div>
 
@@ -466,38 +466,61 @@ export default function LandingDatabox() {
               Try before you buy. No signup required.
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-pii-scanner">
-              <CardContent className="p-6 flex items-start gap-4">
-                <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
-                  <Search className="w-5 h-5 text-teal-500" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-foreground">PII Scanner</h3>
-                    <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+          <div className="grid md:grid-cols-3 gap-6">
+            <Card className="border-amber-500/30 dark:border-amber-500/20 bg-white dark:bg-white/[0.02] hover:border-amber-500/50 transition-all" data-testid="card-tool-jurisdiction-mapper">
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 flex-shrink-0">
+                    <Globe className="w-5 h-5 text-amber-500" />
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Paste any text and see what we catch. SSNs, credit cards, PHI, emails — all detected in milliseconds. No data stored.</p>
-                  <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-pii-scanner">
-                    <Link href="/free-scanner">Try PII Scanner<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
-                  </Button>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">Jurisdiction Mapper</h3>
+                      <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Tell us where you operate. See every applicable framework instantly — NDPA, GDPR, MiCA, POPIA, and more.</p>
+                    <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-white border-0" asChild data-testid="button-tool-jurisdiction-mapper">
+                      <Link href="/global-market-access">Map Your Jurisdictions<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-pii-scanner">
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
+                    <Search className="w-5 h-5 text-teal-500" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">PII Scanner</h3>
+                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Paste any text and see what we catch. SSNs, credit cards, PHI, emails — all detected in milliseconds.</p>
+                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-pii-scanner">
+                      <Link href="/free-scanner">Try PII Scanner<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
             <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-proof-verifier">
-              <CardContent className="p-6 flex items-start gap-4">
-                <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
-                  <Fingerprint className="w-5 h-5 text-teal-500" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-foreground">Proof Verifier</h3>
-                    <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
+                    <Fingerprint className="w-5 h-5 text-teal-500" />
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Independently verify any cryptographic proof. No trust required — just math. RFC 3161 timestamps and SHA-256 verification.</p>
-                  <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-proof-verifier">
-                    <Link href="/verify">Try Proof Verifier<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
-                  </Button>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">Proof Verifier</h3>
+                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Independently verify any cryptographic proof. No trust required — just math.</p>
+                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-proof-verifier">
+                      <Link href="/verify">Try Proof Verifier<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -513,31 +536,31 @@ export default function LandingDatabox() {
               <div className="grid md:grid-cols-[1fr_auto] gap-10 items-center">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 mb-6">
-                    <span className="text-xs font-mono font-medium text-purple-300 uppercase tracking-wider">Our Unfair Advantage</span>
+                    <span className="text-xs font-mono font-medium text-purple-300 uppercase tracking-wider">Technical Differentiator</span>
                   </div>
                   <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-                    Blockchain is forever.<br />GDPR demands deletion.
+                    Immutable evidence.<br />Provable deletion.
                   </h2>
                   <p className="text-gray-300 mb-8 text-lg">
-                    We solved both.
+                    Every jurisdiction demands proof. We anchor it to the blockchain.
                   </p>
                   <ul className="space-y-4 mb-8">
                     <li className="flex items-start gap-3">
                       <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">Cryptographic proof of deletion — not just "trust us"</span>
+                      <span className="text-gray-200">Bitcoin-anchored evidence trails for every compliance action</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">Auditor-ready deletion certificates that hold up</span>
+                      <span className="text-gray-200">Cryptographic proof of deletion — GDPR Art. 17 and NDPA compliant</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">GDPR Article 17 + blockchain, fully reconciled</span>
+                      <span className="text-gray-200">Auditor-ready certificates that hold up in Lagos, Frankfurt, or New York</span>
                     </li>
                   </ul>
                   <p className="text-sm text-purple-200/70">
                     {"Want to see it work? "}
-                    <Link href="/demos" className="text-purple-300 hover:text-purple-100 underline underline-offset-2">Try the live demo</Link>
+                    <Link href="/demos" className="text-purple-300 hover:text-purple-100 underline underline-offset-2" data-testid="link-differentiator-demo">Try the live demo</Link>
                   </p>
                 </div>
                 <div className="hidden md:flex flex-col items-center text-center gap-6">
@@ -630,10 +653,10 @@ export default function LandingDatabox() {
       <section className="py-28 px-6 relative z-10" aria-label="Call to action" data-testid="section-cta">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-            See where you stand
+            Where does your company operate?
           </h2>
           <p className="text-gray-600 dark:text-gray-400 text-lg mb-10 max-w-xl mx-auto">
-            Take our gap assessment. Five minutes. No commitment. Find out exactly where your compliance gaps are.
+            Tell us your jurisdictions. Five minutes. No commitment. See exactly which frameworks apply and where your gaps are.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
@@ -650,7 +673,7 @@ export default function LandingDatabox() {
               data-testid="button-cta-demos"
               asChild
             >
-              <Link href="/demos">Explore Live Demos</Link>
+              <Link href="/global-market-access">Explore Jurisdiction Mapper</Link>
             </Button>
           </div>
         </div>
