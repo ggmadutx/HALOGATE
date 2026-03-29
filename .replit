@@ -33,7 +33,7 @@ externalPort = 4200
 PORT = "5000"
 
 [deployment]
-deploymentTarget = "autoscale"
+deploymentTarget = "vm"
 run = ["node", "--max-old-space-size=2048", "--optimize-for-size", "dist/index.cjs"]
 build = ["bash", "-c", "node --max-old-space-size=2048 script/build.cjs"]
 
