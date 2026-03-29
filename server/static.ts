@@ -8,11 +8,10 @@ export function serveStatic(app: Express) {
   logger.info("[Static] __dirname:", __dirname);
   logger.info("[Static] process.cwd():", process.cwd());
   
-  // Try multiple paths for the public directory (handles different deployment environments)
   const possiblePaths = [
-    path.resolve(__dirname, "public"),           // Standard: dist/public from dist/index.mjs
-    path.resolve(process.cwd(), "dist/public"),  // AWS App Runner: /app/dist/public
-    path.resolve(process.cwd(), "public"),       // Fallback: /app/public
+    path.resolve(__dirname, "public"),
+    path.resolve(process.cwd(), "dist/public"),
+    path.resolve(process.cwd(), "public"),
   ];
   
   let distPath: string | null = null;
@@ -24,7 +23,7 @@ export function serveStatic(app: Express) {
     
     if (exists && hasIndex) {
       distPath = tryPath;
-      logger.info(`[Static] ✓ Using static files from: ${distPath}`);
+      logger.info(`[Static] Using static files from: ${distPath}`);
       break;
     }
   }
@@ -32,7 +31,6 @@ export function serveStatic(app: Express) {
   if (!distPath) {
     logger.error("[Static] Could not find public directory with index.html");
     logger.error("[Static] Tried paths:", possiblePaths);
-    // List directory contents for debugging
     try {
       const cwd = process.cwd();
       logger.error("[Static] Contents of", cwd, ":", fs.readdirSync(cwd));
@@ -48,10 +46,11 @@ export function serveStatic(app: Express) {
     );
   }
 
+  const indexHtml = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+
   app.use(express.static(distPath));
 
-  // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath!, "index.html"));
+    res.type("html").send(indexHtml);
   });
 }

@@ -105,7 +105,9 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net`,
+      isDev
+        ? `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net`
+        : `script-src 'self' 'nonce-${nonce}' https://cdn.jsdelivr.net`,
       `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https: blob:",
@@ -149,7 +151,7 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   }
 
   // HSTS - force HTTPS (production only to avoid HTTPS lock-in in development)
-  if (process.env.NODE_ENV === 'production' || process.env.REPL_SLUG) {
+  if (!isDev) {
     res.setHeader(
       'Strict-Transport-Security',
       'max-age=31536000; includeSubDomains; preload'
