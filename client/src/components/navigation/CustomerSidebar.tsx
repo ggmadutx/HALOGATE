@@ -115,8 +115,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
       { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
-      { id: "guidance-center", title: "Guidance Center", href: "/guidance-center", icon: Gauge },
-      { id: "readiness-paths", title: "Readiness Paths", href: "/readiness-paths", icon: Compass },
+      { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Zap },
       { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Gauge, badge: "New" },
       { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
       { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },

@@ -30,6 +30,7 @@ const Playbooks = lazy(() => import("@/pages/compliance/Playbooks"));
 
 const ComplianceProcesses = lazy(() => import("@/pages/compliance/ComplianceProcesses"));
 const UnifiedProgress = lazy(() => import("@/pages/compliance/UnifiedProgress"));
+const ComplianceAutopilotPage = lazy(() => import("@/pages/compliance/ComplianceAutopilotPage"));
 const AutomationHub = lazy(() => import("@/pages/operations/AutomationHub"));
 const AutomationStudio = lazy(() => import("@/pages/operations/AutomationStudio"));
 const AutonomousAgents = lazy(() => import("@/pages/operations/AutonomousAgents"));
@@ -250,7 +251,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/access-reviews", component: AccessReviews, category: "authenticated", requiresAuth: true },
   { path: "/implementation-playbook", component: ImplementationPlaybook, category: "authenticated", requiresAuth: true },
   { path: "/playbooks", component: Playbooks, category: "authenticated", requiresAuth: true },
-  { path: "/readiness-paths", component: ReadinessPathsPage, category: "authenticated", requiresAuth: true },
+  { path: "/compliance-autopilot", component: ComplianceAutopilotPage, category: "authenticated", requiresAuth: true },
+  { path: "/readiness-paths", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/compliance-autopilot" },
   { path: "/compliance-processes", component: ComplianceProcesses, category: "authenticated", requiresAuth: true },
   { path: "/diagrams", component: DiagramEditor, category: "authenticated", requiresAuth: true },
   { path: "/diagrams/:id", component: DiagramEditor, category: "authenticated", requiresAuth: true },
@@ -449,7 +451,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/billing-settings", component: BillingSettings, category: "authenticated", requiresAuth: true },
   { path: "/invoices", component: Invoices, category: "authenticated", requiresAuth: true },
   { path: "/invoices/:id", component: InvoiceDetail, category: "authenticated", requiresAuth: true },
-  { path: "/guidance-center", component: GuidanceCenter, category: "authenticated", requiresAuth: true },
+  { path: "/guidance-center", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/compliance-autopilot" },
   { path: "/support", component: SupportTickets, category: "authenticated", requiresAuth: true },
   { path: "/attestations", component: AttestationMarketplace, category: "authenticated", requiresAuth: true },
   { path: "/cookie-governance", component: CookieProfiling, category: "authenticated", requiresAuth: true },
