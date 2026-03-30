@@ -411,8 +411,9 @@ const typeConfig = {
  color: "bg-green-500/10 text-green-500 border-green-500/20"}};
 
 export default function Insights() {
- const featuredInsight = insights.find((i) => i.featured);
- const otherInsights = insights.filter((i) => !i.featured);
+ const whitepapers = insights.filter((i) => i.type === 'whitepaper');
+ const featuredWhitepapers = whitepapers.filter((i) => i.featured);
+ const otherWhitepapers = whitepapers.filter((i) => !i.featured);
 
  useEffect(() => {
  document.title = "Insights | Halogate - Privacy Compliance Research";
@@ -445,32 +446,83 @@ export default function Insights() {
  </Badge> <h1 className="text-4xl md:text-5xl font-bold mb-6" data-testid="text-page-title"> Insights
  </h1> <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-2"> Your Compliance Program is a Liability, Not an Asset
  </p> <p className="text-base text-gray-500 dark:text-gray-500 max-w-xl mx-auto"> Research-backed investigations into why traditional compliance fails and how cryptographic proof changes the game.
- </p> </div> {/* Featured Insight */}
- {featuredInsight && (
- <div className="mb-16"> <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-6"> Featured
- </h2> <Link href={`/insights/${featuredInsight.slug}`} data-testid="link-featured-insight"> <Card className="group cursor-pointer overflow-visible hover-elevate bg-white/50 dark:bg-white/[0.02] border-gray-200 dark:border-white/10 transition-all" data-testid="card-featured-insight"> <CardHeader className="pb-4"> <div className="mb-4 flex flex-wrap items-center gap-3"> <Badge variant="outline" className={typeConfig[featuredInsight.type].color}> {(() => {
- const Icon = typeConfig[featuredInsight.type].icon;
+ </p> </div> {/* Featured Whitepapers */}
+ {featuredWhitepapers.length > 0 && (
+ <div className="mb-16">
+ <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-6">Featured Whitepapers</h2>
+ <div className="grid gap-6 md:grid-cols-2 mb-8">
+ {featuredWhitepapers.map((wp) => (
+ <Link key={wp.id} href={`/insights/${wp.slug}`} data-testid={`link-featured-whitepaper-${wp.id}`}>
+ <Card className="group h-full cursor-pointer overflow-visible hover-elevate bg-white/50 dark:bg-white/[0.02] border-gray-200 dark:border-white/10 transition-all" data-testid={`card-featured-whitepaper-${wp.id}`}>
+ <CardHeader className="pb-4">
+ <div className="mb-4 flex flex-wrap items-center gap-3">
+ <Badge variant="outline" className={typeConfig[wp.type].color}>
+ {(() => {
+ const Icon = typeConfig[wp.type].icon;
  return <Icon className="mr-1 h-3 w-3" />;
  })()}
- {typeConfig[featuredInsight.type].label}
- </Badge> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Clock className="h-3 w-3" /> {featuredInsight.readTime}
- </span> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Calendar className="h-3 w-3" /> {featuredInsight.publishedDate}
- </span> </div> <CardTitle className="text-2xl md:text-3xl group-hover:text-teal-500 transition-colors"> {featuredInsight.title}
- </CardTitle> <CardDescription className="text-base mt-3 text-gray-600 dark:text-gray-400"> {featuredInsight.description}
- </CardDescription> </CardHeader> <CardContent> <div className="flex items-center text-teal-500 font-medium mt-6"> {featuredInsight.type === "guide" ? "Read the guide" : "Read the whitepaper"}
- <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" /> </div> </CardContent> </Card> </Link> </div> )}
+ {typeConfig[wp.type].label}
+ </Badge>
+ <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+ <Clock className="h-3 w-3" /> {wp.readTime}
+ </span>
+ <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+ <Calendar className="h-3 w-3" /> {wp.publishedDate}
+ </span>
+ </div>
+ <CardTitle className="text-xl md:text-2xl group-hover:text-teal-500 transition-colors">{wp.title}</CardTitle>
+ <CardDescription className="text-base mt-3 text-gray-600 dark:text-gray-400">{wp.description}</CardDescription>
+ </CardHeader>
+ <CardContent>
+ <div className="flex items-center text-teal-500 font-medium mt-6">
+ Read the whitepaper
+ <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+ </div>
+ </CardContent>
+ </Card>
+ </Link>
+ ))}
+ </div>
+ </div>
+ )}
 
- {/* Other Insights */}
- {otherInsights.length > 0 && (
- <div> <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-6"> All Insights
- </h2> <div className="grid gap-6 md:grid-cols-2 mb-8"> {otherInsights.map((insight) => (
- <Link key={insight.id} href={`/insights/${insight.slug}`} data-testid={`link-insight-${insight.id}`}> <Card className="group h-full cursor-pointer overflow-visible hover-elevate bg-white/50 dark:bg-white/[0.02] border-gray-200 dark:border-white/10 transition-all" data-testid={`card-insight-${insight.id}`}> <CardHeader> <div className="mb-2 flex flex-wrap items-center gap-2"> <Badge variant="outline" className={typeConfig[insight.type].color}> {typeConfig[insight.type].label}
- </Badge> <span className="text-sm text-gray-500 dark:text-gray-400"> {insight.readTime}
- </span> <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400"> <Calendar className="h-3 w-3" /> {insight.publishedDate}
- </span> </div> <CardTitle className="text-lg group-hover:text-teal-500 transition-colors"> {insight.title}
- </CardTitle> <CardDescription className="text-sm text-gray-600 dark:text-gray-400"> {insight.description}
- </CardDescription> </CardHeader> </Card> </Link> ))}
- </div> </div> )}
+ {/* All Whitepapers */}
+ {otherWhitepapers.length > 0 && (
+ <div className="mb-16">
+ <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-6">All Whitepapers</h2>
+ <div className="grid gap-6 md:grid-cols-2 mb-8">
+ {otherWhitepapers.map((wp) => (
+ <Link key={wp.id} href={`/insights/${wp.slug}`} data-testid={`link-whitepaper-${wp.id}`}>
+ <Card className="group h-full cursor-pointer overflow-visible hover-elevate bg-white/50 dark:bg-white/[0.02] border-gray-200 dark:border-white/10 transition-all" data-testid={`card-whitepaper-${wp.id}`}>
+ <CardHeader>
+ <div className="mb-2 flex flex-wrap items-center gap-2">
+ <Badge variant="outline" className={typeConfig[wp.type].color}>
+ {typeConfig[wp.type].label}
+ </Badge>
+ <span className="text-sm text-gray-500 dark:text-gray-400">{wp.readTime}</span>
+ <span className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+ <Calendar className="h-3 w-3" /> {wp.publishedDate}
+ </span>
+ </div>
+ <CardTitle className="text-lg group-hover:text-teal-500 transition-colors">{wp.title}</CardTitle>
+ <CardDescription className="text-sm text-gray-600 dark:text-gray-400">{wp.description}</CardDescription>
+ </CardHeader>
+ </Card>
+ </Link>
+ ))}
+ </div>
+ </div>
+ )}
+
+ {/* Blog Section */}
+ <div className="mb-16 border-t border-gray-200 dark:border-white/10 pt-16">
+ <h2 className="text-2xl font-bold mb-4">Latest Blog Posts</h2>
+ <p className="text-gray-600 dark:text-gray-400 mb-8">Deep-dive articles on compliance, regulation, and the future of privacy.</p>
+ <div className="inline-flex items-center gap-2 text-teal-500 hover:text-teal-600 font-medium">
+ <Link href="/blog" data-testid="link-view-all-blogs">View All Blog Posts</Link>
+ <ArrowRight className="h-4 w-4" />
+ </div>
+ </div>
 
  {/* Subscribe for Updates */}
  <div className="mt-16 text-center" data-testid="section-subscribe"> <Card className="border-dashed bg-white/30 dark:bg-white/[0.01] border-gray-300 dark:border-white/10"> <CardContent className="py-12"> <Lightbulb className="mx-auto mb-4 h-12 w-12 text-gray-400 dark:text-gray-600" /> <h3 className="mb-2 text-lg font-semibold">Subscribe for Updates</h3> <p className="text-gray-600 dark:text-gray-400 mb-6"> Get notified when new research whitepapers and compliance guides are published.
