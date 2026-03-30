@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -449,7 +450,7 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="heading-breach-management">Breach Management</h1> <p className="text-muted-foreground mt-1">Track breach incidents</p> </div> <div className="flex gap-2 flex-wrap"> <Button 
+ <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="heading-breach-management">Breach Management</h1> <p className="text-muted-foreground mt-1">72-hour <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> notification, <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm> breach reporting, and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> ICT incident management</p> </div> <div className="flex gap-2 flex-wrap"> <Button 
  variant="outline" 
  onClick={() => seedMutation.mutate()}
  disabled={seedMutation.isPending}

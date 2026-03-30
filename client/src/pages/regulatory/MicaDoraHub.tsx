@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -382,7 +383,7 @@ export default function MicaDoraHub() {
  : 100;
 
  return (
- <div className="container mx-auto py-6 space-y-6 max-w-7xl" data-testid="mica-dora-hub"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold tracking-tight">MiCA/DORA Mission Control</h1> <p className="text-muted-foreground">Unified incident management</p> </div> <div className="flex flex-wrap gap-2"> <Button data-testid="button-report-incident" asChild><Link href="/mica-dora-incidents"> <Plus className="h-4 w-4 mr-2" /> Report Incident
+ <div className="container mx-auto py-6 space-y-6 max-w-7xl" data-testid="mica-dora-hub"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold tracking-tight"><GlossaryTerm termKey="mica">MiCA</GlossaryTerm>/<GlossaryTerm termKey="dora">DORA</GlossaryTerm> Mission Control</h1> <p className="text-muted-foreground">EU crypto regulation incident management and operational resilience</p> </div> <div className="flex flex-wrap gap-2"> <Button data-testid="button-report-incident" asChild><Link href="/mica-dora-incidents"> <Plus className="h-4 w-4 mr-2" /> Report Incident
  </Link></Button> <Dialog> <DialogTrigger asChild><Button variant="outline" data-testid="button-quick-drill"> <TestTube className="h-4 w-4 mr-2" /> Schedule Drill
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Schedule Mock Drill</DialogTitle> <DialogDescription> Schedule a mock drill to test your incident response capabilities.
  </DialogDescription> </DialogHeader> <div className="py-4 text-center text-muted-foreground"> <TestTube className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" /> <p>Access the full mock drill management in the Incidents module.</p> <Button variant="outline" className="mt-4" asChild><Link href="/mica-dora-incidents"> Go to Incidents

@@ -38,25 +38,45 @@ function findPageTitle(path: string): string | null {
   return null;
 }
 
+function findPageDescription(path: string): string | null {
+  const basePath = path.split("?")[0];
+  const page = ALL_PAGES.find(p => p.path === basePath);
+  return page?.description || null;
+}
+
+function setMetaTag(name: string, content: string) {
+  let tag = document.querySelector(`meta[name="${name}"]`);
+  if (!tag) {
+    tag = document.createElement("meta");
+    tag.setAttribute("name", name);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute("content", content);
+}
+
 export function usePageTitle(overrideTitle?: string) {
   const [location] = useLocation();
 
   useEffect(() => {
     const portal = detectPortal(location);
     const pageTitle = overrideTitle || findPageTitle(location);
+    const description = findPageDescription(location);
 
     if (portal === "public") {
       if (pageTitle) {
         document.title = `${pageTitle} | HaloGate`;
       }
-      return;
+    } else {
+      const portalLabel = portalLabels[portal];
+      if (pageTitle) {
+        document.title = `${pageTitle} | ${portalLabel} | HaloGate`;
+      } else {
+        document.title = `${portalLabel} | HaloGate`;
+      }
     }
 
-    const portalLabel = portalLabels[portal];
-    if (pageTitle) {
-      document.title = `${pageTitle} | ${portalLabel} | HaloGate`;
-    } else {
-      document.title = `${portalLabel} | HaloGate`;
+    if (description) {
+      setMetaTag("description", description);
     }
   }, [location, overrideTitle]);
 }

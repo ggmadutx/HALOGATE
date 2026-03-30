@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -431,7 +432,7 @@ export default function VendorManagement() {
  };
 
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1> <p className="text-muted-foreground mt-1">Track and assess third-party vendor privacy risks</p> </div> </div> <Tabs value={initialTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-vendor-management"> <TabsTrigger value="registry" data-testid="tab-registry">Vendor Registry</TabsTrigger> <TabsTrigger value="risk" data-testid="tab-risk">Risk Assessments</TabsTrigger> <TabsTrigger value="third-party" data-testid="tab-third-party">Third-Party Programs</TabsTrigger> </TabsList> <TabsContent value="registry" className="space-y-6 mt-4"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1> <p className="text-muted-foreground mt-1">Operator risk management for <GlossaryTerm termKey="popia">POPIA</GlossaryTerm> § 19 and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> Art. 28–44</p> </div> </div> <Tabs value={initialTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-vendor-management"> <TabsTrigger value="registry" data-testid="tab-registry">Vendor Registry</TabsTrigger> <TabsTrigger value="risk" data-testid="tab-risk">Risk Assessments</TabsTrigger> <TabsTrigger value="third-party" data-testid="tab-third-party">Third-Party Programs</TabsTrigger> </TabsList> <TabsContent value="registry" className="space-y-6 mt-4"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
  setIsAddDialogOpen(open);
  if (!open) {
  setEditingVendor(null);
