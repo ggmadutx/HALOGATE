@@ -1,7 +1,37 @@
-export type Jurisdiction = "GDPR" | "MiCA" | "DORA" | "EU_AI_Act" | "POPIA" | "NDPA" | "Kenya_DPA" | "ISO_27001" | "NIST" | "GLBA" | "HIPAA";
+import {
+  REGULATORY_FRAMEWORKS,
+  CONTROL_MAPPINGS as REG_CONTROL_MAPPINGS,
+  type Framework as RegFramework,
+  type ControlMapping as RegControlMapping,
+} from "@shared/regulatoryData";
+
+export type Jurisdiction = "GDPR" | "MiCA" | "DORA" | "EU_AI_Act" | "POPIA" | "NDPA" | "Kenya_DPA" | "ISO_27001" | "NIST" | "GLBA" | "HIPAA" | "SOC2" | "CCPA" | "ISO_27701" | "VASP_Licensing" | "Travel_Rule" | "GH_DPA" | "NG_SEC_VASP" | "ZA_FSCA" | "MU_VAITOS" | "MiCA_Third_Country" | "US_EU_Africa_Mesh";
 export type Region = "EU" | "Africa" | "US" | "International";
 export type SovereigntyZone = "eu-west" | "eu-central" | "africa-west" | "africa-east" | "africa-south" | "us-east" | "us-west" | "international";
 export type FrameworkStatus = "current" | "amended" | "superseded" | "invalidated";
+
+const REG_ID_TO_JURISDICTION: Record<string, Jurisdiction> = {
+  gdpr: "GDPR",
+  mica: "MiCA",
+  dora: "DORA",
+  eu_ai_act: "EU_AI_Act",
+  "za-popia": "POPIA",
+  "ng-ndpa": "NDPA",
+  "ke-dpa": "Kenya_DPA",
+  iso27001: "ISO_27001",
+  hipaa: "HIPAA",
+  soc2: "SOC2",
+  ccpa: "CCPA",
+  iso27701: "ISO_27701",
+  vasp_licensing: "VASP_Licensing",
+  travel_rule: "Travel_Rule",
+  "gh-dpa": "GH_DPA",
+  "ng-sec-vasp": "NG_SEC_VASP",
+  "za-fsca": "ZA_FSCA",
+  "mu-vaitos": "MU_VAITOS",
+  "mica-third-country": "MiCA_Third_Country",
+  "us-eu-africa-mesh": "US_EU_Africa_Mesh",
+};
 
 export interface LogicTrace {
   sourceRef: string;
@@ -143,100 +173,116 @@ export const KMS_PROVIDER_META: Record<KMSProvider, { label: string; icon: strin
   platform_managed: { label: "Platform Managed", icon: "🏢", region: "Halogate Infrastructure" },
 };
 
-const ZONE_TO_PROVIDER_REGION: Record<SovereigntyZone, { aws: string; azure: string; gcp: string }> = {
-  "eu-west": { aws: "eu-west-1", azure: "westeurope", gcp: "europe-west1" },
-  "eu-central": { aws: "eu-central-1", azure: "germanywestcentral", gcp: "europe-west3" },
-  "africa-west": { aws: "af-south-1", azure: "southafricanorth", gcp: "africa-south1" },
-  "africa-east": { aws: "af-south-1", azure: "southafricanorth", gcp: "africa-south1" },
-  "us-east": { aws: "us-east-1", azure: "eastus", gcp: "us-east1" },
-  "us-west": { aws: "us-west-2", azure: "westus2", gcp: "us-west1" },
-  "apac-southeast": { aws: "ap-southeast-1", azure: "southeastasia", gcp: "asia-southeast1" },
-  "international": { aws: "us-east-1", azure: "eastus", gcp: "us-east1" },
+interface SovereigntyExtension {
+  sovereigntyZones: SovereigntyZone[];
+  dataResidencyRequired: boolean;
+  flag: string;
+  regions: Region[];
+  versionOverride?: FrameworkVersion;
+}
+
+const SOVEREIGNTY_EXTENSIONS: Record<string, SovereigntyExtension> = {
+  gdpr: {
+    sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, flag: "🇪🇺", regions: ["EU"],
+    versionOverride: { version: "2016/679 (consolidated 2024)", effectiveDate: "2018-05-25", status: "current", changelog: "Consolidated with AI Act cross-references (2024 amendment)", impactLevel: "none" },
+  },
+  mica: {
+    sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, flag: "🇪🇺", regions: ["EU"],
+    versionOverride: { version: "2023/1114 v1.0", effectiveDate: "2024-12-30", status: "current", changelog: "Full application including Title III-IV stablecoin provisions", impactLevel: "none" },
+  },
+  dora: {
+    sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, flag: "🇪🇺", regions: ["EU"],
+    versionOverride: { version: "2022/2554 v1.1", effectiveDate: "2025-01-17", status: "current", changelog: "RTS on ICT risk management framework (2025 update), TLPT mandatory for systemically important entities", impactLevel: "none" },
+  },
+  eu_ai_act: {
+    sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: false, flag: "🇪🇺", regions: ["EU"],
+    versionOverride: { version: "2024/1689 v1.0", effectiveDate: "2026-08-02", status: "current", changelog: "Phased enforcement: prohibited practices (Feb 2025), GPAI (Aug 2025), high-risk (Aug 2026)", impactLevel: "none" },
+  },
+  "za-popia": {
+    sovereigntyZones: ["africa-south"], dataResidencyRequired: false, flag: "🇿🇦", regions: ["Africa"],
+    versionOverride: { version: "Act 4 of 2013 (amended 2025)", effectiveDate: "2021-07-01", status: "current", changelog: "2025 Amendment: Enhanced cross-border transfer provisions, AI processing guidance", impactLevel: "low" },
+  },
+  "ng-ndpa": {
+    sovereigntyZones: ["africa-west"], dataResidencyRequired: true, flag: "🇳🇬", regions: ["Africa"],
+    versionOverride: { version: "2023 Act (NITDA IF 2025)", effectiveDate: "2023-06-12", status: "current", changelog: "NITDA Implementation Framework 2025: data localization categories clarified, DPO registration streamlined", impactLevel: "none" },
+  },
+  "ke-dpa": {
+    sovereigntyZones: ["africa-east"], dataResidencyRequired: true, flag: "🇰🇪", regions: ["Africa"],
+    versionOverride: { version: "No. 24 of 2019 (2026 regs)", effectiveDate: "2019-11-25", status: "current", changelog: "2026 Regulations: Data localization for government-adjacent data, cross-border transfer adequacy list expanded", impactLevel: "low" },
+  },
+  iso27001: {
+    sovereigntyZones: ["eu-west", "eu-central", "us-east", "us-west", "africa-west", "africa-east", "africa-south", "international"], dataResidencyRequired: false, flag: "🌐", regions: ["US", "International", "EU", "Africa"],
+    versionOverride: { version: "2022 (Amd 1:2024)", effectiveDate: "2022-10-25", status: "current", changelog: "Amendment 1 (2024): Climate action controls added to Annex A. Transition deadline from 2013 version: Oct 2025", impactLevel: "none" },
+  },
+  hipaa: {
+    sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: true, flag: "🇺🇸", regions: ["US"],
+    versionOverride: { version: "HIPAA Security Rule 2025", effectiveDate: "2025-03-01", status: "current", changelog: "2025 Security Rule Update: MFA mandatory, encryption at rest required, 72-hour incident reporting, annual risk analysis", impactLevel: "none" },
+  },
 };
 
-function formatKeyId(provider: KMSProvider, zone: SovereigntyZone, corridorId: string): string {
-  const suffix = corridorId + "-master-" + Math.random().toString(36).slice(2, 10);
-  const regions = ZONE_TO_PROVIDER_REGION[zone] || ZONE_TO_PROVIDER_REGION["international"];
-  switch (provider) {
-    case "aws_kms":
-      return `arn:aws:kms:${regions.aws}:123456789012:key/${suffix}`;
-    case "azure_key_vault":
-      return `https://halogate-${corridorId}.vault.azure.net/keys/${suffix}`;
-    case "gcp_kms":
-      return `projects/halogate/locations/${regions.gcp}/keyRings/${corridorId}/cryptoKeys/${suffix}`;
-    case "hashicorp_vault":
-      return `transit/keys/${corridorId}/${suffix}`;
-    default:
-      return `platform://halogate/keys/${suffix}`;
+const REGION_TO_ENGINE_REGION: Record<string, Region> = {
+  global: "International", us: "US", eu: "EU", uk: "International", africa: "Africa", "us-state": "US",
+};
+
+const REGION_TO_FLAG: Record<string, string> = {
+  global: "🌐", us: "🇺🇸", eu: "🇪🇺", uk: "🇬🇧", africa: "🌍", "us-state": "🇺🇸",
+};
+
+function buildFrameworkMeta(fw: RegFramework, ext?: SovereigntyExtension): FrameworkMeta {
+  const regions = ext?.regions ?? [REGION_TO_ENGINE_REGION[fw.region] ?? "International"];
+  const flag = ext?.flag ?? REGION_TO_FLAG[fw.region] ?? "🌐";
+  const version: FrameworkVersion = ext?.versionOverride ?? {
+    version: fw.effectiveDate,
+    effectiveDate: fw.effectiveDate,
+    status: "current",
+    changelog: fw.description.slice(0, 120),
+    impactLevel: "none",
+  };
+  const sovereigntyZones: SovereigntyZone[] = ext?.sovereigntyZones ?? (
+    fw.region === "eu" ? ["eu-west", "eu-central"] :
+    fw.region === "africa" ? ["africa-west", "africa-east", "africa-south"] :
+    fw.region === "us" || fw.region === "us-state" ? ["us-east", "us-west"] :
+    ["international"]
+  );
+
+  return {
+    name: fw.name,
+    regions,
+    shortName: fw.shortName,
+    flag,
+    version,
+    sovereigntyZones,
+    dataResidencyRequired: ext?.dataResidencyRequired ?? false,
+    supervisoryAuthority: fw.enforcementBody ?? "National Authorities",
+  };
+}
+
+function buildFrameworkMetadataFromSSOT(): Record<Jurisdiction, FrameworkMeta> {
+  const result: Partial<Record<Jurisdiction, FrameworkMeta>> = {};
+
+  for (const fw of REGULATORY_FRAMEWORKS) {
+    const jurisdiction = REG_ID_TO_JURISDICTION[fw.id];
+    if (jurisdiction) {
+      result[jurisdiction] = buildFrameworkMeta(fw, SOVEREIGNTY_EXTENSIONS[fw.id]);
+    }
   }
+
+  result.NIST = {
+    name: "NIST Cybersecurity Framework", regions: ["US"], shortName: "NIST CSF", flag: "🇺🇸",
+    version: { version: "CSF 2.0", effectiveDate: "2024-02-26", status: "current", changelog: "CSF 2.0: Added 'Govern' function, expanded supply chain risk management, small business profiles", impactLevel: "none" },
+    sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "NIST (advisory, non-regulatory)",
+  };
+
+  result.GLBA = {
+    name: "Gramm-Leach-Bliley Act", regions: ["US"], shortName: "GLBA", flag: "🇺🇸",
+    version: { version: "Safeguards Rule 2023 (amended 2025)", effectiveDate: "2023-06-09", status: "current", changelog: "2025 Amendment: Encryption requirements strengthened, incident response plan mandatory, qualified individual designation required", impactLevel: "none" },
+    sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "FTC / OCC / FDIC / SEC",
+  };
+
+  return result as Record<Jurisdiction, FrameworkMeta>;
 }
 
-export function generateDemoBYOKConfig(corridorId: string, zone: SovereigntyZone): BYOKConfig {
-  const now = new Date();
-  const nextRotation = new Date(now.getTime() + 30 * 24 * 3600000);
-  const providers: Record<string, KMSProvider> = {
-    "ng-eu": "aws_kms",
-    "us-eu": "azure_key_vault",
-    "ke-us": "aws_kms",
-  };
-  const provider = providers[corridorId] || "aws_kms";
-  return {
-    provider,
-    keyId: formatKeyId(provider, zone, corridorId),
-    keyVersion: 3,
-    keyAlgorithm: "AES-256-GCM",
-    region: zone,
-    status: "active",
-    lastHeartbeat: new Date(now.getTime() - 45000).toISOString(),
-    heartbeatIntervalMs: 60000,
-    rotationScheduleDays: 90,
-    nextRotation: nextRotation.toISOString(),
-    createdAt: new Date(now.getTime() - 60 * 24 * 3600000).toISOString(),
-    wrapsDataKey: true,
-  };
-}
-
-export function generateDemoKeyHeartbeat(config: BYOKConfig): KeyHeartbeat {
-  const isActive = config.status === "active";
-  return {
-    keyId: config.keyId,
-    provider: config.provider,
-    status: isActive ? "healthy" : "degraded",
-    lastCheck: config.lastHeartbeat,
-    latencyMs: 12 + Math.floor(Math.random() * 18),
-    keyVersion: config.keyVersion,
-    encryptionVerified: isActive,
-    decryptionGrantActive: isActive,
-  };
-}
-
-export function generateDemoTenantIsolation(corridorId: string, zone: SovereigntyZone): TenantIsolationProof {
-  return {
-    tenantId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
-    corridorId,
-    isolationLevel: "row_level",
-    rlsPolicyActive: true,
-    crossTenantQueryBlocked: true,
-    dataResidencyCompliant: true,
-    sovereigntyZone: zone,
-    lastVerified: new Date(Date.now() - 3600000).toISOString(),
-    verificationMethod: "continuous_monitor",
-  };
-}
-
-export const FRAMEWORK_METADATA: Record<Jurisdiction, FrameworkMeta> = {
-  GDPR: { name: "General Data Protection Regulation", regions: ["EU"], shortName: "GDPR", flag: "🇪🇺", version: { version: "2016/679 (consolidated 2024)", effectiveDate: "2018-05-25", status: "current", changelog: "Consolidated with AI Act cross-references (2024 amendment)", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EDPB / National DPAs" },
-  MiCA: { name: "Markets in Crypto-Assets Regulation", regions: ["EU"], shortName: "MiCA", flag: "🇪🇺", version: { version: "2023/1114 v1.0", effectiveDate: "2024-12-30", status: "current", changelog: "Full application including Title III-IV stablecoin provisions", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EBA / ESMA / National NCAs" },
-  DORA: { name: "Digital Operational Resilience Act", regions: ["EU"], shortName: "DORA", flag: "🇪🇺", version: { version: "2022/2554 v1.1", effectiveDate: "2025-01-17", status: "current", changelog: "RTS on ICT risk management framework (2025 update), TLPT mandatory for systemically important entities", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "ESAs (EBA/EIOPA/ESMA)" },
-  EU_AI_Act: { name: "EU Artificial Intelligence Act", regions: ["EU"], shortName: "EU AI Act", flag: "🇪🇺", version: { version: "2024/1689 v1.0", effectiveDate: "2026-08-02", status: "current", changelog: "Phased enforcement: prohibited practices (Feb 2025), GPAI (Aug 2025), high-risk (Aug 2026)", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: false, supervisoryAuthority: "EU AI Office / National Market Surveillance" },
-  POPIA: { name: "Protection of Personal Information Act", regions: ["Africa"], shortName: "POPIA", flag: "🇿🇦", version: { version: "Act 4 of 2013 (amended 2025)", effectiveDate: "2021-07-01", status: "current", changelog: "2025 Amendment: Enhanced cross-border transfer provisions, AI processing guidance", impactLevel: "low" }, sovereigntyZones: ["africa-south"], dataResidencyRequired: false, supervisoryAuthority: "Information Regulator (South Africa)" },
-  NDPA: { name: "Nigeria Data Protection Act", regions: ["Africa"], shortName: "NDPA", flag: "🇳🇬", version: { version: "2023 Act (NITDA IF 2025)", effectiveDate: "2023-06-12", status: "current", changelog: "NITDA Implementation Framework 2025: data localization categories clarified, DPO registration streamlined", impactLevel: "none" }, sovereigntyZones: ["africa-west"], dataResidencyRequired: true, supervisoryAuthority: "NDPC (Nigeria Data Protection Commission)" },
-  Kenya_DPA: { name: "Kenya Data Protection Act", regions: ["Africa"], shortName: "Kenya DPA", flag: "🇰🇪", version: { version: "No. 24 of 2019 (2026 regs)", effectiveDate: "2019-11-25", status: "current", changelog: "2026 Regulations: Data localization for government-adjacent data, cross-border transfer adequacy list expanded", impactLevel: "low" }, sovereigntyZones: ["africa-east"], dataResidencyRequired: true, supervisoryAuthority: "ODPC (Office of Data Protection Commissioner)" },
-  ISO_27001: { name: "ISO/IEC 27001:2022", regions: ["US", "International", "EU", "Africa"], shortName: "ISO 27001", flag: "🌐", version: { version: "2022 (Amd 1:2024)", effectiveDate: "2022-10-25", status: "current", changelog: "Amendment 1 (2024): Climate action controls added to Annex A. Transition deadline from 2013 version: Oct 2025", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central", "us-east", "us-west", "africa-west", "africa-east", "africa-south", "international"], dataResidencyRequired: false, supervisoryAuthority: "Accredited Certification Bodies" },
-  NIST: { name: "NIST Cybersecurity Framework", regions: ["US"], shortName: "NIST CSF", flag: "🇺🇸", version: { version: "CSF 2.0", effectiveDate: "2024-02-26", status: "current", changelog: "CSF 2.0: Added 'Govern' function, expanded supply chain risk management, small business profiles", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "NIST (advisory, non-regulatory)" },
-  GLBA: { name: "Gramm-Leach-Bliley Act", regions: ["US"], shortName: "GLBA", flag: "🇺🇸", version: { version: "Safeguards Rule 2023 (amended 2025)", effectiveDate: "2023-06-09", status: "current", changelog: "2025 Amendment: Encryption requirements strengthened, incident response plan mandatory, qualified individual designation required", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "FTC / OCC / FDIC / SEC" },
-  HIPAA: { name: "Health Insurance Portability Act", regions: ["US"], shortName: "HIPAA", flag: "🇺🇸", version: { version: "HIPAA Security Rule 2025", effectiveDate: "2025-03-01", status: "current", changelog: "2025 Security Rule Update: MFA mandatory, encryption at rest required, 72-hour incident reporting, annual risk analysis", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: true, supervisoryAuthority: "HHS OCR" },
-};
+export const FRAMEWORK_METADATA: Record<Jurisdiction, FrameworkMeta> = buildFrameworkMetadataFromSSOT();
 
 export const SOVEREIGNTY_ZONES: Record<SovereigntyZone, { label: string; awsRegions: string[]; complianceRegime: string }> = {
   "eu-west": { label: "EU West (Ireland/Frankfurt)", awsRegions: ["eu-west-1", "eu-central-1"], complianceRegime: "GDPR + Schrems II" },
@@ -318,26 +364,60 @@ export function getSovereigntyZonesForRegion(region: Region): SovereigntyZone[] 
   return zones;
 }
 
-export const CONTROL_MAPPINGS: ControlMapping[] = [
-  { controlId: "cb-001", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "POPIA", targetRef: "§9-12", relationship: "overlapping", bridgeNote: "POPIA mirrors GDPR's 6 lawful bases but adds 'legitimate interest' nuances specific to South African constitutional law. Evidence from GDPR Art. 6 assessment covers ~85% of POPIA requirements.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "POPIA §9-12 (Conditions for Lawful Processing)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds — 6 bases vs 8 conditions] -> [POPIA §9-12] -> [Validation: High Confidence — 85% overlap, legitimate interest nuance delta]" } },
-  { controlId: "cb-002", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "NDPA", targetRef: "§25-27", relationship: "overlapping", bridgeNote: "NDPA §25 aligns with GDPR lawful bases but requires additional NITDA registration. GDPR documentation reusable with Nigeria-specific addendum.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "NDPA §25-27 (Lawful Processing)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds] -> [NDPA §25-27] -> [Validation: High Confidence — NITDA registration addendum required]" } },
-  { controlId: "cb-003", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "Kenya_DPA", targetRef: "§28-30", relationship: "equivalent", bridgeNote: "Kenya DPA §28-30 directly modeled on GDPR Art. 6. Evidence fully transferable. ODPC guidance confirms equivalence.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "Kenya DPA §28-30 (Processing Principles)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds — direct legislative transplant] -> [Kenya DPA §28-30] -> [Validation: High Confidence — ODPC equivalence guidance confirms]" } },
-  { controlId: "cb-004", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "POPIA", targetRef: "§23-25", relationship: "overlapping", bridgeNote: "POPIA provides similar rights (access, rectification, deletion) but lacks GDPR's right to data portability (Art. 20). Gap requires POPIA-specific handling.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 15-22 (Individual Rights)", commonality: "Data Subject Access & Control Rights", targetRef: "POPIA §23-25 (Participation Rights)", validation: "Medium Confidence", chain: "[GDPR Art. 15-22] -> [Commonality: Data Subject Access & Control Rights] -> [POPIA §23-25] -> [Validation: Medium Confidence — portability right (Art. 20) absent in POPIA]" } },
-  { controlId: "cb-005", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "NDPA", targetRef: "§34-38", relationship: "overlapping", bridgeNote: "NDPA provides data subject rights including access, rectification, and erasure. Right to object mechanism differs — NDPA requires written objection to NITDA.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 15-22 (Individual Rights)", commonality: "Data Subject Access & Control Rights", targetRef: "NDPA §34-38 (Rights of Data Subjects)", validation: "Medium Confidence", chain: "[GDPR Art. 15-22] -> [Commonality: Data Subject Access & Control Rights] -> [NDPA §34-38] -> [Validation: Medium Confidence — objection mechanism differs (written to NITDA vs direct)]" } },
-  { controlId: "cb-006", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "POPIA", targetRef: "§72", relationship: "conflicting", conflictDetail: "POPIA §72 requires Information Regulator approval for cross-border transfers. No mutual adequacy decision exists between EU and South Africa. Both SCCs and binding corporate rules needed — cannot rely on GDPR SCCs alone.", bridgeNote: "Dual SCC framework required: EU SCCs + POPIA §72 approval. This is the primary friction point in the EU-Africa corridor.", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "POPIA §72 (Transborder Flows)", validation: "Low Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms — both require safeguards] -> [POPIA §72] -> [Validation: Low Confidence — no mutual adequacy, dual SCC required, IR approval mandatory]" } },
-  { controlId: "cb-007", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "NDPA", targetRef: "§43-44", relationship: "conflicting", conflictDetail: "NDPA §43 requires NITDA whitelist approval for cross-border transfers. Nigeria has no EU adequacy decision. Data localization requirements under NDPA Implementation Framework 2023 may require local storage.", bridgeNote: "NITDA transfer approval process is separate from GDPR SCCs. Data localization requirements create the sharpest conflict in the corridor.", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "NDPA §43-44 (Transfer Restrictions)", validation: "Low Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms] -> [NDPA §43-44] -> [Validation: Low Confidence — NITDA whitelist system incompatible with GDPR adequacy model, data localization conflict]" } },
-  { controlId: "cb-008", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "Kenya_DPA", targetRef: "§48-50", relationship: "overlapping", bridgeNote: "Kenya DPA §48-50 transfer provisions are GDPR-aligned. ODPC recognizes EU SCCs as adequate safeguard. Simpler bridge than POPIA/NDPA routes.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "Kenya DPA §48-50 (Transfer Provisions)", validation: "High Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms — ODPC recognizes EU SCCs] -> [Kenya DPA §48-50] -> [Validation: High Confidence — GDPR-aligned transfer provisions]" } },
-  { controlId: "cb-009", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "POPIA", targetRef: "§22", relationship: "conflicting", conflictDetail: "GDPR: 72 hours to supervisory authority. POPIA: 'as soon as reasonably possible' (no specific timeframe) to Information Regulator AND data subjects simultaneously. Dual notification timelines create operational complexity.", bridgeNote: "Must maintain two parallel notification workflows. POPIA notification goes to both regulator and data subjects immediately, while GDPR separates SA notification (72h) from data subject notification (undue delay).", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 33-34 (Breach Notification)", commonality: "Breach Disclosure Obligations", targetRef: "POPIA §22 (Notification of Compromise)", validation: "Medium Confidence", chain: "[GDPR Art. 33-34] -> [Commonality: Breach Disclosure Obligations — both mandate notification] -> [POPIA §22] -> [Validation: Medium Confidence — timeline conflict (72h vs 'reasonably possible'), recipient mismatch (SA only vs SA+subjects)]" } },
-  { controlId: "cb-010", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "NDPA", targetRef: "§38-40", relationship: "overlapping", bridgeNote: "NDPA §38 requires 72-hour notification to NITDA, aligning with GDPR. However, NITDA may impose additional investigation requirements before data subject notification.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 33-34 (Breach Notification)", commonality: "Breach Disclosure Obligations", targetRef: "NDPA §38-40 (Security Compromise Notification)", validation: "High Confidence", chain: "[GDPR Art. 33-34] -> [Commonality: Breach Disclosure Obligations — aligned 72h timeline] -> [NDPA §38-40] -> [Validation: High Confidence — NITDA investigation requirement is additive, not conflicting]" } },
-  { controlId: "cb-011", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "POPIA", targetRef: "§55-56", relationship: "equivalent", bridgeNote: "POPIA's Information Officer role is functionally equivalent to GDPR's DPO. Registration with Information Regulator required. GDPR DPO documentation directly applicable.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 37-39 (Data Protection Officer)", commonality: "Designated Privacy Officer", targetRef: "POPIA §55-56 (Information Officer)", validation: "High Confidence", chain: "[GDPR Art. 37-39] -> [Commonality: Designated Privacy Officer — same functional role] -> [POPIA §55-56] -> [Validation: High Confidence — GDPR DPO documentation directly applicable, dual registration only administrative delta]" } },
-  { controlId: "cb-012", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "NDPA", targetRef: "§31", relationship: "overlapping", bridgeNote: "NDPA §31 requires a Data Protection Officer but with NITDA-specific registration requirements. Qualifications and independence requirements align with GDPR.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 37-39 (Data Protection Officer)", commonality: "Designated Privacy Officer", targetRef: "NDPA §31 (Data Protection Officer)", validation: "High Confidence", chain: "[GDPR Art. 37-39] -> [Commonality: Designated Privacy Officer] -> [NDPA §31] -> [Validation: High Confidence — NITDA registration is additive, qualifications and independence align]" } },
-  { controlId: "cb-013", controlName: "Crypto-Asset Custody", sourceFramework: "MiCA", sourceRef: "Art. 11", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "POPIA has no crypto-specific custody provisions. MiCA Art. 11 safekeeping requirements have no African equivalent. Gap requires bespoke security policy bridging MiCA custody with POPIA general security measures.", evidenceReusable: false, logicTrace: { sourceRef: "MiCA Art. 11 (Safekeeping of Clients' Funds)", commonality: "Asset Custody & Safekeeping", targetRef: "POPIA §19 (Security Safeguards — General)", validation: "Manual Review Required", chain: "[MiCA Art. 11] -> [Commonality: Asset Custody & Safekeeping — no crypto-specific equivalent] -> [POPIA §19 (general security)] -> [Validation: Manual Review Required — absolute gap, bespoke policy needed]" } },
-  { controlId: "cb-014", controlName: "ICT Resilience Testing", sourceFramework: "DORA", sourceRef: "Art. 24-27", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "DORA mandates threat-led penetration testing (TLPT) and advanced resilience testing. No African data protection law requires equivalent ICT resilience testing. ISO 27001 A.8.8 bridges this gap partially.", evidenceReusable: false, logicTrace: { sourceRef: "DORA Art. 24-27 (Digital Operational Resilience Testing)", commonality: "ICT Security Testing", targetRef: "POPIA §19 (Security Safeguards — General)", validation: "Manual Review Required", chain: "[DORA Art. 24-27] -> [Commonality: ICT Security Testing — TLPT has no African equivalent] -> [POPIA §19] -> [Validation: Manual Review Required — ISO 27001 A.8.8 partial bridge only]" } },
-  { controlId: "cb-015", controlName: "AI Risk Classification", sourceFramework: "EU_AI_Act", sourceRef: "Art. 6-7", targetFramework: "NDPA", targetRef: "§25(c)", relationship: "gap", bridgeNote: "EU AI Act's 4-tier risk classification system has no equivalent in any African data protection framework. Companies operating in both jurisdictions must apply EU AI Act classification globally as the higher standard.", evidenceReusable: false, logicTrace: { sourceRef: "EU AI Act Art. 6-7 (Classification of High-Risk AI)", commonality: "AI Governance & Risk Tiering", targetRef: "NDPA §25(c) (Automated Processing — General)", validation: "Manual Review Required", chain: "[EU AI Act Art. 6-7] -> [Commonality: AI Governance & Risk Tiering — 4-tier system vs no equivalent] -> [NDPA §25(c)] -> [Validation: Manual Review Required — absolute gap, apply EU standard globally]" } },
-  { controlId: "cb-016", controlName: "Security of Processing", sourceFramework: "GDPR", sourceRef: "Art. 32", targetFramework: "ISO_27001", targetRef: "A.8.24", relationship: "equivalent", bridgeNote: "ISO 27001 Annex A controls provide comprehensive implementation guidance for GDPR Art. 32 'appropriate technical and organizational measures.' ISO certification is the strongest evidence for Art. 32 compliance.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 32 (Security of Processing)", commonality: "Technical Security Measures", targetRef: "ISO 27001 A.8.24 (Use of Cryptography)", validation: "High Confidence", chain: "[GDPR Art. 32(1)(a) Encryption] -> [Commonality: Technical Security Measures — 'state of the art' = ISO implementation guidance] -> [ISO 27001 A.8.24] -> [Validation: High Confidence — ISO certification is strongest Art. 32 evidence]" } },
-  { controlId: "cb-017", controlName: "Vendor Management", sourceFramework: "DORA", sourceRef: "Art. 28-30", targetFramework: "ISO_27001", targetRef: "A.5.19-5.23", relationship: "overlapping", bridgeNote: "DORA ICT third-party risk management requirements are stricter than ISO 27001 supplier controls. DORA evidence satisfies ISO, but not vice versa. Must apply DORA as the higher standard.", evidenceReusable: true, logicTrace: { sourceRef: "DORA Art. 28-30 (ICT Third-Party Risk)", commonality: "Third-Party Risk Management", targetRef: "ISO 27001 A.5.19-5.23 (Supplier Relations)", validation: "Medium Confidence", chain: "[DORA Art. 28-30] -> [Commonality: Third-Party Risk Management — DORA stricter] -> [ISO 27001 A.5.19-5.23] -> [Validation: Medium Confidence — DORA supersedes ISO on ICT third-party, not vice versa]" } },
-  { controlId: "cb-018", controlName: "Record Keeping", sourceFramework: "MiCA", sourceRef: "Art. 68", targetFramework: "GDPR", targetRef: "Art. 30", relationship: "overlapping", bridgeNote: "Both require records of processing/transactions. MiCA Art. 68 mandates 5-year minimum retention for CASP records, while GDPR Art. 5(1)(e) demands storage limitation. Conflict requires legal basis analysis for extended retention.", evidenceReusable: true, logicTrace: { sourceRef: "MiCA Art. 68 (Record Keeping — 5yr retention)", commonality: "Records of Processing / Transactions", targetRef: "GDPR Art. 30 + Art. 5(1)(e) (RoPA + Storage Limitation)", validation: "Medium Confidence", chain: "[MiCA Art. 68] -> [Commonality: Records of Processing / Transactions] -> [GDPR Art. 30 + Art. 5(1)(e)] -> [Validation: Medium Confidence — retention period conflict (5yr MiCA vs minimization GDPR), legal basis analysis needed]" } },
-];
+const MAPPING_STRENGTH_TO_RELATIONSHIP: Record<string, ControlMapping["relationship"]> = {
+  full: "equivalent", partial: "overlapping", related: "gap",
+};
+
+const STRENGTH_TO_VALIDATION: Record<string, LogicTrace["validation"]> = {
+  full: "High Confidence", partial: "Medium Confidence", related: "Low Confidence",
+};
+
+function buildLogicTrace(m: RegControlMapping): LogicTrace {
+  const srcJurisdiction = REG_ID_TO_JURISDICTION[m.sourceFramework];
+  const tgtJurisdiction = REG_ID_TO_JURISDICTION[m.targetFramework];
+  const srcLabel = srcJurisdiction ? FRAMEWORK_METADATA[srcJurisdiction]?.shortName ?? m.sourceFramework : m.sourceFramework;
+  const tgtLabel = tgtJurisdiction ? FRAMEWORK_METADATA[tgtJurisdiction]?.shortName ?? m.targetFramework : m.targetFramework;
+  const validation = STRENGTH_TO_VALIDATION[m.mappingStrength] ?? "Medium Confidence";
+
+  return {
+    sourceRef: `${srcLabel} ${m.sourceControlId} (${m.sourceControlName})`,
+    commonality: m.sourceControlName,
+    targetRef: `${tgtLabel} ${m.targetControlId} (${m.targetControlName})`,
+    validation,
+    chain: `[${srcLabel} ${m.sourceControlId}] -> [Commonality: ${m.sourceControlName}] -> [${tgtLabel} ${m.targetControlId}] -> [Validation: ${validation}${m.notes ? ` — ${m.notes}` : ""}]`,
+  };
+}
+
+function buildControlMappingsFromSSOT(): ControlMapping[] {
+  const result: ControlMapping[] = [];
+  let idx = 1;
+
+  for (const m of REG_CONTROL_MAPPINGS) {
+    const sourceJurisdiction = REG_ID_TO_JURISDICTION[m.sourceFramework];
+    const targetJurisdiction = REG_ID_TO_JURISDICTION[m.targetFramework];
+    if (!sourceJurisdiction || !targetJurisdiction) continue;
+
+    const relationship = MAPPING_STRENGTH_TO_RELATIONSHIP[m.mappingStrength] ?? "overlapping";
+
+    result.push({
+      controlId: `cb-${String(idx).padStart(3, "0")}`,
+      controlName: m.sourceControlName,
+      sourceFramework: sourceJurisdiction,
+      sourceRef: m.sourceControlId,
+      targetFramework: targetJurisdiction,
+      targetRef: m.targetControlId,
+      relationship,
+      bridgeNote: m.notes ?? `${m.sourceControlName} maps from ${sourceJurisdiction} to ${targetJurisdiction} with ${m.mappingStrength} alignment.`,
+      evidenceReusable: m.mappingStrength === "full" || m.mappingStrength === "partial",
+      logicTrace: buildLogicTrace(m),
+    });
+    idx++;
+  }
+
+  return result;
+}
+
+export const CONTROL_MAPPINGS: ControlMapping[] = buildControlMappingsFromSSOT();
 
 function getFrameworksForRegion(region: Region): Jurisdiction[] {
   return Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.regions.includes(region)).map(([k]) => k as Jurisdiction);

@@ -1236,7 +1236,9 @@ app.patch("/api/platform/ecosystem-sync/findings/:id/resolve", isAuthenticated, 
 
 // GET /api/byok/keys - List organization's BYOK keys
 app.get("/api/byok/keys", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const organizationId = parseInt(req.query.organizationId as string);
+  const queryOrgId = parseInt(req.query.organizationId as string);
+  const sessionOrgId = (req as any).user?.orgProfileId ? parseInt((req as any).user.orgProfileId) : NaN;
+  const organizationId = !isNaN(queryOrgId) ? queryOrgId : sessionOrgId;
   if (isNaN(organizationId)) {
     res.status(400).json({ error: "organizationId query parameter is required" });
     return;
