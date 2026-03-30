@@ -16,8 +16,9 @@ import {
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLifecycle";
 import { GapAnalysisDashboard } from "@/components/compliance/GapAnalysisDashboard";
+import { AuditorProofEngine } from "@/components/compliance/AuditorProofEngine";
 
-const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle"] as const;
+const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle", "audit-package"] as const;
 
 const REGIONS: { id: Region; label: string; flag: string; desc: string }[] = [
   { id: "EU", label: "European Union", flag: "🇪🇺", desc: "GDPR, MiCA, DORA, EU AI Act" },
@@ -76,6 +77,9 @@ export default function CrossBorderBridge() {
           </TabsTrigger>
           <TabsTrigger value="bridge-lifecycle" className="gap-1.5 text-xs" data-testid="tab-bridge-lifecycle">
             <Workflow className="h-3.5 w-3.5" /> Bridge Lifecycle
+          </TabsTrigger>
+          <TabsTrigger value="audit-package" className="gap-1.5 text-xs" data-testid="tab-audit-package">
+            <Shield className="h-3.5 w-3.5" /> Audit Package
           </TabsTrigger>
         </TabsList>
 
@@ -268,6 +272,10 @@ export default function CrossBorderBridge() {
 
         <TabsContent value="bridge-lifecycle" className="mt-4">
           <CrossBorderLifecycleCard />
+        </TabsContent>
+
+        <TabsContent value="audit-package" className="mt-4">
+          <AuditorProofEngine />
         </TabsContent>
       </Tabs>
     </div>
