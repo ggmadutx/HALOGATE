@@ -99,7 +99,7 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   const nonce = crypto.randomBytes(16).toString('base64');
   res.locals.cspNonce = nonce;
 
-  const isDev = process.env.NODE_ENV !== 'production';
+  const isDev = process.env.NODE_ENV !== 'production' && !process.env.REPLIT_DEPLOYMENT;
 
   res.setHeader(
     'Content-Security-Policy',
@@ -150,8 +150,8 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   }
 
-  // HSTS - force HTTPS (production only to avoid HTTPS lock-in in development)
-  if (!isDev) {
+  // HSTS - only set if not already present (Replit's edge proxy adds its own)
+  if (!isDev && !res.getHeader('Strict-Transport-Security')) {
     res.setHeader(
       'Strict-Transport-Security',
       'max-age=31536000; includeSubDomains; preload'
