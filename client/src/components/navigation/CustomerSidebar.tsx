@@ -148,10 +148,8 @@ const sidebarNavGroups: NavGroup[] = [
     icon: Shield,
     defaultOpen: false,
     items: [
-      { id: "controls", title: "Controls Library", href: "/enterprise-controls", icon: Shield },
       { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
-      { id: "vulnerability-mgmt", title: "Vulnerability Management", href: "/vulnerability-management", icon: Bug },
       { id: "security-training", title: "Security Training", href: "/security-training", icon: GraduationCap },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
@@ -197,9 +195,9 @@ const EXPANDED_KEY = "halogate_sidebar_expanded";
 function getStoredFavorites(): string[] {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : ["dsar", "incidents", "controls", "evidence-hub"];
+    return stored ? JSON.parse(stored) : ["dsar", "incidents", "vendor-mgmt", "evidence-hub"];
   } catch {
-    return ["dsar", "incidents", "controls", "evidence-hub"];
+    return ["dsar", "incidents", "vendor-mgmt", "evidence-hub"];
   }
 }
 
