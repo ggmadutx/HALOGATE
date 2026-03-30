@@ -5,13 +5,18 @@ import { ExplainableAICard } from "@/components/ai/ExplainableAICard";
 import { VerificationSandboxCard } from "@/components/ai/VerificationSandbox";
 import { AlgorithmicImpactCard } from "@/components/ai/AlgorithmicImpactCard";
 import { MultiSigAnchoringCard } from "@/components/ai/MultiSigAnchoring";
+import { DualValidationEngineCard } from "@/components/ai/DualValidationEngine";
+import { ProvenanceMetadataCard } from "@/components/ai/ProvenanceMetadata";
+import { RegulatoryRegressionTestingCard } from "@/components/ai/RegulatoryRegressionTesting";
 import {
-  ShieldCheck, Brain, FlaskConical, Scale, Fingerprint
+  ShieldCheck, Brain, FlaskConical, Scale, Fingerprint,
+  Swords, FileText, TestTubes
 } from "lucide-react";
 
 const VALID_TABS = [
   "triple-lock", "explainable-ai", "verification-sandbox",
-  "algorithmic-impact", "multi-sig-anchoring"
+  "algorithmic-impact", "multi-sig-anchoring",
+  "dual-validation", "provenance-metadata", "regression-testing"
 ] as const;
 
 export default function AIVerificationHub() {
@@ -47,6 +52,15 @@ export default function AIVerificationHub() {
           <TabsTrigger value="multi-sig-anchoring" className="gap-1.5 text-xs" data-testid="tab-multi-sig-anchoring">
             <Fingerprint className="h-3.5 w-3.5" /> Multi-Sig Proofs
           </TabsTrigger>
+          <TabsTrigger value="dual-validation" className="gap-1.5 text-xs" data-testid="tab-dual-validation">
+            <Swords className="h-3.5 w-3.5" /> Dual Validation
+          </TabsTrigger>
+          <TabsTrigger value="provenance-metadata" className="gap-1.5 text-xs" data-testid="tab-provenance-metadata">
+            <FileText className="h-3.5 w-3.5" /> Provenance
+          </TabsTrigger>
+          <TabsTrigger value="regression-testing" className="gap-1.5 text-xs" data-testid="tab-regression-testing">
+            <TestTubes className="h-3.5 w-3.5" /> Regression Testing
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="triple-lock" className="mt-4">
@@ -63,6 +77,15 @@ export default function AIVerificationHub() {
         </TabsContent>
         <TabsContent value="multi-sig-anchoring" className="mt-4">
           <MultiSigAnchoringCard />
+        </TabsContent>
+        <TabsContent value="dual-validation" className="mt-4">
+          <DualValidationEngineCard />
+        </TabsContent>
+        <TabsContent value="provenance-metadata" className="mt-4">
+          <ProvenanceMetadataCard />
+        </TabsContent>
+        <TabsContent value="regression-testing" className="mt-4">
+          <RegulatoryRegressionTestingCard />
         </TabsContent>
       </Tabs>
     </div>
