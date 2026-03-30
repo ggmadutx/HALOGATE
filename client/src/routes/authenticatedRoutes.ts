@@ -80,6 +80,7 @@ const IntegrationHub = lazy(() => import("@/pages/integrations/IntegrationHub"))
 const Webhooks = lazy(() => import("@/pages/integrations/webhooks"));
 const ComplianceCalendar = lazy(() => import("@/pages/compliance/ComplianceCalendar"));
 const ExecutiveDashboard = lazy(() => import("@/pages/analytics/ExecutiveDashboard"));
+const ComplianceCommandCenter = lazy(() => import("@/pages/analytics/ComplianceCommandCenter"));
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
 const AIAgentGovernance = lazy(() => import("@/pages/ai/AIAgentGovernance"));
@@ -276,6 +277,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/client-record/:clientId", component: ClientRecordDetail, category: "authenticated", requiresAuth: true },
   { path: "/navigation-analytics", component: NavigationAnalyticsDashboard, category: "authenticated", requiresAuth: true },
   { path: "/executive-dashboard", component: ExecutiveDashboard, category: "authenticated", requiresAuth: true, premiumFeature: "executive_dashboard" },
+  { path: "/compliance-command-center", component: ComplianceCommandCenter, category: "authenticated", requiresAuth: true },
   { path: "/reports", component: Reports, category: "authenticated", requiresAuth: true },
   { path: "/dsar", component: DSARManagement, category: "authenticated", requiresAuth: true },
   { path: "/privacy-complaints", component: PrivacyComplaintTracking, category: "authenticated", requiresAuth: true },

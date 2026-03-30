@@ -46,6 +46,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import ComplianceScoreCard from "@/components/compliance/ComplianceScoreCard";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
+import { FinancialRiskCard } from "@/components/analytics/FinancialRiskCard";
 
 interface ExecutiveMetrics {
  totalDsars: number;
@@ -424,7 +425,11 @@ export default function ExecutiveDashboard() {
  categories={score.categories}
  onViewBreakdown={() => handleViewBreakdown(score)}
  /> ))}
- </div> </section> <RiskHeatMap risks={displayRisks} /> <ComplianceTrendChart data={displayTrends} /> {selectedFramework && (
+ </div> </section> <section data-testid="section-financial-risk">
+ <FinancialRiskCard complianceScores={displayScores} />
+ </section>
+
+ <RiskHeatMap risks={displayRisks} /> <ComplianceTrendChart data={displayTrends} /> {selectedFramework && (
  <ComplianceBreakdownDialog
  framework={selectedFramework.framework}
  score={selectedFramework.score}

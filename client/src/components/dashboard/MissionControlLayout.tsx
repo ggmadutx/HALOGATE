@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { FocusModeToggle, FocusModeBanner } from "@/components/ui/FocusModeToggle";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
@@ -227,6 +228,7 @@ function MissionControlHeader({ onOpenShareDialog }: MissionControlHeaderProps) 
         )}
 
         <NotificationBell />
+        <FocusModeToggle />
         <ThemeToggle />
       </div>
     </header>
@@ -254,18 +256,21 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
         <MissionControlHeader
           onOpenShareDialog={() => setShareDialogOpen(true)}
         />
+        <FocusModeBanner />
         <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
           <RecentPagesBar portal="customer" />
           <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
             {children}
-            <div className="mt-auto px-6 pb-6 space-y-4">
+            <div className="mt-auto px-6 pb-6 space-y-4 focus-hide">
               <FeatureDiscoveryBar />
               <NextSteps />
             </div>
           </div>
         </main>
       </div>
-      <QuickActionsFAB />
+      <div className="focus-hide">
+        <QuickActionsFAB />
+      </div>
       <ShareAccessDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen} />
       <WorkflowContextPanel />
     </>

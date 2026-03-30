@@ -158,6 +158,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
+      { id: "command-center", title: "Command Center", href: "/compliance-command-center", icon: Zap },
     ],
   },
 ];
