@@ -691,13 +691,13 @@ function AuditEvidenceCards() {
           </Button>
         </ActionCard>
 
-        <ActionCard title="Audit Findings" icon={AlertTriangle} iconColor="text-amber-500" href="/audit-workspace-hub?tab=findings" testId="card-action-findings">
+        <ActionCard title="Audit Findings" icon={AlertTriangle} iconColor="text-amber-500" href="/evidence-hub?tab=findings" testId="card-action-findings">
           <div className="text-3xl font-bold">{openFindings}</div>
           <p className="text-sm text-muted-foreground">open findings of {totalFindings} total</p>
           {openFindings > 0 && <Badge variant="destructive" className="mt-2">{openFindings} need remediation</Badge>}
         </ActionCard>
 
-        <ActionCard title="Audit Readiness" icon={Target} iconColor="text-emerald-500" href="/audit-workspace-hub" testId="card-action-readiness">
+        <ActionCard title="Audit Readiness" icon={Target} iconColor="text-emerald-500" href="/evidence-hub?tab=audit-overview" testId="card-action-readiness">
           <div className="text-3xl font-bold text-emerald-500">{readinessScore}%</div>
           <p className="text-sm text-muted-foreground">overall readiness</p>
           <Progress value={readinessScore} className="mt-2" />

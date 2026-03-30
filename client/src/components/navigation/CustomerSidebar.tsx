@@ -194,8 +194,7 @@ const sidebarNavGroups: NavGroup[] = [
     icon: FileCheck,
     defaultOpen: false,
     items: [
-      { id: "audit-hub", title: "Audit Workspace", href: "/audit-workspace-hub", icon: FileCheck },
-      { id: "evidence-hub", title: "Evidence Hub", href: "/evidence-hub", icon: Shield },
+      { id: "evidence-hub", title: "Evidence & Audit", href: "/evidence-hub", icon: Shield },
       { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "control-gap-analysis", title: "Control Evidence Gaps", href: "/control-gap-analysis", icon: AlertTriangle },
@@ -206,7 +205,6 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: BarChart3 },
       { id: "iso-gap-analysis", title: "ISO Gap Analysis", href: "/iso-gap-analysis", icon: Target },
       { id: "healthcare-governance", title: "Healthcare Governance", href: "/healthcare-governance", icon: Activity },
-      { id: "blockchain-hub", title: "Blockchain Hub", href: "/blockchain-hub", icon: Blocks },
       { id: "proof-of-reserves", title: "Proof of Reserves", href: "/proof-of-reserves", icon: Shield },
       { id: "zk-attestation", title: "ZK Attestation", href: "/zk-attestation", icon: Lock },
     ],
@@ -219,9 +217,9 @@ const EXPANDED_KEY = "halogate_sidebar_expanded";
 function getStoredFavorites(): string[] {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : ["dsar", "incidents", "controls", "audit-hub"];
+    return stored ? JSON.parse(stored) : ["dsar", "incidents", "controls", "evidence-hub"];
   } catch {
-    return ["dsar", "incidents", "controls", "audit-hub"];
+    return ["dsar", "incidents", "controls", "evidence-hub"];
   }
 }
 

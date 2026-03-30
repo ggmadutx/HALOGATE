@@ -104,7 +104,7 @@ const blockchainDomain: Domain = {
   description: "Blockchain compliance and crypto asset management",
   roles: ["admin", "blockchain_officer", "crypto_admin", "defi_manager"],
   features: [
-    { id: "blockchain-hub", title: "Blockchain Hub", path: "/blockchain-hub", icon: Key },
+    { id: "blockchain-hub", title: "Blockchain Verification", path: "/evidence-hub?tab=blockchain-verification", icon: Key },
     { id: "mica-compliance", title: "MiCA Compliance", path: "/mica-dora-hub", icon: Scale },
     { id: "travel-rule", title: "Travel Rule & VASP", path: "/travel-rule", icon: Shield },
     { id: "smart-contracts", title: "Smart Contract Audits", path: "/smart-contract-audit", icon: Shield },
@@ -121,13 +121,13 @@ const governanceReportingDomain: Domain = {
   features: [
     { id: "executive-dashboard", title: "Executive Dashboard", path: "/executive-dashboard", icon: BarChart3 },
     { id: "health-score", title: "Health Score", path: "/compliance-scorecard", icon: BarChart3 },
-    { id: "audit-center", title: "Audit Center", path: "/audit-workspace-hub?tab=overview", icon: FileCheck },
+    { id: "audit-center", title: "Audit Center", path: "/evidence-hub?tab=audit-overview", icon: FileCheck },
     { id: "certifications", title: "Certifications", path: "/certification-hub?tab=certification-tracking", icon: FileCheck },
     { id: "regulatory-tracker", title: "Regulatory Tracker", path: "/compliance-calendar", icon: Scale },
     { id: "reports", title: "Reports & Analytics", path: "/reports", icon: BarChart3 },
     { id: "roadmap", title: "Program Roadmap", path: "/roadmap", icon: BarChart3 },
     { id: "gap-analysis", title: "Gap Analysis", path: "/assessment-hub?tab=gap", icon: BarChart3 },
-    { id: "audit-preparation", title: "Audit Preparation", path: "/audit-workspace-hub?tab=preparation", icon: FileCheck },
+    { id: "audit-preparation", title: "Audit Preparation", path: "/evidence-hub?tab=preparation", icon: FileCheck },
     { id: "compliance-evidence", title: "Compliance Evidence", path: "/evidence-hub?tab=evidence-portal", icon: FileCheck },
   ],
 };
@@ -140,7 +140,7 @@ const auditCertificationDomain: Domain = {
   description: "ISO 27001/27701 certification and audit management",
   roles: ["admin", "dpo", "compliance_officer", "auditor", "ciso", "privacy_manager", "security_architect"],
   features: [
-    { id: "audit-hub", title: "Audit Workspace Hub", path: "/audit-workspace-hub", icon: FileCheck },
+    { id: "audit-hub", title: "Evidence & Audit", path: "/evidence-hub", icon: FileCheck },
     { id: "certification-hub", title: "Certification Hub", path: "/certification-hub", icon: FileCheck },
     { id: "evidence-hub", title: "Evidence Hub", path: "/evidence-hub", icon: Shield },
     { id: "iso-27701-gap-analysis", title: "ISO 27701 Privacy Gap Analysis", path: "/iso-27701-gap-analysis", icon: Shield },

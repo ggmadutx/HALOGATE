@@ -53,7 +53,7 @@ const customerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/notifications", label: "Notifications", parent: "/dashboard" },
   { path: "/trust-center", label: "Trust Center", parent: "/dashboard" },
   { path: "/crypto-shredding", label: "Crypto Shredding", parent: "/dashboard" },
-  { path: "/blockchain-hub", label: "Blockchain Hub", parent: "/crypto-shredding" },
+  { path: "/evidence-hub", label: "Evidence & Audit", parent: "/crypto-shredding" },
   { path: "/byok-management", label: "BYOK Management", parent: "/crypto-shredding" },
   { path: "/sovereign-reporting", label: "Sovereign Reporting", parent: "/crypto-shredding" },
   { path: "/demos/smart-contract-audit", label: "Smart Contract Audit", parent: "/dashboard" },

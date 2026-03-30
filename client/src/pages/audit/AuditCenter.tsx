@@ -83,7 +83,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
  return (
  <div className="space-y-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6"> <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs"> <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2"> <TrendingUp className="h-4 w-4" /> Overview
  </TabsTrigger> <TabsTrigger value="activity" data-testid="tab-activity" className="gap-2"> <History className="h-4 w-4" /> Activity Log
- </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="flex flex-wrap items-center gap-2"> <Button onClick={() => setLocation("/audit-workspace-hub?tab=findings")} data-testid="button-add-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
+ </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="flex flex-wrap items-center gap-2"> <Button onClick={() => setLocation("/evidence-hub?tab=findings")} data-testid="button-add-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
  </Button> <Button variant="outline" onClick={() => setLocation("/evidence-library")} data-testid="button-goto-evidence"> <FolderOpen className="h-4 w-4 mr-2" /> Evidence Library
  </Button> <Button variant="outline" onClick={() => setActiveTab("activity")} data-testid="button-export-logs"> <FileText className="h-4 w-4 mr-2" /> View Activity Log
  </Button> </div> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> {isLoading ? (
@@ -101,7 +101,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
  variant="ghost" 
  size="sm" 
  className="w-full mt-4"
- onClick={() => setLocation("/audit-workspace-hub?tab=findings")}
+ onClick={() => setLocation("/evidence-hub?tab=findings")}
  data-testid="button-view-all-findings"
  > View All Findings
  <ArrowRight className="h-4 w-4 ml-2" /> </Button> </CardContent> </Card> <Card data-testid="card-recent-activity"> <CardHeader> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-3"> <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10"> <History className="h-5 w-5 text-primary" /> </div> <div> <CardTitle className="text-base">Recent Activity</CardTitle> <CardDescription>Latest audit trail events — a complete record of all compliance activity for accountability</CardDescription> </div> </div> </div> </CardHeader> <CardContent> {recentActivity.length === 0 ? (
@@ -143,7 +143,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
  <div className="flex flex-col h-full"> <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"> <div className="flex items-center justify-between gap-4 px-6 py-4"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2"> <ClipboardCheck className="h-6 w-6 text-primary" /> Audit Center
  </h1> <p className="text-sm text-muted-foreground">Activity logs, audit findings, and remediation</p> </div> </div> </div> <div className="flex-1 overflow-auto p-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6"> <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs"> <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2"> <TrendingUp className="h-4 w-4" /> Overview
  </TabsTrigger> <TabsTrigger value="activity" data-testid="tab-activity" className="gap-2"> <History className="h-4 w-4" /> Activity Log
- </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="flex flex-wrap items-center gap-2"> <Button onClick={() => setLocation("/audit-workspace-hub?tab=findings")} data-testid="button-add-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
+ </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="flex flex-wrap items-center gap-2"> <Button onClick={() => setLocation("/evidence-hub?tab=findings")} data-testid="button-add-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
  </Button> <Button variant="outline" onClick={() => setLocation("/evidence-library")} data-testid="button-goto-evidence"> <FolderOpen className="h-4 w-4 mr-2" /> Evidence Library
  </Button> <Button variant="outline" onClick={() => setActiveTab("activity")} data-testid="button-export-logs"> <FileText className="h-4 w-4 mr-2" /> View Activity Log
  </Button> </div> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> {isLoading ? (
@@ -161,7 +161,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
  variant="ghost" 
  size="sm" 
  className="w-full mt-4"
- onClick={() => setLocation("/audit-workspace-hub?tab=findings")}
+ onClick={() => setLocation("/evidence-hub?tab=findings")}
  data-testid="button-view-all-findings"
  > View All Findings
  <ArrowRight className="h-4 w-4 ml-2" /> </Button> </CardContent> </Card> <Card data-testid="card-recent-activity"> <CardHeader> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-3"> <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10"> <History className="h-5 w-5 text-primary" /> </div> <div> <CardTitle className="text-base">Recent Activity</CardTitle> <CardDescription>Latest audit trail events — a complete record of all compliance activity for accountability</CardDescription> </div> </div> </div> </CardHeader> <CardContent> {recentActivity.length === 0 ? (

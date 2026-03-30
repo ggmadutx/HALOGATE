@@ -646,7 +646,7 @@ export default function CustomerChainEvidence({ showHeader = true }: { showHeade
  <div className="space-y-6 p-6" data-testid="chain-evidence-loading"> <PageBreadcrumb
  segments={[
  { label: "Compliance", href: "/compliance-evidence" },
- { label: "Chain Evidence", href: "/blockchain-hub?tab=evidence" },
+ { label: "Chain Evidence", href: "/evidence-hub?tab=blockchain-verification" },
  ]}
  /> <div className="flex items-center justify-between"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-10 w-32" /> </div> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-24" /> ))}
@@ -669,7 +669,7 @@ export default function CustomerChainEvidence({ showHeader = true }: { showHeade
  <> <PageBreadcrumb
  segments={[
  { label: "Compliance", href: "/compliance-evidence" },
- { label: "Chain Evidence", href: "/blockchain-hub?tab=evidence" },
+ { label: "Chain Evidence", href: "/evidence-hub?tab=blockchain-verification" },
  ]}
  /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2"> <Link2 className="h-6 w-6 text-primary" /> Blockchain Chain Evidence
  </h1> <p className="text-muted-foreground">Cryptographically verified compliance evidence from blockchain</p> </div> <div className="flex gap-2"> <Button

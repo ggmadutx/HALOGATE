@@ -141,7 +141,6 @@ const BlockchainAuditReadiness = lazy(() => import("@/pages/blockchain/Blockchai
 const PrivacyOps = lazy(() => import("@/pages/privacy/PrivacyOps"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const RegulatoryDefense = lazy(() => import("@/pages/regulatory/RegulatoryDefense"));
-const AuditWorkspaceHub = lazy(() => import("@/pages/audit/AuditWorkspaceHub"));
 const MicaWhitePaper = lazy(() => import("@/pages/regulatory/MicaWhitePaper"));
 const IXBRLWhitePaper = lazy(() => import("@/pages/regulatory/IXBRLWhitePaper"));
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
@@ -159,7 +158,6 @@ const VASPConsortium = lazy(() => import("@/pages/blockchain/VASPConsortium"));
 const RegulatoryLiaison = lazy(() => import("@/pages/regulatory/RegulatoryLiaison"));
 const CrossBorderTransfers = lazy(() => import("@/pages/privacy/CrossBorderTransfers"));
 const WhistleblowerPortal = lazy(() => import("@/pages/security/WhistleblowerPortal"));
-const BlockchainHub = lazy(() => import("@/pages/blockchain/BlockchainHub"));
 const ChainStatus = lazy(() => import("@/pages/blockchain/ChainStatus"));
 const L2BridgeMonitoring = lazy(() => import("@/pages/blockchain/L2BridgeMonitoring"));
 const RemediationDashboard = lazy(() => import("@/pages/operations/RemediationDashboard"));
@@ -232,12 +230,12 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/security-questionnaire", component: SecurityQuestionnaire, category: "authenticated", requiresAuth: true },
   { path: "/comprehensive-program", component: ComprehensiveProgram, category: "authenticated", requiresAuth: true },
   { path: "/guidance/:topic", component: ComplianceGuidanceHub, category: "authenticated", requiresAuth: true },
-  { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=overview" },
+  { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=audit-overview" },
   { path: "/control-gap-analysis", component: ControlGapAnalysis, category: "authenticated", requiresAuth: true },
-  { path: "/stage2-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub" },
-  { path: "/stage2-readiness-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub" },
+  { path: "/stage2-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=audit-overview" },
+  { path: "/stage2-readiness-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=audit-overview" },
   { path: "/audit-package-export", component: AuditPackageExport, category: "authenticated", requiresAuth: true },
-  { path: "/auditor-exports", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=evidence-exports" },
+  { path: "/auditor-exports", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=evidence-exports" },
   { path: "/pre-flight-audit-check", component: PreFlightAuditCheck, category: "authenticated", requiresAuth: true },
   { path: "/benchmarks", component: Benchmarks, category: "authenticated", requiresAuth: true },
   { path: "/compliance-network", component: ComplianceNetwork, category: "authenticated", requiresAuth: true },
@@ -287,12 +285,12 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/incidents", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },
   { path: "/incident-response", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub" },
   { path: "/incident-command", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub?tab=command" },
-  { path: "/audit-workspace-hub", component: AuditWorkspaceHub, category: "authenticated", requiresAuth: true, auditDisclaimer: true },
-  { path: "/audit-center", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/audit-workspace-hub?tab=overview" },
-  { path: "/audit-preparation", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/audit-workspace-hub?tab=preparation" },
-  { path: "/auditor-workspace", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/audit-workspace-hub?tab=evidence-exports" },
+  { path: "/audit-workspace-hub", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/evidence-hub?tab=audit-overview" },
+  { path: "/audit-center", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/evidence-hub?tab=audit-overview" },
+  { path: "/audit-preparation", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/evidence-hub?tab=preparation" },
+  { path: "/auditor-workspace", component: NotFound, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/evidence-hub?tab=evidence-exports" },
   { path: "/breach-management", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/incident-hub?tab=breach" },
-  { path: "/audit-findings", component: AuditFindings, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/audit-workspace-hub?tab=findings" },
+  { path: "/audit-findings", component: AuditFindings, category: "authenticated", requiresAuth: true, auditDisclaimer: true, redirectTo: "/evidence-hub?tab=findings" },
   { path: "/audit-log", component: AuditLog, category: "authenticated", requiresAuth: true },
   { path: "/ai-governance", component: AIGovernance, category: "authenticated", requiresAuth: true, premiumFeature: "ai_governance" },
   { path: "/ai-agent-governance", component: AIAgentGovernance, category: "authenticated", requiresAuth: true, premiumFeature: "ai_agent_governance" },
@@ -324,26 +322,26 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/iso-27701-gap-analysis", component: ISO27701GapAnalysis, category: "authenticated", requiresAuth: true },
   { path: "/audit-report-builder", component: AuditReportBuilder, category: "authenticated", requiresAuth: true },
   { path: "/internal-audit-management", component: InternalAuditManagement, category: "authenticated", requiresAuth: true },
-  { path: "/continual-improvement", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=improvement" },
-  { path: "/internal-audit-plans", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=internal-audit-plans" },
-  { path: "/control-effectiveness-testing", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=control-testing" },
+  { path: "/continual-improvement", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=improvement" },
+  { path: "/internal-audit-plans", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=audit-plans" },
+  { path: "/control-effectiveness-testing", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=control-testing" },
   { path: "/evidence-snapshots", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=snapshots" },
-  { path: "/competence-matrix", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=improvement" },
-  { path: "/communication-register", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit-workspace-hub?tab=improvement" },
+  { path: "/competence-matrix", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=improvement" },
+  { path: "/communication-register", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=improvement" },
   { path: "/compliance-evidence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=evidence-portal" },
   { path: "/healthcare-governance", component: HealthcareGovernance, category: "authenticated", requiresAuth: true },
-  { path: "/blockchain-hub", component: BlockchainHub, category: "authenticated", requiresAuth: true },
-  { path: "/blockchain-analytics", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=overview" },
-  { path: "/chain-integrations", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=integrations" },
-  { path: "/chain-partnerships", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=integrations" },
-  { path: "/chain-evidence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=evidence" },
-  { path: "/chain-status", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=overview" },
-  { path: "/blockchain-connections", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=networks" },
+  { path: "/blockchain-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/blockchain-analytics", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/chain-integrations", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/chain-partnerships", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/chain-evidence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/chain-status", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
+  { path: "/blockchain-connections", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
   { path: "/analytics-aggregator", component: AnalyticsAggregator, category: "authenticated", requiresAuth: true },
   { path: "/defi-compliance", component: DeFiCompliance, category: "authenticated", requiresAuth: true },
   { path: "/nft-compliance", component: NFTCompliance, category: "authenticated", requiresAuth: true },
   { path: "/stablecoin-reserves", component: StablecoinReserves, category: "authenticated", requiresAuth: true },
-  { path: "/multichain-compliance", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=compliance" },
+  { path: "/multichain-compliance", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
   { path: "/sandbox-program", component: SandboxProgram, category: "authenticated", requiresAuth: true },
   { path: "/dao-governance", component: DAOGovernance, category: "authenticated", requiresAuth: true },
   { path: "/tax-reporting", component: TaxReporting, category: "authenticated", requiresAuth: true },
@@ -382,7 +380,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/whistleblower", component: WhistleblowerPortal, category: "authenticated", requiresAuth: true },
   { path: "/liquidity-pools", component: DeFiCompliance, category: "authenticated", requiresAuth: true, redirectTo: "/defi-compliance?tab=liquidity" },
   { path: "/smart-contract-audit", component: SmartContractAudit, category: "authenticated", requiresAuth: true, premiumFeature: "smart_contract_audit" },
-  { path: "/blockchain-audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/blockchain-hub?tab=evidence" },
+  { path: "/blockchain-audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
   { path: "/occ-crypto-custody-audit-program", component: OccCryptoCustodyAuditProgram, category: "authenticated", requiresAuth: true },
   { path: "/byok-management", component: BYOKManagement, category: "authenticated", requiresAuth: true },
   { path: "/sovereign-reporting", component: SovereignReporting, category: "authenticated", requiresAuth: true },

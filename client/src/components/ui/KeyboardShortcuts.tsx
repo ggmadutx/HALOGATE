@@ -34,10 +34,10 @@ const navigationSequences: NavigationSequence[] = [
   { keys: "gr", path: "/dsar", description: "Go to DSARs", portal: "customer" },
   { keys: "gt", path: "/training", description: "Go to Training", portal: "customer" },
   { keys: "gs", path: "/incident-hub", description: "Go to Incidents", portal: "customer" },
-  { keys: "ga", path: "/audit-workspace-hub", description: "Go to Audit Workspace", portal: "customer" },
+  { keys: "ga", path: "/evidence-hub?tab=audit-overview", description: "Go to Evidence & Audit", portal: "customer" },
   { keys: "ge", path: "/evidence-hub", description: "Go to Evidence Hub", portal: "customer" },
   { keys: "gv", path: "/vendor-management", description: "Go to Vendors", portal: "customer" },
-  { keys: "gb", path: "/blockchain-hub", description: "Go to Blockchain Hub", portal: "customer" },
+  { keys: "gb", path: "/evidence-hub?tab=blockchain-verification", description: "Go to Blockchain Verification", portal: "customer" },
   { keys: "gc", path: "/compliance-calendar", description: "Go to Compliance Calendar", portal: "customer" },
 
   { keys: "gd", path: "/halogate-admin", description: "Go to Admin Dashboard", portal: "admin" },

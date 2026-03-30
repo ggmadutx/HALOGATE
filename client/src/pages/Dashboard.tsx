@@ -714,7 +714,7 @@ const premiumFeatures: {
   { feature: "regulatory_intelligence", label: "Regulatory Intelligence", description: "Track regulatory changes and updates", href: "/regulatory-intelligence", icon: Brain, tier: "starter" },
   { feature: "ai_governance", label: "AI Governance", description: "Manage AI risk and EU AI Act compliance", href: "/ai-governance", icon: Shield, tier: "professional" },
   { feature: "advanced_workflows", label: "Advanced Workflows", description: "Build custom automation workflows", href: "/automation-hub?tab=workflows", icon: Workflow, tier: "professional" },
-  { feature: "blockchain_analytics", label: "Blockchain Analytics", description: "Track on-chain data and privacy", href: "/blockchain-hub", icon: Blocks, tier: "professional" },
+  { feature: "blockchain_analytics", label: "Blockchain Analytics", description: "Track on-chain data and privacy", href: "/evidence-hub?tab=blockchain-verification", icon: Blocks, tier: "professional" },
   { feature: "privacy_ops", label: "Privacy Operations Center", description: "Unified privacy operations dashboard", href: "/privacy-ops", icon: Zap, tier: "enterprise" },
 ];
 
