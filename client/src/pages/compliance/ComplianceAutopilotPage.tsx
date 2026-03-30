@@ -282,11 +282,14 @@ export default function ComplianceAutopilotPage() {
               ))}
             </div>
           ) : paths.length === 0 ? (
-            <Card className="bg-white/50 dark:bg-white/[0.02]">
-              <CardContent className="py-12 text-center">
-                <Compass className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No Readiness Paths Yet</h3>
-                <p className="text-muted-foreground">Your personalized compliance roadmaps will appear here based on your jurisdiction selections.</p>
+            <Card className="bg-white/50 dark:bg-white/[0.02] border-dashed">
+              <CardContent className="flex flex-col items-center justify-center py-12 px-6 text-center">
+                <div className="flex items-center justify-center w-14 h-14 rounded-full bg-muted mb-4">
+                  <Compass className="w-7 h-7 text-muted-foreground" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2" data-testid="text-empty-readiness-title">No Readiness Paths Yet</h3>
+                <p className="text-sm text-muted-foreground max-w-md mb-1">Readiness paths are your personalized compliance roadmaps — each one maps controls, documents, and milestones required for a specific framework certification in your jurisdiction.</p>
+                <p className="text-xs text-muted-foreground/70 italic mb-4">Select your operating jurisdictions to auto-generate paths for applicable frameworks (GDPR, MiCA, NDPA, DORA, SOC 2, etc.).</p>
               </CardContent>
             </Card>
           ) : (

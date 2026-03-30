@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient as qc } from "@/lib/queryClient";
 import {
@@ -225,8 +226,19 @@ export default function Agreements() {
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Card key={i}> <CardContent className="p-6"> <div className="space-y-3"> <div className="flex items-center gap-3"> <Skeleton className="h-5 w-48" /> <Skeleton className="h-5 w-20" /> <Skeleton className="h-5 w-16" /> </div> <Skeleton className="h-4 w-64" /> <div className="flex gap-2"> <Skeleton className="h-8 w-24" /> <Skeleton className="h-8 w-20" /> </div> </div> </CardContent> </Card> ))}
  </div> ) : requests.length === 0 ? (
- <Card data-testid="empty-state"> <CardContent className="flex flex-col items-center justify-center py-16 text-center"> <FileSignature className="h-16 w-16 text-muted-foreground/40 mb-4" /> <h3 className="text-lg font-semibold text-foreground mb-1">No agreements yet</h3> <p className="text-muted-foreground mb-6 max-w-sm">Send your first document for e-signature to get</p> <Button onClick={() => setIsSendDialogOpen(true)} data-testid="button-send-first-agreement"> <Send className="h-4 w-4" /> Send Your First Agreement
- </Button> </CardContent> </Card> ) : (
+ <RegulatoryEmptyState
+   icon={FileSignature}
+   title="No agreements yet"
+   description="Manage Data Processing Agreements, vendor contracts, and NDA sign-offs with audit-ready digital signatures. Each signed document is timestamped and stored as compliance evidence."
+   regulatory="DPAs are required under GDPR Art. 28 for all data processors. DORA requires formal ICT third-party agreements."
+   steps={[
+     "Upload or draft your agreement (DPA, NDA, SLA, etc.)",
+     "Add signatories and send for e-signature",
+     "Track status and store signed copies as audit evidence",
+   ]}
+   actionLabel="Send Your First Agreement"
+   onAction={() => setIsSendDialogOpen(true)}
+ /> ) : (
  <div className="space-y-4" data-testid="agreements-list"> {requests.map((request) => (
  <Card key={request.id} className="hover-elevate" data-testid={`agreement-card-${request.id}`}> <CardContent className="p-6"> <div className="flex flex-col gap-4"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="space-y-2 min-w-0 flex-1"> <div className="flex items-center gap-2 flex-wrap"> <span className="font-semibold text-foreground" data-testid={`text-doc-name-${request.id}`}> {request.documentName}
  </span> {getDocTypeBadge(request.documentType)}

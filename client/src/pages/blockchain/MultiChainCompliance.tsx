@@ -134,7 +134,7 @@ export default function MultiChainCompliance({ showHeader = true }: { showHeader
  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-[300px] w-full" data-testid={`skeleton-network-${i}`} /> ))}
  </div> ) : Object.keys(groupedNetworks).length === 0 ? (
- <div className="flex flex-col items-center justify-center py-12 text-center" data-testid="empty-networks-state"> <Network className="h-12 w-12 text-muted-foreground mb-4 opacity-50" /> <h3 className="text-lg font-medium">No networks found</h3> <p className="text-muted-foreground">Adjust your filters or add a new</p> </div> ) : (
+ <div className="flex flex-col items-center justify-center py-12 text-center" data-testid="empty-networks-state"> <Network className="h-12 w-12 text-muted-foreground mb-4 opacity-50" /> <h3 className="text-lg font-medium text-foreground">No blockchain networks found</h3> <p className="text-sm text-muted-foreground mt-1 max-w-md">Map your multi-chain exposure across Layer 1, Layer 2, and sidechains. Track regulatory status, Travel Rule support, and jurisdiction-specific restrictions for each network.</p> <p className="text-xs text-muted-foreground/70 italic mt-2">MiCA Art. 68 and FATF Recommendation 16 require CASPs to monitor cross-chain compliance.</p> </div> ) : (
  <div className="space-y-8"> {Object.entries(groupedNetworks).map(([type, typeNetworks]) => (
  <div key={type} className="space-y-4"> <h3 className="text-lg font-semibold capitalize flex items-center gap-2" data-testid={`text-network-group-${type}`}> <Layers className="h-5 w-5" /> {type.replace('layer', 'Layer ')}
  </h3> <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"> {typeNetworks.map((network) => (

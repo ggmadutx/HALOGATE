@@ -16,6 +16,7 @@ import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { getPageByPath } from "@/lib/pageIndex";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { Search, ChevronRight } from "lucide-react";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
@@ -53,6 +54,7 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
 }
 
 function HalogateAdminLayout({ children }: { children: React.ReactNode }) {
+  usePageTitle();
   return (
     <AdminCommandCenter>
       <ErrorBoundary>
@@ -63,6 +65,7 @@ function HalogateAdminLayout({ children }: { children: React.ReactNode }) {
 }
 
 function PartnerLayout({ children }: { children: React.ReactNode }) {
+  usePageTitle();
   const [location] = useLocation();
   const currentPage = getPageByPath(location);
   const style = {

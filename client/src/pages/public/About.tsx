@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { applySEO, resetSEO } from "@/lib/seoMeta";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -98,26 +99,12 @@ export default function About() {
  ];
 
  useEffect(() => {
- document.title = "About Halogate | Enterprise Compliance Platform";
-
- const metaDescription = document.querySelector('meta[name="description"]') || document.createElement("meta");
- metaDescription.setAttribute("name", "description");
- metaDescription.setAttribute("content", "A small team of GRC professionals building compliance infrastructure for regulated industries. 75+ frameworks, 2,000+ controls, from privacy and banking to blockchain and AI governance.");
- if (!metaDescription.parentNode) document.head.appendChild(metaDescription);
-
- const ogTitle = document.querySelector('meta[property="og:title"]') || document.createElement("meta");
- ogTitle.setAttribute("property", "og:title");
- ogTitle.setAttribute("content", "About Halogate | Enterprise Compliance Platform");
- if (!ogTitle.parentNode) document.head.appendChild(ogTitle);
-
- const ogDescription = document.querySelector('meta[property="og:description"]') || document.createElement("meta");
- ogDescription.setAttribute("property", "og:description");
- ogDescription.setAttribute("content", "A small team of GRC professionals building compliance infrastructure for regulated industries. 75+ frameworks, 2,000+ controls, from privacy and banking to blockchain and AI governance.");
- if (!ogDescription.parentNode) document.head.appendChild(ogDescription);
-
- return () => {
- document.title = "Halogate";
- };
+ applySEO({
+   title: "About HaloGate | Enterprise Compliance Platform",
+   description: "A small team of GRC professionals building compliance infrastructure for regulated industries. 75+ frameworks, 2,000+ controls, from privacy and banking to blockchain and AI governance.",
+   path: "/about",
+ });
+ return () => { resetSEO(); };
  }, []);
 
  return (

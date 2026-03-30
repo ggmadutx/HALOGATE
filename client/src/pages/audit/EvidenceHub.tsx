@@ -29,6 +29,8 @@ import { CustomerChainEvidenceContent } from "@/pages/blockchain/CustomerChainEv
 import { BlockchainAuditReadinessContent } from "@/pages/blockchain/BlockchainAuditReadiness";
 import { OnChainIncidentCreator } from "@/pages/blockchain/OnChainIncidentCreator";
 import { useTabUrl } from "@/hooks/use-tab-url";
+import { ProTip } from "@/components/ui/ProTip";
+import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 
 const TAB_ALIASES: Record<string, string> = {
   "audit-center": "audit-overview",
@@ -106,6 +108,15 @@ function ImprovementTab() {
 function BlockchainVerificationTab() {
   return (
     <div className="space-y-8">
+      <ProTip tipKey="blockchain-anchoring" title="Pro Tip: Blockchain Anchoring">
+        <p>
+          When you anchor evidence to Bitcoin, a SHA-256 hash of your compliance artifacts is embedded in a blockchain transaction via OP_RETURN. 
+          This creates a timestamped, immutable proof that the evidence existed at a specific point in time — auditors can independently verify it without trusting your infrastructure.
+        </p>
+        <p className="mt-1.5">
+          Anchor evidence <strong>before</strong> your audit window closes for maximum credibility.
+        </p>
+      </ProTip>
       <BlockchainAnchorPanel />
       <ChainStatusContent />
       <BlockchainAnalyticsContent />
@@ -139,7 +150,7 @@ export default function EvidenceHub() {
           Evidence & Audit
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-evidence-hub">
-          Centralized evidence management, blockchain verification, and audit workspace
+          Centralized evidence management, <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
         </p>
       </div>
 

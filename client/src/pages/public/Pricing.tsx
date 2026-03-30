@@ -1,4 +1,5 @@
 import { useState, useEffect, Fragment } from "react";
+import { applySEO, resetSEO } from "@/lib/seoMeta";
 import { initializePaddle, Paddle } from '@paddle/paddle-js';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -481,32 +482,12 @@ export default function Pricing() {
  };
 
  useEffect(() => {
- document.title = "Pricing | Halogate - Enterprise Compliance Plans";
-
- const setMetaTag = (property: string, content: string, isProperty = true) => {
- const attr = isProperty ? 'property' : 'name';
- let meta = document.querySelector(`meta[${attr}="${property}"]`);
- if (!meta) {
- meta = document.createElement('meta');
- meta.setAttribute(attr, property);
- document.head.appendChild(meta);
- }
- meta.setAttribute('content', content);
- };
-
- setMetaTag('description', 'Transparent pricing for blockchain compliance. From startup to enterprise, get audit-ready with pre-built controls, automated evidence collection, and cryptographic proof.', false);
- setMetaTag('og:title', 'Pricing | Halogate - Enterprise Compliance Plans');
- setMetaTag('og:description', 'Transparent pricing for blockchain compliance. From startup to enterprise, get audit-ready with pre-built controls, automated evidence collection, and cryptographic proof.');
- setMetaTag('og:type', 'website');
- setMetaTag('og:url', 'https://halogate.io/pricing');
- setMetaTag('og:site_name', 'Halogate');
- setMetaTag('twitter:card', 'summary_large_image', false);
- setMetaTag('twitter:title', 'Pricing | Halogate - Enterprise Compliance Plans', false);
- setMetaTag('twitter:description', 'Transparent pricing for blockchain compliance. From startup to enterprise, get audit-ready with pre-built controls, automated evidence collection, and cryptographic proof.', false);
-
- return () => {
- document.title = 'Halogate';
- };
+ applySEO({
+   title: "Pricing | HaloGate — Enterprise Compliance Plans",
+   description: "Transparent pricing for cross-border compliance. From startup to enterprise, get audit-ready with pre-built controls, automated evidence collection, and cryptographic proof.",
+   path: "/pricing",
+ });
+ return () => { resetSEO(); };
  }, []);
 
  const breadcrumbs = [

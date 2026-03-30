@@ -1,7 +1,7 @@
 # Halogate - Enterprise Privacy Compliance Platform
 
 ## Overview
-Halogate is an enterprise privacy compliance platform for Web3 and blockchain companies. It automates global and blockchain-specific regulatory compliance using cryptographic proofs, advanced automation, and AI. The platform aims to be the leading standard for privacy and trust in the Web3 ecosystem, providing automated regulatory updates and ensuring data integrity with innovative, scalable solutions. The business vision is to become the leading standard for privacy and trust in the Web3 ecosystem, addressing a significant market need for automated, secure, and compliant data handling in a rapidly evolving regulatory landscape.
+Halogate is an enterprise privacy compliance platform for Web3 and blockchain companies, designed to automate global and blockchain-specific regulatory compliance using cryptographic proofs, advanced automation, and AI. Its primary purpose is to establish the leading standard for privacy and trust within the Web3 ecosystem by providing automated regulatory updates and ensuring data integrity through scalable solutions. The platform addresses the critical market need for secure, compliant, and automated data handling in the evolving regulatory landscape.
 
 ## User Preferences
 -   **MANDATORY Multi-Tenant Isolation Rule**: Multi-tenant isolation and data cross-contamination prevention MUST be integrated in EVERY new implementation, build, or add-on. Security and privacy are of utmost importance.
@@ -28,38 +28,37 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 -   **MANDATORY Continuous Audit Readiness Rule**: As we approach audit assessment, the Mandatory Rules Compliance Checker (`server/services/mandatoryRulesChecker.ts`) MUST be run and validated on every significant build. Target: 100% compliance (16/16 rules). Current: 100% (16/16) — all rules passing with 0 warnings. Results persisted in `mandatory_rules_runs` table. Pre-flight audit checker (`server/services/preFlightAuditChecker.ts`) with 19 checks must also pass.
 -   **Security Posture**: All npm dependencies audited with 0 known vulnerabilities. CSP with unsafe-inline (nonce-based CSP incompatible with express.static/sendFile), tiered rate limiting, httpOnly/secure/sameSite cookies, Drizzle ORM parameterized queries, CSRF tokens, input sanitization.
 -   **Table Empty States**: All dynamic data tables include empty state messages when no data exists, preventing confusing empty table bodies across all portals.
+-   **Metadata & Microcopy System**: Three-tier explanatory text architecture: (1) `usePageTitle` hook auto-sets `document.title` using `[Feature] | [Portal] | HaloGate` convention across all portals — wired into MissionControlLayout, HalogateAdminLayout, and PartnerLayout. (2) `RegulatoryEmptyState` component replaces generic "No data" messages with regulatory-focused guidance, action steps, and regulation citations. (3) `GlossaryTerm` component adds dotted-underline tooltip definitions for 20+ regulatory terms (RoPA, DSAR, DPIA, MiCA, DORA, NDPA, etc.) from `glossary.ts`. (4) `ProTip` dismissible info-boxes on high-stakes pages (blockchain anchoring, RoPA legal basis). (5) `applySEO()` shared helper for consistent OG/Twitter meta tags on public pages. Files: `client/src/hooks/usePageTitle.ts`, `client/src/components/ui/RegulatoryEmptyState.tsx`, `client/src/components/ui/GlossaryTerm.tsx`, `client/src/components/ui/ProTip.tsx`, `client/src/lib/glossary.ts`, `client/src/lib/seoMeta.ts`.
 
 ## System Architecture
-Halogate employs a full-stack architecture designed for security, compliance automation, resilience, performance, and optimal user experience, emphasizing multi-tenant isolation, data integrity, and automation-first development.
+Halogate employs a full-stack architecture prioritizing security, compliance automation, resilience, performance, and user experience, with a strong focus on multi-tenant isolation, data integrity, and automation-first development.
 
--   **Frontend**: React 18, TypeScript, Wouter, TanStack React Query, shadcn/ui, Tailwind CSS (Carbon Design principles). Features are consolidated into 6 major hubs: Audit, Evidence, Consent, Automation, Blockchain, and Incident Hubs.
+-   **Frontend**: React 18, TypeScript, Wouter, TanStack React Query, shadcn/ui, Tailwind CSS (Carbon Design principles). Features are organized into Audit, Evidence, Consent, Automation, Blockchain, and Incident Hubs.
 -   **Backend**: Node.js and Express, written in TypeScript.
 -   **Database**: PostgreSQL managed via Drizzle ORM.
--   **Compliance Automation**: Modules for OCC Audit Program, ISO 27001, MiCA, DORA, CASP/ESMA. Features automated evidence hardening, auditor readiness workflows, control effectiveness rollups, and integration with various regulatory frameworks. Halo (AI compliance guide) offers live AI chat with regulatory citation extraction and deep-linking, covering African regulations with 106 controls across 8 frameworks.
--   **Data Management**: Tenant data portability, robust audit logging, daily data integrity verification with blockchain anchors and hash verification.
--   **Security Hardening**: Multi-tenant isolation with `orgProfileId` scoping, route authentication, rate limiting, global audit logging, and Zod input validation.
--   **AI Guardrails**: `validateAIInput` for prompt-injection/jailbreak detection and PII, `detectBias` for AI output.
--   **AI Trust Dashboard**: Provides a Trust Score based on controls coverage, assessment, and low-risk ratio across all portals.
--   **Feature Completeness**: Incident Response, BCDR management, Policy Approval workflows, and Training Automation.
--   **Policy Documents**: 33+ production-ready policy documents and 330+ policy templates across 15+ frameworks (GDPR, ISO 27001, SOC 2, HIPAA, MiCA, DORA, NIS2, PCI DSS, CCPA, AI Governance).
--   **Dashboard Views**: 6 consolidated Operations Hub presets with `ActionCard` pattern pulling real data.
--   **Customer Portal Navigation**: Persistent collapsible left sidebar (`CustomerSidebar.tsx`) with always-visible quick access items (Today, Compliance Autopilot, Action Items, AI Assistant), pinnable favorites, and 4 strategic pillar nav groups (Identity & Privacy, Security & Risk, Governance & Policy, Audit & Integrity), icon-only collapsed mode, "Browse All Features" MegaDrawer, and user profile dropdown. Customer archetypes in `customerArchetypes.ts` use group IDs: `identity-privacy`, `risk-security`, `governance-policy`, `audit-integrity`.
--   **Dashboard "Today" View**: Redesigned focused dashboard with personalized greeting, SVG health score ring, streak counter, 5 key metric cards, prioritized action items, collapsible journey progress, AI insights summary, and floating Quick Actions FAB.
--   **Feature Discoverability**: Universal command palette (Cmd/Ctrl+K) via `CommandInterface.tsx` with `pageIndex.ts` (120+ pages across 3 portals), portal-aware fuzzy search, recent page tracking, section-grouped results, and cross-portal search toggle. Includes 22 portal-aware quick actions. `KeyboardShortcuts` overlay (`?` key) with portal-specific `g+key` navigation sequences.
--   **Feature Hub** (`/features`): Two-level category navigation page with domain cards and "Recommended for You" section.
--   **Landing Page Structure**: `LandingDatabox.tsx` uses `PublicLayout`. Section order: Hero → Stats Bar → Personas → How It Works → Features → Free Tools → Proof of Deletion → OCC Banner → Trust Signals → Final CTA. Repositioned for cross-border compliance intelligence (YC S26 wedge): hero leads with "Your company crosses borders. Your compliance should too." Dashboard mockup shows jurisdiction-level compliance (Nigeria/EU/South Africa/Kenya). Personas target cross-border fintechs and digital asset companies. Free tools lead with Jurisdiction Mapper linking to `/global-market-access`.
--   **Jurisdiction Mapper** (`/global-market-access`): "Where Do You Operate?" interactive front door with 7-jurisdiction selector (US, EU, Mauritius, South Africa, Kenya, Nigeria, Rwanda). Shows applicable frameworks, shared controls, cross-border connections, and recommended expansion pathways per selection. 7-node mesh topology SVG with Africa cluster. Africa Bridge tab with 5 country cards (MU, ZA, KE, NG, RW). Regulatory data current through 2025-2026.
--   **Healthcare Module**: Healthcare Compliance Officer View with ePHI System Inventory, OCR Audit Simulation, Covered Entity Onboarding, and Breach Incident Management.
--   **SEC/CFTC Joint Framework (Release 33-11412)**: Token Launch Compliance page implements SEC 5-category digital asset taxonomy, Howey Test analysis, CFTC designation tracking, SEC registration path guidance, and SEC↔MiCA Cross-Framework Mapping.
--   **RCSA Templates**: 15+ RCSA template files.
--   **Route and Server Organization**: Routes in `server/routes/` and server root .ts files organized into domain subdirectories (e.g., `server/ai/`, `server/automation/`).
--   **Design System**: Three-layer design token system (CSS tokens + shared components, layout consistency, WCAG accessibility). Consistent `h-14` headers, `backdrop-blur`, `bg-muted/30` content area differentiation, and `animate-in fade-in` page entrance animations. Global `prefers-reduced-motion: reduce` disables animations.
--   **Auditor Workspace DB Persistence**: Evidence packages, audit control mappings, and audit export requests are fully persisted in PostgreSQL tables.
--   **Validation & Scoring Engine**: Enhanced compliance scoring with a 6-factor formula, maturity level classification, trend delta analysis, and real industry benchmarks. Data quality validator (`server/services/dataQualityValidator.ts`).
--   **AI Autonomous Agents LLM Upgrade**: All 5 autonomous compliance agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) use LLM-powered analysis via `server/services/agentLLMService.ts` with Anthropic SDK (claude-sonnet-4-5), caching, rate limiting, and graceful fallback.
--   **Compliance Autopilot** (`/compliance-autopilot`): Unified compliance cockpit merging Guidance Center + Readiness Paths + Automation Hub. Shows framework readiness cards with stage selectors, automation impact stats (hours saved, tasks auto-completed, success rate), health overview with attention-required items, and collapsible onboarding/recommendations section. Old routes `/guidance-center`, `/readiness-paths` redirect to `/compliance-autopilot`. Sidebar Essentials group has single "Compliance Autopilot" entry replacing three separate items. Full Automation Hub still accessible at `/automation-hub` for deep-dive.
--   **Operations Command Center** (`/operations-center`): Unified AI & automation dashboard with four quadrants: status cards, AI Action Queue, workflow progress, and quick actions panel. AI Activity Banner on relevant pages.
--   **Shared Utilities**: `client/src/lib/workflowUtils.ts`, `client/src/lib/apiUtils.ts`, `client/src/components/ui/content-skeleton.tsx`.
+-   **Compliance Automation**: Includes modules for OCC Audit Program, ISO 27001, MiCA, DORA, CASP/ESMA, featuring automated evidence hardening, auditor readiness workflows, control effectiveness rollups, and integration with various regulatory frameworks. An AI compliance guide, Halo, offers live chat with regulatory citation extraction.
+-   **Data Management**: Supports tenant data portability, robust audit logging, and daily data integrity verification using blockchain anchors and hash verification.
+-   **Security Hardening**: Implements multi-tenant isolation with `orgProfileId` scoping, route authentication, rate limiting, global audit logging, and Zod input validation. AI guardrails include `validateAIInput` for prompt-injection/jailbreak detection and PII, and `detectBias` for AI output.
+-   **AI Trust Dashboard**: Provides a Trust Score based on controls coverage, assessment, and low-risk ratio.
+-   **Key Features**: Incident Response, BCDR management, Policy Approval workflows, and Training Automation. Includes 33+ production-ready policy documents and 330+ policy templates across 15+ frameworks.
+-   **User Interface**:
+    -   **Dashboard Views**: Six consolidated Operations Hub presets utilize an `ActionCard` pattern.
+    -   **Customer Portal Navigation**: Features a persistent collapsible left sidebar with quick access items, pinnable favorites, four strategic pillar navigation groups, and a "Browse All Features" MegaDrawer.
+    -   **Dashboard "Today" View**: A redesigned focused dashboard with personalized greetings, health scores, streak counters, key metric cards, prioritized action items, and AI insights.
+    -   **Feature Discoverability**: A universal command palette (Cmd/Ctrl+K) offers portal-aware fuzzy search, recent page tracking, and quick actions. Keyboard shortcuts (`?` key) provide portal-specific navigation sequences.
+    -   **Feature Hub** (`/features`): A two-level category navigation page with domain cards and "Recommended for You" section.
+    -   **Landing Page Structure**: Follows a specific section order (Hero → Stats Bar → Personas → How It Works → Features → Free Tools → Proof of Deletion → OCC Banner → Trust Signals → Final CTA) with a focus on cross-border compliance intelligence.
+    -   **Jurisdiction Mapper** (`/global-market-access`): An interactive tool for selecting 7 jurisdictions (US, EU, Mauritius, South Africa, Kenya, Nigeria, Rwanda) to show applicable frameworks, shared controls, and recommended expansion pathways.
+-   **Specialized Modules**:
+    -   **Healthcare Module**: Includes Healthcare Compliance Officer View, ePHI System Inventory, OCR Audit Simulation, Covered Entity Onboarding, and Breach Incident Management.
+    -   **SEC/CFTC Joint Framework**: A Token Launch Compliance page with SEC digital asset taxonomy, Howey Test analysis, CFTC designation tracking, and SEC registration path guidance.
+-   **Code Organization**: Routes in `server/routes/` and server root `.ts` files are organized into domain subdirectories (e.g., `server/ai/`, `server/automation/`).
+-   **Design System**: Utilizes a three-layer design token system with CSS tokens, shared components, layout consistency, and WCAG accessibility.
+-   **Auditor Workspace**: Evidence packages, audit control mappings, and audit export requests are persisted in PostgreSQL tables.
+-   **Validation & Scoring Engine**: Enhanced compliance scoring with a 6-factor formula, maturity level classification, trend delta analysis, and industry benchmarks.
+-   **AI Autonomous Agents**: Five compliance agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) use LLM-powered analysis via `server/services/agentLLMService.ts` with Anthropic SDK, caching, rate limiting, and graceful fallback.
+-   **Compliance Autopilot** (`/compliance-autopilot`): A unified cockpit merging Guidance Center, Readiness Paths, and Automation Hub, showing framework readiness, automation impact stats, and health overview.
+-   **Operations Command Center** (`/operations-center`): A unified AI and automation dashboard with status cards, AI Action Queue, workflow progress, and quick actions panel.
 -   **Cache Warming**: Lazy mode by default; startup warms global caches + top 5 most-active orgs. Other orgs warmed on first access via `ensureOrgCacheWarmed()`.
 
 ## External Dependencies
@@ -68,7 +67,7 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **E-Signature**: signNow (mock/sandbox mode)
 -   **Email**: AWS SES
 -   **AI Services**: OpenAI, Anthropic (via Replit integrations), AWS Bedrock, AWS Textract, AWS Comprehend
--   **AI Skills Library**: 33 custom skills including `multi-tenant-isolation`, 6 AI-powered compliance skills, and 6 cryptography skills.
+-   **AI Skills Library**: 33 custom skills, including multi-tenant isolation, 6 AI-powered compliance skills, and 6 cryptography skills.
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)

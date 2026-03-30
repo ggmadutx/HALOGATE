@@ -60,6 +60,8 @@ import type { RopaRecord, DataInventoryItem, InsertRopaRecord } from "@shared/sc
 import { insertRopaRecordSchema } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";
+import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
+import { ProTip } from "@/components/ui/ProTip";
 
 const LEGAL_BASIS_OPTIONS = [
  { value: "consent", label: "Consent" },
@@ -378,7 +380,9 @@ export default function RopaGenerator() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"> <div> <h1 className="text-3xl font-semibold">RoPA Generator</h1> <p className="text-muted-foreground mt-1">GDPR Article 30 Records of Processing Activities</p> </div> <div className="flex flex-wrap gap-2"> <Button variant="outline" onClick={handleExportAll} data-testid="button-export-all"> <Download className="h-4 w-4 mr-2" /> Export All
+ <div className="space-y-6"> <ProTip tipKey="ropa-legal-basis" title="Pro Tip: Legal Basis Selection">
+   <p>Each processing activity needs a valid legal basis under <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> Art. 6. For cross-border transfers involving Nigeria, you'll also need to satisfy <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm> requirements. Legitimate interest is often the strongest basis for B2B data processing, but requires a documented balancing test.</p>
+ </ProTip> <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"> <div> <h1 className="text-3xl font-semibold"><GlossaryTerm termKey="ropa">RoPA</GlossaryTerm> Generator</h1> <p className="text-muted-foreground mt-1"><GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> Article 30 Records of Processing Activities</p> </div> <div className="flex flex-wrap gap-2"> <Button variant="outline" onClick={handleExportAll} data-testid="button-export-all"> <Download className="h-4 w-4 mr-2" /> Export All
  </Button> <Button variant="outline" onClick={startWizard} data-testid="button-generate-from-inventory"> <Wand2 className="h-4 w-4 mr-2" /> Generate from Inventory
  </Button> <Dialog open={isAddDialogOpen} onOpenChange={(open) => {
  setIsAddDialogOpen(open);
@@ -549,7 +553,12 @@ export default function RopaGenerator() {
  data-testid={`checkbox-inventory-${item.id}`}
  /> </TableCell> <TableCell className="font-medium">{item.dataType}</TableCell> <TableCell>{item.category}</TableCell> <TableCell>{item.processingPurpose || "-"}</TableCell> </TableRow> ))}
  {(!inventoryItems || inventoryItems.length === 0) && (
- <TableRow> <TableCell colSpan={4} className="h-24 text-center text-muted-foreground"> No data inventory items found. Add items in the Data Inventory page first.
+ <TableRow> <TableCell colSpan={4} className="h-24 text-center">
+   <div className="flex flex-col items-center gap-1.5 py-2">
+     <p className="font-medium text-foreground text-sm">No data inventory items found</p>
+     <p className="text-xs text-muted-foreground max-w-sm">Your data inventory is the foundation for RoPA generation. Add data types, categories, and processing purposes in the Data Inventory page first.</p>
+     <p className="text-xs text-muted-foreground/70 italic">GDPR Art. 30 requires all controllers to maintain Records of Processing Activities.</p>
+   </div>
  </TableCell> </TableRow> )}
  </TableBody> </Table> </div> )}
  <p className="text-sm text-muted-foreground"> {selectedInventoryItems.length} item{selectedInventoryItems.length !== 1 ? "s" : ""} selected

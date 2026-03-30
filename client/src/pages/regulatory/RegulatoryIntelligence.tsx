@@ -356,8 +356,8 @@ export default function RegulatoryIntelligence() {
  <div className="space-y-3"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-28" /> ))}
  </div> ) : filteredAlerts.length === 0 ? (
- <div className="flex flex-col items-center justify-center py-16 text-muted-foreground" data-testid="empty-state-alerts"> <Inbox className="h-16 w-16 mb-4 opacity-40" /> <p className="text-lg font-medium">No regulatory updates found</p> {searchQuery || regulationFilter !== "all" || impactFilter !== "all" ? (
- <div className="text-center mt-2"> <p className="text-sm">Try adjusting your filters or search query</p> <Button 
+ <div className="flex flex-col items-center justify-center py-16" data-testid="empty-state-alerts"> <Inbox className="h-16 w-16 mb-4 text-muted-foreground opacity-40" /> <p className="text-lg font-medium text-foreground">No regulatory updates found</p> <p className="text-sm text-muted-foreground mt-1 max-w-md text-center">Regulatory intelligence monitors enforcement actions, new legislation, and framework updates across GDPR, MiCA, NDPA, DORA, and 70+ other regulations.</p> {searchQuery || regulationFilter !== "all" || impactFilter !== "all" ? (
+ <div className="text-center mt-2"> <p className="text-sm text-muted-foreground">Try adjusting your filters or search query</p> <Button 
  variant="outline" 
  className="mt-4"
  onClick={() => {

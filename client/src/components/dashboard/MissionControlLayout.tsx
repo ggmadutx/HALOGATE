@@ -25,6 +25,7 @@ import { ShareAccessDialog } from "@/components/share/ShareAccessDialog";
 import { ContextualHelpButton } from "@/components/help/ContextualHelp";
 import NextSteps from "@/components/navigation/NextSteps";
 import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
+import { usePageTitle } from "@/hooks/usePageTitle";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 import {
   featureRegistry,
@@ -237,6 +238,7 @@ interface MissionControlLayoutProps {
 }
 
 function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
+  usePageTitle();
   const [megaDrawerOpen, setMegaDrawerOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
 

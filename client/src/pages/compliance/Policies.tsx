@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
  Dialog,
@@ -582,17 +583,27 @@ export default function Policies() {
  </div> </div> );
  })}
  </div> ) : (
- <Card> <CardContent className="text-center py-12"> <FileText className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" /> <p className="text-muted-foreground">No policies found</p> <div className="flex flex-col sm:flex-row gap-2 justify-center mt-4"> <Button
- variant="outline"
- onClick={() => setIsCreateDialogOpen(true)}
- data-testid="button-create-first-policy"
- > Create your first policy
- </Button> <Button
+ <RegulatoryEmptyState
+   icon={FileText}
+   title="No policies found"
+   description="Policies are the foundation of your compliance program. Define acceptable use, data handling, incident response, and security standards that map to your regulatory frameworks."
+   regulatory="ISO 27001 Clause 5.2 and GDPR Art. 24 require documented policies demonstrating organizational accountability."
+   steps={[
+     "Create a policy from scratch or seed from templates",
+     "Link policies to applicable frameworks and controls",
+     "Set review cycles and assign policy owners",
+   ]}
+   actionLabel="Create Your First Policy"
+   onAction={() => setIsCreateDialogOpen(true)}
+ />
+ <div className="flex justify-center mt-3">
+ <Button
  onClick={() => seedMutation.mutate()}
  disabled={seedMutation.isPending}
+ variant="outline"
  data-testid="button-seed-policies"
  > {seedMutation.isPending ? "Seeding..." : "Seed 17 Policies"}
- </Button> </div> </CardContent> </Card> )}
+ </Button> </div> )}
  </TabsContent> </Tabs> {/* Policy View Dialog */}
  <Dialog open={!!selectedPolicy} onOpenChange={() => setSelectedPolicy(null)}> <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> {selectedPolicy?.title}
  </DialogTitle> <DialogDescription> Version {selectedPolicy?.version} - {getTypeLabel(selectedPolicy?.type || "")}

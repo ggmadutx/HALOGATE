@@ -440,7 +440,11 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  data-testid="progress-remediation"
  /> <span className="text-xs text-muted-foreground">{finding.progressPercent || 0}%</span> </div> </TableCell> <TableCell> <ChevronRight className="h-4 w-4 text-muted-foreground" /> </TableCell> </TableRow> ))}
  {filteredAndSortedFindings?.length === 0 && (
- <TableRow> <TableCell colSpan={9} className="text-center py-8 text-muted-foreground"> No findings found matching your filters
+ <TableRow> <TableCell colSpan={9} className="text-center py-8">
+   <div className="flex flex-col items-center gap-1.5">
+     <p className="font-medium text-foreground text-sm">No findings match your filters</p>
+     <p className="text-xs text-muted-foreground max-w-sm">Findings track nonconformities, observations, and opportunities for improvement identified during internal or external audits.</p>
+   </div>
  </TableCell> </TableRow> )}
  </TableBody> </Table> )}
  </CardContent> </Card> <Sheet open={isDetailSheetOpen} onOpenChange={setIsDetailSheetOpen}> <SheetContent className="w-full sm:max-w-2xl overflow-y-auto"> {selectedFinding && (

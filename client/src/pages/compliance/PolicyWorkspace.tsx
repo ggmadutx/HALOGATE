@@ -621,7 +621,13 @@ export default function PolicyWorkspace() {
  aria-label="Select all policies"
  data-testid="checkbox-select-all"
  /> </TableHead> <TableHead>Policy Name</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Version</TableHead> <TableHead>Frameworks</TableHead> <TableHead>Owner</TableHead> <TableHead className="w-[100px]">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredPolicies.length === 0 ? (
- <TableRow> <TableCell colSpan={8} className="text-center text-muted-foreground py-8"> No policies found. Create a policy or import from a template.
+ <TableRow> <TableCell colSpan={8} className="text-center py-8">
+   <div className="flex flex-col items-center gap-2">
+     <FileText className="h-8 w-8 text-muted-foreground/50" />
+     <p className="font-medium text-foreground">No policies found</p>
+     <p className="text-sm text-muted-foreground max-w-sm">Policies define your organization's compliance posture. Start by creating one from scratch or importing from a regulatory template.</p>
+     <p className="text-xs text-muted-foreground/70 italic">Required under ISO 27001 Clause 5.2 and GDPR Art. 24 to demonstrate accountability.</p>
+   </div>
  </TableCell> </TableRow> ) : (
  filteredPolicies.map(policy => (
  <TableRow 

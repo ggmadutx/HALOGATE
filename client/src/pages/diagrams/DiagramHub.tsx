@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -23,6 +23,7 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
 import {
  GitBranch,
  Workflow,
@@ -72,18 +73,7 @@ export default function DiagramHub() {
  const [description, setDescription] = useState("");
  const [deleteTarget, setDeleteTarget] = useState<Diagram | null>(null);
 
- useEffect(() => {
- document.title = "Diagram Studio - Halogate";
- const meta = document.querySelector('meta[name="description"]');
- if (meta) {
- meta.setAttribute("content", "Create and manage compliance diagrams for data flows, workflows, risk assessments, and architecture visualization.");
- } else {
- const newMeta = document.createElement("meta");
- newMeta.name = "description";
- newMeta.content = "Create and manage compliance diagrams for data flows, workflows, risk assessments, and architecture visualization.";
- document.head.appendChild(newMeta);
- }
- }, []);
+ 
 
  const { data: diagrams, isLoading } = useQuery<Diagram[]>({
  queryKey: ["/api/diagrams"],
@@ -168,8 +158,19 @@ export default function DiagramHub() {
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {[1, 2, 3].map((i) => (
  <Card key={i}> <CardHeader> <Skeleton className="h-5 w-3/4" /> <Skeleton className="h-4 w-1/2 mt-2" /> </CardHeader> <CardContent> <Skeleton className="h-4 w-full" /> <Skeleton className="h-4 w-2/3 mt-2" /> </CardContent> </Card> ))}
  </div> ) : diagramList.length === 0 ? (
- <Card data-testid="card-empty-state"> <CardContent className="flex flex-col items-center justify-center py-12 text-center"> <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" /> <h3 className="text-lg font-medium text-foreground">No diagrams yet</h3> <p className="text-sm text-muted-foreground mt-1 max-w-sm">Get started by selecting a diagram type</p> <Button className="mt-4" onClick={() => openCreateDialog()} data-testid="button-empty-create"> <Plus className="h-4 w-4 mr-2" /> Create Your First Diagram
- </Button> </CardContent> </Card> ) : (
+ <RegulatoryEmptyState
+   icon={FileText}
+   title="No compliance diagrams yet"
+   description="Diagrams help you visualize data flows, risk architectures, and incident response plans — critical artifacts for auditors evaluating your compliance posture."
+   regulatory="Data flow diagrams are required under GDPR Art. 30 to document processing activities and cross-border transfers."
+   steps={[
+     "Choose a diagram type (data flow, risk assessment, etc.)",
+     "Map your systems, data subjects, and processing flows",
+     "Export as evidence artifacts for your audit package",
+   ]}
+   actionLabel="Create Your First Diagram"
+   onAction={() => openCreateDialog()}
+ /> ) : (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {diagramList.map((diagram) => {
  const typeInfo = TYPE_CONFIG[diagram.type];
  const TypeIcon = typeInfo?.icon || FileText;
