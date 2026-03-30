@@ -159,6 +159,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
       { id: "command-center", title: "Command Center", href: "/compliance-command-center", icon: Zap },
+      { id: "strategic-resilience", title: "Strategic Resilience", href: "/strategic-resilience", icon: Shield },
       { id: "ai-verification", title: "AI Verification", href: "/ai-verification-hub", icon: Shield },
     ],
   },
