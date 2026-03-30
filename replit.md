@@ -36,7 +36,7 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Backend**: Node.js and Express, written in TypeScript.
 -   **Database**: PostgreSQL managed via Drizzle ORM.
 -   **Compliance Automation**: Modules for OCC Audit Program, ISO 27001, MiCA, DORA, CASP/ESMA. Features automated evidence hardening, auditor readiness workflows, control effectiveness rollups, and integration with various regulatory frameworks. Halo (AI compliance guide) offers live AI chat with regulatory citation extraction and deep-linking, covering African regulations with 106 controls across 8 frameworks.
--   **Data Management**: Tenant data portability, robust audit logging, and daily data integrity verification with blockchain anchors and hash verification.
+-   **Data Management**: Tenant data portability, robust audit logging, daily data integrity verification with blockchain anchors and hash verification.
 -   **Security Hardening**: Multi-tenant isolation with `orgProfileId` scoping, route authentication, rate limiting, global audit logging, and Zod input validation.
 -   **AI Guardrails**: `validateAIInput` for prompt-injection/jailbreak detection and PII, `detectBias` for AI output.
 -   **AI Trust Dashboard**: Provides a Trust Score based on controls coverage, assessment, and low-risk ratio across all portals.
@@ -45,16 +45,16 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Dashboard Views**: 6 consolidated Operations Hub presets with `ActionCard` pattern pulling real data.
 -   **Customer Portal Navigation**: Persistent collapsible left sidebar (`CustomerSidebar.tsx`) with pinnable favorites, 6 nav groups, icon-only collapsed mode, "Browse All Features" MegaDrawer, and user profile dropdown.
 -   **Dashboard "Today" View**: Redesigned focused dashboard with personalized greeting, SVG health score ring, streak counter, 5 key metric cards, prioritized action items, collapsible journey progress, AI insights summary, and floating Quick Actions FAB.
--   **Feature Discoverability**: Universal command palette (Cmd/Ctrl+K) via `CommandInterface.tsx` with `pageIndex.ts` (120+ pages across 3 portals), portal-aware fuzzy search, recent page tracking, section-grouped results, and cross-portal search toggle. `RecentPagesBar` and `FeatureDiscoveryBar` components. Command palette includes 22 portal-aware quick actions. `KeyboardShortcuts` overlay (`?` key) with portal-specific `g+key` navigation sequences.
+-   **Feature Discoverability**: Universal command palette (Cmd/Ctrl+K) via `CommandInterface.tsx` with `pageIndex.ts` (120+ pages across 3 portals), portal-aware fuzzy search, recent page tracking, section-grouped results, and cross-portal search toggle. Includes 22 portal-aware quick actions. `KeyboardShortcuts` overlay (`?` key) with portal-specific `g+key` navigation sequences.
 -   **Feature Hub** (`/features`): Two-level category navigation page with domain cards and "Recommended for You" section.
 -   **Landing Page Structure**: `LandingDatabox.tsx` uses `PublicLayout`. Section order: Hero → Stats Bar → Personas → How It Works → Features → Free Tools → Proof of Deletion → OCC Banner → Trust Signals → Final CTA. Repositioned for cross-border compliance intelligence (YC S26 wedge): hero leads with "Your company crosses borders. Your compliance should too." Dashboard mockup shows jurisdiction-level compliance (Nigeria/EU/South Africa/Kenya). Personas target cross-border fintechs and digital asset companies. Free tools lead with Jurisdiction Mapper linking to `/global-market-access`.
--   **Jurisdiction Mapper** (`/global-market-access`): "Where Do You Operate?" interactive front door with 7-jurisdiction selector (US, EU, Mauritius, South Africa, Kenya, Nigeria, Rwanda). Shows applicable frameworks, shared controls, cross-border connections, and recommended expansion pathways per selection. 7-node mesh topology SVG with Africa cluster. Africa Bridge tab with 5 country cards (MU, ZA, KE, NG, RW). Client mesh helpers: `getFrameworksForJurisdictions`, `getOverlappingFrameworks`, `getApplicablePathways`, `getEdgesBetweenJurisdictions`. Regulatory data current through 2025-2026 (GAID Sep 2025, Kenya VASP Act, POPIA Apr 2025 amendment, MiCA 130+ authorisations, DORA Mar 2026, EU AI Act Aug 2026).
+-   **Jurisdiction Mapper** (`/global-market-access`): "Where Do You Operate?" interactive front door with 7-jurisdiction selector (US, EU, Mauritius, South Africa, Kenya, Nigeria, Rwanda). Shows applicable frameworks, shared controls, cross-border connections, and recommended expansion pathways per selection. 7-node mesh topology SVG with Africa cluster. Africa Bridge tab with 5 country cards (MU, ZA, KE, NG, RW). Regulatory data current through 2025-2026.
 -   **Healthcare Module**: Healthcare Compliance Officer View with ePHI System Inventory, OCR Audit Simulation, Covered Entity Onboarding, and Breach Incident Management.
 -   **SEC/CFTC Joint Framework (Release 33-11412)**: Token Launch Compliance page implements SEC 5-category digital asset taxonomy, Howey Test analysis, CFTC designation tracking, SEC registration path guidance, and SEC↔MiCA Cross-Framework Mapping.
 -   **RCSA Templates**: 15+ RCSA template files.
 -   **Route and Server Organization**: Routes in `server/routes/` and server root .ts files organized into domain subdirectories (e.g., `server/ai/`, `server/automation/`).
 -   **Design System**: Three-layer design token system (CSS tokens + shared components, layout consistency, WCAG accessibility). Consistent `h-14` headers, `backdrop-blur`, `bg-muted/30` content area differentiation, and `animate-in fade-in` page entrance animations. Global `prefers-reduced-motion: reduce` disables animations.
--   **Auditor Workspace DB Persistence**: Evidence packages, audit control mappings, and audit export requests are fully persisted in PostgreSQL tables: `evidence_packages`, `audit_control_mappings`, `audit_export_requests`.
+-   **Auditor Workspace DB Persistence**: Evidence packages, audit control mappings, and audit export requests are fully persisted in PostgreSQL tables.
 -   **Validation & Scoring Engine**: Enhanced compliance scoring with a 6-factor formula, maturity level classification, trend delta analysis, and real industry benchmarks. Data quality validator (`server/services/dataQualityValidator.ts`).
 -   **AI Autonomous Agents LLM Upgrade**: All 5 autonomous compliance agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) use LLM-powered analysis via `server/services/agentLLMService.ts` with Anthropic SDK (claude-sonnet-4-5), caching, rate limiting, and graceful fallback.
 -   **Operations Command Center** (`/operations-center`): Unified AI & automation dashboard with four quadrants: status cards, AI Action Queue, workflow progress, and quick actions panel. AI Activity Banner on relevant pages.
@@ -71,13 +71,3 @@ Halogate employs a full-stack architecture designed for security, compliance aut
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)
-
-## Database Maintenance
--   **Total tables**: 686 (PostgreSQL via Drizzle ORM)
--   **Synthetic Monitoring**: DB-backed via `synthetic_monitoring_results` table (cleanup: daily 3 AM, 30-day retention)
--   **Jurisdiction Mesh**: 6 tables (`jurisdiction_nodes`, `licensing_edges`, `market_access_pathways`, `pathway_steps`, `jurisdiction_framework_applicability`, `cross_framework_mappings`) with 8 custom enums
--   **Automated Cleanup Jobs** (registered in `server/index.ts` Phase 3):
-    -   `synthetic-monitoring-cleanup`: 3:00 AM daily, removes monitoring results > 30 days
-    -   `notification-cleanup`: 3:30 AM daily, removes notifications > 30 days (prevents 900K+ row bloat)
-    -   `session-cleanup`: 4:00 AM daily, removes expired sessions
--   **Total scheduled jobs**: 39+ via UnifiedJobScheduler

@@ -2298,3 +2298,37 @@ export const insertPhiTokenSchema = createInsertSchema(phiTokenVault).omit({
 });
 export type PhiToken = typeof phiTokenVault.$inferSelect;
 export type InsertPhiToken = z.infer<typeof insertPhiTokenSchema>;
+
+export const readinessPathStageEnum = pgEnum("readiness_path_stage", [
+  "not_started", "assessment", "in_progress", "review", "ready"
+]);
+
+export const orgReadinessPaths = pgTable("org_readiness_paths", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  frameworkId: varchar("framework_id").notNull(),
+  name: varchar("name").notNull(),
+  jurisdiction: varchar("jurisdiction").notNull(),
+  jurisdictionCode: varchar("jurisdiction_code"),
+  stage: readinessPathStageEnum("stage").default("not_started").notNull(),
+  requiredControls: integer("required_controls").default(0).notNull(),
+  completedControls: integer("completed_controls").default(0).notNull(),
+  requiredDocuments: integer("required_documents").default(0).notNull(),
+  completedDocuments: integer("completed_documents").default(0).notNull(),
+  estimatedWeeks: integer("estimated_weeks"),
+  nextAction: text("next_action"),
+  nextActionUrl: varchar("next_action_url"),
+  description: text("description"),
+  priority: varchar("priority").default("medium"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("org_readiness_paths_org_idx").on(table.orgProfileId),
+  orgFrameworkIdx: uniqueIndex("org_readiness_paths_org_framework_idx").on(table.orgProfileId, table.frameworkId),
+}));
+
+export const insertOrgReadinessPathSchema = createInsertSchema(orgReadinessPaths).omit({
+  id: true, createdAt: true, updatedAt: true,
+});
+export type OrgReadinessPath = typeof orgReadinessPaths.$inferSelect;
+export type InsertOrgReadinessPath = z.infer<typeof insertOrgReadinessPathSchema>;

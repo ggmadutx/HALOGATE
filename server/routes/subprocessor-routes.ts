@@ -17,6 +17,7 @@ import {
   type SubProcessorChange
 } from "../compliance-data/subprocessor-registry";
 import { asyncHandler } from "../asyncHandler";
+import { isAuthenticated } from "../replit_integrations/auth";
 
 const router = Router();
 
@@ -119,17 +120,19 @@ router.get("/subprocessors/changes", (req, res) => {
  * POST /api/legal/subprocessors/subscribe
  * Subscribe to sub-processor change notifications
  */
-router.post("/subprocessors/subscribe", asyncHandler(async (req, res) => {
+router.post("/subprocessors/subscribe", isAuthenticated, asyncHandler(async (req, res) => {
   try {
-    const { email, organizationId } = req.body;
+    const { email } = req.body;
+    const user = req.user as any;
+    const orgId = user?.claims?.org_id ?? null;
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: "Valid email address required" });
     }
 
     await ensureSubprocessorTables();
-    await db.execute(sql`INSERT INTO subprocessor_subscriptions (email, organization_id) VALUES (${email}, ${organizationId ?? null})`);
-    logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${organizationId})`);
+    await db.execute(sql`INSERT INTO subprocessor_subscriptions (email, organization_id) VALUES (${email}, ${orgId})`);
+    logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${orgId})`);
 
     res.json({
       success: true,
@@ -150,13 +153,15 @@ router.post("/subprocessors/subscribe", asyncHandler(async (req, res) => {
  * POST /api/legal/subprocessors/object
  * Submit objection to new sub-processor
  */
-router.post("/subprocessors/object", asyncHandler(async (req, res) => {
+router.post("/subprocessors/object", isAuthenticated, asyncHandler(async (req, res) => {
   try {
-    const { organizationId, subProcessorId, objectionReason, contactEmail } = req.body;
+    const { subProcessorId, objectionReason, contactEmail } = req.body;
+    const user = req.user as any;
+    const organizationId = user?.claims?.org_id;
 
     if (!organizationId || !subProcessorId || !objectionReason || !contactEmail) {
       return res.status(400).json({
-        error: "Organization ID, sub-processor ID, objection reason, and contact email required"
+        error: "Sub-processor ID, objection reason, and contact email required"
       });
     }
 

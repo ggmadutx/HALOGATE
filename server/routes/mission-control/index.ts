@@ -19,7 +19,7 @@ import { featureAnalyticsService } from "../../services/featureAnalyticsService"
 import { activityLogger } from "../../logging/activityLogger";
 import type { User } from "@shared/schema";
 import { db } from "../../db";
-import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls, accessReviewCampaigns, privacyImpactAssessments, vendorAssessments, thirdPartyVendors } from "@shared/schema";
+import { dsarRequests, incidents, policies, complianceControls, trainingAssignments, auditFindings, evidenceItems, evidenceControlLinks, dataInventory, ictControls, organizationRcsaControls, accessReviewCampaigns, privacyImpactAssessments, vendorAssessments, thirdPartyVendors, orgReadinessPaths } from "@shared/schema";
 import { eq, and, lte, or, ne, count, sql } from "drizzle-orm";
 import { storage } from "../../storage";
 import { execSync } from "child_process";
@@ -87,6 +87,7 @@ export function registerMissionControlRoutes(app: Express) {
         accessReviewsCount,
         vendorAssessmentsCount,
         dpiasPendingCount,
+        readinessPathsCount,
       ] = await Promise.all([
         safeCount(() => db.select({ count: count() }).from(dsarRequests).where(
           and(eq(dsarRequests.orgProfileId, orgId), or(eq(dsarRequests.status, "pending"), eq(dsarRequests.status, "in_progress")), lte(dsarRequests.deadlineDate, in48Hours))
@@ -119,6 +120,9 @@ export function registerMissionControlRoutes(app: Express) {
         safeCount(() => db.select({ count: count() }).from(privacyImpactAssessments).where(
           and(eq(privacyImpactAssessments.orgProfileId, String(orgId)), or(eq(privacyImpactAssessments.status, "draft"), eq(privacyImpactAssessments.status, "in_review")))
         )),
+        safeCount(() => db.select({ count: count() }).from(orgReadinessPaths).where(
+          and(eq(orgReadinessPaths.orgProfileId, String(orgId)), ne(orgReadinessPaths.stage, "not_started"))
+        )),
       ]);
 
       const metrics: Record<string, { count: number; trend?: 'up' | 'down' | 'stable' }> = {
@@ -131,6 +135,7 @@ export function registerMissionControlRoutes(app: Express) {
         evidence_missing: { count: evidenceMissingCount, trend: 'stable' },
         access_reviews: { count: accessReviewsCount, trend: 'stable' },
         vendor_assessments: { count: vendorAssessmentsCount, trend: 'stable' },
+        readiness_paths: { count: readinessPathsCount, trend: 'stable' },
         consent_rates: { count: 12, trend: 'stable' },
         dpias_pending: { count: dpiasPendingCount, trend: 'stable' },
         calendar_deadlines: { count: 2, trend: 'stable' },

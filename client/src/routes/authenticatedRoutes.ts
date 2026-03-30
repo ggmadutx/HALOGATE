@@ -27,7 +27,7 @@ const DPIA = lazy(() => import("@/pages/privacy/DPIA"));
 const PrivacyImpact = lazy(() => import("@/pages/privacy/PrivacyImpact"));
 const ImplementationPlaybook = lazy(() => import("@/pages/compliance/ImplementationPlaybook"));
 const Playbooks = lazy(() => import("@/pages/compliance/Playbooks"));
-const ReadinessPaths = lazy(() => import("@/pages/compliance/ReadinessPaths"));
+
 const ComplianceProcesses = lazy(() => import("@/pages/compliance/ComplianceProcesses"));
 const UnifiedProgress = lazy(() => import("@/pages/compliance/UnifiedProgress"));
 const AutomationHub = lazy(() => import("@/pages/operations/AutomationHub"));
@@ -120,6 +120,7 @@ const Invoices = lazy(() => import("@/pages/settings/Invoices"));
 const InvoiceDetail = lazy(() => import("@/pages/settings/InvoiceDetail"));
 const PrivacyAssessmentSuite = lazy(() => import("@/pages/privacy/PrivacyAssessmentSuite"));
 const GuidanceCenter = lazy(() => import("@/pages/compliance/GuidanceCenter"));
+const ReadinessPathsPage = lazy(() => import("@/pages/compliance/ReadinessPathsPage"));
 const NavigationAnalyticsDashboard = lazy(() => import("@/pages/analytics/NavigationAnalyticsDashboard"));
 const ChainNetworksDashboard = lazy(() => import("@/pages/blockchain/ChainNetworksDashboard"));
 const CustomerChainEvidence = lazy(() => import("@/pages/blockchain/CustomerChainEvidence"));
@@ -249,7 +250,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/access-reviews", component: AccessReviews, category: "authenticated", requiresAuth: true },
   { path: "/implementation-playbook", component: ImplementationPlaybook, category: "authenticated", requiresAuth: true },
   { path: "/playbooks", component: Playbooks, category: "authenticated", requiresAuth: true },
-  { path: "/readiness-paths", component: ReadinessPaths, category: "authenticated", requiresAuth: true },
+  { path: "/readiness-paths", component: ReadinessPathsPage, category: "authenticated", requiresAuth: true },
   { path: "/compliance-processes", component: ComplianceProcesses, category: "authenticated", requiresAuth: true },
   { path: "/diagrams", component: DiagramEditor, category: "authenticated", requiresAuth: true },
   { path: "/diagrams/:id", component: DiagramEditor, category: "authenticated", requiresAuth: true },

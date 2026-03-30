@@ -317,10 +317,10 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       if (b.overallRating !== undefined) updates.overallRating = b.overallRating;
 
       if (Object.keys(updates).length > 0) {
-        await db.update(auditBuilderReports).set({ ...updates, updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+        await db.update(auditBuilderReports).set({ ...updates, updatedAt: new Date() }).where(cond);
       }
 
-      const [updated] = await db.select().from(auditBuilderReports).where(eq(auditBuilderReports.id, req.params.id));
+      const [updated] = await db.select().from(auditBuilderReports).where(cond);
       logger.info(`[AuditReportBuilder] Updated report ${req.params.id}`);
       return apiSuccess(res, mapReport(updated));
     } catch (error: any) {
@@ -340,10 +340,12 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       if (!report) return apiError(res, 404, "Report not found");
       if (report.status !== "draft") return apiError(res, 400, "Only draft reports can be deleted");
 
-      await db.delete(auditReportSections).where(eq(auditReportSections.reportId, req.params.id));
-      await db.delete(auditReportFindings).where(eq(auditReportFindings.reportId, req.params.id));
-      await db.delete(auditReportControlAssessments).where(eq(auditReportControlAssessments.reportId, req.params.id));
-      await db.delete(auditBuilderReports).where(eq(auditBuilderReports.id, req.params.id));
+      await db.transaction(async (tx) => {
+        await tx.delete(auditReportSections).where(eq(auditReportSections.reportId, req.params.id));
+        await tx.delete(auditReportFindings).where(eq(auditReportFindings.reportId, req.params.id));
+        await tx.delete(auditReportControlAssessments).where(eq(auditReportControlAssessments.reportId, req.params.id));
+        await tx.delete(auditBuilderReports).where(cond);
+      });
 
       logger.info(`[AuditReportBuilder] Deleted draft report ${req.params.id}`);
       return apiSuccess(res, { message: "Report deleted successfully" });
@@ -374,7 +376,10 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
-      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(eq(auditBuilderReports.id, req.params.id));
+      const cond = orgProfileId
+        ? and(eq(auditBuilderReports.id, req.params.id), eq(auditBuilderReports.orgProfileId, orgProfileId))
+        : eq(auditBuilderReports.id, req.params.id);
+      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(cond);
       if (!report) return apiError(res, 404, "Report not found");
       if (report.status === "finalized") return apiError(res, 400, "Cannot modify a finalized report");
 
@@ -425,7 +430,7 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       if (Object.keys(updates).length > 0) {
         await db.update(auditReportSections).set(updates).where(eq(auditReportSections.id, req.params.sectionId));
       }
-      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(cond);
 
       const [row] = await db.select().from(auditReportSections).where(eq(auditReportSections.id, req.params.sectionId));
       logger.info(`[AuditReportBuilder] Updated section ${req.params.sectionId} in report ${req.params.id}`);
@@ -457,7 +462,10 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
-      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(eq(auditBuilderReports.id, req.params.id));
+      const cond = orgProfileId
+        ? and(eq(auditBuilderReports.id, req.params.id), eq(auditBuilderReports.orgProfileId, orgProfileId))
+        : eq(auditBuilderReports.id, req.params.id);
+      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(cond);
       if (!report) return apiError(res, 404, "Report not found");
       if (report.status === "finalized") return apiError(res, 400, "Cannot modify a finalized report");
 
@@ -478,7 +486,7 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
         status: "open",
         orgProfileId,
       });
-      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(cond);
       const [row] = await db.select().from(auditReportFindings).where(eq(auditReportFindings.id, fndId));
       logger.info(`[AuditReportBuilder] Added finding ${fndId} to report ${req.params.id}`);
       return apiSuccess(res, mapFinding(row), 201);
@@ -516,7 +524,7 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       if (Object.keys(updates).length > 0) {
         await db.update(auditReportFindings).set(updates).where(eq(auditReportFindings.id, req.params.findingId));
       }
-      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(cond);
 
       const [row] = await db.select().from(auditReportFindings).where(eq(auditReportFindings.id, req.params.findingId));
       logger.info(`[AuditReportBuilder] Updated finding ${req.params.findingId} in report ${req.params.id}`);
@@ -548,7 +556,10 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
     try {
       await bootstrapReportTables();
       const orgProfileId = getOrgProfileId(req) || "1";
-      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(eq(auditBuilderReports.id, req.params.id));
+      const cond = orgProfileId
+        ? and(eq(auditBuilderReports.id, req.params.id), eq(auditBuilderReports.orgProfileId, orgProfileId))
+        : eq(auditBuilderReports.id, req.params.id);
+      const [report] = await db.select({ status: auditBuilderReports.status }).from(auditBuilderReports).where(cond);
       if (!report) return apiError(res, 404, "Report not found");
       if (report.status === "finalized") return apiError(res, 400, "Cannot modify a finalized report");
 
@@ -558,7 +569,7 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
       const [existing] = await db.select({ id: auditReportControlAssessments.id }).from(auditReportControlAssessments).where(and(eq(auditReportControlAssessments.reportId, req.params.id), eq(auditReportControlAssessments.controlId, controlId)));
       if (existing) {
         await db.update(auditReportControlAssessments).set({ controlName, clauseRef: clauseRef ?? "", assessmentResult, evidenceReviewed: evidenceReviewed ?? "", auditorNotes: auditorNotes ?? "" }).where(eq(auditReportControlAssessments.id, existing.id));
-        await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+        await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(cond);
         const [row] = await db.select().from(auditReportControlAssessments).where(eq(auditReportControlAssessments.id, existing.id));
         logger.info(`[AuditReportBuilder] Updated control assessment ${controlId} in report ${req.params.id}`);
         return apiSuccess(res, mapAssessment(row));
@@ -576,7 +587,7 @@ export function registerAuditReportBuilderRoutes(app: Express): void {
         auditorNotes: auditorNotes ?? "",
         orgProfileId,
       });
-      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(eq(auditBuilderReports.id, req.params.id));
+      await db.update(auditBuilderReports).set({ updatedAt: new Date() }).where(cond);
       const [row] = await db.select().from(auditReportControlAssessments).where(eq(auditReportControlAssessments.id, caId));
       logger.info(`[AuditReportBuilder] Added control assessment ${caId} to report ${req.params.id}`);
       return apiSuccess(res, mapAssessment(row), 201);

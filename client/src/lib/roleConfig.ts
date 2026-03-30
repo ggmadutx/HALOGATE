@@ -3,7 +3,7 @@ import type { FeatureCluster } from "./featureRegistry";
 import {
   Shield, FileSearch, AlertTriangle, ClipboardCheck, FolderOpen, GraduationCap,
   HeartHandshake, Database, Scale, Brain, Calendar, UserCheck, Lock, Activity,
-  Target, Workflow, Users, Gavel, Building2, Blocks, FileText, Zap, Rocket, HeartPulse
+  Target, Workflow, Users, Gavel, Building2, Blocks, FileText, Zap, Rocket, HeartPulse, Compass
 } from "lucide-react";
 
 // Role persona definitions for personalized experiences
@@ -35,6 +35,7 @@ export type FocusMetricType =
   | "audit_findings"
   | "access_reviews"
   | "vendor_assessments"
+  | "readiness_paths"
   | "consent_rates"
   | "dpias_pending"
   | "calendar_deadlines";
@@ -101,7 +102,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/vendor-management",
       "/unified-progress",
     ],
-    focusMetrics: ["controls_pending", "policies_review", "training_incomplete", "calendar_deadlines", "vendor_assessments"],
+    focusMetrics: ["controls_pending", "policies_review", "training_incomplete", "calendar_deadlines", "readiness_paths"],
     defaultPreset: "compliance_governance",
     relevantClusters: ["program_ops", "policy_consent", "audit_evidence"],
     workflowModes: ["policy_review", "vendor_assessment", "audit_prep"],
@@ -143,7 +144,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/vendor-management",
       "/data-discovery",
     ],
-    focusMetrics: ["incidents_open", "access_reviews", "controls_pending", "vendor_assessments"],
+    focusMetrics: ["incidents_open", "access_reviews", "controls_pending", "readiness_paths"],
     defaultPreset: "security_ops",
     relevantClusters: ["program_ops", "third_party", "audit_evidence"],
     workflowModes: ["incident_response"],
@@ -164,7 +165,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/policy-workspace",
       "/unified-progress",
     ],
-    focusMetrics: ["dsars_due", "vendor_assessments", "training_incomplete", "consent_rates", "calendar_deadlines"],
+    focusMetrics: ["dsars_due", "readiness_paths", "training_incomplete", "consent_rates", "calendar_deadlines"],
     defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent", "third_party"],
     workflowModes: ["dsar_processing", "vendor_assessment"],
@@ -184,7 +185,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/data-discovery",
       "/consent-hub",
     ],
-    focusMetrics: ["dsars_due", "vendor_assessments", "evidence_missing", "training_incomplete"],
+    focusMetrics: ["dsars_due", "readiness_paths", "evidence_missing", "training_incomplete"],
     defaultPreset: "compliance_governance",
     relevantClusters: ["rights_ops", "third_party", "audit_evidence"],
     workflowModes: ["dsar_processing", "vendor_assessment"],
@@ -204,7 +205,7 @@ export const ROLE_PERSONAS: Record<string, RolePersona> = {
       "/vendor-management",
       "/training",
     ],
-    focusMetrics: ["consent_rates", "vendor_assessments", "training_incomplete", "calendar_deadlines"],
+    focusMetrics: ["consent_rates", "readiness_paths", "training_incomplete", "calendar_deadlines"],
     defaultPreset: "privacy_data",
     relevantClusters: ["rights_ops", "policy_consent"],
     workflowModes: ["vendor_assessment"],
@@ -649,6 +650,17 @@ export const FOCUS_METRICS: Record<FocusMetricType, FocusMetricConfig> = {
     warningThreshold: 2,
     unit: "assessments",
     link: "/vendor-management",
+  },
+  readiness_paths: {
+    id: "readiness_paths",
+    label: "Readiness Paths Active",
+    shortLabel: "Readiness",
+    icon: Compass,
+    color: "teal",
+    urgencyThreshold: 8,
+    warningThreshold: 4,
+    unit: "paths",
+    link: "/readiness-paths",
   },
   consent_rates: {
     id: "consent_rates",

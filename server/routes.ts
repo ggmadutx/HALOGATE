@@ -249,6 +249,7 @@ import { registerAuditEvidencePackagingRoutes } from "./routes/auditEvidencePack
 import { registerAuditReportRoutes } from "./routes/auditReportRoutes";
 import { registerAuditReportBuilderRoutes } from "./routes/auditReportBuilderRoutes";
 import { registerGapImplementationRoutes } from "./routes/gap-implementations-routes";
+import { registerReadinessPathsRoutes } from "./routes/readiness-paths-routes";
 import { registerComprehensiveProgramRoutes } from "./routes/comprehensiveProgram";
 import auditReadinessRouter from "./routes/auditReadiness";
 import validationRouter from "./routes/validation";
@@ -886,6 +887,7 @@ export async function registerRoutes(
 
   // Register Gap Implementation routes (SOX, Change Mgmt, Vuln Mgmt, TPRM, etc.)
   registerGapImplementationRoutes(app);
+  registerReadinessPathsRoutes(app);
 
   // Register Comprehensive Program Generator routes
   registerComprehensiveProgramRoutes(app);

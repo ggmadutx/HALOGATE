@@ -180,17 +180,22 @@ router.post('/account', isAuthenticated, requireRole('admin', 'owner'), asyncHan
  * Get current billing account
  */
 router.get('/account', isAuthenticated, async (req: Request, res: Response) => {
-  const user = req.user as any;
-  const orgProfileId = user.claims.org_id;
+  try {
+    const user = req.user as any;
+    const orgProfileId = user.claims.org_id;
 
-  const billingAccount = await db.query.billingAccounts.findFirst({
-    where: eq(billingAccounts.orgProfileId, orgProfileId),
-  });
+    const billingAccount = await db.query.billingAccounts.findFirst({
+      where: eq(billingAccounts.orgProfileId, orgProfileId),
+    });
 
-  res.json({
-    success: true,
-    billingAccount: billingAccount || null,
-  });
+    res.json({
+      success: true,
+      billingAccount: billingAccount || null,
+    });
+  } catch (error: any) {
+    logger.error(`[Billing] Account fetch error: ${error.message}`);
+    res.status(500).json({ error: "Failed to fetch billing account" });
+  }
 });
 
 /**
@@ -236,22 +241,27 @@ router.post('/validate-vat', isAuthenticated, async (req: Request, res: Response
  * Get subscription and billing details
  */
 router.get('/subscriptions', isAuthenticated, async (req: Request, res: Response) => {
-  const user = req.user as any;
-  const orgProfileId = user.claims.org_id;
+  try {
+    const user = req.user as any;
+    const orgProfileId = user.claims.org_id;
 
-  const subscription = await db.query.orgSubscriptions.findFirst({
-    where: eq(orgSubscriptions.orgProfileId, orgProfileId),
-  });
+    const subscription = await db.query.orgSubscriptions.findFirst({
+      where: eq(orgSubscriptions.orgProfileId, orgProfileId),
+    });
 
-  const billingAccount = await db.query.billingAccounts.findFirst({
-    where: eq(billingAccounts.orgProfileId, orgProfileId),
-  });
+    const billingAccount = await db.query.billingAccounts.findFirst({
+      where: eq(billingAccounts.orgProfileId, orgProfileId),
+    });
 
-  res.json({
-    success: true,
-    subscription,
-    billingAccount,
-  });
+    res.json({
+      success: true,
+      subscription,
+      billingAccount,
+    });
+  } catch (error: any) {
+    logger.error(`[Billing] Subscriptions fetch error: ${error.message}`);
+    res.status(500).json({ error: "Failed to fetch subscriptions" });
+  }
 });
 
 // ============================================================================
@@ -263,19 +273,24 @@ router.get('/subscriptions', isAuthenticated, async (req: Request, res: Response
  * List all invoices for organization
  */
 router.get('/invoices', isAuthenticated, async (req: Request, res: Response) => {
-  const user = req.user as any;
-  const orgProfileId = user.claims.org_id;
+  try {
+    const user = req.user as any;
+    const orgProfileId = user.claims.org_id;
 
-  const allInvoices = await db.query.invoices.findMany({
-    where: eq(invoices.orgProfileId, orgProfileId),
-    orderBy: [desc(invoices.createdAt)],
-    limit: 50,
-  });
+    const allInvoices = await db.query.invoices.findMany({
+      where: eq(invoices.orgProfileId, orgProfileId),
+      orderBy: [desc(invoices.createdAt)],
+      limit: 50,
+    });
 
-  res.json({
-    success: true,
-    invoices: allInvoices,
-  });
+    res.json({
+      success: true,
+      invoices: allInvoices,
+    });
+  } catch (error: any) {
+    logger.error(`[Billing] Invoices fetch error: ${error.message}`);
+    res.status(500).json({ error: "Failed to fetch invoices" });
+  }
 });
 
 /**

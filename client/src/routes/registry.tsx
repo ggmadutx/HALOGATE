@@ -217,6 +217,7 @@ function renderRoute(route: RouteConfig) {
 
 export function PublicRouter() {
   return (
+    <ErrorBoundary>
     <Suspense fallback={<PageLoader />}>
       <Switch>
         {publicRoutes.map(renderRoute)}
@@ -259,6 +260,7 @@ export function PublicRouter() {
         <Route component={NotFound} />
       </Switch>
     </Suspense>
+    </ErrorBoundary>
   );
 }
 

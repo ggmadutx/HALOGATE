@@ -76,6 +76,7 @@ import {
   MessageSquareWarning,
   Calendar,
   ArrowRightLeft,
+  Compass,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -114,6 +115,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
       { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
       { id: "guidance-center", title: "Guidance Center", href: "/guidance-center", icon: Gauge },
+      { id: "readiness-paths", title: "Readiness Paths", href: "/readiness-paths", icon: Compass },
     ],
   },
   {
