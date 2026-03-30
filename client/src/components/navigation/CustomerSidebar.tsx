@@ -152,7 +152,6 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "controls", title: "Controls Library", href: "/enterprise-controls", icon: Shield },
-      { id: "security-posture", title: "Security Posture", href: "/security-posture", icon: Target },
       { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
       { id: "vulnerability-mgmt", title: "Vulnerability Management", href: "/vulnerability-management", icon: Bug },
