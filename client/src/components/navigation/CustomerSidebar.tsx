@@ -34,19 +34,16 @@ import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
 import {
   LayoutDashboard,
   Shield,
-  Lock,
   Database,
   FileText,
   Users,
   AlertTriangle,
   FileCheck,
   Scale,
-  Key,
   Zap,
   BarChart3,
   Settings,
   Star,
-  LayoutGrid,
   ChevronRight,
   LogOut,
   User,
@@ -54,25 +51,18 @@ import {
   CreditCard,
   Bell,
   GraduationCap,
-  Target,
   Bot,
-  Workflow,
   BookOpen,
   Fingerprint,
   Search,
-  Gauge,
   ClipboardList,
   ChevronUp,
   Sparkles,
   Globe2,
-  Network,
   ArrowLeftRight,
   MessageSquare,
-  UserCheck,
-  Bug,
   MessageSquareWarning,
   Calendar,
-  ArrowRightLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -102,23 +92,14 @@ interface NavGroup {
   defaultOpen?: boolean;
 }
 
+const quickAccessItems: NavItem[] = [
+  { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
+  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Zap },
+  { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
+  { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
+];
+
 const sidebarNavGroups: NavGroup[] = [
-  {
-    id: "essentials",
-    label: "Essentials",
-    icon: Sparkles,
-    defaultOpen: true,
-    items: [
-      { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
-      { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
-      { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Zap },
-      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Gauge, badge: "New" },
-      { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
-      { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
-      { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
-      { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
-    ],
-  },
   {
     id: "identity-privacy",
     label: "Identity & Privacy",
@@ -129,32 +110,25 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "consent", title: "Consent Hub", href: "/consent-hub", icon: Fingerprint },
       { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
       { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText },
-      { id: "access-control", title: "Access Control", href: "/access-control", icon: Lock },
-      { id: "access-reviews", title: "Access Reviews", href: "/access-reviews", icon: UserCheck },
-      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
-      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
-      { id: "data-corrections", title: "Correction Propagation", href: "/data-correction-propagation", icon: ArrowRightLeft },
       { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck },
-      { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale },
-      { id: "data-discovery", title: "Data Discovery", href: "/data-discovery", icon: Search },
       { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell },
+      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
+      { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale },
+      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
       { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare },
-      { id: "crypto-shredding", title: "Crypto-Shredding", href: "/crypto-shredding", icon: Key },
     ],
   },
   {
     id: "risk-security",
-    label: "Risk & Security",
+    label: "Security & Risk",
     icon: Shield,
     defaultOpen: false,
     items: [
       { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
-      { id: "security-training", title: "Security Training", href: "/security-training", icon: GraduationCap },
+      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
-      { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
       { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
-      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
     ],
   },
   {
@@ -168,23 +142,21 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
       { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
       { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
-      { id: "market-access", title: "Market Access", href: "/global-market-access", icon: Globe2, badge: "New" },
+      { id: "market-access", title: "Market Access", href: "/global-market-access", icon: Globe2 },
+      { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
     ],
   },
   {
-    id: "audit-proof",
-    label: "Audit & Proof",
+    id: "audit-integrity",
+    label: "Audit & Integrity",
     icon: FileCheck,
     defaultOpen: false,
     items: [
       { id: "evidence-hub", title: "Evidence & Audit", href: "/evidence-hub", icon: Shield },
       { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
-      { id: "control-gap-analysis", title: "Control Evidence Gaps", href: "/control-gap-analysis", icon: AlertTriangle },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
-      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
-      { id: "iso-gap-analysis", title: "ISO Gap Analysis", href: "/iso-gap-analysis", icon: Target },
     ],
   },
 ];
@@ -195,9 +167,9 @@ const EXPANDED_KEY = "halogate_sidebar_expanded";
 function getStoredFavorites(): string[] {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : ["dsar", "incidents", "vendor-mgmt", "evidence-hub"];
+    return stored ? JSON.parse(stored) : ["dsar", "incidents", "evidence-hub"];
   } catch {
-    return ["dsar", "incidents", "vendor-mgmt", "evidence-hub"];
+    return ["dsar", "incidents", "evidence-hub"];
   }
 }
 
@@ -208,7 +180,7 @@ function getStoredExpanded(): string[] {
     const migrated = localStorage.getItem(PILLAR_MIGRATION_KEY);
     if (!migrated) {
       localStorage.setItem(PILLAR_MIGRATION_KEY, "1");
-      const defaults = ["essentials"];
+      const defaults: string[] = [];
       localStorage.setItem(EXPANDED_KEY, JSON.stringify(defaults));
       return defaults;
     }
@@ -216,9 +188,9 @@ function getStoredExpanded(): string[] {
     if (stored) {
       return JSON.parse(stored);
     }
-    return ["essentials"];
+    return [];
   } catch {
-    return ["essentials"];
+    return [];
   }
 }
 
@@ -247,7 +219,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
     const groups = (!selectedArchetype || showAllFeatures)
       ? sidebarNavGroups
       : sidebarNavGroups.filter((group) => 
-          group.id === "essentials" || isSidebarGroupRelevant(group.id, selectedArchetype)
+          isSidebarGroupRelevant(group.id, selectedArchetype)
         );
     if (!showAllFeatures) {
       return groups.map((group) => ({
@@ -267,7 +239,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   }, [expandedGroups]);
 
   const allItems = useMemo(() => {
-    return sidebarNavGroups.flatMap((g) => g.items);
+    return [...quickAccessItems, ...sidebarNavGroups.flatMap((g) => g.items)];
   }, []);
 
   const favoriteItems = useMemo(() => {
@@ -389,6 +361,33 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
             <div className="px-4 py-6 text-center text-sm text-muted-foreground" data-testid="sidebar-no-results">
               No features match "{searchQuery}"
             </div>
+          )}
+
+          {!searchResults && (
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {quickAccessItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={active}
+                          data-testid={`nav-${item.id}`}
+                        >
+                          <Link href={item.href}>
+                            <Icon className="h-4 w-4" />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
           )}
 
           {!searchResults && favoriteItems.length > 0 && (
