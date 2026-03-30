@@ -6,13 +6,19 @@ import { PredictiveRiskRadarCard } from "@/components/analytics/PredictiveRiskRa
 import { IntegrationPulseCard } from "@/components/analytics/IntegrationPulse";
 import { PolicySynthesizerCard } from "@/components/analytics/PolicySynthesizer";
 import { AgenticEvidenceCard } from "@/components/analytics/AgenticEvidence";
+import { DriftDetectionEngineCard } from "@/components/analytics/DriftDetectionEngine";
+import { EvidenceVirtualizationCard } from "@/components/analytics/EvidenceVirtualization";
+import { LegalHoldLifecycleCard } from "@/components/analytics/LegalHoldLifecycle";
+import { AdminKillSwitchCard } from "@/components/analytics/AdminKillSwitch";
 import {
-  Eye, ArrowLeftRight, Radar, Activity, FileCode, Bot
+  Eye, ArrowLeftRight, Radar, Activity, FileCode, Bot,
+  GitCompare, Layers, Timer, Power
 } from "lucide-react";
 
 const VALID_TABS = [
   "shadow-auditor", "auto-mapping", "predictive-radar",
-  "integration-pulse", "policy-synthesizer", "evidence-agents"
+  "integration-pulse", "policy-synthesizer", "evidence-agents",
+  "drift-detection", "evidence-virtualization", "legal-hold", "kill-switch"
 ] as const;
 
 export default function ComplianceCommandCenter() {
@@ -51,6 +57,18 @@ export default function ComplianceCommandCenter() {
           <TabsTrigger value="evidence-agents" className="gap-1.5 text-xs" data-testid="tab-evidence-agents">
             <Bot className="h-3.5 w-3.5" /> Evidence Agents
           </TabsTrigger>
+          <TabsTrigger value="drift-detection" className="gap-1.5 text-xs" data-testid="tab-drift-detection">
+            <GitCompare className="h-3.5 w-3.5" /> Drift Detection
+          </TabsTrigger>
+          <TabsTrigger value="evidence-virtualization" className="gap-1.5 text-xs" data-testid="tab-evidence-virtualization">
+            <Layers className="h-3.5 w-3.5" /> Evidence Virtualization
+          </TabsTrigger>
+          <TabsTrigger value="legal-hold" className="gap-1.5 text-xs" data-testid="tab-legal-hold">
+            <Timer className="h-3.5 w-3.5" /> Legal Hold
+          </TabsTrigger>
+          <TabsTrigger value="kill-switch" className="gap-1.5 text-xs" data-testid="tab-kill-switch">
+            <Power className="h-3.5 w-3.5" /> Kill Switch
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="shadow-auditor" className="mt-4">
@@ -70,6 +88,18 @@ export default function ComplianceCommandCenter() {
         </TabsContent>
         <TabsContent value="evidence-agents" className="mt-4">
           <AgenticEvidenceCard />
+        </TabsContent>
+        <TabsContent value="drift-detection" className="mt-4">
+          <DriftDetectionEngineCard />
+        </TabsContent>
+        <TabsContent value="evidence-virtualization" className="mt-4">
+          <EvidenceVirtualizationCard />
+        </TabsContent>
+        <TabsContent value="legal-hold" className="mt-4">
+          <LegalHoldLifecycleCard />
+        </TabsContent>
+        <TabsContent value="kill-switch" className="mt-4">
+          <AdminKillSwitchCard />
         </TabsContent>
       </Tabs>
     </div>
