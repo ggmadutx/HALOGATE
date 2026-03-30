@@ -1,16 +1,22 @@
 import { useState, useMemo } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
   Globe, ArrowRight, CheckCircle2, AlertTriangle, XCircle, HelpCircle,
-  ChevronDown, ChevronUp, Shield, FileCheck, Layers, Zap, Link2
+  ChevronDown, ChevronUp, Shield, FileCheck, Layers, Zap, Link2,
+  Workflow, Map
 } from "lucide-react";
 import {
   getCorridorMappings, getCorridorSummary,
   FRAMEWORK_METADATA, type Region, type ControlMapping
 } from "@/lib/crossBorderEngine";
+import { useTabUrl } from "@/hooks/use-tab-url";
+import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLifecycle";
+
+const VALID_TABS = ["control-mappings", "bridge-lifecycle"] as const;
 
 const REGIONS: { id: Region; label: string; flag: string; desc: string }[] = [
   { id: "EU", label: "European Union", flag: "🇪🇺", desc: "GDPR, MiCA, DORA, EU AI Act" },
@@ -29,6 +35,9 @@ const relationshipConfig = (r: ControlMapping["relationship"]) => {
 };
 
 export default function CrossBorderBridge() {
+  const [activeTab, handleTabChange] = useTabUrl(
+    "/cross-border-bridge", "control-mappings", VALID_TABS
+  );
   const [source, setSource] = useState<Region>("EU");
   const [target, setTarget] = useState<Region>("Africa");
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -52,190 +61,207 @@ export default function CrossBorderBridge() {
           Cross-Border Market Access Engine
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-cross-border-bridge">
-          Select a source and target jurisdiction to surface overlapping controls, regulatory conflicts, and evidence bridge opportunities
+          The Infrastructure of Trust — automated compliance bridge from onboarding to audit-ready across the US-Africa-EU corridor
         </p>
       </div>
 
-      <Card data-testid="card-corridor-selector">
-        <CardContent className="pt-6">
-          <div className="flex items-center gap-4 flex-wrap justify-center">
-            <div className="space-y-2 min-w-[200px]">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Source Jurisdiction</p>
-              <div className="flex flex-col gap-1.5">
-                {REGIONS.map(r => (
-                  <button
-                    key={r.id}
-                    className={`rounded-lg border p-3 text-left transition-colors ${source === r.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/30"}`}
-                    onClick={() => { setSource(r.id); if (r.id === target) setTarget(source); }}
-                    data-testid={`button-source-${r.id.toLowerCase()}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{r.flag}</span>
-                      <div>
-                        <p className="text-sm font-medium">{r.label}</p>
-                        <p className="text-[10px] text-muted-foreground">{r.desc}</p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
+      <Tabs value={activeTab} onValueChange={handleTabChange}>
+        <TabsList className="bg-muted/50 p-1" data-testid="tabs-cross-border">
+          <TabsTrigger value="control-mappings" className="gap-1.5 text-xs" data-testid="tab-control-mappings">
+            <Map className="h-3.5 w-3.5" /> Control Mappings
+          </TabsTrigger>
+          <TabsTrigger value="bridge-lifecycle" className="gap-1.5 text-xs" data-testid="tab-bridge-lifecycle">
+            <Workflow className="h-3.5 w-3.5" /> Bridge Lifecycle
+          </TabsTrigger>
+        </TabsList>
 
-            <div className="flex flex-col items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-10 w-10 rounded-full p-0"
-                onClick={handleSwap}
-                data-testid="button-swap-corridors"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-              <span className="text-[10px] text-muted-foreground">Swap</span>
-            </div>
+        <TabsContent value="control-mappings" className="mt-4 space-y-6">
+          <Card data-testid="card-corridor-selector">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4 flex-wrap justify-center">
+                <div className="space-y-2 min-w-[200px]">
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Source Jurisdiction</p>
+                  <div className="flex flex-col gap-1.5">
+                    {REGIONS.map(r => (
+                      <button
+                        key={r.id}
+                        className={`rounded-lg border p-3 text-left transition-colors ${source === r.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/30"}`}
+                        onClick={() => { setSource(r.id); if (r.id === target) setTarget(source); }}
+                        data-testid={`button-source-${r.id.toLowerCase()}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{r.flag}</span>
+                          <div>
+                            <p className="text-sm font-medium">{r.label}</p>
+                            <p className="text-[10px] text-muted-foreground">{r.desc}</p>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="space-y-2 min-w-[200px]">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Target Jurisdiction</p>
-              <div className="flex flex-col gap-1.5">
-                {REGIONS.map(r => (
-                  <button
-                    key={r.id}
-                    className={`rounded-lg border p-3 text-left transition-colors ${target === r.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/30"} ${r.id === source ? "opacity-30 pointer-events-none" : ""}`}
-                    onClick={() => setTarget(r.id)}
-                    data-testid={`button-target-${r.id.toLowerCase()}`}
+                <div className="flex flex-col items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-10 w-10 rounded-full p-0"
+                    onClick={handleSwap}
+                    data-testid="button-swap-corridors"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{r.flag}</span>
-                      <div>
-                        <p className="text-sm font-medium">{r.label}</p>
-                        <p className="text-[10px] text-muted-foreground">{r.desc}</p>
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <span className="text-[10px] text-muted-foreground">Swap</span>
+                </div>
+
+                <div className="space-y-2 min-w-[200px]">
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Target Jurisdiction</p>
+                  <div className="flex flex-col gap-1.5">
+                    {REGIONS.map(r => (
+                      <button
+                        key={r.id}
+                        className={`rounded-lg border p-3 text-left transition-colors ${target === r.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/30"} ${r.id === source ? "opacity-30 pointer-events-none" : ""}`}
+                        onClick={() => setTarget(r.id)}
+                        data-testid={`button-target-${r.id.toLowerCase()}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{r.flag}</span>
+                          <div>
+                            <p className="text-sm font-medium">{r.label}</p>
+                            <p className="text-[10px] text-muted-foreground">{r.desc}</p>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="rounded-lg border p-3 bg-muted/30 text-center" data-testid="stat-total-mappings">
+              <Layers className="h-5 w-5 text-blue-500 mx-auto mb-1" />
+              <p className="text-xs text-muted-foreground">Total Mappings</p>
+              <p className="text-lg font-bold">{summary.totalMappings}</p>
+            </div>
+            <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-emerald-500/5" onClick={() => setFilter(f => f === "equivalent" ? "all" : "equivalent")} data-testid="stat-equivalent">
+              <CheckCircle2 className="h-5 w-5 text-emerald-500 mx-auto mb-1" />
+              <p className="text-xs text-muted-foreground">Equivalent</p>
+              <p className="text-lg font-bold text-emerald-600">{summary.equivalentCount}</p>
+            </div>
+            <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-blue-500/5" onClick={() => setFilter(f => f === "overlapping" ? "all" : "overlapping")} data-testid="stat-overlapping">
+              <Link2 className="h-5 w-5 text-blue-500 mx-auto mb-1" />
+              <p className="text-xs text-muted-foreground">Overlapping</p>
+              <p className="text-lg font-bold text-blue-600">{summary.overlappingCount}</p>
+            </div>
+            <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-red-500/5" onClick={() => setFilter(f => f === "conflicting" ? "all" : "conflicting")} data-testid="stat-conflicting">
+              <XCircle className="h-5 w-5 text-red-500 mx-auto mb-1" />
+              <p className="text-xs text-muted-foreground">Conflicts</p>
+              <p className="text-lg font-bold text-red-600">{summary.conflictingCount}</p>
+            </div>
+            <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-amber-500/5" onClick={() => setFilter(f => f === "gap" ? "all" : "gap")} data-testid="stat-gaps">
+              <HelpCircle className="h-5 w-5 text-amber-500 mx-auto mb-1" />
+              <p className="text-xs text-muted-foreground">Gaps</p>
+              <p className="text-lg font-bold text-amber-600">{summary.gapCount}</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="rounded-lg border p-3 bg-muted/30 text-center" data-testid="stat-total-mappings">
-          <Layers className="h-5 w-5 text-blue-500 mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Total Mappings</p>
-          <p className="text-lg font-bold">{summary.totalMappings}</p>
-        </div>
-        <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-emerald-500/5" onClick={() => setFilter(f => f === "equivalent" ? "all" : "equivalent")} data-testid="stat-equivalent">
-          <CheckCircle2 className="h-5 w-5 text-emerald-500 mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Equivalent</p>
-          <p className="text-lg font-bold text-emerald-600">{summary.equivalentCount}</p>
-        </div>
-        <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-blue-500/5" onClick={() => setFilter(f => f === "overlapping" ? "all" : "overlapping")} data-testid="stat-overlapping">
-          <Link2 className="h-5 w-5 text-blue-500 mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Overlapping</p>
-          <p className="text-lg font-bold text-blue-600">{summary.overlappingCount}</p>
-        </div>
-        <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-red-500/5" onClick={() => setFilter(f => f === "conflicting" ? "all" : "conflicting")} data-testid="stat-conflicting">
-          <XCircle className="h-5 w-5 text-red-500 mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Conflicts</p>
-          <p className="text-lg font-bold text-red-600">{summary.conflictingCount}</p>
-        </div>
-        <div className="rounded-lg border p-3 bg-muted/30 text-center cursor-pointer hover:bg-amber-500/5" onClick={() => setFilter(f => f === "gap" ? "all" : "gap")} data-testid="stat-gaps">
-          <HelpCircle className="h-5 w-5 text-amber-500 mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Gaps</p>
-          <p className="text-lg font-bold text-amber-600">{summary.gapCount}</p>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className={`text-[10px] ${summary.complexity === "high" ? "bg-red-500/10 text-red-600 border-red-500/30" : summary.complexity === "medium" ? "bg-amber-500/10 text-amber-600 border-amber-500/30" : "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"}`}>
-            Complexity: {summary.complexity}
-          </Badge>
-          <Badge variant="outline" className="text-[10px]">
-            Est. {summary.estimatedWeeks} weeks
-          </Badge>
-          {filter !== "all" && (
-            <Badge variant="outline" className="text-[10px] gap-1 cursor-pointer" onClick={() => setFilter("all")}>
-              Filtered: {filter} <XCircle className="h-3 w-3" />
-            </Badge>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">{mappings.length} control mapping{mappings.length !== 1 ? "s" : ""} shown</p>
-      </div>
-
-      <Card data-testid="card-control-mappings">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Globe className="h-5 w-5 text-blue-500" />
-            {summary.corridorName} — Control Mappings
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {mappings.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Globe className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">No control mappings found for this corridor combination.</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={`text-[10px] ${summary.complexity === "high" ? "bg-red-500/10 text-red-600 border-red-500/30" : summary.complexity === "medium" ? "bg-amber-500/10 text-amber-600 border-amber-500/30" : "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"}`}>
+                Complexity: {summary.complexity}
+              </Badge>
+              <Badge variant="outline" className="text-[10px]">
+                Est. {summary.estimatedWeeks} weeks
+              </Badge>
+              {filter !== "all" && (
+                <Badge variant="outline" className="text-[10px] gap-1 cursor-pointer" onClick={() => setFilter("all")}>
+                  Filtered: {filter} <XCircle className="h-3 w-3" />
+                </Badge>
+              )}
             </div>
-          ) : mappings.map(mapping => {
-            const isExpanded = expanded === mapping.controlId;
-            const rc = relationshipConfig(mapping.relationship);
-            const RelIcon = rc.icon;
-            const srcMeta = FRAMEWORK_METADATA[mapping.sourceFramework];
-            const tgtMeta = FRAMEWORK_METADATA[mapping.targetFramework];
-            return (
-              <div key={mapping.controlId} className={`rounded-lg border bg-card ${mapping.relationship === "conflicting" ? "border-red-500/30" : ""}`} data-testid={`mapping-${mapping.controlId}`}>
-                <button
-                  className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
-                  onClick={() => setExpanded(isExpanded ? null : mapping.controlId)}
-                  data-testid={`button-expand-${mapping.controlId}`}
-                >
-                  <RelIcon className={`h-4 w-4 shrink-0 ${rc.cls.includes("emerald") ? "text-emerald-500" : rc.cls.includes("red") ? "text-red-500" : rc.cls.includes("amber") ? "text-amber-500" : "text-blue-500"}`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">{mapping.controlName}</p>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <span>{srcMeta.flag} {srcMeta.shortName} {mapping.sourceRef}</span>
-                      <ArrowRight className="h-3 w-3" />
-                      <span>{tgtMeta.flag} {tgtMeta.shortName} {mapping.targetRef}</span>
-                    </div>
-                  </div>
-                  <Badge variant="outline" className={`${rc.cls} text-[10px]`}>{rc.label}</Badge>
-                  {mapping.evidenceReusable && (
-                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] gap-1">
-                      <FileCheck className="h-3 w-3" /> Reusable
-                    </Badge>
-                  )}
-                  {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-                </button>
+            <p className="text-xs text-muted-foreground">{mappings.length} control mapping{mappings.length !== 1 ? "s" : ""} shown</p>
+          </div>
 
-                {isExpanded && (
-                  <div className="border-t p-3 space-y-2 bg-muted/10">
-                    <div className="rounded-lg border bg-blue-500/5 p-2.5" data-testid={`bridge-note-${mapping.controlId}`}>
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <Globe className="h-3 w-3 text-blue-500" />
-                        <span className="text-[10px] font-semibold text-blue-600">Bridge Analysis</span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground">{mapping.bridgeNote}</p>
-                    </div>
-                    {mapping.conflictDetail && (
-                      <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-2.5" data-testid={`conflict-detail-${mapping.controlId}`}>
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <AlertTriangle className="h-3 w-3 text-red-500" />
-                          <span className="text-[10px] font-semibold text-red-600">Regulatory Conflict</span>
+          <Card data-testid="card-control-mappings">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Globe className="h-5 w-5 text-blue-500" />
+                {summary.corridorName} — Control Mappings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {mappings.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Globe className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">No control mappings found for this corridor combination.</p>
+                </div>
+              ) : mappings.map(mapping => {
+                const isExpanded = expanded === mapping.controlId;
+                const rc = relationshipConfig(mapping.relationship);
+                const RelIcon = rc.icon;
+                const srcMeta = FRAMEWORK_METADATA[mapping.sourceFramework];
+                const tgtMeta = FRAMEWORK_METADATA[mapping.targetFramework];
+                return (
+                  <div key={mapping.controlId} className={`rounded-lg border bg-card ${mapping.relationship === "conflicting" ? "border-red-500/30" : ""}`} data-testid={`mapping-${mapping.controlId}`}>
+                    <button
+                      className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/30 transition-colors"
+                      onClick={() => setExpanded(isExpanded ? null : mapping.controlId)}
+                      data-testid={`button-expand-${mapping.controlId}`}
+                    >
+                      <RelIcon className={`h-4 w-4 shrink-0 ${rc.cls.includes("emerald") ? "text-emerald-500" : rc.cls.includes("red") ? "text-red-500" : rc.cls.includes("amber") ? "text-amber-500" : "text-blue-500"}`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">{mapping.controlName}</p>
+                        <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <span>{srcMeta.flag} {srcMeta.shortName} {mapping.sourceRef}</span>
+                          <ArrowRight className="h-3 w-3" />
+                          <span>{tgtMeta.flag} {tgtMeta.shortName} {mapping.targetRef}</span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">{mapping.conflictDetail}</p>
+                      </div>
+                      <Badge variant="outline" className={`${rc.cls} text-[10px]`}>{rc.label}</Badge>
+                      {mapping.evidenceReusable && (
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] gap-1">
+                          <FileCheck className="h-3 w-3" /> Reusable
+                        </Badge>
+                      )}
+                      {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t p-3 space-y-2 bg-muted/10">
+                        <div className="rounded-lg border bg-blue-500/5 p-2.5" data-testid={`bridge-note-${mapping.controlId}`}>
+                          <div className="flex items-center gap-1.5 mb-1">
+                            <Globe className="h-3 w-3 text-blue-500" />
+                            <span className="text-[10px] font-semibold text-blue-600">Bridge Analysis</span>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">{mapping.bridgeNote}</p>
+                        </div>
+                        {mapping.conflictDetail && (
+                          <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-2.5" data-testid={`conflict-detail-${mapping.controlId}`}>
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <AlertTriangle className="h-3 w-3 text-red-500" />
+                              <span className="text-[10px] font-semibold text-red-600">Regulatory Conflict</span>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground">{mapping.conflictDetail}</p>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                          <span>Evidence reusable: {mapping.evidenceReusable ? "✓ Yes — evidence from source framework transfers to target" : "✗ No — separate evidence required for each framework"}</span>
+                        </div>
                       </div>
                     )}
-                    <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-                      <span>Evidence reusable: {mapping.evidenceReusable ? "✓ Yes — evidence from source framework transfers to target" : "✗ No — separate evidence required for each framework"}</span>
-                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="bridge-lifecycle" className="mt-4">
+          <CrossBorderLifecycleCard />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
