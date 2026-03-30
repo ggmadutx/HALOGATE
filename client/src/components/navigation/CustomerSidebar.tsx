@@ -33,6 +33,7 @@ import {
 import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
 import {
   LayoutDashboard,
+  LayoutGrid,
   Shield,
   Database,
   FileText,
