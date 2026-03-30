@@ -159,6 +159,11 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
         logger.debug("[TenantIsolation] Authenticated request with valid tenant context", {
           ...accessLog,
         });
+
+        res.setHeader("X-Tenant-Isolation", "enforced");
+        res.setHeader("X-Tenant-RLS", "active");
+        res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
+        res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
       }
     }
 

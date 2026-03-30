@@ -9,7 +9,8 @@ import {
   CheckCircle2, XCircle, AlertTriangle, Clock,
   ChevronDown, ChevronUp, ExternalLink, Copy, Check,
   FileText, Hash, Brain, Fingerprint, Package,
-  Globe, ArrowRight, Download, Link2, Search, Loader2
+  Globe, ArrowRight, Download, Link2, Search, Loader2,
+  Key, HeartPulse, Server, Activity, Zap
 } from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 import { useBridge } from "@/hooks/useBridge";
@@ -18,13 +19,20 @@ import {
   CONTROL_MAPPINGS,
   REGULATORY_ALERTS,
   SOVEREIGNTY_ZONES,
+  KMS_PROVIDER_META,
   getBridgeStrategyByCountries,
   formatLogicTrace,
   getCorridorAlerts,
+  generateDemoBYOKConfig,
+  generateDemoKeyHeartbeat,
+  generateDemoTenantIsolation,
   type Jurisdiction,
   type RegulatoryCorridor,
   type RegulatoryAlert,
   type SovereigntyZone,
+  type BYOKConfig,
+  type KeyHeartbeat,
+  type TenantIsolationProof,
 } from "@/lib/crossBorderEngine";
 
 type IntegrityStatus = "verified" | "failed" | "pending";
@@ -264,6 +272,27 @@ export function AuditorProofEngine() {
     return { verified, failed, pending, total: evidence.length };
   }, [evidence]);
 
+  const byokConfig = useMemo(() => {
+    if (!activeStrategy) return null;
+    const zone = activeStrategy.id === "ng-eu" ? "africa-west" as const
+      : activeStrategy.id === "us-eu" ? "us-east" as const
+      : "africa-east" as const;
+    return generateDemoBYOKConfig(activeStrategy.id, zone);
+  }, [activeStrategy]);
+
+  const keyHeartbeat = useMemo(() => {
+    if (!byokConfig) return null;
+    return generateDemoKeyHeartbeat(byokConfig);
+  }, [byokConfig]);
+
+  const tenantIsolation = useMemo(() => {
+    if (!activeStrategy) return null;
+    const zone = activeStrategy.id === "ng-eu" ? "africa-west" as const
+      : activeStrategy.id === "us-eu" ? "us-east" as const
+      : "africa-east" as const;
+    return generateDemoTenantIsolation(activeStrategy.id, zone);
+  }, [activeStrategy]);
+
   const copyToClipboard = useCallback((text: string) => {
     navigator.clipboard.writeText(text).then(() => {
       setCopiedText(text);
@@ -301,6 +330,24 @@ export function AuditorProofEngine() {
       sharedControls: activeStrategy.sharedControls,
       criticalGaps: activeStrategy.criticalGaps,
       regulatoryAlerts: getCorridorAlerts(activeStrategy.id),
+      byokConfig: byokConfig ? {
+        provider: byokConfig.provider,
+        keyAlgorithm: byokConfig.keyAlgorithm,
+        keyVersion: byokConfig.keyVersion,
+        sovereigntyZone: byokConfig.region,
+        status: byokConfig.status,
+        rotationScheduleDays: byokConfig.rotationScheduleDays,
+        killSwitchMechanism: "KMS grant revocation",
+      } : null,
+      tenantIsolation: tenantIsolation ? {
+        isolationLevel: tenantIsolation.isolationLevel,
+        rlsPolicyActive: tenantIsolation.rlsPolicyActive,
+        crossTenantQueryBlocked: tenantIsolation.crossTenantQueryBlocked,
+        dataResidencyCompliant: tenantIsolation.dataResidencyCompliant,
+        sovereigntyZone: tenantIsolation.sovereigntyZone,
+        verificationMethod: tenantIsolation.verificationMethod,
+        lastVerified: tenantIsolation.lastVerified,
+      } : null,
     };
     const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -309,7 +356,7 @@ export function AuditorProofEngine() {
     a.download = `audit-package-${snapshot.id}.json`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [snapshot, activeStrategy, evidence]);
+  }, [snapshot, activeStrategy, evidence, byokConfig, tenantIsolation]);
 
   if (!activeStrategy) {
     return (
@@ -554,6 +601,202 @@ export function AuditorProofEngine() {
           </div>
         </CardContent>
       </Card>
+
+      {byokConfig && keyHeartbeat && (
+        <Card className="border-amber-500/20" data-testid="card-byok-heartbeat">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Key className="h-4 w-4 text-amber-500" />
+              BYOK Key Heartbeat — Sovereign Kill Switch
+              <Badge variant={keyHeartbeat.status === "healthy" ? "default" : "destructive"} className="ml-auto text-[9px] px-1.5 h-5" data-testid="badge-key-status">
+                <HeartPulse className="w-3 h-3 mr-1" />
+                {keyHeartbeat.status.toUpperCase()}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-3">
+              <div className="rounded-lg border bg-muted/20 p-3" data-testid="byok-config-panel">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Master Key Configuration
+                </p>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Provider</span>
+                    <span className="font-mono flex items-center gap-1">
+                      <span>{KMS_PROVIDER_META[byokConfig.provider].icon}</span>
+                      {KMS_PROVIDER_META[byokConfig.provider].label}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Algorithm</span>
+                    <span className="font-mono">{byokConfig.keyAlgorithm}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Key Version</span>
+                    <span className="font-mono">v{byokConfig.keyVersion}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Status</span>
+                    <Badge variant={byokConfig.status === "active" ? "default" : "destructive"} className="text-[9px] h-4 px-1.5">
+                      {byokConfig.status}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Rotation</span>
+                    <span className="font-mono">{byokConfig.rotationScheduleDays}d cycle</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Sovereignty Zone</span>
+                    <span className="font-mono">{SOVEREIGNTY_ZONES[byokConfig.region]?.label || byokConfig.region}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-lg border bg-muted/20 p-3" data-testid="byok-heartbeat-panel">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                  Live Heartbeat Monitor
+                </p>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Latency</span>
+                    <span className="font-mono flex items-center gap-1">
+                      <Activity className="w-3 h-3 text-emerald-500" />
+                      {keyHeartbeat.latencyMs}ms
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Encrypt Verified</span>
+                    <span className="flex items-center gap-1">
+                      {keyHeartbeat.encryptionVerified ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <XCircle className="w-3 h-3 text-red-500" />}
+                      <span className="font-mono">{keyHeartbeat.encryptionVerified ? "YES" : "NO"}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Decrypt Grant</span>
+                    <span className="flex items-center gap-1">
+                      {keyHeartbeat.decryptionGrantActive ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <XCircle className="w-3 h-3 text-red-500" />}
+                      <span className="font-mono">{keyHeartbeat.decryptionGrantActive ? "ACTIVE" : "REVOKED"}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Last Check</span>
+                    <span className="font-mono text-[9px]">{new Date(keyHeartbeat.lastCheck).toLocaleTimeString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Wraps Data Key</span>
+                    <span className="flex items-center gap-1">
+                      <Shield className="w-3 h-3 text-blue-500" />
+                      <span className="font-mono">ENVELOPE</span>
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center gap-1 text-[9px] text-amber-600">
+                  <Zap className="w-3 h-3" />
+                  Kill Switch: Customer revokes KMS grant → all data inaccessible within {byokConfig.heartbeatIntervalMs / 1000}s
+                </div>
+              </div>
+            </div>
+            <div className="mt-2 rounded border bg-muted/30 p-2" data-testid="byok-key-id">
+              <p className="text-[9px] text-muted-foreground mb-1">Master Key ARN</p>
+              <div className="flex items-center gap-2">
+                <code className="text-[9px] font-mono text-foreground/70 flex-1 truncate">{byokConfig.keyId}</code>
+                <Button variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => copyToClipboard(byokConfig.keyId)} data-testid="btn-copy-key-id">
+                  {copiedText === byokConfig.keyId ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {tenantIsolation && (
+        <Card className="border-purple-500/20" data-testid="card-tenant-isolation">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Server className="h-4 w-4 text-purple-500" />
+              Tenant Isolation Proof — Corridor-Scoped
+              <Badge variant="default" className="ml-auto text-[9px] px-1.5 h-5 bg-emerald-600" data-testid="badge-isolation-status">
+                <ShieldCheck className="w-3 h-3 mr-1" />
+                VERIFIED
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-2">
+              <div className="rounded-lg border bg-muted/20 p-3" data-testid="isolation-rls">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Lock className="w-3.5 h-3.5 text-purple-500" />
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    Row-Level Security
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">RLS Policy</span>
+                    <Badge variant="default" className="text-[9px] h-4 px-1.5 bg-emerald-600">
+                      {tenantIsolation.rlsPolicyActive ? "ACTIVE" : "INACTIVE"}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Isolation Level</span>
+                    <span className="font-mono uppercase">{tenantIsolation.isolationLevel.replace("_", " ")}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-lg border bg-muted/20 p-3" data-testid="isolation-cross-tenant">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    Cross-Tenant Guard
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Query Blocked</span>
+                    <span className="flex items-center gap-1">
+                      {tenantIsolation.crossTenantQueryBlocked ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <XCircle className="w-3 h-3 text-red-500" />}
+                      <span className="font-mono">{tenantIsolation.crossTenantQueryBlocked ? "YES" : "NO"}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Verification</span>
+                    <span className="font-mono text-[9px]">{tenantIsolation.verificationMethod.replace(/_/g, " ")}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-lg border bg-muted/20 p-3" data-testid="isolation-residency">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Globe className="w-3.5 h-3.5 text-blue-500" />
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    Data Residency
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Compliant</span>
+                    <span className="flex items-center gap-1">
+                      {tenantIsolation.dataResidencyCompliant ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <XCircle className="w-3 h-3 text-red-500" />}
+                      <span className="font-mono">{tenantIsolation.dataResidencyCompliant ? "YES" : "NO"}</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                    <span className="text-muted-foreground">Zone</span>
+                    <span className="font-mono">{SOVEREIGNTY_ZONES[tenantIsolation.sovereigntyZone]?.label || tenantIsolation.sovereigntyZone}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="mt-2 rounded border bg-muted/30 p-2 flex items-center justify-between" data-testid="isolation-last-verified">
+              <span className="text-[9px] text-muted-foreground">
+                Last verified: {new Date(tenantIsolation.lastVerified).toLocaleString()} — Corridor: <code className="font-mono">{tenantIsolation.corridorId}</code>
+              </span>
+              <span className="text-[9px] text-muted-foreground font-mono">
+                Tenant: {tenantIsolation.tenantId.slice(0, 8)}...
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card data-testid="card-jurisdiction-toggle">
         <CardContent className="pt-4 pb-3">

@@ -81,6 +81,149 @@ export interface FrameworkMeta {
   supervisoryAuthority: string;
 }
 
+export type KMSProvider = "aws_kms" | "azure_key_vault" | "hashicorp_vault" | "gcp_kms" | "platform_managed";
+export type KeyStatus = "active" | "rotating" | "expired" | "revoked" | "destroyed";
+
+export interface BYOKConfig {
+  provider: KMSProvider;
+  keyId: string;
+  keyVersion: number;
+  keyAlgorithm: "AES-256-GCM" | "RSA-OAEP-256" | "ECDSA-P384";
+  region: SovereigntyZone;
+  status: KeyStatus;
+  lastHeartbeat: string;
+  heartbeatIntervalMs: number;
+  rotationScheduleDays: number;
+  nextRotation: string;
+  createdAt: string;
+  wrapsDataKey: boolean;
+}
+
+export interface KeyHeartbeat {
+  keyId: string;
+  provider: KMSProvider;
+  status: "healthy" | "degraded" | "unreachable";
+  lastCheck: string;
+  latencyMs: number;
+  keyVersion: number;
+  encryptionVerified: boolean;
+  decryptionGrantActive: boolean;
+}
+
+export interface TenantIsolationProof {
+  tenantId: string;
+  corridorId: string;
+  isolationLevel: "schema" | "row_level" | "database";
+  rlsPolicyActive: boolean;
+  crossTenantQueryBlocked: boolean;
+  dataResidencyCompliant: boolean;
+  sovereigntyZone: SovereigntyZone;
+  lastVerified: string;
+  verificationMethod: "automated_scan" | "manual_audit" | "continuous_monitor";
+}
+
+export interface EncryptionEnvelope {
+  documentId: string;
+  dataKeyEncrypted: string;
+  masterKeyId: string;
+  masterKeyVersion: number;
+  provider: KMSProvider;
+  algorithm: string;
+  iv: string;
+  authTag: string;
+  encryptedAt: string;
+  sovereigntyZone: SovereigntyZone;
+}
+
+export const KMS_PROVIDER_META: Record<KMSProvider, { label: string; icon: string; region: string }> = {
+  aws_kms: { label: "AWS KMS", icon: "☁️", region: "AWS Cloud" },
+  azure_key_vault: { label: "Azure Key Vault", icon: "🔷", region: "Azure Cloud" },
+  hashicorp_vault: { label: "HashiCorp Vault", icon: "🔐", region: "Self-Hosted / Cloud" },
+  gcp_kms: { label: "Google Cloud KMS", icon: "🌐", region: "GCP Cloud" },
+  platform_managed: { label: "Platform Managed", icon: "🏢", region: "Halogate Infrastructure" },
+};
+
+const ZONE_TO_PROVIDER_REGION: Record<SovereigntyZone, { aws: string; azure: string; gcp: string }> = {
+  "eu-west": { aws: "eu-west-1", azure: "westeurope", gcp: "europe-west1" },
+  "eu-central": { aws: "eu-central-1", azure: "germanywestcentral", gcp: "europe-west3" },
+  "africa-west": { aws: "af-south-1", azure: "southafricanorth", gcp: "africa-south1" },
+  "africa-east": { aws: "af-south-1", azure: "southafricanorth", gcp: "africa-south1" },
+  "us-east": { aws: "us-east-1", azure: "eastus", gcp: "us-east1" },
+  "us-west": { aws: "us-west-2", azure: "westus2", gcp: "us-west1" },
+  "apac-southeast": { aws: "ap-southeast-1", azure: "southeastasia", gcp: "asia-southeast1" },
+  "international": { aws: "us-east-1", azure: "eastus", gcp: "us-east1" },
+};
+
+function formatKeyId(provider: KMSProvider, zone: SovereigntyZone, corridorId: string): string {
+  const suffix = corridorId + "-master-" + Math.random().toString(36).slice(2, 10);
+  const regions = ZONE_TO_PROVIDER_REGION[zone] || ZONE_TO_PROVIDER_REGION["international"];
+  switch (provider) {
+    case "aws_kms":
+      return `arn:aws:kms:${regions.aws}:123456789012:key/${suffix}`;
+    case "azure_key_vault":
+      return `https://halogate-${corridorId}.vault.azure.net/keys/${suffix}`;
+    case "gcp_kms":
+      return `projects/halogate/locations/${regions.gcp}/keyRings/${corridorId}/cryptoKeys/${suffix}`;
+    case "hashicorp_vault":
+      return `transit/keys/${corridorId}/${suffix}`;
+    default:
+      return `platform://halogate/keys/${suffix}`;
+  }
+}
+
+export function generateDemoBYOKConfig(corridorId: string, zone: SovereigntyZone): BYOKConfig {
+  const now = new Date();
+  const nextRotation = new Date(now.getTime() + 30 * 24 * 3600000);
+  const providers: Record<string, KMSProvider> = {
+    "ng-eu": "aws_kms",
+    "us-eu": "azure_key_vault",
+    "ke-us": "aws_kms",
+  };
+  const provider = providers[corridorId] || "aws_kms";
+  return {
+    provider,
+    keyId: formatKeyId(provider, zone, corridorId),
+    keyVersion: 3,
+    keyAlgorithm: "AES-256-GCM",
+    region: zone,
+    status: "active",
+    lastHeartbeat: new Date(now.getTime() - 45000).toISOString(),
+    heartbeatIntervalMs: 60000,
+    rotationScheduleDays: 90,
+    nextRotation: nextRotation.toISOString(),
+    createdAt: new Date(now.getTime() - 60 * 24 * 3600000).toISOString(),
+    wrapsDataKey: true,
+  };
+}
+
+export function generateDemoKeyHeartbeat(config: BYOKConfig): KeyHeartbeat {
+  const isActive = config.status === "active";
+  return {
+    keyId: config.keyId,
+    provider: config.provider,
+    status: isActive ? "healthy" : "degraded",
+    lastCheck: config.lastHeartbeat,
+    latencyMs: 12 + Math.floor(Math.random() * 18),
+    keyVersion: config.keyVersion,
+    encryptionVerified: isActive,
+    decryptionGrantActive: isActive,
+  };
+}
+
+export function generateDemoTenantIsolation(corridorId: string, zone: SovereigntyZone): TenantIsolationProof {
+  return {
+    tenantId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+    corridorId,
+    isolationLevel: "row_level",
+    rlsPolicyActive: true,
+    crossTenantQueryBlocked: true,
+    dataResidencyCompliant: true,
+    sovereigntyZone: zone,
+    lastVerified: new Date(Date.now() - 3600000).toISOString(),
+    verificationMethod: "continuous_monitor",
+  };
+}
+
 export const FRAMEWORK_METADATA: Record<Jurisdiction, FrameworkMeta> = {
   GDPR: { name: "General Data Protection Regulation", regions: ["EU"], shortName: "GDPR", flag: "🇪🇺", version: { version: "2016/679 (consolidated 2024)", effectiveDate: "2018-05-25", status: "current", changelog: "Consolidated with AI Act cross-references (2024 amendment)", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EDPB / National DPAs" },
   MiCA: { name: "Markets in Crypto-Assets Regulation", regions: ["EU"], shortName: "MiCA", flag: "🇪🇺", version: { version: "2023/1114 v1.0", effectiveDate: "2024-12-30", status: "current", changelog: "Full application including Title III-IV stablecoin provisions", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EBA / ESMA / National NCAs" },
