@@ -95,6 +95,7 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
   badgeVariant?: "default" | "secondary" | "destructive" | "outline";
+  advanced?: boolean;
 }
 
 interface NavGroup {
@@ -116,56 +117,87 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
       { id: "guidance-center", title: "Guidance Center", href: "/guidance-center", icon: Gauge },
       { id: "readiness-paths", title: "Readiness Paths", href: "/readiness-paths", icon: Compass },
+      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Gauge, badge: "New" },
+      { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
+      { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
+      { id: "autonomous-agents", title: "Autonomous Agents", href: "/autonomous-agents", icon: Bot },
     ],
   },
   {
-    id: "privacy-data",
-    label: "Privacy & Data",
-    icon: Shield,
+    id: "identity-privacy",
+    label: "Identity & Privacy",
+    icon: Fingerprint,
     defaultOpen: false,
     items: [
       { id: "dsar", title: "DSAR Management", href: "/dsar", icon: Users },
-      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
-      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
-      { id: "data-corrections", title: "Correction Propagation", href: "/data-correction-propagation", icon: ArrowRightLeft },
       { id: "consent", title: "Consent Hub", href: "/consent-hub", icon: Fingerprint },
       { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
       { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText },
-      { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
+      { id: "access-control", title: "Access Control", href: "/access-control", icon: Lock },
+      { id: "access-reviews", title: "Access Reviews", href: "/access-reviews", icon: UserCheck },
+      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
+      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
+      { id: "data-corrections", title: "Correction Propagation", href: "/data-correction-propagation", icon: ArrowRightLeft },
       { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck },
       { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale },
       { id: "data-discovery", title: "Data Discovery", href: "/data-discovery", icon: Search },
       { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell },
       { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare },
+      { id: "crypto-shredding", title: "Crypto-Shredding", href: "/crypto-shredding", icon: Key },
     ],
   },
   {
-    id: "security-controls",
-    label: "Security & Controls",
-    icon: Lock,
+    id: "risk-security",
+    label: "Risk & Security",
+    icon: Shield,
     defaultOpen: false,
     items: [
       { id: "controls", title: "Controls Library", href: "/enterprise-controls", icon: Shield },
       { id: "security-posture", title: "Security Posture", href: "/security-posture", icon: Target },
+      { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
-      { id: "access-control", title: "Access Control", href: "/access-control", icon: Lock },
-      { id: "crypto-shredding", title: "Crypto-Shredding", href: "/crypto-shredding", icon: Key },
-      { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
-      { id: "access-reviews", title: "Access Reviews", href: "/access-reviews", icon: UserCheck },
       { id: "vulnerability-mgmt", title: "Vulnerability Management", href: "/vulnerability-management", icon: Bug },
       { id: "security-training", title: "Security Training", href: "/security-training", icon: GraduationCap },
-      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield },
+      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
+      { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
+      { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
+      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
     ],
   },
   {
-    id: "compliance-audit",
-    label: "Compliance & Audit",
+    id: "governance-policy",
+    label: "Governance & Policy",
+    icon: Scale,
+    defaultOpen: false,
+    items: [
+      { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
+      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
+      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
+      { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
+      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
+      { id: "mica-article-matrix", title: "Article Compliance Matrix", href: "/mica-article-matrix", icon: ClipboardList },
+      { id: "dao-governance", title: "DAO Governance", href: "/dao-governance", icon: Users },
+      { id: "stablecoin-reserves", title: "Stablecoin Reserves", href: "/stablecoin-reserves", icon: Coins },
+      { id: "market-access", title: "Market Access Hub", href: "/global-market-access", icon: Globe2, badge: "New" },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Network },
+      { id: "licensing-pathways", title: "Licensing Pathways", href: "/global-market-access?tab=pathways", icon: ArrowLeftRight },
+      { id: "pathway-compare", title: "Compare Pathways", href: "/global-market-access?tab=compare", icon: ArrowLeftRight },
+      { id: "africa-eu-bridge", title: "Africa\u2013EU Bridge", href: "/global-market-access?tab=africa-bridge", icon: Blocks },
+      { id: "us-eu-access", title: "US \u2192 EU Access", href: "/global-market-access?tab=pathways", icon: Scale },
+      { id: "knowledge-graph", title: "Knowledge Graph", href: "/knowledge-graph", icon: Network },
+      { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
+      { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
+    ],
+  },
+  {
+    id: "audit-proof",
+    label: "Audit & Proof",
     icon: FileCheck,
     defaultOpen: false,
     items: [
       { id: "audit-hub", title: "Audit Workspace", href: "/audit-workspace-hub", icon: FileCheck },
-      { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "evidence-hub", title: "Evidence Hub", href: "/evidence-hub", icon: Shield },
+      { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "control-gap-analysis", title: "Control Evidence Gaps", href: "/control-gap-analysis", icon: AlertTriangle },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
@@ -175,56 +207,9 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: BarChart3 },
       { id: "iso-gap-analysis", title: "ISO Gap Analysis", href: "/iso-gap-analysis", icon: Target },
       { id: "healthcare-governance", title: "Healthcare Governance", href: "/healthcare-governance", icon: Activity },
-    ],
-  },
-  {
-    id: "blockchain",
-    label: "Blockchain & Web3",
-    icon: Blocks,
-    defaultOpen: false,
-    items: [
       { id: "blockchain-hub", title: "Blockchain Hub", href: "/blockchain-hub", icon: Blocks },
-      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
-      { id: "mica-article-matrix", title: "Article Compliance Matrix", href: "/mica-article-matrix", icon: ClipboardList },
-      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
-      { id: "smart-contracts", title: "Smart Contract Audits", href: "/smart-contract-audit", icon: FileCheck },
-      { id: "dao-governance", title: "DAO Governance", href: "/dao-governance", icon: Users },
-      { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
-      { id: "stablecoin-reserves", title: "Stablecoin Reserves", href: "/stablecoin-reserves", icon: Coins },
       { id: "proof-of-reserves", title: "Proof of Reserves", href: "/proof-of-reserves", icon: Shield },
       { id: "zk-attestation", title: "ZK Attestation", href: "/zk-attestation", icon: Lock },
-    ],
-  },
-  {
-    id: "global-market",
-    label: "Global Market Access",
-    icon: Globe2,
-    defaultOpen: true,
-    items: [
-      { id: "market-access", title: "Market Access Hub", href: "/global-market-access", icon: Globe2, badge: "New" },
-      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Network },
-      { id: "licensing-pathways", title: "Licensing Pathways", href: "/global-market-access?tab=pathways", icon: ArrowLeftRight },
-      { id: "pathway-compare", title: "Compare Pathways", href: "/global-market-access?tab=compare", icon: ArrowLeftRight },
-      { id: "africa-eu-bridge", title: "Africa–EU Bridge", href: "/global-market-access?tab=africa-bridge", icon: Blocks },
-      { id: "us-eu-access", title: "US → EU Access", href: "/global-market-access?tab=pathways", icon: Scale },
-    ],
-  },
-  {
-    id: "automation",
-    label: "AI & Automation",
-    icon: Bot,
-    defaultOpen: false,
-    items: [
-      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Gauge, badge: "New" },
-      { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Workflow },
-      { id: "autonomous-agents", title: "Autonomous Agents", href: "/autonomous-agents", icon: Bot },
-      { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
-      { id: "integrations", title: "Integrations", href: "/integration-hub", icon: Zap },
-      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
-      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
-      { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
-      { id: "knowledge-graph", title: "Knowledge Graph", href: "/knowledge-graph", icon: Network },
-      { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
     ],
   },
 ];
@@ -241,24 +226,24 @@ function getStoredFavorites(): string[] {
   }
 }
 
-const EXPANDED_INITIALIZED_KEY = "halogate_sidebar_market_init";
+const PILLAR_MIGRATION_KEY = "halogate_sidebar_pillar_v2";
 
 function getStoredExpanded(): string[] {
   try {
+    const migrated = localStorage.getItem(PILLAR_MIGRATION_KEY);
+    if (!migrated) {
+      localStorage.setItem(PILLAR_MIGRATION_KEY, "1");
+      const defaults = ["essentials"];
+      localStorage.setItem(EXPANDED_KEY, JSON.stringify(defaults));
+      return defaults;
+    }
     const stored = localStorage.getItem(EXPANDED_KEY);
     if (stored) {
-      const parsed = JSON.parse(stored);
-      const alreadyInit = localStorage.getItem(EXPANDED_INITIALIZED_KEY);
-      if (!alreadyInit && !parsed.includes("global-market")) {
-        parsed.push("global-market");
-        localStorage.setItem(EXPANDED_INITIALIZED_KEY, "1");
-      }
-      return parsed;
+      return JSON.parse(stored);
     }
-    localStorage.setItem(EXPANDED_INITIALIZED_KEY, "1");
-    return ["essentials", "global-market"];
+    return ["essentials"];
   } catch {
-    return ["essentials", "global-market"];
+    return ["essentials"];
   }
 }
 
@@ -284,11 +269,19 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   });
 
   const filteredNavGroups = useMemo(() => {
-    if (!selectedArchetype || showAllFeatures) return sidebarNavGroups;
-    return sidebarNavGroups.filter((group) => 
-      group.id === "essentials" || isSidebarGroupRelevant(group.id, selectedArchetype)
-    );
-  }, [selectedArchetype, showAllFeatures]);
+    const groups = (!selectedArchetype || showAllFeatures)
+      ? sidebarNavGroups
+      : sidebarNavGroups.filter((group) => 
+          group.id === "essentials" || isSidebarGroupRelevant(group.id, selectedArchetype)
+        );
+    if (!showAllFeatures) {
+      return groups.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => !item.advanced || favorites.includes(item.id)),
+      }));
+    }
+    return groups;
+  }, [selectedArchetype, showAllFeatures, favorites]);
 
   useEffect(() => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
