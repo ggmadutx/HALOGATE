@@ -15,9 +15,16 @@ import { SiBitcoin } from "react-icons/si";
 import { useBridge } from "@/hooks/useBridge";
 import {
   FRAMEWORK_METADATA,
+  CONTROL_MAPPINGS,
+  REGULATORY_ALERTS,
+  SOVEREIGNTY_ZONES,
   getBridgeStrategyByCountries,
+  formatLogicTrace,
+  getCorridorAlerts,
   type Jurisdiction,
   type RegulatoryCorridor,
+  type RegulatoryAlert,
+  type SovereigntyZone,
 } from "@/lib/crossBorderEngine";
 
 type IntegrityStatus = "verified" | "failed" | "pending";
@@ -44,6 +51,7 @@ interface EvidenceItem {
     verificationSteps: string[];
   };
   relatedControls: string[];
+  recursiveCitation?: string;
 }
 
 interface AuditSnapshot {
@@ -144,6 +152,17 @@ function generateDemoEvidence(strategy: RegulatoryCorridor): EvidenceItem[] {
         ],
       },
       relatedControls: strategy.sharedControls.slice(0, 2).map(sc => sc.controlName),
+      recursiveCitation: (() => {
+        const mapping = CONTROL_MAPPINGS.find(cm =>
+          (cm.controlName === t.controlName ||
+           t.controlName.includes(cm.controlName) ||
+           cm.controlName.includes(t.controlName) ||
+           (t.regulatoryBasis && t.regulatoryBasis.includes(cm.sourceRef)) ||
+           (t.regulatoryBasis && t.regulatoryBasis.includes(cm.targetRef))) &&
+          (cm.sourceFramework === t.framework || cm.targetFramework === t.framework)
+        );
+        return mapping ? formatLogicTrace(mapping.logicTrace) : undefined;
+      })(),
     });
     idx++;
   }
@@ -266,6 +285,9 @@ export function AuditorProofEngine() {
       corridor: activeStrategy.label,
       createdAt: snapshot.createdAt,
       overlapPercent: activeStrategy.overlapPercent,
+      frameworkVersions: Object.fromEntries(
+        [...new Set(evidence.map(e => e.framework))].map(fw => [fw, FRAMEWORK_METADATA[fw].version])
+      ),
       evidenceItems: evidence.map(e => ({
         title: e.title,
         framework: e.framework,
@@ -274,9 +296,11 @@ export function AuditorProofEngine() {
         bitcoinTxId: e.bitcoinTxId,
         blockHeight: e.blockHeight,
         integrityStatus: e.integrityStatus,
+        recursiveCitation: e.recursiveCitation || null,
       })),
       sharedControls: activeStrategy.sharedControls,
       criticalGaps: activeStrategy.criticalGaps,
+      regulatoryAlerts: getCorridorAlerts(activeStrategy.id),
     };
     const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -396,6 +420,140 @@ export function AuditorProofEngine() {
           </CardContent>
         </Card>
       </div>
+
+      {(() => {
+        const alerts = getCorridorAlerts(activeStrategy.id);
+        if (alerts.length === 0) return null;
+        return (
+          <Card className="border-amber-500/20 bg-amber-500/5" data-testid="card-regulatory-alerts">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                Regulatory Alerts — Framework Versioning
+                <Badge className="ml-auto bg-amber-500/10 text-amber-600 border-amber-500/30 text-[9px]">
+                  {alerts.length} Active
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {alerts.map(alert => (
+                <div
+                  key={alert.id}
+                  className={`rounded-lg border p-3 space-y-2 ${
+                    alert.impactLevel === "critical" ? "border-red-500/40 bg-red-500/5" :
+                    alert.impactLevel === "high" ? "border-amber-500/30 bg-amber-500/5" :
+                    "border-yellow-500/20 bg-yellow-500/5"
+                  }`}
+                  data-testid={`regulatory-alert-${alert.id}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4">
+                          {FRAMEWORK_METADATA[alert.framework].flag} {FRAMEWORK_METADATA[alert.framework].shortName} {FRAMEWORK_METADATA[alert.framework].version.version}
+                        </Badge>
+                        <Badge className={`text-[8px] px-1.5 py-0 h-4 ${
+                          alert.alertType === "court_ruling" ? "bg-red-500/10 text-red-600 border-red-500/30" :
+                          alert.alertType === "enforcement_action" ? "bg-amber-500/10 text-amber-600 border-amber-500/30" :
+                          alert.alertType === "version_update" ? "bg-blue-500/10 text-blue-600 border-blue-500/30" :
+                          "bg-violet-500/10 text-violet-600 border-violet-500/30"
+                        }`}>
+                          {alert.alertType.replace(/_/g, " ")}
+                        </Badge>
+                        {alert.autoFlagBehavior !== "no_change" && (
+                          <Badge className="text-[8px] px-1.5 py-0 h-4 bg-amber-500/10 text-amber-600 border-amber-500/30">
+                            Auto-Flag: {alert.autoFlagBehavior.replace(/_/g, " ")}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs font-medium mt-1">{alert.title}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">{alert.description}</p>
+                    </div>
+                    <Badge variant="outline" className={`text-[8px] flex-shrink-0 ${
+                      alert.impactLevel === "critical" ? "border-red-500/50 text-red-600" :
+                      alert.impactLevel === "high" ? "border-amber-500/50 text-amber-600" :
+                      "border-yellow-500/50 text-yellow-600"
+                    }`}>
+                      {alert.impactLevel} impact
+                    </Badge>
+                  </div>
+                  <div className="border-t border-dashed pt-2 mt-2">
+                    <p className="text-[10px] text-muted-foreground">Action Required</p>
+                    <p className="text-[11px] leading-relaxed">{alert.actionRequired}</p>
+                  </div>
+                  <div className="flex items-center gap-4 text-[9px] text-muted-foreground">
+                    <span>Issued: {new Date(alert.dateIssued).toLocaleDateString()}</span>
+                    <span>Status: {alert.previousStatus} → {alert.newStatus}</span>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        );
+      })()}
+
+      <Card className="border-blue-500/20" data-testid="card-data-sovereignty">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Globe className="h-4 w-4 text-blue-500" />
+            Data Sovereignty Zones — Jurisdictional Pinning
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-3">
+            <div className="rounded-lg border bg-muted/20 p-3" data-testid="sovereignty-source">
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                Source Jurisdiction — {sourceLabel}
+              </p>
+              <div className="space-y-1.5">
+                {sourceFrameworks.map(fw => {
+                  const meta = FRAMEWORK_METADATA[fw];
+                  return meta.sovereigntyZones.map(zone => (
+                    <div key={`${fw}-${zone}`} className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {SOVEREIGNTY_ZONES[zone].label}
+                      </span>
+                      <span className="text-muted-foreground">{SOVEREIGNTY_ZONES[zone].complianceRegime}</span>
+                    </div>
+                  ));
+                })}
+              </div>
+              {sourceFrameworks.some(fw => FRAMEWORK_METADATA[fw].dataResidencyRequired) && (
+                <div className="mt-2 flex items-center gap-1 text-[9px] text-amber-600">
+                  <Lock className="w-3 h-3" />
+                  Data residency required — PII must remain in-zone
+                </div>
+              )}
+            </div>
+            <div className="rounded-lg border bg-muted/20 p-3" data-testid="sovereignty-target">
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                Target Jurisdiction — {targetLabel}
+              </p>
+              <div className="space-y-1.5">
+                {targetFrameworks.map(fw => {
+                  const meta = FRAMEWORK_METADATA[fw];
+                  return meta.sovereigntyZones.map(zone => (
+                    <div key={`${fw}-${zone}`} className="flex items-center justify-between text-[10px] bg-card rounded p-1.5 border">
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        {SOVEREIGNTY_ZONES[zone].label}
+                      </span>
+                      <span className="text-muted-foreground">{SOVEREIGNTY_ZONES[zone].complianceRegime}</span>
+                    </div>
+                  ));
+                })}
+              </div>
+              {targetFrameworks.some(fw => FRAMEWORK_METADATA[fw].dataResidencyRequired) && (
+                <div className="mt-2 flex items-center gap-1 text-[9px] text-amber-600">
+                  <Lock className="w-3 h-3" />
+                  Data residency required — PII must remain in-zone
+                </div>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card data-testid="card-jurisdiction-toggle">
         <CardContent className="pt-4 pb-3">
@@ -569,6 +727,14 @@ export function AuditorProofEngine() {
                           <p className="text-[10px] text-muted-foreground">Regulatory Basis</p>
                           <p className="text-xs">{item.aiLogicTrace.regulatoryBasis}</p>
                         </div>
+                        {item.recursiveCitation && (
+                          <div data-testid={`recursive-citation-${item.id}`}>
+                            <p className="text-[10px] text-muted-foreground mb-1">Recursive Citation (Logic Trace)</p>
+                            <div className="bg-violet-500/5 border border-violet-500/15 rounded p-2 font-mono text-[10px] text-violet-700 dark:text-violet-300 leading-relaxed break-all">
+                              {item.recursiveCitation}
+                            </div>
+                          </div>
+                        )}
                         <div>
                           <p className="text-[10px] text-muted-foreground mb-1">AI Reasoning</p>
                           <p className="text-[11px] text-muted-foreground leading-relaxed">

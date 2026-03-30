@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import {
   getCorridorMappings, getCorridorSummary,
-  FRAMEWORK_METADATA, type Region, type ControlMapping
+  FRAMEWORK_METADATA, formatLogicTrace,
+  type Region, type ControlMapping
 } from "@/lib/crossBorderEngine";
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLifecycle";
@@ -23,6 +24,7 @@ const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle", "aud
 const REGIONS: { id: Region; label: string; flag: string; desc: string }[] = [
   { id: "EU", label: "European Union", flag: "🇪🇺", desc: "GDPR, MiCA, DORA, EU AI Act" },
   { id: "Africa", label: "Africa", flag: "🌍", desc: "POPIA, NDPA, Kenya DPA" },
+  { id: "US", label: "United States", flag: "🇺🇸", desc: "NIST CSF, GLBA, HIPAA" },
   { id: "International", label: "International", flag: "🌐", desc: "ISO 27001" },
 ];
 
@@ -254,6 +256,18 @@ export default function CrossBorderBridge() {
                             <p className="text-[11px] text-muted-foreground">{mapping.conflictDetail}</p>
                           </div>
                         )}
+                        <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-2.5" data-testid={`logic-trace-${mapping.controlId}`}>
+                          <div className="flex items-center gap-1.5 mb-1">
+                            <Zap className="h-3 w-3 text-violet-500" />
+                            <span className="text-[10px] font-semibold text-violet-600">Logic Trace (Recursive Citation)</span>
+                            <Badge variant="outline" className="text-[8px] ml-auto border-violet-500/30 text-violet-500">
+                              {mapping.logicTrace.validation}
+                            </Badge>
+                          </div>
+                          <p className="text-[10px] font-mono text-violet-700 dark:text-violet-300 leading-relaxed break-all bg-violet-500/5 rounded p-1.5 border border-violet-500/10">
+                            {formatLogicTrace(mapping.logicTrace)}
+                          </p>
+                        </div>
                         <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                           <span>Evidence reusable: {mapping.evidenceReusable ? "✓ Yes — evidence from source framework transfers to target" : "✗ No — separate evidence required for each framework"}</span>
                         </div>

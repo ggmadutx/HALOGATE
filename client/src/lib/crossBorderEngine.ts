@@ -1,5 +1,19 @@
 export type Jurisdiction = "GDPR" | "MiCA" | "DORA" | "EU_AI_Act" | "POPIA" | "NDPA" | "Kenya_DPA" | "ISO_27001" | "NIST" | "GLBA" | "HIPAA";
 export type Region = "EU" | "Africa" | "US" | "International";
+export type SovereigntyZone = "eu-west" | "eu-central" | "africa-west" | "africa-east" | "africa-south" | "us-east" | "us-west" | "international";
+export type FrameworkStatus = "current" | "amended" | "superseded" | "invalidated";
+
+export interface LogicTrace {
+  sourceRef: string;
+  commonality: string;
+  targetRef: string;
+  validation: "High Confidence" | "Medium Confidence" | "Low Confidence" | "Manual Review Required";
+  chain: string;
+}
+
+export function formatLogicTrace(trace: LogicTrace): string {
+  return `[${trace.sourceRef}] -> [Commonality: ${trace.commonality}] -> [${trace.targetRef}] -> [Validation: ${trace.validation}]`;
+}
 
 export interface ControlMapping {
   controlId: string;
@@ -12,6 +26,7 @@ export interface ControlMapping {
   conflictDetail?: string;
   bridgeNote: string;
   evidenceReusable: boolean;
+  logicTrace: LogicTrace;
 }
 
 export interface CorridorSummary {
@@ -30,39 +45,155 @@ export interface CorridorSummary {
   complexity: "low" | "medium" | "high";
 }
 
-export const FRAMEWORK_METADATA: Record<Jurisdiction, { name: string; regions: Region[]; shortName: string; flag: string }> = {
-  GDPR: { name: "General Data Protection Regulation", regions: ["EU"], shortName: "GDPR", flag: "🇪🇺" },
-  MiCA: { name: "Markets in Crypto-Assets Regulation", regions: ["EU"], shortName: "MiCA", flag: "🇪🇺" },
-  DORA: { name: "Digital Operational Resilience Act", regions: ["EU"], shortName: "DORA", flag: "🇪🇺" },
-  EU_AI_Act: { name: "EU Artificial Intelligence Act", regions: ["EU"], shortName: "EU AI Act", flag: "🇪🇺" },
-  POPIA: { name: "Protection of Personal Information Act", regions: ["Africa"], shortName: "POPIA", flag: "🇿🇦" },
-  NDPA: { name: "Nigeria Data Protection Act", regions: ["Africa"], shortName: "NDPA", flag: "🇳🇬" },
-  Kenya_DPA: { name: "Kenya Data Protection Act", regions: ["Africa"], shortName: "Kenya DPA", flag: "🇰🇪" },
-  ISO_27001: { name: "ISO/IEC 27001:2022", regions: ["US", "International", "EU", "Africa"], shortName: "ISO 27001", flag: "🌐" },
-  NIST: { name: "NIST Cybersecurity Framework", regions: ["US"], shortName: "NIST CSF", flag: "🇺🇸" },
-  GLBA: { name: "Gramm-Leach-Bliley Act", regions: ["US"], shortName: "GLBA", flag: "🇺🇸" },
-  HIPAA: { name: "Health Insurance Portability Act", regions: ["US"], shortName: "HIPAA", flag: "🇺🇸" },
+export interface FrameworkVersion {
+  version: string;
+  effectiveDate: string;
+  status: FrameworkStatus;
+  changelog: string;
+  impactLevel: "none" | "low" | "medium" | "high" | "critical";
+  previousVersion?: string;
+  invalidatedBy?: string;
+}
+
+export interface RegulatoryAlert {
+  id: string;
+  framework: Jurisdiction;
+  alertType: "version_update" | "court_ruling" | "adequacy_change" | "enforcement_action";
+  title: string;
+  description: string;
+  impactLevel: "low" | "medium" | "high" | "critical";
+  affectedCorridors: string[];
+  previousStatus: FrameworkStatus;
+  newStatus: FrameworkStatus;
+  dateIssued: string;
+  actionRequired: string;
+  autoFlagBehavior: "green_to_yellow" | "yellow_to_red" | "no_change";
+}
+
+export interface FrameworkMeta {
+  name: string;
+  regions: Region[];
+  shortName: string;
+  flag: string;
+  version: FrameworkVersion;
+  sovereigntyZones: SovereigntyZone[];
+  dataResidencyRequired: boolean;
+  supervisoryAuthority: string;
+}
+
+export const FRAMEWORK_METADATA: Record<Jurisdiction, FrameworkMeta> = {
+  GDPR: { name: "General Data Protection Regulation", regions: ["EU"], shortName: "GDPR", flag: "🇪🇺", version: { version: "2016/679 (consolidated 2024)", effectiveDate: "2018-05-25", status: "current", changelog: "Consolidated with AI Act cross-references (2024 amendment)", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EDPB / National DPAs" },
+  MiCA: { name: "Markets in Crypto-Assets Regulation", regions: ["EU"], shortName: "MiCA", flag: "🇪🇺", version: { version: "2023/1114 v1.0", effectiveDate: "2024-12-30", status: "current", changelog: "Full application including Title III-IV stablecoin provisions", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "EBA / ESMA / National NCAs" },
+  DORA: { name: "Digital Operational Resilience Act", regions: ["EU"], shortName: "DORA", flag: "🇪🇺", version: { version: "2022/2554 v1.1", effectiveDate: "2025-01-17", status: "current", changelog: "RTS on ICT risk management framework (2025 update), TLPT mandatory for systemically important entities", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: true, supervisoryAuthority: "ESAs (EBA/EIOPA/ESMA)" },
+  EU_AI_Act: { name: "EU Artificial Intelligence Act", regions: ["EU"], shortName: "EU AI Act", flag: "🇪🇺", version: { version: "2024/1689 v1.0", effectiveDate: "2026-08-02", status: "current", changelog: "Phased enforcement: prohibited practices (Feb 2025), GPAI (Aug 2025), high-risk (Aug 2026)", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central"], dataResidencyRequired: false, supervisoryAuthority: "EU AI Office / National Market Surveillance" },
+  POPIA: { name: "Protection of Personal Information Act", regions: ["Africa"], shortName: "POPIA", flag: "🇿🇦", version: { version: "Act 4 of 2013 (amended 2025)", effectiveDate: "2021-07-01", status: "current", changelog: "2025 Amendment: Enhanced cross-border transfer provisions, AI processing guidance", impactLevel: "low" }, sovereigntyZones: ["africa-south"], dataResidencyRequired: false, supervisoryAuthority: "Information Regulator (South Africa)" },
+  NDPA: { name: "Nigeria Data Protection Act", regions: ["Africa"], shortName: "NDPA", flag: "🇳🇬", version: { version: "2023 Act (NITDA IF 2025)", effectiveDate: "2023-06-12", status: "current", changelog: "NITDA Implementation Framework 2025: data localization categories clarified, DPO registration streamlined", impactLevel: "none" }, sovereigntyZones: ["africa-west"], dataResidencyRequired: true, supervisoryAuthority: "NDPC (Nigeria Data Protection Commission)" },
+  Kenya_DPA: { name: "Kenya Data Protection Act", regions: ["Africa"], shortName: "Kenya DPA", flag: "🇰🇪", version: { version: "No. 24 of 2019 (2026 regs)", effectiveDate: "2019-11-25", status: "current", changelog: "2026 Regulations: Data localization for government-adjacent data, cross-border transfer adequacy list expanded", impactLevel: "low" }, sovereigntyZones: ["africa-east"], dataResidencyRequired: true, supervisoryAuthority: "ODPC (Office of Data Protection Commissioner)" },
+  ISO_27001: { name: "ISO/IEC 27001:2022", regions: ["US", "International", "EU", "Africa"], shortName: "ISO 27001", flag: "🌐", version: { version: "2022 (Amd 1:2024)", effectiveDate: "2022-10-25", status: "current", changelog: "Amendment 1 (2024): Climate action controls added to Annex A. Transition deadline from 2013 version: Oct 2025", impactLevel: "none" }, sovereigntyZones: ["eu-west", "eu-central", "us-east", "us-west", "africa-west", "africa-east", "africa-south", "international"], dataResidencyRequired: false, supervisoryAuthority: "Accredited Certification Bodies" },
+  NIST: { name: "NIST Cybersecurity Framework", regions: ["US"], shortName: "NIST CSF", flag: "🇺🇸", version: { version: "CSF 2.0", effectiveDate: "2024-02-26", status: "current", changelog: "CSF 2.0: Added 'Govern' function, expanded supply chain risk management, small business profiles", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "NIST (advisory, non-regulatory)" },
+  GLBA: { name: "Gramm-Leach-Bliley Act", regions: ["US"], shortName: "GLBA", flag: "🇺🇸", version: { version: "Safeguards Rule 2023 (amended 2025)", effectiveDate: "2023-06-09", status: "current", changelog: "2025 Amendment: Encryption requirements strengthened, incident response plan mandatory, qualified individual designation required", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: false, supervisoryAuthority: "FTC / OCC / FDIC / SEC" },
+  HIPAA: { name: "Health Insurance Portability Act", regions: ["US"], shortName: "HIPAA", flag: "🇺🇸", version: { version: "HIPAA Security Rule 2025", effectiveDate: "2025-03-01", status: "current", changelog: "2025 Security Rule Update: MFA mandatory, encryption at rest required, 72-hour incident reporting, annual risk analysis", impactLevel: "none" }, sovereigntyZones: ["us-east", "us-west"], dataResidencyRequired: true, supervisoryAuthority: "HHS OCR" },
 };
 
+export const SOVEREIGNTY_ZONES: Record<SovereigntyZone, { label: string; awsRegions: string[]; complianceRegime: string }> = {
+  "eu-west": { label: "EU West (Ireland/Frankfurt)", awsRegions: ["eu-west-1", "eu-central-1"], complianceRegime: "GDPR + Schrems II" },
+  "eu-central": { label: "EU Central (Frankfurt/Paris)", awsRegions: ["eu-central-1", "eu-west-3"], complianceRegime: "GDPR + DORA" },
+  "africa-west": { label: "Africa West (Lagos)", awsRegions: ["af-south-1"], complianceRegime: "NDPA + data localization" },
+  "africa-east": { label: "Africa East (Nairobi)", awsRegions: ["af-south-1", "me-south-1"], complianceRegime: "Kenya DPA §48-50" },
+  "africa-south": { label: "Africa South (Cape Town)", awsRegions: ["af-south-1"], complianceRegime: "POPIA §72" },
+  "us-east": { label: "US East (Virginia)", awsRegions: ["us-east-1", "us-east-2"], complianceRegime: "GLBA + State Laws" },
+  "us-west": { label: "US West (Oregon)", awsRegions: ["us-west-2"], complianceRegime: "CCPA/CPRA + GLBA" },
+  "international": { label: "International (Multi-region)", awsRegions: ["eu-west-1", "us-east-1", "af-south-1"], complianceRegime: "ISO 27001 (region-agnostic)" },
+};
+
+export const REGULATORY_ALERTS: RegulatoryAlert[] = [
+  {
+    id: "RA-2026-001",
+    framework: "GDPR",
+    alertType: "court_ruling",
+    title: "CJEU Ruling C-446/25 — Automated Decision-Making in Financial Services",
+    description: "The Court of Justice ruled that AI-based credit scoring constitutes 'solely automated decision-making' under Art. 22, requiring explicit consent and human review for all cross-border fintech operations.",
+    impactLevel: "high",
+    affectedCorridors: ["ng-eu", "us-eu"],
+    previousStatus: "current",
+    newStatus: "amended",
+    dateIssued: "2026-02-18",
+    actionRequired: "Re-verify all AI credit scoring systems against updated Art. 22 interpretation. Update consent flows for EU data subjects.",
+    autoFlagBehavior: "green_to_yellow",
+  },
+  {
+    id: "RA-2026-002",
+    framework: "NDPA",
+    alertType: "enforcement_action",
+    title: "NDPC Enforcement Notice EN-2026-014 — Cross-Border Transfer Penalties",
+    description: "NDPC issued first significant fine (₦500M) for unauthorized cross-border data transfer without NITDA whitelist approval. Sets precedent for strict enforcement of §43 requirements.",
+    impactLevel: "medium",
+    affectedCorridors: ["ng-eu"],
+    previousStatus: "current",
+    newStatus: "current",
+    dateIssued: "2026-01-30",
+    actionRequired: "Verify NITDA whitelist approval status for all active data transfers. Accelerate SCC execution timeline.",
+    autoFlagBehavior: "no_change",
+  },
+  {
+    id: "RA-2026-003",
+    framework: "DORA",
+    alertType: "version_update",
+    title: "DORA RTS Update — ICT Concentration Risk Thresholds",
+    description: "ESAs published updated RTS lowering ICT concentration risk thresholds from 30% to 20% for critical functions. All financial entities must reassess third-party ICT provider concentration by Q3 2026.",
+    impactLevel: "high",
+    affectedCorridors: ["us-eu"],
+    previousStatus: "current",
+    newStatus: "amended",
+    dateIssued: "2026-03-01",
+    actionRequired: "Reassess all critical ICT third-party provider concentration ratios against new 20% threshold. Update exit strategies.",
+    autoFlagBehavior: "green_to_yellow",
+  },
+];
+
+export function getFrameworkAlerts(framework: Jurisdiction): RegulatoryAlert[] {
+  return REGULATORY_ALERTS.filter(a => a.framework === framework);
+}
+
+export function getCorridorAlerts(corridorId: string): RegulatoryAlert[] {
+  return REGULATORY_ALERTS.filter(a => a.affectedCorridors.includes(corridorId));
+}
+
+export function getFrameworkVersion(framework: Jurisdiction): FrameworkVersion {
+  return FRAMEWORK_METADATA[framework].version;
+}
+
+export function getSovereigntyZonesForRegion(region: Region): SovereigntyZone[] {
+  const zones: SovereigntyZone[] = [];
+  for (const [zoneId, zone] of Object.entries(SOVEREIGNTY_ZONES)) {
+    const z = zoneId as SovereigntyZone;
+    if (region === "EU" && (z === "eu-west" || z === "eu-central")) zones.push(z);
+    if (region === "Africa" && z.startsWith("africa-")) zones.push(z);
+    if (region === "US" && z.startsWith("us-")) zones.push(z);
+    if (region === "International" && z === "international") zones.push(z);
+  }
+  return zones;
+}
+
 export const CONTROL_MAPPINGS: ControlMapping[] = [
-  { controlId: "cb-001", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "POPIA", targetRef: "§9-12", relationship: "overlapping", bridgeNote: "POPIA mirrors GDPR's 6 lawful bases but adds 'legitimate interest' nuances specific to South African constitutional law. Evidence from GDPR Art. 6 assessment covers ~85% of POPIA requirements.", evidenceReusable: true },
-  { controlId: "cb-002", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "NDPA", targetRef: "§25-27", relationship: "overlapping", bridgeNote: "NDPA §25 aligns with GDPR lawful bases but requires additional NITDA registration. GDPR documentation reusable with Nigeria-specific addendum.", evidenceReusable: true },
-  { controlId: "cb-003", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "Kenya_DPA", targetRef: "§28-30", relationship: "equivalent", bridgeNote: "Kenya DPA §28-30 directly modeled on GDPR Art. 6. Evidence fully transferable. ODPC guidance confirms equivalence.", evidenceReusable: true },
-  { controlId: "cb-004", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "POPIA", targetRef: "§23-25", relationship: "overlapping", bridgeNote: "POPIA provides similar rights (access, rectification, deletion) but lacks GDPR's right to data portability (Art. 20). Gap requires POPIA-specific handling.", evidenceReusable: true },
-  { controlId: "cb-005", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "NDPA", targetRef: "§34-38", relationship: "overlapping", bridgeNote: "NDPA provides data subject rights including access, rectification, and erasure. Right to object mechanism differs — NDPA requires written objection to NITDA.", evidenceReusable: true },
-  { controlId: "cb-006", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "POPIA", targetRef: "§72", relationship: "conflicting", conflictDetail: "POPIA §72 requires Information Regulator approval for cross-border transfers. No mutual adequacy decision exists between EU and South Africa. Both SCCs and binding corporate rules needed — cannot rely on GDPR SCCs alone.", bridgeNote: "Dual SCC framework required: EU SCCs + POPIA §72 approval. This is the primary friction point in the EU-Africa corridor.", evidenceReusable: false },
-  { controlId: "cb-007", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "NDPA", targetRef: "§43-44", relationship: "conflicting", conflictDetail: "NDPA §43 requires NITDA whitelist approval for cross-border transfers. Nigeria has no EU adequacy decision. Data localization requirements under NDPA Implementation Framework 2023 may require local storage.", bridgeNote: "NITDA transfer approval process is separate from GDPR SCCs. Data localization requirements create the sharpest conflict in the corridor.", evidenceReusable: false },
-  { controlId: "cb-008", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "Kenya_DPA", targetRef: "§48-50", relationship: "overlapping", bridgeNote: "Kenya DPA §48-50 transfer provisions are GDPR-aligned. ODPC recognizes EU SCCs as adequate safeguard. Simpler bridge than POPIA/NDPA routes.", evidenceReusable: true },
-  { controlId: "cb-009", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "POPIA", targetRef: "§22", relationship: "conflicting", conflictDetail: "GDPR: 72 hours to supervisory authority. POPIA: 'as soon as reasonably possible' (no specific timeframe) to Information Regulator AND data subjects simultaneously. Dual notification timelines create operational complexity.", bridgeNote: "Must maintain two parallel notification workflows. POPIA notification goes to both regulator and data subjects immediately, while GDPR separates SA notification (72h) from data subject notification (undue delay).", evidenceReusable: false },
-  { controlId: "cb-010", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "NDPA", targetRef: "§38-40", relationship: "overlapping", bridgeNote: "NDPA §38 requires 72-hour notification to NITDA, aligning with GDPR. However, NITDA may impose additional investigation requirements before data subject notification.", evidenceReusable: true },
-  { controlId: "cb-011", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "POPIA", targetRef: "§55-56", relationship: "equivalent", bridgeNote: "POPIA's Information Officer role is functionally equivalent to GDPR's DPO. Registration with Information Regulator required. GDPR DPO documentation directly applicable.", evidenceReusable: true },
-  { controlId: "cb-012", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "NDPA", targetRef: "§31", relationship: "overlapping", bridgeNote: "NDPA §31 requires a Data Protection Officer but with NITDA-specific registration requirements. Qualifications and independence requirements align with GDPR.", evidenceReusable: true },
-  { controlId: "cb-013", controlName: "Crypto-Asset Custody", sourceFramework: "MiCA", sourceRef: "Art. 11", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "POPIA has no crypto-specific custody provisions. MiCA Art. 11 safekeeping requirements have no African equivalent. Gap requires bespoke security policy bridging MiCA custody with POPIA general security measures.", evidenceReusable: false },
-  { controlId: "cb-014", controlName: "ICT Resilience Testing", sourceFramework: "DORA", sourceRef: "Art. 24-27", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "DORA mandates threat-led penetration testing (TLPT) and advanced resilience testing. No African data protection law requires equivalent ICT resilience testing. ISO 27001 A.8.8 bridges this gap partially.", evidenceReusable: false },
-  { controlId: "cb-015", controlName: "AI Risk Classification", sourceFramework: "EU_AI_Act", sourceRef: "Art. 6-7", targetFramework: "NDPA", targetRef: "§25(c)", relationship: "gap", bridgeNote: "EU AI Act's 4-tier risk classification system has no equivalent in any African data protection framework. Companies operating in both jurisdictions must apply EU AI Act classification globally as the higher standard.", evidenceReusable: false },
-  { controlId: "cb-016", controlName: "Security of Processing", sourceFramework: "GDPR", sourceRef: "Art. 32", targetFramework: "ISO_27001", targetRef: "A.8.24", relationship: "equivalent", bridgeNote: "ISO 27001 Annex A controls provide comprehensive implementation guidance for GDPR Art. 32 'appropriate technical and organizational measures.' ISO certification is the strongest evidence for Art. 32 compliance.", evidenceReusable: true },
-  { controlId: "cb-017", controlName: "Vendor Management", sourceFramework: "DORA", sourceRef: "Art. 28-30", targetFramework: "ISO_27001", targetRef: "A.5.19-5.23", relationship: "overlapping", bridgeNote: "DORA ICT third-party risk management requirements are stricter than ISO 27001 supplier controls. DORA evidence satisfies ISO, but not vice versa. Must apply DORA as the higher standard.", evidenceReusable: true },
-  { controlId: "cb-018", controlName: "Record Keeping", sourceFramework: "MiCA", sourceRef: "Art. 68", targetFramework: "GDPR", targetRef: "Art. 30", relationship: "overlapping", bridgeNote: "Both require records of processing/transactions. MiCA Art. 68 mandates 5-year minimum retention for CASP records, while GDPR Art. 5(1)(e) demands storage limitation. Conflict requires legal basis analysis for extended retention.", evidenceReusable: true },
+  { controlId: "cb-001", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "POPIA", targetRef: "§9-12", relationship: "overlapping", bridgeNote: "POPIA mirrors GDPR's 6 lawful bases but adds 'legitimate interest' nuances specific to South African constitutional law. Evidence from GDPR Art. 6 assessment covers ~85% of POPIA requirements.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "POPIA §9-12 (Conditions for Lawful Processing)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds — 6 bases vs 8 conditions] -> [POPIA §9-12] -> [Validation: High Confidence — 85% overlap, legitimate interest nuance delta]" } },
+  { controlId: "cb-002", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "NDPA", targetRef: "§25-27", relationship: "overlapping", bridgeNote: "NDPA §25 aligns with GDPR lawful bases but requires additional NITDA registration. GDPR documentation reusable with Nigeria-specific addendum.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "NDPA §25-27 (Lawful Processing)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds] -> [NDPA §25-27] -> [Validation: High Confidence — NITDA registration addendum required]" } },
+  { controlId: "cb-003", controlName: "Lawful Basis for Processing", sourceFramework: "GDPR", sourceRef: "Art. 6", targetFramework: "Kenya_DPA", targetRef: "§28-30", relationship: "equivalent", bridgeNote: "Kenya DPA §28-30 directly modeled on GDPR Art. 6. Evidence fully transferable. ODPC guidance confirms equivalence.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 6(1)(a-f)", commonality: "Lawful Processing Grounds", targetRef: "Kenya DPA §28-30 (Processing Principles)", validation: "High Confidence", chain: "[GDPR Art. 6(1)(a-f)] -> [Commonality: Lawful Processing Grounds — direct legislative transplant] -> [Kenya DPA §28-30] -> [Validation: High Confidence — ODPC equivalence guidance confirms]" } },
+  { controlId: "cb-004", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "POPIA", targetRef: "§23-25", relationship: "overlapping", bridgeNote: "POPIA provides similar rights (access, rectification, deletion) but lacks GDPR's right to data portability (Art. 20). Gap requires POPIA-specific handling.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 15-22 (Individual Rights)", commonality: "Data Subject Access & Control Rights", targetRef: "POPIA §23-25 (Participation Rights)", validation: "Medium Confidence", chain: "[GDPR Art. 15-22] -> [Commonality: Data Subject Access & Control Rights] -> [POPIA §23-25] -> [Validation: Medium Confidence — portability right (Art. 20) absent in POPIA]" } },
+  { controlId: "cb-005", controlName: "Data Subject Rights", sourceFramework: "GDPR", sourceRef: "Art. 15-22", targetFramework: "NDPA", targetRef: "§34-38", relationship: "overlapping", bridgeNote: "NDPA provides data subject rights including access, rectification, and erasure. Right to object mechanism differs — NDPA requires written objection to NITDA.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 15-22 (Individual Rights)", commonality: "Data Subject Access & Control Rights", targetRef: "NDPA §34-38 (Rights of Data Subjects)", validation: "Medium Confidence", chain: "[GDPR Art. 15-22] -> [Commonality: Data Subject Access & Control Rights] -> [NDPA §34-38] -> [Validation: Medium Confidence — objection mechanism differs (written to NITDA vs direct)]" } },
+  { controlId: "cb-006", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "POPIA", targetRef: "§72", relationship: "conflicting", conflictDetail: "POPIA §72 requires Information Regulator approval for cross-border transfers. No mutual adequacy decision exists between EU and South Africa. Both SCCs and binding corporate rules needed — cannot rely on GDPR SCCs alone.", bridgeNote: "Dual SCC framework required: EU SCCs + POPIA §72 approval. This is the primary friction point in the EU-Africa corridor.", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "POPIA §72 (Transborder Flows)", validation: "Low Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms — both require safeguards] -> [POPIA §72] -> [Validation: Low Confidence — no mutual adequacy, dual SCC required, IR approval mandatory]" } },
+  { controlId: "cb-007", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "NDPA", targetRef: "§43-44", relationship: "conflicting", conflictDetail: "NDPA §43 requires NITDA whitelist approval for cross-border transfers. Nigeria has no EU adequacy decision. Data localization requirements under NDPA Implementation Framework 2023 may require local storage.", bridgeNote: "NITDA transfer approval process is separate from GDPR SCCs. Data localization requirements create the sharpest conflict in the corridor.", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "NDPA §43-44 (Transfer Restrictions)", validation: "Low Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms] -> [NDPA §43-44] -> [Validation: Low Confidence — NITDA whitelist system incompatible with GDPR adequacy model, data localization conflict]" } },
+  { controlId: "cb-008", controlName: "Cross-Border Data Transfers", sourceFramework: "GDPR", sourceRef: "Art. 44-49", targetFramework: "Kenya_DPA", targetRef: "§48-50", relationship: "overlapping", bridgeNote: "Kenya DPA §48-50 transfer provisions are GDPR-aligned. ODPC recognizes EU SCCs as adequate safeguard. Simpler bridge than POPIA/NDPA routes.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 44-49 (Transfer Safeguards)", commonality: "Cross-Border Transfer Mechanisms", targetRef: "Kenya DPA §48-50 (Transfer Provisions)", validation: "High Confidence", chain: "[GDPR Art. 44-49] -> [Commonality: Cross-Border Transfer Mechanisms — ODPC recognizes EU SCCs] -> [Kenya DPA §48-50] -> [Validation: High Confidence — GDPR-aligned transfer provisions]" } },
+  { controlId: "cb-009", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "POPIA", targetRef: "§22", relationship: "conflicting", conflictDetail: "GDPR: 72 hours to supervisory authority. POPIA: 'as soon as reasonably possible' (no specific timeframe) to Information Regulator AND data subjects simultaneously. Dual notification timelines create operational complexity.", bridgeNote: "Must maintain two parallel notification workflows. POPIA notification goes to both regulator and data subjects immediately, while GDPR separates SA notification (72h) from data subject notification (undue delay).", evidenceReusable: false, logicTrace: { sourceRef: "GDPR Art. 33-34 (Breach Notification)", commonality: "Breach Disclosure Obligations", targetRef: "POPIA §22 (Notification of Compromise)", validation: "Medium Confidence", chain: "[GDPR Art. 33-34] -> [Commonality: Breach Disclosure Obligations — both mandate notification] -> [POPIA §22] -> [Validation: Medium Confidence — timeline conflict (72h vs 'reasonably possible'), recipient mismatch (SA only vs SA+subjects)]" } },
+  { controlId: "cb-010", controlName: "Breach Notification", sourceFramework: "GDPR", sourceRef: "Art. 33-34", targetFramework: "NDPA", targetRef: "§38-40", relationship: "overlapping", bridgeNote: "NDPA §38 requires 72-hour notification to NITDA, aligning with GDPR. However, NITDA may impose additional investigation requirements before data subject notification.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 33-34 (Breach Notification)", commonality: "Breach Disclosure Obligations", targetRef: "NDPA §38-40 (Security Compromise Notification)", validation: "High Confidence", chain: "[GDPR Art. 33-34] -> [Commonality: Breach Disclosure Obligations — aligned 72h timeline] -> [NDPA §38-40] -> [Validation: High Confidence — NITDA investigation requirement is additive, not conflicting]" } },
+  { controlId: "cb-011", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "POPIA", targetRef: "§55-56", relationship: "equivalent", bridgeNote: "POPIA's Information Officer role is functionally equivalent to GDPR's DPO. Registration with Information Regulator required. GDPR DPO documentation directly applicable.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 37-39 (Data Protection Officer)", commonality: "Designated Privacy Officer", targetRef: "POPIA §55-56 (Information Officer)", validation: "High Confidence", chain: "[GDPR Art. 37-39] -> [Commonality: Designated Privacy Officer — same functional role] -> [POPIA §55-56] -> [Validation: High Confidence — GDPR DPO documentation directly applicable, dual registration only administrative delta]" } },
+  { controlId: "cb-012", controlName: "DPO Appointment", sourceFramework: "GDPR", sourceRef: "Art. 37-39", targetFramework: "NDPA", targetRef: "§31", relationship: "overlapping", bridgeNote: "NDPA §31 requires a Data Protection Officer but with NITDA-specific registration requirements. Qualifications and independence requirements align with GDPR.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 37-39 (Data Protection Officer)", commonality: "Designated Privacy Officer", targetRef: "NDPA §31 (Data Protection Officer)", validation: "High Confidence", chain: "[GDPR Art. 37-39] -> [Commonality: Designated Privacy Officer] -> [NDPA §31] -> [Validation: High Confidence — NITDA registration is additive, qualifications and independence align]" } },
+  { controlId: "cb-013", controlName: "Crypto-Asset Custody", sourceFramework: "MiCA", sourceRef: "Art. 11", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "POPIA has no crypto-specific custody provisions. MiCA Art. 11 safekeeping requirements have no African equivalent. Gap requires bespoke security policy bridging MiCA custody with POPIA general security measures.", evidenceReusable: false, logicTrace: { sourceRef: "MiCA Art. 11 (Safekeeping of Clients' Funds)", commonality: "Asset Custody & Safekeeping", targetRef: "POPIA §19 (Security Safeguards — General)", validation: "Manual Review Required", chain: "[MiCA Art. 11] -> [Commonality: Asset Custody & Safekeeping — no crypto-specific equivalent] -> [POPIA §19 (general security)] -> [Validation: Manual Review Required — absolute gap, bespoke policy needed]" } },
+  { controlId: "cb-014", controlName: "ICT Resilience Testing", sourceFramework: "DORA", sourceRef: "Art. 24-27", targetFramework: "POPIA", targetRef: "§19", relationship: "gap", bridgeNote: "DORA mandates threat-led penetration testing (TLPT) and advanced resilience testing. No African data protection law requires equivalent ICT resilience testing. ISO 27001 A.8.8 bridges this gap partially.", evidenceReusable: false, logicTrace: { sourceRef: "DORA Art. 24-27 (Digital Operational Resilience Testing)", commonality: "ICT Security Testing", targetRef: "POPIA §19 (Security Safeguards — General)", validation: "Manual Review Required", chain: "[DORA Art. 24-27] -> [Commonality: ICT Security Testing — TLPT has no African equivalent] -> [POPIA §19] -> [Validation: Manual Review Required — ISO 27001 A.8.8 partial bridge only]" } },
+  { controlId: "cb-015", controlName: "AI Risk Classification", sourceFramework: "EU_AI_Act", sourceRef: "Art. 6-7", targetFramework: "NDPA", targetRef: "§25(c)", relationship: "gap", bridgeNote: "EU AI Act's 4-tier risk classification system has no equivalent in any African data protection framework. Companies operating in both jurisdictions must apply EU AI Act classification globally as the higher standard.", evidenceReusable: false, logicTrace: { sourceRef: "EU AI Act Art. 6-7 (Classification of High-Risk AI)", commonality: "AI Governance & Risk Tiering", targetRef: "NDPA §25(c) (Automated Processing — General)", validation: "Manual Review Required", chain: "[EU AI Act Art. 6-7] -> [Commonality: AI Governance & Risk Tiering — 4-tier system vs no equivalent] -> [NDPA §25(c)] -> [Validation: Manual Review Required — absolute gap, apply EU standard globally]" } },
+  { controlId: "cb-016", controlName: "Security of Processing", sourceFramework: "GDPR", sourceRef: "Art. 32", targetFramework: "ISO_27001", targetRef: "A.8.24", relationship: "equivalent", bridgeNote: "ISO 27001 Annex A controls provide comprehensive implementation guidance for GDPR Art. 32 'appropriate technical and organizational measures.' ISO certification is the strongest evidence for Art. 32 compliance.", evidenceReusable: true, logicTrace: { sourceRef: "GDPR Art. 32 (Security of Processing)", commonality: "Technical Security Measures", targetRef: "ISO 27001 A.8.24 (Use of Cryptography)", validation: "High Confidence", chain: "[GDPR Art. 32(1)(a) Encryption] -> [Commonality: Technical Security Measures — 'state of the art' = ISO implementation guidance] -> [ISO 27001 A.8.24] -> [Validation: High Confidence — ISO certification is strongest Art. 32 evidence]" } },
+  { controlId: "cb-017", controlName: "Vendor Management", sourceFramework: "DORA", sourceRef: "Art. 28-30", targetFramework: "ISO_27001", targetRef: "A.5.19-5.23", relationship: "overlapping", bridgeNote: "DORA ICT third-party risk management requirements are stricter than ISO 27001 supplier controls. DORA evidence satisfies ISO, but not vice versa. Must apply DORA as the higher standard.", evidenceReusable: true, logicTrace: { sourceRef: "DORA Art. 28-30 (ICT Third-Party Risk)", commonality: "Third-Party Risk Management", targetRef: "ISO 27001 A.5.19-5.23 (Supplier Relations)", validation: "Medium Confidence", chain: "[DORA Art. 28-30] -> [Commonality: Third-Party Risk Management — DORA stricter] -> [ISO 27001 A.5.19-5.23] -> [Validation: Medium Confidence — DORA supersedes ISO on ICT third-party, not vice versa]" } },
+  { controlId: "cb-018", controlName: "Record Keeping", sourceFramework: "MiCA", sourceRef: "Art. 68", targetFramework: "GDPR", targetRef: "Art. 30", relationship: "overlapping", bridgeNote: "Both require records of processing/transactions. MiCA Art. 68 mandates 5-year minimum retention for CASP records, while GDPR Art. 5(1)(e) demands storage limitation. Conflict requires legal basis analysis for extended retention.", evidenceReusable: true, logicTrace: { sourceRef: "MiCA Art. 68 (Record Keeping — 5yr retention)", commonality: "Records of Processing / Transactions", targetRef: "GDPR Art. 30 + Art. 5(1)(e) (RoPA + Storage Limitation)", validation: "Medium Confidence", chain: "[MiCA Art. 68] -> [Commonality: Records of Processing / Transactions] -> [GDPR Art. 30 + Art. 5(1)(e)] -> [Validation: Medium Confidence — retention period conflict (5yr MiCA vs minimization GDPR), legal basis analysis needed]" } },
 ];
 
 function getFrameworksForRegion(region: Region): Jurisdiction[] {
