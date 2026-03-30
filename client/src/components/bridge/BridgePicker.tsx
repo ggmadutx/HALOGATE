@@ -16,6 +16,8 @@ import {
   ChevronDown,
   Shield,
   Server,
+  Target,
+  LinkIcon,
 } from "lucide-react";
 import { useBridge } from "@/hooks/useBridge";
 import type { JurisdictionCountry } from "@/lib/crossBorderEngine";
@@ -163,7 +165,7 @@ function InfrastructureScan({ onComplete }: { onComplete: () => void }) {
 }
 
 export function BridgePicker({ mode, compact, onBridgeActivated }: BridgePickerProps) {
-  const { state, setSource, setTarget, corridorSummary, commonality, gapControls, countries, corridorLabel } = useBridge();
+  const { state, setSource, setTarget, corridorSummary, strategy, commonality, gapControls, countries, corridorLabel, primaryFocusAreas } = useBridge();
   const [scanComplete, setScanComplete] = useState(false);
 
   const isActive = state.isActive;
@@ -268,6 +270,66 @@ export function BridgePicker({ mode, compact, onBridgeActivated }: BridgePickerP
                 </Badge>
               ))}
             </div>
+
+            {strategy && (
+              <div className="space-y-3" data-testid="bridge-strategy-detail">
+                {strategy.sharedControls.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <LinkIcon className="h-3 w-3 text-emerald-600" />
+                      <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                        Shared Controls ({strategy.sharedControls.length})
+                      </span>
+                    </div>
+                    <div className="grid gap-1">
+                      {strategy.sharedControls.slice(0, 4).map(sc => (
+                        <div key={sc.controlName} className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-emerald-500/5 border border-emerald-500/10" data-testid={`shared-control-${sc.controlName.toLowerCase().replace(/\s+/g, "-")}`}>
+                          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 shrink-0 font-mono", sc.transferability === "full" ? "border-emerald-500/40 text-emerald-600" : sc.transferability === "documentation-only" ? "border-blue-500/40 text-blue-600" : "border-amber-500/40 text-amber-600")}>
+                            {sc.transferability === "full" ? "Full" : sc.transferability === "documentation-only" ? "Docs Only" : "Partial"}
+                          </Badge>
+                          <span className="text-xs truncate">{sc.controlName}</span>
+                        </div>
+                      ))}
+                      {strategy.sharedControls.length > 4 && (
+                        <span className="text-[10px] text-muted-foreground pl-2">+{strategy.sharedControls.length - 4} more</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {strategy.criticalGaps.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <AlertTriangle className="h-3 w-3 text-amber-600" />
+                      <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                        Critical Gaps ({strategy.criticalGaps.length})
+                      </span>
+                    </div>
+                    <div className="grid gap-1">
+                      {strategy.criticalGaps.map(gap => (
+                        <div key={gap.id} className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-amber-500/5 border border-amber-500/10" data-testid={`critical-gap-${gap.id}`}>
+                          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 shrink-0 font-mono", gap.severity === "critical" ? "border-red-500/40 text-red-600" : "border-amber-500/40 text-amber-600")}>
+                            {gap.severity}
+                          </Badge>
+                          <span className="text-xs truncate">{gap.gapName}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {primaryFocusAreas.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    <Target className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+                    {primaryFocusAreas.map(area => (
+                      <Badge key={area} className="text-[9px] bg-primary/10 text-primary border-primary/20 hover:bg-primary/15" variant="outline">
+                        {area}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {mode === "public" ? (
               <div className="space-y-2 pt-1">
