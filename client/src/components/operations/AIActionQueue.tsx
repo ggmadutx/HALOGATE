@@ -57,9 +57,9 @@ const statusConfig: Record<ActionStatus, { icon: typeof CheckCircle; label: stri
   "failed": { icon: AlertTriangle, label: "Failed", color: "text-destructive" },
 };
 
-const priorityBadgeVariant: Record<ActionPriority, string> = {
+const priorityBadgeVariant: Record<ActionPriority, "destructive" | "default" | "secondary" | "outline"> = {
   critical: "destructive",
-  high: "warning",
+  high: "destructive",
   medium: "default",
   low: "secondary",
 };
@@ -397,7 +397,7 @@ export function AIActionQueue({ className, maxItems = 20, showHeader = true }: A
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Badge variant={priorityBadgeVariant[item.priority] as "destructive" | "default" | "secondary" | "outline"} className="text-[10px] px-1.5 py-0">
+                        <Badge variant={priorityBadgeVariant[item.priority]} className="text-[10px] px-1.5 py-0">
                           {item.priority}
                         </Badge>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">

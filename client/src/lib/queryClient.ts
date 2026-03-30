@@ -86,10 +86,8 @@ export async function fetchWithCsrf(url: string, init: RequestInit = {}): Promis
       headers.set("x-csrf-token", token);
     }
   }
-  if (!headers.has("credentials")) {
-    (init as any).credentials = init.credentials || "include";
-  }
-  return fetch(url, { ...init, headers });
+  const credentials = init.credentials || "include";
+  return fetch(url, { ...init, headers, credentials });
 }
 
 export async function apiRequest(
