@@ -583,6 +583,7 @@ export default function Policies() {
  </div> </div> );
  })}
  </div> ) : (
+ <>
  <RegulatoryEmptyState
    icon={FileText}
    title="No policies found"
@@ -603,7 +604,8 @@ export default function Policies() {
  variant="outline"
  data-testid="button-seed-policies"
  > {seedMutation.isPending ? "Seeding..." : "Seed 17 Policies"}
- </Button> </div> )}
+ </Button> </div>
+ </> )}
  </TabsContent> </Tabs> {/* Policy View Dialog */}
  <Dialog open={!!selectedPolicy} onOpenChange={() => setSelectedPolicy(null)}> <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> {selectedPolicy?.title}
  </DialogTitle> <DialogDescription> Version {selectedPolicy?.version} - {getTypeLabel(selectedPolicy?.type || "")}

@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import {
-  Shield, ShieldCheck, ShieldAlert, Lock, Eye, EyeOff,
+  Shield, ShieldCheck, ShieldAlert, Lock,
   CheckCircle2, XCircle, AlertTriangle, Clock,
   ChevronDown, ChevronUp, ExternalLink, Copy, Check,
   FileText, Hash, Brain, Fingerprint, Package,
-  Globe, ArrowRight, Download, Link2, Search, Loader2,
+  Globe, Download, Search, Loader2,
   Key, HeartPulse, Server, Activity, Zap
 } from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
@@ -22,6 +22,7 @@ import {
   REGULATORY_ALERTS,
   SOVEREIGNTY_ZONES,
   KMS_PROVIDER_META,
+  JURISDICTION_COUNTRIES,
   getBridgeStrategyByCountries,
   formatLogicTrace,
   getCorridorAlerts,
@@ -233,17 +234,28 @@ export function AuditorProofEngine() {
     return generateDemoSnapshot(activeStrategy);
   }, [activeStrategy]);
 
-  const sourceFrameworks = useMemo(() => {
-    if (!activeStrategy) return [] as Jurisdiction[];
-    if (activeStrategy.id === "ng-eu") return ["NDPA"] as Jurisdiction[];
-    if (activeStrategy.id === "us-eu") return ["NIST", "GLBA"] as Jurisdiction[];
-    return ["Kenya_DPA"] as Jurisdiction[];
+  const sourceFrameworks = useMemo((): Jurisdiction[] => {
+    if (!activeStrategy) return [];
+    const matchedCountries = JURISDICTION_COUNTRIES.filter(c => activeStrategy.sourceCountryCodes.includes(c.code));
+    if (matchedCountries.length > 0) {
+      const allFrameworks = matchedCountries.flatMap(c => c.frameworks);
+      return [...new Set(allFrameworks)] as Jurisdiction[];
+    }
+    return Object.entries(FRAMEWORK_METADATA)
+      .filter(([_, m]) => m.regions.includes(activeStrategy.sourceRegion))
+      .map(([k]) => k as Jurisdiction);
   }, [activeStrategy]);
 
-  const targetFrameworks = useMemo(() => {
-    if (!activeStrategy) return [] as Jurisdiction[];
-    if (activeStrategy.id === "ke-us") return ["GLBA", "NIST"] as Jurisdiction[];
-    return ["GDPR", "DORA", "EU_AI_Act"] as Jurisdiction[];
+  const targetFrameworks = useMemo((): Jurisdiction[] => {
+    if (!activeStrategy) return [];
+    const matchedCountries = JURISDICTION_COUNTRIES.filter(c => activeStrategy.targetCountryCodes.includes(c.code));
+    if (matchedCountries.length > 0) {
+      const allFrameworks = matchedCountries.flatMap(c => c.frameworks);
+      return [...new Set(allFrameworks)] as Jurisdiction[];
+    }
+    return Object.entries(FRAMEWORK_METADATA)
+      .filter(([_, m]) => m.regions.includes(activeStrategy.targetRegion))
+      .map(([k]) => k as Jurisdiction);
   }, [activeStrategy]);
 
   const filteredEvidence = useMemo(() => {

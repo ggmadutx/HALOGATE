@@ -118,7 +118,7 @@ export interface BYOKConfig {
   provider: KMSProvider;
   keyId: string;
   keyVersion: number;
-  keyAlgorithm: "AES-256-GCM" | "RSA-OAEP-256" | "ECDSA-P384";
+  keyAlgorithm: "AES-256-GCM" | "RSA-OAEP-256" | "RSA-OAEP" | "ECDSA-P384" | "ECDSA";
   region: SovereigntyZone;
   status: KeyStatus;
   lastHeartbeat: string;
@@ -473,16 +473,18 @@ export interface JurisdictionCountry {
 }
 
 export const JURISDICTION_COUNTRIES: JurisdictionCountry[] = [
-  { code: "NG", name: "Nigeria", flag: "🇳🇬", region: "Africa", frameworks: ["NDPA"] },
-  { code: "ZA", name: "South Africa", flag: "🇿🇦", region: "Africa", frameworks: ["POPIA"] },
+  { code: "NG", name: "Nigeria", flag: "🇳🇬", region: "Africa", frameworks: ["NDPA", "NG_SEC_VASP"] },
+  { code: "ZA", name: "South Africa", flag: "🇿🇦", region: "Africa", frameworks: ["POPIA", "ZA_FSCA"] },
   { code: "KE", name: "Kenya", flag: "🇰🇪", region: "Africa", frameworks: ["Kenya_DPA"] },
-  { code: "DE", name: "Germany", flag: "🇩🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
-  { code: "FR", name: "France", flag: "🇫🇷", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
-  { code: "IE", name: "Ireland", flag: "🇮🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
-  { code: "NL", name: "Netherlands", flag: "🇳🇱", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
-  { code: "LU", name: "Luxembourg", flag: "🇱🇺", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
-  { code: "US", name: "United States", flag: "🇺🇸", region: "US", frameworks: ["NIST", "GLBA", "ISO_27001"] },
-  { code: "GB", name: "United Kingdom", flag: "🇬🇧", region: "International", frameworks: ["ISO_27001"] },
+  { code: "GH", name: "Ghana", flag: "🇬🇭", region: "Africa", frameworks: ["GH_DPA"] },
+  { code: "MU", name: "Mauritius", flag: "🇲🇺", region: "Africa", frameworks: ["MU_VAITOS"] },
+  { code: "DE", name: "Germany", flag: "🇩🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "ISO_27701", "VASP_Licensing", "Travel_Rule"] },
+  { code: "FR", name: "France", flag: "🇫🇷", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "VASP_Licensing", "Travel_Rule"] },
+  { code: "IE", name: "Ireland", flag: "🇮🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "VASP_Licensing"] },
+  { code: "NL", name: "Netherlands", flag: "🇳🇱", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "VASP_Licensing"] },
+  { code: "LU", name: "Luxembourg", flag: "🇱🇺", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "VASP_Licensing"] },
+  { code: "US", name: "United States", flag: "🇺🇸", region: "US", frameworks: ["NIST", "GLBA", "HIPAA", "CCPA", "SOC2", "ISO_27001"] },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧", region: "International", frameworks: ["ISO_27001", "Travel_Rule"] },
 ];
 
 export type CapabilityRelevance = {
