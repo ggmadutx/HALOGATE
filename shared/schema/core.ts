@@ -3110,29 +3110,6 @@ export type UserPreferences = typeof userPreferences.$inferSelect;
 export type InsertUserPreferences = typeof userPreferences.$inferInsert;
 export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true, updatedAt: true });
 
-// AWS Marketplace Subscriptions - Track customers who subscribed via AWS Marketplace
-
-// AWS Marketplace Subscriptions - Track customers who subscribed via AWS Marketplace
-export const marketplaceSubscriptions = pgTable("marketplace_subscriptions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  awsCustomerIdentifier: varchar("aws_customer_identifier").notNull().unique(), // AWS Marketplace customer ID
-  awsAccountId: varchar("aws_account_id").notNull(), // AWS account ID of customer
-  productCode: varchar("product_code").notNull(), // AWS Marketplace product code
-  subscriptionStatus: varchar("subscription_status").notNull().default("active"), // active, inactive, cancelled
-  subscribedAt: timestamp("subscribed_at").notNull().defaultNow(),
-  unsubscribedAt: timestamp("unsubscribed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  userIdIdx: index("marketplace_subs_user_id_idx").on(table.userId),
-  awsCustomerIdx: index("marketplace_subs_aws_customer_idx").on(table.awsCustomerIdentifier),
-}));
-
-
-export type MarketplaceSubscription = typeof marketplaceSubscriptions.$inferSelect;
-export type InsertMarketplaceSubscription = typeof marketplaceSubscriptions.$inferInsert;
-
 // Email Nurture Subscriptions - Track lead magnet downloads and nurture sequence progress
 
 // Email Nurture Subscriptions - Track lead magnet downloads and nurture sequence progress
@@ -3570,20 +3547,6 @@ export const PLATFORM_STAFF_PERMISSIONS: Record<string, {
     }];
   })
 );
-
-
-// Relations
-export const usersRelations = relations(users, ({ many }) => ({
-  marketplaceSubscriptions: many(marketplaceSubscriptions),
-}));
-
-
-export const marketplaceSubscriptionsRelations = relations(marketplaceSubscriptions, ({ one }) => ({
-  user: one(users, {
-    fields: [marketplaceSubscriptions.userId],
-    references: [users.id],
-  }),
-}));
 
 
 // Insert Schemas

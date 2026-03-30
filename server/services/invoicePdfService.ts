@@ -13,7 +13,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { format } from 'date-fns';
 import { drawHalogateLogo, HALOGATE_COLORS, HALOGATE_INFO } from '../documents/pdfBranding';
-import type { Invoice } from '@shared/schema-billing';
+import type { Invoice } from '@shared/schema';
 
 // Company information
 const COMPANY_INFO = {

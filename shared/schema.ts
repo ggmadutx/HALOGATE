@@ -13,20 +13,6 @@ export * from './schema/regulationRegistry';
 export * from './schema/crossMappings';
 
 export {
-  billingEvents,
-  paymentTransactions,
-} from './schema-billing';
-
-export type {
-  BillingEvent,
-  NewBillingAccount,
-  NewBillingEvent,
-  NewInvoice,
-  NewPaymentTransaction,
-  PaymentTransaction,
-} from './schema-billing';
-
-export {
   mdfActivityCategoryEnum,
   demoScenarioEnum,
   onboardingTaskStatusEnum,

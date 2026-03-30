@@ -10,7 +10,7 @@
  */
 
 import { db } from '../db';
-import { invoices, billingAccounts } from '@shared/schema-billing';
+import { invoices, billingAccounts } from '@shared/schema';
 import { eq, and, lte, isNull } from 'drizzle-orm';
 import { sendInvoiceReminder } from './emailService';
 import { logger } from '../logger';

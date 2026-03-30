@@ -141,7 +141,6 @@ import complaintRoutes from "./routes/complaintRoutes";
 import retentionRoutes from "./routes/retentionRoutes";
 import correctionRoutes from "./routes/correctionRoutes";
 import tenantDataExportRoutes from "./routes/tenantDataExports";
-import billingRoutes from "./routes/billing";
 import macieRoutes from "./routes/macieRoutes";
 import nitroEnclavesRoutes from "./routes/nitroEnclavesRoutes";
 import partnerMdfRoutes from "./routes/partner-mdf";
@@ -274,7 +273,6 @@ import { registerErasureCertificateRoutes } from "./routes/erasureCertificateRou
 import { registerTestnetAnchorRoutes } from "./routes/testnetAnchorRoutes";
 import autonomousAgentRoutes from "./routes/autonomousAgentRoutes";
 import publicScannerRouter from "./routes/publicScanner";
-import awsMarketplaceRouter from "./routes/awsMarketplaceRoutes";
 import emailNurtureRouter from "./routes/emailNurtureRoutes";
 import whitepaperCommentsRouter from "./routes/whitepaperComments";
 import securityScanRouter from "./routes/securityScan";
@@ -940,7 +938,6 @@ export async function registerRoutes(
   app.use("/api/chain", isAuthenticated, chainConnectorRouter);
   // Public Data Risk Scanner (no auth required - lead generation)
   app.use("/api/public", publicScannerRouter);
-  app.use("/marketplace", awsMarketplaceRouter);
   app.use("/api/nurture", createRateLimit({ windowMs: 60000, max: 5 }), emailNurtureRouter);
   app.use("/api/whitepaper", createRateLimit({ windowMs: 60000, max: 10 }), whitepaperCommentsRouter);
   registerChainEvidenceRoutes(app);
@@ -1453,8 +1450,6 @@ export async function registerRoutes(
   app.use("/api/retention-schedules", retentionRoutes);
   app.use("/api/correction-propagations", correctionRoutes);
   app.use("/api/tenant-exports", isAuthenticated, tenantDataExportRoutes);
-
-  app.use("/api/billing", isAuthenticated, billingRoutes);
 
   // ============================================================================
   // AWS Macie Routes - PII Discovery for S3 Storage
