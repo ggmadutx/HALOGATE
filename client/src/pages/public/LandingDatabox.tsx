@@ -18,6 +18,7 @@ import {
   Trash2, Zap, Shield, Globe, Workflow,
   Search, BadgeCheck, MapPin, Map
 } from "lucide-react";
+import { BridgePicker } from "@/components/bridge/BridgePicker";
 
 const features = [
   {
@@ -125,6 +126,17 @@ const trustSignals = [
   { label: "GDPR by Design", status: "Privacy-First" },
 ];
 
+const frameworkSignals: Record<string, { short: string; flag: string }> = {
+  gdpr: { short: "GDPR", flag: "🇪🇺" },
+  mica: { short: "MiCA", flag: "🇪🇺" },
+  dora: { short: "DORA", flag: "🇪🇺" },
+  aiact: { short: "EU AI Act", flag: "🇪🇺" },
+  ndpa: { short: "NDPA", flag: "🇳🇬" },
+  popia: { short: "POPIA", flag: "🇿🇦" },
+  kenya: { short: "Kenya DPA", flag: "🇰🇪" },
+  iso: { short: "ISO 27001", flag: "🌐" },
+};
+
 export default function LandingDatabox() {
   const [activeFeature, setActiveFeature] = useState("cross-border");
   const [heroVisible, setHeroVisible] = useState(false);
@@ -192,12 +204,11 @@ export default function LandingDatabox() {
             <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">FOR REGULATED COMPANIES EXPANDING ACROSS BORDERS</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"Your company crosses borders. "}
-            <br />
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Your compliance should too.</span>
+            {"Enter the EU Market in "}
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Weeks, Not Months.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            See exactly which frameworks apply — from NDPA to GDPR to MiCA — the moment you enter a new market. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
+            Automate the US-Africa-EU Regulatory Bridge. See how much of your compliance transfers instantly. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
@@ -278,6 +289,29 @@ export default function LandingDatabox() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Bridge Picker ROI Widget ── */}
+      <section className="py-16 px-6 relative z-10" data-testid="section-bridge-picker">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">
+              How much of your compliance transfers?
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400">
+              Select where you operate and where you're expanding. Instant gap analysis.
+            </p>
+          </div>
+          <BridgePicker mode="public" />
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            {Object.values(frameworkSignals).map((fw) => (
+              <div key={fw.short} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 text-xs font-mono text-gray-600 dark:text-gray-400">
+                <span>{fw.flag}</span>
+                <span>{fw.short}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

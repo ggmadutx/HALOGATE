@@ -68,6 +68,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
 import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
+import { useBridge } from "@/hooks/useBridge";
 import { isSidebarGroupRelevant, CUSTOMER_ARCHETYPES } from "@/lib/customerArchetypes";
 import { JourneyProgressCompact } from "@/components/journey/JourneyProgress";
 import { ArchetypeSelectorDialog } from "@/components/dashboard/ArchetypeSelector";
@@ -223,6 +224,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const { selectedArchetype, showAllFeatures, setShowAllFeatures } = useCustomerArchetype();
+  const { state: bridgeState, relevantSidebarIds, corridorLabel } = useBridge();
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
@@ -323,6 +325,19 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
 
       <SidebarContent>
         <ScrollArea className="flex-1">
+          {!isCollapsed && bridgeState.isActive && corridorLabel && (
+            <div className="px-3 pt-2 pb-1">
+              <Link href="/cross-border-bridge?tab=bridge-lifecycle">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-teal-500/10 border border-teal-500/20 hover:bg-teal-500/15 transition-colors" data-testid="sidebar-active-bridge">
+                  <Globe2 className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-mono text-teal-600 dark:text-teal-400 uppercase tracking-wider">Active Bridge</div>
+                    <div className="text-xs font-medium truncate">{corridorLabel}</div>
+                  </div>
+                </div>
+              </Link>
+            </div>
+          )}
           {!isCollapsed && (
             <div className="px-3 pt-2 pb-1">
               <div className="relative">
@@ -540,6 +555,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                         const Icon = item.icon;
                         const active = isActive(item.href);
                         const isFav = favorites.includes(item.id);
+                        const isBridgeRelevant = bridgeState.isActive && relevantSidebarIds.has(item.id);
 
                         return (
                           <SidebarMenuItem key={item.id}>
@@ -551,6 +567,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                               <Link href={item.href}>
                                 <Icon className="h-4 w-4" />
                                 <span>{item.title}</span>
+                                {isBridgeRelevant && (
+                                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" data-testid={`bridge-dot-${item.id}`} />
+                                )}
                               </Link>
                             </SidebarMenuButton>
                             <Tooltip>

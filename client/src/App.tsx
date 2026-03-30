@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { FocusModeProvider } from "@/hooks/useFocusMode";
+import { BridgeProvider } from "@/hooks/useBridge";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { CommandInterface } from "@/components/ui/CommandInterface";
 import { VersionCheck } from "@/components/ui/VersionCheck";
@@ -220,14 +221,16 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <FocusModeProvider>
-          <TooltipProvider>
-            <PageTransition>
-              <AppContent />
-            </PageTransition>
-            <Toaster />
-            <CommandInterface />
-            <VersionCheck />
-          </TooltipProvider>
+          <BridgeProvider>
+            <TooltipProvider>
+              <PageTransition>
+                <AppContent />
+              </PageTransition>
+              <Toaster />
+              <CommandInterface />
+              <VersionCheck />
+            </TooltipProvider>
+          </BridgeProvider>
         </FocusModeProvider>
       </ThemeProvider>
     </QueryClientProvider>

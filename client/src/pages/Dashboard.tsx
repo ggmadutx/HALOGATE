@@ -52,6 +52,7 @@ import {
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
+import { BridgePicker } from "@/components/bridge/BridgePicker";
 import {
   Tooltip,
   TooltipContent,
@@ -581,58 +582,78 @@ function KeyMetrics({ stats, predictiveAlertCount }: { stats?: DashboardStats; p
   );
 }
 
-function MarketAccessCard() {
-  const topPathways = PATHWAY_SUMMARIES.slice(0, 3);
-  const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
-  const complexityBg: Record<string, string> = {
-    low: "bg-emerald-500/10 text-emerald-600",
-    medium: "bg-amber-500/10 text-amber-600",
-    high: "bg-red-500/10 text-red-600",
-  };
-
+function MissionControlCard() {
   return (
-    <Card data-testid="card-market-access">
+    <Card data-testid="card-mission-control">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Globe className="w-4 h-4 text-primary" />
-            Global Market Access
+            Mission Control
           </CardTitle>
-          <Badge variant="secondary" className="text-xs">New</Badge>
+          <Badge variant="secondary" className="text-xs font-mono">Bridge</Badge>
         </div>
-        <CardDescription className="text-xs">Recommended expansion pathways for your business</CardDescription>
+        <CardDescription className="text-xs">Select your expansion corridor to filter the entire platform</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2">
-        {topPathways.map((pathway) => (
-          <Link href={`/global-market-access?tab=pathways&pathway=${pathway.id}`} key={pathway.id}>
-            <div
-              className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent/50 transition-all group border border-transparent hover:border-border"
-              data-testid={`market-pathway-${pathway.id}`}
-            >
-              <div className="flex items-center gap-1 text-lg shrink-0">
-                <span>{originFlags[pathway.originRegion]}</span>
-                <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                <span>🎯</span>
+      <CardContent>
+        <BridgePicker mode="portal" compact />
+      </CardContent>
+    </Card>
+  );
+}
+
+function AutomatedFeedCard() {
+  const feedItems = [
+    { id: "f1", agent: "Agent Halo", action: "harvested 14 logs from your AWS Dublin instance", time: "2m ago", status: "pending" as const, cta: "Approve & Anchor", href: "/evidence-hub" },
+    { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
+    { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
+    { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
+  ];
+
+  const statusStyles = {
+    pending: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    resolved: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    anchored: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+  };
+
+  return (
+    <Card data-testid="card-automated-feed">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Bot className="w-4 h-4 text-primary" />
+            Automated Feed
+          </CardTitle>
+          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.filter(f => f.status === "pending").length} pending</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-1.5">
+        {feedItems.map((item) => (
+          <Link href={item.href} key={item.id}>
+            <div className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group" data-testid={`feed-item-${item.id}`}>
+              <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
+                <Bot className="w-3.5 h-3.5 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{pathway.name}</p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[11px] text-muted-foreground">~{pathway.totalEstimatedWeeks}w</span>
-                  <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium capitalize", complexityBg[pathway.complexity])}>
-                    {pathway.complexity}
+                <p className="text-xs">
+                  <span className="font-semibold text-primary">{item.agent}</span>
+                  {" "}{item.action}.
+                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] text-muted-foreground">{item.time}</span>
+                  <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize", statusStyles[item.status])}>
+                    {item.status}
                   </span>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+              {item.status === "pending" && (
+                <Button variant="outline" size="sm" className="text-[10px] h-6 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`button-feed-action-${item.id}`}>
+                  {item.cta}
+                </Button>
+              )}
             </div>
           </Link>
         ))}
-        <Button variant="outline" size="sm" className="w-full mt-1 text-xs" asChild data-testid="button-view-all-pathways">
-          <Link href="/global-market-access">
-            Explore All Pathways
-            <ArrowRight className="w-3 h-3 ml-1" />
-          </Link>
-        </Button>
       </CardContent>
     </Card>
   );
@@ -997,10 +1018,16 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3" data-tour-step="dashboard-actions">
-          <AIInsightsSummary />
+          <AutomatedFeedCard />
         </div>
         <div className="lg:col-span-2">
-          <MarketAccessCard />
+          <MissionControlCard />
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <AIInsightsSummary />
         </div>
       </div>
 

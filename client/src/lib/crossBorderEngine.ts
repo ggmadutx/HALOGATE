@@ -30,15 +30,15 @@ export interface CorridorSummary {
   complexity: "low" | "medium" | "high";
 }
 
-export const FRAMEWORK_METADATA: Record<Jurisdiction, { name: string; region: Region; shortName: string; flag: string }> = {
-  GDPR: { name: "General Data Protection Regulation", region: "EU", shortName: "GDPR", flag: "🇪🇺" },
-  MiCA: { name: "Markets in Crypto-Assets Regulation", region: "EU", shortName: "MiCA", flag: "🇪🇺" },
-  DORA: { name: "Digital Operational Resilience Act", region: "EU", shortName: "DORA", flag: "🇪🇺" },
-  EU_AI_Act: { name: "EU Artificial Intelligence Act", region: "EU", shortName: "EU AI Act", flag: "🇪🇺" },
-  POPIA: { name: "Protection of Personal Information Act", region: "Africa", shortName: "POPIA", flag: "🇿🇦" },
-  NDPA: { name: "Nigeria Data Protection Act", region: "Africa", shortName: "NDPA", flag: "🇳🇬" },
-  Kenya_DPA: { name: "Kenya Data Protection Act", region: "Africa", shortName: "Kenya DPA", flag: "🇰🇪" },
-  ISO_27001: { name: "ISO/IEC 27001:2022", region: "International", shortName: "ISO 27001", flag: "🌐" },
+export const FRAMEWORK_METADATA: Record<Jurisdiction, { name: string; regions: Region[]; shortName: string; flag: string }> = {
+  GDPR: { name: "General Data Protection Regulation", regions: ["EU"], shortName: "GDPR", flag: "🇪🇺" },
+  MiCA: { name: "Markets in Crypto-Assets Regulation", regions: ["EU"], shortName: "MiCA", flag: "🇪🇺" },
+  DORA: { name: "Digital Operational Resilience Act", regions: ["EU"], shortName: "DORA", flag: "🇪🇺" },
+  EU_AI_Act: { name: "EU Artificial Intelligence Act", regions: ["EU"], shortName: "EU AI Act", flag: "🇪🇺" },
+  POPIA: { name: "Protection of Personal Information Act", regions: ["Africa"], shortName: "POPIA", flag: "🇿🇦" },
+  NDPA: { name: "Nigeria Data Protection Act", regions: ["Africa"], shortName: "NDPA", flag: "🇳🇬" },
+  Kenya_DPA: { name: "Kenya Data Protection Act", regions: ["Africa"], shortName: "Kenya DPA", flag: "🇰🇪" },
+  ISO_27001: { name: "ISO/IEC 27001:2022", regions: ["US", "International", "EU", "Africa"], shortName: "ISO 27001", flag: "🌐" },
 };
 
 export const CONTROL_MAPPINGS: ControlMapping[] = [
@@ -62,9 +62,13 @@ export const CONTROL_MAPPINGS: ControlMapping[] = [
   { controlId: "cb-018", controlName: "Record Keeping", sourceFramework: "MiCA", sourceRef: "Art. 68", targetFramework: "GDPR", targetRef: "Art. 30", relationship: "overlapping", bridgeNote: "Both require records of processing/transactions. MiCA Art. 68 mandates 5-year minimum retention for CASP records, while GDPR Art. 5(1)(e) demands storage limitation. Conflict requires legal basis analysis for extended retention.", evidenceReusable: true },
 ];
 
+function getFrameworksForRegion(region: Region): Jurisdiction[] {
+  return Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.regions.includes(region)).map(([k]) => k as Jurisdiction);
+}
+
 export function getCorridorMappings(source: Region, target: Region): ControlMapping[] {
-  const sourceFrameworks = Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.region === source).map(([k]) => k as Jurisdiction);
-  const targetFrameworks = Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.region === target).map(([k]) => k as Jurisdiction);
+  const sourceFrameworks = getFrameworksForRegion(source);
+  const targetFrameworks = getFrameworksForRegion(target);
   return CONTROL_MAPPINGS.filter(m =>
     (sourceFrameworks.includes(m.sourceFramework) && targetFrameworks.includes(m.targetFramework)) ||
     (targetFrameworks.includes(m.sourceFramework) && sourceFrameworks.includes(m.targetFramework))
@@ -85,8 +89,8 @@ export function getCorridorSummary(source: Region, target: Region): CorridorSumm
     targetRegion: target,
     corridorName: `${source} → ${target} Corridor`,
     description: `Cross-border compliance bridge mapping between ${source} and ${target} regulatory frameworks.`,
-    sourceFrameworks: Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.region === source).map(([k]) => k as Jurisdiction),
-    targetFrameworks: Object.entries(FRAMEWORK_METADATA).filter(([_, m]) => m.region === target).map(([k]) => k as Jurisdiction),
+    sourceFrameworks: getFrameworksForRegion(source),
+    targetFrameworks: getFrameworksForRegion(target),
     totalMappings: mappings.length,
     equivalentCount,
     overlappingCount,
@@ -99,4 +103,96 @@ export function getCorridorSummary(source: Region, target: Region): CorridorSumm
 
 export function getFrameworkMappings(framework: Jurisdiction): ControlMapping[] {
   return CONTROL_MAPPINGS.filter(m => m.sourceFramework === framework || m.targetFramework === framework);
+}
+
+export interface JurisdictionCountry {
+  code: string;
+  name: string;
+  flag: string;
+  region: Region;
+  frameworks: Jurisdiction[];
+}
+
+export const JURISDICTION_COUNTRIES: JurisdictionCountry[] = [
+  { code: "NG", name: "Nigeria", flag: "🇳🇬", region: "Africa", frameworks: ["NDPA"] },
+  { code: "ZA", name: "South Africa", flag: "🇿🇦", region: "Africa", frameworks: ["POPIA"] },
+  { code: "KE", name: "Kenya", flag: "🇰🇪", region: "Africa", frameworks: ["Kenya_DPA"] },
+  { code: "DE", name: "Germany", flag: "🇩🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
+  { code: "FR", name: "France", flag: "🇫🇷", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
+  { code: "IE", name: "Ireland", flag: "🇮🇪", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
+  { code: "NL", name: "Netherlands", flag: "🇳🇱", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
+  { code: "LU", name: "Luxembourg", flag: "🇱🇺", region: "EU", frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act"] },
+  { code: "US", name: "United States", flag: "🇺🇸", region: "US", frameworks: ["ISO_27001"] },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧", region: "International", frameworks: ["ISO_27001"] },
+];
+
+export type CapabilityRelevance = {
+  id: string;
+  name: string;
+  regions: Region[];
+  frameworks: Jurisdiction[];
+  sidebarId?: string;
+};
+
+export const CAPABILITY_RELEVANCE: CapabilityRelevance[] = [
+  { id: "dsar", name: "DSAR Management", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA", "Kenya_DPA"], sidebarId: "dsar" },
+  { id: "consent", name: "Consent Hub", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "consent" },
+  { id: "data-inventory", name: "Data Inventory", regions: ["EU", "Africa", "International"], frameworks: ["GDPR", "NDPA", "ISO_27001"], sidebarId: "data-inventory" },
+  { id: "pia", name: "Privacy Assessments", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "pia" },
+  { id: "ropa", name: "RoPA Generator", regions: ["EU"], frameworks: ["GDPR"], sidebarId: "ropa" },
+  { id: "privacy-notices", name: "Privacy Notices", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "privacy-notices" },
+  { id: "whistleblower", name: "Whistleblower Channel", regions: ["EU", "US"], frameworks: ["GDPR", "ISO_27001"], sidebarId: "whistleblower" },
+  { id: "incidents", name: "Incidents & Breach", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "Kenya_DPA", "DORA", "ISO_27001"], sidebarId: "incidents" },
+  { id: "vendor-mgmt", name: "Vendor Management", regions: ["EU", "International"], frameworks: ["DORA", "ISO_27001", "GDPR"], sidebarId: "vendor-mgmt" },
+  { id: "travel-rule", name: "Travel Rule (FATF)", regions: ["EU", "US", "International"], frameworks: ["MiCA", "ISO_27001"], sidebarId: "travel-rule" },
+  { id: "defi-compliance", name: "DeFi Compliance", regions: ["EU"], frameworks: ["MiCA", "DORA"], sidebarId: "defi-compliance" },
+  { id: "cross-border-bridge", name: "Cross-Border Bridge", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "Kenya_DPA", "MiCA", "DORA", "EU_AI_Act", "ISO_27001"], sidebarId: "cross-border-bridge" },
+  { id: "market-access", name: "Jurisdiction Mesh", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "MiCA", "DORA", "POPIA", "NDPA"], sidebarId: "market-access" },
+  { id: "mica", name: "MiCA & DORA", regions: ["EU"], frameworks: ["MiCA", "DORA"], sidebarId: "mica" },
+  { id: "regulatory-intel", name: "Regulatory Intel", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "MiCA", "DORA", "EU_AI_Act", "POPIA", "NDPA"], sidebarId: "regulatory-intel" },
+  { id: "policies", name: "Policy Library", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001"], sidebarId: "policies" },
+  { id: "ai-governance", name: "AI Governance", regions: ["EU"], frameworks: ["EU_AI_Act"], sidebarId: "ai-governance" },
+  { id: "training", name: "Training Portal", regions: ["EU", "Africa", "US", "International"], frameworks: ["ISO_27001"], sidebarId: "training" },
+  { id: "evidence-hub", name: "Evidence & Audit", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001", "DORA"], sidebarId: "evidence-hub" },
+  { id: "certification-hub", name: "Certifications", regions: ["International"], frameworks: ["ISO_27001"], sidebarId: "certification-hub" },
+  { id: "gap-analysis", name: "Gap Analysis", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001"], sidebarId: "gap-analysis" },
+  { id: "reports", name: "Reports & Analytics", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001", "DORA"], sidebarId: "reports" },
+  { id: "executive-dashboard", name: "Executive View", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001"], sidebarId: "executive-dashboard" },
+  { id: "command-center", name: "Command Center", regions: ["EU", "Africa", "US", "International"], frameworks: ["GDPR", "POPIA", "NDPA", "ISO_27001", "DORA", "MiCA"], sidebarId: "command-center" },
+  { id: "strategic-resilience", name: "Strategic Resilience", regions: ["EU"], frameworks: ["DORA", "EU_AI_Act"], sidebarId: "strategic-resilience" },
+  { id: "ai-verification", name: "AI Verification", regions: ["EU", "International"], frameworks: ["EU_AI_Act", "ISO_27001"], sidebarId: "ai-verification" },
+  { id: "rcsa", name: "RCSA", regions: ["EU", "International"], frameworks: ["ISO_27001", "DORA"], sidebarId: "rcsa" },
+  { id: "retention-schedules", name: "Retention Schedules", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "retention-schedules" },
+  { id: "legal-basis", name: "Legal Basis", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "legal-basis" },
+  { id: "privacy-complaints", name: "Complaint Tracking", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA", "NDPA"], sidebarId: "privacy-complaints" },
+  { id: "crypto-shredding", name: "Crypto-Shredding", regions: ["EU", "Africa"], frameworks: ["GDPR", "POPIA"], sidebarId: "crypto-shredding" },
+  { id: "data-sovereignty", name: "Data Sovereignty", regions: ["Africa", "EU"], frameworks: ["NDPA", "POPIA", "GDPR"], sidebarId: "data-inventory" },
+];
+
+export function getRelevantCapabilities(source: Region, target: Region): CapabilityRelevance[] {
+  const sourceFrameworks = getFrameworksForRegion(source);
+  const targetFrameworks = getFrameworksForRegion(target);
+  const corridorFrameworks = new Set([...sourceFrameworks, ...targetFrameworks]);
+
+  return CAPABILITY_RELEVANCE.filter(cap =>
+    cap.frameworks.some(f => corridorFrameworks.has(f)) &&
+    (cap.regions.includes(source) || cap.regions.includes(target))
+  );
+}
+
+export function getRelevantSidebarIds(source: Region, target: Region): Set<string> {
+  const relevant = getRelevantCapabilities(source, target);
+  return new Set(relevant.filter(c => c.sidebarId).map(c => c.sidebarId!));
+}
+
+export function getCorridorCommonality(source: Region, target: Region): number {
+  const mappings = getCorridorMappings(source, target);
+  if (mappings.length === 0) return 0;
+  const reusable = mappings.filter(m => m.relationship === "equivalent" || m.relationship === "overlapping").length;
+  return Math.round((reusable / mappings.length) * 100);
+}
+
+export function getCorridorGapControls(source: Region, target: Region): number {
+  const mappings = getCorridorMappings(source, target);
+  return mappings.filter(m => m.relationship === "gap" || m.relationship === "conflicting").length;
 }

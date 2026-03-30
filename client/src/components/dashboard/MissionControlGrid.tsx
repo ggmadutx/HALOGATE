@@ -46,6 +46,9 @@ import {
 } from "lucide-react";
 import { ChainMonitorWidget, ChainNetworkStatusWidget } from "@/components/integrations/ChainMonitorWidget";
 import { useQuery } from "@tanstack/react-query";
+import { BridgePicker } from "@/components/bridge/BridgePicker";
+import { useBridge } from "@/hooks/useBridge";
+import { Globe2, Bot, FileText, Radar, Database as DatabaseIcon } from "lucide-react";
 
 import {
   useMissionControlPreferences,
@@ -369,6 +372,22 @@ export function MissionControlGrid() {
       )}
 
       <TodaysFocusWidget />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card data-testid="card-mission-control">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <Globe2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              Mission Control — Bridge Picker
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <BridgePicker mode="portal" />
+          </CardContent>
+        </Card>
+
+        <AutomatedFeedCard />
+      </div>
 
       {/* View-specific widgets — consolidated to 6 actionable views */}
       {resolvePreset(selectedPreset) === "privacy_data" && (
@@ -958,5 +977,66 @@ function HealthcareDashboardCards() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function AutomatedFeedCard() {
+  const [, navigate] = useLocation();
+  const feedItems = [
+    { id: "f1", agent: "Agent Halo", action: "harvested 14 logs from your AWS Dublin instance", time: "2m ago", status: "pending" as const, cta: "Approve & Anchor", href: "/evidence-hub" },
+    { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
+    { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
+    { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
+  ];
+
+  const statusStyles = {
+    pending: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    resolved: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+    anchored: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+  };
+
+  return (
+    <Card data-testid="card-automated-feed">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Bot className="w-4 h-4 text-primary" />
+            Automated Feed
+          </CardTitle>
+          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.filter(f => f.status === "pending").length} pending</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-1.5">
+        {feedItems.map((item) => (
+          <div
+            key={item.id}
+            className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group cursor-pointer"
+            data-testid={`feed-item-${item.id}`}
+            onClick={() => navigate(item.href)}
+          >
+            <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
+              <Bot className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs">
+                <span className="font-semibold text-primary">{item.agent}</span>
+                {" "}{item.action}.
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-[10px] text-muted-foreground">{item.time}</span>
+                <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize", statusStyles[item.status])}>
+                  {item.status}
+                </span>
+              </div>
+            </div>
+            {item.status === "pending" && (
+              <Button variant="outline" size="sm" className="text-[10px] h-6 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`button-feed-action-${item.id}`}>
+                {item.cta}
+              </Button>
+            )}
+          </div>
+        ))}
+      </CardContent>
+    </Card>
   );
 }
