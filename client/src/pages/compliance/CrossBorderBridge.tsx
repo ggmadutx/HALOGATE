@@ -15,8 +15,9 @@ import {
 } from "@/lib/crossBorderEngine";
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLifecycle";
+import { GapAnalysisDashboard } from "@/components/compliance/GapAnalysisDashboard";
 
-const VALID_TABS = ["control-mappings", "bridge-lifecycle"] as const;
+const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle"] as const;
 
 const REGIONS: { id: Region; label: string; flag: string; desc: string }[] = [
   { id: "EU", label: "European Union", flag: "🇪🇺", desc: "GDPR, MiCA, DORA, EU AI Act" },
@@ -69,6 +70,9 @@ export default function CrossBorderBridge() {
         <TabsList className="bg-muted/50 p-1" data-testid="tabs-cross-border">
           <TabsTrigger value="control-mappings" className="gap-1.5 text-xs" data-testid="tab-control-mappings">
             <Map className="h-3.5 w-3.5" /> Control Mappings
+          </TabsTrigger>
+          <TabsTrigger value="gap-analysis" className="gap-1.5 text-xs" data-testid="tab-gap-analysis">
+            <Shield className="h-3.5 w-3.5" /> Gap Analysis
           </TabsTrigger>
           <TabsTrigger value="bridge-lifecycle" className="gap-1.5 text-xs" data-testid="tab-bridge-lifecycle">
             <Workflow className="h-3.5 w-3.5" /> Bridge Lifecycle
@@ -256,6 +260,10 @@ export default function CrossBorderBridge() {
               })}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="gap-analysis" className="mt-4">
+          <GapAnalysisDashboard />
         </TabsContent>
 
         <TabsContent value="bridge-lifecycle" className="mt-4">
