@@ -617,14 +617,15 @@ function PrivacyDataCards() {
 function ComplianceGovernanceCards({ score }: { score: number }) {
   const { data: controlsData } = useQuery<{ controls: any[] }>({ queryKey: ["/api/enterprise/controls"] });
   const { data: policiesData } = useQuery<{ policies: any[] }>({ queryKey: ["/api/policies"] });
-  const { data: vendorsData } = useQuery<{ vendors: any[] }>({ queryKey: ["/api/vendors"] });
+  const { data: readinessData } = useQuery<{ paths: any[] }>({ queryKey: ["/api/readiness-paths"] });
 
   const totalControls = controlsData?.controls?.length ?? 0;
   const implementedControls = controlsData?.controls?.filter((c: any) => c.status === "implemented" || c.status === "active")?.length ?? 0;
   const controlPct = totalControls > 0 ? Math.round((implementedControls / totalControls) * 100) : 0;
   const policyCount = policiesData?.policies?.length ?? 0;
-  const vendorCount = vendorsData?.vendors?.length ?? 0;
-  const highRiskVendors = vendorsData?.vendors?.filter((v: any) => v.riskLevel === "high" || v.riskTier === "high")?.length ?? 0;
+  const readinessPaths = readinessData?.paths ?? [];
+  const activePaths = readinessPaths.filter((p: any) => p.stage !== "not_started").length;
+  const certifiedPaths = readinessPaths.filter((p: any) => p.stage === "certified").length;
 
   return (
     <div className="space-y-4">
@@ -646,10 +647,10 @@ function ComplianceGovernanceCards({ score }: { score: number }) {
           <p className="text-sm text-muted-foreground">policies managed</p>
         </ActionCard>
 
-        <ActionCard title="Vendor Risk" icon={Building2} iconColor="text-orange-500" href="/vendor-management" testId="card-action-vendors">
-          <div className="text-3xl font-bold">{vendorCount}</div>
-          <p className="text-sm text-muted-foreground">vendors tracked</p>
-          {highRiskVendors > 0 && <Badge variant="destructive" className="mt-2">{highRiskVendors} high risk</Badge>}
+        <ActionCard title="Readiness Paths" icon={ListChecks} iconColor="text-orange-500" href="/compliance-autopilot?tab=readiness" testId="card-action-readiness">
+          <div className="text-3xl font-bold">{activePaths}/{readinessPaths.length}</div>
+          <p className="text-sm text-muted-foreground">paths in progress</p>
+          {certifiedPaths > 0 && <Badge variant="secondary" className="mt-2 bg-emerald-500/10 text-emerald-600">{certifiedPaths} certified</Badge>}
         </ActionCard>
 
         <ActionCard title="Frameworks" icon={ClipboardCheck} iconColor="text-indigo-500" href="/compliance-gap-assessment" testId="card-action-frameworks">
