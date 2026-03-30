@@ -1,6 +1,5 @@
 import { useState, useEffect, Fragment } from "react";
 import { applySEO, resetSEO } from "@/lib/seoMeta";
-import { initializePaddle, Paddle } from '@paddle/paddle-js';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +53,6 @@ interface PricingTier {
  supportLevel: string;
  cta: string;
  ctaLink: string;
- paddlePriceId?: string;
  caps: {
  users: string;
  regulations: string;
@@ -407,9 +405,8 @@ const faqData = [
  answer: "No. Halogate is a compliance automation platform. We provide the framework, templates, workflows, and evidence infrastructure your organization needs to demonstrate compliance. We do not provide legal advice, conduct audits, file regulatory applications, or make governance decisions on your behalf. For the OCC program specifically, we prepare you for examination — the OCC examines you. We recommend working with qualified legal counsel alongside the platform."},
 ];
 
-function TierCard({ tier, showBlockchainCaps = false, onPaddleCheckout }: { tier: PricingTier; showBlockchainCaps?: boolean; onPaddleCheckout?: (tier: string, priceId?: string) => void }) {
+function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; showBlockchainCaps?: boolean }) {
  const Icon = tier.icon;
- const hasPaddleCheckout = !!tier.paddlePriceId && !!onPaddleCheckout;
 
  return (
  <Card className={`relative flex flex-col h-full ${tier.popular ? 'border-primary shadow-lg' : ''}`}> {tier.popular && (
@@ -422,64 +419,20 @@ function TierCard({ tier, showBlockchainCaps = false, onPaddleCheckout }: { tier
  {tier.features.length > 6 && (
  <li className="text-sm text-muted-foreground pl-6"> + {tier.features.length - 6} more features
  </li> )}
- </ul> </div> </div> <div className="mt-6 pt-4 border-t"> {hasPaddleCheckout ? (
- <Button 
- className="w-full" 
- variant={tier.popular ? "default" : "outline"}
- data-testid={`button-${tier.id}-cta`}
- onClick={() => onPaddleCheckout(tier.id, tier.paddlePriceId)}
- > {tier.cta}
- <ArrowRight className="h-4 w-4 ml-2" /> </Button> ) : (
+ </ul> </div> </div> <div className="mt-6 pt-4 border-t">
  <Button 
  className="w-full" 
  variant={tier.popular ? "default" : "outline"}
  data-testid={`button-${tier.id}-cta`}
  asChild
  ><Link href={tier.ctaLink}> {tier.cta}
- <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button> )}
+ <ArrowRight className="h-4 w-4 ml-2" /> </Link></Button>
  <p className="text-xs text-muted-foreground text-center mt-2"> {tier.supportLevel}
  </p> </div> </CardContent> </Card> );
 }
 
 export default function Pricing() {
  const [activeTrack, setActiveTrack] = useState<"traditional" | "blockchain">("traditional");
- const [paddle, setPaddle] = useState<Paddle>();
- const [priceMap, setPriceMap] = useState<Record<string, string>>({});
-
- useEffect(() => {
- fetch('/api/billing/paddle-config')
- .then(r => r.json())
- .then(config => {
- if (config.priceMap) {
- setPriceMap(config.priceMap);
- }
- if (config.clientToken) {
- initializePaddle({
- environment: config.environment || 'sandbox',
- token: config.clientToken}).then(p => { if (p) setPaddle(p); });
- }
- })
- .catch(() => {});
- }, []);
-
- const openPaddleCheckout = (tier: string, priceId?: string) => {
- if (!paddle || !priceId) {
- window.location.href = `/consultation?tier=${tier}`;
- return;
- }
- paddle.Checkout.open({
- items: [{ priceId, quantity: 1 }],
- settings: {
- displayMode: "overlay",
- theme: "dark",
- successUrl: `${window.location.origin}/settings/billing?success=true`}});
- };
-
- const applyPriceMap = (tiers: PricingTier[]): PricingTier[] => {
- return tiers.map(tier => ({
- ...tier,
- paddlePriceId: priceMap[tier.id] || undefined}));
- };
 
  useEffect(() => {
  applySEO({
@@ -523,12 +476,11 @@ export default function Pricing() {
  <div className="space-y-4"> <div className="flex items-center gap-2 mb-4"> <Check className="h-5 w-5 text-primary" /> <span className="font-semibold text-primary">Halogate Unified</span> </div> <div className="space-y-3"> <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/20"> <span className="text-sm">65+ Frameworks (SOC 2, GDPR, HIPAA...)</span> <span className="text-primary font-medium">Included</span> </div> <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/20"> <span className="text-sm">Vendor Risk Management</span> <span className="text-primary font-medium">Included</span> </div> <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/20"> <span className="text-sm">Full DSAR Automation</span> <span className="text-primary font-medium">Included</span> </div> <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/20"> <span className="text-sm">Cryptographic Audit Proof</span> <span className="text-primary font-medium">Included</span> </div> <div className="flex justify-between items-center p-3 rounded-lg bg-primary/10 border border-primary/30"> <span className="font-semibold">Halogate Business</span> <span className="font-mono font-bold text-primary">$108,000/yr</span> </div> </div> <p className="text-xs text-muted-foreground">One platform, one login, unified data,</p> </div> </div> <div className="mt-6 text-center"> <p className="text-sm font-medium text-primary">All-inclusive pricing—no surprise add-on fees</p> </div> </CardContent> </Card> )}
 
  {/* Pricing Cards */}
- <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"> {applyPriceMap(activeTrack === "traditional" ? traditionalTiers : blockchainTiers).map((tier) => (
+ <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"> {(activeTrack === "traditional" ? traditionalTiers : blockchainTiers).map((tier) => (
  <TierCard
  key={tier.id}
  tier={tier}
  showBlockchainCaps={activeTrack === "blockchain"}
- onPaddleCheckout={paddle ? openPaddleCheckout : undefined}
  /> ))}
  </div> {/* OCC Add-On Callout — Traditional Track Only */}
  {activeTrack === "traditional" && (

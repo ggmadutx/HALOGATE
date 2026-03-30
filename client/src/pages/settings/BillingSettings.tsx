@@ -128,25 +128,9 @@ export default function BillingSettings() {
  const handleManageSubscription = async () => {
  setOpeningPortal(true);
  try {
- const response = await fetchWithCsrf("/api/billing/paddle-portal", {
- method: "POST",
- credentials: "include"});
-
- const data = await response.json();
- if (data.url) {
- window.open(data.url, "_blank");
- } else {
  toast({
- title: "Portal Unavailable",
- description: data.error || "Subscription management portal is not available yet",
- variant: "destructive"});
- }
- } catch (error) {
- console.error("Failed to open subscription portal:", error);
- toast({
- title: "Error",
- description: "Failed to open subscription management portal",
- variant: "destructive"});
+ title: "Coming Soon",
+ description: "Subscription management portal will be available once Stripe integration is configured."});
  } finally {
  setOpeningPortal(false);
  }

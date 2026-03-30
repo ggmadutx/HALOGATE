@@ -5,13 +5,6 @@ import { requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerBillingRoutes(app: Express, isAuthenticated: any) {
-  app.post("/api/billing/paddle-portal", isAuthenticated, async (req: Request, res: Response) => {
-    res.json({
-      message: "Paddle customer portal will be available once your subscription is active.",
-      url: null,
-    });
-  });
-
   // Get billing summary for current organization
   app.get("/api/billing/summary", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -48,12 +41,17 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   });
 
-  // Get single invoice with details
+  // Get single invoice with details (org-scoped)
   app.get("/api/billing/invoices/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization not found" });
+      }
       const details = await billingService.getInvoiceWithDetails(id);
-      if (!details) {
+      if (!details || details.invoice.orgProfileId !== orgProfileId) {
         return res.status(404).json({ error: "Invoice not found" });
       }
       res.json(details);
@@ -63,15 +61,23 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   });
 
-  // Download invoice PDF
+  // Download invoice PDF (org-scoped)
   app.get("/api/billing/invoices/:id/pdf", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const pdfBuffer = await billingService.generateInvoicePDFForDownload(id);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization not found" });
+      }
       const details = await billingService.getInvoiceWithDetails(id);
+      if (!details || details.invoice.orgProfileId !== orgProfileId) {
+        return res.status(404).json({ error: "Invoice not found" });
+      }
+      const pdfBuffer = await billingService.generateInvoicePDFForDownload(id);
       
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="${details?.invoice.invoiceNumber || 'invoice'}.pdf"`);
+      res.setHeader("Content-Disposition", `attachment; filename="${details.invoice.invoiceNumber || 'invoice'}.pdf"`);
       res.send(pdfBuffer);
     } catch (error: any) {
       logger.error("[Billing] Error generating PDF:", error);

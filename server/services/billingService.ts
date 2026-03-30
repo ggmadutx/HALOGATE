@@ -785,7 +785,8 @@ export async function runBillingAutomation(): Promise<void> {
   try {
     reminders = await processPaymentReminders();
   } catch (error) {
-    logger.debug("[Billing] Error processing payment reminders (non-critical):", (error as Error).message);
+    const errMsg = (error as Error).message || String(error) || "unknown error";
+    logger.debug(`[Billing] Payment reminders skipped (non-critical): ${errMsg}`);
   }
   
   logger.info(`[Billing] Automation complete: ${overdueCount} invoices marked overdue, ${reminders.processed} reminders processed`);

@@ -577,11 +577,11 @@ export const billingAccounts = pgTable("billing_accounts", {
   // Internal notes
   notes: text("notes"),
   
-  // Paddle integration fields
-  paddleCustomerId: varchar("paddle_customer_id", { length: 255 }),
-  paddleSubscriptionId: varchar("paddle_subscription_id", { length: 255 }),
-  paddleSubscriptionStatus: varchar("paddle_subscription_status", { length: 50 }),
-  paymentProvider: varchar("payment_provider", { length: 50 }).default("paddle"),
+  // Payment provider integration fields
+  paymentProvider: varchar("payment_provider", { length: 50 }).default("stripe"),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
+  stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
+  stripeSubscriptionStatus: varchar("stripe_subscription_status", { length: 50 }),
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -5255,19 +5255,19 @@ export type InsertCookieScan = z.infer<typeof insertCookieScanSchema>;
 export type CookieScan = typeof cookieScans.$inferSelect;
 
 // ============================================================================
-// PADDLE WEBHOOK EVENTS - Idempotency tracking for Paddle webhooks
+// STRIPE WEBHOOK EVENTS - Idempotency tracking for Stripe webhooks
 // ============================================================================
 
-export const paddleWebhookEvents = pgTable("paddle_webhook_events", {
+export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  paddleEventId: varchar("paddle_event_id", { length: 255 }).notNull().unique(),
+  stripeEventId: varchar("stripe_event_id", { length: 255 }).notNull().unique(),
   eventType: varchar("event_type", { length: 100 }).notNull(),
   payload: jsonb("payload").notNull(),
   processedAt: timestamp("processed_at").defaultNow().notNull(),
   status: varchar("status", { length: 20 }).default("processed").notNull(),
 }, (table) => ({
-  paddleEventIdIdx: index("paddle_webhook_events_paddle_event_id_idx").on(table.paddleEventId),
-  eventTypeIdx: index("paddle_webhook_events_event_type_idx").on(table.eventType),
+  stripeEventIdIdx: index("stripe_webhook_events_stripe_event_id_idx").on(table.stripeEventId),
+  eventTypeIdx: index("stripe_webhook_events_event_type_idx").on(table.eventType),
 }));
 
-export type PaddleWebhookEvent = typeof paddleWebhookEvents.$inferSelect;
+export type StripeWebhookEvent = typeof stripeWebhookEvents.$inferSelect;

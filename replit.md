@@ -75,4 +75,5 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 -   **AI Skills Library**: 33 custom skills, including multi-tenant isolation, 6 AI-powered compliance skills, and 6 cryptography skills.
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
+-   **Payments**: Stripe (target provider — schema ready, integration pending)
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)

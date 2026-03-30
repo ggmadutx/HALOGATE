@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, ArrowLeft, Bitcoin, ExternalLink, Download, Check, Clock } from "lucide-react";
+import { Loader2, ArrowLeft, CreditCard, Download, Check, Clock } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { fetchWithCsrf } from "@/lib/queryClient";
@@ -42,13 +42,9 @@ interface Invoice {
 
 interface PaymentTransaction {
  id: string;
- bitpayInvoiceUrl: string;
- bitpayStatus: string;
+ status: string;
  paymentCurrency: string;
  amountPaid?: string;
- transactionId?: string;
- confirmations: number;
- expiresAt: string;
  paidAt?: string;
 }
 
@@ -93,7 +89,7 @@ export default function InvoiceDetail() {
  }
  };
 
- const handlePayWithBitPay = async () => {
+ const handlePay = async () => {
  setPaying(true);
  try {
  const response = await fetchWithCsrf(`/api/billing/invoices/${id}/pay`, {
@@ -101,20 +97,13 @@ export default function InvoiceDetail() {
  credentials: "include"});
 
  const data = await response.json();
- if (data.success) {
- setPaymentUrl(data.payment.bitpayInvoiceUrl);
- toast({
- title: "Payment Link Generated",
- description: "Opening BitPay payment window..."});
- // Open BitPay payment page in new window
- window.open(data.payment.bitpayInvoiceUrl, "_blank");
- // Refresh invoice to show payment transaction
+ if (data.success && data.checkoutUrl) {
+ window.open(data.checkoutUrl, "_blank");
  setTimeout(fetchInvoice, 2000);
  } else {
  toast({
- title: "Error",
- description: data.error || "Failed to generate payment link",
- variant: "destructive"});
+ title: "Payment",
+ description: data.message || "Payment processing will be available once Stripe is configured."});
  }
  } catch (error) {
  console.error("Payment error:", error);
@@ -180,25 +169,18 @@ export default function InvoiceDetail() {
  </AlertDescription> </Alert> )}
 
  {invoice.status === "open" && (
- <Alert> <Bitcoin className="h-4 w-4" /> <AlertDescription> Pay this invoice with cryptocurrency and save 10%!
- <div className="mt-3"> <Button onClick={handlePayWithBitPay} disabled={paying} size="sm"> {paying ? (
- <> <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Generating Payment Link...
+ <Alert> <CreditCard className="h-4 w-4" /> <AlertDescription> This invoice is ready for payment.
+ <div className="mt-3"> <Button onClick={handlePay} disabled={paying} size="sm"> {paying ? (
+ <> <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...
  </> ) : (
- <> <Bitcoin className="h-4 w-4 mr-2" /> Pay with Crypto
+ <> <CreditCard className="h-4 w-4 mr-2" /> Pay Invoice
  </> )}
  </Button> </div> </AlertDescription> </Alert> )}
 
  {/* Active Payment Transaction */}
- {latestPayment && latestPayment.bitpayStatus !== "complete" && (
- <Alert> <Clock className="h-4 w-4" /> <AlertDescription> <div className="flex justify-between items-center"> <div> <strong>Payment in progress</strong> <div className="text-sm mt-1"> Status: {latestPayment.bitpayStatus}
- {latestPayment.transactionId && (
- <div>Transaction: {latestPayment.transactionId.slice(0, 16)}...</div> )}
- </div> </div> <Button
- variant="outline"
- size="sm"
- onClick={() => window.open(latestPayment.bitpayInvoiceUrl, "_blank")}
- > <ExternalLink className="h-4 w-4 mr-2" /> Open Payment
- </Button> </div> </AlertDescription> </Alert> )}
+ {latestPayment && latestPayment.status !== "succeeded" && (
+ <Alert> <Clock className="h-4 w-4" /> <AlertDescription> <div className="flex justify-between items-center"> <div> <strong>Payment in progress</strong> <div className="text-sm mt-1"> Status: {latestPayment.status}
+ </div> </div> </div> </AlertDescription> </Alert> )}
 
  {/* Line Items */}
  <div> <h3 className="font-semibold mb-4">Items</h3> <div className="space-y-2"> {invoice.lineItems.map((item, index) => (
@@ -238,16 +220,11 @@ export default function InvoiceDetail() {
  <> <Separator /> <div> <h3 className="font-semibold mb-4">Payment History</h3> <div className="space-y-3"> {payments.map((payment) => (
  <div
  key={payment.id}
- className="flex justify-between items-center p-3 bg-gray-50 rounded"
- > <div> <div className="font-medium">{payment.paymentCurrency}</div> <div className="text-sm text-gray-500"> Status: {payment.bitpayStatus}
- {payment.transactionId && (
- <span className="ml-2"> • TX: {payment.transactionId.slice(0, 12)}...
- </span> )}
- </div> </div> <Button
- variant="outline"
- size="sm"
- onClick={() => window.open(payment.bitpayInvoiceUrl, "_blank")}
- > <ExternalLink className="h-4 w-4" /> </Button> </div> ))}
+ className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded"
+ > <div> <div className="font-medium">{payment.paymentCurrency}</div> <div className="text-sm text-muted-foreground"> Status: {payment.status}
+ {payment.paidAt && (
+ <span className="ml-2"> • Paid: {new Date(payment.paidAt).toLocaleDateString()}</span> )}
+ </div> </div> </div> ))}
  </div> </div> </> )}
  </CardContent> </Card> {/* Actions */}
  <div className="flex justify-between"> <Button variant="outline" onClick={() => navigate("/invoices")}> Back to Invoices
@@ -256,10 +233,10 @@ export default function InvoiceDetail() {
  onClick={() => window.open(`/api/billing/invoices/${id}/pdf`, "_blank")}
  > <Download className="h-4 w-4 mr-2" /> Download PDF
  </Button> {invoice.status === "open" && (
- <Button onClick={handlePayWithBitPay} disabled={paying}> {paying ? (
- <> <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Generating...
+ <Button onClick={handlePay} disabled={paying}> {paying ? (
+ <> <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Processing...
  </> ) : (
- <> <Bitcoin className="h-4 w-4 mr-2" /> Pay with Crypto
+ <> <CreditCard className="h-4 w-4 mr-2" /> Pay Invoice
  </> )}
  </Button> )}
  </div> </div> </div> );

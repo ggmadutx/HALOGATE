@@ -702,7 +702,7 @@ class RegulatoryIntelligenceService {
         }
 
         try {
-          logger.info(`[RegulatoryIntelligence] Fetching from ${source.name}...`);
+          logger.debug(`[RegulatoryIntelligence] Fetching from ${source.name}...`);
           const items = await this.fetchFromSource(source);
           allItems.push(...items);
           result.itemsFetched += items.length;

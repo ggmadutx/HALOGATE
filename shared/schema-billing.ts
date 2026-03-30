@@ -2,7 +2,7 @@
  * Billing & Payment Schema Extension
  *
  * Extends the core schema with billing, invoicing, and payment processing tables.
- * Supports BitPay cryptocurrency payments with EU/UK VAT compliance.
+ * Supports Stripe payment processing with EU/UK VAT compliance.
  *
  * Integration: Links to existing orgSubscriptions table
  */
@@ -43,11 +43,8 @@ export const billingAccounts = pgTable("billing_accounts", {
   taxExemptReason: varchar("tax_exempt_reason", { length: 50 }), // "EU_REVERSE_CHARGE", "UK_REVERSE_CHARGE", "US_EXEMPT"
   defaultTaxRate: decimal("default_tax_rate", { precision: 5, scale: 2 }).default("0.00"), // % rate if not exempt
 
-  // BitPay Integration
-  bitpayCustomerId: varchar("bitpay_customer_id", { length: 100 }),
-
   // Payment Preferences
-  preferredCurrency: varchar("preferred_currency", { length: 10 }).default("USDC"), // BTC, ETH, USDC, USDT, DAI, USD
+  preferredCurrency: varchar("preferred_currency", { length: 10 }).default("USD"), // USD, EUR, GBP
   autoPayEnabled: boolean("auto_pay_enabled").default(false),
 
   // Invoice Settings
@@ -65,8 +62,8 @@ export const billingAccounts = pgTable("billing_accounts", {
 /**
  * Payment Transactions
  *
- * Records all payment attempts and completions via BitPay.
- * Links invoices to blockchain transactions.
+ * Records all payment attempts and completions via Stripe.
+ * Links invoices to Stripe payment intents.
  */
 export const paymentTransactions = pgTable("payment_transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -74,46 +71,35 @@ export const paymentTransactions = pgTable("payment_transactions", {
   billingAccountId: varchar("billing_account_id").references(() => billingAccounts.id).notNull(),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
 
-  // BitPay Details
-  bitpayInvoiceId: varchar("bitpay_invoice_id", { length: 100 }).notNull().unique(),
-  bitpayInvoiceUrl: text("bitpay_invoice_url"), // Hosted payment page URL
-  bitpayStatus: varchar("bitpay_status", { length: 50 }).notNull(), // "new", "paid", "confirmed", "complete", "expired", "invalid"
+  // Stripe Details
+  stripePaymentIntentId: varchar("stripe_payment_intent_id", { length: 255 }),
+  stripeInvoiceId: varchar("stripe_invoice_id", { length: 255 }),
+  status: varchar("status", { length: 50 }).notNull(), // "pending", "succeeded", "failed", "canceled", "refunded"
 
   // Payment Details
-  paymentCurrency: varchar("payment_currency", { length: 10 }).notNull(), // BTC, ETH, USDC, etc.
-  amountRequested: decimal("amount_requested", { precision: 20, scale: 8 }).notNull(), // In crypto
-  amountPaid: decimal("amount_paid", { precision: 20, scale: 8 }), // Actual crypto amount paid
-  usdEquivalent: decimal("usd_equivalent", { precision: 10, scale: 2 }).notNull(), // USD value at time of invoice
-  exchangeRate: decimal("exchange_rate", { precision: 20, scale: 8 }), // Crypto/USD rate
-
-  // Blockchain Transaction
-  transactionId: varchar("transaction_id", { length: 200 }), // On-chain transaction hash
-  blockchainNetwork: varchar("blockchain_network", { length: 50 }), // "bitcoin", "ethereum", "polygon", etc.
-  confirmations: integer("confirmations").default(0),
+  paymentCurrency: varchar("payment_currency", { length: 10 }).notNull(),
+  amountRequested: decimal("amount_requested", { precision: 10, scale: 2 }).notNull(),
+  amountPaid: decimal("amount_paid", { precision: 10, scale: 2 }),
 
   // Timing
   requestedAt: timestamp("requested_at").defaultNow().notNull(),
   paidAt: timestamp("paid_at"),
-  confirmedAt: timestamp("confirmed_at"),
-  expiresAt: timestamp("expires_at"),
 
   // Webhook Data
-  webhookData: jsonb("webhook_data"), // Full BitPay webhook payload
+  webhookData: jsonb("webhook_data"),
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
   invoiceIdIdx: index("payment_transactions_invoice_id_idx").on(table.invoiceId),
   orgProfileIdIdx: index("payment_transactions_org_profile_id_idx").on(table.orgProfileId),
-  bitpayInvoiceIdIdx: unique("payment_transactions_bitpay_invoice_id_idx").on(table.bitpayInvoiceId),
-  statusIdx: index("payment_transactions_status_idx").on(table.bitpayStatus),
-  transactionIdIdx: index("payment_transactions_transaction_id_idx").on(table.transactionId),
+  statusIdx: index("payment_transactions_status_idx").on(table.status),
 }));
 
 /**
  * Invoices
  *
- * Subscription invoices with VAT/tax calculations and BitPay payment links.
+ * Subscription invoices with VAT/tax calculations and Stripe payment links.
  * Connects existing orgSubscriptions to payment system.
  */
 export const invoices = pgTable("invoices", {
@@ -159,8 +145,8 @@ export const invoices = pgTable("invoices", {
   lineItems: jsonb("line_items").notNull(), // [{ description, quantity, unitPrice, amount, type }]
 
   // Payment
-  paymentMethod: varchar("payment_method", { length: 50 }), // "bitpay_btc", "bitpay_eth", "bitpay_usdc", etc.
-  paymentCurrency: varchar("payment_currency", { length: 10 }), // Crypto currency actually used
+  paymentMethod: varchar("payment_method", { length: 50 }), // "stripe_card", "stripe_ach", "wire", etc.
+  paymentCurrency: varchar("payment_currency", { length: 10 }),
 
   // PDF Generation
   pdfUrl: text("pdf_url"), // S3/CloudStorage URL
@@ -196,7 +182,7 @@ export const billingEvents = pgTable("billing_events", {
 
   // Event Details
   eventType: varchar("event_type", { length: 50 }).notNull(), // "invoice.created", "payment.succeeded", "subscription.upgraded", etc.
-  eventSource: varchar("event_source", { length: 50 }).notNull(), // "system", "bitpay_webhook", "admin", "customer"
+  eventSource: varchar("event_source", { length: 50 }).notNull(), // "system", "stripe_webhook", "admin", "customer"
 
   // Related Entities
   invoiceId: varchar("invoice_id").references(() => invoices.id),

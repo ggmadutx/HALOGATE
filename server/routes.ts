@@ -27,7 +27,6 @@ import { seedCustomerExperienceData } from "./seeds/customerExperienceSeed";
 import { seedHelpCenterData } from "./seeds/helpCenterSeed";
 import { seedRegulatoryUpdatesOnStartup } from "./seeds/regulatoryUpdatesSeed";
 import { registerBillingRoutes } from "./routes/billingRoutes";
-import { registerPaddleWebhookRoutes } from "./routes/paddleWebhookRoutes";
 import { registerSecurityQuestionnaireRoutes } from "./routes/securityQuestionnaire";
 import signatureRoutes from "./routes/signatureRoutes";
 import signNowRoutes from "./routes/signNowRoutes";
@@ -1164,24 +1163,6 @@ export async function registerRoutes(
       res.status(500).json({ error: "Failed to load healthcare governance dashboard" });
     }
   }));
-
-  app.get("/api/billing/paddle-config", asyncHandler(async (req: Request, res: Response) => {
-    const clientToken = process.env.PADDLE_CLIENT_TOKEN;
-    const environment = process.env.PADDLE_ENVIRONMENT || "sandbox";
-    const priceMapJson = process.env.PADDLE_PRICE_MAP;
-    let priceMap: Record<string, string> = {};
-    if (priceMapJson) {
-      try { priceMap = JSON.parse(priceMapJson); } catch {}
-    }
-    res.json({
-      configured: !!clientToken,
-      clientToken: clientToken || null,
-      environment,
-      priceMap,
-    });
-  }));
-
-  registerPaddleWebhookRoutes(app);
 
   registerBillingRoutes(app, isAuthenticated);
 
