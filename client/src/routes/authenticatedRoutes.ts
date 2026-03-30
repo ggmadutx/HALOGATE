@@ -83,6 +83,7 @@ const ExecutiveDashboard = lazy(() => import("@/pages/analytics/ExecutiveDashboa
 const ComplianceCommandCenter = lazy(() => import("@/pages/analytics/ComplianceCommandCenter"));
 const StrategicResilienceHub = lazy(() => import("@/pages/resilience/StrategicResilienceHub"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
+const CrossBorderBridge = lazy(() => import("@/pages/compliance/CrossBorderBridge"));
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
 const AIAgentGovernance = lazy(() => import("@/pages/ai/AIAgentGovernance"));
@@ -282,6 +283,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/compliance-command-center", component: ComplianceCommandCenter, category: "authenticated", requiresAuth: true },
   { path: "/strategic-resilience", component: StrategicResilienceHub, category: "authenticated", requiresAuth: true },
   { path: "/ai-verification-hub", component: AIVerificationHub, category: "authenticated", requiresAuth: true },
+  { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
   { path: "/reports", component: Reports, category: "authenticated", requiresAuth: true },
   { path: "/dsar", component: DSARManagement, category: "authenticated", requiresAuth: true },
   { path: "/privacy-complaints", component: PrivacyComplaintTracking, category: "authenticated", requiresAuth: true },

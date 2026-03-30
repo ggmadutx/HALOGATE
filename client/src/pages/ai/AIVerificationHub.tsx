@@ -8,15 +8,17 @@ import { MultiSigAnchoringCard } from "@/components/ai/MultiSigAnchoring";
 import { DualValidationEngineCard } from "@/components/ai/DualValidationEngine";
 import { ProvenanceMetadataCard } from "@/components/ai/ProvenanceMetadata";
 import { RegulatoryRegressionTestingCard } from "@/components/ai/RegulatoryRegressionTesting";
+import { ValidationGateCard } from "@/components/ai/ValidationGate";
 import {
   ShieldCheck, Brain, FlaskConical, Scale, Fingerprint,
-  Swords, FileText, TestTubes
+  Swords, FileText, TestTubes, Lock
 } from "lucide-react";
 
 const VALID_TABS = [
   "triple-lock", "explainable-ai", "verification-sandbox",
   "algorithmic-impact", "multi-sig-anchoring",
-  "dual-validation", "provenance-metadata", "regression-testing"
+  "dual-validation", "provenance-metadata", "regression-testing",
+  "validation-gate"
 ] as const;
 
 export default function AIVerificationHub() {
@@ -61,6 +63,9 @@ export default function AIVerificationHub() {
           <TabsTrigger value="regression-testing" className="gap-1.5 text-xs" data-testid="tab-regression-testing">
             <TestTubes className="h-3.5 w-3.5" /> Regression Testing
           </TabsTrigger>
+          <TabsTrigger value="validation-gate" className="gap-1.5 text-xs" data-testid="tab-validation-gate">
+            <Lock className="h-3.5 w-3.5" /> ValidationGate
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="triple-lock" className="mt-4">
@@ -86,6 +91,9 @@ export default function AIVerificationHub() {
         </TabsContent>
         <TabsContent value="regression-testing" className="mt-4">
           <RegulatoryRegressionTestingCard />
+        </TabsContent>
+        <TabsContent value="validation-gate" className="mt-4">
+          <ValidationGateCard />
         </TabsContent>
       </Tabs>
     </div>
