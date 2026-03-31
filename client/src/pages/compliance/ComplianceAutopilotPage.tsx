@@ -173,10 +173,10 @@ export default function ComplianceAutopilotPage() {
   const checklistCompleted = (progressData || []).filter((p: any) => p.status === "completed").length;
   const onboardingComplete = checklistTotal > 0 && checklistCompleted >= checklistTotal;
 
-  const [expandedFrameworks, setExpandedFrameworks] = useState<Record<string, boolean>>({});
+  const [expandedPaths, setExpandedPaths] = useState<Record<string, boolean>>({});
 
-  const toggleFramework = (frameworkId: string) => {
-    setExpandedFrameworks(prev => ({ ...prev, [frameworkId]: !prev[frameworkId] }));
+  const togglePath = (pathId: string) => {
+    setExpandedPaths(prev => ({ ...prev, [pathId]: !prev[pathId] }));
   };
 
   const tasksByFramework = useMemo(() => {
@@ -365,10 +365,10 @@ export default function ComplianceAutopilotPage() {
               const frameworkTasks = tasksByFramework[path.frameworkId] || [];
               const pendingTasks = frameworkTasks.filter(t => t.status !== "completed");
               const completedTasks = frameworkTasks.filter(t => t.status === "completed");
-              const isExpanded = expandedFrameworks[path.frameworkId] ?? false;
+              const isExpanded = expandedPaths[path.id] ?? false;
 
               return (
-                <Collapsible key={path.id} open={isExpanded} onOpenChange={() => toggleFramework(path.frameworkId)}>
+                <Collapsible key={path.id} open={isExpanded} onOpenChange={() => togglePath(path.id)}>
                   <Card className="bg-white/50 dark:bg-white/[0.02] border-gray-200 dark:border-white/10 hover:border-violet-500/30 transition-all" data-testid={`card-readiness-path-${path.frameworkId}`}>
                     <CollapsibleTrigger asChild>
                       <CardHeader className="cursor-pointer hover:bg-muted/30 transition-colors rounded-t-lg pb-3">
@@ -502,7 +502,7 @@ export default function ComplianceAutopilotPage() {
                             <div>
                               <h4 className="text-sm font-medium flex items-center gap-1.5 mb-2">
                                 <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                                Manual Pending Actions
+                                Manual Actions
                                 {(activeRecommendations.length > 0 || path.nextAction) && (
                                   <Badge variant="secondary" className="text-xs ml-1">
                                     {activeRecommendations.length + (path.nextAction ? 1 : 0)}
