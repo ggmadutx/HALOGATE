@@ -266,7 +266,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
 
   const isItemVisible = (item: NavItem) => {
     if (!item.advanced) return true;
-    return showAllFeatures || favorites.includes(item.id);
+    return showAllFeatures || !selectedArchetype || favorites.includes(item.id);
   };
 
   const searchResults = useMemo(() => {
@@ -612,7 +612,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                           <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium" data-testid={`label-advanced-${group.id}`}>Advanced</span>
                         </div>
                         <SidebarMenu>
-                          {group.items.filter(item => item.advanced).map((item) => {
+                          {group.items.filter(item => item.advanced && isItemVisible(item)).map((item) => {
                             const Icon = item.icon;
                             const active = isActive(item.href);
                             const isFav = favorites.includes(item.id);
