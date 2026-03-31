@@ -266,7 +266,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
 
   const isItemVisible = (item: NavItem) => {
     if (!item.advanced) return true;
-    return showAllFeatures || !selectedArchetype || favorites.includes(item.id);
+    return showAllFeatures || favorites.includes(item.id);
   };
 
   const searchResults = useMemo(() => {
@@ -461,7 +461,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
           {!searchResults && !isCollapsed && selectedArchetype && (
             <div className="px-3 py-1.5">
               <JourneyProgressCompact />
-              <div className="flex items-center justify-between mt-2">
+            </div>
+          )}
+
+          {!searchResults && !isCollapsed && (
+            <div className="px-3 py-1.5">
+              <div className="flex items-center justify-between">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
@@ -481,17 +486,19 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                     {showAllFeatures ? "Show only features relevant to your archetype" : "Show all platform features"}
                   </TooltipContent>
                 </Tooltip>
-                <ArchetypeSelectorDialog
-                  trigger={
-                    <button
-                      type="button"
-                      className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                      data-testid="button-sidebar-change-archetype"
-                    >
-                      Change
-                    </button>
-                  }
-                />
+                {selectedArchetype && (
+                  <ArchetypeSelectorDialog
+                    trigger={
+                      <button
+                        type="button"
+                        className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                        data-testid="button-sidebar-change-archetype"
+                      >
+                        Change
+                      </button>
+                    }
+                  />
+                )}
               </div>
             </div>
           )}
