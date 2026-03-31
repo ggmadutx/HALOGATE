@@ -110,6 +110,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Zap },
       { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Bot },
+      { id: "ai-assistant-essentials", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
     ],
   },
   {
@@ -170,6 +171,7 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "evidence-hub", title: "Evidence & Audit", href: "/evidence-hub", icon: Shield },
+      { id: "evidence-anchoring", title: "Evidence Anchoring", href: "/evidence-anchoring", icon: Database },
       { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
@@ -237,19 +239,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   });
 
   const filteredNavGroups = useMemo(() => {
-    const groups = (!selectedArchetype || showAllFeatures)
+    return (!selectedArchetype || showAllFeatures)
       ? sidebarNavGroups
       : sidebarNavGroups.filter((group) => 
           isSidebarGroupRelevant(group.id, selectedArchetype)
         );
-    if (!showAllFeatures) {
-      return groups.map((group) => ({
-        ...group,
-        items: group.items.filter((item) => !item.advanced || favorites.includes(item.id)),
-      }));
-    }
-    return groups;
-  }, [selectedArchetype, showAllFeatures, favorites]);
+  }, [selectedArchetype, showAllFeatures]);
 
   useEffect(() => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
@@ -557,7 +552,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                 {isExpanded && (
                   <SidebarGroupContent>
                     <SidebarMenu>
-                      {group.items.map((item) => {
+                      {group.items.filter(item => !item.advanced).map((item) => {
                         const Icon = item.icon;
                         const active = isActive(item.href);
                         const isFav = favorites.includes(item.id);
@@ -604,6 +599,61 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                         );
                       })}
                     </SidebarMenu>
+                    {group.items.some(item => item.advanced) && (showAllFeatures || group.items.filter(item => item.advanced).some(item => favorites.includes(item.id))) && (
+                      <>
+                        <div className="px-3 pt-2 pb-1">
+                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium" data-testid={`label-advanced-${group.id}`}>Advanced</span>
+                        </div>
+                        <SidebarMenu>
+                          {group.items.filter(item => item.advanced).map((item) => {
+                            const Icon = item.icon;
+                            const active = isActive(item.href);
+                            const isFav = favorites.includes(item.id);
+                            const isBridgeRelevant = bridgeState.isActive && relevantSidebarIds.has(item.id);
+
+                            return (
+                              <SidebarMenuItem key={item.id}>
+                                <SidebarMenuButton
+                                  asChild
+                                  isActive={active}
+                                  data-testid={`nav-${item.id}`}
+                                >
+                                  <Link href={item.href}>
+                                    <Icon className="h-4 w-4" />
+                                    <span>{item.title}</span>
+                                    {isBridgeRelevant && (
+                                      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" data-testid={`bridge-dot-${item.id}`} />
+                                    )}
+                                  </Link>
+                                </SidebarMenuButton>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <button
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        toggleFavorite(item.id);
+                                      }}
+                                      className={cn(
+                                        "absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded opacity-0 group-hover/menu-item:opacity-100 hover:bg-accent transition-all",
+                                        isFav && "opacity-100 text-yellow-500"
+                                      )}
+                                      aria-label={isFav ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
+                                      data-testid={`btn-fav-${item.id}`}
+                                    >
+                                      <Star className={cn("h-3 w-3", isFav && "fill-yellow-500")} />
+                                    </button>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="right">
+                                    {isFav ? "Remove from favorites" : "Add to favorites"}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </SidebarMenuItem>
+                            );
+                          })}
+                        </SidebarMenu>
+                      </>
+                    )}
                   </SidebarGroupContent>
                 )}
               </SidebarGroup>
