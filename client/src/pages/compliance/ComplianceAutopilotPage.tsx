@@ -523,6 +523,9 @@ export default function ComplianceAutopilotPage() {
                                     )}
                                   </div>
                                 )}
+                                {activeRecommendations.length > 0 && (
+                                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide mt-1">General Recommendations</p>
+                                )}
                                 {activeRecommendations.slice(0, 3).map((rec: any) => (
                                   <div key={rec.id} className="flex items-center gap-2 p-2 rounded-md bg-amber-50/50 dark:bg-amber-900/10" data-testid={`manual-rec-${rec.id}`}>
                                     <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
