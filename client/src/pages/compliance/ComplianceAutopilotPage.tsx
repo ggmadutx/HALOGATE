@@ -17,7 +17,7 @@ import {
   CheckCircle, CheckCircle2, Clock, ArrowRight, FileText,
   Shield, Globe, AlertTriangle, Target, Compass,
   Gauge, Timer, Sparkles, Play, ChevronDown, ChevronUp,
-  Zap, FileWarning, RotateCcw, ListChecks,
+  Zap, FileWarning, RotateCcw,
 } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState, useMemo } from "react";
@@ -119,8 +119,12 @@ export default function ComplianceAutopilotPage() {
     queryKey: ["/api/automation/recurring-tasks"],
   });
 
-  const { data: recommendationsData, isLoading: recommendationsLoading } = useQuery<any[]>({
-    queryKey: ["/api/guidance/recommendations"],
+  const { data: checklistsData } = useQuery<any[]>({
+    queryKey: ["/api/guidance/checklists"],
+  });
+
+  const { data: progressData } = useQuery<any[]>({
+    queryKey: ["/api/guidance/progress"],
   });
 
   const updateStageMutation = useMutation({
@@ -154,13 +158,16 @@ export default function ComplianceAutopilotPage() {
 
   const paths = pathsData?.paths ?? [];
   const recurringTasks = recurringData?.data ?? [];
-  const recommendations = recommendationsData ?? [];
   const totalControls = paths.reduce((s, p) => s + p.requiredControls, 0);
   const completedControls = paths.reduce((s, p) => s + p.completedControls, 0);
   const readyPaths = paths.filter(p => p.stage === "ready").length;
   const overallProgress = totalControls > 0 ? Math.round((completedControls / totalControls) * 100) : 0;
   const summary = summaryData?.data;
   const impact = impactData?.data;
+
+  const checklistTotal = (checklistsData || []).length;
+  const checklistCompleted = (progressData || []).filter((p: any) => p.status === "completed").length;
+  const onboardingComplete = checklistTotal > 0 && checklistCompleted >= checklistTotal;
 
   const [expandedFrameworks, setExpandedFrameworks] = useState<Record<string, boolean>>({});
 
@@ -177,10 +184,6 @@ export default function ComplianceAutopilotPage() {
     }
     return map;
   }, [recurringTasks]);
-
-  const activeRecommendations = useMemo(() => {
-    return recommendations.filter((r: any) => r.isActive && !r.isDismissed && !r.isCompleted);
-  }, [recommendations]);
 
   return (
     <div className="p-6 space-y-6 animate-in fade-in-0 duration-500" data-testid="page-compliance-autopilot">
@@ -292,33 +295,35 @@ export default function ComplianceAutopilotPage() {
         )}
       </div>
 
-      <Collapsible open={onboardingOpen} onOpenChange={setOnboardingOpen}>
-        <Card className="bg-white/50 dark:bg-white/[0.02] border-violet-500/20">
-          <CollapsibleTrigger asChild>
-            <CardHeader className="cursor-pointer hover:bg-muted/30 transition-colors rounded-t-lg pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-violet-500" />
-                  Getting Started & Recommendations
-                </CardTitle>
-                {onboardingOpen ? (
-                  <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                )}
-              </div>
-            </CardHeader>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <CardContent className="pt-0">
-              <div className="grid gap-6 lg:grid-cols-2">
-                <OnboardingChecklist />
-                <SmartRecommendations />
-              </div>
-            </CardContent>
-          </CollapsibleContent>
-        </Card>
-      </Collapsible>
+      {!onboardingComplete && (
+        <Collapsible open={onboardingOpen} onOpenChange={setOnboardingOpen}>
+          <Card className="bg-white/50 dark:bg-white/[0.02] border-violet-500/20">
+            <CollapsibleTrigger asChild>
+              <CardHeader className="cursor-pointer hover:bg-muted/30 transition-colors rounded-t-lg pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-violet-500" />
+                    Getting Started & Recommendations
+                  </CardTitle>
+                  {onboardingOpen ? (
+                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                  )}
+                </div>
+              </CardHeader>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="pt-0">
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <OnboardingChecklist />
+                  <SmartRecommendations />
+                </div>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
+      )}
 
       <div className="space-y-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -497,29 +502,6 @@ export default function ComplianceAutopilotPage() {
                               )}
                             </div>
 
-                            {activeRecommendations.length > 0 && (
-                              <div>
-                                <h4 className="text-sm font-medium flex items-center gap-1.5 mb-2">
-                                  <ListChecks className="h-3.5 w-3.5 text-amber-500" />
-                                  Pending Actions
-                                </h4>
-                                <div className="space-y-1.5">
-                                  {activeRecommendations.slice(0, 3).map((rec: any) => (
-                                    <div key={rec.id} className="flex items-center gap-2 p-2 rounded-md bg-amber-50/50 dark:bg-amber-900/10" data-testid={`rec-${rec.id}`}>
-                                      <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
-                                      <p className="text-xs truncate">{rec.title}</p>
-                                      {rec.actionUrl && (
-                                        <Link href={rec.actionUrl}>
-                                          <Button variant="ghost" size="sm" className="h-5 text-[10px] px-1 shrink-0">
-                                            <ArrowRight className="h-3 w-3" />
-                                          </Button>
-                                        </Link>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
                           </div>
                         </div>
                       </CardContent>
