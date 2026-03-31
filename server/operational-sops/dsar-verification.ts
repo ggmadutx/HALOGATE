@@ -382,7 +382,7 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
       text: `Verify Your Privacy Rights Request\n\nPlease verify your email address by clicking the link below:\n\n${verificationLink}\n\nThis link expires in 24 hours.\n\nIf you didn't request this, please ignore this email.`
     });
 
-    logger.info(`✅ Verification email sent successfully to ${email}`);
+    logger.info(`✅ Verification email sent successfully`);
   } catch (error) {
     logger.error('Failed to send verification email:', error);
     throw new Error('Failed to send verification email');
@@ -390,7 +390,7 @@ async function sendVerificationEmail(email: string, token: string): Promise<void
 }
 
 async function sendSMSVerificationCode(phoneNumber: string, email: string): Promise<void> {
-  logger.info(`📱 Sending SMS verification code to ${phoneNumber}`);
+  logger.info(`📱 Sending SMS verification code to ${phoneNumber.replace(/.(?=.{4})/g, '*')}`);
 
   try {
     const { smsService } = await import('../services/smsService');
@@ -406,7 +406,7 @@ async function sendSMSVerificationCode(phoneNumber: string, email: string): Prom
       throw new Error(result.error || 'Failed to send SMS');
     }
 
-    logger.info(`✅ SMS verification code sent successfully to ${phoneNumber}`);
+    logger.info(`✅ SMS verification code sent successfully to ${phoneNumber.replace(/.(?=.{4})/g, '*')}`);
   } catch (error) {
     logger.error('Failed to send SMS verification code:', error);
     throw new Error('Failed to send SMS verification code');

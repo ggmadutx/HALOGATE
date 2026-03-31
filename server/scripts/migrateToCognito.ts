@@ -116,7 +116,6 @@ async function migrateUser(
     // In production, this would be sent via email immediately
     logger.info('[Migration] Temporary password generated', {
       email: user.email,
-      tempPassword: temporaryPassword, // Remove this in production
     });
 
     return { success: true };
@@ -148,29 +147,7 @@ async function sendMigrationEmail(email: string, temporaryPassword: string): Pro
     logger.warn('[Migration] Email service unavailable, logging migration details', { email });
   }
   logger.info('[Migration] Would send email to', { email });
-  logger.info(`
-    ═══════════════════════════════════════════════════════
-    MIGRATION EMAIL FOR: ${email}
-    ═══════════════════════════════════════════════════════
-
-    Subject: Action Required: Reset Your Halogate Password
-
-    Hi,
-
-    We've upgraded our authentication system to provide better
-    security and enterprise SSO capabilities.
-
-    Your temporary password is: ${temporaryPassword}
-
-    Please log in at https://halogate.io/login and you'll be
-    prompted to set a new password.
-
-    If you have any questions, please contact support.
-
-    Best regards,
-    The Halogate Team
-    ═══════════════════════════════════════════════════════
-  `);
+  logger.info(`[Migration] Email fallback: migration notification queued for ${email} (password not logged for security)`);
 }
 
 /**

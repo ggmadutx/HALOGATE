@@ -191,19 +191,10 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       logger.info("[Demo Request]", {
         requestId,
         companyName,
-        websiteUrl,
         industry,
         companySize,
-        complianceChallenges,
-        annualBudget,
         timeline,
-        fullName,
-        workEmail,
-        phone,
-        jobTitle,
         referralSource,
-        preferredTimeSlots,
-        timezone,
         submittedAt: new Date().toISOString()
       });
 
@@ -241,19 +232,9 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
 
       logger.info("[Consultation Request]", {
         requestId,
-        fullName,
-        workEmail,
-        phone,
         companyName,
-        jobTitle,
         companySize,
         primaryRegulations,
-        auditDate,
-        currentTools,
-        biggestChallenge,
-        preferredTimeSlot,
-        timezone,
-        additionalNotes,
         recommendedTier,
         complexityScore,
         source,

@@ -132,7 +132,7 @@ export async function enforceApiRateLimit(
 
     if (currentMinuteUsage >= rateLimitPerMinute) {
       const resetAt = new Date(currentMinute.getTime() + 60000);
-      logger.warn(`[RateLimit] API key ${key.id} exceeded per-minute limit (${rateLimitPerMinute})`);
+      logger.warn(`[RateLimit] API key ${key.id.substring(0, 8)}... exceeded per-minute limit (${rateLimitPerMinute})`);
 
       return res.status(429).json({
         error: 'Rate limit exceeded',
@@ -146,7 +146,7 @@ export async function enforceApiRateLimit(
 
     if (currentHourUsage >= rateLimitPerHour) {
       const resetAt = new Date(currentHour.getTime() + 3600000);
-      logger.warn(`[RateLimit] API key ${key.id} exceeded per-hour limit (${rateLimitPerHour})`);
+      logger.warn(`[RateLimit] API key ${key.id.substring(0, 8)}... exceeded per-hour limit (${rateLimitPerHour})`);
 
       return res.status(429).json({
         error: 'Rate limit exceeded',
@@ -160,7 +160,7 @@ export async function enforceApiRateLimit(
 
     if (currentDayUsage >= rateLimitPerDay) {
       const resetAt = new Date(currentDay.getTime() + 86400000);
-      logger.warn(`[RateLimit] API key ${key.id} exceeded per-day limit (${rateLimitPerDay})`);
+      logger.warn(`[RateLimit] API key ${key.id.substring(0, 8)}... exceeded per-day limit (${rateLimitPerDay})`);
 
       return res.status(429).json({
         error: 'Rate limit exceeded',
@@ -191,7 +191,7 @@ export async function enforceApiRateLimit(
       })
       .where(eq(apiKeys.id, key.id))
       .catch((error) => {
-        logger.error(`[RateLimit] Failed to update API key usage for ${key.id}:`, error);
+        logger.error(`[RateLimit] Failed to update API key usage for ${key.id.substring(0, 8)}...:`, error);
       });
 
     // Add rate limit headers
@@ -277,7 +277,7 @@ export async function getApiKeyRateLimitStatus(apiKeyId: string): Promise<RateLi
       },
     };
   } catch (error) {
-    logger.error(`[RateLimit] Failed to get rate limit status for key ${apiKeyId}:`, error);
+    logger.error(`[RateLimit] Failed to get rate limit status for key ${apiKeyId ? apiKeyId.substring(0, 8) + '...' : 'unknown'}:`, error);
     return null;
   }
 }

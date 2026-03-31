@@ -688,8 +688,8 @@ export class AuthAnalyticsService {
       // Increment failure counter for this IP/user
       // If threshold exceeded, create security alert
       logger.warn('[AuthAnalytics] Login failure detected', {
-        email: event.email,
-        ipAddress: event.ipAddress,
+        email: event.email ? this.maskEmail(event.email) : undefined,
+        ipHash: event.ipAddress ? this.hashIpAddress(event.ipAddress) : undefined,
         orgProfileId: event.orgProfileId,
       });
     }
