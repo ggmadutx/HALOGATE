@@ -264,14 +264,21 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
       .filter(Boolean) as NavItem[];
   }, [favorites, allItems]);
 
+  const isItemVisible = (item: NavItem) => {
+    if (!item.advanced) return true;
+    return showAllFeatures || favorites.includes(item.id);
+  };
+
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return null;
     const q = searchQuery.toLowerCase();
     return allItems.filter(item =>
-      item.title.toLowerCase().includes(q) ||
-      item.id.toLowerCase().includes(q)
+      isItemVisible(item) && (
+        item.title.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q)
+      )
     );
-  }, [searchQuery, allItems]);
+  }, [searchQuery, allItems, showAllFeatures, favorites]);
 
   const toggleFavorite = (itemId: string) => {
     setFavorites((prev) => {
@@ -599,7 +606,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                         );
                       })}
                     </SidebarMenu>
-                    {group.items.some(item => item.advanced) && (showAllFeatures || group.items.filter(item => item.advanced).some(item => favorites.includes(item.id))) && (
+                    {group.items.some(item => item.advanced && isItemVisible(item)) && (
                       <>
                         <div className="px-3 pt-2 pb-1">
                           <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium" data-testid={`label-advanced-${group.id}`}>Advanced</span>
