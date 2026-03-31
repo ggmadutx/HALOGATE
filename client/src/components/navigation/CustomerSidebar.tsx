@@ -103,6 +103,16 @@ const quickAccessItems: NavItem[] = [
 
 const sidebarNavGroups: NavGroup[] = [
   {
+    id: "essentials",
+    label: "Essentials",
+    icon: LayoutGrid,
+    defaultOpen: false,
+    items: [
+      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Zap },
+      { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Bot },
+    ],
+  },
+  {
     id: "identity-privacy",
     label: "Identity & Privacy",
     icon: Fingerprint,
@@ -131,6 +141,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
+      { id: "smart-contracts", title: "Smart Contracts", href: "/smart-contract-audit", icon: FileCheck },
       { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
       { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
     ],
@@ -147,7 +158,8 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
       { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
       { id: "market-access-hub", title: "Market Access Hub", href: "/global-market-access", icon: Globe2 },
-      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access", icon: Globe2 },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Globe2 },
+      { id: "licensing-pathways", title: "Licensing Pathways", href: "/casp-licensing", icon: FileCheck },
       { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
     ],
   },
