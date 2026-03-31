@@ -559,10 +559,10 @@ export default function ComplianceAutopilotPage() {
               </div>
 
               <div className="flex justify-center pt-2">
-                <Link href="/automation-hub">
-                  <Button variant="outline" size="sm" data-testid="button-view-full-automation">
+                <Link href="/operations-center">
+                  <Button variant="outline" size="sm" data-testid="button-view-operations-center">
                     <Sparkles className="h-4 w-4 mr-1" />
-                    View Full Automation Hub
+                    View Operations Center
                   </Button>
                 </Link>
               </div>

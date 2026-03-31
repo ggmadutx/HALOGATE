@@ -109,7 +109,6 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Zap },
-      { id: "automation-hub", title: "Automation Hub", href: "/automation-hub", icon: Bot },
       { id: "ai-assistant-essentials", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
     ],
   },
