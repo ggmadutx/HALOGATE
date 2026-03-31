@@ -64,6 +64,7 @@ import {
   MessageSquare,
   MessageSquareWarning,
   Calendar,
+  Compass,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -108,6 +109,7 @@ const sidebarNavGroups: NavGroup[] = [
     icon: LayoutGrid,
     defaultOpen: false,
     items: [
+      { id: "compliance-autopilot-essentials", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Compass },
       { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Zap },
       { id: "ai-assistant-essentials", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
     ],
