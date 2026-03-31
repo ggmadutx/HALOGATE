@@ -127,6 +127,10 @@ export default function ComplianceAutopilotPage() {
     queryKey: ["/api/guidance/progress"],
   });
 
+  const { data: recommendationsData } = useQuery<any[]>({
+    queryKey: ["/api/guidance/recommendations"],
+  });
+
   const updateStageMutation = useMutation({
     mutationFn: async ({ id, stage }: { id: string; stage: string }) => {
       return apiRequest("PATCH", `/api/readiness-paths/${id}`, { stage });
@@ -184,6 +188,10 @@ export default function ComplianceAutopilotPage() {
     }
     return map;
   }, [recurringTasks]);
+
+  const activeRecommendations = useMemo(() => {
+    return (recommendationsData ?? []).filter((r: any) => r.isActive && !r.isDismissed && !r.isCompleted);
+  }, [recommendationsData]);
 
   return (
     <div className="p-6 space-y-6 animate-in fade-in-0 duration-500" data-testid="page-compliance-autopilot">
@@ -447,17 +455,6 @@ export default function ComplianceAutopilotPage() {
                               </Select>
                             </div>
 
-                            {path.nextAction && path.nextActionUrl && (
-                              <Link href={path.nextActionUrl}>
-                                <Button variant="ghost" size="sm" className="w-full text-xs text-violet-600 hover:text-violet-700 justify-between" data-testid={`button-next-action-${path.id}`}>
-                                  <span className="flex items-center gap-1 truncate">
-                                    <AlertTriangle className="h-3 w-3 shrink-0" />
-                                    {path.nextAction}
-                                  </span>
-                                  <ArrowRight className="h-3 w-3 shrink-0" />
-                                </Button>
-                              </Link>
-                            )}
                           </div>
 
                           <div className="space-y-4">
@@ -502,6 +499,48 @@ export default function ComplianceAutopilotPage() {
                               )}
                             </div>
 
+                            <div>
+                              <h4 className="text-sm font-medium flex items-center gap-1.5 mb-2">
+                                <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                                Manual Pending Actions
+                                {(activeRecommendations.length > 0 || path.nextAction) && (
+                                  <Badge variant="secondary" className="text-xs ml-1">
+                                    {activeRecommendations.length + (path.nextAction ? 1 : 0)}
+                                  </Badge>
+                                )}
+                              </h4>
+                              <div className="space-y-1.5">
+                                {path.nextAction && (
+                                  <div className="flex items-center gap-2 p-2 rounded-md bg-amber-50/50 dark:bg-amber-900/10" data-testid={`manual-action-next-${path.id}`}>
+                                    <Target className="h-3 w-3 text-amber-500 shrink-0" />
+                                    <p className="text-xs truncate flex-1">{path.nextAction}</p>
+                                    {path.nextActionUrl && (
+                                      <Link href={path.nextActionUrl}>
+                                        <Button variant="ghost" size="sm" className="h-5 text-[10px] px-1 shrink-0">
+                                          <ArrowRight className="h-3 w-3" />
+                                        </Button>
+                                      </Link>
+                                    )}
+                                  </div>
+                                )}
+                                {activeRecommendations.slice(0, 3).map((rec: any) => (
+                                  <div key={rec.id} className="flex items-center gap-2 p-2 rounded-md bg-amber-50/50 dark:bg-amber-900/10" data-testid={`manual-rec-${rec.id}`}>
+                                    <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
+                                    <p className="text-xs truncate flex-1">{rec.title}</p>
+                                    {rec.actionUrl && (
+                                      <Link href={rec.actionUrl}>
+                                        <Button variant="ghost" size="sm" className="h-5 text-[10px] px-1 shrink-0">
+                                          <ArrowRight className="h-3 w-3" />
+                                        </Button>
+                                      </Link>
+                                    )}
+                                  </div>
+                                ))}
+                                {activeRecommendations.length === 0 && !path.nextAction && (
+                                  <p className="text-xs text-muted-foreground italic">No pending manual actions.</p>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </CardContent>
