@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import crypto from "crypto";
 import { logger } from "../logger";
+import { hashIp } from "../utils/logSanitizer";
 
 const MAX_PAYLOAD_SIZE = 50 * 1024;
 const MAX_STRING_LENGTH = 10000;
@@ -282,7 +283,7 @@ export function validateNoSqlInjection(): RequestHandler {
     if (checkValue(req.body) || checkValue(req.query) || checkValue(req.params)) {
       logger.warn("[Security] Potential SQL injection attempt detected:", {
         path: req.path,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
         userAgent: req.headers['user-agent']
       });
       return res.status(400).json({ error: "Invalid input detected" });
@@ -428,7 +429,7 @@ export function logValidationFailure(
     timestamp: new Date().toISOString(),
     path: req.path,
     method: req.method,
-    ip: req.ip,
+    ipHash: hashIp(req.ip),
     schema,
     errors: errors.map(e => ({
       path: e.path.join('.'),

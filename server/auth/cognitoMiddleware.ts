@@ -27,6 +27,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { getCognitoAuthService } from './cognitoAuthService';
 import { logger } from '../logger';
+import { hashIp } from '../utils/logSanitizer';
 import crypto from 'crypto';
 import { db } from '../db';
 import { userSessions, users } from '@shared/schema';
@@ -51,7 +52,7 @@ function extractToken(req: Request): string | null {
   if (req.query.access_token && typeof req.query.access_token === 'string') {
     logger.warn('[CognitoMiddleware] Token passed via query parameter - not recommended', {
       path: req.path,
-      ip: req.ip,
+      ipHash: hashIp(req.ip),
     });
     return req.query.access_token;
   }
@@ -144,7 +145,7 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
     if (!token) {
       logger.warn('[CognitoMiddleware] No token provided', {
         path: req.path,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
         userAgent: req.headers['user-agent'],
       });
       return res.status(401).json({
@@ -207,7 +208,7 @@ export async function isAuthenticated(req: Request, res: Response, next: NextFun
     logger.error('[CognitoMiddleware] Authentication failed', {
       path: req.path,
       error: error.message,
-      ip: req.ip,
+      ipHash: hashIp(req.ip),
     });
 
     if (error.message?.includes('expired') || error.name === 'TokenExpiredError') {

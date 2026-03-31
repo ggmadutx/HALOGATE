@@ -36,6 +36,7 @@ import { getCognitoAuthService } from './cognitoAuthService';
 import { isAuthenticated } from './cognitoMiddleware';
 import { logger } from '../logger';
 import { trackLoginAttempt, trackLogout } from './authAnalytics';
+import { hashIp } from '../utils/logSanitizer';
 
 const router = Router();
 const samlService = getSamlService();
@@ -73,7 +74,7 @@ router.get('/login/:orgId', async (req: Request, res: Response) => {
     logger.info('[SSO] Initiating SSO login', {
       orgId,
       redirectUrl,
-      ip: req.ip,
+      ipHash: hashIp(req.ip),
     });
 
     // Generate SAML authentication request URL
@@ -128,7 +129,7 @@ router.post('/callback', async (req: Request, res: Response) => {
 
     logger.info('[SSO] Processing SAML callback', {
       hasRelayState: !!RelayState,
-      ip: req.ip,
+      ipHash: hashIp(req.ip),
     });
 
     // Extract organization ID from RelayState or SAML assertion

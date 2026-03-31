@@ -17,6 +17,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import crypto from "crypto";
 import { logger } from "../lib/logger";
+import { hashIp } from "../utils/logSanitizer";
 
 const CSRF_TOKEN_HEADER = "x-csrf-token";
 const CSRF_TOKEN_COOKIE = "_csrf";
@@ -115,7 +116,7 @@ export function validateCsrfToken(): RequestHandler {
       logger.warn("[CSRF] No session for state-changing request", {
         path: req.path,
         method: req.method,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
       });
       return res.status(403).json({ 
         error: "CSRF validation failed",
@@ -135,7 +136,7 @@ export function validateCsrfToken(): RequestHandler {
         method: req.method,
         hasClientToken: !!clientToken,
         hasSessionToken: !!sessionToken,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
       });
       return res.status(403).json({ 
         error: "CSRF validation failed",
@@ -147,7 +148,7 @@ export function validateCsrfToken(): RequestHandler {
       logger.warn("[CSRF] Token length mismatch", {
         path: req.path,
         method: req.method,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
       });
       return res.status(403).json({ 
         error: "CSRF validation failed",
@@ -159,7 +160,7 @@ export function validateCsrfToken(): RequestHandler {
       logger.warn("[CSRF] Token mismatch", {
         path: req.path,
         method: req.method,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
       });
       return res.status(403).json({ 
         error: "CSRF validation failed",

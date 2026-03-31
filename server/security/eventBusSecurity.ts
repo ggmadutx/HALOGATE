@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger } from "../logger";
+import { hashIp } from "../utils/logSanitizer";
 
 const HMAC_SECRET = process.env.EVENT_BUS_SECRET || crypto.randomBytes(32).toString('hex');
 const SIGNATURE_VALIDITY_WINDOW_MS = 5 * 60 * 1000;
@@ -101,7 +102,7 @@ export function requireSignedEvent(): RequestHandler {
     if (!result.valid) {
       logger.warn("[EventSecurity] Signature verification failed:", {
         error: result.error,
-        ip: req.ip,
+        ipHash: hashIp(req.ip),
         path: req.path
       });
       return res.status(401).json({ error: result.error });
@@ -165,7 +166,7 @@ export function createWebhookSignatureMiddleware(getSecret: (orgId: string) => P
     if (!verifyWebhookSignature(dataToSign, signature, secret)) {
       logger.warn("[WebhookSecurity] Invalid signature:", {
         orgId,
-        ip: req.ip
+        ipHash: hashIp(req.ip)
       });
       return res.status(401).json({ error: "Invalid webhook signature" });
     }

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger } from "../logger";
+import { hashIp } from "../utils/logSanitizer";
 
 export interface SecurityEvent {
   type: "auth_failure" | "rate_limit" | "validation_failure" | "suspicious_activity" | "privilege_escalation";
@@ -63,7 +64,7 @@ export function logSecurityEvent(event: Omit<SecurityEvent, "timestamp">): void 
     securityEvents.shift();
   }
   
-  logger.info(`[Security] ${event.severity.toUpperCase()}: ${event.type} - ${event.details} (IP: ${event.ip})`);
+  logger.info(`[Security] ${event.severity.toUpperCase()}: ${event.type} - ${event.details} (IP: ${hashIp(event.ip)})`);
   
   checkForAlertConditions(fullEvent);
 }

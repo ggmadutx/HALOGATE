@@ -23,6 +23,7 @@ import { logger } from '../logger';
 import { nanoid } from 'nanoid';
 import crypto from 'crypto';
 import { trackLoginAttempt } from './authAnalytics';
+import { hashIp, maskEmail } from '../utils/logSanitizer';
 
 function hashSessionToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -135,7 +136,7 @@ router.get('/social/:provider', async (req: Request, res: Response) => {
 
     logger.info('[Enhanced Auth] Social login initiated', {
       provider,
-      ip: req.ip,
+      ipHash: hashIp(req.ip),
     });
 
     const clientId = provider === 'google' ? process.env.GOOGLE_CLIENT_ID
@@ -452,8 +453,8 @@ router.post('/magic-link', async (req: Request, res: Response) => {
     }
 
     logger.info('[Enhanced Auth] Magic link requested', {
-      email,
-      ip: req.ip,
+      email: maskEmail(email),
+      ipHash: hashIp(req.ip),
     });
 
     // Check if user exists
