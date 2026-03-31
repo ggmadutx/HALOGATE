@@ -65,7 +65,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "vasp_travel_rule", "audit_hub", "regulatory_intelligence", "policies",
       "incident_hub", "third_party_risk", "training_competence", "compliance_analytics"
     ],
-    sidebarGroups: ["risk-security", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "risk-security", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "blockchain_ops",
     journeyPhases: [
       {
@@ -140,7 +140,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "incident_hub", "third_party_risk", "training_competence", "regulatory_intelligence",
       "cyber_insurance", "change_management"
     ],
-    sidebarGroups: ["risk-security", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "risk-security", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "blockchain_ops",
     journeyPhases: [
       {
@@ -214,7 +214,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "crypto_shredding", "privacy_infra_playbooks", "nft_compliance", "ai_governance",
       "vulnerability_management", "incident_hub", "regulatory_intelligence"
     ],
-    sidebarGroups: ["risk-security", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "risk-security", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "blockchain_ops",
     journeyPhases: [
       {
@@ -291,7 +291,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "policies", "training_competence", "third_party_risk",
       "healthcare_governance", "incident_hub", "data_landscape"
     ],
-    sidebarGroups: ["identity-privacy", "risk-security", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "identity-privacy", "risk-security", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "audit_prep",
     journeyPhases: [
       {
@@ -366,7 +366,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "regulatory_intelligence", "compliance_analytics", "whistleblower",
       "ai_governance", "crypto_shredding"
     ],
-    sidebarGroups: ["identity-privacy", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "identity-privacy", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "privacy_data",
     journeyPhases: [
       {
@@ -441,7 +441,7 @@ export const CUSTOMER_ARCHETYPES: Record<ArchetypeId, CustomerArchetype> = {
       "protocol_playbooks", "blockchain_analytics", "training_competence",
       "regulatory_intelligence", "third_party_risk", "incident_hub"
     ],
-    sidebarGroups: ["risk-security", "governance-policy", "audit-proof"],
+    sidebarGroups: ["essentials", "risk-security", "governance-policy", "audit-proof"],
     defaultDashboardPreset: "blockchain_ops",
     journeyPhases: [
       {
