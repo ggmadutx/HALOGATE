@@ -122,7 +122,7 @@ const sidebarNavGroups: NavGroup[] = [
   },
   {
     id: "risk-security",
-    label: "Security & Risk",
+    label: "Risk & Security",
     icon: Shield,
     defaultOpen: false,
     items: [
@@ -131,19 +131,8 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
       { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
-    ],
-  },
-  {
-    id: "market-access",
-    label: "Market Access Engine",
-    icon: Globe2,
-    defaultOpen: false,
-    items: [
       { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
-      { id: "market-access", title: "Jurisdiction Mesh", href: "/global-market-access", icon: Globe2 },
-      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
-      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
-      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
+      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
     ],
   },
   {
@@ -155,11 +144,16 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
       { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
       { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
+      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
+      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
+      { id: "market-access-hub", title: "Market Access Hub", href: "/global-market-access", icon: Globe2 },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access", icon: Globe2 },
+      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
     ],
   },
   {
-    id: "audit-integrity",
-    label: "Audit & Integrity",
+    id: "audit-proof",
+    label: "Audit & Proof",
     icon: FileCheck,
     defaultOpen: false,
     items: [
