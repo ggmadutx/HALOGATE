@@ -66,6 +66,7 @@ integrations = ["javascript_database:1.0.0", "javascript_openai_ai_integrations:
 [userenv.shared]
 APP_URL = "https://www.halogate.io"
 NODE_ENV = "production"
+HALOGATE_ORG_ID = "db48dd9f-cc7d-4e65-85cd-88d7935589c5"
 
 [userenv.development]
 DEV_AUTH_BYPASS = "true"

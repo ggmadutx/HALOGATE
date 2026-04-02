@@ -481,9 +481,11 @@ async function runMonthlyGovernanceReports(): Promise<void> {
 
   let orgs: { id: string; companyName: string | null }[];
   try {
-    orgs = await db
-      .select({ id: orgProfiles.id, companyName: orgProfiles.companyName })
-      .from(orgProfiles);
+    const orgResult = await db.execute(
+      sql`SELECT id, org_name FROM org_profiles WHERE is_demo = false`
+    );
+    const orgRows = Array.isArray(orgResult) ? orgResult : (orgResult as any).rows || [];
+    orgs = orgRows.map((r: any) => ({ id: r.id, companyName: r.org_name }));
   } catch (err) {
     logger.error('[MonthlyGovernance] Failed to fetch organisations', { error: err });
     return;
@@ -494,7 +496,7 @@ async function runMonthlyGovernanceReports(): Promise<void> {
     return;
   }
 
-  logger.info(`[MonthlyGovernance] Processing ${orgs.length} organisation(s)...`);
+  logger.info(`[MonthlyGovernance] Processing ${orgs.length} non-demo organisation(s)...`);
 
   let successCount = 0;
   let failCount = 0;
@@ -588,14 +590,21 @@ export function registerMonthlyGovernanceJobs(): void {
   logger.info(`  - Monthly Governance Report:  ${MONTHLY_GOVERNANCE_SCHEDULE}  (1st of month, 07:00 UTC)`);
 }
 
-export async function backfillMonthlyGovernanceReports(months: Array<{ year: number; month: number }>, options?: { batchLimit?: number }): Promise<{ generated: number; skipped: number; failed: number; details: string[] }> {
-  logger.info(`[MonthlyGovernance:Backfill] Starting backfill for ${months.length} month(s)`);
+export async function backfillMonthlyGovernanceReports(months: Array<{ year: number; month: number }>, options?: { batchLimit?: number; orgId?: string }): Promise<{ generated: number; skipped: number; failed: number; details: string[] }> {
+  logger.info(`[MonthlyGovernance:Backfill] Starting backfill for ${months.length} month(s)${options?.orgId ? ` (org: ${options.orgId})` : ' (all orgs)'}`);
 
   let orgs: { id: string; companyName: string | null }[];
   try {
-    const orgResult = await db.execute(sql`SELECT id, org_name FROM org_profiles`);
+    const query = options?.orgId
+      ? sql`SELECT id, org_name FROM org_profiles WHERE id = ${options.orgId}`
+      : sql`SELECT id, org_name FROM org_profiles WHERE is_demo = false`;
+    const orgResult = await db.execute(query);
     const orgRows = Array.isArray(orgResult) ? orgResult : (orgResult as any).rows || [];
     orgs = orgRows.map((r: any) => ({ id: r.id, companyName: r.org_name }));
+    if (orgs.length === 0) {
+      return { generated: 0, skipped: 0, failed: 0, details: ['No matching organisations found'] };
+    }
+    logger.info(`[MonthlyGovernance:Backfill] Processing ${orgs.length} org(s)`);
   } catch (err) {
     logger.error('[MonthlyGovernance:Backfill] Failed to fetch organisations', { error: err });
     return { generated: 0, skipped: 0, failed: 0, details: ['Failed to fetch organisations'] };

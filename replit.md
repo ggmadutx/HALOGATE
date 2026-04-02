@@ -72,7 +72,8 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 -   **AI Services**: OpenAI, Anthropic (via Replit integrations), AWS Bedrock, AWS Textract, AWS Comprehend
 -   **AI Skills Library**: 33 custom skills, including multi-tenant isolation, 6 AI-powered compliance skills, and 6 cryptography skills.
 -   **Cloud Services (AWS)**: AWS S3, AWS SES, AWS CloudFront, AWS Secrets Manager, AWS KMS, AWS WAF, AWS Macie, AWS GuardDuty, AWS Security Hub, AWS Config, AWS Inspector
--   **Monthly Governance Automation**: Scheduled job (`server/cron/monthlyGovernanceJobs.ts`) runs 1st of each month at 07:00 UTC. Per-org: runs 16 mandatory rules, calculates audit readiness, summarizes evidence, generates formal report, persists as evidence item, sends notifications. SOC 2 Type I audit trail.
+-   **Monthly Governance Automation**: Scheduled job (`server/cron/monthlyGovernanceJobs.ts`) runs 1st of each month at 07:00 UTC. Processes non-demo orgs only. Per-org: runs 16 mandatory rules, calculates audit readiness, summarizes evidence, generates formal report, persists as evidence item with SHA-256 content hash, sends notifications. Backfill function (`backfillMonthlyGovernanceReports`) supports org-targeted and batch-limited runs. SOC 2 Type I audit trail.
+-   **Halogate Internal Org**: Dedicated org `db48dd9f-cc7d-4e65-85cd-88d7935589c5` (env: `HALOGATE_ORG_ID`), tier: enterprise, slug: halogate. Retroactive governance reports generated for Jan/Feb/Mar 2026.
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Payments**: Stripe (target provider — schema ready, integration pending)
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)

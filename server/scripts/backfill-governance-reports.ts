@@ -1,14 +1,14 @@
 async function run() {
   const { backfillMonthlyGovernanceReports } = await import('../cron/monthlyGovernanceJobs');
 
-  console.log('Starting governance report backfill for Jan, Feb, Mar 2026...');
-  console.log('Start time:', new Date().toISOString());
+  const orgId = process.env.HALOGATE_ORG_ID;
+  const monthsArg = process.argv[2] || '0,1,2';
+  const year = parseInt(process.argv[3] || '2026', 10);
+  const months = monthsArg.split(',').map(m => ({ year, month: parseInt(m.trim(), 10) }));
+
+  console.log(`Backfilling ${months.length} month(s) for ${orgId ? `org ${orgId}` : 'all non-demo orgs'}...`);
   
-  const result = await backfillMonthlyGovernanceReports([
-    { year: 2026, month: 0 },
-    { year: 2026, month: 1 },
-    { year: 2026, month: 2 },
-  ]);
+  const result = await backfillMonthlyGovernanceReports(months, { orgId: orgId || undefined });
 
   console.log('\n========================================');
   console.log('BACKFILL COMPLETE');
@@ -16,7 +16,7 @@ async function run() {
   console.log('Generated:', result.generated);
   console.log('Skipped:', result.skipped);
   console.log('Failed:', result.failed);
-  console.log('End time:', new Date().toISOString());
+  result.details.forEach((d: string) => console.log(' ', d));
 
   process.exit(0);
 }

@@ -239,12 +239,13 @@ export function registerMandatoryRulesRoutes(app: Express): void {
           year: z.number().min(2025).max(2030),
           month: z.number().min(0).max(11),
         })).min(1).max(12),
+        orgId: z.string().optional(),
       });
 
       const parsed = schema.parse(req.body);
-      logger.info(`[Mandatory Rules] Starting governance report backfill for ${parsed.months.length} month(s)`);
+      logger.info(`[Mandatory Rules] Starting governance report backfill for ${parsed.months.length} month(s)${parsed.orgId ? ` (org: ${parsed.orgId})` : ''}`);
 
-      const result = await backfillMonthlyGovernanceReports(parsed.months);
+      const result = await backfillMonthlyGovernanceReports(parsed.months, { orgId: parsed.orgId });
       res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
