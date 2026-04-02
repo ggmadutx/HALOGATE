@@ -64,6 +64,7 @@ import { startInactiveUserCron } from "./cron/inactiveUserCron";
 import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
+import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 
 // Initialize Sentry first (before creating app)
@@ -328,6 +329,7 @@ const port = parseInt(process.env.PORT || "5000", 10);
 
           registerComplianceJobs();
           registerPredictiveAnalyticsJobs();
+          registerMonthlyGovernanceJobs();
 
           await loadAnchoringSecrets();
           registerBitcoinAnchoringJobs();
