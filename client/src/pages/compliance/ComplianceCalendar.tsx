@@ -58,7 +58,8 @@ import {
  AlertCircle,
  Tag,
  User,
- RefreshCw} from "lucide-react";
+ RefreshCw, Zap} from "lucide-react";
+import { Link } from "wouter";
 import type { ComplianceEvent, InsertComplianceEvent, User as UserType } from "@shared/schema";
 import { insertComplianceEventSchema } from "@shared/schema";
 import { z } from "zod";
@@ -404,7 +405,24 @@ export default function ComplianceCalendar() {
  onDateClick={handleDateClick}
  /> ) : (
  <div className="border rounded-lg overflow-hidden"> <Table data-testid="table-events"> <TableHeader> <TableRow> <TableHead>Title</TableHead> <TableHead>Type</TableHead> <TableHead>Start Date</TableHead> <TableHead>Status</TableHead> <TableHead>Assigned To</TableHead> <TableHead className="w-[100px]">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredEvents.length === 0 ? (
- <TableRow> <TableCell colSpan={6} className="text-center py-8 text-muted-foreground"> No events found. Click "Add Event" to create one.
+ <TableRow> <TableCell colSpan={6} className="py-10">
+  <div className="flex flex-col items-center gap-4 text-center">
+    <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+      <Calendar className="h-6 w-6 text-muted-foreground" />
+    </div>
+    <div>
+      <p className="font-medium">No compliance events yet</p>
+      <p className="text-sm text-muted-foreground mt-1">Add your deadlines manually or pull them straight from your readiness paths.</p>
+    </div>
+    <div className="flex gap-2">
+      <Link href="/compliance-autopilot">
+        <Button size="sm" variant="outline" data-testid="button-import-from-paths">
+          <Zap className="h-3.5 w-3.5 mr-1.5" />
+          Import from Readiness Paths
+        </Button>
+      </Link>
+    </div>
+  </div>
  </TableCell> </TableRow> ) : (
  filteredEvents.map((event) => {
  const user = assignedUser(event.assignedTo);

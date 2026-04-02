@@ -65,6 +65,10 @@ import {
   MessageSquareWarning,
   Calendar,
   Compass,
+  Activity,
+  Workflow,
+  BadgeCheck,
+  Network,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -85,6 +89,7 @@ interface NavItem {
   badge?: string;
   badgeVariant?: "default" | "secondary" | "destructive" | "outline";
   advanced?: boolean;
+  description?: string;
 }
 
 interface NavGroup {
@@ -99,19 +104,22 @@ const quickAccessItems: NavItem[] = [
   { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
   { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Zap },
   { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
+  { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Compass },
   { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
   {
-    id: "essentials",
-    label: "Essentials",
-    icon: LayoutGrid,
-    defaultOpen: false,
+    id: "market-access",
+    label: "Market Access",
+    icon: Globe2,
+    defaultOpen: true,
     items: [
-      { id: "compliance-autopilot-essentials", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Compass },
-      { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Zap },
-      { id: "ai-assistant-essentials", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
+      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight, description: "See how your NDPA/POPIA controls map to MiCA & GDPR" },
+      { id: "market-access-hub", title: "Jurisdiction Mapper", href: "/global-market-access", icon: Globe2, description: "Select jurisdictions, get applicable frameworks" },
+      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale, description: "EU crypto & digital finance regulations" },
+      { id: "licensing-pathways", title: "Licensing Pathways", href: "/casp-licensing", icon: FileCheck, description: "CASP, EMI, VASP authorization steps" },
+      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: Network, description: "Reuse controls across frameworks" },
     ],
   },
   {
@@ -120,16 +128,16 @@ const sidebarNavGroups: NavGroup[] = [
     icon: Fingerprint,
     defaultOpen: false,
     items: [
-      { id: "dsar", title: "DSAR Management", href: "/dsar", icon: Users },
+      { id: "dsar", title: "DSAR Management", href: "/dsar", icon: Users, description: "Data Subject Access Requests — handle in 30 days" },
       { id: "consent", title: "Consent Hub", href: "/consent-hub", icon: Fingerprint },
       { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
-      { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText },
-      { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck },
-      { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell },
-      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar },
-      { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale },
+      { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText, description: "PIA / DPIA — assess risk before new data processing" },
+      { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck, description: "Records of Processing Activities (Art. 30 GDPR)" },
       { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
-      { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare },
+      { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell, advanced: true },
+      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar, advanced: true },
+      { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale, advanced: true },
+      { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare, advanced: true },
     ],
   },
   {
@@ -140,11 +148,10 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
-      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList },
-      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield },
+      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList, description: "Risk & Control Self-Assessment — map risks to controls" },
+      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield, description: "FATF Travel Rule — VASP-to-VASP data sharing" },
       { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
       { id: "smart-contracts", title: "Smart Contracts", href: "/smart-contract-audit", icon: FileCheck },
-      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
       { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
     ],
   },
@@ -157,12 +164,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
       { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
       { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
-      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale },
-      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Scale },
-      { id: "market-access-hub", title: "Market Access Hub", href: "/global-market-access", icon: Globe2 },
-      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access?tab=mesh", icon: Globe2 },
-      { id: "licensing-pathways", title: "Licensing Pathways", href: "/casp-licensing", icon: FileCheck },
-      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: ArrowLeftRight },
+      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Activity },
     ],
   },
   {
@@ -172,14 +174,14 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "evidence-hub", title: "Evidence & Audit", href: "/evidence-hub", icon: Shield },
-      { id: "evidence-anchoring", title: "Evidence Anchoring", href: "/evidence-anchoring", icon: Database },
+      { id: "evidence-anchoring", title: "Evidence Anchoring", href: "/evidence-anchoring", icon: Database, description: "Timestamp compliance evidence on Bitcoin (immutable)" },
       { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
       { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
       { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
       { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
       { id: "command-center", title: "Command Center", href: "/compliance-command-center", icon: Zap },
-      { id: "strategic-resilience", title: "Strategic Resilience", href: "/strategic-resilience", icon: Shield },
-      { id: "ai-verification", title: "AI Verification", href: "/ai-verification-hub", icon: Shield },
+      { id: "strategic-resilience", title: "Strategic Resilience", href: "/strategic-resilience", icon: Workflow },
+      { id: "ai-verification", title: "AI Verification", href: "/ai-verification-hub", icon: BadgeCheck },
     ],
   },
 ];
@@ -190,9 +192,9 @@ const EXPANDED_KEY = "halogate_sidebar_expanded";
 function getStoredFavorites(): string[] {
   try {
     const stored = localStorage.getItem(FAVORITES_KEY);
-    return stored ? JSON.parse(stored) : ["dsar", "incidents", "evidence-hub"];
+    return stored ? JSON.parse(stored) : ["cross-border-bridge", "mica", "evidence-hub"];
   } catch {
-    return ["dsar", "incidents", "evidence-hub"];
+    return ["cross-border-bridge", "mica", "evidence-hub"];
   }
 }
 
@@ -581,8 +583,13 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                               data-testid={`nav-${item.id}`}
                             >
                               <Link href={item.href}>
-                                <Icon className="h-4 w-4" />
-                                <span>{item.title}</span>
+                                <Icon className="h-4 w-4 shrink-0" />
+                                <span className="flex flex-col min-w-0">
+                                  <span>{item.title}</span>
+                                  {item.description && (
+                                    <span className="text-[10px] text-muted-foreground/70 font-normal leading-tight truncate">{item.description}</span>
+                                  )}
+                                </span>
                                 {isBridgeRelevant && (
                                   <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" data-testid={`bridge-dot-${item.id}`} />
                                 )}

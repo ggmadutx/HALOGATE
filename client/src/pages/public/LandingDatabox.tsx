@@ -5,14 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import chainEvidenceMeshImg from "@/assets/images/chain-evidence-mesh.png";
-import sovereignReportingImg from "@/assets/images/sovereign-reporting.png";
-import dsarAutomationImg from "@/assets/images/dsar-automation.png";
 import controlsLibraryImg from "@/assets/images/controls-library.png";
 import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
 import {
   ArrowRight, Check, ChevronRight,
-  Fingerprint, Network, FileSearch, Lock, ClipboardCheck,
-  Target, BarChart3,
+  Fingerprint, Network, Lock, ClipboardCheck,
+  Target,
   Briefcase, Gavel, ShieldCheck,
   Building2,
   Trash2, Zap, Shield, Globe, Workflow,
@@ -26,72 +24,50 @@ const features = [
     label: "Cross-Border Mapping",
     icon: Globe,
     description: `Tell us where you operate and where you're expanding. Halogate maps every applicable framework — NDPA, GDPR, MiCA, DORA, POPIA, Kenya Data Protection — and shows exactly where you stand in each jurisdiction.`,
-    bullets: ["Instant framework mapping by jurisdiction", "Africa, EU, and US coverage in one view", "See gaps the moment you enter a new market"],
+    bullets: ["Instant framework mapping by jurisdiction", "Africa → EU coverage in one view", "See gaps the moment you enter a new market"],
     image: controlsLibraryImg,
   },
   {
     id: "controls",
     label: "Unified Controls",
     icon: ClipboardCheck,
-    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, OCC, NDPA, and GDPR simultaneously. No framework switching.`,
-    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "MiCA + GDPR + OCC + NDPA + more"],
+    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, NDPA, and GDPR simultaneously. Your existing compliance work transfers — no starting from scratch.`,
+    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "NDPA + POPIA + GDPR + MiCA — mapped together"],
     image: controlsLibraryImg,
   },
   {
     id: "chain-evidence",
     label: "Auditor-Ready Evidence",
     icon: Network,
-    description: "Every compliance action generates a tamper-evident audit trail anchored to the blockchain. No more screenshot scrambles before audits.",
-    bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence", "Immutable proof for any regulator"],
+    description: "Every compliance action generates a tamper-evident audit trail anchored to the blockchain. Auditors in Lagos, Frankfurt, or Nairobi get the same verifiable proof.",
+    bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence", "Immutable proof for any regulator, any jurisdiction"],
     image: chainEvidenceMeshImg,
-  },
-  {
-    id: "dsar",
-    label: "Data Requests",
-    icon: FileSearch,
-    description: "Find PII across every system, generate response packages automatically, and close DSARs in hours instead of weeks.",
-    bullets: ["Find PII across systems", "Generate response packages", "Close requests in hours"],
-    image: dsarAutomationImg,
-  },
-  {
-    id: "reporting",
-    label: "Board Reports",
-    icon: BarChart3,
-    description: "Multi-framework compliance reports for any jurisdiction, generated in minutes. No more last-minute scrambling before board meetings.",
-    bullets: ["Multi-framework reports", "Any jurisdiction", "Generated in minutes"],
-    image: sovereignReportingImg,
   },
 ];
 
 const personas = [
   {
+    title: "Digital Asset Companies",
+    subtitle: "Navigate MiCA, DORA, and NDPA with one platform",
+    pain: "Crypto-specific regulations mapped across every market you're in",
+    icon: Building2,
+  },
+  {
     title: "Cross-Border Fintechs",
-    subtitle: "Expand into new markets without compliance chaos",
-    pain: "NDPA + GDPR + MiCA + POPIA, mapped in one dashboard",
+    subtitle: "Expand into the EU without compliance chaos",
+    pain: "NDPA + POPIA + GDPR + MiCA — one dashboard, no duplication",
     icon: Globe,
   },
   {
     title: "Compliance Officers",
-    subtitle: "Multi-jurisdiction mapping made real",
-    pain: "One control, many jurisdictions. No tool switching.",
+    subtitle: "Multi-jurisdiction mapping, finally done right",
+    pain: "One control satisfies five frameworks. Stop doing the same work twice.",
     icon: Gavel,
   },
   {
-    title: "Security Leaders",
-    subtitle: "Get your weekends back",
-    pain: "Evidence collection runs in the background",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Digital Asset Companies",
-    subtitle: "Navigate MiCA, DORA, and OCC with confidence",
-    pain: "Crypto-specific regulations, fully mapped",
-    icon: Building2,
-  },
-  {
     title: "Legal & Counsel",
-    subtitle: "Sleep better before audits",
-    pain: "Audit trails that actually hold up across borders",
+    subtitle: "Audit trails that hold up anywhere",
+    pain: "Bitcoin-anchored evidence. Frankfurt, Lagos, or Nairobi — same proof.",
     icon: Briefcase,
   },
 ];
@@ -208,7 +184,7 @@ export default function LandingDatabox() {
             <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Weeks, Not Months.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            Automate the US-Africa-EU Regulatory Bridge. See how much of your compliance transfers instantly. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
+            Your NDPA, POPIA, and Kenya DPA compliance doesn't start from scratch at the EU border. Halogate maps exactly what transfers — and closes what doesn't. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
@@ -338,13 +314,13 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Built For</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Built for companies that operate across borders
+              Built for companies crossing the Africa–EU divide
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              Whether you're a fintech expanding into Africa or a crypto company navigating MiCA, Halogate maps the path.
+              If you're regulated in Nigeria, Kenya, or South Africa and expanding into the EU, Halogate maps the gap — and closes it.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {personas.map((persona, index) => {
               const Icon = persona.icon;
               return (
@@ -415,10 +391,10 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Platform</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Everything you need. Nothing you don't.
+              Three things that make the Africa–EU crossing work.
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              Cross-border compliance mapping, unified controls, and auditor-ready evidence — in one platform.
+              Cross-border mapping, unified controls, and auditor-ready evidence — built specifically for the regulatory gap between African markets and the EU.
             </p>
           </div>
 

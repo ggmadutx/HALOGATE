@@ -609,14 +609,23 @@ export default function MicaAssessment() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-br from-teal-900/20 to-blue-900/20 rounded-2xl border border-teal-500/20 p-8 text-center">
-          <h3 className="text-2xl font-bold mb-3">Ready to close your compliance gaps?</h3>
+          <h3 className="text-2xl font-bold mb-3">
+            {result.tier === "mica-ready"
+              ? "You're ready — let's lock it in with audit evidence."
+              : result.tier === "on-track"
+              ? `You're ${result.overall}% there — close the remaining gaps before NCA review.`
+              : `${result.overall}% MiCA-ready — address ${result.gaps?.length ?? "these"} gaps before you apply.`}
+          </h3>
           <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
-            Your results have been saved locally. Create a free account to import this data directly into your MiCA Mission Control and access policy generators, licensing workflows, and NCA passport management.
+            Your score is saved. Create a free account to import it into your MiCA Mission Control — your gaps will be pre-loaded as a remediation plan so you can start closing them immediately.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="bg-teal-600 hover:bg-teal-500 h-14 px-8 text-lg" asChild>
-              <Link href="/login" data-testid="button-start-fixing">
-                Start fixing your gaps
+              <Link
+                href={`/login?mica_score=${result.overall}&mica_tier=${result.tier}&next=/compliance-autopilot`}
+                data-testid="button-start-fixing"
+              >
+                {result.tier === "mica-ready" ? "Go to my dashboard" : "Start closing my gaps"}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
@@ -632,7 +641,7 @@ export default function MicaAssessment() {
             </Button>
           </div>
           <p className="mt-6 text-sm text-gray-500">
-            No payment required. Your results will pre-configure your MiCA dashboard.
+            No payment required. Your {result.overall}% score will pre-configure your MiCA remediation plan.
           </p>
         </div>
 

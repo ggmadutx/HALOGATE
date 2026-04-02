@@ -202,7 +202,7 @@ export default function ComplianceAutopilotPage() {
             Compliance Autopilot
           </h1>
           <p className="text-muted-foreground mt-1">
-            Your unified compliance cockpit — readiness, automation, and recommendations in one view
+            Your Africa–EU readiness map — see exactly what transfers from your existing frameworks and what still needs work before you expand.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -353,7 +353,21 @@ export default function ComplianceAutopilotPage() {
               </div>
               <h3 className="text-lg font-semibold mb-2" data-testid="text-empty-readiness-title">No Readiness Paths Yet</h3>
               <p className="text-sm text-muted-foreground max-w-md mb-1">Readiness paths are your personalized compliance roadmaps — each one maps controls, documents, and milestones required for a specific framework certification in your jurisdiction.</p>
-              <p className="text-xs text-muted-foreground/70 italic mb-4">Select your operating jurisdictions to auto-generate paths for applicable frameworks (GDPR, MiCA, NDPA, DORA, SOC 2, etc.).</p>
+              <p className="text-xs text-muted-foreground/70 italic mb-4">Start by running the Cross-Border Bridge to see which of your existing controls transfer to MiCA and GDPR — your first paths will be generated from those gaps.</p>
+              <div className="flex gap-3">
+                <Link href="/cross-border-bridge">
+                  <Button data-testid="button-empty-start-bridge">
+                    <Zap className="h-4 w-4 mr-2" />
+                    Run the Africa–EU Bridge
+                  </Button>
+                </Link>
+                <Link href="/global-market-access">
+                  <Button variant="outline" data-testid="button-empty-select-jurisdictions">
+                    Select My Jurisdictions
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
         ) : (

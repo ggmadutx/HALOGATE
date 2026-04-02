@@ -1707,7 +1707,34 @@ export default function LifecycleOnboarding() {
 
  if (securityAssessmentResult) {
  return (
- <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500"> <SecurityAssessmentSummary result={securityAssessmentResult} /> <div className="space-y-6"> <div className="flex flex-col gap-2"> <h3 className="text-2xl font-bold tracking-tight">Recommended Compliance Paths</h3> <p className="text-muted-foreground">Based on your organization profile</p> </div> {isLoadingRecommendations ? (
+ <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ {/* Blueprint Ready Banner */}
+ <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center space-y-3">
+   <div className="mx-auto w-14 h-14 rounded-full bg-emerald-500/10 flex items-center justify-center">
+     <CheckCircle2 className="h-7 w-7 text-emerald-500" />
+   </div>
+   <div>
+     <h2 className="text-2xl font-bold">Your Compliance Blueprint Is Ready</h2>
+     <p className="text-muted-foreground mt-1 max-w-lg mx-auto text-sm">
+       We've mapped your current posture against your target frameworks. Here's exactly where you stand and what to do first.
+     </p>
+   </div>
+   <div className="flex justify-center gap-3 pt-2">
+     <Link href="/cross-border-bridge">
+       <Button data-testid="button-blueprint-bridge" onClick={clearOnboardingSession}>
+         <ArrowRightLeft className="h-4 w-4 mr-2" />
+         Open Your Africa–EU Bridge
+       </Button>
+     </Link>
+     <Link href="/compliance-autopilot">
+       <Button variant="outline" data-testid="button-blueprint-autopilot" onClick={clearOnboardingSession}>
+         <Zap className="h-4 w-4 mr-2" />
+         View Remediation Plan
+       </Button>
+     </Link>
+   </div>
+ </div>
+ <SecurityAssessmentSummary result={securityAssessmentResult} /> <div className="space-y-6"> <div className="flex flex-col gap-2"> <h3 className="text-2xl font-bold tracking-tight">Recommended Compliance Paths</h3> <p className="text-muted-foreground">Based on your organization profile</p> </div> {isLoadingRecommendations ? (
  <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {[1, 2].map((i) => (
  <Card key={i} className="animate-pulse"> <CardHeader className="h-24 bg-muted/30" /> <CardContent className="h-32" /> </Card> ))}
  </div> ) : recommendations.length > 0 ? (

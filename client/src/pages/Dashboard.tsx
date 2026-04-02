@@ -46,6 +46,7 @@ import { PATHWAY_SUMMARIES } from "@/lib/jurisdictionMesh";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { useFeatureAccess, getTierLabel, type PremiumFeature } from "@/hooks/use-entitlements";
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
+import { SmartRecommendations } from "@/components/guidance/SmartRecommendations";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 import {
  Collapsible,
@@ -97,6 +98,16 @@ interface DashboardStats {
  trainingCompletion: number;
 }
 
+interface DashboardReadinessPath {
+  id: string;
+  frameworkId: string;
+  jurisdiction: string;
+  jurisdictionCode: string | null;
+  stage: string;
+  requiredControls: number;
+  completedControls: number;
+}
+
 interface UpcomingDeadline {
  id: string;
  title: string;
@@ -106,12 +117,12 @@ interface UpcomingDeadline {
 }
 
 const journeyPhases = [
- { id: "discovery", label: "Discovery", icon: Database },
- { id: "policy_legal", label: "Policy", icon: FileCheck },
- { id: "technical", label: "Technical", icon: Shield },
- { id: "operationalization", label: "Operations", icon: Zap },
- { id: "testing", label: "Testing", icon: Target },
- { id: "verification", label: "Certification", icon: CheckCircle2 },
+ { id: "discovery", label: "Map Markets", icon: Globe },
+ { id: "policy_legal", label: "Find Gaps", icon: Target },
+ { id: "technical", label: "Close Controls", icon: Shield },
+ { id: "operationalization", label: "Anchor Evidence", icon: Database },
+ { id: "testing", label: "Audit Ready", icon: FileCheck },
+ { id: "verification", label: "Expand", icon: CheckCircle2 },
 ];
 
 function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }) {
@@ -365,15 +376,22 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
   );
 }
 
+interface DashboardExtras {
+  predictiveAlertCount: number;
+  jurisdictionsActive: number;
+  frameworksMapped: number;
+  micaReadiness: number;
+}
+
 interface MetricDefinition {
   id: string;
   label: string;
-  getValue: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string | number;
+  getValue: (stats?: DashboardStats, extras?: DashboardExtras) => string | number;
   href: string;
   icon: React.ElementType;
-  getColor: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string;
-  getBgColor: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string;
-  getTrend?: (stats?: DashboardStats, extras?: { predictiveAlertCount: number }) => string | undefined;
+  getColor: (stats?: DashboardStats, extras?: DashboardExtras) => string;
+  getBgColor: (stats?: DashboardStats, extras?: DashboardExtras) => string;
+  getTrend?: (stats?: DashboardStats, extras?: DashboardExtras) => string | undefined;
 }
 
 const METRIC_OPTIONS: MetricDefinition[] = [
@@ -455,9 +473,45 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     getBgColor: (s) => (s?.pendingDpias ?? 0) > 0 ? "bg-amber-500/10" : "bg-emerald-500/10",
     getTrend: (s) => s?.pendingDpias === 0 ? "All clear" : undefined,
   },
+  {
+    id: "jurisdictions-active",
+    label: "Jurisdictions",
+    getValue: (_, extras) => extras?.jurisdictionsActive ?? 0,
+    href: "/global-market-access",
+    icon: Globe,
+    getColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "text-teal-500" : "text-muted-foreground",
+    getBgColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "bg-teal-500/10" : "bg-muted",
+    getTrend: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "active markets" : "None mapped yet",
+  },
+  {
+    id: "frameworks-mapped",
+    label: "Frameworks",
+    getValue: (_, extras) => extras?.frameworksMapped ?? 0,
+    href: "/compliance-autopilot",
+    icon: Blocks,
+    getColor: () => "text-violet-500",
+    getBgColor: () => "bg-violet-500/10",
+    getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "None yet",
+  },
+  {
+    id: "mica-readiness",
+    label: "MiCA Ready",
+    getValue: (_, extras) => `${extras?.micaReadiness ?? 0}%`,
+    href: "/mica-dora-hub",
+    icon: TrendingUp,
+    getColor: (_, extras) => {
+      const r = extras?.micaReadiness ?? 0;
+      return r >= 80 ? "text-emerald-500" : r >= 50 ? "text-amber-500" : "text-red-500";
+    },
+    getBgColor: (_, extras) => {
+      const r = extras?.micaReadiness ?? 0;
+      return r >= 80 ? "bg-emerald-500/10" : r >= 50 ? "bg-amber-500/10" : "bg-red-500/10";
+    },
+    getTrend: () => "readiness",
+  },
 ];
 
-const DEFAULT_METRICS = ["active-dsars", "open-incidents", "training", "data-assets", "early-warnings"];
+const DEFAULT_METRICS = ["jurisdictions-active", "frameworks-mapped", "mica-readiness", "open-incidents", "early-warnings"];
 const METRICS_PREF_KEY = "halogate_dashboard_metrics";
 
 function getStoredMetrics(): string[] {
@@ -473,11 +527,17 @@ function getStoredMetrics(): string[] {
   }
 }
 
-function KeyMetrics({ stats, predictiveAlertCount }: { stats?: DashboardStats; predictiveAlertCount: number }) {
+function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness }: {
+  stats?: DashboardStats;
+  predictiveAlertCount: number;
+  jurisdictionsActive: number;
+  frameworksMapped: number;
+  micaReadiness: number;
+}) {
   const [selectedMetricIds, setSelectedMetricIds] = useState<string[]>(getStoredMetrics);
   const [isCustomizing, setIsCustomizing] = useState(false);
 
-  const extras = { predictiveAlertCount };
+  const extras: DashboardExtras = { predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness };
 
   const activeMetrics = selectedMetricIds
     .map(id => METRIC_OPTIONS.find(m => m.id === id))
@@ -604,7 +664,7 @@ function MissionControlCard() {
 
 function AutomatedFeedCard() {
   const feedItems = [
-    { id: "f1", agent: "Agent Halo", action: "harvested 14 logs from your AWS Dublin instance", time: "2m ago", status: "pending" as const, cta: "Approve & Anchor", href: "/evidence-hub" },
+    { id: "f1", agent: "Agent Halo", action: "mapped 8 of your NDPA controls to equivalent MiCA requirements — 6 transfer directly, 2 need remediation", time: "2m ago", status: "pending" as const, cta: "View Gap Report", href: "/cross-border-bridge" },
     { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
     { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
     { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
@@ -927,6 +987,38 @@ export default function Dashboard() {
   });
   const streakDays = streakData?.streakDays ?? 0;
 
+  const { data: readinessPathsData } = useQuery<{ paths: DashboardReadinessPath[] }>({
+    queryKey: ["/api/readiness-paths"],
+  });
+  const readinessPaths = readinessPathsData?.paths ?? [];
+
+  const jurisdictionsActive = useMemo(() =>
+    new Set(readinessPaths.map(p => p.jurisdictionCode || p.jurisdiction)).size
+  , [readinessPaths]);
+
+  const frameworksMapped = readinessPaths.length;
+
+  const micaReadiness = useMemo(() => {
+    const micaPath = readinessPaths.find(p => p.frameworkId?.toUpperCase().includes("MICA"));
+    if (!micaPath || micaPath.requiredControls === 0) return 0;
+    return Math.round((micaPath.completedControls / micaPath.requiredControls) * 100);
+  }, [readinessPaths]);
+
+  const corridorStatus = useMemo(() => {
+    if (readinessPaths.length === 0) {
+      return "Map your jurisdictions to start your EU market readiness roadmap.";
+    }
+    const openPaths = readinessPaths.filter(p => p.stage !== "ready").length;
+    const micaPath = readinessPaths.find(p => p.frameworkId?.toUpperCase().includes("MICA"));
+    if (micaPath) {
+      const pct = micaPath.requiredControls > 0
+        ? Math.round(micaPath.completedControls / micaPath.requiredControls * 100)
+        : 0;
+      return `${frameworksMapped} framework${frameworksMapped !== 1 ? "s" : ""} mapped across ${jurisdictionsActive} jurisdiction${jurisdictionsActive !== 1 ? "s" : ""} — MiCA ${pct}% ready${openPaths > 0 ? `, ${openPaths} path${openPaths !== 1 ? "s" : ""} still open` : ""}.`;
+    }
+    return `${frameworksMapped} framework${frameworksMapped !== 1 ? "s" : ""} mapped across ${jurisdictionsActive} jurisdiction${jurisdictionsActive !== 1 ? "s" : ""}${openPaths > 0 ? ` — ${openPaths} still open` : " — all paths ready"}.`;
+  }, [readinessPaths, frameworksMapped, jurisdictionsActive]);
+
   if (statsLoading) {
     return (
       <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard-loading">
@@ -971,6 +1063,7 @@ export default function Dashboard() {
             </div>
             <StreakCounter days={streakDays} />
           </div>
+          <p className="text-sm text-teal-600 dark:text-teal-400 font-medium" data-testid="text-corridor-status">{corridorStatus}</p>
         </div>
         <div className="flex items-center gap-4 shrink-0">
           <HealthScoreRing score={healthScore} />
@@ -999,12 +1092,27 @@ export default function Dashboard() {
       )}
 
       <div data-tour-step="dashboard-widgets">
-        <KeyMetrics stats={stats} predictiveAlertCount={predictiveAlertCount} />
+        <KeyMetrics
+          stats={stats}
+          predictiveAlertCount={predictiveAlertCount}
+          jurisdictionsActive={jurisdictionsActive}
+          frameworksMapped={frameworksMapped}
+          micaReadiness={micaReadiness}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-compliance">
+        <div className="lg:col-span-2">
+          <MissionControlCard />
+        </div>
         <div className="lg:col-span-3">
           <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3" data-tour-step="dashboard-actions">
+          <SmartRecommendations />
         </div>
         <div className="lg:col-span-2 space-y-6">
           <ProgressMilestone
@@ -1013,15 +1121,6 @@ export default function Dashboard() {
             getPhaseProgress={getPhaseProgress}
           />
           <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="lg:col-span-3" data-tour-step="dashboard-actions">
-          <AutomatedFeedCard />
-        </div>
-        <div className="lg:col-span-2">
-          <MissionControlCard />
         </div>
       </div>
 

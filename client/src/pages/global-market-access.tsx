@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import {
   Globe2,
   Network,
@@ -507,15 +507,33 @@ function WhereDoYouOperate({ onNavigateTab, onSelectPathway }: {
               </div>
             )}
 
-            <Button
-              className="w-full"
-              onClick={() => onNavigateTab("mesh")}
-              data-testid="button-explore-full-mesh"
-            >
-              <Network className="h-4 w-4 mr-2" />
-              Explore Full Jurisdiction Mesh
-              <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
+            {selectedIds.length > 0 ? (
+              <div className="flex gap-2">
+                <Link href="/compliance-autopilot" className="flex-1">
+                  <Button className="w-full" data-testid="button-build-readiness-plan">
+                    <Zap className="h-4 w-4 mr-2" />
+                    Build My Readiness Plan
+                  </Button>
+                </Link>
+                <Button
+                  variant="outline"
+                  onClick={() => onNavigateTab("mesh")}
+                  data-testid="button-explore-full-mesh"
+                >
+                  <Network className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                className="w-full"
+                onClick={() => onNavigateTab("mesh")}
+                data-testid="button-explore-full-mesh"
+              >
+                <Network className="h-4 w-4 mr-2" />
+                Explore Full Jurisdiction Mesh
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            )}
           </div>
         )}
       </CardContent>

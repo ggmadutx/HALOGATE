@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { Link } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -176,6 +177,58 @@ export default function CrossBorderBridge() {
               <p className="text-lg font-bold text-amber-600">{summary.gapCount}</p>
             </div>
           </div>
+
+          {(summary.conflictingCount > 0 || summary.gapCount > 0) && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3" data-testid="card-action-plan">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    <h3 className="font-semibold text-sm">
+                      {summary.conflictingCount + summary.gapCount} items need remediation before you can operate in {target === "EU" ? "the EU" : target}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Address conflicts first — they block authorization. Gaps can run in parallel.</p>
+                </div>
+                <Link href="/compliance-autopilot">
+                  <Button size="sm" className="shrink-0" data-testid="button-create-action-plan">
+                    <Zap className="h-3.5 w-3.5 mr-1.5" />
+                    Open Remediation Plan
+                  </Button>
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {summary.conflictingCount > 0 && (
+                  <div
+                    className="rounded-lg border border-red-500/20 bg-red-500/5 p-2.5 cursor-pointer hover:bg-red-500/10 transition-colors"
+                    onClick={() => setFilter("conflicting")}
+                  >
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <XCircle className="h-3.5 w-3.5 text-red-500" />
+                      <span className="text-xs font-semibold text-red-600">{summary.conflictingCount} Conflicts — fix first</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Directly block authorization. Must be resolved before submission.</p>
+                  </div>
+                )}
+                {summary.gapCount > 0 && (
+                  <div
+                    className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 cursor-pointer hover:bg-amber-500/10 transition-colors"
+                    onClick={() => setFilter("gap")}
+                  >
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <HelpCircle className="h-3.5 w-3.5 text-amber-500" />
+                      <span className="text-xs font-semibold text-amber-600">{summary.gapCount} Gaps — build in parallel</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">New controls needed. Can run alongside conflict remediation.</p>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground pt-1 border-t border-amber-500/20">
+                <FileCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                <span><strong className="text-foreground">{summary.equivalentCount + summary.overlappingCount} controls transfer</strong> — evidence from your {source} compliance work is reusable in {target === "EU" ? "the EU" : target}.</span>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
