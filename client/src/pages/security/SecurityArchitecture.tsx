@@ -141,19 +141,19 @@ const complianceTimeline = [
  {
  framework: "SOC 2 Type II",
  status: "Architected",
- target: "Audit Planned Q3 2026",
+ target: "Audit Planned Q3 2027",
  icon: Shield,
  color: "text-blue-600 dark:text-blue-400 bg-blue-500/10"},
  {
  framework: "ISO 27001",
  status: "Self-Assessment Complete",
- target: "Stage 1 Audit Q4 2026",
+ target: "Stage 1 Audit Q4 2027",
  icon: FileCheck,
  color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"},
  {
  framework: "ISO 27701",
  status: "Privacy Controls Mapped",
- target: "Joint Audit Q4 2026",
+ target: "Joint Audit Q4 2027",
  icon: Lock,
  color: "text-violet-600 dark:text-violet-400 bg-violet-500/10"},
  {
@@ -165,7 +165,7 @@ const complianceTimeline = [
  {
  framework: "CSA STAR Level 1",
  status: "Listed",
- target: "Achieved March 2026",
+ target: "Achieved March 2027",
  icon: ShieldCheck,
  color: "text-amber-600 dark:text-amber-400 bg-amber-500/10"},
 ];
