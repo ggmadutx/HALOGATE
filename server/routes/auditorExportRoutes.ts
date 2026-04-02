@@ -5,8 +5,9 @@
  * formatted for major audit firms (Deloitte, PwC, EY, KPMG)
  */
 
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import { z } from "zod";
+import crypto from "crypto";
 import { logger } from "../logger";
 import {
   auditorExportService,
@@ -14,8 +15,53 @@ import {
   type DateRange,
 } from "../services/auditorExportService";
 import { asyncHandler } from "../asyncHandler";
+import { auditLogger } from "../logging/auditLogger";
 
 const router = express.Router();
+
+// Roles permitted to create / download audit export packages.
+const EXPORT_ALLOWED_ROLES = ["owner", "compliance_officer", "auditor"];
+
+function requireExportRole(req: Request, res: Response, next: NextFunction) {
+  const user = req.user as any;
+  if (!user) return res.status(401).json({ success: false, error: "Authentication required" });
+  if (!EXPORT_ALLOWED_ROLES.includes(user.role)) {
+    auditLogger.warn("AUDITOR_EXPORT_ACCESS_DENIED", {
+      action: "auditor_export_access_denied",
+      resourceType: "audit_export",
+      userId: String(user.id || user.userId || ""),
+      ipAddress: req.ip,
+      details: { role: user.role, path: req.path },
+    });
+    return res.status(403).json({ success: false, error: "Insufficient permissions to access audit exports" });
+  }
+  next();
+}
+
+// Derive a signing key from SESSION_SECRET so tokens survive restarts.
+const TOKEN_SECRET = process.env.SESSION_SECRET || process.env.DATABASE_URL || "halogate-auditor-token-secret";
+
+function signAuditorToken(payload: object): string {
+  const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto.createHmac("sha256", TOKEN_SECRET).update(data).digest("base64url");
+  return `${data}.${sig}`;
+}
+
+function verifyAuditorToken(token: string): { valid: boolean; payload?: any; error?: string } {
+  try {
+    const [data, sig] = token.split(".");
+    if (!data || !sig) return { valid: false, error: "Malformed token" };
+    const expected = crypto.createHmac("sha256", TOKEN_SECRET).update(data).digest("base64url");
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+      return { valid: false, error: "Invalid token signature" };
+    }
+    const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf-8"));
+    if (Date.now() > payload.expiresAt) return { valid: false, error: "Token expired" };
+    return { valid: true, payload };
+  } catch {
+    return { valid: false, error: "Token parse error" };
+  }
+}
 
 const auditorIdSchema = z.enum(["deloitte", "pwc", "ey", "kpmg"]);
 
@@ -102,7 +148,7 @@ router.get("/auditors/:auditorId/requirements", asyncHandler(async (req: Request
   }
 }));
 
-router.post("/package", asyncHandler(async (req: Request, res: Response) => {
+router.post("/package", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -186,8 +232,9 @@ router.get("/package/:id/status", asyncHandler(async (req: Request, res: Respons
   }
 }));
 
-router.get("/package/:id/download", asyncHandler(async (req: Request, res: Response) => {
+router.get("/package/:id/download", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
   try {
+    const user = req.user as any;
     const jobId = req.params.id;
     const job = auditorExportService.getJobStatus(jobId);
 
@@ -215,6 +262,27 @@ router.get("/package/:id/download", asyncHandler(async (req: Request, res: Respo
     res.setHeader("X-Auditor", job.auditorId);
     res.setHeader("X-Framework", job.frameworkId);
 
+    // Audit trail: log every package download with full attribution.
+    auditLogger.log("AUDIT_PACKAGE_DOWNLOADED", {
+      action: "audit_package_downloaded",
+      resourceType: "audit_export",
+      resourceId: jobId,
+      userId: String(user?.id || user?.userId || ""),
+      userName: user?.email || user?.username || "",
+      orgProfileId: Number(job.orgId) || undefined,
+      ipAddress: req.ip,
+      userAgent: req.headers["user-agent"],
+      details: {
+        auditorId: job.auditorId,
+        frameworkId: job.frameworkId,
+        filename,
+        dateRange: {
+          start: job.dateRange.startDate.toISOString(),
+          end: job.dateRange.endDate.toISOString(),
+        },
+      },
+    });
+
     archive.pipe(res);
     archive.finalize();
 
@@ -234,6 +302,103 @@ router.get("/package/:id/download", asyncHandler(async (req: Request, res: Respo
       res.status(500).json({ success: false, error: "Failed to download package" });
     }
   }
+}));
+
+// Generate a time-limited, signed token for external auditor access to a specific package.
+// Owner/compliance_officer creates the token; the external auditor uses it to download
+// without needing a Halogate account.
+router.post("/package/:id/access-token", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  const jobId = req.params.id;
+  const job = auditorExportService.getJobStatus(jobId);
+
+  if (!job) return res.status(404).json({ success: false, error: "Export job not found" });
+  if (job.status !== "completed") {
+    return res.status(400).json({ success: false, error: "Package must be completed before sharing" });
+  }
+
+  const { auditorFirm, auditorName, expiryHours = 72 } = req.body;
+  if (!auditorFirm || !auditorName) {
+    return res.status(400).json({ success: false, error: "auditorFirm and auditorName are required" });
+  }
+
+  const payload = {
+    jobId,
+    orgId: job.orgId,
+    auditorFirm: String(auditorFirm).slice(0, 100),
+    auditorName: String(auditorName).slice(0, 100),
+    expiresAt: Date.now() + Math.min(Number(expiryHours), 168) * 60 * 60 * 1000, // max 7 days
+  };
+
+  const token = signAuditorToken(payload);
+
+  auditLogger.log("AUDITOR_TOKEN_ISSUED", {
+    action: "auditor_access_token_issued",
+    resourceType: "audit_export",
+    resourceId: jobId,
+    userId: String(user?.id || user?.userId || ""),
+    userName: user?.email || "",
+    orgProfileId: Number(job.orgId) || undefined,
+    ipAddress: req.ip,
+    details: {
+      auditorFirm: payload.auditorFirm,
+      auditorName: payload.auditorName,
+      expiresAt: new Date(payload.expiresAt).toISOString(),
+    },
+  });
+
+  res.json({
+    success: true,
+    token,
+    expiresAt: new Date(payload.expiresAt).toISOString(),
+    downloadUrl: `/api/auditor-exports/shared/${token}`,
+    instructions: `Share this URL with ${auditorName} at ${auditorFirm}. It expires in ${expiryHours} hours and does not require a Halogate account.`,
+  });
+}));
+
+// Public token-gated download — no Halogate account required, but token must be valid.
+router.get("/shared/:token", asyncHandler(async (req: Request, res: Response) => {
+  const { valid, payload, error } = verifyAuditorToken(req.params.token);
+
+  if (!valid) {
+    return res.status(401).json({ success: false, error: error || "Invalid or expired access token" });
+  }
+
+  const job = auditorExportService.getJobStatus(payload.jobId);
+  if (!job || job.status !== "completed") {
+    return res.status(404).json({ success: false, error: "Package not found or not ready" });
+  }
+
+  const archive = await auditorExportService.generatePackageStream(payload.jobId);
+  if (!archive) {
+    return res.status(500).json({ success: false, error: "Failed to generate package" });
+  }
+
+  const filename = `halogate-audit-${job.auditorId}-${job.frameworkId}.zip`;
+  res.setHeader("Content-Type", "application/zip");
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+
+  auditLogger.log("AUDITOR_SHARED_DOWNLOAD", {
+    action: "auditor_shared_package_downloaded",
+    resourceType: "audit_export",
+    resourceId: payload.jobId,
+    ipAddress: req.ip,
+    userAgent: req.headers["user-agent"],
+    details: {
+      auditorFirm: payload.auditorFirm,
+      auditorName: payload.auditorName,
+      auditorId: job.auditorId,
+      frameworkId: job.frameworkId,
+    },
+  });
+
+  archive.pipe(res);
+  archive.finalize();
+
+  archive.on("error", (err) => {
+    logger.error("[AuditorExportRoutes] Shared archive error:", err);
+    if (!res.headersSent) res.status(500).end();
+  });
 }));
 
 router.get("/package/:id", asyncHandler(async (req: Request, res: Response) => {

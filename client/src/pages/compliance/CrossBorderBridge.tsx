@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Link } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   Globe, ArrowRight, CheckCircle2, AlertTriangle, XCircle, HelpCircle,
   ChevronDown, ChevronUp, Shield, FileCheck, Layers, Zap, Link2,
-  Workflow, Map
+  Workflow, Map, Copy, Check
 } from "lucide-react";
 import {
   getCorridorMappings, getCorridorSummary,
@@ -19,6 +19,7 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLifecycle";
 import { GapAnalysisDashboard } from "@/components/compliance/GapAnalysisDashboard";
 import { AuditorProofEngine } from "@/components/compliance/AuditorProofEngine";
+import { useBridge } from "@/hooks/useBridge";
 
 const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle", "audit-package"] as const;
 
@@ -43,10 +44,12 @@ export default function CrossBorderBridge() {
   const [activeTab, handleTabChange] = useTabUrl(
     "/cross-border-bridge", "control-mappings", VALID_TABS
   );
-  const [source, setSource] = useState<Region>("EU");
-  const [target, setTarget] = useState<Region>("Africa");
+  const { state: bridgeState } = useBridge();
+  const [source, setSource] = useState<Region>(() => bridgeState.sourceCountry?.region ?? "Africa");
+  const [target, setTarget] = useState<Region>(() => bridgeState.targetCountry?.region ?? "EU");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "equivalent" | "overlapping" | "conflicting" | "gap">("all");
+  const [reportCopied, setReportCopied] = useState(false);
 
   const summary = useMemo(() => getCorridorSummary(source, target), [source, target]);
   const mappings = useMemo(() => {
@@ -59,15 +62,66 @@ export default function CrossBorderBridge() {
     setTarget(source);
   };
 
+  const handleCopyReport = useCallback(() => {
+    const allMappings = getCorridorMappings(source, target);
+    const conflicts = allMappings.filter(m => m.relationship === "conflicting");
+    const gaps = allMappings.filter(m => m.relationship === "gap");
+    const equiv = allMappings.filter(m => m.relationship === "equivalent");
+
+    const conflictLines = conflicts.map(m => `  • ${m.controlName} — ${m.conflictDetail ?? m.bridgeNote}`).join("\n");
+    const gapLines = gaps.map(m => `  • ${m.controlName} (${m.targetRef}) — ${m.bridgeNote}`).join("\n");
+    const equivLines = equiv.map(m => `  • ${m.controlName}: ${m.sourceFramework} ${m.sourceRef} → ${m.targetFramework} ${m.targetRef}`).join("\n");
+
+    const report = [
+      `Halogate Cross-Border Gap Report — ${source} → ${target} Corridor`,
+      `Generated: ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`,
+      "",
+      `SUMMARY`,
+      `  Total mappings: ${allMappings.length}`,
+      `  Transferable controls: ${summary.equivalentCount + summary.overlappingCount}`,
+      `  Conflicts (fix first): ${summary.conflictingCount}`,
+      `  Gaps (build new): ${summary.gapCount}`,
+      `  Est. remediation: ${summary.estimatedWeeks} weeks`,
+      "",
+      conflicts.length > 0 ? `CONFLICTS — must resolve before authorization\n${conflictLines}` : null,
+      gaps.length > 0 ? `GAPS — new controls required\n${gapLines}` : null,
+      equiv.length > 0 ? `TRANSFERABLE CONTROLS — evidence reusable\n${equivLines}` : null,
+      "",
+      `Source: halogate.io | Africa–EU Cross-Border Compliance Intelligence`,
+    ].filter(Boolean).join("\n");
+
+    navigator.clipboard.writeText(report).then(() => {
+      setReportCopied(true);
+      setTimeout(() => setReportCopied(false), 2500);
+    });
+  }, [source, target, summary]);
+
   return (
     <div className="p-6 space-y-6" data-testid="page-cross-border-bridge">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight" data-testid="title-cross-border-bridge">
-          Cross-Border Market Access Engine
-        </h1>
-        <p className="text-muted-foreground mt-1" data-testid="description-cross-border-bridge">
-          The Infrastructure of Trust — automated compliance bridge from onboarding to audit-ready across the US-Africa-EU corridor
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight" data-testid="title-cross-border-bridge">
+            Cross-Border Market Access Engine
+          </h1>
+          <p className="text-muted-foreground mt-1" data-testid="description-cross-border-bridge">
+            Map your Africa compliance to MiCA and GDPR — see exactly what transfers and what still needs work.
+          </p>
+          {bridgeState.isActive && bridgeState.sourceCountry && bridgeState.targetCountry && (
+            <p className="text-xs text-primary mt-1">
+              Showing corridor for {bridgeState.sourceCountry.name} → {bridgeState.targetCountry.name}
+            </p>
+          )}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleCopyReport}
+          className="shrink-0 mt-1"
+          data-testid="button-copy-gap-report"
+        >
+          {reportCopied ? <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 mr-1.5" />}
+          {reportCopied ? "Copied!" : "Copy gap report"}
+        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>

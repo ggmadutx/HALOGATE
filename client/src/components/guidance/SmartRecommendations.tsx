@@ -161,10 +161,22 @@ export function SmartRecommendations() {
         )}
 
         {activeRecommendations.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <CheckCircle2 className="w-12 h-12 mx-auto mb-4 text-green-500 opacity-50" />
-            <p className="font-medium">All caught up!</p>
-            <p className="text-sm mt-2">No pending recommendations at this time.</p>
+          <div className="space-y-3 py-2">
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider px-1">Start here</p>
+            {[
+              { label: "Run your Africa–EU gap analysis", desc: "See which of your existing controls transfer to MiCA and GDPR", href: "/cross-border-bridge", priority: "critical" },
+              { label: "Set your target jurisdictions", desc: "Select where you operate — we'll generate applicable frameworks", href: "/global-market-access", priority: "high" },
+              { label: "Take the MiCA readiness assessment", desc: "Get a scored report on your EU crypto authorization readiness", href: "/mica-assessment", priority: "high" },
+            ].map((item) => (
+              <a key={item.href} href={item.href} className="flex items-start gap-3 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/60 p-3 transition-colors group">
+                <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${item.priority === "critical" ? "bg-red-500" : "bg-amber-500"}`} />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium group-hover:text-primary transition-colors">{item.label}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.desc}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+              </a>
+            ))}
           </div>
         ) : (
           <AnimatePresence mode="popLayout">

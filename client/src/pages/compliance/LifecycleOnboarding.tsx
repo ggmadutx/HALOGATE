@@ -888,8 +888,8 @@ export default function LifecycleOnboarding() {
  clearOnboardingSession();
  toast({
  title: "Express Setup Complete",
- description: "1,390 controls seeded, 270 templates ready"});
- navigate("/lifecycle");
+ description: "Profile created — run your first Africa–EU bridge to see your gaps."});
+ navigate("/cross-border-bridge");
  },
  onError: (error: Error) => {
  toast({

@@ -43,7 +43,7 @@ export interface ControlMapping {
   targetFramework: string;
   targetControlId: string;
   targetControlName: string;
-  mappingStrength: 'full' | 'partial' | 'related';
+  mappingStrength: 'full' | 'partial' | 'related' | 'conflict' | 'gap';
   notes?: string;
 }
 
@@ -972,6 +972,151 @@ export const CONTROL_MAPPINGS: ControlMapping[] = [
     targetControlName: 'Notification of data breach',
     mappingStrength: 'full',
     notes: 'Both require 72-hour notification; enables unified Africa breach workflow'
+  },
+
+  // ── Africa → MiCA: VASP Authorization ─────────────────────────────────────
+  // NG-SEC VASP Rules 2024 vs MiCA Title III/V (CASPs)
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.3',
+    sourceControlName: 'VASP registration and authorization',
+    targetFramework: 'mica',
+    targetControlId: 'Art.59',
+    targetControlName: 'Authorisation of crypto-asset service providers',
+    mappingStrength: 'partial',
+    notes: 'NG-SEC ARIP registration establishes regulatory track record but does not passport into EU; MiCA Art.59 authorization is required separately and grants single EU licence'
+  },
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.8',
+    sourceControlName: 'Custody and segregation of client assets',
+    targetFramework: 'mica',
+    targetControlId: 'Art.70',
+    targetControlName: 'Safekeeping of clients\' crypto-assets',
+    mappingStrength: 'full',
+    notes: 'Both frameworks require strict custody segregation and prohibition of use of client assets; evidence of NG-SEC custody controls transfers directly to MiCA Art.70 compliance'
+  },
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.5',
+    sourceControlName: 'AML/CFT program per NFIU requirements',
+    targetFramework: 'mica',
+    targetControlId: 'Art.72',
+    targetControlName: 'Prevention of market abuse',
+    mappingStrength: 'partial',
+    notes: 'NFIU AML controls partially satisfy MiCA market abuse obligations; MiCA Art.72 adds specific crypto market manipulation prohibitions beyond standard AML'
+  },
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.9',
+    sourceControlName: 'Monthly regulatory reporting to SEC',
+    targetFramework: 'mica',
+    targetControlId: 'Art.56',
+    targetControlName: 'Ongoing supervisory reporting requirements',
+    mappingStrength: 'partial',
+    notes: 'NG-SEC monthly reporting cadence aligns structurally; MiCA Art.56 requires additional data fields (client asset values, incident reports, significant changes)'
+  },
+
+  // ── Africa → MiCA: Capital Requirements CONFLICT ───────────────────────────
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.4',
+    sourceControlName: 'Minimum capital (NGN 500M)',
+    targetFramework: 'mica',
+    targetControlId: 'Art.67',
+    targetControlName: 'Own funds requirements (€150k–€750k)',
+    mappingStrength: 'conflict',
+    notes: 'CONFLICT: NG-SEC capital of NGN 500M (~€310k at current rates) may exceed MiCA minimums but is denominated in a non-EU currency and does not satisfy MiCA\'s own-funds format requirements. Must restate capital in EUR using eligible capital instruments under CRR/MiCA Annex I'
+  },
+
+  // ── Africa → MiCA: Whitepaper disclosure GAP ──────────────────────────────
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.GAP-1',
+    sourceControlName: 'Crypto-asset whitepaper disclosure',
+    targetFramework: 'mica',
+    targetControlId: 'Art.6',
+    targetControlName: 'Obligation to publish a crypto-asset white paper',
+    mappingStrength: 'gap',
+    notes: 'GAP: NG-SEC ARIP has no equivalent whitepaper requirement. MiCA Art.6 mandates a detailed whitepaper including rights, obligations, technology description, risk factors, and liability statement. Full new document required'
+  },
+
+  // ── Africa → MiCA: Data Protection (Art.88) ───────────────────────────────
+  {
+    sourceFramework: 'ng-ndpa',
+    sourceControlId: 'S.25',
+    sourceControlName: 'Lawful basis for processing personal data',
+    targetFramework: 'mica',
+    targetControlId: 'Art.88',
+    targetControlName: 'Protection of personal data (GDPR compliance)',
+    mappingStrength: 'partial',
+    notes: 'MiCA Art.88 requires CASPs to comply with GDPR. NDPA S.25 lawful basis mirrors GDPR Art.6 and provides a strong foundation; gap is the formal GDPR adequacy status — Nigeria does not have EU adequacy, requiring Standard Contractual Clauses for any data transferred to the EU'
+  },
+  {
+    sourceFramework: 'ng-ndpa',
+    sourceControlId: 'S.43',
+    sourceControlName: 'Cross-border data transfer restrictions',
+    targetFramework: 'mica',
+    targetControlId: 'Art.88',
+    targetControlName: 'Protection of personal data (GDPR compliance)',
+    mappingStrength: 'conflict',
+    notes: 'CONFLICT: NDPA S.43 restricts transfer of Nigerian personal data outside Nigeria without NDPC approval. MiCA Art.88 via GDPR requires that EU resident data be protected under GDPR when processed by the CASP. Operating under both regimes simultaneously requires a data flow architecture that satisfies both regulators — data localisation obligations may clash'
+  },
+  {
+    sourceFramework: 'za-popia',
+    sourceControlId: 'S.72',
+    sourceControlName: 'Cross-border data transfer restriction',
+    targetFramework: 'mica',
+    targetControlId: 'Art.88',
+    targetControlName: 'Protection of personal data (GDPR compliance)',
+    mappingStrength: 'partial',
+    notes: 'POPIA S.72 restricts transfer of SA personal data to countries without adequate protection. GDPR\'s adequacy framework and SCCs satisfy POPIA S.72 — transfers to the EU are permissible. Operationally compatible but requires explicit transfer mechanism documentation'
+  },
+
+  // ── Africa → MiCA: AML/Travel Rule ────────────────────────────────────────
+  {
+    sourceFramework: 'ng-sec-vasp',
+    sourceControlId: 'ARIP.5.2',
+    sourceControlName: 'Know Your Customer (KYC) obligations',
+    targetFramework: 'mica',
+    targetControlId: 'Art.68',
+    targetControlName: 'Complaints handling procedure',
+    mappingStrength: 'related',
+    notes: 'KYC infrastructure built for NG-SEC supports MiCA Art.68 client onboarding and complaints procedures; reusable with EU-specific enhancements'
+  },
+
+  // ── ZA-FSCA → MiCA ─────────────────────────────────────────────────────────
+  {
+    sourceFramework: 'za-fsca',
+    sourceControlId: 'FSCA.Dec.2022',
+    sourceControlName: 'CASP declaration and registration',
+    targetFramework: 'mica',
+    targetControlId: 'Art.59',
+    targetControlName: 'Authorisation of crypto-asset service providers',
+    mappingStrength: 'partial',
+    notes: 'ZA FSCA CASP declaration demonstrates regulated status and compliance track record; MiCA Art.59 authorisation is separate and does not recognise ZA FSCA status as equivalent — new EU authorisation required'
+  },
+  {
+    sourceFramework: 'za-fsca',
+    sourceControlId: 'FSCA.AML.1',
+    sourceControlName: 'AML/CFT obligations under FIC Act',
+    targetFramework: 'mica',
+    targetControlId: 'Art.72',
+    targetControlName: 'Prevention of market abuse',
+    mappingStrength: 'partial',
+    notes: 'South Africa\'s FIC Act AML controls are FATF-compliant and partially satisfy MiCA market abuse requirements; specific MiCA prohibitions on insider trading in crypto assets require additional policy coverage'
+  },
+
+  // ── MiCA → Africa: Third-Country Regime GAP ────────────────────────────────
+  {
+    sourceFramework: 'mica',
+    sourceControlId: 'Art.60',
+    sourceControlName: 'Provision of services by third-country CASPs',
+    targetFramework: 'ng-sec-vasp',
+    targetControlId: 'TC.GAP-1',
+    targetControlName: 'Third-country CASP passporting',
+    mappingStrength: 'gap',
+    notes: 'GAP: MiCA Art.60 limits third-country CASPs to serving EU professional clients only without an EU entity; NG-SEC VASP registration provides no EU passporting rights. Nigerian CASPs wishing to serve EU retail clients must establish an EU legal entity and obtain full MiCA authorisation'
   }
 ];
 

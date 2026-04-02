@@ -6,17 +6,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { 
-  ChevronRight, 
-  ChevronLeft, 
-  Download, 
-  Shield, 
-  CheckCircle, 
-  AlertTriangle, 
-  XCircle, 
+import {
+  ChevronRight,
+  ChevronLeft,
+  Download,
+  Shield,
+  CheckCircle,
+  AlertTriangle,
+  XCircle,
   ArrowRight,
   RefreshCcw,
-  Check
+  Check,
+  Copy
 } from "lucide-react";
 import { 
   ASSESSMENT_QUESTIONS, 
@@ -36,6 +37,7 @@ export default function MicaAssessment() {
   const [entityType, setEntityType] = useState<EntityType>(null);
   const [answers, setAnswers] = useState<Record<number, string | string[]>>({});
   const [result, setResult] = useState<AssessmentResult | null>(null);
+  const [scoreCopied, setScoreCopied] = useState(false);
 
   // Keyboard navigation
   useEffect(() => {
@@ -633,11 +635,29 @@ export default function MicaAssessment() {
               size="lg"
               variant="outline"
               className="h-14 px-8 text-lg border-white/10 bg-white/5"
+              onClick={() => {
+                const topGaps = result.gaps.slice(0, 3).map(g => `• ${g.description} (${g.micaReference})`).join("\n");
+                const tierLabel = TIER_CONFIG[result.tier]?.label ?? result.tier;
+                const text = `MiCA Readiness Assessment — ${companyName || "My Company"}\nScore: ${result.overall}% (${tierLabel})\n\nTop gaps to fix:\n${topGaps || "None identified"}\n\nAssessed via Halogate: https://halogate.io/mica-assessment`;
+                navigator.clipboard.writeText(text).then(() => {
+                  setScoreCopied(true);
+                  setTimeout(() => setScoreCopied(false), 2500);
+                });
+              }}
+              data-testid="button-copy-score"
+            >
+              {scoreCopied ? <Check className="mr-2 h-5 w-5 text-teal-400" /> : <Copy className="mr-2 h-5 w-5" />}
+              {scoreCopied ? "Copied!" : "Copy score summary"}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-14 px-8 text-lg border-white/10 bg-white/5"
               onClick={() => window.print()}
               data-testid="button-download-scorecard"
             >
               <Download className="mr-2 h-5 w-5" />
-              Download Scorecard
+              Download PDF
             </Button>
           </div>
           <p className="mt-6 text-sm text-gray-500">

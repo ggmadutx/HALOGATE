@@ -268,8 +268,14 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   }, [favorites, allItems]);
 
   const isItemVisible = (item: NavItem) => {
-    if (!item.advanced) return true;
-    return showAllFeatures || favorites.includes(item.id);
+    if (showAllFeatures) return true;
+    if (item.advanced && !favorites.includes(item.id)) return false;
+    // When a bridge corridor is active, filter items to corridor-relevant ones
+    // Favorites always remain visible regardless of corridor
+    if (bridgeState.isActive && relevantSidebarIds.size > 0 && !favorites.includes(item.id)) {
+      return relevantSidebarIds.has(item.id);
+    }
+    return true;
   };
 
   const searchResults = useMemo(() => {
@@ -480,13 +486,19 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
                     >
                       {showAllFeatures ? (
                         <><EyeOff className="h-3 w-3" /> Focused view</>
+                      ) : bridgeState.isActive ? (
+                        <><Eye className="h-3 w-3" /> <span className="text-teal-500">Filtered to corridor</span></>
                       ) : (
                         <><Eye className="h-3 w-3" /> Show all</>
                       )}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="right">
-                    {showAllFeatures ? "Show only features relevant to your archetype" : "Show all platform features"}
+                    {showAllFeatures
+                      ? "Show only features relevant to your corridor"
+                      : bridgeState.isActive
+                      ? `Showing tools for ${corridorLabel} — click to see all`
+                      : "Show all platform features"}
                   </TooltipContent>
                 </Tooltip>
                 {selectedArchetype && (

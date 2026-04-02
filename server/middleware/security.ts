@@ -150,8 +150,13 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   }
 
-  // HSTS - only set if not already present (Replit's edge proxy adds its own)
-  if (!isDev && !res.getHeader('Strict-Transport-Security')) {
+  // HSTS — only set when NOT behind Replit's edge proxy.
+  // Replit adds its own HSTS header at the infrastructure layer after the response
+  // leaves Express, so res.getHeader() can't detect it and both get sent, causing
+  // a duplicate-header warning. Let the proxy own it on Replit; set it ourselves
+  // only on self-hosted / custom-domain deployments.
+  const behindReplitProxy = !!process.env.REPLIT_DEPLOYMENT || !!process.env.REPL_ID;
+  if (!isDev && !behindReplitProxy) {
     res.setHeader(
       'Strict-Transport-Security',
       'max-age=31536000; includeSubDomains; preload'

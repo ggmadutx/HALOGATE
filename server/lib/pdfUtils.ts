@@ -346,11 +346,24 @@ export function drawFooters(ctx: PdfContext) {
 }
 
 export function finalizePdf(ctx: PdfContext) {
-  drawFooters(ctx);
+  // drawFooters iterates over buffered pages — wrap so a rendering error
+  // never prevents doc.end() from firing (which would leave the promise hanging).
+  try {
+    drawFooters(ctx);
+    const range = ctx.doc.bufferedPageRange();
+    if (range.count > 0) {
+      ctx.doc.switchToPage(range.start + range.count - 1);
+    }
+  } catch (_err) {
+    // Footer rendering failed — continue to finalize so the promise resolves.
+  }
 
-  const range = ctx.doc.bufferedPageRange();
-  ctx.doc.switchToPage(range.start + range.count - 1);
-  ctx.doc.flushPages();
+  try {
+    ctx.doc.flushPages();
+  } catch (_err) {
+    // flushPages can throw on empty documents — ignore.
+  }
+
   ctx.doc.end();
 }
 

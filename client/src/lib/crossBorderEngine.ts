@@ -365,11 +365,11 @@ export function getSovereigntyZonesForRegion(region: Region): SovereigntyZone[] 
 }
 
 const MAPPING_STRENGTH_TO_RELATIONSHIP: Record<string, ControlMapping["relationship"]> = {
-  full: "equivalent", partial: "overlapping", related: "gap",
+  full: "equivalent", partial: "overlapping", related: "overlapping", conflict: "conflicting", gap: "gap",
 };
 
 const STRENGTH_TO_VALIDATION: Record<string, LogicTrace["validation"]> = {
-  full: "High Confidence", partial: "Medium Confidence", related: "Low Confidence",
+  full: "High Confidence", partial: "Medium Confidence", related: "Low Confidence", conflict: "Manual Review Required", gap: "Manual Review Required",
 };
 
 function buildLogicTrace(m: RegControlMapping): LogicTrace {
@@ -407,6 +407,7 @@ function buildControlMappingsFromSSOT(): ControlMapping[] {
       targetFramework: targetJurisdiction,
       targetRef: m.targetControlId,
       relationship,
+      conflictDetail: m.mappingStrength === "conflict" ? m.notes : undefined,
       bridgeNote: m.notes ?? `${m.sourceControlName} maps from ${sourceJurisdiction} to ${targetJurisdiction} with ${m.mappingStrength} alignment.`,
       evidenceReusable: m.mappingStrength === "full" || m.mappingStrength === "partial",
       logicTrace: buildLogicTrace(m),

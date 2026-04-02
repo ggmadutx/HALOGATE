@@ -106,6 +106,20 @@ export default function Login() {
  orgProfileId?: string;
  } | null>(null);
  const [error, setError] = useState("");
+
+ // Persist URL params to sessionStorage so post-login redirect works.
+ // Handles ?next=/compliance-autopilot&mica_score=62&mica_tier=on-track
+ // from MiCA Assessment CTA and similar entry points.
+ useEffect(() => {
+ const params = new URLSearchParams(window.location.search);
+ const next = params.get("next");
+ if (next) sessionStorage.setItem("halogate_return_to", next);
+ const micaScore = params.get("mica_score");
+ const micaTier = params.get("mica_tier");
+ if (micaScore) sessionStorage.setItem("halogate_mica_score", micaScore);
+ if (micaTier) sessionStorage.setItem("halogate_mica_tier", micaTier);
+ }, []);
+
  const returnTo = sessionStorage.getItem("halogate_return_to");
 
  useEffect(() => {
@@ -245,7 +259,13 @@ export default function Login() {
  src="/images/halogate-logo.jpg" 
  alt="Halogate logo" 
  className="w-full h-full object-cover relative z-10"
- /> </div> <h1 className="text-3xl font-bold text-white mb-2">Sign in to Halogate</h1> <p className="text-[#A0B1C0]">Choose your authentication method below</p> </div> <Card className="bg-[#0D1117]/80 backdrop-blur-xl border-[#2D3F54] shadow-2xl shadow-[#64FFDA]/5"> <CardContent className="pt-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full"> <TabsList className="grid w-full grid-cols-4 bg-[#1A2332] border border-[#2D3F54] p-1 mb-6"> <TabsTrigger 
+ /> </div> <h1 className="text-3xl font-bold text-white mb-2">Sign in to Halogate</h1> <p className="text-[#A0B1C0]">{returnTo ? "Sign in to continue — your results are saved." : "Choose your authentication method below"}</p> </div>
+ {returnTo && sessionStorage.getItem("halogate_mica_score") && (
+ <div className="mb-6 rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm text-center text-teal-300">
+ Your MiCA score (<strong className="text-white">{sessionStorage.getItem("halogate_mica_score")}%</strong>) is saved — sign in to load your remediation plan.
+ </div>
+ )}
+ <Card className="bg-[#0D1117]/80 backdrop-blur-xl border-[#2D3F54] shadow-2xl shadow-[#64FFDA]/5"> <CardContent className="pt-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full"> <TabsList className="grid w-full grid-cols-4 bg-[#1A2332] border border-[#2D3F54] p-1 mb-6"> <TabsTrigger 
  value="standard" 
  data-testid="tab-standard"
  className="text-xs data-[state=active]:bg-[#64FFDA]/10 data-[state=active]:text-[#64FFDA] text-[#A0B1C0]"

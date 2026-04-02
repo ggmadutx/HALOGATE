@@ -481,7 +481,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     icon: Globe,
     getColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "text-teal-500" : "text-muted-foreground",
     getBgColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "bg-teal-500/10" : "bg-muted",
-    getTrend: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "active markets" : "None mapped yet",
+    getTrend: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "active markets" : "→ Map jurisdictions",
   },
   {
     id: "frameworks-mapped",
@@ -491,7 +491,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     icon: Blocks,
     getColor: () => "text-violet-500",
     getBgColor: () => "bg-violet-500/10",
-    getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "None yet",
+    getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "→ Run bridge",
   },
   {
     id: "mica-readiness",
@@ -507,7 +507,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
       const r = extras?.micaReadiness ?? 0;
       return r >= 80 ? "bg-emerald-500/10" : r >= 50 ? "bg-amber-500/10" : "bg-red-500/10";
     },
-    getTrend: () => "readiness",
+    getTrend: (_, extras) => (extras?.micaReadiness ?? 0) > 0 ? "readiness" : "→ Take assessment",
   },
 ];
 
@@ -1006,7 +1006,7 @@ export default function Dashboard() {
 
   const corridorStatus = useMemo(() => {
     if (readinessPaths.length === 0) {
-      return "Map your jurisdictions to start your EU market readiness roadmap.";
+      return "Run the Africa–EU bridge to see which of your controls transfer to MiCA and GDPR.";
     }
     const openPaths = readinessPaths.filter(p => p.stage !== "ready").length;
     const micaPath = readinessPaths.find(p => p.frameworkId?.toUpperCase().includes("MICA"));
