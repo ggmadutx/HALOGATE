@@ -83,15 +83,23 @@ interface MonthlyGovernanceReport {
   reportHash: string;
 }
 
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
 function getReportPeriod(): { label: string; startDate: Date; endDate: Date } {
   const now = new Date();
   const startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-  const label = `${monthNames[startDate.getMonth()]} ${startDate.getFullYear()}`;
+  const label = `${MONTH_NAMES[startDate.getMonth()]} ${startDate.getFullYear()}`;
+  return { label, startDate, endDate };
+}
+
+function getReportPeriodForMonth(year: number, month: number): { label: string; startDate: Date; endDate: Date } {
+  const startDate = new Date(year, month, 1);
+  const endDate = new Date(year, month + 1, 0, 23, 59, 59, 999);
+  const label = `${MONTH_NAMES[month]} ${year}`;
   return { label, startDate, endDate };
 }
 
@@ -202,7 +210,7 @@ async function getOpenFindings(orgProfileId: string): Promise<{ critical: number
             COUNT(*) FILTER (WHERE severity = 'low')::int as low
           FROM audit_findings
           WHERE org_profile_id = ${orgProfileId}
-            AND status IN ('open', 'in_progress', 'identified')`
+            AND status IN ('identified', 'acknowledged', 'remediation_planned', 'in_remediation')`
     );
     const rows = Array.isArray(result) ? result : (result as any).rows || [];
     const row = rows[0] as any;
@@ -332,8 +340,8 @@ ${evidenceTypeRows || '| (none) | 0 |'}
 `;
 }
 
-async function generateOrgReport(orgProfileId: string, orgName: string): Promise<MonthlyGovernanceReport | null> {
-  const { label: reportPeriod, startDate, endDate } = getReportPeriod();
+async function generateOrgReport(orgProfileId: string, orgName: string, periodOverride?: { label: string; startDate: Date; endDate: Date }): Promise<MonthlyGovernanceReport | null> {
+  const { label: reportPeriod, startDate, endDate } = periodOverride || getReportPeriod();
   const reportId = `GOV-RPT-${reportPeriod.replace(/\s/g, '-').toUpperCase()}-${orgProfileId.slice(0, 8)}`;
   const generatedAt = new Date().toISOString();
 
@@ -578,4 +586,95 @@ export function registerMonthlyGovernanceJobs(): void {
 
   logger.info(`[MonthlyGovernance] Jobs registered:`);
   logger.info(`  - Monthly Governance Report:  ${MONTHLY_GOVERNANCE_SCHEDULE}  (1st of month, 07:00 UTC)`);
+}
+
+export async function backfillMonthlyGovernanceReports(months: Array<{ year: number; month: number }>, options?: { batchLimit?: number }): Promise<{ generated: number; skipped: number; failed: number; details: string[] }> {
+  logger.info(`[MonthlyGovernance:Backfill] Starting backfill for ${months.length} month(s)`);
+
+  let orgs: { id: string; companyName: string | null }[];
+  try {
+    const orgResult = await db.execute(sql`SELECT id, org_name FROM org_profiles`);
+    const orgRows = Array.isArray(orgResult) ? orgResult : (orgResult as any).rows || [];
+    orgs = orgRows.map((r: any) => ({ id: r.id, companyName: r.org_name }));
+  } catch (err) {
+    logger.error('[MonthlyGovernance:Backfill] Failed to fetch organisations', { error: err });
+    return { generated: 0, skipped: 0, failed: 0, details: ['Failed to fetch organisations'] };
+  }
+
+  let generated = 0;
+  let skipped = 0;
+  let failed = 0;
+  const details: string[] = [];
+
+  const batchLimit = options?.batchLimit || 0;
+  let processedCount = 0;
+
+  for (const { year, month } of months) {
+    const period = getReportPeriodForMonth(year, month);
+    logger.info(`[MonthlyGovernance:Backfill] Processing period: ${period.label}`);
+
+    for (const org of orgs) {
+      if (batchLimit > 0 && processedCount >= batchLimit) {
+        details.push(`⏸️ Batch limit reached (${batchLimit}) — remaining orgs deferred`);
+        logger.info(`[MonthlyGovernance:Backfill] Batch limit reached at ${processedCount}`);
+        return { generated, skipped, failed, details };
+      }
+      try {
+        const existingCheck = await db.execute(
+          sql`SELECT id FROM evidence_items
+              WHERE org_profile_id = ${org.id}
+                AND title = ${`Monthly Governance Report — ${period.label}`}
+                AND document_type = 'audit_report'
+              LIMIT 1`
+        );
+        const existingRows = Array.isArray(existingCheck) ? existingCheck : (existingCheck as any).rows || [];
+        if (existingRows.length > 0) {
+          skipped++;
+          details.push(`⏭️ ${period.label} / ${org.companyName || org.id}: Already exists — skipped`);
+          continue;
+        }
+
+        const report = await generateOrgReport(org.id, org.companyName || 'Unknown', period);
+        if (!report) {
+          failed++;
+          details.push(`❌ ${period.label} / ${org.companyName || org.id}: Report generation returned null`);
+          continue;
+        }
+
+        const reportMarkdown = buildReportMarkdown(report);
+        await Promise.all([
+          persistReportAsEvidence(report, reportMarkdown),
+          persistReportRun(report),
+        ]);
+
+        generated++;
+        processedCount++;
+        details.push(`✅ ${period.label} / ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected}`);
+        logger.info(`[MonthlyGovernance:Backfill] ✅ ${period.label} for "${org.companyName}" complete`);
+      } catch (err) {
+        failed++;
+        processedCount++;
+        details.push(`❌ ${period.label} / ${org.companyName || org.id}: ${(err as Error).message}`);
+        logger.error(`[MonthlyGovernance:Backfill] Failed for ${period.label} / org ${org.id}`, { error: err });
+      }
+    }
+  }
+
+  logger.info(`[MonthlyGovernance:Backfill] Complete — generated: ${generated}, skipped: ${skipped}, failed: ${failed}`);
+
+  try {
+    await sendSlackNotification({
+      text: [
+        `📊 *Monthly Governance Backfill Complete*`,
+        '',
+        `Months processed: ${months.map(m => `${MONTH_NAMES[m.month]} ${m.year}`).join(', ')}`,
+        `✅ Generated: ${generated} | ⏭️ Skipped: ${skipped} | ❌ Failed: ${failed}`,
+      ].join('\n'),
+      severity: failed > 0 ? 'warning' : 'info',
+    });
+  } catch (slackErr) {
+    logger.warn('[MonthlyGovernance:Backfill] Slack notification failed (non-fatal)', { error: slackErr });
+  }
+
+  return { generated, skipped, failed, details };
 }

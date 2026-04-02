@@ -4,6 +4,7 @@ import { logger } from "../logger";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { MandatoryRulesChecker } from "../services/mandatoryRulesChecker";
+import { backfillMonthlyGovernanceReports } from "../cron/monthlyGovernanceJobs";
 import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 
@@ -224,6 +225,33 @@ export function registerMandatoryRulesRoutes(app: Express): void {
     } catch (error) {
       logger.error("[Mandatory Rules] Failed to run checks", { error });
       res.status(500).json({ error: "Failed to run mandatory rules checks" });
+    }
+  }));
+
+  // ============================================================================
+  // POST /api/mandatory-rules/governance-backfill - Backfill monthly governance reports
+  // ============================================================================
+
+  app.post("/api/mandatory-rules/governance-backfill", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const schema = z.object({
+        months: z.array(z.object({
+          year: z.number().min(2025).max(2030),
+          month: z.number().min(0).max(11),
+        })).min(1).max(12),
+      });
+
+      const parsed = schema.parse(req.body);
+      logger.info(`[Mandatory Rules] Starting governance report backfill for ${parsed.months.length} month(s)`);
+
+      const result = await backfillMonthlyGovernanceReports(parsed.months);
+      res.json(result);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid request", details: error.errors });
+      }
+      logger.error("[Mandatory Rules] Governance backfill failed", { error });
+      res.status(500).json({ error: "Failed to run governance backfill" });
     }
   }));
 }
