@@ -741,18 +741,6 @@ const sampleCertifications: Omit<InsertCertification, 'id'>[] = [
     reminderDays: 60,
   },
   {
-    name: "PCI DSS v4.0",
-    certType: "pci_dss",
-    issuer: "Coalfire Systems",
-    scope: "Payment card data handling for fiat on-ramp/off-ramp services",
-    description: "PCI DSS certification for processing cardholder data. Currently under annual assessment.",
-    issuedDate: subMonths(new Date(), 10),
-    expiryDate: addMonths(new Date(), 14),
-    status: "active",
-    certificateNumber: "PCI-2025-HG-5678",
-    reminderDays: 45,
-  },
-  {
     name: "MiCA Compliance Certification",
     certType: "other",
     issuer: "European Banking Authority (Pending)",
