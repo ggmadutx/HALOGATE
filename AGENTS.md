@@ -63,6 +63,7 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 
 ## System Notes
 - The app uses PostgreSQL managed externally; `DATABASE_URL` is runtime-managed.
+- Neon provides the database hosting and backups.
 - Replit Auth is the authentication provider.
 - Keep operational changes documented where required.
 - Do not modify package scripts or workflow config unless explicitly asked.
