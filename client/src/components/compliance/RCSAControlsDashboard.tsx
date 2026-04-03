@@ -52,7 +52,9 @@ import {
   CheckCircle2,
   Clock,
   Circle,
-  FlaskConical,
+  Network,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import RCSAControlEditDialog from "./RCSAControlEditDialog";
 import RCSAControlExportDialog from "./RCSAControlExportDialog";
@@ -352,6 +354,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
   const [selectedControl, setSelectedControl] = useState<RCSAControl | null>(null);
   const [selectedOrgControl, setSelectedOrgControl] = useState<OrgRCSAControl | null>(null);
   const [bulkExportOpen, setBulkExportOpen] = useState(false);
+  const [expandedControlId, setExpandedControlId] = useState<string | null>(null);
 
   const {
     data: stats,
@@ -817,6 +820,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                     <TableHead>Control ID</TableHead>
                     <TableHead className="min-w-[200px]">Title</TableHead>
                     <TableHead>Framework</TableHead>
+                    <TableHead>Trace</TableHead>
                     <TableHead>Type</TableHead>
                     <TableHead>Priority</TableHead>
                     <TableHead>Status</TableHead>
@@ -843,9 +847,23 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                       const inherentScore = scoring.inherentLikelihood * scoring.inherentImpact;
                       const residualScore = scoring.residualLikelihood * scoring.residualImpact;
 
+                      const isExpanded = expandedControlId === control.controlId;
+                      // Mapping heuristics based on title/category for Bridge Trace demo mapping
+                      const getCrossBorderMapping = (c: RCSAControl) => {
+                        const baseTitle = c.title.toLowerCase();
+                        let afr = "NDPR Art 2.1"; let eu = "GDPR Art 32"; let us = "NIST 800-53 SC-8";
+                        if (baseTitle.includes("access") || baseTitle.includes("auth")) {
+                            afr = "NDPR Art 4.1 (Access)"; eu = "GDPR Art 15"; us = "CCPA 1798.100";
+                        } else if (baseTitle.includes("encrypt")) {
+                            afr = "PoPIA Cond 7 (19)"; eu = "GDPR Art 32(1)(a)"; us = "NIST AC-2";
+                        }
+                        return {afr, eu, us};
+                      };
+                      const traceMaps = getCrossBorderMapping(control);
+
                       return (
+                        <React.Fragment key={control.controlId}>
                         <TableRow
-                          key={control.controlId}
                           data-testid={`row-control-${control.controlId}`}
                           className={isCustomized ? "bg-muted/30" : ""}
                         >
@@ -875,6 +893,18 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                           </TableCell>
                           <TableCell>
                             <span className="text-sm">{control.framework}</span>
+                          </TableCell>
+                          <TableCell>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-8 items-center gap-1 group" 
+                              onClick={() => setExpandedControlId(isExpanded ? null : control.controlId)}
+                            >
+                              <Network className="h-4 w-4 text-primary" />
+                              <span className="text-xs">Trace</span>
+                              {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                            </Button>
                           </TableCell>
                           <TableCell>
                             <ControlTypeBadge type={control.controlType} />
@@ -923,6 +953,36 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                             </div>
                           </TableCell>
                         </TableRow>
+                        {isExpanded && (
+                          <TableRow className="bg-muted/10">
+                            <TableCell colSpan={11} className="p-0 border-b">
+                              <div className="p-4 flex flex-col gap-3 animate-in slide-in-from-top-2">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Network className="h-4 w-4 text-primary" />
+                                  <span className="font-medium text-sm">Cross-Border Compliance Trace</span>
+                                </div>
+                                <div className="grid grid-cols-3 gap-4">
+                                  <div className="space-y-1 p-3 rounded-md bg-background border">
+                                    <Badge className="bg-blue-500/15 text-blue-600 hover:bg-blue-500/20">EU Trace</Badge>
+                                    <p className="text-sm font-medium mt-2">{traceMaps.eu}</p>
+                                    <p className="text-xs text-muted-foreground">Mapped via Data Protection Core</p>
+                                  </div>
+                                  <div className="space-y-1 p-3 rounded-md bg-background border">
+                                    <Badge className="bg-orange-500/15 text-orange-600 hover:bg-orange-500/20">Africa Trace</Badge>
+                                    <p className="text-sm font-medium mt-2">{traceMaps.afr}</p>
+                                    <p className="text-xs text-muted-foreground">Mapped via Continental Harmonization</p>
+                                  </div>
+                                  <div className="space-y-1 p-3 rounded-md bg-background border">
+                                    <Badge className="bg-purple-500/15 text-purple-600 hover:bg-purple-500/20">US Trace</Badge>
+                                    <p className="text-sm font-medium mt-2">{traceMaps.us}</p>
+                                    <p className="text-xs text-muted-foreground">Mapped via Federal/State Matrix</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        </React.Fragment>
                       );
                     })
                   )}

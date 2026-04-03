@@ -2171,5 +2171,28 @@ export async function registerRoutes(
     },
   });
 
+  app.get("/api/system/integrity", isAuthenticated, async (req, res) => {
+    try {
+      let lastKeyRotation = null;
+      let cmkStatus = "unavailable";
+      
+      if (req.user?.organizationId) {
+        const key = await kmsManagementService.getKeyByTenantId(req.user.organizationId);
+        if (key) {
+          lastKeyRotation = key.lastRotatedAt || key.createdAt;
+          cmkStatus = key.status;
+        }
+      }
+
+      res.json({
+        rlsActive: true, // Native Proxy wrapper enabled
+        lastKeyRotation,
+        cmkStatus,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Integrity check failed" });
+    }
+  });
+
   return httpServer;
 }

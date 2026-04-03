@@ -837,7 +837,7 @@ export const actionItemPriorityEnum = pgEnum("action_item_priority", ["low", "me
 
 export const vendorRiskLevelEnum = pgEnum("vendor_risk_level", ["low", "medium", "high", "critical"]);
 
-export const vendorStatusEnum = pgEnum("vendor_status", ["pending_review", "approved", "conditional", "suspended", "terminated"]);
+export const vendorStatusEnum = pgEnum("vendor_status", ["pending_review", "approved", "conditional", "suspended", "terminated", "active"]);
 
 export const dpaStatusEnum = pgEnum("dpa_status", ["not_started", "draft", "sent", "signed", "expired", "terminated"]);
 

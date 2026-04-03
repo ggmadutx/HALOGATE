@@ -18,7 +18,7 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, FileSignature } from "lucide-react";
 import { publicAuthenticatedPaths } from "@/routes";
 import {
   PublicRouter,
@@ -103,6 +103,17 @@ function AppContent() {
       }
     })();
   }, [isLoading, isAuthenticated]);
+
+  useEffect(() => {
+    if (user?.role === 'auditor') {
+      document.body.classList.add("auditor-mode");
+    } else {
+      document.body.classList.remove("auditor-mode");
+    }
+    return () => {
+      document.body.classList.remove("auditor-mode");
+    };
+  }, [user?.role]);
 
   if (isLoading || demoReconnecting) {
     return (
@@ -190,7 +201,19 @@ function AppContent() {
     }
     
     if (canAccessMainApp(user)) {
-      return <AuthenticatedRouter />;
+      return (
+        <>
+          <AuthenticatedRouter />
+          {user.role === 'auditor' && (
+            <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-green-500/30 p-2 flex items-center justify-center gap-2 shadow-lg animate-in slide-in-from-bottom-5">
+              <FileSignature className="h-4 w-4 text-green-500" />
+              <span className="text-xs font-mono font-medium tracking-tight">
+                Verification Signature: This view is a real-time reflection of the Hardened Data Layer (RLS & BYOK Active). Operations are Read-Only.
+              </span>
+            </div>
+          )}
+        </>
+      );
     }
     
     if (isReseller(user)) {

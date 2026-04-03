@@ -196,7 +196,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const port = parseInt(process.env.PORT || "5000", 10);
+const port = parseInt(process.env.PORT || "5005", 10);
 
 (async () => {
   const { testConnection } = await import("./db");

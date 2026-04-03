@@ -984,3 +984,19 @@ select:focus-visible {
 .focus-mode .focus-breathe-indicator {
   animation: focus-breathe 4s ease-in-out infinite;
 }
+
+/* Auditor Read-Only Mode */
+body.auditor-mode form,
+body.auditor-mode input:not(.allow-auditor),
+body.auditor-mode textarea:not(.allow-auditor),
+body.auditor-mode select:not(.allow-auditor),
+body.auditor-mode button:not(.allow-auditor):not([data-testid*="export"]):not([data-testid*="download"]):not([data-testid*="refresh"]):not([data-testid*="page"]):not([aria-label="Select all"]):not([aria-label*="Select "]) {
+  pointer-events: none !important;
+  opacity: 0.6 !important;
+}
+
+body.auditor-mode .allow-auditor {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+

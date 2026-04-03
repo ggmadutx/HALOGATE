@@ -1406,6 +1406,7 @@ export const helpPanels = pgTable("help_panels", {
 // Knowledge Base Articles - FAQ and how-to content
 export const knowledgeBaseArticles = pgTable("knowledge_base_articles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   
   title: varchar("title").notNull(),
   slug: varchar("slug").notNull().unique(),
@@ -1427,13 +1428,16 @@ export const knowledgeBaseArticles = pgTable("knowledge_base_articles", {
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("knowledge_base_articles_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
+}));
 
 // Glossary Terms - Compliance terminology definitions
 
 // Glossary Terms - Compliance terminology definitions
 export const glossaryTerms = pgTable("glossary_terms", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   
   term: varchar("term").notNull().unique(),
   acronym: varchar("acronym"), // "DSAR", "PIA", "ROPA"
@@ -1450,7 +1454,9 @@ export const glossaryTerms = pgTable("glossary_terms", {
   isActive: boolean("is_active").default(true),
   
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("glossary_terms_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
+}));
 
 // Milestone Type Enum
 

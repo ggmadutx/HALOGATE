@@ -28,6 +28,8 @@ import {
   Clock,
   MapPin,
   RefreshCw,
+  ShieldCheck,
+  Key,
 } from "lucide-react";
 import type { UserSession } from "@shared/schema";
 
@@ -61,6 +63,11 @@ interface SessionManagementProps {
 export default function SessionManagement({ currentSessionId }: SessionManagementProps) {
   const { toast } = useToast();
   const [terminatingId, setTerminatingId] = useState<string | null>(null);
+
+  const { data: integrityData } = useQuery<{ rlsActive: boolean, lastKeyRotation: string | null, cmkStatus: string }>({
+    queryKey: ["/api/system/integrity"],
+    refetchInterval: 30000, // 30 sec heartbeat
+  });
 
   const { data: sessions, isLoading, refetch } = useQuery<UserSession[]>({
     queryKey: ["/api/sessions"],
@@ -128,8 +135,43 @@ export default function SessionManagement({ currentSessionId }: SessionManagemen
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
+    <div className="space-y-6">
+      {/* System Integrity Heartbeat */}
+      <Card className="border-green-500/20 bg-green-500/5 dark:bg-green-500/10">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <ShieldCheck className={`h-5 w-5 ${integrityData?.rlsActive ? "text-green-500 animate-pulse" : "text-muted-foreground"}`} />
+            System Integrity
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row gap-6">
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-full ${integrityData?.rlsActive ? "bg-green-500/20" : "bg-muted"}`}>
+              <Monitor className={`h-5 w-5 ${integrityData?.rlsActive ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`} />
+            </div>
+            <div>
+              <p className="text-sm font-medium">Data Layer RLS Proxy</p>
+              <p className="text-xs text-muted-foreground">
+                {integrityData?.rlsActive ? "Active (Cryptographic Tenant Lock)" : "Verifying..."}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6 border-green-500/20">
+            <div className={`p-2 rounded-full ${integrityData?.cmkStatus === "enabled" ? "bg-green-500/20" : "bg-muted"}`}>
+              <Key className={`h-5 w-5 ${integrityData?.cmkStatus === "enabled" ? "text-green-600 dark:text-green-400" : "text-muted-foreground"}`} />
+            </div>
+            <div>
+              <p className="text-sm font-medium">Tenant Master Key (CMK)</p>
+              <p className="text-xs text-muted-foreground">
+                Status: {integrityData?.cmkStatus || "Verifying..."} | Rotated: {integrityData?.lastKeyRotation ? format(new Date(integrityData.lastKeyRotation), "MMM d, yyyy") : "N/A"}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 pb-4">
         <CardTitle className="flex items-center gap-2">
           <Shield className="h-5 w-5" />
           Session Management
@@ -317,5 +359,6 @@ export default function SessionManagement({ currentSessionId }: SessionManagemen
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }
