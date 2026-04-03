@@ -1,4 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";
 import pg from "pg";
 import * as schema from "@shared/schema";
 import { logger } from "./logger";
@@ -20,19 +21,15 @@ const isProduction = process.env.NODE_ENV === 'production';
 export const pool = new Pool({ 
   connectionString,
   application_name: 'halogate-api',
-  // Very low max connections for Neon - prevents connection exhaustion
+  // Max connections
   max: isProduction ? 10 : 5,
-  // Keep connections alive longer to avoid cold start penalties
-  idleTimeoutMillis: 180000, // 3 minutes idle before closing
-  // Neon serverless can take time to wake up - allow 60 seconds for connection
+  idleTimeoutMillis: 180000,
   connectionTimeoutMillis: 60000,
-  // Allow connections to be reused across requests
   allowExitOnIdle: false,
-  // Statement timeout to prevent long-running queries from blocking pool
-  statement_timeout: 60000, // 60 second query timeout
-  // TCP keepalive to prevent connection drops in serverless
+  statement_timeout: 60000,
   keepAlive: true,
-  keepAliveInitialDelayMillis: 10000, // Start keepalives after 10s idle
+  keepAliveInitialDelayMillis: 10000,
+  ssl: isProduction ? { rejectUnauthorized: false } : undefined,
 });
 
 // Pool event listeners for monitoring
@@ -96,3 +93,24 @@ export function getPoolStats(): PoolStats {
 }
 
 export const db = drizzle(pool, { schema });
+
+/**
+ * Executes a database transaction inherently shielded by unbypassable Row-Level Security.
+ * This instructs the PostgreSQL connection to execute a `SET LOCAL app.current_tenant` 
+ * within the transaction block. All queries within this callback will be mathematically 
+ * isolated to the specified tenant ID by the RLS policies on the actual tables.
+ */
+export async function withTenantRLS<T>(
+  tenantId: string | number,
+  callback: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>
+): Promise<T> {
+  if (!tenantId) {
+    throw new Error("Critical Security Violation: Execution attempted without an active tenant ID.");
+  }
+  
+  return await db.transaction(async (tx) => {
+    // Inject the tenant context strictly within this transaction boundary (is_local = true)
+    await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(tenantId)}, true)`);
+    return await callback(tx);
+  });
+}

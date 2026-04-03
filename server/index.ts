@@ -205,12 +205,12 @@ const port = parseInt(process.env.PORT || "5000", 10);
     logger.error('[STARTUP] Database connection failed after 3 attempts - app may have limited functionality');
   }
   
+  app.use(globalTenantIsolationMiddleware);
+
   await registerRoutes(httpServer, app);
 
   const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');
   initAnchorWebSocketServer(httpServer);
-
-  app.use(globalTenantIsolationMiddleware);
 
   app.use(sentryErrorHandler());
 

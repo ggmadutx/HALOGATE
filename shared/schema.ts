@@ -11,6 +11,7 @@ export * from './schema/platform';
 export * from './schema/jurisdictionMesh';
 export * from './schema/regulationRegistry';
 export * from './schema/crossMappings';
+export * from './schema-kms';
 
 export {
   mdfActivityCategoryEnum,
