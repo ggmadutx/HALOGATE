@@ -24,3 +24,15 @@ id = "tP5UyuEt_rQFrGh_Ty9Ww"
 uri = "file://.local/research/cross-border-compliance-pain-points.md"
 type = "text"
 title = "Cross-Border Compliance Pain Points & Halogate Market Opportunity"
+
+[[outputs]]
+id = "NOolY-mM_h7HN5g7Yyu11"
+uri = "file://docs/reports/nigeria-buyer-brief.md"
+type = "text"
+title = "Halogate Nigeria Buyer Brief"
+
+[[outputs]]
+id = "CzVwu9Gb8KrfMQRmxyWAQ"
+uri = "file://docs/reports/au-discovery-questionnaire.md"
+type = "text"
+title = "AU Discovery Questionnaire"
