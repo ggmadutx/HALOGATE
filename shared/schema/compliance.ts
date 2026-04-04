@@ -128,6 +128,7 @@ export type AuditLog = typeof auditLogs.$inferSelect;
 // Security Scan Results - Automated vulnerability scanning
 export const securityScanResults = pgTable("security_scan_results", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   scanType: varchar("scan_type", { length: 50 }).notNull(), // dependency, ssl, headers, cloud
   status: varchar("status", { length: 20 }).notNull(), // pass, warning, fail
   triggeredBy: varchar("triggered_by", { length: 50 }).notNull(), // scheduled, manual, ci_cd
@@ -157,6 +158,7 @@ export type SecurityScanResult = typeof securityScanResults.$inferSelect;
 // Security Scan Schedule - Tracks scheduled scans
 export const securityScanSchedules = pgTable("security_scan_schedules", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   scanType: varchar("scan_type", { length: 50 }).notNull().unique(),
   frequency: varchar("frequency", { length: 50 }).notNull(), // weekly, daily, monthly
   dayOfWeek: integer("day_of_week"), // 0=Sunday, 6=Saturday

@@ -11,6 +11,8 @@
 import crypto from "crypto";
 import { storage } from "../storage";
 import { byokService, ComplianceValidationError } from "./byokService";
+import { crossPortalEventService } from "./crossPortalEventService";
+import { logger } from "../logger";
 import type { 
   InsertSovereignReport, 
   SovereignReport, 
@@ -405,6 +407,21 @@ class SovereignReportingEngine {
       signingKeyArn: key.keyArn,
       signedBy,
     });
+
+    // [Neural Bridge] Finalized sovereign reports trigger the Sovereignty Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: "tenant_scoped", // Mapped via organizationId in production
+      sourceControlId: "ISO-27001-A.18.2.3", // Protection through Audits
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "SOVEREIGN_REPORT_FINALIZED",
+        reportId,
+        reportType: report.reportType,
+        fiscalYear: report.fiscalYear,
+        signedBy
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Sovereign Report signal:", err));
 
     await this.logAuditEvent(reportId, "REPORT_SIGNED", "signature",
       `Report signed using ${signatureAlgorithm}`, signedBy);

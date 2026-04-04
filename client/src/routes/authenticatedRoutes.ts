@@ -14,6 +14,7 @@ const Policies = lazy(() => import("@/pages/compliance/Policies"));
 const PolicyDetail = lazy(() => import("@/pages/compliance/PolicyDetail"));
 const AccessControl = lazy(() => import("@/pages/security/AccessControl"));
 const AccessReviews = lazy(() => import("@/pages/security/AccessReviews"));
+const SentinelOversight = lazy(() => import("@/pages/compliance/SentinelOversight"));
 
 const PrivacyControls = lazy(() => import("@/pages/compliance/PrivacyControls"));
 const EnterpriseControls = lazy(() => import("@/pages/compliance/EnterpriseControls"));
@@ -214,6 +215,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/first-30-days", component: First30Days, category: "authenticated", requiresAuth: true },
   { path: "/policies", component: Policies, category: "authenticated", requiresAuth: true },
   { path: "/policies/:id", component: PolicyDetail, category: "authenticated", requiresAuth: true },
+  { path: "/compliance/sentinel-oversight", component: SentinelOversight, category: "authenticated", requiresAuth: true },
   { path: "/data-inventory", component: DataInventory, category: "authenticated", requiresAuth: true },
   { path: "/data-portability", component: DataPortability, category: "authenticated", requiresAuth: true },
   { path: "/pia-templates", component: PiaTemplates, category: "authenticated", requiresAuth: true },
@@ -224,7 +226,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/dpia", component: DPIA, category: "authenticated", requiresAuth: true },
   { path: "/assessment-hub", component: AssessmentHub, category: "authenticated", requiresAuth: true },
   { path: "/evidence-hub", component: EvidenceHub, category: "authenticated", requiresAuth: true },
-  { path: "/evidence-anchoring", component: EvidenceAnchoring, category: "authenticated", requiresAuth: true, premiumFeature: "evidence_integrity" },
+  { path: "/evidence-anchoring", component: EvidenceAnchoring, category: "authenticated", requiresAuth: true, premiumFeature: "chain_evidence_mesh" },
   { path: "/compliance-gap-assessment", component: ComplianceGapAssessment, category: "authenticated", requiresAuth: true, redirectTo: "/assessment-hub?tab=gap" },
   { path: "/maturity-assessment", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/assessment-hub?tab=maturity" },
   { path: "/security-questionnaire", component: SecurityQuestionnaire, category: "authenticated", requiresAuth: true },

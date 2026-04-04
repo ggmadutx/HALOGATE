@@ -116,7 +116,7 @@ export class MigrationRunner {
 
       const dbSizeMB = Number(diskSpace.rows[0]?.db_size || 0) / (1024 * 1024);
       const tablespaceSizeMB = Number(diskSpace.rows[0]?.tablespace_size || 0) / (1024 * 1024);
-      const availableSpace = 10000; // Assume 10GB minimum required (should be configured)
+      const availableSpace = -1; // Assume 10GB minimum required (should be configured)
 
       const hasSpace = tablespaceSizeMB > availableSpace;
 

@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { and, desc, eq } from "drizzle-orm";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 import { logger } from "../logger";
 import {
   biometricConsents,
@@ -149,6 +150,22 @@ export async function getDsarRequest(id: string, orgProfileId?: string): Promise
 
 export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest> {
   const [created] = await db.insert(dsarRequests).values(dsar).returning();
+
+  if (created) {
+    // [Neural Bridge] A new DSAR triggers a cross-border signal to verify data lineage
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "GDPR-ART-15", // Rights Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "DSAR_SUBMITTED",
+        ticketNumber: created.ticketNumber,
+        requesterType: created.type
+      },
+      severity: "medium"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit DSAR signal:", err));
+  }
+
   return created;
 }
 
@@ -163,14 +180,30 @@ export async function updateDsarRequest(id: string, data: Partial<DsarRequest>, 
 
   const [updated] = await query.returning();
   
-  if (updated && data.status === 'completed') {
-    emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
-      id: updated.id,
-      ticketNumber: updated.ticketNumber,
-      type: updated.type,
-      requesterEmail: updated.requesterEmail,
-      status: 'completed',
-    });
+  if (updated) {
+    if (data.status === 'completed') {
+      emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
+        id: updated.id,
+        ticketNumber: updated.ticketNumber,
+        type: updated.type,
+        requesterEmail: updated.requesterEmail,
+        status: 'completed',
+      });
+    }
+
+    // [Neural Bridge] Update signal for Rights Management
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "GDPR-ART-15",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "DSAR_UPDATED",
+        id: updated.id,
+        status: updated.status,
+        slaDeadline: updated.deadlineDate
+      },
+      severity: updated.status === "at_risk" ? "high" : "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit DSAR update signal:", err));
   }
   
   return updated;
@@ -269,6 +302,23 @@ export async function getDataInventoryItem(id: string, orgProfileId?: string): P
 
 export async function createDataInventoryItem(item: InsertDataInventoryItem): Promise<DataInventoryItem> {
   const [created] = await db.insert(dataInventory).values(item).returning();
+
+  if (created) {
+    // [Neural Bridge] New discovery item triggers a "Discovery Bridge" signal for Shadow Auditing
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "NIST-CP-9", // Discovery Bridge
+      sourceJurisdiction: "Global",
+      payload: {
+        type: "DATA_DISCOVERY_COMPLETED",
+        itemId: created.id,
+        category: created.category,
+        sensitivity: created.sensitivityLevel
+      },
+      severity: created.sensitivityLevel === "high" ? "high" : "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Inventory signal:", err));
+  }
+
   return created;
 }
 
@@ -282,6 +332,39 @@ export async function updateDataInventoryItem(id: string, data: Partial<DataInve
   }
 
   const [updated] = await query.returning();
+
+  if (updated) {
+    // [Neural Bridge] Update signal for Discovery Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "NIST-CP-9",
+      sourceJurisdiction: "Global",
+      payload: {
+        type: "DATA_INVENTORY_UPDATED",
+        itemId: updated.id,
+        category: updated.category,
+        sensitivity: updated.sensitivityLevel
+      },
+      severity: updated.sensitivityLevel === "high" ? "high" : "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Inventory update signal:", err));
+
+    // [Neural Bridge] Detect Data Residency mutation for the Sovereignty Bridge
+    if (data.residency || data.storageLocation) {
+      crossPortalEventService.emitCrossBorderSignal({
+        orgProfileId: updated.orgProfileId || "default",
+        sourceControlId: "NDPA-ART-41", // Sovereignty Bridge
+        sourceJurisdiction: "Global",
+        payload: {
+          type: "DATA_RESIDENCY_MUTATED",
+          itemId: updated.id,
+          previousResidency: (updated as any)._previousResidency || "unknown",
+          newResidency: updated.residency
+        },
+        severity: "critical"
+      }).catch(err => logger.error("[NeuralBridge] Failed to emit Residency Mutation signal:", err));
+    }
+  }
+
   return updated;
 }
 
@@ -341,6 +424,22 @@ export async function getBiometricConsentByEmail(email: string): Promise<Biometr
 
 export async function createBiometricConsent(consent: InsertBiometricConsent): Promise<BiometricConsent> {
   const [created] = await db.insert(biometricConsents).values(consent).returning();
+
+  if (created) {
+    // [Neural Bridge] New biometric consent affects privacy assurance (GDPR Art 7)
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: (created as any).orgProfileId || "default",
+      sourceControlId: "GDPR-ART-7", // Consent Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "CONSENT_GRANTED", 
+        consentType: "biometric",
+        email: created.email
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Biometric Consent signal:", err));
+  }
+
   return created;
 }
 
@@ -357,6 +456,22 @@ export async function updateBiometricConsent(id: string, data: Partial<Biometric
   }
 
   const [updated] = await query.returning();
+
+  if (updated && data.status === 'withdrawn') {
+    // [Neural Bridge] Consent withdrawal triggers a predictive legal basis gap
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: (updated as any).orgProfileId || "default",
+      sourceControlId: "GDPR-ART-7",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "CONSENT_WITHDRAWN",
+        consentType: "biometric",
+        email: updated.email
+      },
+      severity: "high"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Consent Withdrawal signal:", err));
+  }
+
   return updated;
 }
 
@@ -371,6 +486,22 @@ export async function getCookieConsentBySession(sessionId: string): Promise<Cook
 
 export async function createCookieConsent(consent: InsertCookieConsent): Promise<CookieConsent> {
   const [created] = await db.insert(cookieConsents).values(consent).returning();
+
+  if (created) {
+    // [Neural Bridge] Cookie consent mutation for the Rights Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: (created as any).orgProfileId || "default",
+      sourceControlId: "GDPR-ART-7",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "COOKIE_CONSENT_MUTATED",
+        sessionId: created.sessionId,
+        preferences: created.preferences
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Cookie Consent signal:", err));
+  }
+
   return created;
 }
 
@@ -384,6 +515,22 @@ export async function updateCookieConsent(id: string, data: Partial<CookieConsen
   }
 
   const [updated] = await query.returning();
+
+  if (updated) {
+    // [Neural Bridge] Update signal for Cookie Consent Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: (updated as any).orgProfileId || "default",
+      sourceControlId: "GDPR-ART-7",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "COOKIE_CONSENT_MUTATED",
+        sessionId: updated.sessionId,
+        preferences: updated.preferences
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Cookie Consent update signal:", err));
+  }
+
   return updated;
 }
 
@@ -844,6 +991,23 @@ export async function getTia(id: string): Promise<TransferImpactAssessment | und
 
 export async function createTia(tia: InsertTransferImpactAssessment): Promise<TransferImpactAssessment> {
   const [created] = await db.insert(transferImpactAssessments).values(tia).returning();
+
+  if (created) {
+    // [Neural Bridge] New TIA creation for the Sovereignty Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "GDPR-ART-44", // Transfer Bridge
+      sourceJurisdiction: "EU",
+      payload: { 
+        type: "TIA_CREATED",
+        tiaId: created.id,
+        transferType: created.transferType,
+        destinationCountry: created.destinationCountry
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit TIA signal:", err));
+  }
+
   return created;
 }
 
@@ -857,6 +1021,23 @@ export async function updateTia(id: string, data: Partial<TransferImpactAssessme
   }
 
   const [updated] = await query.returning();
+
+  if (updated) {
+    // [Neural Bridge] TIA completion result updates the Sovereignty Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "GDPR-ART-44",
+      sourceJurisdiction: "EU",
+      payload: { 
+        type: "TIA_COMPLETED",
+        tiaId: updated.id,
+        status: updated.status,
+        riskLevel: (updated as any).riskLevel
+      },
+      severity: updated.status === 'failed' ? 'critical' : 'low'
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit TIA update signal:", err));
+  }
+
   return updated;
 }
 

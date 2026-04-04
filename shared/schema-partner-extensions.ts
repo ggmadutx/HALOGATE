@@ -18,6 +18,7 @@ import {
   numeric,
   date,
 } from "drizzle-orm/pg-core";
+import { mdfRequestStatusEnum } from "./schema/core";
 
 // ============================================================================
 // ENUMS
@@ -32,14 +33,7 @@ export const mdfActivityCategoryEnum = pgEnum("mdf_activity_category", [
   "other",
 ]);
 
-export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
-  "submitted",      // Awaiting partner manager review
-  "under_review",   // Being evaluated
-  "approved",       // Funds allocated, partner can proceed
-  "rejected",       // Not approved
-  "completed",      // Activity finished, reimbursement processed
-  "cancelled",      // Partner cancelled request
-]);
+// export const mdfRequestStatusEnum (Imported from core)
 
 export const partnerOnboardingStatusEnum = pgEnum("partner_onboarding_status_enum", [
   "not_started",

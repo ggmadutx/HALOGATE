@@ -28,6 +28,7 @@ import { logger } from '../logger';
 import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
 import { KmsAnchorSigner } from './kmsAnchorSigner';
 import { emitPlatformEvent, PLATFORM_EVENTS } from '../events/events';
+import { crossPortalEventService } from './crossPortalEventService';
 import { merkleTreeService } from './merkleTreeService';
 
 const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';
@@ -462,6 +463,20 @@ class BitcoinAnchoringService {
             for (const t of tenantRoots) {
               if (t.orgId) {
                 emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, t.orgId, eventPayload);
+
+                // [Neural Bridge] Immutability confirmation trigger
+                crossPortalEventService.emitCrossBorderSignal({
+                  orgProfileId: t.orgId,
+                  sourceControlId: "ISO-27001-A.12.4", // Immutability Bridge
+                  sourceJurisdiction: "Global",
+                  payload: {
+                    type: "BITCOIN_ANCHOR_CONFIRMED",
+                    anchorId: anchor.id,
+                    bitcoinTxId: anchor.bitcoinTxId,
+                    confirmations: status.confirmations
+                  },
+                  severity: "low"
+                }).catch(err => logger.error("[NeuralBridge] Failed to emit Anchor signal for tenant:", err));
               }
             }
           } catch (err: any) {

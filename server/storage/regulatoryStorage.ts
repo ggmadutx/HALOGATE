@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { and, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 import { logger } from "../logger";
 import {
   auditReadinessScores,
@@ -1330,15 +1331,44 @@ export async function getActiveByokKey(organizationId: number): Promise<ByokClie
 
 export async function createByokClientKey(data: InsertByokClientKey): Promise<ByokClientKey> {
   const [key] = await db.insert(byokClientKeys).values(data).returning();
+
+  if (key) {
+    // [Neural Bridge] New BYOK key triggers a "Sovereign Bridge" signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: key.orgProfileId || "default",
+      sourceControlId: "NIST-SC-12", // Sovereign Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "BYOK_KEY_CREATED",
+        keyArn: key.keyArn,
+        status: key.status
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit BYOK signal:", err));
+  }
+
   return key;
 }
 
 export async function updateByokClientKey(id: number, data: Partial<ByokClientKey>): Promise<ByokClientKey> {
-  const [updated] = await db.update(byokClientKeys)
-    .set(data)
-    .where(eq(byokClientKeys.id, id))
-    .returning();
-  return updated;
+  const [key] = await db.update(byokClientKeys).set({ ...data, updatedAt: new Date() }).where(eq(byokClientKeys.id, id)).returning();
+
+  if (key) {
+    // [Neural Bridge] Key rotation triggers a "Sovereign Bridge" signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: key.orgProfileId || "default",
+      sourceControlId: "NIST-SC-12",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "BYOK_KEY_ROTATED",
+        keyArn: key.keyArn,
+        status: key.status
+      },
+      severity: "medium"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit BYOK update signal:", err));
+  }
+
+  return key;
 }
 
 export async function getByokHandshakeEvents(keyId: number): Promise<ByokHandshakeEvent[]> {
@@ -1372,6 +1402,22 @@ export async function getSovereignReportsByType(reportType: string): Promise<Sov
 
 export async function createSovereignReport(data: InsertSovereignReport): Promise<SovereignReport> {
   const [report] = await db.insert(sovereignReports).values(data).returning();
+
+  if (report) {
+    // [Neural Bridge] New report triggers a predictive audit readiness signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: report.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.12.4", // Immutability Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "SOVEREIGN_REPORT_CREATED",
+        reportId: report.id,
+        reportType: report.reportType
+      },
+      severity: "medium"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Sovereign Report signal:", err));
+  }
+
   return report;
 }
 
@@ -1380,6 +1426,22 @@ export async function updateSovereignReport(id: number, data: Partial<SovereignR
     .set({ ...data, updatedAt: new Date() })
     .where(eq(sovereignReports.id, id))
     .returning();
+
+  if (updated && updated.status === 'validated') {
+    // [Neural Bridge] Report validation triggers a trust-boost signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.12.4",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "SOVEREIGN_REPORT_VALIDATED",
+        reportId: updated.id,
+        reportType: updated.reportType
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Sovereign Report update signal:", err));
+  }
+
   return updated;
 }
 
@@ -1427,6 +1489,23 @@ export async function getReportSignaturesByReport(reportId: number, organization
 
 export async function createReportSignature(data: InsertReportSignature): Promise<ReportSignature> {
   const [sig] = await db.insert(reportSignatures).values(data).returning();
+
+  if (sig) {
+    // [Neural Bridge] New signature triggers "Sovereign Bridge" verification ripple
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: sig.organizationId ? sig.organizationId.toString() : "default",
+      sourceControlId: "NIST-SC-12",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "REPORT_SIGNATURE_CREATED",
+        reportId: sig.reportId,
+        algorithm: sig.signatureAlgorithm,
+        signedBy: sig.signedBy
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Signature signal:", err));
+  }
+
   return sig;
 }
 

@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 import { logger } from "../logger";
 import {
   auditFindings,
@@ -128,6 +129,22 @@ export async function getMaturityAssessment(id: string, orgProfileId?: string): 
 
 export async function createMaturityAssessment(assessment: InsertMaturityAssessment & { assessmentNumber: string }): Promise<MaturityAssessment> {
   const [created] = await db.insert(maturityAssessments).values(assessment).returning();
+
+  if (created) {
+    // [Neural Bridge] Maturity assessment completion triggers a confidence boost signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.18.2.2", // Maturity Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "MATURITY_ASSESSMENT_COMPLETED",
+        assessmentId: created.id,
+        score: created.status === 'completed' ? 100 : 0 // Maturity impact logic
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Maturity signal:", err));
+  }
+
   return created;
 }
 
@@ -137,6 +154,21 @@ export async function updateMaturityAssessment(id: string, data: Partial<Maturit
     .set({ ...data, updatedAt: new Date() })
     .where(eq(maturityAssessments.id, id))
     .returning();
+
+  if (updated && updated.status === 'completed') {
+    // [Neural Bridge] Finalized assessment triggers the "Maturity Bridge" ripple
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.18.2.2",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "MATURITY_ASSESSMENT_FINALIZED",
+        assessmentId: updated.id
+      },
+      severity: "medium"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Maturity finalized signal:", err));
+  }
+
   return updated;
 }
 
@@ -221,6 +253,23 @@ export async function getAuditFinding(id: string, orgProfileId?: string): Promis
 
 export async function createAuditFinding(finding: InsertAuditFinding & { findingNumber: string }): Promise<AuditFinding> {
   const [created] = await db.insert(auditFindings).values(finding).returning();
+
+  if (created) {
+    // [Neural Bridge] Critical/High findings trigger the "Domino Penalty" in the Oracle
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.18.2.2", // Audit Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "AUDIT_FINDING_CREATED",
+        findingId: created.id,
+        severity: created.severity,
+        title: created.title
+      },
+      severity: created.severity === 'critical' ? 'critical' : 'high'
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Audit Finding signal:", err));
+  }
+
   return created;
 }
 
@@ -230,6 +279,23 @@ export async function updateAuditFinding(id: string, data: Partial<AuditFinding>
     .set({ ...data, updatedAt: new Date() })
     .where(eq(auditFindings.id, id))
     .returning();
+
+  if (updated) {
+    // [Neural Bridge] Finding updates (e.g. priority escalation) ripple through the Oracle
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: updated.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.18.2.2",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "AUDIT_FINDING_UPDATED",
+        findingId: updated.id,
+        status: updated.status,
+        severity: updated.severity
+      },
+      severity: "medium"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Audit Finding update signal:", err));
+  }
+
   return updated;
 }
 

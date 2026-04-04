@@ -1378,11 +1378,13 @@ export const commissionStatusEnum = pgEnum("commission_status", [
 ]);
 
 export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
-  "pending",    // Awaiting approval
-  "approved",   // Approved for funding
-  "rejected",   // Request rejected
-  "completed",  // Funds used, receipts submitted
-  "cancelled",  // Cancelled by partner
+  "submitted",
+  "under_review",
+  "pending",
+  "approved",
+  "rejected",
+  "completed",
+  "cancelled",
 ]);
 
 export const mdfRequestTypeEnum = pgEnum("mdf_request_type", [
@@ -2982,6 +2984,7 @@ export const tenantDataExportStatusEnum = pgEnum("tenant_data_export_status", [
 
 export const airdropCompliance = pgTable("airdrop_compliance", {
   id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   airdrop_name: text("airdrop_name").notNull(),
   token_name: text("token_name").notNull(),
   token_symbol: text("token_symbol").notNull(),

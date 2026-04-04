@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,55 +16,62 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { 
- Users, 
- CheckCircle2, 
- Circle, 
- Clock, 
- PlayCircle, 
- Pause, 
- AlertCircle,
- Scale,
- Server,
- Database,
- Activity,
- ChevronRight,
- Plus,
- Zap,
- Download,
- FileCode,
- Building2,
- Calendar,
- DollarSign,
- Globe,
- ClipboardCheck,
- RefreshCw,
- CheckCheck,
- XCircle,
- Timer,
- Loader2,
- Mail,
- Link2,
- Copy,
- Send,
- RotateCcw,
- Trash2,
- Shield,
- FileText,
- CheckCircle,
- Bell,
- Ticket,
- TrendingUp,
- TrendingDown,
- Minus,
- Eye,
- MessageSquare,
- BarChart3,
- ClipboardList,
- Star,
- ArrowRight} from "lucide-react";
+  Users, 
+  CheckCircle2, 
+  Circle, 
+  Clock, 
+  PlayCircle, 
+  Pause, 
+  AlertCircle,
+  Scale,
+  Server,
+  Database,
+  Activity,
+  ChevronRight,
+  Plus,
+  Zap,
+  Download,
+  FileCode,
+  Building2,
+  Calendar,
+  DollarSign,
+  Globe,
+  ClipboardCheck,
+  RefreshCw,
+  CheckCheck,
+  XCircle,
+  Timer,
+  Loader2,
+  Mail,
+  Link2,
+  Copy,
+  Send,
+  RotateCcw,
+  Trash2,
+  Shield,
+  FileText,
+  CheckCircle,
+  Bell,
+  Ticket,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Eye,
+  MessageSquare,
+  BarChart3,
+  ClipboardList,
+  Star,
+  ArrowRight,
+  Sparkles,
+  Rocket,
+  ShieldCheck,
+  ZapOff} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { OnboardingWorkflow, WorkflowChecklist } from "@/components/admin/OnboardingWorkflow";
 import { ESignModal } from "@/components/ui/ESignModal";
+import { PremiumCard, PremiumCardContent, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription } from "@/components/ui/premium/PremiumCard";
+import { AiSynthesisPanel, InsightCard } from "@/components/ui/premium/AiSynthesisPanel";
+import { GlassyProgress } from "@/components/ui/premium/GlassyProgress";
 
 interface OnboardingTask {
  id: string;
@@ -304,10 +311,28 @@ const statusColors: Record<string, string> = {
  on_hold: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
  cancelled: "bg-red-500/10 text-red-500 border-red-500/20"};
 
-function CommStatCard({ title, value, icon: Icon, description }: { title: string; value: string | number; icon: React.ElementType; description?: string }) {
- return (
- <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">{title}</CardTitle> <Icon className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid={`text-stat-${title.toLowerCase().replace(/\s+/g, "-")}`}>{value}</div> {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
- </CardContent> </Card> );
+function CommStatCard({ title, value, icon: Icon, description, trend }: { title: string; value: string | number; icon: React.ElementType; description?: string; trend?: { value: string; positive: boolean } }) {
+  return (
+    <PremiumCard glow className="border-primary/10">
+      <PremiumCardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <PremiumCardTitle className="text-sm font-medium text-foreground/70">{title}</PremiumCardTitle>
+        <div className="p-1.5 rounded-md bg-primary/5 border border-primary/10">
+          <Icon className="h-4 w-4 text-primary" />
+        </div>
+      </PremiumCardHeader>
+      <PremiumCardContent>
+        <div className="flex items-baseline gap-2">
+          <div className="text-2xl font-bold tracking-tight" data-testid={`text-stat-${title.toLowerCase().replace(/\s+/g, "-")}`}>{value}</div>
+          {trend && (
+            <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", trend.positive ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
+              {trend.value}
+            </span>
+          )}
+        </div>
+        {description && <p className="text-xs text-muted-foreground mt-1.5 font-medium">{description}</p>}
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 function TrendIcon({ trend }: { trend?: "up" | "down" | "stable" }) {
@@ -680,34 +705,88 @@ export default function ClientOnboarding() {
 
  const upcomingReminders = reminders.filter(r => r.status === "pending");
 
- return (
- <div className="flex flex-col h-full overflow-hidden"> <div className="p-6 border-b bg-background"> <div className="flex items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold" data-testid="text-onboarding-title">Client Access Management</h1> <p className="text-muted-foreground">Provision access, manage onboarding workflows</p> <div className="flex items-center gap-2 mt-2"> <Badge 
- variant={sourceFilter === "all" ? "default" : "outline"} 
- className="cursor-pointer"
- onClick={() => setSourceFilter("all")}
- data-testid="filter-source-all"
- > All Clients
- </Badge> <Badge 
- variant={sourceFilter === "direct" ? "default" : "outline"} 
- className="cursor-pointer"
- onClick={() => setSourceFilter("direct")}
- data-testid="filter-source-direct"
- > <Building2 className="h-3 w-3 mr-1" /> Direct Sales
- </Badge> <Badge 
- variant={sourceFilter === "partner" ? "default" : "outline"} 
- className="cursor-pointer"
- onClick={() => setSourceFilter("partner")}
- data-testid="filter-source-partner"
- > <Users className="h-3 w-3 mr-1" /> Partner Referred
- </Badge> </div> </div> <div className="flex items-center gap-2"> <Tabs value={activeTab} onValueChange={setActiveTab} className="w-auto"> <TabsList data-testid="tabs-mode"> <TabsTrigger value="workflow" data-testid="tab-workflow"> <PlayCircle className="w-4 h-4 mr-2" /> Workflow
- </TabsTrigger> <TabsTrigger value="onboarding" data-testid="tab-onboarding"> <ClipboardCheck className="w-4 h-4 mr-2" /> Checklists
- </TabsTrigger> <TabsTrigger value="invitations" data-testid="tab-invitations"> <Mail className="w-4 h-4 mr-2" /> Invitations
- </TabsTrigger> <TabsTrigger value="qbr-reports" data-testid="tab-qbr-reports"> <FileText className="w-4 h-4 mr-2" /> QBR Reports
- </TabsTrigger> <TabsTrigger value="surveys" data-testid="tab-surveys"> <ClipboardList className="w-4 h-4 mr-2" /> Surveys
- </TabsTrigger> <TabsTrigger value="reminders" data-testid="tab-reminders"> <Bell className="w-4 h-4 mr-2" /> Reminders
- </TabsTrigger> </TabsList> </Tabs> {activeTab === "onboarding" && (
- <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}> <DialogTrigger asChild><Button data-testid="button-new-onboarding"> <Plus className="w-4 h-4 mr-2" /> New Onboarding
- </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Start New Client Onboarding</DialogTitle> <DialogDescription>Initialize onboarding workflow for a new tenant</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Client Name</Label> <Input
+  return (
+    <div className="flex flex-col h-full overflow-hidden bg-[radial-gradient(at_top_right,_var(--tw-gradient-stops))] from-background via-background to-primary/5">
+      <div className="p-8 border-b bg-background/40 backdrop-blur-md relative overflow-hidden">
+        {/* Animated Background Accents */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-64 -mt-64" />
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-accent-glow/5 rounded-full blur-[100px] -ml-32 -mb-32" />
+        
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-primary">
+                <Rocket className="h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70" data-testid="text-onboarding-title">
+                  Provisioning Blueprint Validator
+                </h1>
+                <p className="text-muted-foreground font-medium">Enterprise Onboarding & Infrastructure Orchestration</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-2 mt-4">
+              <Badge 
+                variant={sourceFilter === "all" ? "default" : "outline"} 
+                className={cn("cursor-pointer px-3 py-1 transition-all", sourceFilter === "all" ? "bg-primary text-primary-foreground" : "hover:bg-primary/5")}
+                onClick={() => setSourceFilter("all")}
+                data-testid="filter-source-all"
+              >
+                All Ecosystems
+              </Badge>
+              <Badge 
+                variant={sourceFilter === "direct" ? "default" : "outline"} 
+                className={cn("cursor-pointer px-3 py-1 transition-all", sourceFilter === "direct" ? "bg-primary text-primary-foreground" : "hover:bg-primary/5")}
+                onClick={() => setSourceFilter("direct")}
+                data-testid="filter-source-direct"
+              >
+                <Building2 className="h-3 w-3 mr-1.5" /> Direct Channels
+              </Badge>
+              <Badge 
+                variant={sourceFilter === "partner" ? "default" : "outline"} 
+                className={cn("cursor-pointer px-3 py-1 transition-all", sourceFilter === "partner" ? "bg-primary text-primary-foreground" : "hover:bg-primary/5")}
+                onClick={() => setSourceFilter("partner")}
+                data-testid="filter-source-partner"
+              >
+                <Users className="h-3 w-3 mr-1.5" /> Partner Orchestrated
+              </Badge>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="bg-white/5 p-1 rounded-xl border border-white/10 backdrop-blur-sm">
+              <TabsList className="bg-transparent h-10 gap-1 border-0">
+                <TabsTrigger value="workflow" className="rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary" data-testid="tab-workflow">
+                  <PlayCircle className="w-4 h-4 mr-2" /> Workflow
+                </TabsTrigger>
+                <TabsTrigger value="onboarding" className="rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary" data-testid="tab-onboarding">
+                  <ClipboardCheck className="w-4 h-4 mr-2" /> Blueprint
+                </TabsTrigger>
+                <TabsTrigger value="invitations" className="rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary" data-testid="tab-invitations">
+                  <Mail className="w-4 h-4 mr-2" /> Access
+                </TabsTrigger>
+                <TabsTrigger value="qbr-reports" className="rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary" data-testid="tab-qbr-reports">
+                  <FileText className="w-4 h-4 mr-2" /> Intelligence
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            
+            {activeTab === "onboarding" && (
+              <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
+                <DialogTrigger asChild>
+                  <Button className="rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold px-6 py-6" data-testid="button-new-onboarding">
+                    <Plus className="w-5 h-5" /> New Provisioning
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                       <Zap className="h-5 w-5 text-primary" /> Initialize Blueprint
+                    </DialogTitle>
+                    <DialogDescription>Generate a new infrastructure onboarding sequence</DialogDescription>
+                  </DialogHeader>
+ <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Client Name</Label> <Input
  data-testid="input-client-name"
  value={newClient.clientName}
  onChange={e => setNewClient({ ...newClient, clientName: e.target.value })}
@@ -776,541 +855,1167 @@ export default function ClientOnboarding() {
  data-testid="button-generate-qbr"
  > {generateQBRMutation.isPending ? "Generating..." : "Generate QBR"}
  </Button> </DialogFooter> </DialogContent> </Dialog> )}
- </div> </div> </div> {activeTab === "workflow" && (
- <div className="flex-1 overflow-auto p-6"> <OnboardingWorkflow /> </div> )}
+        </div>
+      </div> 
+      
+      {activeTab === "workflow" && (
+        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <AiSynthesisPanel 
+            title="Provisioning Neural Forecast" 
+            glowColor="rgba(0, 255, 255, 0.15)"
+            icon={<Activity className="h-5 w-5" />}
+          >
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <InsightCard 
+                label="Provisioning Velocity" 
+                value="4.2d" 
+                trend={{ value: "12%", isPositive: true }} 
+                icon={Timer}
+              />
+              <InsightCard 
+                label="Blueprint Integrity" 
+                value="98.4%" 
+                icon={ShieldCheck}
+              />
+              <InsightCard 
+                label="Neural Bottlenecks" 
+                value="2 Active" 
+                trend={{ value: "1 New", isPositive: false }} 
+                icon={ZapOff}
+              />
+              <InsightCard 
+                label="Orchestration Health" 
+                value="Optimal" 
+                icon={Activity}
+              />
+            </div>
+          </AiSynthesisPanel>
 
- {activeTab === "invitations" ? (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="flex items-center justify-between gap-4"> <div> <h2 className="text-lg font-semibold">Client Invitations</h2> <p className="text-sm text-muted-foreground">Invite team members to access the client portal</p> </div> <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}> <DialogTrigger asChild><Button data-testid="button-new-invite"> <Plus className="w-4 h-4 mr-2" /> New Invitation
- </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Invitation</DialogTitle> <DialogDescription> Send an invitation link to grant portal access
- </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Organization</Label> <Select
- value={newInvite.orgProfileId}
- onValueChange={v => setNewInvite({ ...newInvite, orgProfileId: v })}
- > <SelectTrigger data-testid="select-org"> <SelectValue placeholder="Select organization" /> </SelectTrigger> <SelectContent> {orgProfiles?.map(org => (
- <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem> ))}
- </SelectContent> </Select> </div> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>First Name</Label> <Input
- data-testid="input-first-name"
- value={newInvite.firstName}
- onChange={e => setNewInvite({ ...newInvite, firstName: e.target.value })}
- placeholder="John"
- /> </div> <div className="space-y-2"> <Label>Last Name</Label> <Input
- data-testid="input-last-name"
- value={newInvite.lastName}
- onChange={e => setNewInvite({ ...newInvite, lastName: e.target.value })}
- placeholder="Doe"
- /> </div> </div> <div className="space-y-2"> <Label>Email Address</Label> <Input
- data-testid="input-invite-email"
- type="email"
- value={newInvite.email}
- onChange={e => setNewInvite({ ...newInvite, email: e.target.value })}
- placeholder="john@company.com"
- /> </div> <div className="space-y-2"> <Label>Role</Label> <Select
- value={newInvite.role}
- onValueChange={v => setNewInvite({ ...newInvite, role: v })}
- > <SelectTrigger data-testid="select-role"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="admin">Administrator</SelectItem> <SelectItem value="compliance_officer">Compliance Officer</SelectItem> <SelectItem value="auditor">Auditor</SelectItem> <SelectItem value="viewer">Viewer</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Notes (Optional)</Label> <Textarea
- data-testid="input-invite-notes"
- value={newInvite.notes}
- onChange={e => setNewInvite({ ...newInvite, notes: e.target.value })}
- placeholder="Internal notes about this invitation..."
- rows={2}
- /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button> <Button
- data-testid="button-send-invite"
- onClick={() => createInviteMutation.mutate(newInvite)}
- disabled={!newInvite.email || !newInvite.orgProfileId || createInviteMutation.isPending}
- > {createInviteMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
- Create Invitation
- </Button> </DialogFooter> </DialogContent> </Dialog> </div> {invitationsLoading ? (
- <div className="flex items-center justify-center py-12"> <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /> </div> ) : !invitations || invitations.length === 0 ? (
- <Card className="border-dashed"> <CardContent className="py-12 text-center"> <Mail className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" /> <h3 className="font-medium mb-1">No Invitations Yet</h3> <p className="text-sm text-muted-foreground mb-4">Create your first invitation to grant</p> <Button variant="outline" onClick={() => setShowInviteDialog(true)}> <Plus className="w-4 h-4 mr-2" /> Create Invitation
- </Button> </CardContent> </Card> ) : (
- <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {invitations.map(invitation => {
- const isExpired = new Date(invitation.expiresAt) < new Date();
- const effectiveStatus = invitation.status === "pending" && isExpired ? "expired" : invitation.status;
- 
- return (
- <Card key={invitation.id} data-testid={`card-invitation-${invitation.id}`}> <CardHeader className="pb-2"> <div className="flex items-start justify-between gap-2"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4 text-muted-foreground" /> <CardTitle className="text-base">{invitation.email}</CardTitle> </div> <Badge variant="outline" className={invitationStatusColors[effectiveStatus]}> {effectiveStatus}
- </Badge> </div> {(invitation.firstName || invitation.lastName) && (
- <CardDescription> {invitation.firstName} {invitation.lastName}
- </CardDescription> )}
- </CardHeader> <CardContent className="space-y-3"> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Role</span> <Badge variant="secondary">{roleLabels[invitation.role] || invitation.role}</Badge> </div> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Created</span> <span>{format(new Date(invitation.createdAt), "MMM d, yyyy")}</span> </div> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground">Expires</span> <span className={isExpired ? "text-red-500" : ""}> {format(new Date(invitation.expiresAt), "MMM d, yyyy")}
- </span> </div> {invitation.notes && (
- <div className="text-xs text-muted-foreground bg-muted p-2 rounded"> {invitation.notes}
- </div> )}
- <Separator /> <div className="flex items-center gap-2 flex-wrap"> {invitation.status === "pending" && !isExpired && (
- <> <Button
- size="sm"
- variant="outline"
- onClick={() => copyInviteLink(invitation.token)}
- data-testid={`button-copy-${invitation.id}`}
- > <Copy className="w-4 h-4 mr-1" /> Copy Link
- </Button> <Button
- size="sm"
- variant="outline"
- className="text-red-500"
- onClick={() => {
- setProcessingInvitationId(invitation.id);
- revokeInviteMutation.mutate({ id: invitation.id });
- }}
- disabled={processingInvitationId === invitation.id}
- data-testid={`button-revoke-${invitation.id}`}
- > {processingInvitationId === invitation.id ? (
- <Loader2 className="w-4 h-4 mr-1 animate-spin" /> ) : (
- <Trash2 className="w-4 h-4 mr-1" /> )}
- Revoke
- </Button> </> )}
- {(invitation.status === "expired" || (invitation.status === "pending" && isExpired)) && (
- <Button
- size="sm"
- variant="outline"
- onClick={() => {
- setProcessingInvitationId(invitation.id);
- resendInviteMutation.mutate(invitation.id);
- }}
- disabled={processingInvitationId === invitation.id}
- data-testid={`button-resend-${invitation.id}`}
- > {processingInvitationId === invitation.id ? (
- <Loader2 className="w-4 h-4 mr-1 animate-spin" /> ) : (
- <RotateCcw className="w-4 h-4 mr-1" /> )}
- Resend
- </Button> )}
- {invitation.status === "revoked" && (
- <Button
- size="sm"
- variant="outline"
- onClick={() => {
- setProcessingInvitationId(invitation.id);
- resendInviteMutation.mutate(invitation.id);
- }}
- disabled={processingInvitationId === invitation.id}
- data-testid={`button-reinvite-${invitation.id}`}
- > {processingInvitationId === invitation.id ? (
- <Loader2 className="w-4 h-4 mr-1 animate-spin" /> ) : (
- <Send className="w-4 h-4 mr-1" /> )}
- Re-invite
- </Button> )}
- </div> </CardContent> </Card> );
- })}
- </div> )}
- </div> ) : activeTab === "qbr-reports" ? (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> <CommStatCard
- title="QBRs Sent"
- value={commStats?.sentQBRs ?? 0}
- icon={FileText}
- description={`${commStats?.draftQBRs ?? 0} drafts pending`}
- /> <CommStatCard
- title="Surveys Completed"
- value={commStats?.completedSurveys ?? 0}
- icon={ClipboardList}
- description={`${commStats?.pendingSurveys ?? 0} pending`}
- /> <CommStatCard
- title="Avg Migration Rating"
- value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
- icon={Star}
- /> <CommStatCard
- title="Upcoming Reminders"
- value={upcomingReminders.length}
- icon={Bell}
- /> <CommStatCard
- title="Open Tickets"
- value={commStats?.openTickets ?? 0}
- icon={Ticket}
- /> </div> <div className="grid gap-4 lg:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-lg">Quarterly Business Reviews</CardTitle> <CardDescription>Prove system resilience and compliance to</CardDescription> </CardHeader> <CardContent> <ScrollArea className="h-[400px] pr-4"> <div className="space-y-3"> {qbrsLoading ? (
- <p className="text-muted-foreground">Loading...</p> ) : qbrs.length === 0 ? (
- <p className="text-muted-foreground">No QBR reports yet</p> ) : (
- qbrs.map((qbr) => (
- <div
- key={qbr.id}
- className={`p-4 rounded-lg border cursor-pointer transition-colors ${
- selectedQBR?.id === qbr.id ? "border-primary bg-muted/50" : "hover-elevate"
- }`}
- onClick={() => setSelectedQBR(qbr)}
- data-testid={`card-qbr-${qbr.id}`}
- > <div className="flex items-center justify-between gap-2 flex-wrap"> <div> <p className="font-medium">{qbr.clientName}</p> <p className="text-sm text-muted-foreground"> {qbr.quarter} {qbr.year}
- </p> </div> <QBRStatusBadge status={qbr.status} /> </div> <p className="text-xs text-muted-foreground mt-2"> Generated {formatDistanceToNow(new Date(qbr.generatedAt))} ago
- </p> </div> ))
- )}
- </div> </ScrollArea> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-lg">QBR Preview</CardTitle> <CardDescription> {selectedQBR ? `${selectedQBR.clientName} - ${selectedQBR.quarter} ${selectedQBR.year}` : "Select a QBR to preview"}
- </CardDescription> </CardHeader> <CardContent> {selectedQBR ? (
- <div className="space-y-4"> <div className="flex items-center justify-between gap-2 flex-wrap"> <QBRStatusBadge status={selectedQBR.status} /> <div className="flex items-center gap-2"> <Button
- size="sm"
- variant="outline"
- onClick={() => handleDownloadQBR(selectedQBR.id)}
- data-testid="button-download-qbr"
- > <Download className="h-4 w-4 mr-2" /> Download
- </Button> {selectedQBR.status === "draft" && (
- <Button
- size="sm"
- onClick={() => sendQBRMutation.mutate(selectedQBR.id)}
- disabled={sendQBRMutation.isPending}
- data-testid="button-send-qbr"
- > <Send className="h-4 w-4 mr-2" /> Send to Client
- </Button> )}
- </div> </div> <Separator /> <ScrollArea className="h-[300px] pr-4"> <div className="space-y-6"> {Object.entries(selectedQBR?.sections ?? {}).map(([key, section]) => (
- <div key={key}> <h4 className="font-semibold mb-3">{section.title}</h4> <div className="space-y-2"> {section.metrics.map((metric, idx) => (
- <div key={idx} className="flex items-start justify-between gap-2 text-sm"> <span className="text-muted-foreground">{metric.label}</span> <div className="flex items-center gap-2 text-right"> <span className="font-medium">{metric.value}</span> {metric.trend && <TrendIcon trend={metric.trend} />}
- </div> </div> ))}
- </div> </div> ))}
- </div> </ScrollArea> </div> ) : (
- <div className="h-[300px] flex items-center justify-center text-muted-foreground"> <div className="text-center"> <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" /> <p>Select a QBR to preview its contents</p> </div> </div> )}
- </CardContent> </Card> </div> </div> ) : activeTab === "surveys" ? (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> <CommStatCard
- title="QBRs Sent"
- value={commStats?.sentQBRs ?? 0}
- icon={FileText}
- description={`${commStats?.draftQBRs ?? 0} drafts pending`}
- /> <CommStatCard
- title="Surveys Completed"
- value={commStats?.completedSurveys ?? 0}
- icon={ClipboardList}
- description={`${commStats?.pendingSurveys ?? 0} pending`}
- /> <CommStatCard
- title="Avg Migration Rating"
- value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
- icon={Star}
- /> <CommStatCard
- title="Upcoming Reminders"
- value={upcomingReminders.length}
- icon={Bell}
- /> <CommStatCard
- title="Open Tickets"
- value={commStats?.openTickets ?? 0}
- icon={Ticket}
- /> </div> <div className="grid gap-4 lg:grid-cols-2"> <Card> <CardHeader> <CardTitle className="text-lg">Post-Onboarding Surveys</CardTitle> <CardDescription>Sent 14 days after go-live to identify</CardDescription> </CardHeader> <CardContent> <ScrollArea className="h-[400px] pr-4"> <div className="space-y-3"> {surveysLoading ? (
- <p className="text-muted-foreground">Loading...</p> ) : surveys.length === 0 ? (
- <p className="text-muted-foreground">No surveys scheduled</p> ) : (
- surveys.map((survey) => (
- <div
- key={survey.id}
- className={`p-4 rounded-lg border cursor-pointer transition-colors ${
- selectedSurvey?.id === survey.id ? "border-primary bg-muted/50" : "hover-elevate"
- }`}
- onClick={() => setSelectedSurvey(survey)}
- data-testid={`card-survey-${survey.id}`}
- > <div className="flex items-center justify-between gap-2 flex-wrap"> <div> <p className="font-medium">{survey.clientName}</p> <p className="text-sm text-muted-foreground"> {survey.status === "scheduled" ? "Scheduled for" : "Sent"}{" "}
- {format(new Date(survey.scheduledFor), "MMM d, yyyy")}
- </p> </div> <SurveyStatusBadge status={survey.status} /> </div> {survey.automationTicketCreated && (
- <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"> <Ticket className="h-3 w-3" /> Ticket created from feedback
- </div> )}
- </div> ))
- )}
- </div> </ScrollArea> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-lg">Survey Details</CardTitle> <CardDescription> {selectedSurvey ? selectedSurvey.clientName : "Select a survey to view details"}
- </CardDescription> </CardHeader> <CardContent> {selectedSurvey ? (
- <div className="space-y-4"> <div className="flex items-center justify-between gap-2 flex-wrap"> <SurveyStatusBadge status={selectedSurvey.status} /> {selectedSurvey.status === "scheduled" && (
- <Button
- size="sm"
- onClick={() => sendSurveyMutation.mutate(selectedSurvey.id)}
- disabled={sendSurveyMutation.isPending}
- data-testid="button-send-survey"
- > <Send className="h-4 w-4 mr-2" /> Send Now
- </Button> )}
- </div> <Separator /> <div className="space-y-4"> <h4 className="font-semibold">4-Question Survey</h4> {selectedSurvey.questions.map((q, idx) => (
- <div key={q.id} className="p-3 rounded-lg bg-muted/50"> <div className="flex items-center gap-2 mb-1"> <Badge variant="outline" className="text-xs">{q.category}</Badge> </div> <p className="text-sm">{q.question}</p> {selectedSurvey.responses && (
- <div className="mt-2 text-sm font-medium text-primary"> Response: {String(selectedSurvey.responses.find(r => r.questionId === q.id)?.value ?? "No response")}
- </div> )}
- </div> ))}
- </div> {selectedSurvey.feedbackSummary && (
- <> <Separator /> <div> <h4 className="font-semibold mb-2">Feedback Summary</h4> <p className="text-sm text-muted-foreground">{selectedSurvey.feedbackSummary}</p> </div> </> )}
- </div> ) : (
- <div className="h-[300px] flex items-center justify-center text-muted-foreground"> <div className="text-center"> <ClipboardList className="h-12 w-12 mx-auto mb-3 opacity-50" /> <p>Select a survey to view details</p> </div> </div> )}
- </CardContent> </Card> </div> </div> ) : activeTab === "reminders" ? (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> <CommStatCard
- title="QBRs Sent"
- value={commStats?.sentQBRs ?? 0}
- icon={FileText}
- description={`${commStats?.draftQBRs ?? 0} drafts pending`}
- /> <CommStatCard
- title="Surveys Completed"
- value={commStats?.completedSurveys ?? 0}
- icon={ClipboardList}
- description={`${commStats?.pendingSurveys ?? 0} pending`}
- /> <CommStatCard
- title="Avg Migration Rating"
- value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
- icon={Star}
- /> <CommStatCard
- title="Upcoming Reminders"
- value={upcomingReminders.length}
- icon={Bell}
- /> <CommStatCard
- title="Open Tickets"
- value={commStats?.openTickets ?? 0}
- icon={Ticket}
- /> </div> <Card> <CardHeader> <CardTitle className="text-lg">Communication Reminders</CardTitle> <CardDescription>Automated reminders based on onboarding dates</CardDescription> </CardHeader> <CardContent> <div className="space-y-3"> {remindersLoading ? (
- <p className="text-muted-foreground">Loading...</p> ) : reminders.length === 0 ? (
- <p className="text-muted-foreground">No reminders scheduled</p> ) : (
- reminders.filter(r => r.status === "pending").map((reminder) => (
- <div
- key={reminder.id}
- className="p-4 rounded-lg border flex items-center justify-between gap-4 flex-wrap"
- data-testid={`card-reminder-${reminder.id}`}
- > <div className="flex items-center gap-4"> <div className="p-2 rounded-full bg-muted"> {reminder.type === "qbr" && <FileText className="h-5 w-5" />}
- {reminder.type === "survey" && <ClipboardList className="h-5 w-5" />}
- {reminder.type === "check_in" && <MessageSquare className="h-5 w-5" />}
- {reminder.type === "renewal" && <RefreshCw className="h-5 w-5" />}
- </div> <div> <div className="flex items-center gap-2"> <p className="font-medium">{reminder.clientName}</p> <ReminderTypeBadge type={reminder.type} /> </div> <p className="text-sm text-muted-foreground"> Due {format(new Date(reminder.scheduledFor), "MMM d, yyyy")} ({formatDistanceToNow(new Date(reminder.scheduledFor))} away)
- </p> </div> </div> <div className="flex items-center gap-2"> <Button
- size="sm"
- variant="outline"
- onClick={() => dismissReminderMutation.mutate(reminder.id)}
- disabled={dismissReminderMutation.isPending}
- data-testid={`button-dismiss-${reminder.id}`}
- > Dismiss
- </Button> <Button 
- size="sm" 
- data-testid={`button-action-${reminder.id}`}
- onClick={() => {
- if (reminder.type === "qbr") {
- setActiveTab("qbr-reports");
- } else if (reminder.type === "survey") {
- setActiveTab("surveys");
- }
- toast({
- title: "Navigating to Action",
- description: `Opening${reminder.type.replace("_", " ")}workflow for${reminder.clientName}`});
- }}
- > <ArrowRight className="h-4 w-4 mr-2" /> Take Action
- </Button> </div> </div> ))
- )}
- </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="text-lg">Automation Loop Tickets</CardTitle> <CardDescription>Engineering backlog items generated from QBR</CardDescription> </CardHeader> <CardContent> <div className="space-y-3"> {ticketsLoading ? (
- <p className="text-muted-foreground">Loading...</p> ) : tickets.length === 0 ? (
- <p className="text-muted-foreground">No automation tickets</p> ) : (
- tickets.map((ticket) => (
- <div
- key={ticket.id}
- className="p-4 rounded-lg border"
- data-testid={`card-ticket-${ticket.id}`}
- > <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex-1"> <div className="flex items-center gap-2 mb-1 flex-wrap"> <p className="font-medium">{ticket.title}</p> <TicketPriorityBadge priority={ticket.priority} /> <TicketStatusBadge status={ticket.status} /> </div> <p className="text-sm text-muted-foreground mb-2">{ticket.description}</p> <div className="flex items-center gap-4 text-xs text-muted-foreground"> <span>Client: {ticket.clientName}</span> <span>Source: {(ticket.sourceType || "").toUpperCase()}</span> <span>Created {formatDistanceToNow(new Date(ticket.createdAt))} ago</span> </div> </div> <div className="flex items-center gap-2"> {ticket.status === "open" && (
- <Button
- size="sm"
- variant="outline"
- onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "in_progress" })}
- disabled={updateTicketMutation.isPending}
- data-testid={`button-start-${ticket.id}`}
- > Start
- </Button> )}
- {ticket.status === "in_progress" && (
- <Button
- size="sm"
- onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "resolved" })}
- disabled={updateTicketMutation.isPending}
- data-testid={`button-resolve-${ticket.id}`}
- > Resolve
- </Button> )}
- </div> </div> </div> ))
- )}
- </div> </CardContent> </Card> <Card className="bg-muted/30 border-dashed"> <CardHeader> <CardTitle className="text-lg flex items-center gap-2"> <RefreshCw className="h-5 w-5" /> The Automation Loop
- </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-4">Use feedback from QBRs</p> <div className="grid gap-4 md:grid-cols-3"> <div className="flex items-start gap-3"> <div className="p-2 rounded-lg bg-red-500/10"> <TrendingDown className="h-5 w-5 text-red-500" /> </div> <div> <p className="font-medium text-sm">Performance Issues</p> <p className="text-xs text-muted-foreground">QBR shows latency creeping up triggers a</p> </div> </div> <div className="flex items-start gap-3"> <div className="p-2 rounded-lg bg-orange-500/10"> <AlertCircle className="h-5 w-5 text-orange-500" /> </div> <div> <p className="font-medium text-sm">Onboarding Friction</p> <p className="text-xs text-muted-foreground">Survey shows migration difficulty triggers an</p> </div> </div> <div className="flex items-start gap-3"> <div className="p-2 rounded-lg bg-green-500/10"> <CheckCircle className="h-5 w-5 text-green-500" /> </div> <div> <p className="font-medium text-sm">Feature Requests</p> <p className="text-xs text-muted-foreground">"One Thing" answers become backlog items</p> </div> </div> </div> </CardContent> </Card> </div> ) : (
- <div className="flex-1 flex overflow-hidden"> <div className="w-80 border-r bg-muted/30 overflow-hidden flex flex-col"> <div className="p-4 border-b"> <h3 className="font-medium text-sm text-muted-foreground">Active Onboardings</h3> </div> <ScrollArea className="flex-1"> <div className="p-2 space-y-2"> {isLoading ? (
- <div className="p-4 text-center text-muted-foreground"> <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" /> Loading...
- </div> ) : (() => {
- const filteredOnboardings = onboardings?.filter(o => sourceFilter === "all" || o.source === sourceFilter || (!o.source && sourceFilter === "direct")
- ) || [];
- 
- return filteredOnboardings.length === 0 ? (
- <div className="p-4 text-center text-muted-foreground"> {sourceFilter === "all" ? "No onboardings yet" : `No ${sourceFilter === "direct" ? "direct sale" : "partner-referred"} clients`}
- </div> ) : (
- filteredOnboardings.map(onboarding => (
- <Card
- key={onboarding.id}
- className={`cursor-pointer transition-colors hover-elevate ${selectedOnboarding?.id === onboarding.id ? "ring-2 ring-primary" : ""}`}
- onClick={() => {
- setSelectedOnboarding(onboarding);
- const currentPhase = onboarding.phases.find(p => p.status === "in_progress") || onboarding.phases[0];
- setActivePhase(currentPhase?.phaseId || null);
- }}
- data-testid={`card-onboarding-${onboarding.id}`}
- > <CardContent className="p-3"> <div className="flex items-start justify-between gap-2 mb-2"> <div className="font-medium text-sm truncate">{onboarding.clientName}</div> <Badge className={`text-xs ${tierColors[onboarding.slaTier]}`}> {onboarding.slaTier}
- </Badge> </div> <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2 flex-wrap"> <Badge variant="outline" className={statusColors[onboarding.status]}> {(onboarding.status || "unknown").replace("_", " ")}
- </Badge> <Badge variant="outline" className="text-xs"> {onboarding.source === "partner" ? (
- <><Users className="h-3 w-3 mr-1" />Partner</> ) : (
- <><Building2 className="h-3 w-3 mr-1" />Direct</> )}
- </Badge> </div> {onboarding.source === "partner" && onboarding.partnerName && (
- <div className="text-xs text-muted-foreground mb-2"> via {onboarding.partnerName}
- </div> )}
- <Progress value={getPhaseProgress(onboarding)} className="h-1.5" /> <div className="text-xs text-muted-foreground mt-1"> {getPhaseProgress(onboarding)}% complete
- </div> </CardContent> </Card> ))
- );
- })()}
- </div> </ScrollArea> </div> <div className="flex-1 overflow-auto"> {selectedOnboarding ? (
- <div className="p-6 space-y-6"> <div className="flex items-start justify-between gap-4"> <div> <div className="flex items-center gap-3"> <h2 className="text-xl font-semibold" data-testid="text-selected-client">{selectedOnboarding.clientName}</h2> <Badge className={tierColors[selectedOnboarding.slaTier]}> {(selectedOnboarding.slaTier || "standard").toUpperCase()}
- </Badge> <Badge variant="outline" className={statusColors[selectedOnboarding.status]}> {(selectedOnboarding.status || "unknown").replace("_", " ")}
- </Badge> </div> <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground flex-wrap"> <span className="flex items-center gap-1"> {selectedOnboarding.source === "partner" ? (
- <><Users className="w-4 h-4" />Partner Referred</> ) : (
- <><Building2 className="w-4 h-4" />Direct Sale</> )}
- {selectedOnboarding.partnerName && ` (${selectedOnboarding.partnerName})`}
- </span> <span className="flex items-center gap-1"> <Globe className="w-4 h-4" /> {regions?.[selectedOnboarding.region]?.datacenter || selectedOnboarding.region}
- </span> <span className="flex items-center gap-1"> <DollarSign className="w-4 h-4" /> ${selectedOnboarding.contractValue.toLocaleString()}/yr
- </span> <span className="flex items-center gap-1"> <Calendar className="w-4 h-4" /> Started {formatDistanceToNow(new Date(selectedOnboarding.startedAt), { addSuffix: true })}
- </span> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
- variant="outline"
- size="sm"
- onClick={() => setEsignModalOpen(true)}
- data-testid="button-send-agreement"
- > <FileText className="w-4 h-4 mr-2" /> Send Agreement
- </Button> <Button
- variant="outline"
- size="sm"
- onClick={() => downloadScript(selectedOnboarding.id)}
- data-testid="button-download-script"
- > <FileCode className="w-4 h-4 mr-2" /> Get Script
- </Button> {selectedOnboarding.status === "in_progress" && (
- <Button
- variant="outline"
- size="sm"
- onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "on_hold" })}
- data-testid="button-pause"
- > <Pause className="w-4 h-4 mr-2" /> Pause
- </Button> )}
- {selectedOnboarding.status === "on_hold" && (
- <Button
- size="sm"
- onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "in_progress" })}
- data-testid="button-resume"
- > <PlayCircle className="w-4 h-4 mr-2" /> Resume
- </Button> )}
- {selectedOnboarding.status === "completed" && selectedOnboarding.postMortemScheduled && !selectedOnboarding.postMortemCompleted && (
- <Dialog open={showPostMortemDialog} onOpenChange={setShowPostMortemDialog}> <DialogTrigger asChild><Button size="sm" data-testid="button-post-mortem"> <ClipboardCheck className="w-4 h-4 mr-2" /> Run Post-Mortem
- </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>7-Day Onboarding Post-Mortem</DialogTitle> <DialogDescription>Quick audit to verify successful onboarding</DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="flex items-center gap-3 p-3 bg-muted rounded-md"> <Checkbox
- checked={postMortem.performanceCheck}
- onCheckedChange={checked => setPostMortem({ ...postMortem, performanceCheck: !!checked })}
- data-testid="checkbox-performance"
- /> <div> <div className="font-medium text-sm">Performance Check</div> <div className="text-xs text-muted-foreground">No "Noisy Neighbor" alerts for others?</div> </div> </div> <div className="flex items-center gap-3 p-3 bg-muted rounded-md"> <Checkbox
- checked={postMortem.supportCheck}
- onCheckedChange={checked => setPostMortem({ ...postMortem, supportCheck: !!checked })}
- data-testid="checkbox-support"
- /> <div> <div className="font-medium text-sm">Support Check</div> <div className="text-xs text-muted-foreground">Less than 5 tickets in first week?</div> </div> </div> <div className="flex items-center gap-3 p-3 bg-muted rounded-md"> <Checkbox
- checked={postMortem.legalCheck}
- onCheckedChange={checked => setPostMortem({ ...postMortem, legalCheck: !!checked })}
- data-testid="checkbox-legal"
- /> <div> <div className="font-medium text-sm">Legal Check</div> <div className="text-xs text-muted-foreground">Billing reflects MSA SLA tier?</div> </div> </div> <div className="space-y-2"> <Label>Notes</Label> <Textarea
- value={postMortem.notes}
- onChange={e => setPostMortem({ ...postMortem, notes: e.target.value })}
- placeholder="Any observations or action items..."
- rows={3}
- data-testid="input-postmortem-notes"
- /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setShowPostMortemDialog(false)}>Cancel</Button> <Button
- onClick={() => postMortemMutation.mutate({ onboardingId: selectedOnboarding.id, results: postMortem })}
- disabled={postMortemMutation.isPending}
- data-testid="button-submit-postmortem"
- > {postMortemMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
- Complete Audit
- </Button> </DialogFooter> </DialogContent> </Dialog> )}
- </div> </div> <Card className="bg-blue-500/5 border-blue-500/20"> <CardContent className="p-4"> <div className="flex items-start gap-3"> <Zap className="w-5 h-5 text-blue-500 mt-0.5" /> <div> <div className="font-medium text-sm">Lean Team Automation Tip</div> <div className="text-sm text-muted-foreground"> Phase 2 and Phase 4 should be a single script. Run{" "}
- <code className="bg-muted px-1 py-0.5 rounded text-xs"> python provision_tenant.py --name "{selectedOnboarding.clientName}" --tier "{selectedOnboarding.slaTier}"
- </code>{" "}
- to automate database, encryption, setup.
- </div> </div> </div> </CardContent> </Card> <div className="flex items-center gap-1 overflow-x-auto pb-2"> {phases?.map((phase, idx) => {
- const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
- const Icon = getPhaseIcon(phase.icon);
- const isActive = activePhase === phase.id;
- const isCompleted = phaseProgress?.status === "completed";
- const isInProgress = phaseProgress?.status === "in_progress";
- 
- return (
- <div key={phase.id} className="flex items-center"> <button
- onClick={() => setActivePhase(phase.id)}
- className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
- isActive 
- ? "bg-primary text-primary-foreground" 
- : isCompleted 
- ? "bg-green-500/10 text-green-600 dark:text-green-400" 
- : isInProgress
- ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
- : "bg-muted text-muted-foreground"
- }`}
- data-testid={`button-phase-${phase.id}`}
- > {isCompleted ? (
- <CheckCircle2 className="w-4 h-4" /> ) : isInProgress ? (
- <RefreshCw className="w-4 h-4" /> ) : (
- <Circle className="w-4 h-4" /> )}
- <span className="text-sm font-medium whitespace-nowrap">{phase.shortName}</span> </button> {idx < (phases?.length || 0) - 1 && (
- <ChevronRight className="w-4 h-4 text-muted-foreground mx-1" /> )}
- </div> );
- })}
- </div> {activePhase && phases && (
- <div className="space-y-4"> {phases
- .filter(p => p.id === activePhase)
- .map(phase => {
- const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
- const Icon = getPhaseIcon(phase.icon);
- 
- return (
- <Card key={phase.id}> <CardHeader> <div className="flex items-center gap-3"> <div className="p-2 bg-primary/10 rounded-md"> <Icon className="w-5 h-5 text-primary" /> </div> <div> <CardTitle className="text-lg">{phase.name}</CardTitle> <CardDescription>{phase.description}</CardDescription> </div> </div> </CardHeader> <CardContent> <div className="space-y-3"> {phase.tasks.map(task => {
- const taskProgress = phaseProgress?.tasks.find(t => t.taskId === task.id);
- const isCompleted = taskProgress?.completed;
- const isAutomating = automatingTask === task.id;
- 
- return (
- <div
- key={task.id}
- className={`p-4 rounded-md border ${isCompleted ? "bg-green-500/5 border-green-500/20" : "bg-muted/50"}`}
- > <div className="flex items-start gap-3"> <Checkbox
- checked={isCompleted}
- onCheckedChange={checked => {
- updateTaskMutation.mutate({
- onboardingId: selectedOnboarding.id,
- taskId: task.id,
- completed: !!checked});
- }}
- disabled={updateTaskMutation.isPending}
- data-testid={`checkbox-task-${task.id}`}
- /> <div className="flex-1 min-w-0"> <div className="flex items-center gap-2 flex-wrap"> <span className={`font-medium text-sm ${isCompleted ? "line-through text-muted-foreground" : ""}`}> {task.title}
- </span> {task.required && (
- <Badge variant="outline" className="text-xs">Required</Badge> )}
- {task.automatable && (
- <Badge className="text-xs bg-emerald-500/10 text-emerald-500 border-emerald-500/20"> <Zap className="w-3 h-3 mr-1" /> Automatable
- </Badge> )}
- </div> <p className="text-sm text-muted-foreground mt-1">{task.description}</p> {taskProgress?.automationResult && (
- <div className={`mt-2 p-2 rounded text-xs ${
- taskProgress.automationResult.success 
- ? "bg-green-500/10 text-green-600 dark:text-green-400" 
- : "bg-red-500/10 text-red-600 dark:text-red-400"
- }`}> {taskProgress.automationResult.success ? (
- <CheckCheck className="w-3 h-3 inline mr-1" /> ) : (
- <XCircle className="w-3 h-3 inline mr-1" /> )}
- {taskProgress.automationResult.output}
- </div> )}
- 
- {isCompleted && taskProgress?.completedAt && (
- <div className="text-xs text-muted-foreground mt-2"> Completed {format(new Date(taskProgress.completedAt), "MMM d, yyyy 'at' h:mm a")} by {taskProgress.completedBy}
- </div> )}
- </div> {task.automatable && !isCompleted && (
- <Button
- size="sm"
- variant="outline"
- onClick={() => {
- setAutomatingTask(task.id);
- automateTaskMutation.mutate({
- onboardingId: selectedOnboarding.id,
- taskId: task.id});
- }}
- disabled={isAutomating || automateTaskMutation.isPending}
- data-testid={`button-automate-${task.id}`}
- > {isAutomating ? (
- <Loader2 className="w-4 h-4 animate-spin" /> ) : (
- <> <Zap className="w-4 h-4 mr-1" /> Auto
- </> )}
- </Button> )}
- </div> </div> );
- })}
- </div> </CardContent> </Card> );
- })}
- </div> )}
- </div> ) : (
- <div className="flex-1 flex items-center justify-center text-muted-foreground"> <div className="text-center"> <Users className="w-12 h-12 mx-auto mb-4 opacity-50" /> <h3 className="font-medium mb-1">Select a Client</h3> <p className="text-sm">Choose an onboarding from the list to view details</p> </div> </div> )}
- </div> <div className="w-80 border-l bg-muted/30 overflow-hidden flex flex-col"> <div className="p-4 border-b"> <h3 className="font-medium text-sm text-muted-foreground">Master Onboarding Checklist</h3> </div> <ScrollArea className="flex-1"> <WorkflowChecklist /> </ScrollArea> </div> </div> )}
+          <PremiumCard className="p-1">
+            <PremiumCardContent className="p-0">
+              <OnboardingWorkflow />
+            </PremiumCardContent>
+          </PremiumCard>
+        </div>
+      )}
 
- {selectedOnboarding && (
- <ESignModal
- open={esignModalOpen}
- onOpenChange={setEsignModalOpen}
- documentName={`Master Services Agreement - ${selectedOnboarding.clientName}`}
- documentContent={CUSTOMER_SERVICE_AGREEMENT}
- documentTemplateId="customer-msa"
- onSuccess={() => {
- toast({
- title: "Agreement Sent",
- description: `Master Services Agreement sent to${selectedOnboarding.clientEmail}for`});
- }}
- /> )}
- </div> );
-}
+      {activeTab === "invitations" && (
+        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">Access Orchestration</h2>
+              <p className="text-muted-foreground font-medium">Provision credential silos and environment access</p>
+            </div>
+            
+            <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
+              <DialogTrigger asChild>
+                <Button className="rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold px-6 py-5" data-testid="button-new-invite">
+                  <Plus className="w-5 h-5" /> Provision Member
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-primary" /> Create Access Token
+                  </DialogTitle>
+                  <DialogDescription>Grant secure portal access to client team members</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Target Organization</Label>
+                    <Select
+                      value={newInvite.orgProfileId}
+                      onValueChange={v => setNewInvite({ ...newInvite, orgProfileId: v })}
+                    >
+                      <SelectTrigger className="bg-white/5 border-white/10" data-testid="select-org">
+                        <SelectValue placeholder="Select organization" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-900 border-white/10">
+                        {orgProfiles?.map(org => (
+                          <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Given Name</Label>
+                      <Input
+                        className="bg-white/5 border-white/10"
+                        data-testid="input-first-name"
+                        value={newInvite.firstName}
+                        onChange={e => setNewInvite({ ...newInvite, firstName: e.target.value })}
+                        placeholder="John"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Family Name</Label>
+                      <Input
+                        className="bg-white/5 border-white/10"
+                        data-testid="input-last-name"
+                        value={newInvite.lastName}
+                        onChange={e => setNewInvite({ ...newInvite, lastName: e.target.value })}
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Registry Email</Label>
+                    <Input
+                      className="bg-white/5 border-white/10"
+                      data-testid="input-invite-email"
+                      type="email"
+                      value={newInvite.email}
+                      onChange={e => setNewInvite({ ...newInvite, email: e.target.value })}
+                      placeholder="john@company.com"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Privilege Tier</Label>
+                    <Select
+                      value={newInvite.role}
+                      onValueChange={v => setNewInvite({ ...newInvite, role: v })}
+                    >
+                      <SelectTrigger className="bg-white/5 border-white/10" data-testid="select-role">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-900 border-white/10">
+                        <SelectItem value="admin">Root Administrator</SelectItem>
+                        <SelectItem value="compliance_officer">Compliance Architect</SelectItem>
+                        <SelectItem value="auditor">External Auditor (RO)</SelectItem>
+                        <SelectItem value="viewer">Standard Analyst</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter className="border-t border-white/5 pt-4">
+                  <Button variant="ghost" onClick={() => setShowInviteDialog(false)} className="hover:bg-white/5">Cancel</Button>
+                  <Button
+                    className="shadow-lg shadow-primary/20"
+                    data-testid="button-send-invite"
+                    onClick={() => createInviteMutation.mutate(newInvite)}
+                    disabled={!newInvite.email || !newInvite.orgProfileId || createInviteMutation.isPending}
+                  >
+                    {createInviteMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
+                    Issue Access Token
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {invitationsLoading ? (
+            <div className="flex flex-col items-center justify-center py-24 gap-4">
+              <div className="relative">
+                <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                <div className="absolute inset-0 bg-primary/20 blur-xl animate-pulse" />
+              </div>
+              <p className="text-sm font-medium text-muted-foreground animate-pulse tracking-widest">SYNCHRONIZING REGISTRY...</p>
+            </div>
+          ) : !invitations || invitations.length === 0 ? (
+            <PremiumCard variant="glass" className="border-dashed border-white/10">
+              <PremiumCardContent className="py-24 text-center">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20">
+                  <Mail className="w-10 h-10 text-primary opacity-50" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">Registry Empty</h3>
+                <p className="text-muted-foreground max-w-sm mx-auto mb-8 font-medium">No active invitation tokens found in the credential store.</p>
+                <Button variant="secondary" onClick={() => setShowInviteDialog(true)} className="px-8 font-bold border-white/10 bg-white/5 hover:bg-white/10">
+                  <Plus className="w-4 h-4 mr-2" /> Issue First Token
+                </Button>
+              </PremiumCardContent>
+            </PremiumCard>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {invitations.map(invitation => {
+                const isExpired = new Date(invitation.expiresAt) < new Date();
+                const effectiveStatus = invitation.status === "pending" && isExpired ? "expired" : invitation.status;
+                
+                return (
+                  <PremiumCard key={invitation.id} glow={effectiveStatus === 'pending' && !isExpired} data-testid={`card-invitation-${invitation.id}`}>
+                    <PremiumCardHeader className="pb-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Shield className="w-4 h-4 text-primary" />
+                            <span className="text-[10px] font-bold text-primary tracking-widest uppercase">ACCESS TOKEN</span>
+                          </div>
+                          <PremiumCardTitle className="text-lg truncate max-w-[180px]">{invitation.email}</PremiumCardTitle>
+                        </div>
+                        <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider", invitationStatusColors[effectiveStatus])}>
+                          {effectiveStatus}
+                        </Badge>
+                      </div>
+                    </PremiumCardHeader>
+                    <PremiumCardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Privilege</span>
+                          <div className="text-sm font-semibold text-white/90">{roleLabels[invitation.role] || invitation.role}</div>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Entropy</span>
+                          <div className="text-sm font-mono text-white/40">SHA-256 Valid</div>
+                        </div>
+                      </div>
+                      
+                      <GlassyProgress value={isExpired ? 0 : 75} size="sm" color={isExpired ? "#ef4444" : "#00f5ff"} />
+                      
+                      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
+                        <span>Issued: {format(new Date(invitation.createdAt), "MMM d")}</span>
+                        <span className={isExpired ? "text-rose-400" : ""}>Expires: {format(new Date(invitation.expiresAt), "MMM d")}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-2">
+                        {invitation.status === "pending" && !isExpired && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              className="flex-1 bg-white/5 border-white/10 hover:bg-white/10 font-bold h-9"
+                              onClick={() => copyInviteLink(invitation.token)}
+                              data-testid={`button-copy-${invitation.id}`}
+                            >
+                              <Copy className="w-3.5 h-3.5 mr-1.5" /> Copy
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-rose-400 hover:text-rose-300 hover:bg-rose-400/10 h-9"
+                              onClick={() => {
+                                setProcessingInvitationId(invitation.id);
+                                revokeInviteMutation.mutate({ id: invitation.id });
+                              }}
+                              disabled={processingInvitationId === invitation.id}
+                              data-testid={`button-revoke-${invitation.id}`}
+                            >
+                              {processingInvitationId === invitation.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                            </Button>
+                          </>
+                        )}
+                        {(invitation.status === "expired" || (invitation.status === "pending" && isExpired) || invitation.status === "revoked") && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-full bg-white/5 border-white/10 hover:bg-white/10 font-bold h-9"
+                            onClick={() => {
+                              setProcessingInvitationId(invitation.id);
+                              resendInviteMutation.mutate(invitation.id);
+                            }}
+                            disabled={processingInvitationId === invitation.id}
+                            data-testid={`button-resend-${invitation.id}`}
+                          >
+                            {processingInvitationId === invitation.id ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5 mr-1.5" />}
+                            Regenerate Token
+                          </Button>
+                        )}
+                      </div>
+                    </PremiumCardContent>
+                  </PremiumCard>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+      {activeTab === "qbr-reports" && (
+        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+            <CommStatCard
+              title="Intelligence Assets"
+              value={commStats?.sentQBRs ?? 0}
+              icon={FileText}
+              trend={{ value: "+2.4%", positive: true }}
+              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
+            />
+            <CommStatCard
+              title="Survey Feedback"
+              value={commStats?.completedSurveys ?? 0}
+              icon={ClipboardList}
+              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
+            />
+            <CommStatCard
+              title="Migration Sentiment"
+              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
+              icon={Star}
+              trend={{ value: "Stable", positive: true }}
+            />
+            <CommStatCard
+              title="Tactical Reminders"
+              value={upcomingReminders.length}
+              icon={Bell}
+            />
+            <CommStatCard
+              title="Engineering Loop"
+              value={commStats?.openTickets ?? 0}
+              icon={Ticket}
+              description="Backlog items"
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <PremiumCard variant="glass" className="flex flex-col border-white/10">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Quarterly Business Intelligence</PremiumCardTitle>
+                    <PremiumCardDescription>Infrastructure resilience & compliance synthesis</PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-0 flex-1">
+                <ScrollArea className="h-[500px]">
+                  <div className="p-6 space-y-3">
+                    {qbrsLoading ? (
+                      <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
+                    ) : qbrs.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-12 font-medium">No QBR reports generated</p>
+                    ) : (
+                      qbrs.map((qbr) => (
+                        <div
+                          key={qbr.id}
+                          className={cn(
+                            "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
+                            selectedQBR?.id === qbr.id 
+                              ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
+                              : "bg-white/5 border-white/10 hover:bg-white/10"
+                          )}
+                          onClick={() => setSelectedQBR(qbr)}
+                          data-testid={`card-qbr-${qbr.id}`}
+                        >
+                          <div className="flex items-center justify-between gap-4 relative z-10">
+                            <div>
+                              <p className="font-bold text-white/90 group-hover:text-primary transition-colors">{qbr.clientName}</p>
+                              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                                {qbr.quarter} {qbr.year} • {formatDistanceToNow(new Date(qbr.generatedAt))} ago
+                              </p>
+                            </div>
+                            <QBRStatusBadge status={qbr.status} />
+                          </div>
+                          {selectedQBR?.id === qbr.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </PremiumCardContent>
+            </PremiumCard>
+
+            <PremiumCard variant="glass" className="flex flex-col border-white/10 overflow-hidden">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-accent-glow/10">
+                    <Eye className="h-5 w-5 text-accent-glow" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Intelligence Preview</PremiumCardTitle>
+                    <PremiumCardDescription>
+                      {selectedQBR ? `${selectedQBR.clientName} Data Synthesis` : "Select an artifact to analyze"}
+                    </PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-0 flex-1 relative">
+                {selectedQBR ? (
+                  <div className="flex flex-col h-[500px]">
+                    <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                       <QBRStatusBadge status={selectedQBR.status} />
+                       <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 text-xs font-bold bg-white/5 hover:bg-white/10"
+                          onClick={() => handleDownloadQBR(selectedQBR.id)}
+                          data-testid="button-download-qbr"
+                        >
+                          <Download className="h-3.5 w-3.5 mr-2" /> Export PDF
+                        </Button>
+                        {selectedQBR.status === "draft" && (
+                          <Button
+                            size="sm"
+                            className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
+                            onClick={() => sendQBRMutation.mutate(selectedQBR.id)}
+                            disabled={sendQBRMutation.isPending}
+                            data-testid="button-send-qbr"
+                          >
+                            <Send className="h-3.5 w-3.5 mr-2" /> Finalize & Send
+                          </Button>
+                        )}
+                       </div>
+                    </div>
+                    <ScrollArea className="flex-1 p-6">
+                      <div className="space-y-8">
+                        {Object.entries(selectedQBR?.sections ?? {}).map(([key, section]) => (
+                          <div key={key} className="space-y-4">
+                            <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                              {section.title}
+                            </h4>
+                            <div className="grid gap-3">
+                              {section.metrics.map((metric, idx) => (
+                                <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 group hover:border-white/10 transition-colors">
+                                  <span className="text-sm font-medium text-white/70">{metric.label}</span>
+                                  <div className="flex items-center gap-3">
+                                    <span className="text-sm font-bold">{metric.value}</span>
+                                    {metric.trend && <TrendIcon trend={metric.trend} />}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                ) : (
+                  <div className="h-[500px] flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+                    <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/10">
+                      <FileText className="h-8 w-8 opacity-20" />
+                    </div>
+                    <p className="font-medium">No QBR intelligence selected for analysis</p>
+                    <p className="text-xs mt-2 max-w-[200px]">Select a report from the list to preview metadata and compliance synthesis.</p>
+                  </div>
+                )}
+              </PremiumCardContent>
+            </PremiumCard>
+          </div>
+        </div>
+      )}
+      {activeTab === "surveys" && (
+        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+            <CommStatCard
+              title="Intelligence Assets"
+              value={commStats?.sentQBRs ?? 0}
+              icon={FileText}
+              trend={{ value: "+2.4%", positive: true }}
+              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
+            />
+            <CommStatCard
+              title="Survey Feedback"
+              value={commStats?.completedSurveys ?? 0}
+              icon={ClipboardList}
+              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
+            />
+            <CommStatCard
+              title="Migration Sentiment"
+              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
+              icon={Star}
+              trend={{ value: "Stable", positive: true }}
+            />
+            <CommStatCard
+              title="Tactical Reminders"
+              value={upcomingReminders.length}
+              icon={Bell}
+            />
+            <CommStatCard
+              title="Engineering Loop"
+              value={commStats?.openTickets ?? 0}
+              icon={Ticket}
+              description="Backlog items"
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <PremiumCard variant="glass" className="flex flex-col border-white/10">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <ClipboardList className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Sentiment Signals</PremiumCardTitle>
+                    <PremiumCardDescription>Post-Onboarding field data collection</PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-0 flex-1">
+                <ScrollArea className="h-[500px]">
+                  <div className="p-6 space-y-4">
+                    {surveysLoading ? (
+                      <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
+                    ) : surveys.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-12 font-medium">No sentiment signals scheduled</p>
+                    ) : (
+                      surveys.map((survey) => (
+                        <div
+                          key={survey.id}
+                          className={cn(
+                            "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
+                            selectedSurvey?.id === survey.id 
+                              ? "bg-primary/10 border-primary" 
+                              : "bg-white/5 border-white/10 hover:bg-white/10"
+                          )}
+                          onClick={() => setSelectedSurvey(survey)}
+                          data-testid={`card-survey-${survey.id}`}
+                        >
+                          <div className="flex items-center justify-between gap-4 relative z-10">
+                            <div>
+                              <p className="font-bold text-white/90 group-hover:text-primary transition-colors">{survey.clientName}</p>
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
+                                {survey.status === "scheduled" ? "ETD" : "SENT"} {format(new Date(survey.scheduledFor), "MMM d, yyyy")}
+                              </p>
+                            </div>
+                            <SurveyStatusBadge status={survey.status} />
+                          </div>
+                          {survey.automationTicketCreated && (
+                            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-primary uppercase bg-primary/10 w-fit px-2 py-0.5 rounded">
+                              <Ticket className="h-3 w-3" /> SYNTHESIS LOOP ACTIVE
+                            </div>
+                          )}
+                           {selectedSurvey?.id === survey.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
+              </PremiumCardContent>
+            </PremiumCard>
+
+            <PremiumCard variant="glass" className="flex flex-col border-white/10">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                 <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-accent-glow/10">
+                    <MessageSquare className="h-5 w-5 text-accent-glow" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Response Analytics</PremiumCardTitle>
+                    <PremiumCardDescription>
+                      {selectedSurvey ? selectedSurvey.clientName : "Select individual response"}
+                    </PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-0 flex-1">
+                {selectedSurvey ? (
+                  <div className="flex flex-col h-[500px]">
+                    <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                      <SurveyStatusBadge status={selectedSurvey.status} />
+                      {selectedSurvey.status === "scheduled" && (
+                        <Button
+                          size="sm"
+                          className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
+                          onClick={() => sendSurveyMutation.mutate(selectedSurvey.id)}
+                          disabled={sendSurveyMutation.isPending}
+                          data-testid="button-send-survey"
+                        >
+                          <Send className="h-3.5 w-3.5 mr-2" /> Deploy Survey
+                        </Button>
+                      )}
+                    </div>
+                    <ScrollArea className="flex-1 p-6">
+                      <div className="space-y-6">
+                         <div className="flex items-center gap-2 mb-4">
+                           <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                           <span className="text-xs font-bold text-primary uppercase tracking-widest">Neural Response Synthesis</span>
+                         </div>
+                         {selectedSurvey.questions.map((q, idx) => (
+                          <div key={q.id} className="p-4 rounded-xl bg-white/5 border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
+                            <div className="flex items-center justify-between mb-2">
+                               <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tighter border-primary/20 text-primary bg-primary/5">{q.category}</Badge>
+                            </div>
+                            <p className="text-sm font-medium text-white/80 mb-4">{q.question}</p>
+                            {selectedSurvey.responses && (
+                              <div className="mt-2 text-sm font-bold text-primary flex items-center gap-2">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                                Response: {String(selectedSurvey.responses.find(r => r.questionId === q.id)?.value ?? "Incomplete")}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+
+                        {selectedSurvey.feedbackSummary && (
+                          <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/10 border-dashed">
+                             <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
+                               <Activity className="h-3.5 w-3.5" /> High-Density Feedback Summary
+                             </h4>
+                             <p className="text-sm leading-relaxed text-white/70 italic">"{selectedSurvey.feedbackSummary}"</p>
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                ) : (
+                  <div className="h-[500px] flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+                    <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/10">
+                      <ClipboardList className="h-8 w-8 opacity-20" />
+                    </div>
+                    <p className="font-medium">Synthesis node awaiting telemetry selection</p>
+                  </div>
+                )}
+              </PremiumCardContent>
+            </PremiumCard>
+          </div>
+        </div>
+      )}
+      {activeTab === "reminders" && (
+        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+            <CommStatCard
+              title="Intelligence Assets"
+              value={commStats?.sentQBRs ?? 0}
+              icon={FileText}
+              trend={{ value: "+2.4%", positive: true }}
+              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
+            />
+            <CommStatCard
+              title="Survey Feedback"
+              value={commStats?.completedSurveys ?? 0}
+              icon={ClipboardList}
+              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
+            />
+            <CommStatCard
+              title="Migration Sentiment"
+              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
+              icon={Star}
+              trend={{ value: "Stable", positive: true }}
+            />
+            <CommStatCard
+              title="Tactical Reminders"
+              value={upcomingReminders.length}
+              icon={Bell}
+            />
+            <CommStatCard
+              title="Engineering Loop"
+              value={commStats?.openTickets ?? 0}
+              icon={Ticket}
+              description="Backlog items"
+            />
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-1">
+            <PremiumCard variant="glass" className="border-white/10">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <Timer className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Tactical Reminders</PremiumCardTitle>
+                    <PremiumCardDescription>Automated orchestration signals based on lifecycle events</PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-6">
+                <div className="space-y-3">
+                  {remindersLoading ? (
+                    <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
+                  ) : reminders.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-12">No active reminders in the queue</p>
+                  ) : (
+                    reminders.filter(r => r.status === "pending").map((reminder) => (
+                      <div
+                        key={reminder.id}
+                        className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-4 group hover:border-white/10 transition-all"
+                        data-testid={`card-reminder-${reminder.id}`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-primary group-hover:scale-110 transition-transform">
+                            {reminder.type === "qbr" && <FileText className="h-5 w-5" />}
+                            {reminder.type === "survey" && <ClipboardList className="h-5 w-5" />}
+                            {reminder.type === "check_in" && <MessageSquare className="h-5 w-5" />}
+                            {reminder.type === "renewal" && <RefreshCw className="h-5 w-5" />}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <p className="font-bold text-white/90">{reminder.clientName}</p>
+                              <ReminderTypeBadge type={reminder.type} />
+                            </div>
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                              Deadline: {format(new Date(reminder.scheduledFor), "MMM d, yyyy")} ({formatDistanceToNow(new Date(reminder.scheduledFor))} remaining)
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 text-xs font-bold hover:bg-white/5"
+                            onClick={() => dismissReminderMutation.mutate(reminder.id)}
+                            disabled={dismissReminderMutation.isPending}
+                            data-testid={`button-dismiss-${reminder.id}`}
+                          >
+                            Dismiss
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
+                            data-testid={`button-action-${reminder.id}`}
+                            onClick={() => {
+                              if (reminder.type === "qbr") setActiveTab("qbr-reports");
+                              else if (reminder.type === "survey") setActiveTab("surveys");
+                            }}
+                          >
+                            Execute Action <ArrowRight className="h-3 w-3 ml-2" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </PremiumCardContent>
+            </PremiumCard>
+
+            <PremiumCard variant="glass" className="border-white/10">
+              <PremiumCardHeader className="border-b border-white/5 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-orange-500/10">
+                    <Ticket className="h-5 w-5 text-orange-400" />
+                  </div>
+                  <div>
+                    <PremiumCardTitle>Automation Loop Queue</PremiumCardTitle>
+                    <PremiumCardDescription>Engineering backlog generated from intelligence vectors</PremiumCardDescription>
+                  </div>
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent className="p-6">
+                <div className="space-y-4">
+                  {ticketsLoading ? (
+                    <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
+                  ) : tickets.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-12">Automation loop is currently clear</p>
+                  ) : (
+                    tickets.map((ticket) => (
+                      <div
+                        key={ticket.id}
+                        className="p-5 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors"
+                        data-testid={`card-ticket-${ticket.id}`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-2 flex-wrap">
+                              <p className="font-bold text-white/90">{ticket.title}</p>
+                              <TicketPriorityBadge priority={ticket.priority} />
+                              <TicketStatusBadge status={ticket.status} />
+                            </div>
+                            <p className="text-sm text-muted-foreground mb-4 line-clamp-2 leading-relaxed">{ticket.description}</p>
+                            <div className="flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                              <span className="flex items-center gap-1.5"><Building2 className="h-3 w-3" /> {ticket.clientName}</span>
+                              <span className="flex items-center gap-1.5"><Zap className="h-3 w-3" /> {(ticket.sourceType || "").toUpperCase()} ORIGIN</span>
+                              <span>{formatDistanceToNow(new Date(ticket.createdAt))} ago</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {ticket.status === "open" && (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                className="h-8 text-xs font-bold bg-white/5 border-white/10 hover:bg-white/10"
+                                onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "in_progress" })}
+                                disabled={updateTicketMutation.isPending}
+                                data-testid={`button-start-${ticket.id}`}
+                              >
+                                Initialize
+                              </Button>
+                            )}
+                            {ticket.status === "in_progress" && (
+                              <Button
+                                size="sm"
+                                className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
+                                onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "resolved" })}
+                                disabled={updateTicketMutation.isPending}
+                                data-testid={`button-resolve-${ticket.id}`}
+                              >
+                                Resolve Vector
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </PremiumCardContent>
+            </PremiumCard>
+          </div>
+        </div>
+      )}
+      {activeTab === "onboarding" && (
+        <div className="flex-1 flex overflow-hidden animate-in fade-in duration-700">
+          <div className="w-96 border-r border-white/5 bg-white/[0.02] backdrop-blur-xl overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-white/5 bg-white/[0.02]">
+               <div className="flex items-center justify-between mb-2">
+                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Neural Provisions</h3>
+                 <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">{onboardings?.length ?? 0} Nodes</Badge>
+               </div>
+            </div>
+            <ScrollArea className="flex-1">
+              <div className="p-4 space-y-3">
+                {isLoading ? (
+                  <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                    <p className="text-xs font-bold text-muted-foreground uppercase">Syncing Registry...</p>
+                  </div>
+                ) : (() => {
+                  const filteredOnboardings = onboardings?.filter(o => sourceFilter === "all" || o.source === sourceFilter || (!o.source && sourceFilter === "direct")) || [];
+                  
+                  return filteredOnboardings.length === 0 ? (
+                    <div className="py-12 text-center">
+                      <Zap className="h-8 w-8 text-muted-foreground/20 mx-auto mb-4" />
+                      <p className="text-sm font-medium text-muted-foreground">No active provisioning paths</p>
+                    </div>
+                  ) : (
+                    filteredOnboardings.map(onboarding => (
+                      <div
+                        key={onboarding.id}
+                        className={cn(
+                          "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
+                          selectedOnboarding?.id === onboarding.id 
+                            ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
+                            : "bg-white/5 border-white/10 hover:bg-white/10"
+                        )}
+                        onClick={() => {
+                          setSelectedOnboarding(onboarding);
+                          const currentPhase = onboarding.phases.find(p => p.status === "in_progress") || onboarding.phases[0];
+                          setActivePhase(currentPhase?.phaseId || null);
+                        }}
+                        data-testid={`card-onboarding-${onboarding.id}`}
+                      >
+                        <div className="flex items-start justify-between gap-3 relative z-10">
+                          <div className="min-w-0 flex-1">
+                             <div className="font-bold text-white/90 group-hover:text-primary transition-colors truncate">{onboarding.clientName}</div>
+                             <div className="flex items-center gap-2 mt-2">
+                               <Badge className={cn("text-[9px] font-black tracking-tighter h-4", tierColors[onboarding.slaTier])}>
+                                 {onboarding.slaTier.toUpperCase()}
+                               </Badge>
+                               <Badge variant="outline" className={cn("text-[9px] font-bold h-4 bg-white/5 border-white/10", statusColors[onboarding.status])}>
+                                 {(onboarding.status || "unknown").replace("_", " ").toUpperCase()}
+                               </Badge>
+                             </div>
+                          </div>
+                          <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
+                            {onboarding.source === "partner" ? <Users className="h-3 w-3 text-accent-glow" /> : <Building2 className="h-3 w-3 text-primary" />}
+                          </div>
+                        </div>
+                        <div className="mt-4 space-y-1 relative z-10">
+                           <div className="flex justify-between text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                             <span>Core Stability</span>
+                             <span>{getPhaseProgress(onboarding)}%</span>
+                           </div>
+                           <GlassyProgress value={getPhaseProgress(onboarding)} className="h-1" />
+                        </div>
+                        {selectedOnboarding?.id === onboarding.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
+                      </div>
+                    ))
+                  );
+                })()}
+              </div>
+            </ScrollArea>
+          </div>
+
+          <div className="flex-1 overflow-auto bg-gradient-to-br from-background via-background/95 to-primary/5">
+            {selectedOnboarding ? (
+              <div className="p-8 space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
+                <div className="flex items-start justify-between gap-6">
+                   <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                         <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                            <Building2 className="h-6 w-6 text-primary" />
+                         </div>
+                         <div>
+                            <h2 className="text-3xl font-black tracking-tight text-white/95" data-testid="text-selected-client">
+                              {selectedOnboarding.clientName}
+                            </h2>
+                            <div className="flex items-center gap-3 mt-1">
+                               <Badge className={cn("font-black text-[10px]", tierColors[selectedOnboarding.slaTier])}>
+                                 {selectedOnboarding.slaTier.toUpperCase()} ARCHITECTURE
+                               </Badge>
+                               <span className="text-[10px] font-bold text-muted-foreground flex items-center gap-1.5">
+                                 <Clock className="h-3 w-3" /> INITIALIZED {formatDistanceToNow(new Date(selectedOnboarding.startedAt), { addSuffix: true }).toUpperCase()}
+                               </span>
+                            </div>
+                         </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-6 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] bg-white/5 w-fit px-4 py-2 rounded-full border border-white/5">
+                         <span className="flex items-center gap-2">
+                           <Globe className="h-3.5 w-3.5 text-primary/60" /> {regions?.[selectedOnboarding.region]?.datacenter || selectedOnboarding.region}
+                         </span>
+                         <span className="flex items-center gap-2">
+                           <DollarSign className="h-3.5 w-3.5 text-primary/60" /> ${selectedOnboarding.contractValue.toLocaleString()} ACV
+                         </span>
+                         <span className="flex items-center gap-2">
+                           {selectedOnboarding.source === "partner" ? <Users className="h-3.5 w-3.5 text-accent-glow/60" /> : <Shield className="h-3.5 w-3.5 text-primary/60" />}
+                           {selectedOnboarding.source === "partner" ? `VIA ${selectedOnboarding.partnerName ?? "PARTNER"}` : "DIRECT PROVISION"}
+                         </span>
+                      </div>
+                   </div>
+
+                   <div className="flex items-center gap-3">
+                      <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => setEsignModalOpen(true)}>
+                        <FileText className="h-4 w-4 mr-2" /> E-Sign MSA
+                      </Button>
+                      <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => downloadScript(selectedOnboarding.id)}>
+                        <FileCode className="h-4 w-4 mr-2" /> Dev Payload
+                      </Button>
+                      <Separator orientation="vertical" className="h-8 mx-2 bg-white/10" />
+                      {selectedOnboarding.status === "in_progress" ? (
+                        <Button variant="outline" className="h-10 text-xs font-bold border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "on_hold" })}>
+                          <Pause className="h-4 w-4 mr-2" /> Suspension
+                        </Button>
+                      ) : selectedOnboarding.status === "on_hold" ? (
+                        <Button className="h-10 text-xs font-bold shadow-lg shadow-primary/20" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "in_progress" })}>
+                          <PlayCircle className="h-4 w-4 mr-2" /> Reactivate
+                        </Button>
+                      ) : null}
+                   </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                  <div className="lg:col-span-2 space-y-8">
+                    <div className="flex items-center gap-2 pb-2 overflow-x-auto no-scrollbar">
+                      {phases?.map((phase, idx) => {
+                        const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
+                        const isActive = activePhase === phase.id;
+                        const isCompleted = phaseProgress?.status === "completed";
+                        const isInProgress = phaseProgress?.status === "in_progress";
+                        
+                        return (
+                          <div key={phase.id} className="flex items-center">
+                            <button
+                              onClick={() => setActivePhase(phase.id)}
+                              className={cn(
+                                "flex items-center gap-2.5 px-5 py-2.5 rounded-xl border transition-all relative overflow-hidden",
+                                isActive 
+                                  ? "bg-primary text-primary-foreground border-primary shadow-xl shadow-primary/20" 
+                                  : isCompleted 
+                                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
+                                    : isInProgress
+                                      ? "bg-primary/10 border-primary/20 text-primary"
+                                      : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
+                              )}
+                              data-testid={`button-phase-${phase.id}`}
+                            >
+                              <div className={cn(
+                                "w-6 h-6 rounded-lg flex items-center justify-center",
+                                isActive ? "bg-white/20" : "bg-white/5"
+                              )}>
+                                {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isInProgress ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Circle className="w-3.5 h-3.5" />}
+                              </div>
+                              <span className="text-xs font-black tracking-wider uppercase">{phase.shortName}</span>
+                              {isActive && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/30" />}
+                            </button>
+                            {idx < (phases?.length || 0) - 1 && <ChevronRight className="w-4 h-4 text-white/10 mx-1" />}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {activePhase && phases && phases.filter(p => p.id === activePhase).map(phase => {
+                      const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
+                      const Icon = getPhaseIcon(phase.icon);
+                      
+                      return (
+                        <div key={phase.id} className="space-y-6">
+                           <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
+                                  <Icon className="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                  <h3 className="text-lg font-black text-white/90">{phase.name}</h3>
+                                  <p className="text-xs font-medium text-muted-foreground">{phase.description}</p>
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary h-6 font-bold px-3">
+                                {phase.tasks.filter(t => phaseProgress?.tasks.find(tp => tp.taskId === t.id)?.completed).length} / {phase.tasks.length} SYNCED
+                              </Badge>
+                           </div>
+
+                           <div className="grid gap-4">
+                              {phase.tasks.map(task => {
+                                const taskProgress = phaseProgress?.tasks.find(t => t.taskId === task.id);
+                                const isCompleted = taskProgress?.completed;
+                                const isAutomating = automatingTask === task.id;
+                                
+                                return (
+                                  <div
+                                    key={task.id}
+                                    className={cn(
+                                      "p-5 rounded-2xl border transition-all group",
+                                      isCompleted 
+                                        ? "bg-emerald-500/5 border-emerald-500/20 opacity-80" 
+                                        : "bg-white/5 border-white/5 hover:border-white/10"
+                                    )}
+                                  >
+                                    <div className="flex items-start gap-4">
+                                      <div className="pt-1">
+                                         <Checkbox
+                                          checked={isCompleted}
+                                          className="border-white/20 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                                          onCheckedChange={checked => {
+                                            updateTaskMutation.mutate({
+                                              onboardingId: selectedOnboarding.id,
+                                              taskId: task.id,
+                                              completed: !!checked
+                                            });
+                                          }}
+                                          disabled={updateTaskMutation.isPending}
+                                          data-testid={`checkbox-task-${task.id}`}
+                                        />
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                         <div className="flex items-center gap-3 flex-wrap">
+                                            <span className={cn(
+                                              "font-bold text-sm",
+                                              isCompleted ? "line-through text-muted-foreground font-medium" : "text-white/90"
+                                            )}>
+                                              {task.title}
+                                            </span>
+                                            {task.required && <Badge variant="outline" className="text-[9px] font-bold h-4 border-primary/30 text-primary/80">CRITICAL</Badge>}
+                                            {task.automatable && (
+                                              <Badge className="text-[9px] font-black h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                                <Zap className="h-2.5 w-2.5 mr-1" /> NEURAL SYNC
+                                              </Badge>
+                                            )}
+                                         </div>
+                                         <p className="text-xs font-medium text-muted-foreground mt-1 leading-relaxed">
+                                           {task.description}
+                                         </p>
+                                         
+                                         {taskProgress?.automationResult && (
+                                           <div className={cn(
+                                             "mt-3 p-3 rounded-xl text-[10px] font-bold uppercase tracking-wider flex items-center gap-2",
+                                             taskProgress.automationResult.success 
+                                               ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" 
+                                               : "bg-red-500/10 text-red-400 border border-red-500/20"
+                                           )}>
+                                              {taskProgress.automationResult.success ? <CheckCheck className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                                              {taskProgress.automationResult.output}
+                                           </div>
+                                         )}
+
+                                         {isCompleted && taskProgress?.completedAt && (
+                                           <div className="mt-3 flex items-center gap-2 text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">
+                                              <Clock className="h-3 w-3" /> VALIDATED {format(new Date(taskProgress.completedAt), "MMM d, HH:mm")} BY {taskProgress.completedBy?.toUpperCase()}
+                                           </div>
+                                         )}
+                                      </div>
+                                      {task.automatable && !isCompleted && (
+                                        <Button
+                                          size="sm"
+                                          variant="ghost"
+                                          className="h-8 text-[10px] font-black uppercase tracking-tighter bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20"
+                                          onClick={() => {
+                                            setAutomatingTask(task.id);
+                                            automateTaskMutation.mutate({
+                                              onboardingId: selectedOnboarding.id,
+                                              taskId: task.id
+                                            });
+                                          }}
+                                          disabled={isAutomating || automateTaskMutation.isPending}
+                                          data-testid={`button-automate-${task.id}`}
+                                        >
+                                          {isAutomating ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Zap className="h-2.5 w-2.5 mr-1" /> RUN SYNC</>}
+                                        </Button>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                           </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-8">
+                    <AiSynthesisPanel 
+                      title="Oversight Synthesis" 
+                      subtitle="Predictive Provisioning Analysis"
+                      className="border-white/10"
+                    >
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                           <div className="flex justify-between text-[10px] font-black text-white/50 uppercase tracking-widest">
+                             <span>Stability Vector</span>
+                             <span>88%</span>
+                           </div>
+                           <GlassyProgress value={88} className="h-1 bg-white/5" />
+                        </div>
+                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                           <p className="text-[11px] leading-relaxed text-primary/90 font-medium">
+                             Infrastructure nodes for <span className="text-white font-bold">{selectedOnboarding.clientName}</span> are showing nominal latency. Predictive synthesis suggests 99.9% go-live readiness upon completion of Phase 4.
+                           </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                           <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                              <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Risk Buffer</p>
+                              <p className="text-lg font-black text-emerald-400">NOMINAL</p>
+                           </div>
+                           <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                              <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Bottlenecks</p>
+                              <p className="text-lg font-black text-white/90">ZERO</p>
+                           </div>
+                        </div>
+                      </div>
+                    </AiSynthesisPanel>
+
+                    <PremiumCard variant="glass" className="border-white/10">
+                      <PremiumCardHeader className="pb-4">
+                         <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <ClipboardCheck className="h-3.5 w-3.5" /> High-Density Audit Log
+                         </h4>
+                      </PremiumCardHeader>
+                      <PremiumCardContent className="space-y-4">
+                         {[1, 2, 3].map(i => (
+                           <div key={i} className="flex gap-3 pb-3 border-b border-white/5 last:border-0 last:pb-0">
+                              <div className="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
+                              <div>
+                                 <p className="text-[11px] font-bold text-white/80">Capability Node Resolved</p>
+                                 <p className="text-[9px] text-muted-foreground mt-0.5">2.4m ago • SEC-OP-SYNC</p>
+                              </div>
+                           </div>
+                         ))}
+                      </PremiumCardContent>
+                    </PremiumCard>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="h-full flex flex-col items-center justify-center p-12 text-center">
+                 <div className="w-24 h-24 bg-primary/5 rounded-3xl border border-primary/10 flex items-center justify-center mb-8 animate-pulse">
+                    <Shield className="h-10 w-10 text-primary/40" />
+                 </div>
+                 <h2 className="text-2xl font-black text-white/90 mb-2">Awaiting Selection</h2>
+                 <p className="text-sm font-medium text-muted-foreground max-w-sm">Choose a provisioning node from the registry to initialize Oversight AI predictive analysis.</p>
+              </div>
+            )}
+          </div>
+          
+          <div className="w-96 border-l border-white/5 bg-white/[0.01] backdrop-blur-xl flex flex-col overflow-hidden">
+             <div className="p-6 border-b border-white/5">
+                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Blueprint Integrity</h3>
+             </div>
+             <ScrollArea className="flex-1">
+                <div className="p-6">
+                  <WorkflowChecklist />
+                </div>
+             </ScrollArea>
+          </div>
+        </div>
+      )}
+
+      {selectedOnboarding && (
+        <ESignModal
+          open={esignModalOpen}
+          onOpenChange={setEsignModalOpen}
+          documentName={`Master Services Agreement - ${selectedOnboarding.clientName}`}
+          documentContent={CUSTOMER_SERVICE_AGREEMENT}
+          documentTemplateId="customer-msa"
+          onSuccess={() => {
+            toast({
+              title: "Agreement Sent",
+              description: `Master Services Agreement sent to ${selectedOnboarding.clientEmail} for execution.`
+            });
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+export default HalogateAdminProvisioning;

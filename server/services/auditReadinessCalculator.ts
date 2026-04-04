@@ -19,6 +19,7 @@ import {
   incidents,
   users,
   riskRegister,
+  predictiveAlerts,
 } from "@shared/schema";
 import { eq, and, or, lt, gte, count, sql, inArray } from "drizzle-orm";
 import { logger } from "../logger";
@@ -26,6 +27,8 @@ import { logger } from "../logger";
 interface AuditReadinessData {
   overallScore: number;
   overallStatus: 'audit_ready' | 'needs_work' | 'critical_gaps';
+  predictiveScore: number; // [Neural Bridge] Forecasted score based on domino effects
+  predictiveStatus: 'audit_ready' | 'needs_work' | 'critical_gaps';
   categories: {
     evidence: CategoryStatus;
     policies: CategoryStatus;
@@ -109,6 +112,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       allBcdrTests,
       allIncidents,
       allRisks,
+      allPredictiveAlerts,
     ] = await Promise.all([
       db.query.evidenceItems.findMany({ where: eq(evidenceItems.orgProfileId, orgIdStr) }),
       db.query.policies.findMany({ where: eq(policies.orgProfileId, orgIdStr) }),
@@ -124,6 +128,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       db.query.bcdrTests.findMany({ where: eq(bcdrTests.orgProfileId, orgIdStr) }),
       db.query.incidents.findMany({ where: eq(incidents.orgProfileId, orgIdStr) }),
       db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgIdStr)).catch(() => [] as any[]),
+      db.select().from(predictiveAlerts).where(and(eq(predictiveAlerts.orgId, orgIdStr), eq(predictiveAlerts.status, 'new'))).catch(() => [] as any[]),
     ]);
 
     // Calculate Evidence Category
@@ -204,9 +209,26 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
     // Recent Progress
     const recentProgress = getRecentProgress(allEvidence, allPolicies, allControls);
 
+    // Calculate Predictive Overlay
+    let totalPenalty = 0;
+    if (allPredictiveAlerts && Array.isArray(allPredictiveAlerts)) {
+      allPredictiveAlerts.forEach(alert => {
+        if (alert.predictionType === 'cross_border_impact') {
+          if (alert.severity === 'critical') totalPenalty += 20;
+          else if (alert.severity === 'high') totalPenalty += 10;
+          else totalPenalty += 5;
+        }
+      });
+    }
+
+    const predictiveScore = Math.max(0, overallScore - totalPenalty);
+    const predictiveStatus = predictiveScore >= 85 ? 'audit_ready' : predictiveScore >= 60 ? 'needs_work' : 'critical_gaps';
+
     return {
       overallScore,
       overallStatus,
+      predictiveScore,
+      predictiveStatus,
       categories,
       blockers,
       frameworkReadiness,

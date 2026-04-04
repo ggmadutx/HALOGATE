@@ -113,6 +113,7 @@ const intentGroups: IntentGroup[] = [
     label: "Overview",
     items: [
       { title: "Dashboard", url: "/halogate-admin", icon: LayoutDashboard },
+      { title: "Compliance Insights", url: "/halogate-admin/compliance-insights", icon: Activity },
       { title: "Pre-Flight Check", url: "/halogate-admin/pre-flight", icon: Target },
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },

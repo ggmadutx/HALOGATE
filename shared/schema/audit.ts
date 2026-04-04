@@ -396,6 +396,10 @@ export const frameworkAssessments = pgTable("framework_assessments", {
   sspUrl: varchar("ssp_url"), // System Security Plan (FedRAMP)
   poamUrl: varchar("poam_url"), // Plan of Action & Milestones
   sarUrl: varchar("sar_url"), // Security Assessment Report
+  
+  // AI Analysis Results
+  gapAnalysis: jsonb("gap_analysis"), // Array of {controlId, status, reasoning, legacyReference}
+  analysisStatus: varchar("analysis_status").default("pending"), // pending, processing, completed, failed
 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

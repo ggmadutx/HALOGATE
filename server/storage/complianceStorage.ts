@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 import { logger } from "../logger";
 import {
   aiAssessments,
@@ -12,6 +13,8 @@ import {
   breachNotificationRequirements,
   breachNotifications,
   certifications,
+  remediationPlans,
+  remediationTasks,
   cmsBannerConfigurations,
   cmsConsentPolicies,
   cmsConsentRecords,
@@ -151,6 +154,10 @@ import {
   type TrainingDataset,
   type User,
   type VendorRegistryEntry,
+  type RemediationPlan,
+  type InsertRemediationPlan,
+  type RemediationTask,
+  type InsertRemediationTask,
   type Webhook,
 } from "@shared/schema";
 import {
@@ -2681,6 +2688,22 @@ export async function getVendor(id: string): Promise<VendorRegistryEntry | undef
 export async function createVendor(vendor: InsertVendorRegistryEntry): Promise<VendorRegistryEntry> {
   const [created] = await db.insert(vendorRegistry).values(vendor).returning();
 
+  if (created) {
+    // [Neural Bridge] New vendor creation ripples throughout the Supply Chain Bridge
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: created.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.15.1.1", // Supplier Policy Bridge
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "VENDOR_CREATED",
+        vendorId: created.id,
+        classification: (created as any).classification || "standard",
+        name: created.name
+      },
+      severity: (created as any).classification === 'critical' ? 'high' : 'low'
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Vendor signal:", err));
+  }
+
   // Wire: Vendors → Risk Register — auto-create a risk register entry for
   // high/critical-risk vendors so supply-chain risk is centrally tracked.
   if (created.riskLevel && (created.riskLevel === "high" || created.riskLevel === "critical")) {
@@ -2839,6 +2862,22 @@ export async function getModuleVendor(id: string): Promise<ModuleVendor | undefi
 
 export async function createModuleVendor(data: InsertModuleVendor): Promise<ModuleVendor> {
   const [vendor] = await db.insert(moduleVendors).values(data).returning();
+
+  if (vendor) {
+    // [Neural Bridge] Module-level vendor creation signal
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: vendor.orgProfileId || "default",
+      sourceControlId: "ISO-27001-A.15.1.1",
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "MODULE_VENDOR_CREATED",
+        vendorId: vendor.id,
+        name: vendor.name
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Module Vendor signal:", err));
+  }
+
   return vendor;
 }
 
@@ -2887,6 +2926,25 @@ export async function getModuleVendorAssessments(vendorId: string, orgProfileId?
 
 export async function createModuleVendorAssessment(data: InsertModuleVendorAssessment): Promise<ModuleVendorAssessment> {
   const [assessment] = await db.insert(moduleVendorAssessments).values(data).returning();
+
+  if (assessment) {
+    // [Neural Bridge] Vendor assessment results trigger supply chain resilience adjustments
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: "tenant_scoped", // OrgId logic in moduleAssessments usually needs a join, but we emit placeholders for the Oracle to refine.
+      sourceControlId: "ISO-27001-A.15.1.2", // Address Risks to Supplier Relationships
+      sourceJurisdiction: "Global",
+      payload: { 
+        type: "VENDOR_ASSESSMENT_COMPLETED",
+        assessmentId: assessment.id,
+        vendorId: assessment.vendorId,
+        score: assessment.score,
+        maxScore: assessment.maxScore,
+        status: assessment.status
+      },
+      severity: (assessment.score && assessment.maxScore && (assessment.score / assessment.maxScore) < 0.6) ? 'high' : 'low'
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit Vendor Assessment signal:", err));
+  }
+
   return assessment;
 }
 
@@ -2935,6 +2993,23 @@ export async function getModuleDataProcessingAgreements(vendorId: string, orgPro
 
 export async function createModuleDataProcessingAgreement(data: InsertModuleDataProcessingAgreement): Promise<ModuleDataProcessingAgreement> {
   const [agreement] = await db.insert(moduleDataProcessingAgreements).values(data).returning();
+
+  if (agreement) {
+    // [Neural Bridge] DPA signing triggers the Privacy Assurance boost (GDPR Art 28)
+    crossPortalEventService.emitCrossBorderSignal({
+      orgProfileId: "tenant_scoped",
+      sourceControlId: "GDPR-ART-28", // Processor Bridge
+      sourceJurisdiction: "EU",
+      payload: { 
+        type: "DPA_SIGNED",
+        agreementId: agreement.id,
+        vendorId: agreement.vendorId,
+        status: agreement.status
+      },
+      severity: "low"
+    }).catch(err => logger.error("[NeuralBridge] Failed to emit DPA signal:", err));
+  }
+
   return agreement;
 }
 
@@ -3752,3 +3827,33 @@ export async function getControlPolicies(orgProfileId: string, controlId: string
     );
 }
 
+
+// Remediation Agent Storage Integration
+export async function createRemediationPlan(plan: InsertRemediationPlan, tasks: InsertRemediationTask[]): Promise<RemediationPlan> {
+  const [created] = await db.insert(remediationPlans).values(plan).returning();
+  
+  if (tasks.length > 0) {
+    const tasksWithPlanId = tasks.map(t => ({ ...t, remediationPlanId: created.id }));
+    await db.insert(remediationTasks).values(tasksWithPlanId);
+  }
+  
+  return created;
+}
+
+export async function getRemediationPlansByOrg(orgProfileId: string): Promise<RemediationPlan[]> {
+  return db.select().from(remediationPlans)
+    .where(eq(remediationPlans.orgProfileId, orgProfileId))
+    .orderBy(desc(remediationPlans.createdAt));
+}
+
+export async function getRemediationTasks(planId: string): Promise<RemediationTask[]> {
+  return db.select().from(remediationTasks)
+    .where(eq(remediationTasks.remediationPlanId, planId))
+    .orderBy(remediationTasks.stepNumber);
+}
+
+export async function updateRemediationTaskStatus(id: string, status: string, deliverableLink?: string): Promise<void> {
+  await db.update(remediationTasks)
+    .set({ status: status as any, deliverableLink, completedAt: status === 'completed' ? new Date() : null, updatedAt: new Date() })
+    .where(eq(remediationTasks.id, id));
+}

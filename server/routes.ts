@@ -91,7 +91,7 @@ import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
-import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
+import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
 import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
   isRequestBlocked,
@@ -200,6 +200,7 @@ import { registerAiValidationRoutes } from "./routes/aiValidation";
 import { registerAdminOperationsRoutes } from "./routes/admin-operations/index";
 import { registerResellerOperationsRoutes } from "./routes/reseller-operations/index";
 import { registerPartnerCoachRoutes } from "./routes/partner-coach";
+import { registerAutonomousOversightRoutes } from "./routes/autonomousOversight";
 import { registerSeedManagementRoutes } from "./routes/seedManagement";
 import * as carfService from "./services/carfService";
 import { carfTaxService } from "./services/carfTaxService";
@@ -455,7 +456,6 @@ import { accessReviewCampaigns, accessReviewCertifications, insertAccessReviewCa
 import { nanoid } from "nanoid";
 import * as fs from "fs";
 import * as path from "path";
-import * as crypto from "crypto";
 import { logger } from "./logger";
 import { registerDpaDatasetMonitoringRoutes } from "./routes/monitoringRoutes";
 import { registerDsarMonitoringRoutes } from "./routes/dsarMonitoringRoutes";
@@ -484,6 +484,7 @@ import { registerAiAssistantRoutes } from "./routes/aiAssistantRoutes";
 import { registerAiGovernanceRoutes } from "./routes/aiGovernanceRoutes";
 import { registerCustodyDoctrineSeedRoutes } from "./routes/custodyDoctrineSeedRoutes";
 import { registerResponsibilityAllocationSeedRoutes } from "./routes/responsibilityAllocationSeedRoutes";
+import { registerAiImpactAssessmentRoutes } from "./routes/aiImpactAssessmentRoutes";
 
 // Simple in-memory rate limiter for public endpoints
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -975,6 +976,7 @@ export async function registerRoutes(
   registerBlockchainComplianceGapsRoutes(app);
   registerErasureCertificateRoutes(app);
   registerTestnetAnchorRoutes(app);
+  registerAutonomousOversightRoutes(app);
   app.use("/api/chain-agents", isAuthenticated, autonomousAgentRoutes);
   app.use("/api/zk/proofs", isAuthenticated, zkProofRoutes);
   app.use("/api/predictive-agent", isAuthenticated, predictiveAgentRoutes);
@@ -1499,6 +1501,7 @@ export async function registerRoutes(
   registerBlockchainDominanceRoutes(app);
   registerAiAssistantRoutes(app);
   registerAiGovernanceRoutes(app);
+  registerAiImpactAssessmentRoutes(app);
   registerTrustCenterRoutes(app);
   registerCertificationRoutes(app);
   registerDataDiscoveryRoutes(app);
@@ -1513,6 +1516,7 @@ export async function registerRoutes(
   registerAuditPreparationRoutes(app);
   registerProtocolSecurityRoutes(app);
   registerAdminPlatformRoutes(app);
+  registerAdminComplianceRoutes(app);
   registerCustomerOperationsRoutes(app);
   registerRegionalComplianceRoutes(app);
   registerWorkflowEngineRoutes(app);

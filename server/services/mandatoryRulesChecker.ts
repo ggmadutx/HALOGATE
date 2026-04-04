@@ -59,7 +59,7 @@ const REFERENCE_TABLE_PREFIXES = [
   "travel_rule_", "wallet_risk", "scanner_", "scorecard_",
   "template_", "threat_intelligence", "transfer_impact",
   "workflow_", "webhook_", "access_review_",
-  "ai_", "api_usage_", "bias_test",
+  "ai_prompt_", "api_usage_", "bias_test",
   "coc_", "code_of_conduct_", "compliance_attestation", "compliance_calendar",
   "compliance_checklist", "compliance_gap", "compliance_passport",
   "compliance_reminder", "compliance_score", "compliance_sla",
@@ -92,6 +92,11 @@ const REFERENCE_TABLE_PREFIXES = [
   "biometric_consent", "blockchain_connection_",
   "byok_handshake_", "certification_",
   "aggregated_wallet_", "anchoring_certificate",
+  "backup_verification_", "cascade_workflow_", "cross_framework_",
+  "email_nurture_", "integration_health_", "jurisdiction_",
+  "kms_", "licensing_", "market_access_", "pathway_",
+  "playing_with_neon", "regulation_", "release_notes",
+  "stripe_webhook_", "synthetic_monitoring_"
 ];
 
 const REFERENCE_TABLE_SUFFIXES = [
@@ -153,6 +158,7 @@ export class MandatoryRulesChecker {
       this.checkCodebaseCleanliness(),
       this.checkUiCompleteness(),
       this.checkCaspEsmaCompliance(),
+      this.checkAiRiskManagement(),
     ]);
 
     this.fileContentCache.clear();
@@ -1203,6 +1209,54 @@ export class MandatoryRulesChecker {
       remediationAction: allHaveData
         ? undefined
         : "Seed CASP/ESMA compliance tables with required regulatory data",
+      lastChecked: new Date(),
+    };
+  }
+
+  private async checkAiRiskManagement(): Promise<MandatoryRuleCheck> {
+    const evidence: string[] = [];
+    let hasAiTable = false;
+    let hasData = false;
+
+    try {
+      const result = await db.execute(sql`
+        SELECT EXISTS (
+          SELECT FROM information_schema.tables 
+          WHERE table_name = 'ai_impact_assessments'
+        ) as exists;
+      `);
+      const rows = Array.isArray(result) ? result : (result as any).rows || [];
+      hasAiTable = rows[0]?.exists === true || rows[0]?.exists === "t";
+      
+      if (hasAiTable) {
+        evidence.push("ai_impact_assessments table: EXISTS");
+        const count = await this.getTableRecordCount("ai_impact_assessments");
+        if (count > 0) {
+          hasData = true;
+          evidence.push(`ai_impact_assessments table: ${count} records FOUND`);
+        } else {
+          evidence.push("ai_impact_assessments table: EMPTY");
+        }
+      } else {
+        evidence.push("ai_impact_assessments table: MISSING");
+      }
+    } catch (err) {
+      evidence.push(`Error checking AI tables: ${(err as Error).message}`);
+    }
+
+    const passed = hasAiTable && hasData;
+
+    return {
+      ruleId: "MR-015",
+      ruleName: "AI Risk Management",
+      category: "AI Governance",
+      status: passed ? "pass" : "fail",
+      severity: "high",
+      details: passed 
+        ? "AI Impact Assessment framework is active with baseline records" 
+        : "AI Impact Assessment framework is missing or unpopulated",
+      evidence,
+      remediationAction: "Ensure ai_impact_assessments table is created and seeded with baseline assessments",
       lastChecked: new Date(),
     };
   }

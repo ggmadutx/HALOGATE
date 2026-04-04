@@ -981,6 +981,7 @@ export type InsertWorkflowOrchestrationRun = z.infer<typeof insertWorkflowOrches
 
 export const smartAssignmentRules = pgTable("smart_assignment_rules", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => nanoid()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   entityType: varchar("entity_type", { length: 100 }).notNull(),

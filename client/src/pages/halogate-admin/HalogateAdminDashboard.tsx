@@ -1,34 +1,45 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import {
- Shield,
- CheckCircle2,
- AlertTriangle,
- FileText,
- Users,
- Activity,
- Eye,
- RefreshCw,
- Target,
- ClipboardList,
- ExternalLink,
- AlertCircle,
- ShieldCheck,
- XCircle,
- ArrowRight,
- Zap,
- TrendingUp,
- DollarSign,
- Handshake,
- Gift,
- Briefcase,
- PlayCircle} from "lucide-react";
+  Shield,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  Users,
+  Activity,
+  RefreshCw,
+  Target,
+  ClipboardList,
+  AlertCircle,
+  ShieldCheck,
+  XCircle,
+  ArrowRight,
+  Zap,
+  TrendingUp,
+  DollarSign,
+  Handshake,
+  Gift,
+  Briefcase,
+  PlayCircle,
+  BrainCircuit,
+  Lock,
+  Search,
+  Layers,
+  ArrowUpRight
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  PremiumCard,
+  PremiumCardContent,
+  PremiumCardHeader,
+  PremiumCardTitle,
+  PremiumCardDescription,
+} from "@/components/ui/premium/PremiumCard";
+import { AiSynthesisPanel, InsightCard } from "@/components/ui/premium/AiSynthesisPanel";
+import { GlassyProgress } from "@/components/ui/premium/GlassyProgress";
 import {
   AdminOnboardingPrompt,
   AdminArchetypeBanner,
@@ -37,409 +48,324 @@ import {
 } from "@/components/admin/AdminArchetypeSelector";
 
 interface PreFlightResult {
- overallScore: number;
- totalChecks: number;
- passed: number;
- failed: number;
- warnings: number;
- categories: Array<{
- name: string;
- score: number;
- status: string;
- }>;
+  overallScore: number;
+  totalChecks: number;
+  passed: number;
+  failed: number;
+  warnings: number;
 }
 
 interface MandatoryRulesReport {
- overallCompliance: number;
- totalRules: number;
- passed: number;
- failed: number;
- warnings: number;
- criticalFailures: Array<{
- ruleName: string;
- severity: string;
- }>;
+  overallCompliance: number;
+  totalRules: number;
+  passed: number;
+  failed: number;
+  warnings: number;
 }
 
 interface QuickActionsSummary {
- pendingPartnerApplications: number;
- pendingCommissions: number;
- pendingDemoRequests: number;
- pendingMdfRequests: number;
+  pendingPartnerApplications: number;
+  pendingCommissions: number;
+  pendingDemoRequests: number;
+  pendingMdfRequests: number;
 }
 
-interface PartnerPipelineHealth {
- totalPartners: number;
- activePartners: number;
- totalPipelineValue: number;
- dealsInProgress: number;
- tierDistribution: Record<string, number>;
- recentDeals: Array<{
- id: number;
- partnerName: string;
- dealValue: number;
- status: string;
- }>;
+interface GlobalComplianceStats {
+  platformReadiness: number;
+  totalMissingControls: number;
+  criticalGaps: number;
+  riskTrend: "improving" | "stable" | "declining";
 }
-
-interface PrivacyRisk {
- id: number;
- riskTitle: string;
- severity: string;
- status: string;
-}
-
-interface EvidenceItem {
- id: number;
- title: string;
- status: string;
- controlId: string;
-}
-
-function ScoreBadge({ score }: { score: number }) {
- if (score >= 80) {
- return (
- <Badge variant="outline" className="rounded-full bg-emerald-500/10 text-emerald-600 border-emerald-500/30" data-testid="badge-score-green"> <CheckCircle2 className="h-3 w-3 mr-1" /> {score}%
- </Badge> );
- }
- if (score >= 60) {
- return (
- <Badge variant="outline" className="rounded-full bg-amber-500/10 text-amber-600 border-amber-500/30" data-testid="badge-score-amber"> <AlertTriangle className="h-3 w-3 mr-1" /> {score}%
- </Badge> );
- }
- return (
- <Badge variant="outline" className="rounded-full bg-red-500/10 text-red-600 border-red-500/30" data-testid="badge-score-red"> <XCircle className="h-3 w-3 mr-1" /> {score}%
- </Badge> );
-}
-
-function MetricCard({
- title,
- icon: Icon,
- value,
- subtitle,
- score,
- isLoading,
- testId}: {
- title: string;
- icon: React.ElementType;
- value: string | number;
- subtitle: string;
- score?: number;
- isLoading: boolean;
- testId: string;
-}) {
- return (
- <Card className="hover-elevate" data-testid={testId}> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle> <Icon className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> {isLoading ? (
- <div className="space-y-2"> <Skeleton className="h-8 w-24" /> <Skeleton className="h-4 w-32" /> </div> ) : (
- <> <div className="flex items-center gap-3 flex-wrap"> <div className="text-3xl font-bold" data-testid={`${testId}-value`}>{value}</div> {score !== undefined && <ScoreBadge score={score} />}
- </div> <p className="text-xs text-muted-foreground mt-1">{subtitle}</p> {score !== undefined && (
- <Progress
- value={score}
- className="mt-3 h-1.5"
- data-testid={`${testId}-progress`}
- /> )}
- </> )}
- </CardContent> </Card> );
-}
-
-const governanceArtifacts = [
- {
- name: "Information Security Policy",
- link: "/halogate-admin/policies",
- exists: true},
- {
- name: "ISMS Scope & SoA",
- link: "/halogate-admin/soa",
- exists: true},
- {
- name: "SOC 2 System Description",
- link: "/halogate-admin/policies?tab=template-library",
- exists: true},
- {
- name: "Risk Register",
- link: "/halogate-admin/risk-register",
- exists: true},
- {
- name: "Change Management Records",
- link: "/halogate-admin/change-management",
- exists: true},
- {
- name: "Governance Sign-Offs",
- link: "/halogate-admin/governance-signoff",
- exists: true},
- {
- name: "Controls Library",
- link: "/halogate-admin/controls-library",
- exists: true},
- {
- name: "ISO 27001 Gap Analysis",
- link: "/halogate-admin/iso-gap-analysis",
- exists: true},
- {
- name: "Compliance Frameworks",
- link: "/halogate-admin/frameworks",
- exists: true},
-];
 
 export default function HalogateAdminDashboard() {
- const { data: preFlightData, isLoading: preFlightLoading } = useQuery<PreFlightResult>({
- queryKey: ["/api/pre-flight-check/history"]});
+  const { data: preFlightData, isLoading: preFlightLoading } = useQuery<PreFlightResult>({
+    queryKey: ["/api/pre-flight-check/history"]
+  });
 
- const { data: mandatoryRulesData, isLoading: rulesLoading } = useQuery<MandatoryRulesReport>({
- queryKey: ["/api/mandatory-rules/check"]});
+  const { data: mandatoryRulesData, isLoading: rulesLoading } = useQuery<MandatoryRulesReport>({
+    queryKey: ["/api/mandatory-rules/check"]
+  });
 
- const { data: privacyRisks, isLoading: risksLoading } = useQuery<PrivacyRisk[]>({
- queryKey: ["/api/privacy-risks"]});
+  const { data: globalStats, isLoading: globalLoading } = useQuery<GlobalComplianceStats>({
+    queryKey: ["/api/admin/compliance/global-stats"]
+  });
 
- const { data: evidenceItems, isLoading: evidenceLoading } = useQuery<EvidenceItem[]>({
- queryKey: ["/api/evidence-library/items"]});
+  const { data: quickActionsData, isLoading: quickActionsLoading } = useQuery<QuickActionsSummary>({
+    queryKey: ["/api/admin/quick-actions/summary"]
+  });
 
- const { data: quickActionsData, isLoading: quickActionsLoading } = useQuery<QuickActionsSummary>({
- queryKey: ["/api/admin/quick-actions/summary"]});
+  const preFlightScore = preFlightData?.overallScore ?? 0;
+  const rulesCompliance = mandatoryRulesData?.overallCompliance ?? 0;
+  const platformReadiness = globalStats?.platformReadiness ?? 0;
 
- const { data: pipelineData, isLoading: pipelineLoading } = useQuery<PartnerPipelineHealth>({
- queryKey: ["/api/admin/partner-pipeline/health"]});
+  const overallPosture = Math.round((preFlightScore + rulesCompliance + platformReadiness) / 3) || 0;
 
- const preFlightScore = preFlightData?.overallScore ?? 0;
- const rulesPassed = mandatoryRulesData?.passed ?? 0;
- const totalRules = mandatoryRulesData?.totalRules ?? 16;
- const rulesCompliance = mandatoryRulesData?.overallCompliance ?? 0;
+  return (
+    <div className="space-y-8 pb-12" data-testid="halogate-admin-dashboard">
+      {/* Premium Hero Section */}
+      <div className="relative rounded-3xl overflow-hidden p-8 border border-white/10 mesh-gradient animate-premium-in shadow-2xl">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold tracking-widest uppercase mb-2">
+              <Shield className="h-3 w-3" /> Systemic Oversight Active
+            </div>
+            <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Platform Command <span className="text-primary">Center</span>
+            </h1>
+            <p className="text-white/60 max-w-xl text-lg">
+              Macro-posture monitoring and predictive audit readiness for the entire Halogate ecosystem.
+            </p>
+          </div>
 
- const riskList = Array.isArray(privacyRisks) ? privacyRisks : [];
- const riskCount = riskList.length;
- const criticalRisks = riskList.filter(r => r.severity === "critical" || r.severity === "high").length;
- const mediumRisks = riskList.filter(r => r.severity === "medium").length;
- const lowRisks = riskList.filter(r => r.severity === "low").length;
+          <div className="flex items-center gap-4">
+            <div className="text-right hidden sm:block">
+              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Global Readiness</p>
+              <p className="text-3xl font-black text-white">{overallPosture}%</p>
+            </div>
+            <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl flex items-center justify-center">
+              <Target className={cn(
+                "h-8 w-8",
+                overallPosture >= 80 ? "text-emerald-400" : overallPosture >= 50 ? "text-amber-400" : "text-rose-400"
+              )} />
+            </div>
+          </div>
+        </div>
+        
+        <div className="mt-8 relative z-10">
+          <GlassyProgress value={overallPosture} showValue size="lg" className="max-w-md" />
+        </div>
+      </div>
 
- const evidenceList = Array.isArray(evidenceItems) ? evidenceItems : [];
- const evidenceCount = evidenceList.length;
+      <AdminOnboardingPrompt />
+      <AdminArchetypeBanner />
 
- const overallReadiness = Math.round(
- ((preFlightScore > 0 ? preFlightScore : 0) + rulesCompliance) / 2
- );
+      {/* Primary Intelligence Layer */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <AiSynthesisPanel 
+          className="lg:col-span-2"
+          headerAction={
+            <Link href="/halogate-admin/compliance-insights">
+              <Button variant="ghost" size="sm" className="text-primary hover:text-primary/80">
+                Full Strategy <ArrowUpRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          }
+        >
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <p className="text-sm text-white/70 leading-relaxed italic">
+                "Based on current systemic gaps, the platform is maintaining a stable compliance trajectory. Critical attention required for cross-tenant data inventory mapping to reach 90% readiness."
+              </p>
+              <div className="flex gap-2">
+                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">ISO 27001 Ready</Badge>
+                <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20">SOC 2 (Type II) Pending</Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <InsightCard label="Risk Trend" value={globalStats?.riskTrend || "Stable"} icon={TrendingUp} />
+              <InsightCard label="Failed Checks" value={globalStats?.criticalGaps || 0} icon={XCircle} trend={{ value: 2, isPositive: false }} />
+              <InsightCard label="Active Gaps" value={globalStats?.totalMissingControls || 0} icon={Layers} />
+              <InsightCard label="Audit Confidence" value={`${overallPosture}%`} icon={ShieldCheck} />
+            </div>
+          </div>
+        </AiSynthesisPanel>
 
- return (
- <div className="space-y-6" data-testid="halogate-admin-dashboard"> <div className="flex items-center justify-between gap-4 flex-wrap animate-in fade-in-0 duration-500"> <div className="flex items-center gap-3"> <div className="p-2 rounded-md bg-primary/10 border border-primary/20"> <Shield className="h-5 w-5 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-admin-title">Audit Readiness Dashboard</h1> <p className="text-muted-foreground text-sm">Compliance posture and audit preparation status</p> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <ScoreBadge score={overallReadiness} /> <Badge variant="outline" className="rounded-full bg-muted/50"> <Activity className="h-3 w-3 mr-1" /> Live
- </Badge> </div> </div> <AdminOnboardingPrompt /> <AdminArchetypeBanner /> <AdminQuickActions /> <AdminJourneyProgressWidget /> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <MetricCard
- title="Pre-Flight Score"
- icon={Target}
- value={preFlightScore > 0 ? `${preFlightScore}%` : "---"}
- subtitle={preFlightData ? `${preFlightData.passed ?? 0} of ${preFlightData.totalChecks ?? 0} checks passed` : "Run pre-flight check to see score"}
- score={preFlightScore > 0 ? preFlightScore : undefined}
- isLoading={preFlightLoading}
- testId="card-preflight-score"
- /> <MetricCard
- title="Mandatory Rules"
- icon={ShieldCheck}
- value={`${rulesPassed}/${totalRules}`}
- subtitle={mandatoryRulesData ? `${rulesCompliance}% compliance rate` : "Checking mandatory rules..."}
- score={rulesCompliance}
- isLoading={rulesLoading}
- testId="card-mandatory-rules"
- /> <MetricCard
- title="Risk Register"
- icon={AlertTriangle}
- value={riskCount}
- subtitle={riskCount > 0 ? `${criticalRisks} high, ${mediumRisks} medium, ${lowRisks} low` : "No risks identified"}
- isLoading={risksLoading}
- testId="card-risk-register"
- /> <MetricCard
- title="Evidence Items"
- icon={FileText}
- value={evidenceCount}
- subtitle={evidenceCount > 0 ? "Artifacts collected for audit" : "No evidence items yet"}
- isLoading={evidenceLoading}
- testId="card-evidence-items"
- /> </div> <Card data-testid="card-quick-actions"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Zap className="h-4 w-4" /> Quick Actions
- </CardTitle> <CardDescription>Items requiring your attention</CardDescription> </CardHeader> <CardContent> {quickActionsLoading ? (
- <div className="space-y-3"> {[...Array(4)].map((_, i) => (
- <Skeleton key={i} className="h-12 w-full" /> ))}
- </div> ) : (
- <div className="space-y-4"> <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"> <QuickActionItem
- icon={Handshake}
- label="Partner Applications"
- count={quickActionsData?.pendingPartnerApplications ?? 0}
- actionLabel="Review"
- href="/halogate-admin/partner-applications"
- testId="quick-action-partner-applications"
- /> <QuickActionItem
- icon={DollarSign}
- label="Pending Commissions"
- count={quickActionsData?.pendingCommissions ?? 0}
- actionLabel="Approve"
- href="/halogate-admin/commissions"
- testId="quick-action-commissions"
- /> <QuickActionItem
- icon={PlayCircle}
- label="Demo Requests"
- count={quickActionsData?.pendingDemoRequests ?? 0}
- actionLabel="Review"
- href="/halogate-admin/demo-requests"
- testId="quick-action-demo-requests"
- /> <QuickActionItem
- icon={Gift}
- label="MDF Requests"
- count={quickActionsData?.pendingMdfRequests ?? 0}
- actionLabel="Manage"
- href="/halogate-admin/partners"
- testId="quick-action-mdf-requests"
- /> </div> <div className="flex items-center gap-2 flex-wrap pt-2 border-t"> <Link href="/halogate-admin/pre-flight"> <Button variant="outline" size="sm" data-testid="button-run-preflight"> <Target className="h-3.5 w-3.5 mr-1.5" /> Run Pre-Flight Check
- </Button> </Link> <Link href="/halogate-admin/mandatory-rules"> <Button variant="outline" size="sm" data-testid="button-run-mandatory-rules"> <ShieldCheck className="h-3.5 w-3.5 mr-1.5" /> Run Mandatory Rules
- </Button> </Link> </div> </div> )}
- </CardContent> </Card> <div className="grid gap-6 md:grid-cols-2"> <Card className="hover-elevate" data-testid="card-governance-artifacts"> <CardHeader> <CardTitle className="flex items-center gap-2"> <ClipboardList className="h-4 w-4" /> Governance Artifacts
- </CardTitle> <CardDescription>Key documents required for audit readiness</CardDescription> </CardHeader> <CardContent> <div className="space-y-1"> {governanceArtifacts.map((artifact) => (
- <Link key={artifact.name} href={artifact.link}> <Button
- variant="ghost"
- className="w-full justify-between h-auto py-3 px-3"
- data-testid={`link-artifact-${artifact.name.toLowerCase().replace(/\s+/g, "-")}`}
- > <div className="flex items-center gap-3"> {artifact.exists ? (
- <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" /> ) : (
- <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0" /> )}
- <span className="text-sm font-medium">{artifact.name}</span> </div> <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" /> </Button> </Link> ))}
- </div> </CardContent> </Card> <Card className="hover-elevate" data-testid="card-operational-readiness"> <CardHeader> <CardTitle className="flex items-center gap-2"> <RefreshCw className="h-4 w-4" /> Operational Readiness
- </CardTitle> <CardDescription>Ongoing compliance operations status</CardDescription> </CardHeader> <CardContent> <div className="space-y-4"> <OperationalItem
- icon={Users}
- label="Access Reviews"
- value="Completed"
- status="good"
- testId="op-access-reviews"
- /> <OperationalItem
- icon={Shield}
- label="MFA Enforcement"
- value="100%"
- status="good"
- testId="op-mfa-enforcement"
- /> <OperationalItem
- icon={Eye}
- label="Sanctions Screening"
- value="Active"
- status="good"
- testId="op-sanctions-screening"
- /> <OperationalItem
- icon={Activity}
- label="Change Management"
- value="Up to date"
- status="good"
- testId="op-change-management"
- /> </div> </CardContent> </Card> </div> <Card data-testid="card-partner-pipeline-health"> <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <TrendingUp className="h-4 w-4" /> Partner Pipeline Health
- </CardTitle> <CardDescription>Overview of partner ecosystem and deal</CardDescription> </div> <Link href="/halogate-admin/partners"> <Button variant="outline" size="sm" data-testid="button-view-all-partners"> View All Partners
- <ArrowRight className="h-3.5 w-3.5 ml-1.5" /> </Button> </Link> </CardHeader> <CardContent> {pipelineLoading ? (
- <div className="space-y-4"> <div className="grid gap-3 sm:grid-cols-4"> {[...Array(4)].map((_, i) => (
- <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> <Skeleton className="h-8 w-full" /> <div className="space-y-2"> {[...Array(3)].map((_, i) => (
- <Skeleton key={i} className="h-10 w-full" /> ))}
- </div> </div> ) : (
- <div className="space-y-5"> <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"> <div className="flex items-center gap-3 p-3 rounded-md border" data-testid="pipeline-total-partners"> <Users className="h-4 w-4 text-muted-foreground shrink-0" /> <div> <p className="text-xs text-muted-foreground">Total Partners</p> <p className="text-lg font-bold">{pipelineData?.totalPartners ?? 0}</p> </div> </div> <div className="flex items-center gap-3 p-3 rounded-md border" data-testid="pipeline-active-partners"> <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" /> <div> <p className="text-xs text-muted-foreground">Active Partners</p> <p className="text-lg font-bold">{pipelineData?.activePartners ?? 0}</p> </div> </div> <div className="flex items-center gap-3 p-3 rounded-md border" data-testid="pipeline-total-value"> <DollarSign className="h-4 w-4 text-muted-foreground shrink-0" /> <div> <p className="text-xs text-muted-foreground">Pipeline Value</p> <p className="text-lg font-bold"> {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(pipelineData?.totalPipelineValue ?? 0)}
- </p> </div> </div> <div className="flex items-center gap-3 p-3 rounded-md border" data-testid="pipeline-deals-in-progress"> <Briefcase className="h-4 w-4 text-muted-foreground shrink-0" /> <div> <p className="text-xs text-muted-foreground">Deals In Progress</p> <p className="text-lg font-bold">{pipelineData?.dealsInProgress ?? 0}</p> </div> </div> </div> {pipelineData?.tierDistribution && Object.keys(pipelineData.tierDistribution).length > 0 && (
- <div data-testid="pipeline-tier-distribution"> <p className="text-xs text-muted-foreground mb-2">Tier Distribution</p> <div className="flex items-center gap-2 flex-wrap"> {Object.entries(pipelineData.tierDistribution).map(([tier, count]) => (
- <Badge key={tier} variant="outline" className="rounded-full" data-testid={`badge-tier-${tier.toLowerCase()}`}> {tier}: {count}
- </Badge> ))}
- </div> </div> )}
+        <div className="space-y-6">
+          <PremiumCard glow>
+            <PremiumCardHeader className="pb-2">
+              <PremiumCardTitle className="text-sm flex items-center gap-2">
+                <Zap className="h-4 w-4 text-primary" /> Active Oversight Agents
+              </PremiumCardTitle>
+            </PremiumCardHeader>
+            <PremiumCardContent className="space-y-4">
+              <AgentStatus label="Compliance Sentinel" status="Monitoring" />
+              <AgentStatus label="Data Flow Harvester" status="Aggregating" />
+              <AgentStatus label="Risk Predictor" status="Analyzing" />
+            </PremiumCardContent>
+          </PremiumCard>
 
- {pipelineData?.recentDeals && pipelineData.recentDeals.length > 0 && (
- <div data-testid="pipeline-recent-deals"> <p className="text-xs text-muted-foreground mb-2">Recent Deals</p> <div className="space-y-1"> {pipelineData.recentDeals.slice(0, 3).map((deal) => (
- <div key={deal.id} className="flex items-center justify-between gap-2 p-2 rounded-md border text-sm" data-testid={`deal-${deal.id}`}> <div className="flex items-center gap-2"> <Briefcase className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> <span className="font-medium">{deal.partnerName}</span> </div> <div className="flex items-center gap-2"> <span className="text-muted-foreground"> {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(deal.dealValue)}
- </span> <Badge
- variant="outline"
- className={cn(
- "rounded-full text-xs",
- deal.status === "won" ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" :
- deal.status === "lost" ? "bg-red-500/10 text-red-600 border-red-500/30" :
- "bg-amber-500/10 text-amber-600 border-amber-500/30"
- )}
- > {deal.status}
- </Badge> </div> </div> ))}
- </div> </div> )}
- </div> )}
- </CardContent> </Card> <Card data-testid="card-recent-activity"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Activity className="h-4 w-4" /> Recent Activity
- </CardTitle> <CardDescription>Latest audit trail entries</CardDescription> </CardHeader> <CardContent> <RecentActivityTable /> </CardContent> </Card> </div> );
+          <PremiumCard variant="outline">
+            <PremiumCardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Next Audit</p>
+                <p className="text-sm font-semibold">September 2026</p>
+              </div>
+              <div className="p-2 rounded-lg bg-white/5 border border-white/5">
+                <ClipboardList className="h-5 w-5 text-white/40" />
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+        </div>
+      </div>
+
+      <AdminJourneyProgressWidget />
+
+      {/* Core Operational Grid */}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard 
+          title="Pre-Flight Score" 
+          value={preFlightScore} 
+          subtitle="Internal System Health" 
+          icon={Target} 
+          isLoading={preFlightLoading}
+          href="/halogate-admin/pre-flight"
+        />
+        <StatCard 
+          title="Mandatory Rules" 
+          value={rulesCompliance} 
+          subtitle="Security Guardrails" 
+          icon={ShieldCheck} 
+          isLoading={rulesLoading}
+          href="/halogate-admin/mandatory-rules"
+        />
+        <StatCard 
+          title="Reseller Pipeline" 
+          value={quickActionsData?.pendingPartnerApplications ?? 0} 
+          subtitle="Growth Velocity" 
+          icon={Handshake} 
+          isCount
+          isLoading={quickActionsLoading}
+          href="/halogate-admin/partner-applications"
+        />
+        <StatCard 
+          title="Critical Escalations" 
+          value={globalStats?.criticalGaps ?? 0} 
+          subtitle="Systemic Vulnerabilities" 
+          icon={AlertTriangle} 
+          isCount
+          variant="destructive"
+          isLoading={globalLoading}
+          href="/halogate-admin/compliance-insights"
+        />
+      </div>
+
+      <AdminQuickActions />
+
+      {/* Secondary Data Sections */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <PremiumCard>
+          <PremiumCardHeader>
+            <PremiumCardTitle>Reseller Operations</PremiumCardTitle>
+            <PremiumCardDescription>Items requiring immediate certification review</PremiumCardDescription>
+          </PremiumCardHeader>
+          <PremiumCardContent className="space-y-4">
+            <QuickActionRow 
+              label="Partner Applications" 
+              count={quickActionsData?.pendingPartnerApplications} 
+              icon={Users} 
+              href="/halogate-admin/partner-applications" 
+            />
+            <QuickActionRow 
+              label="Pending Commissions" 
+              count={quickActionsData?.pendingCommissions} 
+              icon={DollarSign} 
+              href="/halogate-admin/commissions" 
+            />
+            <QuickActionRow 
+              label="Demo Requests" 
+              count={quickActionsData?.pendingDemoRequests} 
+              icon={PlayCircle} 
+              href="/halogate-admin/demo-requests" 
+            />
+          </PremiumCardContent>
+        </PremiumCard>
+
+        <PremiumCard>
+          <PremiumCardHeader>
+            <PremiumCardTitle>Governance Infrastructure</PremiumCardTitle>
+            <PremiumCardDescription>Baseline control documents</PremiumCardDescription>
+          </PremiumCardHeader>
+          <PremiumCardContent>
+            <div className="grid grid-cols-1 gap-2">
+              <GovernanceLink label="ISMS Scope & Statement" href="/halogate-admin/soa" />
+              <GovernanceLink label="Information Security Policy" href="/halogate-admin/policies" />
+              <GovernanceLink label="Risk Management Framework" href="/halogate-admin/risk-register" />
+            </div>
+          </PremiumCardContent>
+        </PremiumCard>
+      </div>
+    </div>
+  );
 }
 
-function OperationalItem({
- icon: Icon,
- label,
- value,
- status,
- testId}: {
- icon: React.ElementType;
- label: string;
- value: string;
- status: "good" | "warning" | "critical";
- testId: string;
-}) {
- const statusColors = {
- good: "text-emerald-500",
- warning: "text-amber-500",
- critical: "text-red-500"};
-
- return (
- <div className="flex items-center justify-between gap-2" data-testid={testId}> <div className="flex items-center gap-3"> <Icon className="h-4 w-4 text-muted-foreground shrink-0" /> <span className="text-sm">{label}</span> </div> <div className="flex items-center gap-2"> <span className={cn("text-sm font-medium", statusColors[status])}>{value}</span> <CheckCircle2 className={cn("h-3.5 w-3.5 shrink-0", statusColors[status])} /> </div> </div> );
+function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant = "default", isLoading, href }: any) {
+  return (
+    <Link href={href}>
+      <PremiumCard className="h-full cursor-pointer hover:scale-[1.02] active:scale-[0.98]">
+        <PremiumCardContent className="p-6">
+          <div className="flex justify-between items-start mb-4">
+            <div className={cn(
+              "p-2 rounded-xl border bg-white/5",
+              variant === "destructive" ? "border-rose-500/30 text-rose-400" : "border-white/10 text-white/40"
+            )}>
+              <Icon className="h-5 w-5" />
+            </div>
+            {isLoading ? (
+              <Skeleton className="h-4 w-12" />
+            ) : (
+              <Badge variant="outline" className="border-white/10 bg-white/5 text-[10px]">
+                {isCount ? "COUNT" : "READINESS"}
+              </Badge>
+            )}
+          </div>
+          <div className="space-y-1">
+            {isLoading ? (
+              <Skeleton className="h-8 w-24" />
+            ) : (
+              <h3 className="text-3xl font-black tracking-tight text-white">
+                {isCount ? value : `${Math.round(value)}%`}
+              </h3>
+            )}
+            <p className="text-xs font-bold text-white/50 uppercase tracking-widest leading-none">{title}</p>
+            <p className="text-[10px] text-muted-foreground mt-1">{subtitle}</p>
+          </div>
+        </PremiumCardContent>
+      </PremiumCard>
+    </Link>
+  );
 }
 
-function QuickActionItem({
- icon: Icon,
- label,
- count,
- actionLabel,
- href,
- testId}: {
- icon: React.ElementType;
- label: string;
- count: number;
- actionLabel: string;
- href: string;
- testId: string;
-}) {
- return (
- <div className="flex items-center justify-between gap-2 p-3 rounded-md border" data-testid={testId}> <div className="flex items-center gap-2 min-w-0"> <Icon className="h-4 w-4 text-muted-foreground shrink-0" /> <span className="text-sm font-medium truncate">{label}</span> <Badge
- variant="outline"
- className={cn(
- "rounded-full text-xs shrink-0",
- count > 0
- ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
- : "bg-muted/50"
- )}
- data-testid={`${testId}-count`}
- > {count}
- </Badge> </div> <Link href={href}> <Button variant="ghost" size="sm" data-testid={`${testId}-action`}> {actionLabel}
- <ArrowRight className="h-3.5 w-3.5 ml-1" /> </Button> </Link> </div> );
+function AgentStatus({ label, status }: { label: string; status: string }) {
+  return (
+    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+      <span className="text-xs font-medium text-white/80">{label}</span>
+      <div className="flex items-center gap-2">
+        <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{status}</span>
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+      </div>
+    </div>
+  );
 }
 
-function RecentActivityTable() {
- const { data: evidenceData, isLoading } = useQuery<Array<Record<string, any>>>({
- queryKey: ["/api/evidence-library/items"]});
-
- if (isLoading) {
- return (
- <div className="space-y-3"> {[...Array(5)].map((_, i) => (
- <Skeleton key={i} className="h-10 w-full" /> ))}
- </div> );
- }
-
- const items = Array.isArray(evidenceData) ? evidenceData.slice(0, 10) : [];
-
- if (items.length === 0) {
- return (
- <div className="text-center py-8 text-muted-foreground"> <Activity className="h-8 w-8 mx-auto mb-2 opacity-40" /> <p className="text-sm">No recent activity recorded</p> </div> );
- }
-
- return (
- <div className="overflow-x-auto"><table className="w-full text-sm" data-testid="table-recent-activity"><thead><tr className="border-b"><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Item</th><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Status</th><th className="text-left py-2 pr-4 font-medium text-muted-foreground">Control</th><th className="text-left py-2 font-medium text-muted-foreground">Date</th></tr></thead><tbody>{items.map((entry: any, i: number) => (
- <tr key={entry.id || i} className="border-b last:border-0" data-testid={`row-activity-${i}`}><td className="py-2.5 pr-4"><span className="font-medium">{entry.title || entry.name || "Evidence Item"}</span></td><td className="py-2.5 pr-4"><Badge
- variant="outline"
- className={cn(
- "rounded-full text-xs",
- entry.status === "approved" || entry.status === "collected"
- ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
- : entry.status === "pending"
- ? "bg-amber-500/10 text-amber-600 border-amber-500/30"
- : ""
- )}
- >{entry.status || "---"}</Badge></td><td className="py-2.5 pr-4 text-muted-foreground">{entry.controlId || entry.framework || "---"}</td><td className="py-2.5 text-muted-foreground whitespace-nowrap">{entry.createdAt || entry.updatedAt
- ? new Date(entry.createdAt || entry.updatedAt).toLocaleDateString("en-US", {
- month: "short",
- day: "numeric",
- hour: "2-digit",
- minute: "2-digit"})
- : "---"}</td></tr> ))}</tbody></table></div> );
+function QuickActionRow({ label, count, icon: Icon, href }: any) {
+  return (
+    <Link href={href}>
+      <div className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-white/5 border border-white/5 group-hover:border-primary/30 group-hover:text-primary transition-all">
+            <Icon className="h-4 w-4" />
+          </div>
+          <span className="text-sm font-medium">{label}</span>
+        </div>
+        <Badge className={cn(
+          "rounded-full",
+          count > 0 ? "bg-primary text-primary-foreground" : "bg-muted/50 text-muted-foreground"
+        )}>
+          {count}
+        </Badge>
+      </div>
+    </Link>
+  );
 }
+
+function GovernanceLink({ label, href }: { label: string; href: string }) {
+  return (
+    <Link href={href}>
+      <div className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer border border-transparent hover:border-white/10 group">
+        <span className="text-sm text-white/70 group-hover:text-white transition-colors">{label}</span>
+        <ArrowRight className="h-4 w-4 text-white/20 group-hover:text-primary transition-all" />
+      </div>
+    </Link>
+  );
+}
+

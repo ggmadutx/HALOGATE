@@ -40,6 +40,7 @@ import {
   exitDegradedMode,
   getDegradationState,
 } from "../resilience/gracefulDegradation";
+import { crossPortalEventService } from "./crossPortalEventService";
 
 // Lazy-initialize OpenAI to avoid crash when API key is missing
 let openai: OpenAI | null = null;
@@ -1196,6 +1197,22 @@ Respond ONLY with the JSON object, no additional text.`;
       };
 
       await db.insert(regulatoryAlerts).values(insertData);
+      
+      // Emit signal for the Regulatory Sentinel ("The Watcher")
+      try {
+        await crossPortalEventService.publishEvent("regulatory.alert_published", {
+          alertId: insertData.id,
+          regulation: insertData.regulation,
+          impactLevel: insertData.impactLevel,
+          title: insertData.title,
+          summary: insertData.summary,
+          sourceUrl: insertData.sourceUrl
+        });
+        logger.info(`[RegulatoryIntelligence] Published regulatory.alert_published event for: ${alert.title.substring(0, 50)}...`);
+      } catch (err) {
+        logger.error("[RegulatoryIntelligence] Failed to publish alert event:", err);
+      }
+
       logger.info(`[RegulatoryIntelligence] Saved alert: ${alert.title.substring(0, 50)}...`);
     } catch (error) {
       logger.error("[RegulatoryIntelligence] Error saving alert:", error);

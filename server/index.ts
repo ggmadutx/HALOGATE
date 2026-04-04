@@ -65,6 +65,9 @@ import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
+import { remediationAgent } from "./services/remediationAgent";
+import { harvesterAgent } from "./services/harvesterAgent";
+import { sentinelAgent } from "./services/sentinelAgent";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 
 // Initialize Sentry first (before creating app)
@@ -219,6 +222,10 @@ app.use((req, res, next) => {
   
   app.use(globalTenantIsolationMiddleware);
 
+  await remediationAgent.initialize();
+  await harvesterAgent.initialize();
+  // Sentinel Agent initializes its listeners upon instantiation/import
+  
   await registerRoutes(httpServer, app);
 
   const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');

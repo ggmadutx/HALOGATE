@@ -213,6 +213,7 @@ export const protectedRedirectPaths = [
   "/sox-compliance",
   "/stablecoin-reserves",
   "/stage2-readiness",
+  "/compliance/sentinel-oversight",
   "/support-tickets",
   "/tax-reporting",
   "/template-landscape",

@@ -23,7 +23,7 @@ import { z } from "zod";
 import { nanoid } from "nanoid";
 
 
-import { agentRunStatusEnum, agentStatusEnum, agentTypeEnum, alertSeverityEnum, alertStatusEnum, consentPurposeEnum, consentStatusEnum, controlDomainEnum, controlFrequencyEnum, controlStatusEnum, cryptoShreddingSessionStatusEnum, dataClassificationEnum, dpiaStatusEnum, dsarStatusEnum, dsarTemplateTypeEnum, dsarTypeEnum, encryptionKeyStatusEnum, integrationSyncStatusEnum, lawEnforcementStatusEnum, piaStatusEnum, predictionSeverityEnum, predictionTypeEnum, predictiveAlertStatusEnum, privacyArchitectureStatusEnum, proofTypeEnum, slaStatusEnum, storageLocationEnum, templateContentSourceEnum, templateDocStatusEnum, users } from './core';
+import { agentRunStatusEnum, agentStatusEnum, agentTypeEnum, alertSeverityEnum, alertStatusEnum, aiRiskCategoryEnum, aiAssessmentStatusEnum, consentPurposeEnum, consentStatusEnum, controlDomainEnum, controlFrequencyEnum, controlStatusEnum, cryptoShreddingSessionStatusEnum, dataClassificationEnum, dpiaStatusEnum, dsarStatusEnum, dsarTemplateTypeEnum, dsarTypeEnum, encryptionKeyStatusEnum, integrationSyncStatusEnum, lawEnforcementStatusEnum, piaStatusEnum, predictionSeverityEnum, predictionTypeEnum, predictiveAlertStatusEnum, privacyArchitectureStatusEnum, proofTypeEnum, slaStatusEnum, storageLocationEnum, templateContentSourceEnum, templateDocStatusEnum, users } from './core';
 import { orgProfiles } from './enterprise';
 import { resellerPartners } from './partner';
 import { policies } from './training';
@@ -597,6 +597,48 @@ export const dataProtectionImpactAssessments = pgTable("data_protection_impact_a
   createdAtIdx: index("data_protection_impact_assessments_created_at_idx").on(table.createdAt),
 }));
 
+export const aiImpactAssessments = pgTable("ai_impact_assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  name: varchar("name").notNull(),
+  systemDescription: text("system_description"),
+  intendedPurpose: text("intended_purpose"),
+  riskLevel: aiRiskCategoryEnum("risk_level").default("minimal"),
+  humanOversightMeasures: text("human_oversight_measures"),
+  biasMitigationMeasures: text("bias_mitigation_measures"),
+  dataProvenanceDetails: text("data_provenance_details"),
+  transparencyMeasures: text("transparency_measures"),
+  incidentResponsePlan: text("incident_response_plan"),
+  status: aiAssessmentStatusEnum("status").default("draft"),
+  assessedBy: varchar("assessed_by").references(() => users.id),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  lastAssessmentDate: timestamp("last_assessment_date").defaultNow(),
+  nextReviewDate: timestamp("next_review_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("ai_impact_assessments_org_id_idx").on(table.orgProfileId),
+  statusIdx: index("ai_impact_assessments_status_idx").on(table.status),
+  riskLevelIdx: index("ai_impact_assessments_risk_idx").on(table.riskLevel),
+}));
+
+export const aiImpactAssessmentRelations = relations(aiImpactAssessments, ({ one }) => ({
+  orgProfile: one(orgProfiles, {
+    fields: [aiImpactAssessments.orgProfileId],
+    references: [orgProfiles.id],
+  }),
+  assessedByUser: one(users, {
+    fields: [aiImpactAssessments.assessedBy],
+    references: [users.id],
+  }),
+  approvedByUser: one(users, {
+    fields: [aiImpactAssessments.approvedBy],
+    references: [users.id],
+  }),
+}));
+
+export const aiImpactAssessmentsInsertSchema = createInsertSchema(aiImpactAssessments);
+
 // Certificate of Data Destruction (NIST SP 800-88 & GDPR Article 17)
 
 // Certificate of Data Destruction (NIST SP 800-88 & GDPR Article 17)
@@ -1161,7 +1203,8 @@ export const cookieCategories = pgTable("cookie_categories", {
 
 // Cookie scanner scan results (scanner definitions live in enterprise-platform.ts)
 export const cookieScannerResults = pgTable("cookie_scanner_results", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   scannerId: varchar("scanner_id").notNull().references(() => cookieScanners.id, { onDelete: "cascade" }),
   scannedAt: timestamp("scanned_at").defaultNow(),
   cookies: jsonb("cookies").notNull().default(sql`'[]'::jsonb`),

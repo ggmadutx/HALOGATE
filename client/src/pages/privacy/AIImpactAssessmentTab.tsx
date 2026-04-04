@@ -1,0 +1,328 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Brain, ShieldCheck, AlertTriangle, Info, CheckCircle2, Clock } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const aiImpactSchema = z.object({
+  name: z.string().min(3, "Name must be at least 3 characters"),
+  systemDescription: z.string().min(10, "Description must be at least 10 characters"),
+  intendedPurpose: z.string().min(10, "Purpose must be at least 10 characters"),
+  riskLevel: z.enum(["minimal", "limited", "high", "unacceptable"]),
+  humanOversightMeasures: z.string().optional(),
+  biasMitigationMeasures: z.string().optional(),
+  dataProvenanceDetails: z.string().optional(),
+  transparencyMeasures: z.string().optional(),
+  incidentResponsePlan: z.string().optional(),
+});
+
+type AIImpactFormValues = z.infer<typeof aiImpactSchema>;
+
+export function AIImpactAssessmentTab() {
+  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const { data: assessments, isLoading } = useQuery<any[]>({
+    queryKey: ["/api/privacy/ai-impact-assessments"],
+  });
+
+  const form = useForm<AIImpactFormValues>({
+    resolver: zodResolver(aiImpactSchema),
+    defaultValues: {
+      name: "",
+      systemDescription: "",
+      intendedPurpose: "",
+      riskLevel: "minimal",
+      humanOversightMeasures: "",
+      biasMitigationMeasures: "",
+      dataProvenanceDetails: "",
+      transparencyMeasures: "",
+      incidentResponsePlan: "",
+    },
+  });
+
+  const onSubmit = async (values: AIImpactFormValues) => {
+    try {
+      await apiRequest("POST", "/api/privacy/ai-impact-assessments", values);
+      queryClient.invalidateQueries({ queryKey: ["/api/privacy/ai-impact-assessments"] });
+      toast({
+        title: "Assessment Created",
+        description: "The AI impact assessment has been successfully recorded.",
+      });
+      setIsDialogOpen(false);
+      form.reset();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create assessment.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getRiskBadge = (level: string) => {
+    switch (level) {
+      case "unacceptable":
+        return <Badge variant="destructive">Unacceptable Risk</Badge>;
+      case "high":
+        return <Badge className="bg-orange-500 hover:bg-orange-600 text-white border-transparent">High Risk</Badge>;
+      case "limited":
+        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 border-transparent">Limited Risk</Badge>;
+      default:
+        return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Minimal Risk</Badge>;
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "approved":
+        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+      case "in_review":
+        return <Clock className="h-4 w-4 text-yellow-500" />;
+      case "rejected":
+        return <AlertTriangle className="h-4 w-4 text-red-500" />;
+      default:
+        return <Info className="h-4 w-4 text-slate-400" />;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">AI Impact Assessments</h2>
+          <p className="text-muted-foreground">
+            Governance for AI systems in accordance with NIST AI RMF and EU AI Act standards.
+          </p>
+        </div>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="btn-create-ai-assessment">
+              <Plus className="mr-2 h-4 w-4" /> New AI Assessment
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create AI Impact Assessment</DialogTitle>
+              <DialogDescription>
+                Complete the risk assessment for your AI/ML system to ensure compliance.
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>AI System Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Customer Support Chatbot V2" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="riskLevel"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Risk Classification (EU AI Act)</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select risk level" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="minimal">Minimal Risk</SelectItem>
+                            <SelectItem value="limited">Limited Risk</SelectItem>
+                            <SelectItem value="high">High Risk</SelectItem>
+                            <SelectItem value="unacceptable">Unacceptable Risk</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="systemDescription"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>System Description</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe the architecture and models used..." 
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="intendedPurpose"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Intended Purpose & Use Case</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="What is this AI intended to do? Who are the end users?" 
+                          className="min-h-[100px]"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="humanOversightMeasures"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Human Oversight</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe human-in-the-loop measures..." 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>Measures to ensure human intervention and override capabilities.</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="biasMitigationMeasures"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bias Mitigation</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Techniques used to detect and reduce algorithmic bias..." 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <DialogFooter>
+                  <Button type="submit" data-testid="btn-save-ai-assessment">Save Assessment</Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {isLoading ? (
+          Array(3).fill(0).map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <CardHeader className="h-24 bg-muted/50" />
+              <CardContent className="h-32" />
+            </Card>
+          ))
+        ) : assessments?.length === 0 ? (
+          <div className="col-span-full py-12 text-center border-2 border-dashed rounded-lg">
+            <Brain className="h-12 w-12 mx-auto text-muted-foreground/50" />
+            <h3 className="mt-4 text-lg font-medium">No AI assessments found</h3>
+            <p className="text-muted-foreground">Get started by creating your first AI risk assessment.</p>
+          </div>
+        ) : (
+          assessments?.map((assessment) => (
+            <Card key={assessment.id} className="overflow-hidden transition-all hover:shadow-md border-l-4" style={{ 
+              borderLeftColor: assessment.riskLevel === 'high' ? '#f97316' : 
+                               assessment.riskLevel === 'unacceptable' ? '#ef4444' : 
+                               assessment.riskLevel === 'limited' ? '#eab308' : '#22c55e'
+            }}>
+              <CardHeader className="pb-2">
+                <div className="flex justify-between items-start">
+                  {getRiskBadge(assessment.riskLevel)}
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground capitalize">
+                    {getStatusIcon(assessment.status)} {assessment.status.replace('_', ' ')}
+                  </div>
+                </div>
+                <CardTitle className="mt-2 line-clamp-1">{assessment.name}</CardTitle>
+                <CardDescription className="line-clamp-2">{assessment.intendedPurpose}</CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="flex items-center gap-4 mt-4 py-2 border-t text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <ShieldCheck className="h-3 w-3" />
+                    {assessment.status === 'approved' ? 'Compliance Verified' : 'Compliance Pending'}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    {new Date(assessment.lastAssessmentDate).toLocaleDateString()}
+                  </div>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <Button variant="outline" size="sm" className="w-full">View Details</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      <div className="rounded-lg bg-muted/30 p-6 border">
+        <div className="flex items-start gap-4">
+          <div className="rounded-full bg-primary/10 p-2">
+            <Info className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h4 className="text-sm font-semibold">Regulatory Context</h4>
+            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+              AI Impact Assessments (AIIA) are fundamental to the **EU AI Act** and **NIST AI RMF 1.0**. 
+              HALOGATE automates the collection of evidence for transparency, accountability, and risk mitigation 
+              to ensure your AI systems remain compliant across jurisdictions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

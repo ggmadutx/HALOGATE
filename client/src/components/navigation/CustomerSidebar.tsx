@@ -48,6 +48,7 @@ import {
   ChevronRight,
   LogOut,
   User,
+  UserCheck,
   Building2,
   CreditCard,
   Bell,
@@ -147,6 +148,7 @@ const sidebarNavGroups: NavGroup[] = [
     defaultOpen: false,
     items: [
       { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
+      { id: "sentinel-oversight", title: "Sentinel Oversight", href: "/compliance/sentinel-oversight", icon: UserCheck, description: "Human-in-the-loop compliance control" },
       { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
       { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList, description: "Risk & Control Self-Assessment — map risks to controls" },
       { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield, description: "FATF Travel Rule — VASP-to-VASP data sharing" },
@@ -318,7 +320,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
 
   const userName = user?.firstName || user?.email?.split("@")[0] || "User";
   const userInitials = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
-  const orgName = orgProfile?.companyName || "Organization";
+  const orgName = orgProfile?.name || "Organization";
   const showAdminLink = isPlatformStaff(user);
   const showPartnerLink = isReseller(user) || isPlatformStaff(user);
 

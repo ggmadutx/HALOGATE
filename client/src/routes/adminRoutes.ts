@@ -67,8 +67,10 @@ const GovernanceSignOff = lazy(() => import("@/pages/audit/GovernanceSignOff"));
 const ISOGapAnalysis = lazy(() => import("@/pages/compliance/ISOGapAnalysis"));
 const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/AITrustGovernance"));
 const BitcoinAnchoringOversight = lazy(() => import("@/pages/halogate-admin/BitcoinAnchoringOversight"));
+const GlobalComplianceHub = lazy(() => import("@/pages/halogate-admin/GlobalComplianceHub"));
 
 export const adminRoutes: AdminRouteConfig[] = [
+  { path: "/halogate-admin/compliance-insights", component: GlobalComplianceHub, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.frameworks", access: "read" } },
   { path: "/halogate-admin/demo-requests", component: HalogateAdminDemoRequests, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.clients", access: "read" } },
   { path: "/halogate-admin/demo-access", component: DemoAccessManagement, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.clients", access: "full" } },
   { path: "/halogate-admin/customer-health", component: CustomerHealthDashboard, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.health", access: "read" } },

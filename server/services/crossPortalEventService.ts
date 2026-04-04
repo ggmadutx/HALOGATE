@@ -9,8 +9,11 @@ import {
   type EventSubscription,
   type InsertEventSubscription,
 } from "@shared/schema";
+import { type CrossBorderSignal } from "@shared/schema/interconnect";
 import type { Response } from "express";
 import { logger } from "../logger";
+import { processComplianceSignal } from "../events/complianceSignals";
+import { type CrossBorderSignal } from "@shared/schema/interconnect";
 
 type EventTopic = 
   | "org.created" | "org.updated" | "org.provisioned" | "org.suspended" | "org.deleted"
@@ -21,7 +24,12 @@ type EventTopic =
   | "trustcenter.published" | "trustcenter.updated"
   | "notification.created" | "notification.read"
   | "ticket.created" | "ticket.updated" | "ticket.escalated" | "ticket.resolved" | "ticket.comment_added"
-  | "customer.activity" | "customer.churn_risk_changed" | "customer.alert_triggered";
+  | "customer.activity" | "customer.churn_risk_changed" | "customer.alert_triggered"
+  | "compliance.cross_border_signal"
+  | "remediation.plan_activated"
+  | "evidence.harvested"
+  | "regulatory.alert_published"
+  | "sentinel.impact_detected";
 
 interface SSEClient {
   id: string;
@@ -32,6 +40,7 @@ interface SSEClient {
 
 class CrossPortalEventService {
   private sseClients: Map<string, SSEClient> = new Map();
+  private inMemorySubscribers: Map<string, ((payload: any) => Promise<void>)[]> = new Map();
   private demoDataSeeded: boolean = false;
 
   async publishEvent(
@@ -67,6 +76,19 @@ class CrossPortalEventService {
       .where(eq(platformEvents.id, event.id));
 
     return event;
+  }
+
+  /**
+   * Specifically handles cross-border compliance signals across jurisdictions.
+   * Part of the Neural Compliance Network Predictive Layer.
+   */
+  async emitCrossBorderSignal(signal: Partial<CrossBorderSignal>): Promise<PlatformEvent> {
+    logger.info(`[CrossBorderSignal] Emitting signal for control: ${signal.sourceControlId} in org: ${signal.orgProfileId}`);
+    
+    return this.publishEvent("compliance.cross_border_signal", signal as Record<string, unknown>, {
+      sourcePortal: "compliance-engine",
+      sourceOrgId: signal.orgProfileId,
+    });
   }
 
   private async notifySubscribers(event: PlatformEvent): Promise<void> {
@@ -108,6 +130,33 @@ class CrossPortalEventService {
         }
       }
     }
+
+    // [Mission Control: Neural Bridge] Direct link for cross-border signals
+    if (event.topic === "compliance.cross_border_signal") {
+      processComplianceSignal(event.payload as unknown as CrossBorderSignal).catch(err => {
+        logger.error("[CrossPortalEventService] Shadow Audit Bridge failed:", err);
+      });
+    }
+
+    // [Autonomous Fleet] Notify in-memory subscribers
+    const topicSubscribers = this.inMemorySubscribers.get(event.topic);
+    if (topicSubscribers) {
+      for (const callback of topicSubscribers) {
+        callback(event.payload).catch(err => {
+          logger.error(`[CrossPortalEventService] In-memory subscriber failed for topic ${event.topic}:`, err);
+        });
+      }
+    }
+  }
+
+  /**
+   * Subscribe to events in-memory (Internal Agents)
+   */
+  subscribe(topic: EventTopic, callback: (payload: any) => Promise<void>): void {
+    const subscribers = this.inMemorySubscribers.get(topic) || [];
+    subscribers.push(callback);
+    this.inMemorySubscribers.set(topic, subscribers);
+    logger.info(`[CrossPortalEventService] New in-memory subscriber for topic: ${topic}`);
   }
 
   private async deliverToSubscription(subscription: EventSubscription, event: PlatformEvent): Promise<void> {
