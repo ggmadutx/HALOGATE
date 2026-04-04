@@ -1,18 +1,19 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
-import { Globe, Scale } from "lucide-react";
+import { Brain, Globe, Scale } from "lucide-react";
 import { TransferImpactTab } from "./TransferImpactAssessment";
 import { LegitimateInterestTab } from "./LegitimateInterestAssessment";
 import { useTabUrl } from "@/hooks/use-tab-url";
 
-const VALID_TABS = ["transfer-impact", "legitimate-interest"] as const;
+const VALID_TABS = ["transfer-impact", "ai-impact", "legitimate-interest"] as const;
 
 export default function PrivacyAssessmentSuite() {
  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessment-suite", "transfer-impact", VALID_TABS);
 
  return (
  <div className="space-y-6"> <div data-testid="header-privacy-assessment-suite"> <h1 className="text-3xl font-semibold" data-testid="title-privacy-assessment-suite"> Privacy Assessment Suite
- </h1> <p className="text-muted-foreground mt-1" data-testid="description-privacy-assessment-suite"><GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm> safeguard documentation</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-privacy-assessment-suite"> <TabsTrigger value="transfer-impact" data-testid="tab-transfer-impact"> <Globe className="h-4 w-4 mr-1" /> Transfer Impact
+ </h1> <p className="text-muted-foreground mt-1" data-testid="description-privacy-assessment-suite"><GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments, AI impact assessments, and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm> safeguard documentation</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-privacy-assessment-suite"> <TabsTrigger value="transfer-impact" data-testid="tab-transfer-impact"> <Globe className="h-4 w-4 mr-1" /> Transfer Impact
+ </TabsTrigger> <TabsTrigger value="ai-impact" data-testid="tab-ai-impact"> <Brain className="h-4 w-4 mr-1" /> AI Impact
  </TabsTrigger> <TabsTrigger value="legitimate-interest" data-testid="tab-legitimate-interest"> <Scale className="h-4 w-4 mr-1" /> Legitimate Interest
- </TabsTrigger> </TabsList> <TabsContent value="transfer-impact"> <TransferImpactTab /> </TabsContent> <TabsContent value="legitimate-interest"> <LegitimateInterestTab /> </TabsContent> </Tabs> </div> );
+ </TabsTrigger> </TabsList> <TabsContent value="transfer-impact"> <TransferImpactTab /> </TabsContent> <TabsContent value="ai-impact"> <div className="rounded-lg border p-4 text-sm text-muted-foreground" data-testid="text-ai-impact-placeholder">AI impact assessments will appear here.</div> </TabsContent> <TabsContent value="legitimate-interest"> <LegitimateInterestTab /> </TabsContent> </Tabs> </div> );
 }
