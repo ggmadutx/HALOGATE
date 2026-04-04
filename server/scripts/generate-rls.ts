@@ -2,6 +2,7 @@ import * as schema from "../../shared/schema";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 
 async function generateRLS() {
   const tables: string[] = [];
@@ -12,15 +13,27 @@ async function generateRLS() {
       // Very basic check to see if it's a Drizzle table
       if (value && typeof value === 'object' && Symbol.for('drizzle:Name') in value) {
         const config = getTableConfig(value as any);
-        const hasOrgId = Object.keys(config.columns).some(c => 
-          config.columns[c].name === "organization_id" || 
-          config.columns[c].name === "organizationId" ||
-          c === "organizationId" || 
-          c === "organization_id"
-        );
+        const columns = Object.keys(config.columns);
         
-        if (hasOrgId) {
-          tables.push(config.name);
+        // Find if any column name or property name matches organization identifiers
+        const orgColumn = columns.find(c => {
+          const colName = config.columns[c].name.toLowerCase();
+          const propName = c.toLowerCase();
+          return (
+            colName === "organization_id" || 
+            colName === "organizationid" ||
+            colName === "orgprofileid" ||
+            colName === "org_profile_id" ||
+            propName === "organizationid" || 
+            propName === "orgprofileid"
+          );
+        });
+        
+        if (orgColumn) {
+          tables.push({
+            name: config.name,
+            column: config.columns[orgColumn].name
+          });
         }
       }
     } catch (e) {
@@ -30,36 +43,34 @@ async function generateRLS() {
 
   let sql = `-- Migration: 007_enforce_tenant_rls
 -- Description: Automatically enables Row Layer Security on all multi-tenant tables.
+-- Generated at: ${new Date().toISOString()}
 
 `;
 
   // Provide a generic BYPASS RLS policy for the platform admin or local seeding.
   // We'll rely on app.current_tenant being set in our db.withTenantRLS wrapper.
-  for (const table of Array.from(new Set(tables))) {
-    sql += `ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS tenant_isolation_policy ON "${table}";
-CREATE POLICY tenant_isolation_policy ON "${table}"
+  for (const table of tables) {
+    sql += `ALTER TABLE "${table.name}" ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation_policy ON "${table.name}";
+CREATE POLICY tenant_isolation_policy ON "${table.name}"
   AS RESTRICTIVE FOR ALL
   USING (
     current_setting('app.current_tenant', true) IS NOT NULL AND
     current_setting('app.current_tenant', true) != '' AND
     (
-      "organizationId" = current_setting('app.current_tenant', true) OR
-      "organizationId" IS NULL -- if some shared resources need null bypass, though better not
+      "${table.column}" = current_setting('app.current_tenant', true)
     )
   );
 
 `;
   }
-
-  // Ensure organizationId matching handles both snake_case and camelCase column names 
-  // if some tables use differently named backend columns, but Drizzle uses the name defined in the schema.
-  // Actually, Drizzle creates tables usually with exact column names unless `.name` dictates otherwise.
-
-  const finalSql = sql.replace(/"organizationId"/g, `"organizationId"`); // We'll assume camelCase output by default unless told otherwise. Drizzle typically uses what we pass. 
   
+  const finalSql = sql;
+  
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
   const migrationPath = path.join(__dirname, "../..", "db", "migrations", "007_enforce_tenant_rls.sql");
-  fs.writeFileSync(migrationPath, sql);
+  fs.writeFileSync(migrationPath, finalSql);
   console.log(`Generated RLS migration for ${tables.length} tables at ${migrationPath}`);
 }
 

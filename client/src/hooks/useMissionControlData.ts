@@ -117,12 +117,25 @@ export interface FocusMetricData {
 
 /**
  * Hook to fetch Today's Focus metrics for role-specific priorities
+ * CONSOLIDATED: Now uses the unified telemetry endpoint
  */
 export function useTodaysFocus() {
   return useQuery<{
     metrics: Record<string, FocusMetricData>;
+    summary: {
+      overallHealth: number;
+      overallPathProgress: number;
+      overallAuditReadiness: number;
+      activePathsCount: number;
+      overdueProcessesCount: number;
+      criticalActionsCount: number;
+      autoEvidenceCount: number;
+    };
+    pathsProgress: any[];
+    nextActions: any[];
+    recentEvidence: any[];
   }>({
-    queryKey: ["/api/mission-control/focus"],
+    queryKey: ["/api/smart-automation/unified-progress"],
     staleTime: 1000 * 60 * 3, // 3 minutes
     refetchOnWindowFocus: true,
   });

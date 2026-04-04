@@ -59,12 +59,16 @@ export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber
   return created;
 }
 
-export async function updateDsarRequest(id: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined> {
-  const [updated] = await db
-    .update(dsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarRequests.id, id))
-    .returning();
+export async function updateDsarRequest(id: string, data: Partial<DsarRequest>, orgProfileId?: string): Promise<DsarRequest | undefined> {
+  const query = db.update(dsarRequests).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarRequests.id, id));
+  }
+
+  const [updated] = await query.returning();
   
   if (updated && data.status === 'completed') {
     emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
@@ -90,7 +94,11 @@ export async function getDsarResponseTemplates(orgProfileId?: string): Promise<D
     .orderBy(desc(dsarResponseTemplates.createdAt));
 }
 
-export async function getDsarResponseTemplate(id: string): Promise<DsarResponseTemplate | undefined> {
+export async function getDsarResponseTemplate(id: string, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
+  if (orgProfileId) {
+    const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+    return template;
+  }
   const [template] = await db.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
   return template;
 }
@@ -120,17 +128,27 @@ export async function createDsarResponseTemplate(template: InsertDsarResponseTem
   return created;
 }
 
-export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined> {
-  const [updated] = await db
-    .update(dsarResponseTemplates)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarResponseTemplates.id, id))
-    .returning();
+export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
+  const query = db.update(dsarResponseTemplates).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarResponseTemplates.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteDsarResponseTemplate(id: string): Promise<void> {
-  await db.delete(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+export async function deleteDsarResponseTemplate(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.delete(dsarResponseTemplates);
+  if (orgProfileId) {
+    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarResponseTemplates.id, id));
+  }
+  await query;
 }
 
 export async function getPublicDsarRequests(orgProfileId: string): Promise<PublicDsarRequest[]> {
@@ -139,7 +157,11 @@ export async function getPublicDsarRequests(orgProfileId: string): Promise<Publi
     .orderBy(desc(publicDsarRequests.createdAt));
 }
 
-export async function getPublicDsarRequest(id: string): Promise<PublicDsarRequest | undefined> {
+export async function getPublicDsarRequest(id: string, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
+  if (orgProfileId) {
+    const [request] = await db.select().from(publicDsarRequests).where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
+    return request;
+  }
   const [request] = await db.select().from(publicDsarRequests).where(eq(publicDsarRequests.id, id));
   return request;
 }
@@ -154,12 +176,16 @@ export async function createPublicDsarRequest(request: InsertPublicDsarRequest):
   return created;
 }
 
-export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>): Promise<PublicDsarRequest | undefined> {
-  const [updated] = await db
-    .update(publicDsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(publicDsarRequests.id, id))
-    .returning();
+export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
+  const query = db.update(publicDsarRequests).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(publicDsarRequests.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 

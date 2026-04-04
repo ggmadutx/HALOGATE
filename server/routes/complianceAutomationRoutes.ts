@@ -30,6 +30,7 @@ import {
   regulatorSubmissionJobs,
 } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
+import { TodayViewService } from "../services/TodayViewService";
 
 const handleAuditFileUpload = multer({ storage: multer.memoryStorage() }).single("file");
 
@@ -813,76 +814,23 @@ export function registerComplianceAutomationRoutes(app: Express): void {
   // Unified Progress Dashboard API
   app.get("/api/smart-automation/unified-progress", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const smartAutomation = await import("../automation/smartAutomation");
-      const orgId = (req as any).user?.claims?.sub || "demo-org";
+      const user = req.user as any;
+      const orgProfileId = user?.claims?.metadata?.orgProfileId || 
+                           user?.claims?.orgProfileId || 
+                           (req as any).tenantContext?.orgId;
       
-      const pathsProgress = [
-        { pathId: "soc2-type2", pathName: "SOC 2 Type II", framework: "SOC 2", percentComplete: 65, currentMilestone: "Control Implementation", milestonesCompleted: 3, totalMilestones: 6, estimatedWeeksRemaining: 8 },
-        { pathId: "mica-compliance", pathName: "MiCA Compliance", framework: "MiCA", percentComplete: 42, currentMilestone: "Planning", milestonesCompleted: 2, totalMilestones: 5, estimatedWeeksRemaining: 12 },
-        { pathId: "travel-rule", pathName: "Travel Rule", framework: "FATF", percentComplete: 88, currentMilestone: "Audit", milestonesCompleted: 4, totalMilestones: 5, estimatedWeeksRemaining: 3 }
-      ];
-      
-      const playbooksProgress = [
-        { playbookId: "pb-dsar", playbookName: "DSAR Handling", completedSteps: 8, totalSteps: 10, percentComplete: 80 },
-        { playbookId: "pb-breach", playbookName: "Breach Response", completedSteps: 5, totalSteps: 12, percentComplete: 42 },
-        { playbookId: "pb-kyc", playbookName: "KYC Implementation", completedSteps: 6, totalSteps: 8, percentComplete: 75 }
-      ];
-      
-      const processesStatus = [
-        { processId: "proc-daily-aml", processName: "Daily AML Screening", frequency: "daily", status: "on_track", daysUntilDue: 1 },
-        { processId: "proc-monthly-policy", processName: "Monthly Policy Review", frequency: "monthly", status: "overdue", daysOverdue: 3 },
-        { processId: "proc-quarterly-audit", processName: "Quarterly Internal Audit", frequency: "quarterly", status: "on_track", daysUntilDue: 45 }
-      ];
-      
-      const auditScores = [
-        { framework: "SOC 2", score: 78, trend: "up", gapsCount: 5 },
-        { framework: "MiCA", score: 52, trend: "up", gapsCount: 12 },
-        { framework: "FATF Travel Rule", score: 91, trend: "stable", gapsCount: 2 },
-        { framework: "ISO 27001", score: 65, trend: "up", gapsCount: 8 }
-      ];
-      
-      const autoEvidence = smartAutomation.getAutoCapturedEvidence(orgId);
-      
-      const gaps = [
-        { id: "gap-1", title: "Missing ICT third-party register", severity: "Critical", framework: "DORA" },
-        { id: "gap-2", title: "Incomplete access review docs", severity: "High", framework: "SOC 2" }
-      ];
-      
-      const overdueProcesses = processesStatus
-        .filter(p => p.status === "overdue")
-        .map(p => ({ id: p.processId, name: p.processName, daysOverdue: (p as any).daysOverdue || 0 }));
-      
-      const nextActions = smartAutomation.generateNextActions(
-        orgId,
-        pathsProgress.map(p => ({ pathId: p.pathId, pathName: p.pathName, currentMilestone: p.currentMilestone, percentComplete: p.percentComplete })),
-        gaps,
-        overdueProcesses,
-        []
-      );
-      
-      const overallPathProgress = Math.round(pathsProgress.reduce((acc, p) => acc + p.percentComplete, 0) / pathsProgress.length);
-      const overallAuditReadiness = Math.round(auditScores.reduce((acc, s) => acc + s.score, 0) / auditScores.length);
-      const overallHealth = Math.round((overallPathProgress + overallAuditReadiness) / 2);
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      const telemetry = await TodayViewService.getTelemetry(orgProfileId);
       
       res.json({
         success: true,
-        summary: {
-          overallHealth,
-          overallPathProgress,
-          overallAuditReadiness,
-          activePathsCount: pathsProgress.length,
-          overdueProcessesCount: overdueProcesses.length,
-          criticalActionsCount: nextActions.filter(a => a.priority === "critical").length,
-          autoEvidenceCount: autoEvidence.length
-        },
-        pathsProgress,
-        playbooksProgress,
-        processesStatus,
-        auditScores,
-        nextActions: nextActions.slice(0, 5),
-        recentEvidence: autoEvidence.slice(-5)
+        ...telemetry
       });
     } catch (error: any) {
+      logger.error(`[Routes] Unified progress fetch failed: ${error.message}`);
       res.status(500).json({ error: error.message });
     }
   });

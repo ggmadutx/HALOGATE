@@ -62,6 +62,7 @@ export async function setupVite(server: Server, app: Express) {
   });
 
   app.use(vite.middlewares);
+  console.log("[Vite] Middleware registered, ready to serve");
 
   app.use("*", async (req, res, next) => {
     const url = req.originalUrl;

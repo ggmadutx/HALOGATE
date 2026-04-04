@@ -13,10 +13,11 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       const { originatorName, originatorWallet, originatorCountry, beneficiaryName, beneficiaryWallet, beneficiaryCountry, amount, assetType, counterpartyVasp } = req.body;
 
       const user = req.user as any;
-      const userId = user?.id || user?.claims?.sub;
-      const { storage } = await import("../storage");
-      const dbUser = await storage.getUser(userId);
-      const orgProfileId = dbUser?.orgProfileId;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Organization profile ID not found for user" });
+      }
 
       const originatorInfo = {
         name: originatorName || "Alice Johnson",
@@ -69,7 +70,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, vaspRecord, verification } = await travelRuleService.discoverVASP(sessionId, vaspId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, vaspRecord, verification } = await travelRuleService.discoverVASP(sessionId, vaspId, orgProfileId);
 
       res.json({
         success: true,
@@ -99,7 +107,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId and protocol are required" });
       }
 
-      const { session, protocolDetails, supportedProtocols } = await travelRuleService.selectProtocol(sessionId, protocol);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, protocolDetails, supportedProtocols } = await travelRuleService.selectProtocol(sessionId, protocol, orgProfileId);
 
       res.json({
         success: true,
@@ -123,7 +138,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, ivms101Message, messageStats } = await travelRuleService.generateIVMS101Message(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, ivms101Message, messageStats } = await travelRuleService.generateIVMS101Message(sessionId, orgProfileId);
 
       res.json({
         success: true,
@@ -147,7 +169,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, transmissionResult } = await travelRuleService.sendTravelRuleMessage(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, transmissionResult } = await travelRuleService.sendTravelRuleMessage(sessionId, orgProfileId);
 
       res.json({
         success: true,
@@ -170,7 +199,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, confirmation } = await travelRuleService.confirmReceipt(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, confirmation } = await travelRuleService.confirmReceipt(sessionId, orgProfileId);
 
       res.json({
         success: true,
@@ -194,7 +230,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const session = await travelRuleService.getSession(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const session = await travelRuleService.getSession(sessionId, orgProfileId);
       if (!session) {
         return res.status(404).json({ error: "Session not found" });
       }
@@ -202,7 +245,7 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
       // If proof doesn't exist yet, generate it
       let complianceProof = session.complianceProof;
       if (!complianceProof) {
-        const result = await travelRuleService.generateComplianceProof(sessionId);
+        const result = await travelRuleService.generateComplianceProof(sessionId, orgProfileId);
         complianceProof = result.complianceProof;
       }
 
@@ -231,7 +274,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, complianceProof } = await travelRuleService.generateComplianceProof(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, complianceProof } = await travelRuleService.generateComplianceProof(sessionId, orgProfileId);
 
       res.json({
         success: true,
@@ -255,6 +305,13 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
       const { session, validationResult } = await travelRuleService.updateOriginator(sessionId, {
         name: originator?.name || "",
         wallet: originator?.wallet || "",
@@ -263,7 +320,7 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         nationalId: originator?.nationalId,
         dateOfBirth: originator?.dateOfBirth,
         placeOfBirth: originator?.placeOfBirth,
-      });
+      }, orgProfileId);
 
       res.json({
         success: true,
@@ -286,12 +343,19 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
       const { session, validationResult } = await travelRuleService.updateBeneficiary(sessionId, {
         name: beneficiary?.name || "",
         wallet: beneficiary?.wallet || "",
         country: beneficiary?.country || "US",
         address: beneficiary?.address,
-      });
+      }, orgProfileId);
 
       res.json({
         success: true,
@@ -314,7 +378,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, handshakeResult } = await travelRuleService.performProtocolHandshake(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, handshakeResult } = await travelRuleService.performProtocolHandshake(sessionId, orgProfileId);
 
       res.json({
         success: true,
@@ -337,7 +408,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
         return res.status(400).json({ error: "sessionId is required" });
       }
 
-      const { session, transmissionResult } = await travelRuleService.sendTravelRuleMessage(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { session, transmissionResult } = await travelRuleService.sendTravelRuleMessage(sessionId, orgProfileId);
 
       const protocol = session.selectedProtocol || "TRISA";
       const protocolSpecificMessage = session.ivms101Message 
@@ -362,14 +440,21 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
     try {
       const { sessionId } = req.params;
 
-      const session = await travelRuleService.getSession(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const session = await travelRuleService.getSession(sessionId, orgProfileId);
       if (!session) {
         return res.status(404).json({ error: "Session not found" });
       }
 
       let complianceProof = session.complianceProof;
       if (!complianceProof) {
-        const result = await travelRuleService.generateComplianceProof(sessionId);
+        const result = await travelRuleService.generateComplianceProof(sessionId, orgProfileId);
         complianceProof = result.complianceProof;
       }
 
@@ -420,7 +505,14 @@ export function registerPersistentTravelRuleDemoRoutes(app: Express): void {
     try {
       const { sessionId } = req.params;
 
-      const session = await travelRuleService.getSession(sessionId);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const session = await travelRuleService.getSession(sessionId, orgProfileId);
       if (!session) {
         return res.status(404).json({ error: "Session not found" });
       }

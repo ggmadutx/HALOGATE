@@ -68,7 +68,9 @@ import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 
 // Initialize Sentry first (before creating app)
-initSentry();
+if (process.env.LIGHT_MODE !== 'true') {
+  initSentry();
+}
 
 // Validate environment variables at startup
 const envValidation = validateEnvironment();
@@ -101,6 +103,16 @@ app.use(compression({
   threshold: 1024, // Only compress responses larger than 1KB
 }));
 const httpServer = createServer(app);
+
+// SYNC-HANDSHAKE: Listen immediately to bind the port before heavy init
+const PORT_FOR_BOOT = parseInt(process.env.PORT || "6060", 10);
+console.log(`[BOOT] Attempting to bind port ${PORT_FOR_BOOT}...`);
+httpServer.listen(PORT_FOR_BOOT, "0.0.0.0", () => {
+  console.log(`[BOOT] HALOGATE CORE: Bound and listening on port ${PORT_FOR_BOOT}`);
+}).on('error', (err: any) => {
+  console.error(`[BOOT] FATAL: Failed to bind port ${PORT_FOR_BOOT}`, err);
+  process.exit(1);
+});
 
 declare module "http" {
   interface IncomingMessage {
@@ -196,7 +208,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const port = parseInt(process.env.PORT || "5005", 10);
+// Listen call moved to top for early handshake
 
 (async () => {
   const { testConnection } = await import("./db");
@@ -264,32 +276,31 @@ const port = parseInt(process.env.PORT || "5005", 10);
     await setupVite(httpServer, app);
   }
 
-  httpServer.listen(
-    {
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    },
-    () => {
-      log(`serving on port ${port}`);
-    }
-  );
+  // MOVED TO START FOR HANDSHAKE
 
-      const cacheResult = await cache.initialize();
-      log(`[Cache] ${cacheResult.message} (Layer: ${cacheResult.activeLayer})`);
+  if (process.env.LIGHT_MODE !== 'true') {
+    const cacheResult = await cache.initialize();
+    log(`[Cache] ${cacheResult.message} (Layer: ${cacheResult.activeLayer})`);
 
-      initializeResilienceSystem();
-      initializeIntegrationResilience();
-      initializeMonitoringResilience();
-      initFeatureSync();
-      
-      initializeResiliencePersistence().catch(err => {
-        logger.error('[ResiliencePersistence] Failed to initialize', { error: err.message });
-      });
-      
-      initializeResilienceBus();
-      
-      startAutomationScheduler();
+    await initializeResiliencePersistence();
+    await initializeResilienceSystem();
+    await initializeIntegrationResilience();
+    await initializeMonitoringResilience();
+    initFeatureSync();
+    
+    initializeResiliencePersistence().catch(err => {
+      logger.error('[ResiliencePersistence] Failed to initialize', { error: err.message });
+    });
+    
+    initializeResilienceBus();
+    startAutomationScheduler();
+    
+    // AWS services and background jobs
+    regulatoryIntelligenceService.start();
+    autoAnchoringService.start();
+  } else {
+    logger.warn('[STARTUP] Light Mode: Skipping heavy background services and database-backed persistence');
+  }
 
       log("[STARTUP] Core initialization complete — server is ready to serve requests");
 

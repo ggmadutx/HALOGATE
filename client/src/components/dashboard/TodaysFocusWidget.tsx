@@ -109,20 +109,41 @@ export function TodaysFocusWidget() {
   const metricsToShow = focusMetricTypes.slice(0, 5);
 
   return (
-    <Card data-testid="todays-focus-widget" className="w-full">
-      <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-base font-semibold">
-          <div className="p-1.5 rounded-md bg-primary/10">
-            <PersonaIcon className="h-4 w-4 text-primary" />
+    <Card data-testid="todays-focus-widget" className="w-full overflow-hidden border-none shadow-lg bg-gradient-to-br from-background to-muted/30">
+      <CardHeader className="pb-2 border-b bg-background/50 backdrop-blur-sm">
+        <CardTitle className="flex items-center gap-3 text-lg font-bold tracking-tight">
+          <div className="p-2 rounded-lg bg-primary/10 shadow-inner">
+            <PersonaIcon className="h-5 w-5 text-primary" />
           </div>
-          <span>Today's Focus</span>
-          <span className="text-xs font-normal text-muted-foreground ml-auto">
-            {persona.label}
-          </span>
+          <div className="flex flex-col">
+            <span>Today's Focus</span>
+            <span className="text-xs font-normal text-muted-foreground uppercase tracking-widest">
+              {persona.label} Mode
+            </span>
+          </div>
+          
+          <div className="ml-auto flex items-center gap-4">
+            <div className="flex flex-col items-end">
+              <span className="text-[10px] text-muted-foreground uppercase font-semibold">Overall Health</span>
+              <span className={cn(
+                "text-sm font-bold",
+                (data?.summary?.overallHealth ?? 0) > 70 ? "text-emerald-500" : "text-amber-500"
+              )}>
+                {data?.summary?.overallHealth ?? 0}%
+              </span>
+            </div>
+            <div className="h-8 w-[1px] bg-border hidden sm:block" />
+            <div className="flex flex-col items-end hidden sm:flex">
+              <span className="text-[10px] text-muted-foreground uppercase font-semibold">Active Paths</span>
+              <span className="text-sm font-bold">
+                {data?.summary?.activePathsCount ?? 0}
+              </span>
+            </div>
+          </div>
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-2">
-        <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
+      <CardContent className="p-4 sm:p-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {metricsToShow.map((metricType) => {
             const config = FOCUS_METRICS[metricType];
             const metricData = data?.metrics?.[metricType];

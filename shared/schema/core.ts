@@ -3559,6 +3559,13 @@ export const insertUserSchema = createInsertSchema(users).omit({
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;
-export type User = typeof users.$inferSelect;
+export type User = typeof users.$inferSelect & {
+  orgProfile?: {
+    id: string;
+    name: string;
+    industry: string;
+    regulationsToComply?: string[];
+  };
+};
 export type InsertUser = z.infer<typeof insertUserSchema>;
 

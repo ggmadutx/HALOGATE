@@ -13,7 +13,7 @@ import { isAuthenticated, requireRole, validateBody } from "./shared/middleware"
 import { storage } from "../storage";
 import { db } from "../db";
 import { eq, and, desc } from "drizzle-orm";
-import { auditLogs, cookieScanners, cookieScannerResults } from "@shared/schema";
+import { auditLogs, cookieScanners, cookieScannerResults, geoConsentRules } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { syncScannerToCategories } from "../operations/featureSync";
@@ -31,13 +31,21 @@ async function logAuditEvent(
 ) {
   try {
     const user = req.user as any;
+    const orgId = user?.orgProfileId;
     const userId = user?.claims?.sub;
-    await db.insert(auditLogs).values({
+
+    if (!orgId) {
+      logger.warn(`[AuditLog] Skipping audit log for ${action} - no orgId found in session`);
+      return;
+    }
+
+    await storage.createAuditLog({
       action,
       resourceType,
       resourceId: resourceId || undefined,
       resourceName: resourceName || undefined,
       userId: userId || undefined,
+      orgProfileId: orgId,
       details: details ? JSON.stringify(details) : undefined,
       ipAddress: req.ip || undefined,
       userAgent: req.get('user-agent') || undefined,
@@ -45,6 +53,32 @@ async function logAuditEvent(
   } catch (err) {
     logger.error("Audit log error:", err);
   }
+}
+
+export async function seedGeoRules(orgProfileId: string) {
+  const existingRules = await db.select().from(geoConsentRules)
+    .where(eq(geoConsentRules.orgProfileId, orgProfileId))
+    .limit(1);
+
+  if (existingRules.length > 0) return;
+
+  const defaultRules: any[] = [
+    { regionCode: 'EU', regionName: 'European Union', framework: 'gdpr', consentModel: 'opt_in', strictCategories: ['essential', 'analytics', 'marketing', 'functional'], isActive: true },
+    { regionCode: 'US-CA', regionName: 'California, USA', framework: 'ccpa', consentModel: 'opt_out', strictCategories: ['analytics', 'marketing'], isActive: true },
+    { regionCode: 'US', regionName: 'United States (Other)', framework: 'custom', consentModel: 'notice_only', strictCategories: [], isActive: true },
+    { regionCode: 'BR', regionName: 'Brazil', framework: 'lgpd', consentModel: 'opt_in', strictCategories: ['essential', 'analytics', 'marketing', 'functional'], isActive: true },
+    { regionCode: 'GLOBAL', regionName: 'Global Fallback', framework: 'custom', consentModel: 'opt_out', strictCategories: ['marketing'], isActive: true },
+  ];
+
+  const now = new Date();
+  await db.insert(geoConsentRules).values(
+    defaultRules.map(rule => ({
+      ...rule,
+      orgProfileId,
+      createdAt: now,
+      updatedAt: now,
+    }))
+  );
 }
 
 export function registerRegionalComplianceRoutes(app: Express): void {
@@ -268,6 +302,19 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         return res.status(400).json({ error: "Missing required fields" });
       }
       
+      const user = req.user as any;
+      const orgId = user?.orgProfileId;
+
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      // SECURITY FIX: Verify incident ownership before report generation
+      const incident = await storage.getMicaDoraIncident(incidentId, orgId);
+      if (!incident) {
+        return res.status(404).json({ error: "Incident not found or unauthorized" });
+      }
+
       const report = LGPDConnector.generateANPDBreachReport({ id: incidentId, orgInfo, dpoInfo, incidentDetails, riskAssessment });
       
       res.json({ message: "ANPD breach report generated successfully", report, templates: { titularNotification: LGPD_COMMUNICATION_TEMPLATES.breachNotificationTitular } });
@@ -328,9 +375,16 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       
       // Persist to database using existing DSAR storage
       const ticketNumber = lgpdDsar.ticketNumber;
+      const user = req.user as any;
+      const orgId = user?.orgProfileId;
+
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
       const storedDsar = await storage.createDsarRequest({
         ticketNumber,
-        type: typeMapping[type] || "access",
+        type: (typeMapping[type] || "access") as any,
         status: "pending",
         requesterName,
         requesterEmail,
@@ -339,13 +393,15 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         deadlineDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // 15-day LGPD deadline
         jurisdiction: "LGPD",
         source: "lgpd_portal",
+        orgProfileId: orgId,
       });
       
       // Create audit log entry
-      await storage.createAuditLogEntry({
+      await storage.createAuditLog({
         action: "lgpd_dsar_created",
         resourceType: "dsar",
         resourceId: storedDsar.id,
+        orgProfileId: orgId,
         details: `LGPD DSAR (${type}) created for ${requesterEmail}`,
         metadata: { lgpdType: type, rightInfo: rightInfo?.article, deadline: lgpdDsar.deadline },
       });
@@ -553,6 +609,13 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         THIRD_PARTY_PROVISION_STOP: "access"
       };
 
+      const user = req.user as any;
+      const orgId = user?.orgProfileId;
+
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
       // Persist to database
       const storedDsar = await storage.createDsarRequest({
         ticketNumber: dsar.ticketNumber,
@@ -565,13 +628,15 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         deadlineDate: new Date(dsar.deadline),
         jurisdiction: regulation === "pipl" ? "pipl" : "other",
         source: `apac_${regulation}_portal`,
+        orgProfileId: orgId,
       });
 
       // Create audit log entry
-      await storage.createAuditLogEntry({
+      await storage.createAuditLog({
         action: "apac_dsar_created",
         resourceType: "dsar",
         resourceId: storedDsar.id,
+        orgProfileId: orgId,
         details: `APAC DSAR (${regulation}/${type}) created for ${requesterEmail}`,
         metadata: { regulation, dsarType: type, deadline: dsar.deadline },
       });
@@ -597,6 +662,19 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         return res.status(400).json({ error: "Missing required fields" });
       }
 
+      const user = req.user as any;
+      const orgId = user?.orgProfileId;
+
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      // SECURITY FIX: Verify incident ownership
+      const incident = await storage.getMicaDoraIncident(incidentId, orgId);
+      if (!incident) {
+        return res.status(404).json({ error: "Incident not found or unauthorized" });
+      }
+
       const report = APACConnector.createBreachReport(
         regulation as any,
         incidentId,
@@ -605,10 +683,11 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       );
 
       // Create audit log entry
-      await storage.createAuditLogEntry({
+      await storage.createAuditLog({
         action: "apac_breach_report_created",
         resourceType: "breach_report",
         resourceId: report.id,
+        orgProfileId: orgId,
         details: `APAC breach report created for ${regulation.toUpperCase()}`,
         metadata: { regulation, incidentId, deadline: report.deadline },
       });
@@ -727,6 +806,13 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       const dpdpaDsar = DPDPAConnector.createDSAR({ type: type.toUpperCase(), requesterName, requesterEmail, aadhaarLast4, panCard, description });
       const rightInfo = DPDPA_DATA_PRINCIPAL_RIGHTS.find((r: any) => r.code === type.toUpperCase());
       
+      const user = req.user as any;
+      const orgId = user?.orgProfileId;
+
+      if (!orgId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
       // Persist to database using existing DSAR storage
       const ticketNumber = dpdpaDsar.ticketNumber;
       const storedDsar = await storage.createDsarRequest({
@@ -740,13 +826,15 @@ export function registerRegionalComplianceRoutes(app: Express): void {
         deadlineDate: new Date(Date.now() + (rightInfo?.slaDays || 30) * 24 * 60 * 60 * 1000),
         jurisdiction: "dpdpa",
         source: "dpdpa_portal",
+        orgProfileId: orgId,
       });
       
       // Create audit log entry
-      await storage.createAuditLogEntry({
+      await storage.createAuditLog({
         action: "dpdpa_dsar_created",
         resourceType: "dsar",
         resourceId: storedDsar.id,
+        orgProfileId: orgId,
         details: `DPDPA DSAR (${type}) created for ${requesterEmail}`,
         metadata: { dpdpaType: type, rightInfo: rightInfo?.section, deadline: dpdpaDsar.deadline },
       });
@@ -763,38 +851,6 @@ export function registerRegionalComplianceRoutes(app: Express): void {
     }
   });
 
-  // POST /api/dpdpa/breach-report - Create DPBI breach report
-  app.post("/api/dpdpa/breach-report", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
-      const { incidentId, orgInfo, dpoInfo, details, riskAssessment } = req.body;
-      
-      if (!incidentId || !orgInfo || !details) {
-        return res.status(400).json({ error: "Missing required fields" });
-      }
-      
-      const report = DPDPAConnector.createBreachReport({
-        incidentId,
-        orgInfo,
-        dpoInfo: dpoInfo || { name: '', email: '', phone: '' },
-        details,
-        riskAssessment: riskAssessment || { riskLevel: 'medium', riskJustification: '', principalImpact: '' }
-      });
-      
-      await storage.createAuditLogEntry({
-        action: "dpdpa_breach_report_created",
-        resourceType: "breach_report",
-        resourceId: report.id,
-        details: `DPBI breach report created for incident ${incidentId}`,
-        metadata: { incidentId, deadline: report.deadline72h },
-      });
-      
-      res.json({ message: "DPBI breach report created", report });
-    } catch (error) {
-      logger.error("Error creating DPBI breach report:", error);
-      res.status(500).json({ error: "Failed to create breach report" });
-    }
-  });
 
   // POST /api/dpdpa/cross-border-check - Validate cross-border transfer
   app.post("/api/dpdpa/cross-border-check", isAuthenticated, async (req: Request, res: Response) => {
@@ -840,7 +896,8 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/cookie-scanners - List all cookie scanners for the org
   app.get("/api/cookie-scanners", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
@@ -857,7 +914,8 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // POST /api/cookie-scanners - Create new scanner
   app.post("/api/cookie-scanners", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(cookieScannerSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
@@ -885,7 +943,8 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.post("/api/cookie-scanners/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
@@ -948,7 +1007,8 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.get("/api/cookie-scanners/:id/results", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
@@ -976,7 +1036,8 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.delete("/api/cookie-scanners/:id", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
@@ -1001,80 +1062,24 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   }));
 
   // ==================== GEO-CONSENT RULES API ====================
+  // seedGeoRules is defined at module scope (see above) and exported for use by seedOrchestrator
 
-  interface GeoConsentRule {
-    id: string;
-    orgProfileId: string;
-    regionCode: string;
-    regionName: string;
-    framework: string | null;
-    consentModel: 'opt_in' | 'opt_out' | 'notice_only';
-    requiredCategories: string[];
-    isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
-  }
-
-  const geoConsentRules = new Map<string, GeoConsentRule>();
-  const geoRulesSeeded = new Set<string>();
-
-  const geoConsentRuleSchema = z.object({
-    regionCode: z.string().min(1, "Region code is required").max(10),
-    regionName: z.string().min(1, "Region name is required").max(100),
-    framework: z.string().nullable().optional(),
-    consentModel: z.enum(['opt_in', 'opt_out', 'notice_only']),
-    requiredCategories: z.array(z.string()).optional().default([]),
-    isActive: z.boolean().optional().default(true),
-  });
-
-  const geoConsentRuleUpdateSchema = z.object({
-    regionCode: z.string().min(1).max(10).optional(),
-    regionName: z.string().min(1).max(100).optional(),
-    framework: z.string().nullable().optional(),
-    consentModel: z.enum(['opt_in', 'opt_out', 'notice_only']).optional(),
-    requiredCategories: z.array(z.string()).optional(),
-    isActive: z.boolean().optional(),
-  });
-
-  function seedGeoRules(orgProfileId: string) {
-    if (geoRulesSeeded.has(orgProfileId)) return;
-
-    const defaultRules: Omit<GeoConsentRule, 'id' | 'orgProfileId' | 'createdAt' | 'updatedAt'>[] = [
-      { regionCode: 'EU', regionName: 'European Union', framework: 'GDPR', consentModel: 'opt_in', requiredCategories: ['essential', 'analytics', 'marketing', 'functional'], isActive: true },
-      { regionCode: 'US-CA', regionName: 'California, USA', framework: 'CCPA', consentModel: 'opt_out', requiredCategories: ['analytics', 'marketing'], isActive: true },
-      { regionCode: 'US', regionName: 'United States (Other)', framework: null, consentModel: 'notice_only', requiredCategories: [], isActive: true },
-      { regionCode: 'BR', regionName: 'Brazil', framework: 'LGPD', consentModel: 'opt_in', requiredCategories: ['essential', 'analytics', 'marketing', 'functional'], isActive: true },
-      { regionCode: 'GLOBAL', regionName: 'Global Fallback', framework: 'Custom', consentModel: 'opt_out', requiredCategories: ['marketing'], isActive: true },
-    ];
-
-    const now = new Date();
-    defaultRules.forEach(rule => {
-      const id = nanoid();
-      geoConsentRules.set(id, {
-        id,
-        orgProfileId,
-        ...rule,
-        createdAt: now,
-        updatedAt: now,
-      });
-    });
-
-    geoRulesSeeded.add(orgProfileId);
-  }
 
   // GET /api/geo-consent-rules - List all geo consent rules
   app.get("/api/geo-consent-rules", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
       
       // Seed default rules on first access
-      seedGeoRules(orgProfileId);
+      await seedGeoRules(orgProfileId);
 
-      const rules = Array.from(geoConsentRules.values()).filter(r => r.orgProfileId === orgProfileId);
+      const rules = await db.select().from(geoConsentRules)
+        .where(eq(geoConsentRules.orgProfileId, orgProfileId))
+        .orderBy(desc(geoConsentRules.priority), desc(geoConsentRules.createdAt));
       res.json(rules);
     } catch (error) {
       logger.error("Error fetching geo consent rules:", error);
@@ -1083,29 +1088,26 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/geo-consent-rules - Create new rule
-  app.post("/api/geo-consent-rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/geo-consent-rules", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      const { regionCode, regionName, framework, consentModel, requiredCategories, isActive } = req.body;
+      const { regionCode, regionName, framework, consentModel, requiredCategories, isActive, priority } = req.body;
 
-      const rule: GeoConsentRule = {
-        id: nanoid(),
+      const [rule] = await db.insert(geoConsentRules).values({
         orgProfileId,
         regionCode,
         regionName,
-        framework: framework || null,
-        consentModel,
-        requiredCategories: requiredCategories || [],
+        framework: (framework as any) || 'custom',
+        consentModel: (consentModel as any) || 'opt_in',
+        strictCategories: requiredCategories || [],
         isActive: isActive ?? true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
+        priority: priority ?? 0,
+      }).returning();
 
-      geoConsentRules.set(rule.id, rule);
       emitPlatformEvent(PLATFORM_EVENTS.GEO_RULE_CREATED, orgProfileId, { id: rule.id, regionCode: rule.regionCode, regionName: rule.regionName, framework: rule.framework, consentModel: rule.consentModel });
 
       await logAuditEvent(req, 'create', 'geo_consent_rule', rule.id, 'Geo consent rule created', { regionCode, regionName, framework });
@@ -1118,31 +1120,23 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   }));
 
   // PATCH /api/geo-consent-rules/:id - Update rule
-  app.patch("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(geoConsentRuleUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const rule = geoConsentRules.get(id);
-      
-      if (!rule) {
-        return res.status(404).json({ error: "Rule not found" });
-      }
-
-      const user = req.user as User;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
-      if (rule.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
+
+      const [updatedRule] = await db.update(geoConsentRules)
+        .set({ ...req.body, updatedAt: new Date() })
+        .where(and(eq(geoConsentRules.id, id), eq(geoConsentRules.orgProfileId, orgProfileId)))
+        .returning();
+      
+      if (!updatedRule) {
+        return res.status(404).json({ error: "Rule not found" });
       }
-
-      const updatedRule: GeoConsentRule = {
-        ...rule,
-        ...req.body,
-        updatedAt: new Date(),
-      };
-
-      geoConsentRules.set(id, updatedRule);
 
       await logAuditEvent(req, 'update', 'geo_consent_rule', id, 'Geo consent rule updated', req.body);
 
@@ -1157,22 +1151,19 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   app.delete("/api/geo-consent-rules/:id", isAuthenticated, requireRole("admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const rule = geoConsentRules.get(id);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Tenant context required" });
+      }
+
+      const [rule] = await db.delete(geoConsentRules)
+        .where(and(eq(geoConsentRules.id, id), eq(geoConsentRules.orgProfileId, orgProfileId)))
+        .returning();
       
       if (!rule) {
         return res.status(404).json({ error: "Rule not found" });
       }
-
-      const user = req.user as User;
-      const orgProfileId = (req as any).orgProfileId;
-      if (!orgProfileId) {
-        return res.status(403).json({ error: "Tenant context required" });
-      }
-      if (rule.orgProfileId !== orgProfileId) {
-        return res.status(403).json({ error: "Access denied" });
-      }
-
-      geoConsentRules.delete(id);
 
       await logAuditEvent(req, 'delete', 'geo_consent_rule', id, 'Geo consent rule deleted', { regionCode: rule.regionCode });
 
@@ -1186,13 +1177,13 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // GET /api/geo-consent-rules/detect - Detect region from request headers/IP
   app.get("/api/geo-consent-rules/detect", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as User;
-      const orgProfileId = (req as any).orgProfileId;
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
       if (!orgProfileId) {
         return res.status(403).json({ error: "Tenant context required" });
       }
       
-      seedGeoRules(orgProfileId);
+      await seedGeoRules(orgProfileId);
 
       // Simulate region detection from headers
       const acceptLanguage = req.headers['accept-language'] || '';
@@ -1224,7 +1215,10 @@ export function registerRegionalComplianceRoutes(app: Express): void {
       }
 
       // Find matching rule
-      const rules = Array.from(geoConsentRules.values()).filter(r => r.orgProfileId === orgProfileId && r.isActive);
+      const rules = await db.select().from(geoConsentRules)
+        .where(and(eq(geoConsentRules.orgProfileId, orgProfileId), eq(geoConsentRules.isActive, true)))
+        .orderBy(desc(geoConsentRules.priority));
+
       const matchingRule = rules.find(r => r.regionCode === detectedRegion) || rules.find(r => r.regionCode === 'GLOBAL');
 
       res.json({

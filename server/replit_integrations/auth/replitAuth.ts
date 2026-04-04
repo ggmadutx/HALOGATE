@@ -49,7 +49,7 @@ export function getSession() {
     tableName: "sessions",
   });
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "halogate-fallback-secret-for-dev-only",
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
@@ -150,6 +150,7 @@ export async function setupAuth(app: Express) {
     // Attach organization and role info to the session user
     user.role = dbUser.role;
     user.orgProfileId = dbUser.orgProfileId;
+    user.orgProfile = dbUser.orgProfile;
     user.status = dbUser.status;
     
     verified(null, user);
@@ -238,6 +239,12 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       role: devRole,
       orgId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
       orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+      orgProfile: {
+        id: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+        name: "Dev Demo Org",
+        industry: "technology",
+        regulationsToComply: ["GDPR", "MiCA"],
+      },
       expires_at: Math.floor(Date.now() / 1000) + 86400,
     };
     return next();

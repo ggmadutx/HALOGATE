@@ -6,32 +6,43 @@ import { eq } from "drizzle-orm";
 // Interface for auth storage operations
 // (IMPORTANT) These user operations are mandatory for Replit Auth.
 export interface IAuthStorage {
-  getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  getUser(id: string): Promise<any>;
+  upsertUser(user: UpsertUser): Promise<any>;
 }
 
 class AuthStorage implements IAuthStorage {
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+  async getUser(id: string): Promise<any> {
+    const user = await db.query.users.findFirst({
+      where: eq(users.id, id),
+      with: {
+        orgProfile: true
+      }
+    });
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async upsertUser(userData: UpsertUser): Promise<any> {
     const now = new Date();
     
-    // First check if user exists by email (handles case where user was pre-created with different ID)
+    // Helper to get user with profile
+    const getUserWithProfile = async (id: string) => {
+      return db.query.users.findFirst({
+        where: eq(users.id, id),
+        with: {
+          orgProfile: true
+        }
+      });
+    };
+
+    // First check if user exists by email
     if (userData.email) {
       const [existingByEmail] = await db.select().from(users).where(eq(users.email, userData.email));
       if (existingByEmail) {
-        // SECURITY: Check if user is deactivated - do NOT update lastLoginAt or allow login
         if (existingByEmail.status === 'deactivated' || existingByEmail.status === 'suspended') {
-          // Return existing user without updating - auth layer will handle rejection
           return existingByEmail;
         }
         
-        // Update existing user by email - ONLY update profile fields from auth provider
-        // IMPORTANT: Never overwrite role, status, orgProfileId, or deactivation fields
-        const [updated] = await db
+        await db
           .update(users)
           .set({
             firstName: userData.firstName,
@@ -40,39 +51,37 @@ class AuthStorage implements IAuthStorage {
             lastLoginAt: now,
             updatedAt: now,
           })
-          .where(eq(users.email, userData.email))
-          .returning();
-        return updated;
+          .where(eq(users.email, userData.email));
+        
+        return getUserWithProfile(existingByEmail.id);
       }
     }
     
-    // Check if user exists by ID first (ID is required from auth provider)
+    // Check if user exists by ID
     if (userData.id) {
       const [existingById] = await db.select().from(users).where(eq(users.id, userData.id));
       if (existingById) {
-        // SECURITY: Check if user is deactivated
         if (existingById.status === 'deactivated' || existingById.status === 'suspended') {
           return existingById;
         }
         
-        // Update existing user - ONLY update profile fields from auth provider
-        const [updated] = await db
+        await db
           .update(users)
           .set({
             firstName: userData.firstName,
             lastName: userData.lastName,
             profileImageUrl: userData.profileImageUrl,
-            email: userData.email, // Email can be updated from auth
+            email: userData.email,
             lastLoginAt: now,
             updatedAt: now,
           })
-          .where(eq(users.id, userData.id))
-          .returning();
-        return updated;
+          .where(eq(users.id, userData.id));
+        
+        return getUserWithProfile(userData.id);
       }
     }
     
-    // New user - insert with default active status
+    // New user
     const [user] = await db
       .insert(users)
       .values({
@@ -102,17 +111,16 @@ class AuthStorage implements IAuthStorage {
         })
         .returning();
 
-      const [updatedUser] = await db
+      await db
         .update(users)
         .set({
           orgProfileId: newOrg.id,
           role: "admin",
           updatedAt: now,
         })
-        .where(eq(users.id, user.id))
-        .returning();
+        .where(eq(users.id, user.id));
 
-      return updatedUser;
+      return getUserWithProfile(user.id);
     } catch (orgError) {
       console.error("Failed to auto-create org profile for new user:", orgError);
       return user;

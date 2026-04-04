@@ -1615,8 +1615,12 @@ export async function getMicaDoraIncidents(filters?: { orgProfileId?: string; ph
   return await db.select().from(micaDoraIncidents).orderBy(desc(micaDoraIncidents.createdAt));
 }
 
-export async function getMicaDoraIncident(id: string): Promise<MicaDoraIncident | undefined> {
-  const [incident] = await db.select().from(micaDoraIncidents).where(eq(micaDoraIncidents.id, id));
+export async function getMicaDoraIncident(id: string, orgProfileId?: string): Promise<MicaDoraIncident | undefined> {
+  const conditions = [eq(micaDoraIncidents.id, id)];
+  if (orgProfileId) {
+    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
+  }
+  const [incident] = await db.select().from(micaDoraIncidents).where(and(...conditions));
   return incident;
 }
 
@@ -1625,16 +1629,25 @@ export async function createMicaDoraIncident(data: InsertMicaDoraIncident): Prom
   return incident;
 }
 
-export async function updateMicaDoraIncident(id: string, data: Partial<MicaDoraIncident>): Promise<MicaDoraIncident | undefined> {
+export async function updateMicaDoraIncident(id: string, data: Partial<MicaDoraIncident>, orgProfileId?: string): Promise<MicaDoraIncident | undefined> {
+  const conditions = [eq(micaDoraIncidents.id, id)];
+  if (orgProfileId) {
+    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
+  }
+  
   const [updated] = await db.update(micaDoraIncidents)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(micaDoraIncidents.id, id))
+    .where(and(...conditions))
     .returning();
   return updated;
 }
 
-export async function deleteMicaDoraIncident(id: string): Promise<void> {
-  await db.delete(micaDoraIncidents).where(eq(micaDoraIncidents.id, id));
+export async function deleteMicaDoraIncident(id: string, orgProfileId?: string): Promise<void> {
+  const conditions = [eq(micaDoraIncidents.id, id)];
+  if (orgProfileId) {
+    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
+  }
+  await db.delete(micaDoraIncidents).where(and(...conditions));
 }
 
 export async function getNcaNotifications(filters?: { orgProfileId?: string; incidentId?: string; status?: string }): Promise<NcaNotification[]> {
@@ -1656,8 +1669,12 @@ export async function getNcaNotifications(filters?: { orgProfileId?: string; inc
   return await db.select().from(ncaNotifications).orderBy(desc(ncaNotifications.createdAt));
 }
 
-export async function getNcaNotification(id: string): Promise<NcaNotification | undefined> {
-  const [notification] = await db.select().from(ncaNotifications).where(eq(ncaNotifications.id, id));
+export async function getNcaNotification(id: string, orgProfileId?: string): Promise<NcaNotification | undefined> {
+  const conditions = [eq(ncaNotifications.id, id)];
+  if (orgProfileId) {
+    conditions.push(eq(ncaNotifications.orgProfileId, orgProfileId));
+  }
+  const [notification] = await db.select().from(ncaNotifications).where(and(...conditions));
   return notification;
 }
 
@@ -1666,10 +1683,14 @@ export async function createNcaNotification(data: InsertNcaNotification): Promis
   return notification;
 }
 
-export async function updateNcaNotification(id: string, data: Partial<NcaNotification>): Promise<NcaNotification | undefined> {
+export async function updateNcaNotification(id: string, data: Partial<NcaNotification>, orgProfileId?: string): Promise<NcaNotification | undefined> {
+  const conditions = [eq(ncaNotifications.id, id)];
+  if (orgProfileId) {
+    conditions.push(eq(ncaNotifications.orgProfileId, orgProfileId));
+  }
   const [updated] = await db.update(ncaNotifications)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(ncaNotifications.id, id))
+    .where(and(...conditions))
     .returning();
   return updated;
 }
@@ -1721,7 +1742,44 @@ export async function getIncidentEvidence(incidentId: string, orgProfileId?: str
     .orderBy(desc(incidentEvidence.createdAt));
 }
 
-export async function getIncidentEvidenceItem(id: string): Promise<IncidentEvidence | undefined> {
+export async function getIncidentEvidenceItem(id: string, orgProfileId?: string): Promise<IncidentEvidence | undefined> {
+  if (orgProfileId) {
+    const [evidence] = await db.select({
+      id: incidentEvidence.id,
+      incidentId: incidentEvidence.incidentId,
+      title: incidentEvidence.title,
+      description: incidentEvidence.description,
+      evidenceType: incidentEvidence.evidenceType,
+      fileUrl: incidentEvidence.fileUrl,
+      fileHash: incidentEvidence.fileHash,
+      fileSizeBytes: incidentEvidence.fileSizeBytes,
+      mimeType: incidentEvidence.mimeType,
+      content: incidentEvidence.content,
+      collectedAt: incidentEvidence.collectedAt,
+      collectedBy: incidentEvidence.collectedBy,
+      sourceSystem: incidentEvidence.sourceSystem,
+      preservationMethod: incidentEvidence.preservationMethod,
+      transactionHash: incidentEvidence.transactionHash,
+      blockNumber: incidentEvidence.blockNumber,
+      chainId: incidentEvidence.chainId,
+      contractAddress: incidentEvidence.contractAddress,
+      isVerified: incidentEvidence.isVerified,
+      verifiedBy: incidentEvidence.verifiedBy,
+      verifiedAt: incidentEvidence.verifiedAt,
+      source: incidentEvidence.source,
+      integrationId: incidentEvidence.integrationId,
+      captureMetadata: incidentEvidence.captureMetadata,
+      metadata: incidentEvidence.metadata,
+      createdAt: incidentEvidence.createdAt,
+    })
+      .from(incidentEvidence)
+      .innerJoin(micaDoraIncidents, eq(incidentEvidence.incidentId, micaDoraIncidents.id))
+      .where(and(
+        eq(incidentEvidence.id, id),
+        eq(micaDoraIncidents.orgProfileId, orgProfileId)
+      ));
+    return evidence;
+  }
   const [evidence] = await db.select().from(incidentEvidence).where(eq(incidentEvidence.id, id));
   return evidence;
 }
@@ -1731,7 +1789,13 @@ export async function createIncidentEvidence(data: InsertIncidentEvidence): Prom
   return evidence;
 }
 
-export async function updateIncidentEvidence(id: string, data: Partial<IncidentEvidence>): Promise<IncidentEvidence | undefined> {
+export async function updateIncidentEvidence(id: string, data: Partial<IncidentEvidence>, orgProfileId?: string): Promise<IncidentEvidence | undefined> {
+  if (orgProfileId) {
+    // Check ownership first for update (Drizzle update with join is complex, simpler to verify first)
+    const existing = await getIncidentEvidenceItem(id, orgProfileId);
+    if (!existing) return undefined;
+  }
+  
   const [updated] = await db.update(incidentEvidence)
     .set({ ...data, updatedAt: new Date() })
     .where(eq(incidentEvidence.id, id))

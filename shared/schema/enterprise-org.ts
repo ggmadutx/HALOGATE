@@ -402,9 +402,19 @@ export const insertLifecycleCheckpointSchema = createInsertSchema(lifecycleCheck
   updatedAt: true,
 });
 
-// Types
+// Relations
+export const orgProfilesRelations = relations(orgProfiles, ({ many }) => ({
+  users: many(users),
+}));
 
-// Privacy Lifecycle Orchestrator Types
+export const usersRelations = relations(users, ({ one }) => ({
+  orgProfile: one(orgProfiles, {
+    fields: [users.orgProfileId],
+    references: [orgProfiles.id],
+  }),
+}));
+
+// Types
 export type OrgProfile = typeof orgProfiles.$inferSelect;
 export type InsertOrgProfile = z.infer<typeof insertOrgProfileSchema>;
 export type LifecycleTask = typeof lifecycleTasks.$inferSelect;

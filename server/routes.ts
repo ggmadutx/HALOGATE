@@ -17,6 +17,7 @@ import {
   sanitizeRequest,
   detectSQLInjection,
 } from "./middleware/security";
+import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
 import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";
@@ -476,6 +477,11 @@ import { registerPlatformOnboardingEscalationRoutes } from "./routes/platformOnb
 import { registerConsentManagementRoutes } from "./routes/consentManagementRoutes";
 import { registerDaoGovernanceDemoRoutes } from "./routes/daoGovernanceDemoRoutes";
 import { registerDemoRequestRoutes } from "./routes/demoRequestRoutes";
+import { registerPolicyWorkspaceRoutes } from "./routes/policyWorkspaceRoutes";
+import { registerComplianceAutomationRoutes } from "./routes/complianceAutomationRoutes";
+import { registerBlockchainDominanceRoutes } from "./routes/blockchainDominanceRoutes";
+import { registerAiAssistantRoutes } from "./routes/aiAssistantRoutes";
+import { registerAiGovernanceRoutes } from "./routes/aiGovernanceRoutes";
 import { registerCustodyDoctrineSeedRoutes } from "./routes/custodyDoctrineSeedRoutes";
 import { registerResponsibilityAllocationSeedRoutes } from "./routes/responsibilityAllocationSeedRoutes";
 
@@ -733,10 +739,50 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
-    logger.warn("[Auth] DEV_AUTH_BYPASS enabled — returning mock admin user for /api/auth/user");
+    logger.warn("[Auth] DEV_AUTH_BYPASS enabled — standard authentication disabled");
     
+    // Global bypass middleware for /api routes
+    app.use("/api", (req, res, next) => {
+      // Allow explicit logout
+      if (req.cookies?.dev_logged_out === "1" && !req.query.role) return next();
+      
+      // Clear logout on explicit role switch
+      if (req.query.role) {
+        res.clearCookie("dev_logged_out");
+        res.cookie("dev_role", req.query.role, { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 });
+      }
+
+      const forcedRole = (req.query.role as string) || (req.cookies?.dev_role as string) || (req.headers["x-dev-role"] as string) || "halogate_admin";
+      const isAuditor = forcedRole === "auditor";
+      
+      const mockUser = {
+        id: isAuditor ? "dev-auditor-1" : "dev-admin-1",
+        email: isAuditor ? "test-auditor@halogate.io" : "admin@halogate.io",
+        name: isAuditor ? "Test Auditor" : "Halogate Admin",
+        firstName: isAuditor ? "Test" : "Halogate",
+        lastName: isAuditor ? "Auditor" : "Admin",
+        role: forcedRole,
+        orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
+        claims: { sub: isAuditor ? "dev-auditor-1" : "dev-admin-1" }
+      };
+
+      // Populate req.user for express-session/passport compatibility
+      (req as any).user = mockUser;
+      
+      // Explicitly set tenant context for security middleware
+      (req as any).tenantContext = {
+        userId: mockUser.id,
+        orgProfileId: mockUser.orgProfileId,
+        role: mockUser.role,
+        isPlatformAdmin: forcedRole === "halogate_admin" || forcedRole === "halogate_support"
+      };
+
+      next();
+    });
+
     app.get("/api/logout", (req, res) => {
       res.cookie("dev_logged_out", "1", { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 });
+      res.clearCookie("dev_role");
       res.redirect("/");
     });
     
@@ -746,30 +792,10 @@ export async function registerRoutes(
     });
     
     app.get("/api/auth/user", (req, res) => {
-      if (req.cookies?.dev_logged_out === "1") {
+      if (req.cookies?.dev_logged_out === "1" && !req.query.role) {
         return res.status(401).json({ message: "Unauthorized" });
       }
-      const devRole = (req.query.role as string) || "halogate_admin";
-      const devNames: Record<string, { name: string; firstName: string; lastName: string; email: string }> = {
-        halogate_admin: { name: "Halogate Admin", firstName: "Halogate", lastName: "Admin", email: "admin@halogate.io" },
-        halogate_support: { name: "Halogate Support", firstName: "Halogate", lastName: "Support", email: "support@halogate.io" },
-        reseller: { name: "Partner Manager", firstName: "Partner", lastName: "Manager", email: "partner@halogate.io" },
-        admin: { name: "Org Admin", firstName: "Org", lastName: "Admin", email: "orgadmin@halogate.io" },
-        compliance_officer: { name: "Compliance Officer", firstName: "Compliance", lastName: "Officer", email: "compliance@halogate.io" },
-      };
-      const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
-      res.json({
-        id: "dev-user-1",
-        email: identity.email,
-        name: identity.name,
-        firstName: identity.firstName,
-        lastName: identity.lastName,
-        role: devRole,
-        orgId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
-        orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
-        permissions: ["audit", "operations", "billing", "partners", "security"],
-        platformStaffRole: devRole === "halogate_admin" ? "super_admin" : undefined,
-      });
+      res.json((req as any).user);
     });
     
     app.post("/api/dev-login", (req, res) => {
@@ -817,6 +843,9 @@ export async function registerRoutes(
     }
     next();
   });
+
+  // Enforce Auditor Verification Mode (Global Read-Only for Auditors)
+  app.use("/api", auditorVerificationMiddleware);
 
   // Initialize Security Scan Scheduler
   try {
@@ -1465,6 +1494,11 @@ export async function registerRoutes(
   registerSecurityQuestionnaireRoutes(app);
   registerPrivacyPortalRoutes(app);
   registerEvidenceLibraryRoutes(app);
+  registerPolicyWorkspaceRoutes(app);
+  registerComplianceAutomationRoutes(app);
+  registerBlockchainDominanceRoutes(app);
+  registerAiAssistantRoutes(app);
+  registerAiGovernanceRoutes(app);
   registerTrustCenterRoutes(app);
   registerCertificationRoutes(app);
   registerDataDiscoveryRoutes(app);

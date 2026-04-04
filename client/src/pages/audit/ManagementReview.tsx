@@ -350,7 +350,7 @@ function ManagementReviewContent({ showHeader = true }: { showHeader?: boolean }
  </Badge> ) : (
  <span className="text-muted-foreground text-sm">--</span> )}
  </TableCell> <TableCell> <div className="flex items-center gap-1"> <Users className="h-3 w-3 text-muted-foreground" /> {getAttendeesCount(review.attendees)}
- </div> </TableCell> <TableCell>{getDecisionsCount(review.decisions)}</TableCell> <TableCell> <div className="flex items-center gap-1"> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => handleEdit(review)} data-testid={`button-edit-review-${review.id}`}><Pencil className="h-4 w-4" /></Button> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => deleteMutation.mutate(review.id)} data-testid={`button-delete-review-${review.id}`}><Trash2 className="h-4 w-4" /></Button> {review.status === "Completed" && !isAttested && (
+ </div> </TableCell> <TableCell>{getDecisionsCount(review.decisions)}</TableCell> <TableCell> <div className="flex items-center gap-1"> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => handleEdit(review)} data-testid={`button-edit-review-${review.id}`}><Pencil className="h-4 w-4" /></Button> <Button size="icon" variant="ghost" aria-label="Delete" onClick={() => deleteMutation.mutate(review.id)} data-testid={`button-delete-review-${review.id}`}><Trash2 className="h-4 w-4" /></Button> {review.status === "Completed" && !isAttested && (
  <Button
  size="sm"
  variant="outline"

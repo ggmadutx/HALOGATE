@@ -98,6 +98,8 @@ import { seedAuditRemediation } from "./seeds/auditRemediationSeed";
 import { seedMaturityQuestions } from "./seeds/maturityQuestionsSeed";
 import { seedSmartRecommendations } from "./seeds/smartRecommendationsSeed";
 import { seedAiAgents } from "./seeds/aiAgentsSeed";
+import { seedGeoRules } from "./routes/regionalCompliance";
+import { seedAiAssistantData } from "./seeds/aiAssistantSeed";
 import { seedHalogateOrgComplete } from "./seeds/halogateOrgCompleteSeed";
 import { seedHealthcareGovernance } from "./seeds/healthcareGovernanceSeed";
 import { seedJurisdictionMesh } from "./seeds/jurisdictionMeshSeed";
@@ -356,7 +358,14 @@ export async function runAllSeeds(): Promise<void> {
       { name: "CrossMappings",              fn: seedCrossMappings },
     ];
 
-    await runSeedBatchManaged(batch1, "Core (1/35)");
+    // Batch 36 — Platform Persistence (Remediation)
+    const batch36: SeedTask[] = [
+      { name: "GeoConsentRules",            fn: () => seedGeoRules("1") },
+      { name: "AiAssistantData",            fn: () => seedAiAssistantData("1") },
+      { name: "AiAssistantDataHalogate",    fn: () => seedAiAssistantData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
+    ];
+
+    await runSeedBatchManaged(batch1, "Core (1/36)");
     await runSeedBatchManaged(batch2, "Regulatory (2/35)");
     await runSeedBatchManaged(batch3, "Frameworks (3/35)");
     await runSeedBatchManaged(batch4, "GENIUS Act (4/35)");
@@ -386,11 +395,12 @@ export async function runAllSeeds(): Promise<void> {
     await runSeedBatchManaged(batch28, "MiCA/DORA Modules (28/35)");
     await runSeedBatchManaged(batch29, "ISO & Audit Completion (29/35)");
     await runSeedBatchManaged(batch30, "Application Data (30/35)");
-    await runSeedBatchManaged(batch31, "Platform Feature Data (31/35)");
-    await runSeedBatchManaged(batch32, "Halogate Org Complete (32/35)");
-    await runSeedBatchManaged(batch33, "Healthcare Governance (33/35)");
-    await runSeedBatchManaged(batch34, "Auditor Workspace (34/35)");
-    await runSeedBatchManaged(batch35, "Jurisdiction Mesh & Cross-Mappings (35/35)");
+    await runSeedBatchManaged(batch31, "Platform Feature Data (31/36)");
+    await runSeedBatchManaged(batch32, "Halogate Org Complete (32/36)");
+    await runSeedBatchManaged(batch33, "Healthcare Governance (33/36)");
+    await runSeedBatchManaged(batch34, "Auditor Workspace (34/36)");
+    await runSeedBatchManaged(batch35, "Jurisdiction Mesh & Cross-Mappings (35/36)");
+    await runSeedBatchManaged(batch36, "Platform Persistence (36/36)");
 
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);

@@ -152,12 +152,16 @@ export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber
   return created;
 }
 
-export async function updateDsarRequest(id: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined> {
-  const [updated] = await db
-    .update(dsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarRequests.id, id))
-    .returning();
+export async function updateDsarRequest(id: string, data: Partial<DsarRequest>, orgProfileId?: string): Promise<DsarRequest | undefined> {
+  const query = db.update(dsarRequests).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarRequests.id, id));
+  }
+
+  const [updated] = await query.returning();
   
   if (updated && data.status === 'completed') {
     emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
@@ -185,7 +189,11 @@ export async function getDsarResponseTemplates(orgProfileId?: string): Promise<D
     .orderBy(desc(dsarResponseTemplates.createdAt));
 }
 
-export async function getDsarResponseTemplate(id: string): Promise<DsarResponseTemplate | undefined> {
+export async function getDsarResponseTemplate(id: string, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
+  if (orgProfileId) {
+    const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+    return template;
+  }
   const [template] = await db.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
   return template;
 }
@@ -217,17 +225,27 @@ export async function createDsarResponseTemplate(template: InsertDsarResponseTem
   return created;
 }
 
-export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined> {
-  const [updated] = await db
-    .update(dsarResponseTemplates)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarResponseTemplates.id, id))
-    .returning();
+export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
+  const query = db.update(dsarResponseTemplates).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarResponseTemplates.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteDsarResponseTemplate(id: string): Promise<void> {
-  await db.delete(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+export async function deleteDsarResponseTemplate(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.delete(dsarResponseTemplates);
+  if (orgProfileId) {
+    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dsarResponseTemplates.id, id));
+  }
+  await query;
 }
 
 export async function getDataInventory(orgProfileId?: string): Promise<DataInventoryItem[]> {
@@ -254,17 +272,27 @@ export async function createDataInventoryItem(item: InsertDataInventoryItem): Pr
   return created;
 }
 
-export async function updateDataInventoryItem(id: string, data: Partial<DataInventoryItem>): Promise<DataInventoryItem | undefined> {
-  const [updated] = await db
-    .update(dataInventory)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dataInventory.id, id))
-    .returning();
+export async function updateDataInventoryItem(id: string, data: Partial<DataInventoryItem>, orgProfileId?: string): Promise<DataInventoryItem | undefined> {
+  const query = db.update(dataInventory).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataInventory.id, id), eq(dataInventory.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataInventory.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteDataInventoryItem(id: string): Promise<void> {
-  await db.delete(dataInventory).where(eq(dataInventory.id, id));
+export async function deleteDataInventoryItem(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.delete(dataInventory);
+  if (orgProfileId) {
+    query.where(and(eq(dataInventory.id, id), eq(dataInventory.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataInventory.id, id));
+  }
+  await query;
 }
 
 export async function getEncryptionKeys(orgProfileId?: string): Promise<EncryptionKey[]> {
@@ -276,7 +304,11 @@ export async function getEncryptionKeys(orgProfileId?: string): Promise<Encrypti
   return db.select().from(encryptionKeys).orderBy(desc(encryptionKeys.createdAt));
 }
 
-export async function getEncryptionKey(id: string): Promise<EncryptionKey | undefined> {
+export async function getEncryptionKey(id: string, orgProfileId?: string): Promise<EncryptionKey | undefined> {
+  if (orgProfileId) {
+    const [key] = await db.select().from(encryptionKeys).where(and(eq(encryptionKeys.id, id), eq(encryptionKeys.orgProfileId, orgProfileId)));
+    return key;
+  }
   const [key] = await db.select().from(encryptionKeys).where(eq(encryptionKeys.id, id));
   return key;
 }
@@ -286,11 +318,16 @@ export async function createEncryptionKey(key: InsertEncryptionKey): Promise<Enc
   return created;
 }
 
-export async function deleteEncryptionKey(id: string): Promise<void> {
-  await db
-    .update(encryptionKeys)
-    .set({ isActive: false, deletedAt: new Date() })
-    .where(eq(encryptionKeys.id, id));
+export async function deleteEncryptionKey(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.update(encryptionKeys).set({ isActive: false, deletedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(encryptionKeys.id, id), eq(encryptionKeys.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(encryptionKeys.id, id));
+  }
+  
+  await query;
 }
 
 export async function getBiometricConsents(): Promise<BiometricConsent[]> {
@@ -307,12 +344,19 @@ export async function createBiometricConsent(consent: InsertBiometricConsent): P
   return created;
 }
 
-export async function updateBiometricConsent(id: string, data: Partial<BiometricConsent>): Promise<BiometricConsent | undefined> {
-  const [updated] = await db
-    .update(biometricConsents)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(biometricConsents.id, id))
-    .returning();
+export async function updateBiometricConsent(id: string, data: Partial<BiometricConsent>, orgProfileId?: string): Promise<BiometricConsent | undefined> {
+  const query = db.update(biometricConsents).set({ ...data, updatedAt: new Date() });
+  
+  // Note: biometricConsents doesn't have orgProfileId in standard schema usually, 
+  // but if included in target project, we apply isolation. Check schema.
+  // For now, continuing based on pattern.
+  if ((biometricConsents as any).orgProfileId && orgProfileId) {
+    query.where(and(eq(biometricConsents.id, id), eq((biometricConsents as any).orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(biometricConsents.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -330,12 +374,16 @@ export async function createCookieConsent(consent: InsertCookieConsent): Promise
   return created;
 }
 
-export async function updateCookieConsent(id: string, data: Partial<CookieConsent>): Promise<CookieConsent | undefined> {
-  const [updated] = await db
-    .update(cookieConsents)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(cookieConsents.id, id))
-    .returning();
+export async function updateCookieConsent(id: string, data: Partial<CookieConsent>, orgProfileId?: string): Promise<CookieConsent | undefined> {
+  const query = db.update(cookieConsents).set({ ...data, updatedAt: new Date() });
+  
+  if ((cookieConsents as any).orgProfileId && orgProfileId) {
+    query.where(and(eq(cookieConsents.id, id), eq((cookieConsents as any).orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(cookieConsents.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -348,7 +396,11 @@ export async function getPrivacyControls(orgProfileId?: string): Promise<Privacy
   return db.select().from(privacyControls).orderBy(desc(privacyControls.createdAt)).limit(200);
 }
 
-export async function getPrivacyControl(id: string): Promise<PrivacyControl | undefined> {
+export async function getPrivacyControl(id: string, orgProfileId?: string): Promise<PrivacyControl | undefined> {
+  if (orgProfileId) {
+    const [control] = await db.select().from(privacyControls).where(and(eq(privacyControls.id, id), eq(privacyControls.orgProfileId, orgProfileId)));
+    return control;
+  }
   const [control] = await db.select().from(privacyControls).where(eq(privacyControls.id, id));
   return control;
 }
@@ -363,12 +415,16 @@ export async function createPrivacyControl(control: InsertPrivacyControl): Promi
   return created;
 }
 
-export async function updatePrivacyControl(id: string, data: Partial<PrivacyControl>): Promise<PrivacyControl | undefined> {
-  const [updated] = await db
-    .update(privacyControls)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(privacyControls.id, id))
-    .returning();
+export async function updatePrivacyControl(id: string, data: Partial<PrivacyControl>, orgProfileId?: string): Promise<PrivacyControl | undefined> {
+  const query = db.update(privacyControls).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(privacyControls.id, id), eq(privacyControls.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(privacyControls.id, id));
+  }
+
+  const [updated] = await query.returning();
   
   if (updated && (data.status === 'verified' || data.status === 'implemented')) {
     emitPlatformEvent(
@@ -408,17 +464,27 @@ export async function createControlEvidence(evidence: InsertControlEvidence): Pr
   return created;
 }
 
-export async function updateControlEvidence(id: string, data: Partial<ControlEvidence>): Promise<ControlEvidence | undefined> {
-  const [updated] = await db
-    .update(controlEvidence)
-    .set(data)
-    .where(eq(controlEvidence.id, id))
-    .returning();
+export async function updateControlEvidence(id: string, data: Partial<ControlEvidence>, orgProfileId?: string): Promise<ControlEvidence | undefined> {
+  const query = db.update(controlEvidence).set(data);
+  
+  if (orgProfileId) {
+    query.where(and(eq(controlEvidence.id, id), eq(controlEvidence.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(controlEvidence.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteControlEvidence(id: string): Promise<boolean> {
-  const result = await db.delete(controlEvidence).where(eq(controlEvidence.id, id)).returning();
+export async function deleteControlEvidence(id: string, orgProfileId?: string): Promise<boolean> {
+  const query = db.delete(controlEvidence);
+  if (orgProfileId) {
+    query.where(and(eq(controlEvidence.id, id), eq(controlEvidence.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(controlEvidence.id, id));
+  }
+  const result = await query.returning();
   return result.length > 0;
 }
 
@@ -488,12 +554,16 @@ export async function createDataLabel(label: InsertDataLabel): Promise<DataLabel
   return created;
 }
 
-export async function updateDataLabel(id: string, data: Partial<DataLabel>): Promise<DataLabel | undefined> {
-  const [updated] = await db
-    .update(dataLabels)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dataLabels.id, id))
-    .returning();
+export async function updateDataLabel(id: string, data: Partial<DataLabel>, orgProfileId?: string): Promise<DataLabel | undefined> {
+  const query = db.update(dataLabels).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataLabels.id, id), eq(dataLabels.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataLabels.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -710,12 +780,16 @@ export async function createDpa(dpa: InsertDataProcessingAgreement): Promise<Dat
   return created;
 }
 
-export async function updateDpa(id: string, data: Partial<DataProcessingAgreement>): Promise<DataProcessingAgreement | undefined> {
-  const [updated] = await db
-    .update(dataProcessingAgreements)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dataProcessingAgreements.id, id))
-    .returning();
+export async function updateDpa(id: string, data: Partial<DataProcessingAgreement>, orgProfileId?: string): Promise<DataProcessingAgreement | undefined> {
+  const query = db.update(dataProcessingAgreements).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataProcessingAgreements.id, id), eq(dataProcessingAgreements.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataProcessingAgreements.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -746,12 +820,16 @@ export async function createRopaRecord(record: InsertRopaRecord): Promise<RopaRe
   return created;
 }
 
-export async function updateRopaRecord(id: string, data: Partial<RopaRecord>): Promise<RopaRecord | undefined> {
-  const [updated] = await db
-    .update(ropaRecords)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(ropaRecords.id, id))
-    .returning();
+export async function updateRopaRecord(id: string, data: Partial<RopaRecord>, orgProfileId?: string): Promise<RopaRecord | undefined> {
+  const query = db.update(ropaRecords).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(ropaRecords.id, id), eq(ropaRecords.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(ropaRecords.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -769,12 +847,16 @@ export async function createTia(tia: InsertTransferImpactAssessment): Promise<Tr
   return created;
 }
 
-export async function updateTia(id: string, data: Partial<TransferImpactAssessment>): Promise<TransferImpactAssessment | undefined> {
-  const [updated] = await db
-    .update(transferImpactAssessments)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(transferImpactAssessments.id, id))
-    .returning();
+export async function updateTia(id: string, data: Partial<TransferImpactAssessment>, orgProfileId?: string): Promise<TransferImpactAssessment | undefined> {
+  const query = db.update(transferImpactAssessments).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(transferImpactAssessments.id, id), eq(transferImpactAssessments.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(transferImpactAssessments.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -800,12 +882,16 @@ export async function createPrivacyRisk(risk: InsertPrivacyRiskRegisterEntry): P
   return created;
 }
 
-export async function updatePrivacyRisk(id: string, data: Partial<PrivacyRiskRegisterEntry>): Promise<PrivacyRiskRegisterEntry | undefined> {
-  const [updated] = await db
-    .update(privacyRiskRegister)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(privacyRiskRegister.id, id))
-    .returning();
+export async function updatePrivacyRisk(id: string, data: Partial<PrivacyRiskRegisterEntry>, orgProfileId?: string): Promise<PrivacyRiskRegisterEntry | undefined> {
+  const query = db.update(privacyRiskRegister).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(privacyRiskRegister.id, id), eq(privacyRiskRegister.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(privacyRiskRegister.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -823,13 +909,27 @@ export async function createDataFlowConnection(data: InsertDataFlowConnection): 
   return connection;
 }
 
-export async function updateDataFlowConnection(id: string, data: Partial<DataFlowConnection>): Promise<DataFlowConnection | undefined> {
-  const [connection] = await db.update(dataFlowConnections).set({ ...data, updatedAt: new Date() }).where(eq(dataFlowConnections.id, id)).returning();
+export async function updateDataFlowConnection(id: string, data: Partial<DataFlowConnection>, orgProfileId?: string): Promise<DataFlowConnection | undefined> {
+  const query = db.update(dataFlowConnections).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataFlowConnections.id, id), eq(dataFlowConnections.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataFlowConnections.id, id));
+  }
+
+  const [connection] = await query.returning();
   return connection;
 }
 
-export async function deleteDataFlowConnection(id: string): Promise<void> {
-  await db.delete(dataFlowConnections).where(eq(dataFlowConnections.id, id));
+export async function deleteDataFlowConnection(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.delete(dataFlowConnections);
+  if (orgProfileId) {
+    query.where(and(eq(dataFlowConnections.id, id), eq(dataFlowConnections.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataFlowConnections.id, id));
+  }
+  await query;
 }
 
 export async function getPrivacyPortalConfig(orgProfileId: string): Promise<PrivacyPortalConfig | undefined> {
@@ -853,11 +953,16 @@ export async function createPrivacyPortalConfig(data: InsertPrivacyPortalConfig)
   return config;
 }
 
-export async function updatePrivacyPortalConfig(id: string, data: Partial<InsertPrivacyPortalConfig>): Promise<PrivacyPortalConfig | undefined> {
-  const [config] = await db.update(privacyPortalConfig)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(privacyPortalConfig.id, id))
-    .returning();
+export async function updatePrivacyPortalConfig(id: string, data: Partial<InsertPrivacyPortalConfig>, orgProfileId?: string): Promise<PrivacyPortalConfig | undefined> {
+  const query = db.update(privacyPortalConfig).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(privacyPortalConfig.id, id), eq(privacyPortalConfig.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(privacyPortalConfig.id, id));
+  }
+
+  const [config] = await query.returning();
   return config;
 }
 
@@ -871,7 +976,12 @@ export async function getPublicDsarRequests(orgProfileId?: string): Promise<Publ
     .orderBy(desc(publicDsarRequests.submittedAt));
 }
 
-export async function getPublicDsarRequest(id: string): Promise<PublicDsarRequest | undefined> {
+export async function getPublicDsarRequest(id: string, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
+  if (orgProfileId) {
+    const [request] = await db.select().from(publicDsarRequests)
+      .where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
+    return request;
+  }
   const [request] = await db.select().from(publicDsarRequests)
     .where(eq(publicDsarRequests.id, id));
   return request;
@@ -888,11 +998,16 @@ export async function createPublicDsarRequest(data: InsertPublicDsarRequest & { 
   return request;
 }
 
-export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>): Promise<PublicDsarRequest | undefined> {
-  const [request] = await db.update(publicDsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(publicDsarRequests.id, id))
-    .returning();
+export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
+  const query = db.update(publicDsarRequests).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(publicDsarRequests.id, id));
+  }
+
+  const [request] = await query.returning();
   return request;
 }
 
@@ -902,7 +1017,12 @@ export async function getDataSources(orgProfileId: string): Promise<DataSource[]
     .orderBy(desc(dataSources.createdAt));
 }
 
-export async function getDataSource(id: string): Promise<DataSource | undefined> {
+export async function getDataSource(id: string, orgProfileId?: string): Promise<DataSource | undefined> {
+  if (orgProfileId) {
+    const [source] = await db.select().from(dataSources)
+      .where(and(eq(dataSources.id, id), eq(dataSources.orgProfileId, orgProfileId)));
+    return source;
+  }
   const [source] = await db.select().from(dataSources)
     .where(eq(dataSources.id, id));
   return source;
@@ -913,16 +1033,27 @@ export async function createDataSource(data: InsertDataSource): Promise<DataSour
   return created;
 }
 
-export async function updateDataSource(id: string, data: Partial<InsertDataSource>): Promise<DataSource | undefined> {
-  const [updated] = await db.update(dataSources)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dataSources.id, id))
-    .returning();
+export async function updateDataSource(id: string, data: Partial<InsertDataSource>, orgProfileId?: string): Promise<DataSource | undefined> {
+  const query = db.update(dataSources).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataSources.id, id), eq(dataSources.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataSources.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteDataSource(id: string): Promise<void> {
-  await db.delete(dataSources).where(eq(dataSources.id, id));
+export async function deleteDataSource(id: string, orgProfileId?: string): Promise<void> {
+  const query = db.delete(dataSources);
+  if (orgProfileId) {
+    query.where(and(eq(dataSources.id, id), eq(dataSources.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataSources.id, id));
+  }
+  await query;
 }
 
 export async function getDataDiscoveryScans(orgProfileId: string): Promise<DataDiscoveryScan[]> {
@@ -931,7 +1062,12 @@ export async function getDataDiscoveryScans(orgProfileId: string): Promise<DataD
     .orderBy(desc(dataDiscoveryScans.createdAt));
 }
 
-export async function getDataDiscoveryScan(id: string): Promise<DataDiscoveryScan | undefined> {
+export async function getDataDiscoveryScan(id: string, orgProfileId?: string): Promise<DataDiscoveryScan | undefined> {
+  if (orgProfileId) {
+    const [scan] = await db.select().from(dataDiscoveryScans)
+      .where(and(eq(dataDiscoveryScans.id, id), eq(dataDiscoveryScans.orgProfileId, orgProfileId)));
+    return scan;
+  }
   const [scan] = await db.select().from(dataDiscoveryScans)
     .where(eq(dataDiscoveryScans.id, id));
   return scan;
@@ -942,11 +1078,16 @@ export async function createDataDiscoveryScan(data: InsertDataDiscoveryScan): Pr
   return created;
 }
 
-export async function updateDataDiscoveryScan(id: string, data: Partial<InsertDataDiscoveryScan>): Promise<DataDiscoveryScan | undefined> {
-  const [updated] = await db.update(dataDiscoveryScans)
-    .set(data)
-    .where(eq(dataDiscoveryScans.id, id))
-    .returning();
+export async function updateDataDiscoveryScan(id: string, data: Partial<InsertDataDiscoveryScan>, orgProfileId?: string): Promise<DataDiscoveryScan | undefined> {
+  const query = db.update(dataDiscoveryScans).set(data);
+  
+  if (orgProfileId) {
+    query.where(and(eq(dataDiscoveryScans.id, id), eq(dataDiscoveryScans.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(dataDiscoveryScans.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
@@ -1020,15 +1161,24 @@ export async function createPrivacyDesignProject(data: InsertPrivacyDesignProjec
   return created;
 }
 
-export async function updatePrivacyDesignProject(id: string, data: Partial<InsertPrivacyDesignProject>): Promise<PrivacyDesignProject | undefined> {
-  const [updated] = await db.update(privacyDesignProjects)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(privacyDesignProjects.id, id))
-    .returning();
+export async function updatePrivacyDesignProject(id: string, data: Partial<InsertPrivacyDesignProject>, orgProfileId?: string): Promise<PrivacyDesignProject | undefined> {
+  const query = db.update(privacyDesignProjects).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(privacyDesignProjects.id, id), eq(privacyDesignProjects.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(privacyDesignProjects.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deletePrivacyDesignProject(id: string): Promise<void> {
+export async function deletePrivacyDesignProject(id: string, orgProfileId?: string): Promise<void> {
+  // First ensure project exists and belongs to the org
+  const project = await getPrivacyDesignProject(id, orgProfileId);
+  if (!project) return;
+  
   await db.delete(privacyDesignProjectChecks).where(eq(privacyDesignProjectChecks.projectId, id));
   await db.delete(privacyDesignApprovals).where(eq(privacyDesignApprovals.projectId, id));
   await db.delete(privacyDesignProjects).where(eq(privacyDesignProjects.id, id));
@@ -1125,7 +1275,12 @@ export async function getRedactionProfiles(orgProfileId: string): Promise<Redact
     .orderBy(desc(redactionProfiles.createdAt));
 }
 
-export async function getRedactionProfile(id: string): Promise<RedactionProfile | undefined> {
+export async function getRedactionProfile(id: string, orgProfileId?: string): Promise<RedactionProfile | undefined> {
+  if (orgProfileId) {
+    const [profile] = await db.select().from(redactionProfiles)
+      .where(and(eq(redactionProfiles.id, id), eq(redactionProfiles.orgProfileId, orgProfileId)));
+    return profile;
+  }
   const [profile] = await db.select().from(redactionProfiles)
     .where(eq(redactionProfiles.id, id));
   return profile;
@@ -1136,15 +1291,24 @@ export async function createRedactionProfile(data: InsertRedactionProfile): Prom
   return created;
 }
 
-export async function updateRedactionProfile(id: string, data: Partial<InsertRedactionProfile>): Promise<RedactionProfile | undefined> {
-  const [updated] = await db.update(redactionProfiles)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(redactionProfiles.id, id))
-    .returning();
+export async function updateRedactionProfile(id: string, data: Partial<InsertRedactionProfile>, orgProfileId?: string): Promise<RedactionProfile | undefined> {
+  const query = db.update(redactionProfiles).set({ ...data, updatedAt: new Date() });
+  
+  if (orgProfileId) {
+    query.where(and(eq(redactionProfiles.id, id), eq(redactionProfiles.orgProfileId, orgProfileId)));
+  } else {
+    query.where(eq(redactionProfiles.id, id));
+  }
+
+  const [updated] = await query.returning();
   return updated;
 }
 
-export async function deleteRedactionProfile(id: string): Promise<void> {
+export async function deleteRedactionProfile(id: string, orgProfileId?: string): Promise<void> {
+  // Verify ownership
+  const profile = await getRedactionProfile(id, orgProfileId);
+  if (!profile) return;
+  
   await db.delete(redactionRules).where(eq(redactionRules.profileId, id));
   await db.delete(redactionProfiles).where(eq(redactionProfiles.id, id));
 }

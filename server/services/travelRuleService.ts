@@ -156,7 +156,7 @@ export const travelRuleService = {
     return { sessionId, session: created };
   },
 
-  async discoverVASP(sessionId: string, vaspId: string, orgProfileId?: string | null): Promise<{
+  async discoverVASP(sessionId: string, vaspId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     vaspRecord: typeof SAMPLE_VASPS[keyof typeof SAMPLE_VASPS] & {
       publicKey: string;
@@ -174,7 +174,10 @@ export const travelRuleService = {
     };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -223,13 +226,16 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, vaspRecord, verification };
   },
 
-  async selectProtocol(sessionId: string, protocol: string, orgProfileId?: string | null): Promise<{
+  async selectProtocol(sessionId: string, protocol: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     protocolDetails: typeof PROTOCOL_DETAILS[keyof typeof PROTOCOL_DETAILS] & {
       selectedAt: string;
@@ -244,7 +250,10 @@ export const travelRuleService = {
     supportedProtocols: string[];
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -282,13 +291,16 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, protocolDetails, supportedProtocols };
   },
 
-  async generateIVMS101Message(sessionId: string, orgProfileId?: string | null): Promise<{
+  async generateIVMS101Message(sessionId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     ivms101Message: Record<string, any>;
     messageStats: {
@@ -300,7 +312,10 @@ export const travelRuleService = {
     };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -444,13 +459,16 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, ivms101Message, messageStats };
   },
 
-  async sendTravelRuleMessage(sessionId: string, orgProfileId?: string | null): Promise<{
+  async sendTravelRuleMessage(sessionId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     transmissionResult: {
       transmissionId: string;
@@ -463,7 +481,10 @@ export const travelRuleService = {
     };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
     if (!session.ivms101Message) throw new Error("IVMS101 message not generated");
@@ -533,13 +554,16 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, transmissionResult };
   },
 
-  async confirmReceipt(sessionId: string, orgProfileId?: string | null): Promise<{
+  async confirmReceipt(sessionId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     confirmation: {
       confirmationId: string;
@@ -553,7 +577,10 @@ export const travelRuleService = {
     };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -627,18 +654,25 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
-      .returning();
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
+.returning();
 
     return { session: updated, confirmation };
   },
 
-  async generateComplianceProof(sessionId: string, orgProfileId?: string | null): Promise<{
+
+  async generateComplianceProof(sessionId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     complianceProof: Record<string, any>;
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -722,15 +756,21 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, complianceProof };
   },
 
-  async getSession(sessionId: string, orgProfileId?: string | null): Promise<TravelRuleSession | null> {
+  async getSession(sessionId: string, orgProfileId: string): Promise<TravelRuleSession | null> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     return session || null;
   },
@@ -746,12 +786,15 @@ export const travelRuleService = {
     }));
   },
 
-  async updateOriginator(sessionId: string, originatorData: OriginatorInfo, orgProfileId?: string | null): Promise<{
+  async updateOriginator(sessionId: string, originatorData: OriginatorInfo, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     validationResult: { valid: boolean; completeness: number; missingFields: string[] };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -779,7 +822,10 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return {
@@ -792,12 +838,15 @@ export const travelRuleService = {
     };
   },
 
-  async updateBeneficiary(sessionId: string, beneficiaryData: BeneficiaryInfo, orgProfileId?: string | null): Promise<{
+  async updateBeneficiary(sessionId: string, beneficiaryData: BeneficiaryInfo, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     validationResult: { valid: boolean; completeness: number; missingFields: string[] };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -825,7 +874,10 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return {
@@ -838,7 +890,7 @@ export const travelRuleService = {
     };
   },
 
-  async performProtocolHandshake(sessionId: string, orgProfileId?: string | null): Promise<{
+  async performProtocolHandshake(sessionId: string, orgProfileId: string): Promise<{
     session: TravelRuleSession;
     handshakeResult: {
       protocol: string;
@@ -876,7 +928,10 @@ export const travelRuleService = {
     };
   }> {
     const [session] = await db.select().from(travelRuleSessions).where(
-      eq(travelRuleSessions.id, sessionId)
+      and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      )
     );
     if (!session) throw new Error("Session not found or access denied");
 
@@ -993,7 +1048,10 @@ export const travelRuleService = {
         auditTrail,
         updatedAt: new Date(),
       })
-      .where(eq(travelRuleSessions.id, sessionId))
+      .where(and(
+        eq(travelRuleSessions.id, sessionId),
+        eq(travelRuleSessions.orgProfileId, orgProfileId)
+      ))
       .returning();
 
     return { session: updated, handshakeResult };

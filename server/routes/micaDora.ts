@@ -105,7 +105,15 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.patch("/api/mica-dora/obligations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateMicaObligation(id, req.body);
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const userOrgId = dbUser?.orgProfileId;
+
+      if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization" });
+      }
+
+      const updated = await storage.updateMicaObligation(id, req.body, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
       if (!updated) {
         return res.status(404).json({ error: "Obligation not found" });
       }
@@ -120,7 +128,18 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.delete("/api/mica-dora/obligations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      await storage.deleteMicaObligation(id);
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const userOrgId = dbUser?.orgProfileId;
+
+      if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization" });
+      }
+
+      const success = await storage.deleteMicaObligation(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+      if (!success) {
+        return res.status(404).json({ error: "Obligation not found or access denied" });
+      }
       res.json({ success: true });
     } catch (error) {
       logger.error("Error deleting MiCA obligation:", error);
@@ -206,7 +225,15 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.patch("/api/mica-dora/ict-controls/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const updated = await storage.updateIctControl(id, req.body);
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const userOrgId = dbUser?.orgProfileId;
+
+      if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization associated" });
+      }
+
+      const updated = await storage.updateIctControl(id, req.body, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
       if (!updated) {
         return res.status(404).json({ error: "ICT control not found" });
       }
@@ -220,11 +247,25 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/travel-rule - List travel rule transmissions
   app.get("/api/mica-dora/travel-rule", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const orgProfileId = req.query.orgProfileId as string;
-      if (!orgProfileId) {
-        return res.status(400).json({ error: "orgProfileId is required" });
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+
+      if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+        return res.status(403).json({ error: "No organization associated with user" });
       }
-      const transmissions = await storage.getTravelRuleTransmissions(orgProfileId);
+
+      // If user is platform admin, they can optionally pass an orgProfileId in query
+      const targetOrgId = req.tenantContext?.isPlatformAdmin 
+        ? (req.query.orgProfileId as string || undefined)
+        : orgProfileId;
+
+      if (!targetOrgId) {
+        return res.status(400).json({ error: "orgProfileId is required for platform admins" });
+      }
+
+      const transmissions = await storage.getTravelRuleTransmissions(targetOrgId);
       res.json(transmissions);
     } catch (error) {
       logger.error("Error fetching travel rule transmissions:", error);
@@ -247,16 +288,41 @@ export function registerMicaDoraRoutes(app: Express): void {
   // === MiCA/DORA Incident Management Routes (Block 2) ===
   // GET /api/mica-dora/dashboard - Dashboard stats
   app.get("/api/mica-dora/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { orgProfileId } = req.query;
-    const stats = await storage.getMicaDoraDashboardStats(orgProfileId as string | undefined);
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+
+    if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
+    const targetOrgId = req.tenantContext?.isPlatformAdmin 
+      ? (req.query.orgProfileId as string || undefined)
+      : orgProfileId;
+
+    const stats = await storage.getMicaDoraDashboardStats(targetOrgId);
     res.json(stats);
   }));
 
   // GET /api/mica-dora/incidents - List all incidents with filters
   app.get("/api/mica-dora/incidents", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
     const { phase, classification, priority, orgProfileId } = req.query;
+    
+    // Enforcement: Override requested orgProfileId if not platform admin
+    const targetOrgId = req.tenantContext?.isPlatformAdmin 
+      ? (orgProfileId as string || undefined)
+      : userOrgId;
+
     const filters: { orgProfileId?: string; phase?: string; classification?: string; priority?: string } = {};
-    if (orgProfileId) filters.orgProfileId = orgProfileId as string;
+    if (targetOrgId) filters.orgProfileId = targetOrgId;
     if (phase) filters.phase = phase as string;
     if (classification) filters.classification = classification as string;
     if (priority) filters.priority = priority as string;
@@ -274,16 +340,27 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id - Get single incident with all related data
   app.get("/api/mica-dora/incidents/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const incident = await storage.getMicaDoraIncident(id);
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
     }
     
     const [timeline, evidence, notifications] = await Promise.all([
-      storage.getIncidentTimeline(id),
-      storage.getIncidentEvidence(id),
-      storage.getNcaNotifications({ incidentId: id })
+      storage.getIncidentTimeline(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId),
+      storage.getIncidentEvidence(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId),
+      storage.getNcaNotifications({ 
+        incidentId: id, 
+        orgProfileId: req.tenantContext?.isPlatformAdmin ? undefined : userOrgId 
+      })
     ]);
     
     res.json({ ...incident, timeline, evidence, ncaNotifications: notifications });
@@ -292,6 +369,13 @@ export function registerMicaDoraRoutes(app: Express): void {
   // POST /api/mica-dora/incidents - Create new incident
   app.post("/api/mica-dora/incidents", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
     const incidentNumber = generateIncidentNumber();
     
     // Calculate NCA notification due date for major incidents (24 hours from detection)
@@ -304,6 +388,7 @@ export function registerMicaDoraRoutes(app: Express): void {
     
     const incidentData = {
       ...req.body,
+      orgProfileId: req.tenantContext?.isPlatformAdmin ? (req.body.orgProfileId || userOrgId) : userOrgId,
       incidentNumber,
       ncaNotificationDue,
       responsePhase: req.body.responsePhase || 'detection',
@@ -329,7 +414,15 @@ export function registerMicaDoraRoutes(app: Express): void {
   // PATCH /api/mica-dora/incidents/:id - Update incident
   app.patch("/api/mica-dora/incidents/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const existingIncident = await storage.getMicaDoraIncident(id);
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
+
+    const existingIncident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!existingIncident) {
       res.status(404).json({ error: "Incident not found" });
       return;
@@ -342,7 +435,7 @@ export function registerMicaDoraRoutes(app: Express): void {
       updateData.ncaNotificationDue = new Date(new Date(detectedAt).getTime() + 24 * 60 * 60 * 1000);
     }
     
-    const updated = await storage.updateMicaDoraIncident(id, updateData);
+    const updated = await storage.updateMicaDoraIncident(id, updateData, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     res.json(updated);
   }));
 
@@ -351,8 +444,14 @@ export function registerMicaDoraRoutes(app: Express): void {
     const { id } = req.params;
     const user = req.user as any;
     const { notes } = req.body;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
     
-    const incident = await storage.getMicaDoraIncident(id);
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
@@ -367,7 +466,7 @@ export function registerMicaDoraRoutes(app: Express): void {
     }
     
     // Update incident phase
-    const updated = await storage.updateMicaDoraIncident(id, { responsePhase: nextPhase as any });
+    const updated = await storage.updateMicaDoraIncident(id, { responsePhase: nextPhase as any }, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     
     // Create timeline entry for phase change
     await storage.createIncidentTimelineEntry({
@@ -386,13 +485,21 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/timeline - Get incident timeline
   app.get("/api/mica-dora/incidents/:id/timeline", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const incident = await storage.getMicaDoraIncident(id);
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
+
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
     }
     
-    const timeline = await storage.getIncidentTimeline(id);
+    const timeline = await storage.getIncidentTimeline(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     res.json(timeline);
   }));
 
@@ -400,8 +507,14 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.post("/api/mica-dora/incidents/:id/timeline", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
     
-    const incident = await storage.getMicaDoraIncident(id);
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
@@ -419,13 +532,21 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/evidence - Get incident evidence
   app.get("/api/mica-dora/incidents/:id/evidence", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
-    const incident = await storage.getMicaDoraIncident(id);
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
+
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
     }
     
-    const evidence = await storage.getIncidentEvidence(id);
+    const evidence = await storage.getIncidentEvidence(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     res.json(evidence);
   }));
 
@@ -433,8 +554,14 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.post("/api/mica-dora/incidents/:id/evidence", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
     
-    const incident = await storage.getMicaDoraIncident(id);
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
@@ -460,9 +587,23 @@ export function registerMicaDoraRoutes(app: Express): void {
 
   // GET /api/mica-dora/nca-notifications - List all NCA notifications
   app.get("/api/mica-dora/nca-notifications", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
     const { orgProfileId, status, incidentId } = req.query;
+    
+    // Enforcement: Override requested orgProfileId if not platform admin
+    const targetOrgId = req.tenantContext?.isPlatformAdmin 
+      ? (orgProfileId as string || undefined)
+      : userOrgId;
+
     const filters: { orgProfileId?: string; status?: string; incidentId?: string } = {};
-    if (orgProfileId) filters.orgProfileId = orgProfileId as string;
+    if (targetOrgId) filters.orgProfileId = targetOrgId;
     if (status) filters.status = status as string;
     if (incidentId) filters.incidentId = incidentId as string;
     
@@ -474,8 +615,14 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.post("/api/mica-dora/incidents/:id/nca-notification", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
     
-    const incident = await storage.getMicaDoraIncident(id);
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!incident) {
       res.status(404).json({ error: "Incident not found" });
       return;
@@ -505,8 +652,14 @@ export function registerMicaDoraRoutes(app: Express): void {
   app.patch("/api/mica-dora/nca-notifications/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
     const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    if (!userOrgId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization" });
+    }
     
-    const existingNotification = await storage.getNcaNotification(id);
+    const existingNotification = await storage.getNcaNotification(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     if (!existingNotification) {
       res.status(404).json({ error: "NCA notification not found" });
       return;
@@ -516,7 +669,7 @@ export function registerMicaDoraRoutes(app: Express): void {
     const previousStatus = existingNotification.status;
     const newStatus = req.body.status;
     
-    const updated = await storage.updateNcaNotification(id, req.body);
+    const updated = await storage.updateNcaNotification(id, req.body, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
     
     // Add timeline entry if status changed
     if (newStatus && newStatus !== previousStatus) {
@@ -597,6 +750,16 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/jurisdictions - List jurisdictions for an incident
   app.get("/api/mica-dora/incidents/:id/jurisdictions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    // Verify incident ownership
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+    if (!incident) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
     const jurisdictions = await db.select().from(incidentJurisdictions).where(eq(incidentJurisdictions.incidentId, id));
     res.json(jurisdictions);
   }));
@@ -604,6 +767,16 @@ export function registerMicaDoraRoutes(app: Express): void {
   // POST /api/mica-dora/incidents/:id/jurisdictions - Add jurisdiction to incident
   app.post("/api/mica-dora/incidents/:id/jurisdictions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    // Verify incident ownership
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+    if (!incident) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
     const jurisdictionData = {
       incidentId: id,
       ...req.body,
@@ -646,6 +819,16 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/workflows - List linked workflows
   app.get("/api/mica-dora/incidents/:id/workflows", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    // Verify incident ownership
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+    if (!incident) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
     const workflows = await db.select().from(incidentWorkflowLinks).where(eq(incidentWorkflowLinks.incidentId, id));
     res.json(workflows);
   }));
@@ -689,6 +872,16 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/executives - List executives linked to incident
   app.get("/api/mica-dora/incidents/:id/executives", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    // Verify incident ownership
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+    if (!incident) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
     const executives = await db.select().from(incidentExecutiveImpacts).where(eq(incidentExecutiveImpacts.incidentId, id));
     res.json(executives);
   }));
@@ -720,6 +913,16 @@ export function registerMicaDoraRoutes(app: Express): void {
   // GET /api/mica-dora/incidents/:id/liaison - List liaison engagements
   app.get("/api/mica-dora/incidents/:id/liaison", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const userOrgId = dbUser?.orgProfileId;
+
+    // Verify incident ownership
+    const incident = await storage.getMicaDoraIncident(id, req.tenantContext?.isPlatformAdmin ? undefined : userOrgId);
+    if (!incident) {
+      return res.status(404).json({ error: "Incident not found" });
+    }
+
     const engagements = await db.select().from(incidentLiaisonEngagements).where(eq(incidentLiaisonEngagements.incidentId, id));
     res.json(engagements);
   }));
@@ -951,4 +1154,43 @@ export function registerMicaDoraRoutes(app: Express): void {
       timeRemaining: null
     })));
   }));
+}
+
+// === MiCA/DORA Helper Utilities ===
+// ============================================
+
+const MAJOR_CLASSIFICATIONS = ['major', 'critical', 'significant'];
+
+/**
+ * Generates a unique incident tracking number
+ */
+function generateIncidentNumber(): string {
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const random = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `INC-${timestamp}-${random}`;
+}
+
+/**
+ * Returns the next logical phase in the incident response lifecycle
+ */
+function getNextPhase(currentPhase: string): string | null {
+  const phases = [
+    'detection',
+    'triage',
+    'classification',
+    'containment',
+    'nca_notification',
+    'investigation',
+    'remediation',
+    'recovery',
+    'post_incident_review',
+    'closed'
+  ];
+  
+  const currentIndex = phases.indexOf(currentPhase);
+  if (currentIndex === -1 || currentIndex === phases.length - 1) {
+    return null;
+  }
+  
+  return phases[currentIndex + 1];
 }
