@@ -65,7 +65,7 @@ import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
-import { remediationAgent } from "./services/remediationAgent";
+import { RemediationAgent as remediationAgent } from "./services/remediationAgent";
 import { evidenceCollectionAgent } from "./services/evidenceCollectionAgent";
 import { sentinelAgent } from "./services/sentinelAgent";
 import { diplomatAgent } from "./services/diplomatAgent";

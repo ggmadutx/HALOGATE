@@ -4,7 +4,6 @@ import { auditLogs } from "@shared/schema/compliance";
 import { eq, ne, and, sql } from "drizzle-orm";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
-import { Octokit } from "@octokit/rest";
 import { assetIndexingService } from "./assetIndexingService";
 import { auditExecutionService } from "./AuditExecutionService";
 import { byokService } from "./byokService";
@@ -191,6 +190,7 @@ class GhostAuditorAgent {
     }
 
     try {
+      const { Octokit } = await import("@octokit/rest");
       const octokit = new Octokit({ auth: token });
       // Fetch the last 10 merged PRs for the repository
       // Note: In production, we would dynamically resolve owner/repo

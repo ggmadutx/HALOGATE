@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { auditExecutionService } from "../services/AuditExecutionService";
-import { gapReportingAgent } from "../services/GapReportingAgent";
-import { extractionAgent } from "../services/ExtractionAgent";
+import { gapReportingAgent } from "../services/gapReportingAgent";
+import { extractionAgent } from "../services/extractionAgent";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
 import { assetIndexingService } from "../services/assetIndexingService";
