@@ -65,7 +65,7 @@ import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
-import { RemediationAgent as remediationAgent } from "./services/remediationAgent";
+import { RemediationAgent } from "./services/remediationAgent";
 import { evidenceCollectionAgent } from "./services/evidenceCollectionAgent";
 import { sentinelAgent } from "./services/sentinelAgent";
 import { diplomatAgent } from "./services/diplomatAgent";
@@ -240,7 +240,7 @@ app.use((req, res, next) => {
     
     app.use(globalTenantIsolationMiddleware);
 
-    await remediationAgent.initialize();
+    // RemediationAgent is static — no initialization needed
     // Initialize Autonomous Agentic Fleet
     sentinelAgent.initialize();
     diplomatAgent; // Initialized on import
