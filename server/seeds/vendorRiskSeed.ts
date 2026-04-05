@@ -6,12 +6,12 @@
  */
 
 import { db } from "../db";
-import { eq, or } from "drizzle-orm";
+import { eq, or, and } from "drizzle-orm";
 import {
-  vendorRegistry,
+  thirdPartyVendors,
   vendorAssessments,
   vendorQuestionnaires,
-  type InsertVendorRegistryEntry,
+  type InsertThirdPartyVendor,
   type InsertVendorAssessment,
   type InsertVendorQuestionnaire,
 } from "@shared/schema";
@@ -19,21 +19,23 @@ import { addDays, subDays, addMonths, subMonths } from "date-fns";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 
+const HALOGATE_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
+
 // ============================================
-// VENDOR RECORDS - 18 sample vendors for vendorRegistry
+// VENDOR RECORDS - 18 sample vendors for thirdPartyVendors
 // ============================================
 
 const now = new Date();
 
-const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
+const sampleVendors: Omit<InsertThirdPartyVendor, 'id'>[] = [
   // Cloud Providers
   {
-    name: "CloudSecure Inc",
+    vendorName: "CloudSecure Inc",
     vendorType: "processor",
     category: "cloud_provider",
     riskLevel: "medium",
     riskScore: 45,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East", "US-West", "EU-Frankfurt"],
     transferMechanism: "scc",
@@ -55,12 +57,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.95",
   },
   {
-    name: "VaultStack Technologies",
+    vendorName: "VaultStack Technologies",
     vendorType: "processor",
     category: "cloud_provider",
     riskLevel: "low",
     riskScore: 25,
-    status: "approved",
+    status: "active",
     headquartersCountry: "Germany",
     dataProcessingLocations: ["EU-Frankfurt", "EU-Dublin"],
     transferMechanism: "adequacy",
@@ -84,12 +86,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Payment Processors
   {
-    name: "CryptoPayFlow Ltd",
+    vendorName: "CryptoPayFlow Ltd",
     vendorType: "processor",
     category: "payment",
     riskLevel: "high",
     riskScore: 72,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United Kingdom",
     dataProcessingLocations: ["UK-London", "EU-Amsterdam"],
     transferMechanism: "scc",
@@ -111,12 +113,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.9",
   },
   {
-    name: "SecureTrans Global",
+    vendorName: "SecureTrans Global",
     vendorType: "processor",
     category: "payment",
     riskLevel: "medium",
     riskScore: 55,
-    status: "pending_review",
+    status: "under_review",
     headquartersCountry: "Singapore",
     dataProcessingLocations: ["SG-Singapore", "US-West"],
     transferMechanism: "scc",
@@ -140,12 +142,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Blockchain Analytics
   {
-    name: "ChainGuard Analytics",
+    vendorName: "ChainGuard Analytics",
     vendorType: "processor",
     category: "analytics",
     riskLevel: "medium",
     riskScore: 48,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East", "EU-Frankfurt"],
     transferMechanism: "scc",
@@ -167,12 +169,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.9",
   },
   {
-    name: "BlockTrace Intelligence",
+    vendorName: "BlockTrace Intelligence",
     vendorType: "processor",
     category: "analytics",
     riskLevel: "low",
     riskScore: 28,
-    status: "approved",
+    status: "active",
     headquartersCountry: "Netherlands",
     dataProcessingLocations: ["EU-Amsterdam", "EU-Dublin"],
     transferMechanism: "adequacy",
@@ -196,12 +198,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Custody Providers
   {
-    name: "FrostVault Custody",
+    vendorName: "FrostVault Custody",
     vendorType: "processor",
     category: "data_processor",
     riskLevel: "critical",
     riskScore: 85,
-    status: "approved",
+    status: "active",
     headquartersCountry: "Switzerland",
     dataProcessingLocations: ["CH-Zurich", "LI-Vaduz"],
     transferMechanism: "adequacy",
@@ -224,12 +226,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     contractValue: "250000",
   },
   {
-    name: "SafeHaven Digital",
+    vendorName: "SafeHaven Digital",
     vendorType: "processor",
     category: "data_processor",
     riskLevel: "high",
     riskScore: 68,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East", "US-West"],
     transferMechanism: "scc",
@@ -253,12 +255,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // KYC/AML Providers
   {
-    name: "VerifyChain Solutions",
+    vendorName: "VerifyChain Solutions",
     vendorType: "processor",
     category: "data_processor",
     riskLevel: "high",
     riskScore: 75,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United Kingdom",
     dataProcessingLocations: ["UK-London", "EU-Dublin", "US-East"],
     transferMechanism: "scc",
@@ -280,12 +282,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.9",
   },
   {
-    name: "ComplianceFirst ID",
+    vendorName: "ComplianceFirst ID",
     vendorType: "processor",
     category: "data_processor",
     riskLevel: "medium",
     riskScore: 52,
-    status: "approved",
+    status: "active",
     headquartersCountry: "Ireland",
     dataProcessingLocations: ["EU-Dublin", "EU-Frankfurt"],
     transferMechanism: "adequacy",
@@ -309,12 +311,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Data Center
   {
-    name: "NexusCore Data",
+    vendorName: "NexusCore Data",
     vendorType: "processor",
     category: "cloud_provider",
     riskLevel: "low",
     riskScore: 22,
-    status: "approved",
+    status: "active",
     headquartersCountry: "Germany",
     dataProcessingLocations: ["EU-Frankfurt"],
     transferMechanism: "adequacy",
@@ -338,12 +340,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Marketing
   {
-    name: "CryptoReach Marketing",
+    vendorName: "CryptoReach Marketing",
     vendorType: "processor",
     category: "marketing",
     riskLevel: "medium",
     riskScore: 42,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East"],
     transferMechanism: "scc",
@@ -365,7 +367,7 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.5",
   },
   {
-    name: "BlockPulse Communications",
+    vendorName: "BlockPulse Communications",
     vendorType: "processor",
     category: "marketing",
     riskLevel: "low",
@@ -394,12 +396,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Legal
   {
-    name: "CryptoLegal Partners",
+    vendorName: "CryptoLegal Partners",
     vendorType: "controller",
     category: "other",
     riskLevel: "low",
     riskScore: 18,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East"],
     transferMechanism: "scc",
@@ -423,12 +425,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Audit Firm
   {
-    name: "BlockAudit & Associates",
+    vendorName: "BlockAudit & Associates",
     vendorType: "controller",
     category: "other",
     riskLevel: "low",
     riskScore: 20,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East", "UK-London"],
     transferMechanism: "scc",
@@ -450,12 +452,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: null,
   },
   {
-    name: "TrustAssurance Group",
+    vendorName: "TrustAssurance Group",
     vendorType: "controller",
     category: "other",
     riskLevel: "low",
     riskScore: 22,
-    status: "approved",
+    status: "active",
     headquartersCountry: "United Kingdom",
     dataProcessingLocations: ["UK-London", "EU-Frankfurt"],
     transferMechanism: "scc",
@@ -479,12 +481,12 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
   
   // Pending/Rejected Vendors
   {
-    name: "QuickNode Services",
+    vendorName: "QuickNode Services",
     vendorType: "processor",
     category: "cloud_provider",
     riskLevel: "high",
     riskScore: 65,
-    status: "pending_review",
+    status: "under_review",
     headquartersCountry: "United States",
     dataProcessingLocations: ["US-East", "EU-Frankfurt"],
     transferMechanism: "scc",
@@ -506,7 +508,7 @@ const sampleVendors: Omit<InsertVendorRegistryEntry, 'id'>[] = [
     slaUptimePercentage: "99.9",
   },
   {
-    name: "OffshoreData Ltd",
+    vendorName: "OffshoreData Ltd",
     vendorType: "processor",
     category: "cloud_provider",
     riskLevel: "critical",
@@ -1216,146 +1218,91 @@ export async function seedVendorRiskData() {
   logger.info("🏢 Seeding vendor risk management data...");
   
   try {
-    // Check if our specific seed vendors already exist in vendorRegistry
-    const existingSeedVendors = await db.select().from(vendorRegistry)
-      .where(
-        or(
-          eq(vendorRegistry.name, 'CloudSecure Inc'),
-          eq(vendorRegistry.name, 'ChainGuard Analytics'),
-          eq(vendorRegistry.name, 'FrostVault Custody')
-        )
-      );
-    
     let vendorIdMap = new Map<number, string>();
-    let insertedVendors: any[] = [];
+    let insertedVendorsCount = 0;
+    let updatedVendorsCount = 0;
 
-    if (existingSeedVendors.length === 0) {
-      // Insert vendors into vendorRegistry
-      logger.info("📦 Inserting vendor records into vendor_registry...");
-      insertedVendors = await db.insert(vendorRegistry).values(sampleVendors).returning();
-      logger.info(`   ✅ Inserted ${insertedVendors.length} vendors`);
-
-      // Create a map of vendor index to vendor ID
-      insertedVendors.forEach((vendor, index) => {
-        vendorIdMap.set(index, vendor.id);
-      });
-    } else {
-      logger.info("⚠️  Vendor records already exist in vendor_registry, checking assessments/questionnaires...");
+    // Step 1: Sync Vendors
+    for (let i = 0; i < sampleVendors.length; i++) {
+      const vendorData = {
+        ...sampleVendors[i],
+        orgProfileId: HALOGATE_ORG_ID
+      };
       
-      // Get all existing seed vendors to build the map
-      const allSeedVendors = await db.select().from(vendorRegistry)
-        .where(
-          or(
-            eq(vendorRegistry.name, 'CloudSecure Inc'),
-            eq(vendorRegistry.name, 'VaultStack Technologies'),
-            eq(vendorRegistry.name, 'CryptoPayFlow Ltd'),
-            eq(vendorRegistry.name, 'SecureTrans Global'),
-            eq(vendorRegistry.name, 'ChainGuard Analytics'),
-            eq(vendorRegistry.name, 'BlockTrace Intelligence'),
-            eq(vendorRegistry.name, 'FrostVault Custody'),
-            eq(vendorRegistry.name, 'SafeHaven Digital'),
-            eq(vendorRegistry.name, 'VerifyChain Solutions'),
-            eq(vendorRegistry.name, 'ComplianceFirst ID'),
-            eq(vendorRegistry.name, 'NexusCore Data'),
-            eq(vendorRegistry.name, 'CryptoReach Marketing'),
-            eq(vendorRegistry.name, 'BlockPulse Communications'),
-            eq(vendorRegistry.name, 'CryptoLegal Partners'),
-            eq(vendorRegistry.name, 'BlockAudit & Associates'),
-            eq(vendorRegistry.name, 'TrustAssurance Group'),
-            eq(vendorRegistry.name, 'QuickNode Services'),
-            eq(vendorRegistry.name, 'OffshoreData Ltd')
-          )
-        );
+      const [existing] = await db.select().from(thirdPartyVendors)
+        .where(and(
+          eq(thirdPartyVendors.vendorName, vendorData.vendorName),
+          eq(thirdPartyVendors.orgProfileId, HALOGATE_ORG_ID)
+        ))
+        .limit(1);
       
-      // Build vendor name to id map, then map by expected index
-      const vendorNameMap = new Map<string, string>();
-      allSeedVendors.forEach(v => vendorNameMap.set(v.name, v.id));
-      
-      // Map indexes to IDs based on sampleVendors order
-      sampleVendors.forEach((vendor, index) => {
-        const vendorId = vendorNameMap.get(vendor.name);
-        if (vendorId) {
-          vendorIdMap.set(index, vendorId);
-        }
-      });
-      
-      insertedVendors = allSeedVendors;
-    }
-
-    // Check and insert assessments
-    const cloudSecureId = vendorIdMap.get(0);
-    let insertedAssessments: any[] = [];
-    
-    if (cloudSecureId) {
-      const existingAssessments = await db.select().from(vendorAssessments)
-        .where(eq(vendorAssessments.vendorId, cloudSecureId)).limit(1);
-      
-      if (existingAssessments.length === 0) {
-        logger.info("📊 Inserting vendor risk assessments...");
-        const assessmentsToInsert: Omit<InsertVendorAssessment, 'id'>[] = assessmentTemplates
-          .filter(template => vendorIdMap.has(template.vendorIndex))
-          .map((template) => ({
-            vendorId: vendorIdMap.get(template.vendorIndex)!,
-            assessmentType: template.assessmentType,
-            assessmentDate: subDays(now, Math.floor(Math.random() * 90) + 15),
-            overallScore: template.overallScore,
-            dataSecurityScore: template.dataSecurityScore,
-            privacyComplianceScore: template.privacyComplianceScore,
-            contractualScore: template.contractualScore,
-            status: template.status,
-            findings: template.findings,
-            recommendations: template.recommendations,
-          }));
-
-        insertedAssessments = await db.insert(vendorAssessments).values(assessmentsToInsert).returning();
-        logger.info(`   ✅ Inserted ${insertedAssessments.length} risk assessments`);
+      let vendorId: string;
+      if (existing) {
+        await db.update(thirdPartyVendors).set(vendorData).where(eq(thirdPartyVendors.id, existing.id));
+        vendorId = existing.id;
+        updatedVendorsCount++;
       } else {
-        logger.info("⚠️  Risk assessments already exist, skipping...");
+        const [inserted] = await db.insert(thirdPartyVendors).values(vendorData).returning({ id: thirdPartyVendors.id });
+        vendorId = inserted.id;
+        insertedVendorsCount++;
+      }
+      vendorIdMap.set(i, vendorId);
+    }
+    logger.info(`   ✅ Synced ${sampleVendors.length} vendors (${insertedVendorsCount} inserted, ${updatedVendorsCount} updated)`);
+
+    // Step 2: Sync Assessments
+    let insertedAssessmentsCount = 0;
+    for (const template of assessmentTemplates) {
+      const vendorId = vendorIdMap.get(template.vendorIndex);
+      if (!vendorId) continue;
+
+      const [existing] = await db.select().from(vendorAssessments)
+        .where(and(eq(vendorAssessments.vendorId, vendorId), eq(vendorAssessments.assessmentType, template.assessmentType)))
+        .limit(1);
+
+      if (!existing) {
+        await db.insert(vendorAssessments).values({
+          vendorId,
+          assessmentType: template.assessmentType,
+          assessmentDate: subDays(now, Math.floor(Math.random() * 90) + 15),
+          overallScore: template.overallScore,
+          dataSecurityScore: template.dataSecurityScore,
+          privacyComplianceScore: template.privacyComplianceScore,
+          contractualScore: template.contractualScore,
+          status: template.status as any,
+          findings: template.findings,
+          recommendations: template.recommendations,
+        });
+        insertedAssessmentsCount++;
       }
     }
+    logger.info(`   ✅ Inserted ${insertedAssessmentsCount} new risk assessments`);
 
-    // Check and insert questionnaires
-    let insertedQuestionnaires: any[] = [];
-    
-    if (cloudSecureId) {
-      const existingQuestionnaires = await db.select().from(vendorQuestionnaires)
-        .where(eq(vendorQuestionnaires.vendorId, cloudSecureId)).limit(1);
-      
-      if (existingQuestionnaires.length === 0) {
-        logger.info("📋 Inserting vendor questionnaires...");
-        const questionnairesToInsert: Omit<InsertVendorQuestionnaire, 'id'>[] = questionnaireTemplates
-          .filter(template => vendorIdMap.has(template.vendorIndex))
-          .map((template) => ({
-            vendorId: vendorIdMap.get(template.vendorIndex)!,
-            templateName: template.templateName,
-            status: template.status,
-            questions: template.questions,
-            responses: template.responses,
-            sentDate: subDays(now, Math.floor(Math.random() * 60) + 30),
-            completedDate: template.status === "completed" ? subDays(now, Math.floor(Math.random() * 30)) : undefined,
-          }));
+    // Step 3: Sync Questionnaires
+    let insertedQuestionnairesCount = 0;
+    for (const template of questionnaireTemplates) {
+      const vendorId = vendorIdMap.get(template.vendorIndex);
+      if (!vendorId) continue;
 
-        insertedQuestionnaires = await db.insert(vendorQuestionnaires).values(questionnairesToInsert).returning();
-        logger.info(`   ✅ Inserted ${insertedQuestionnaires.length} questionnaires`);
-      } else {
-        logger.info("⚠️  Questionnaires already exist, skipping...");
+      const [existing] = await db.select().from(vendorQuestionnaires)
+        .where(and(eq(vendorQuestionnaires.vendorId, vendorId), eq(vendorQuestionnaires.templateName, template.templateName)))
+        .limit(1);
+
+      if (!existing) {
+        await db.insert(vendorQuestionnaires).values({
+          vendorId,
+          templateName: template.templateName,
+          status: template.status as any,
+          questions: template.questions,
+          responses: template.responses,
+          sentDate: subDays(now, Math.floor(Math.random() * 60) + 30),
+          completedDate: template.status === "completed" ? subDays(now, Math.floor(Math.random() * 30)) : undefined,
+        });
+        insertedQuestionnairesCount++;
       }
     }
+    logger.info(`   ✅ Inserted ${insertedQuestionnairesCount} new questionnaires`);
 
-    // Summary
-    logger.info("\n📈 Vendor Risk Seed Summary:");
-    logger.info(`   • Vendors: ${insertedVendors.length}`);
-    logger.info(`     - Active: ${insertedVendors.filter(v => v.status === 'active').length}`);
-    logger.info(`     - Under Review: ${insertedVendors.filter(v => v.status === 'under_review').length}`);
-    logger.info(`     - Suspended: ${insertedVendors.filter(v => v.status === 'suspended').length}`);
-    logger.info(`     - Terminated: ${insertedVendors.filter(v => v.status === 'terminated').length}`);
-    logger.info(`   • Risk Levels:`);
-    logger.info(`     - Low: ${insertedVendors.filter(v => v.riskLevel === 'low').length}`);
-    logger.info(`     - Medium: ${insertedVendors.filter(v => v.riskLevel === 'medium').length}`);
-    logger.info(`     - High: ${insertedVendors.filter(v => v.riskLevel === 'high').length}`);
-    logger.info(`     - Critical: ${insertedVendors.filter(v => v.riskLevel === 'critical').length}`);
-    logger.info(`   • Assessments: ${insertedAssessments.length}`);
-    logger.info(`   • Questionnaires: ${insertedQuestionnaires.length}`);
     logger.info("\n✅ Vendor risk management seed completed successfully!");
 
   } catch (error) {

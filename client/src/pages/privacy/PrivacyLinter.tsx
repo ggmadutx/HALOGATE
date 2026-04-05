@@ -187,7 +187,6 @@ export default function PrivacyLinter() {
  { name: "Password Field", description: "Detects hardcoded password values", severity: "critical" },
  { name: "Phone Number", description: "Detects phone number patterns", severity: "medium" },
  { name: "Credit Card", description: "Detects credit card number patterns", severity: "critical" },
- { name: "Console Log PII", description: "Detects console.log with PII fields", severity: "high" },
  { name: "Hardcoded Secret", description: "Detects hardcoded secrets/tokens", severity: "critical" },
  { name: "Wallet Address Logging", description: "Detects wallet address logging", severity: "high" },
  { name: "Unencrypted PII Variable", description: "Detects unencrypted PII variable names", severity: "high" },
@@ -209,7 +208,6 @@ export default function PrivacyLinter() {
  data-testid="input-filename"
  /> </div> <div className="space-y-2"> <Label htmlFor="code">Code Content</Label> <Textarea
  id="code"
- placeholder={`// Paste your code here\nconst userEmail = req.body.email;\nconsole.log("User email:", userEmail);`}
  value={code}
  onChange={(e) => setCode(e.target.value)}
  className="font-mono text-sm min-h-[300px]"

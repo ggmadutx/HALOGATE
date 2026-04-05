@@ -71,12 +71,17 @@ const IP_RANGES = [
   "192.168.1.", "10.0.0.", "172.16.0.", "203.0.113.", "198.51.100.", "45.79.", "104.236."
 ];
 
+const HALOGATE_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
+
 const ADMIN_USERS = [
-  { id: "admin_001", name: "Sarah Chen" },
-  { id: "admin_002", name: "Marcus Rodriguez" },
+  { id: "admin_001", name: "Alex Chen" },
+  { id: "admin_002", name: "Marcus Williams" },
   { id: "admin_003", name: "Priya Patel" },
-  { id: "admin_004", name: "James Wilson" },
+  { id: "admin_004", name: "James Thompson" },
   { id: "admin_005", name: "Elena Kowalski" },
+  { id: "admin_006", name: "David Kim" },
+  { id: "admin_007", name: "Sarah Johnson" },
+  { id: "admin_014", name: "Rachel Green" },
 ];
 
 function generateAuditLogs(count: number) {
@@ -90,7 +95,7 @@ function generateAuditLogs(count: number) {
     
     logs.push({
       id: `audit_${nanoid(16)}`,
-      orgProfileId: randomInt(1, 50),
+      orgProfileId: HALOGATE_ORG_ID,
       userId: user.id,
       userName: user.name,
       action: action,
@@ -166,7 +171,7 @@ function generateAccessReviewCampaigns(count: number) {
     
     campaigns.push({
       id: `arc_${nanoid(16)}`,
-      orgProfileId: null, // Admin-level campaigns
+      orgProfileId: HALOGATE_ORG_ID,
       name: i < REVIEW_NAMES.length ? REVIEW_NAMES[i] : `${pickRandom(REVIEW_TYPES)} Review #${i + 1}`,
       description: `Scheduled ${reviewType} access review for ${scope === "all_users" ? "all users" : scope === "department" ? pickRandom(DEPARTMENTS) : scope === "role" ? pickRandom(ROLES) : "specific users"}`,
       reviewType: reviewType,
@@ -291,7 +296,8 @@ const PARTNER_CODES = ["PARTN001", "PARTN002", "PARTN003", "PARTN004", "PARTN005
 const ISSUE_TYPES = ["technical", "billing", "compliance", "security", "integration", "training"] as const;
 const SEVERITIES = ["p1_critical", "p2_high", "p3_normal"] as const;
 
-function generateClientEscalations(count: number) {
+function generateClientEscalations(count: number, userIds?: string[]) {
+
   const escalations = [];
   const now = new Date();
   
@@ -313,11 +319,13 @@ function generateClientEscalations(count: number) {
       status = pickRandom(["submitted", "in_review", "investigating"]);
     }
     
-    const assignedAdmin = pickRandom(ADMIN_USERS);
+    const assignedAdminId = userIds && userIds.length > 0 ? pickRandom(userIds) : pickRandom(ADMIN_USERS).id;
+
     const incidentTimestamp = new Date(createdAt.getTime() - randomInt(1, 24) * 60 * 60 * 1000);
     
     escalations.push({
       id: `esc_${nanoid(16)}`,
+      orgProfileId: HALOGATE_ORG_ID,
       resellerId: `reseller_${nanoid(8)}`,
       resellerPartnerCode: pickRandom(PARTNER_CODES),
       subTenantId: `tenant_${nanoid(8)}`,
@@ -349,9 +357,10 @@ function generateClientEscalations(count: number) {
       stepsToReproduce: "1. Login to dashboard\n2. Navigate to affected feature\n3. Attempt the operation\n4. Observe the error",
       signedBy: `${pickRandom(["John", "Sarah", "Mike", "Emily"])} ${pickRandom(["Smith", "Johnson", "Williams", "Brown"])}`,
       signedAt: createdAt,
-      assignedTo: status !== "submitted" ? assignedAdmin.id : null,
-      resolvedBy: isResolved ? assignedAdmin.id : null,
+      assignedTo: status !== "submitted" ? assignedAdminId : null,
+      resolvedBy: isResolved ? assignedAdminId : null,
       resolvedAt: isResolved ? new Date(createdAt.getTime() + randomInt(2, 72) * 60 * 60 * 1000) : null,
+
       resolutionNotes: isResolved ? pickRandom([
         "Issue resolved by applying hotfix to production environment",
         "Root cause identified and permanent fix deployed",
@@ -636,10 +645,12 @@ export async function seedHalogateAdminOperations() {
       logger.info("\n📝 Skipping Access Review Certifications (no users in DB for FK constraint)");
     }
 
-    // 4. Seed Client Escalations (20 records) - no strict FK constraints
+    // 4. Seed Client Escalations (20 records)
     logger.info("\n🚨 Seeding Client Escalations (20 records)...");
-    const escalationsData = generateClientEscalations(20);
+    const userIds = existingUsers.map(u => u.id);
+    const escalationsData = generateClientEscalations(20, userIds);
     await db.insert(resellerEscalations).values(escalationsData).onConflictDoNothing();
+
     logger.info(`   ✅ Seeded ${escalationsData.length} client escalations`);
 
     // 5. Seed Escalation Assignments

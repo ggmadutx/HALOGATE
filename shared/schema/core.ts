@@ -2394,7 +2394,7 @@ export const blockchainBusinessTypeEnum = pgEnum("blockchain_business_type", [
 ]);
 
 export const complianceFrameworkCategoryEnum = pgEnum("compliance_framework_category", [
-  "security", "privacy", "financial", "blockchain_specific", "general"
+  "security", "privacy", "financial", "blockchain_specific", "general", "operational", "blockchain"
 ]);
 
 export const pathPhaseEnum = pgEnum("path_phase", [

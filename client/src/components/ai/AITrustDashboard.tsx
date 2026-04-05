@@ -505,6 +505,127 @@ function MapControlDialog({ agentId, agentName, onSuccess }: { agentId: string; 
   );
 }
 
+function InternalGovernancePanel() {
+  const { toast } = useToast();
+  const [runningInventory, setRunningInventory] = useState(false);
+  const [generatingPack, setGeneratingPack] = useState(false);
+  const [systemDescription, setSystemDescription] = useState<string | null>(null);
+
+  const runInventory = async () => {
+    setRunningInventory(true);
+    try {
+      const res = await apiRequest("POST", "/api/audit/run-internal-inventory", {});
+      const data = await res.json();
+      toast({ 
+        title: "Inventory Complete", 
+        description: `Indexed ${data.totalAssets} digital assets (Agents: ${data.agentsCount}, Capabilities: ${data.capabilitiesCount}).` 
+      });
+    } catch (err: any) {
+      toast({ title: "Inventory Failed", description: err.message, variant: "destructive" });
+    } finally {
+      setRunningInventory(false);
+    }
+  };
+
+  const generatePack = async () => {
+    setGeneratingPack(true);
+    try {
+      const res = await apiRequest("POST", "/api/audit/generate-internal-soc2", {});
+      const data = await res.json();
+      toast({ 
+        title: "Proof Generated", 
+        description: `Internal SOC 2 pack signed. Tracking ID: ${data.id.substring(0, 8)}...` 
+      });
+    } catch (err: any) {
+      toast({ title: "Generation Failed", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingPack(false);
+    }
+  };
+
+  const fetchSystemDescription = async () => {
+    try {
+      const res = await apiRequest("GET", "/api/audit/system-description");
+      const data = await res.json();
+      setSystemDescription(data.description);
+    } catch (err: any) {
+      toast({ title: "Fetch Failed", description: err.message, variant: "destructive" });
+    }
+  };
+
+  return (
+    <div className="space-y-4" data-testid="panel-internal-governance">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="border-primary/20 bg-primary/5">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary">
+              <Zap className="w-4 h-4" /> Platform Self-Inventory
+            </CardTitle>
+            <CardDescription>Scan HALOGATE codebase to index internal agents and capabilities.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button 
+              className="w-full" 
+              onClick={runInventory} 
+              disabled={runningInventory}
+              data-testid="btn-run-self-inventory"
+            >
+              {runningInventory ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Database className="w-4 h-4 mr-2" />}
+              Update Asset Registry
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="border-emerald-500/20 bg-emerald-500/5">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck className="w-4 h-4" /> Sovereign Proof Engine
+            </CardTitle>
+            <CardDescription>Generate cryptographically signed SOC 2 evidence via Ghost Auditor.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button 
+              variant="outline" 
+              className="w-full border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10" 
+              onClick={generatePack} 
+              disabled={generatingPack}
+              data-testid="btn-generate-internal-soc2"
+            >
+              {generatingPack ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lock className="w-4 h-4 mr-2" />}
+              Produce Signed SOC 2 Pack
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <Archive className="w-4 h-4 text-muted-foreground" /> System Description Logic
+            </CardTitle>
+            <Button variant="ghost" size="sm" onClick={fetchSystemDescription}>
+              {systemDescription ? "Refresh" : "Load Description"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {systemDescription ? (
+            <div className="rounded-md bg-muted/30 p-4 font-mono text-xs whitespace-pre-wrap max-h-48 overflow-y-auto border">
+              {systemDescription}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-8 text-muted-foreground border border-dashed rounded-md">
+              <ClipboardCheck className="w-8 h-8 mb-2 opacity-20" />
+              <p className="text-xs">No formal description loaded. Load to view 2026 Sovereign Logic.</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
   const endpointPath = getEndpointPath(mode);
   const modeLabel = getModeLabel(mode);
@@ -597,6 +718,15 @@ export default function AITrustDashboard({ mode }: AITrustDashboardProps) {
 
   return (
     <div className="space-y-6" data-testid="ai-trust-dashboard">
+      {mode === "admin" && (
+        <div className="space-y-4">
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <Cpu className="w-5 h-5 text-primary" /> HALOGATE Platform Sovereignty
+          </h2>
+          <InternalGovernancePanel />
+        </div>
+      )}
+
       {mode === "tenant" && (
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, X, Info, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RiskItem {
@@ -28,24 +28,13 @@ interface RiskHeatmapData {
   cells: HeatmapCell[];
 }
 
-function getCellColor(likelihood: number, impact: number): string {
+function getOrbColor(likelihood: number, impact: number): string {
   const riskLevel = likelihood * impact;
-  if (riskLevel >= 16) return "bg-red-500/80 dark:bg-red-600/70";
-  if (riskLevel >= 9) return "bg-amber-500/70 dark:bg-amber-600/60";
-  if (riskLevel >= 4) return "bg-yellow-400/60 dark:bg-yellow-500/50";
-  return "bg-emerald-500/50 dark:bg-emerald-600/40";
+  if (riskLevel >= 16) return "from-red-500/80 to-red-600/90 shadow-red-500/40";
+  if (riskLevel >= 9) return "from-amber-400/80 to-amber-500/90 shadow-amber-500/30";
+  if (riskLevel >= 4) return "from-yellow-400/70 to-yellow-500/80 shadow-yellow-500/20";
+  return "from-emerald-400/60 to-emerald-500/70 shadow-emerald-500/20";
 }
-
-function getCellHoverColor(likelihood: number, impact: number): string {
-  const riskLevel = likelihood * impact;
-  if (riskLevel >= 16) return "hover:bg-red-500/90 dark:hover:bg-red-600/80";
-  if (riskLevel >= 9) return "hover:bg-amber-500/80 dark:hover:bg-amber-600/70";
-  if (riskLevel >= 4) return "hover:bg-yellow-400/70 dark:hover:bg-yellow-500/60";
-  return "hover:bg-emerald-500/60 dark:hover:bg-emerald-600/50";
-}
-
-const likelihoodLabels = ["Rare", "Unlikely", "Possible", "Likely", "Almost Certain"];
-const impactLabels = ["Negligible", "Minor", "Moderate", "Major", "Severe"];
 
 export function RiskHeatmap() {
   const [selectedCell, setSelectedCell] = useState<HeatmapCell | null>(null);
@@ -56,15 +45,15 @@ export function RiskHeatmap() {
 
   if (isLoading) {
     return (
-      <Card data-testid="widget-risk-heatmap-loading">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
+      <Card className="glass-spatial border-white/20 elevate-3d-1">
+        <CardHeader className="pb-3 border-b border-white/10">
+          <CardTitle className="text-sm font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-primary" />
-            Risk Heatmap
+            Risk Orbs
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <Skeleton className="h-64 w-full" />
+        <CardContent className="p-6">
+          <Skeleton className="h-64 w-full rounded-xl" />
         </CardContent>
       </Card>
     );
@@ -72,109 +61,160 @@ export function RiskHeatmap() {
 
   if (!data) return null;
 
-  const getCell = (likelihood: number, impact: number) =>
-    data.cells.find((c) => c.likelihood === likelihood && c.impact === impact);
-
   return (
-    <Card data-testid="widget-risk-heatmap">
-      <CardHeader className="pb-3">
+    <Card className="glass-spatial border-white/20 elevate-3d-1 overflow-hidden" data-testid="widget-risk-heatmap">
+      <CardHeader className="pb-3 border-b border-white/10">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
+          <CardTitle className="text-sm font-bold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-primary" />
-            Risk Heatmap
+            Spatial Risk Plane
           </CardTitle>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className="text-xs bg-red-500/10 text-red-600 dark:text-red-400">
-              {data.criticalRisks} Critical
-            </Badge>
-            <Badge variant="outline" className="text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400">
-              {data.highRisks} High
-            </Badge>
-            <Badge variant="secondary" className="text-xs">
-              {data.totalRisks} Total
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Badge variant="outline" className="text-[10px] font-bold bg-white/5 border-white/10 tracking-tight">
+              {data.totalRisks} VECTORS
             </Badge>
           </div>
         </div>
       </CardHeader>
-      <CardContent data-testid="chart-risk-heatmap">
-        <div className="flex gap-2">
-          <div className="flex flex-col items-center justify-center mr-1">
-            <span className="text-xs text-muted-foreground writing-mode-vertical [writing-mode:vertical-lr] rotate-180 whitespace-nowrap">
-              Likelihood
-            </span>
-          </div>
-          <div className="flex-1">
-            <div className="grid grid-cols-5 gap-1">
-              {[5, 4, 3, 2, 1].map((likelihood) =>
-                [1, 2, 3, 4, 5].map((impact) => {
-                  const cell = getCell(likelihood, impact);
-                  const count = cell?.count || 0;
-                  const isSelected =
-                    selectedCell?.likelihood === likelihood && selectedCell?.impact === impact;
+      <CardContent className="p-6 relative bg-gradient-to-b from-transparent to-white/5">
+        {/* Background Grid Pattern */}
+        <div className="absolute inset-0 opacity-10 pointer-events-none" 
+             style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '24px 24px' }} />
 
-                  return (
-                    <button
-                      key={`${likelihood}-${impact}`}
-                      className={cn(
-                        "aspect-square rounded-md flex items-center justify-center text-xs font-semibold transition-all cursor-pointer border",
-                        getCellColor(likelihood, impact),
-                        getCellHoverColor(likelihood, impact),
-                        isSelected ? "ring-2 ring-foreground ring-offset-1 ring-offset-background" : "border-transparent",
-                        count > 0 ? "text-foreground" : "text-muted-foreground/50"
-                      )}
-                      onClick={() => {
-                        if (cell && cell.count > 0) {
-                          setSelectedCell(isSelected ? null : cell);
-                        }
-                      }}
-                      data-testid={`heatmap-cell-${likelihood}-${impact}`}
-                    >
-                      {count > 0 ? count : ""}
-                    </button>
-                  );
-                })
-              )}
-            </div>
-            <div className="flex justify-between mt-1">
-              {impactLabels.map((label) => (
-                <span key={label} className="text-[10px] text-muted-foreground flex-1 text-center truncate">
-                  {label}
-                </span>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground text-center mt-1">Impact</p>
+        <div className="relative h-64 w-full flex items-center justify-center">
+          {/* Axis Labels */}
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 -rotate-90 text-[9px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+            Likelihood
           </div>
-          <div className="flex flex-col justify-between py-0.5 ml-1">
-            {[...likelihoodLabels].reverse().map((label) => (
-              <span key={label} className="text-[10px] text-muted-foreground truncate max-w-[60px] text-right">
-                {label}
-              </span>
-            ))}
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[9px] font-bold tracking-widest text-muted-foreground/60 uppercase">
+            Impact
+          </div>
+
+          {/* Orbs Plane */}
+          <div className="w-full h-full max-w-sm max-h-[220px] relative">
+            {data.cells.filter(c => c.count > 0).map((cell) => {
+              const isSelected = selectedCell?.likelihood === cell.likelihood && selectedCell?.impact === cell.impact;
+              const riskLevel = cell.likelihood * cell.impact;
+              
+              // Position mapping (1-5 range to % position)
+              const left = ((cell.impact - 0.5) / 5) * 100;
+              const bottom = ((cell.likelihood - 0.5) / 5) * 100;
+              
+              const size = 32 + (cell.count * 4); // Slightly larger for better touch target (SC 2.5.8)
+              const elevationClass = riskLevel >= 16 ? "elevate-3d-3" : riskLevel >= 9 ? "elevate-3d-2" : "elevate-3d-1";
+              
+              const isHighRisk = riskLevel >= 16;
+              const isMediumRisk = riskLevel >= 9;
+              
+              return (
+                <button
+                  key={`${cell.likelihood}-${cell.impact}`}
+                  className={cn(
+                    "absolute flex items-center justify-center transition-all duration-500 elastic-hover z-10",
+                    isHighRisk ? "animate-pulse" : "",
+                    isSelected ? "ring-4 ring-white scale-125 z-20" : "hover:z-30 hover:scale-110"
+                  )}
+                  style={{ 
+                    left: `${left}%`, 
+                    bottom: `${bottom}%`, 
+                    width: `${size}px`, 
+                    height: `${size}px`,
+                    transform: 'translate(-50%, 50%)'
+                  }}
+                  onClick={() => setSelectedCell(isSelected ? null : cell)}
+                  aria-label={`${isHighRisk ? 'Critical' : isMediumRisk ? 'High' : 'Stable'} Risk: ${cell.count} vectors (Likelihood ${cell.likelihood}, Impact ${cell.impact})`}
+                  data-testid={`risk-orb-${cell.likelihood}-${cell.impact}`}
+                >
+                  <svg viewBox="0 0 100 100" className={cn("w-full h-full drop-shadow-xl transition-colors duration-500", 
+                    isHighRisk ? "fill-red-500/90" : isMediumRisk ? "fill-amber-500/90" : "fill-emerald-500/90"
+                  )}>
+                    <defs>
+                      <pattern id="pattern-stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(45)">
+                        <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(255,255,255,0.3)" strokeWidth="4" />
+                      </pattern>
+                      <pattern id="pattern-dots" patternUnits="userSpaceOnUse" width="8" height="8">
+                        <circle cx="2" cy="2" r="1.5" fill="rgba(255,255,255,0.2)" />
+                      </pattern>
+                    </defs>
+                    {isHighRisk ? (
+                      <>
+                        <path d="M50 5 L95 90 L5 90 Z" />
+                        <path d="M50 5 L95 90 L5 90 Z" fill="url(#pattern-stripes)" />
+                      </>
+                    ) : isMediumRisk ? (
+                      <>
+                        <path d="M50 5 L95 50 L50 95 L5 50 Z" />
+                        <path d="M50 5 L95 50 L50 95 L5 50 Z" fill="url(#pattern-dots)" />
+                      </>
+                    ) : (
+                      <circle cx="50" cy="50" r="45" />
+                    )}
+                  </svg>
+
+                  <span className="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white drop-shadow-md pb-1">
+                    {cell.count}
+                  </span>
+                  
+                  <div className={cn("absolute inset-0 blur-[12px] opacity-40 -z-10", 
+                    isHighRisk ? "bg-red-500 animate-pulse" : isMediumRisk ? "bg-amber-500" : "bg-emerald-500"
+                  )} />
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {selectedCell && selectedCell.risks.length > 0 && (
-          <div className="mt-3 p-3 rounded-lg border bg-muted/30 space-y-2" data-testid="heatmap-details">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium">
-                L{selectedCell.likelihood} / I{selectedCell.impact} - {selectedCell.count} Risk{selectedCell.count > 1 ? "s" : ""}
-              </span>
-              <button
-                onClick={() => setSelectedCell(null)}
-                className="p-0.5 rounded hover:bg-muted"
-                data-testid="button-close-heatmap-details"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
-            {selectedCell.risks.map((risk) => (
-              <div key={risk.id} className="flex items-center gap-2 text-xs">
-                <Badge variant="outline" className="text-[10px] shrink-0">{risk.category}</Badge>
-                <span className="truncate">{risk.title}</span>
+        <div className={cn(
+          "mt-4 transition-all duration-300 overflow-hidden",
+          selectedCell ? "max-h-60 opacity-100" : "max-h-0 opacity-0"
+        )}>
+          {selectedCell && (
+            <div className="p-4 rounded-xl glass-spatial border-white/20 space-y-3 elevate-3d-1">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <div className="flex items-center gap-2">
+                  <div className={cn("h-3 w-3 rounded-full", getOrbColor(selectedCell.likelihood, selectedCell.impact).split(' ')[0].replace('from-', 'bg-'))} />
+                  <span className="text-xs font-bold uppercase tracking-tight">
+                    Vector Analysis: L{selectedCell.likelihood} / I{selectedCell.impact}
+                  </span>
+                </div>
+                <button onClick={() => setSelectedCell(null)} className="p-1 hover:bg-white/10 rounded-full transition-colors">
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-            ))}
-          </div>
-        )}
+              <div className="grid gap-2">
+                {selectedCell.risks.map((risk) => (
+                  <div key={risk.id} className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/5 hover:border-white/10 transition-colors group">
+                    <div className="flex items-start gap-2 flex-1 min-w-0">
+                      <Info className="w-3 h-3 text-primary shrink-0 mt-0.5 opacity-40 group-hover:opacity-100 transition-opacity" />
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="text-[11px] font-bold text-foreground truncate">
+                          {risk.title}
+                        </span>
+                        <span className="text-[9px] font-medium text-muted-foreground/70 uppercase tracking-widest">
+                          {risk.category}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <button 
+                      className="ml-2 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 hover:bg-primary/20 text-primary transition-all active:scale-95 border border-primary/20"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.dispatchEvent(new CustomEvent('halogate:trigger-drafting', { 
+                          detail: { riskId: risk.id, title: risk.title, category: risk.category } 
+                        }));
+                      }}
+                      aria-label={`Draft policy for ${risk.title}`}
+                    >
+                      <span className="text-[9px] font-black uppercase tracking-tighter">Draft Policy</span>
+                      <ArrowRight className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

@@ -89,7 +89,7 @@ export type ComplianceControl = typeof complianceControls.$inferSelect;
 // Audit Logs
 export const auditLogs = pgTable("audit_logs", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => crypto.randomUUID()),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id"),
   userId: varchar("user_id", { length: 255 }),
   userName: varchar("user_name", { length: 255 }),
   action: varchar("action", { length: 100 }).notNull(),
@@ -892,7 +892,7 @@ export const datasetTracking = pgTable("dataset_tracking", {
   datasetType: text("dataset_type"), // e.g., "certification", "evidence", "document", "license"
   ownerEmail: varchar("owner_email", { length: 255 }).notNull(),
   ownerName: text("owner_name"),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id"),
   expirationDate: timestamp("expiration_date").notNull(),
   notificationSentAt: timestamp("notification_sent_at"),
   status: varchar("status", { length: 50 }).default("active"), // "active", "expired", "renewed", "archived"

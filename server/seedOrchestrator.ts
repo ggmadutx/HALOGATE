@@ -1,3 +1,4 @@
+import { seedHalogateCoreOrg } from "./seeds/halogateCoreOrgSeed";
 import { seedProtocolSecurityData } from "./seeds/seedProtocolSecurity";
 import { seedAuditorWorkspaceData } from "./seeds/seedAuditorWorkspace";
 import { seedWorkflowDefinitions } from "./automation/workflowOrchestration";
@@ -140,6 +141,7 @@ export async function runAllSeeds(): Promise<void> {
     await seedManager.initialize();
 
     const batch1: SeedTask[] = [
+      { name: "HalogateCoreOrg", fn: seedHalogateCoreOrg },
       { name: "ProtocolSecurity", fn: seedProtocolSecurityData },
       { name: "WorkflowDefinitions", fn: seedWorkflowDefinitions },
       { name: "PublicLandingPage", fn: seedPublicLandingPage },
@@ -176,6 +178,7 @@ export async function runAllSeeds(): Promise<void> {
     ];
     
     const batch7: SeedTask[] = [
+      { name: "AdminStaff", fn: seedHalogateAdminStaff },
       { name: "AdminPortal", fn: seedAdminPortalData },
       { name: "PartnerPortal", fn: seedPartnerPortalData },
       { name: "ResellerPortal", fn: seedResellerPortal },
@@ -185,7 +188,6 @@ export async function runAllSeeds(): Promise<void> {
       { name: "AdminTenants", fn: seedHalogateAdminTenants },
       { name: "AdminSales", fn: seedHalogateAdminSales },
       { name: "AdminOperations", fn: seedHalogateAdminOperations },
-      { name: "AdminStaff", fn: seedHalogateAdminStaff },
     ];
     
     const batch9: SeedTask[] = [

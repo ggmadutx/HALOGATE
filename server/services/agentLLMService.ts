@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "../logger";
+import { modelArmorService } from "./modelArmorService";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
@@ -180,17 +181,23 @@ Respond with a JSON array where each element has:
 
 Return ONLY the JSON array, no other text.`;
 
+    // SecOps: Armor the prompt before sending it to the LLM
+    const armoredPrompt = await modelArmorService.redactPrompt(userPrompt);
+
     const response = await anthropic.messages.create({
       model: MODEL,
       max_tokens: MAX_TOKENS,
       system: AGENT_SYSTEM_PROMPTS[request.agentType],
-      messages: [{ role: "user", content: userPrompt }],
+      messages: [{ role: "user", content: armoredPrompt }],
     });
 
-    const text = response.content
+    let text = response.content
       .filter((b) => b.type === "text")
       .map((b) => (b as { type: "text"; text: string }).text)
       .join("");
+
+    // SecOps: Rehydrate the response by restoring redacted values
+    text = await modelArmorService.rehydrateResponse(text);
 
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (!jsonMatch) {

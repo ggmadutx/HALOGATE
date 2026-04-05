@@ -79,6 +79,8 @@ import { isSidebarGroupRelevant, CUSTOMER_ARCHETYPES } from "@/lib/customerArche
 import { JourneyProgressCompact } from "@/components/journey/JourneyProgress";
 import { ArchetypeSelectorDialog } from "@/components/dashboard/ArchetypeSelector";
 import { Eye, EyeOff } from "lucide-react";
+import { SecurityHeartbeat } from "./SecurityHeartbeat";
+
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -729,7 +731,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
         </ScrollArea>
       </SidebarContent>
 
-      <SidebarFooter className="border-t p-2">
+      <SidebarFooter className="border-t p-2 space-y-2">
+        <SecurityHeartbeat isCollapsed={isCollapsed} />
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

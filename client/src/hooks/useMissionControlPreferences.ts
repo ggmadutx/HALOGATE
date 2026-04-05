@@ -32,6 +32,8 @@ export interface MissionControlPreferences {
   activeLayoutView?: string;
   pinnedWidgets?: string[];
   dismissedAlerts?: string[];
+  reducedMotion?: boolean;
+  highContrast?: boolean;
 }
 
 interface UserPreferences {
@@ -58,6 +60,8 @@ const defaultPreferences: MissionControlPreferences = {
   quickStartTasks: {},
   expandedDomains: [],
   recentSearches: [],
+  reducedMotion: false,
+  highContrast: false,
 };
 
 function getLocalPreferences(): MissionControlPreferences {
@@ -360,6 +364,14 @@ export function useMissionControlPreferences() {
     }
   }, [isAuthenticated, isPreferencesLoaded, updatePreferencesMutation]);
 
+  // Toggle accessibility preference
+  const toggleAccessibilityPreference = useCallback((key: 'reducedMotion' | 'highContrast') => {
+    updatePreferences((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  }, [updatePreferences]);
+
   return {
     preferences,
     updatePreferences,
@@ -377,6 +389,7 @@ export function useMissionControlPreferences() {
     deleteCustomLayout,
     setActiveLayoutView,
     togglePinnedWidget,
+    toggleAccessibilityPreference,
     resetPreferences,
   };
 }

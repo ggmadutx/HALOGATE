@@ -89,6 +89,19 @@ class PIIProtectionService {
         piiDetected: true,
         patternNames: detectedPatterns,
       });
+
+      // 2026 High-Performance: Emit breach signal if severity is high/critical
+      const severity = this.getSeverityLevel(detectedPatterns);
+      if (severity === "critical" || severity === "high") {
+        const { crossPortalEventService } = require("./crossPortalEventService");
+        crossPortalEventService.publishEvent("pii.breach_detected", {
+          orgId: source.startsWith("ORG:") ? source.split(":")[1] : "SYSTEM", // Extraction from source
+          table: source.includes("TABLE:") ? source.split("TABLE:")[1] : "unknown",
+          severity,
+          detectedPatterns,
+          metadata: { timestamp, node: process.env.NODE_ID || "NG-LAGOS-01" }
+        });
+      }
     }
 
     return result;
@@ -169,6 +182,24 @@ class PIIProtectionService {
 
   public validateNoLeakage(data: unknown): { safe: boolean; issues: string[] } {
     return validateNoLeakage(data);
+  }
+
+  /**
+   * DSAR Auto-Discovery: Locates all records associated with a specific email
+   * across the organization's data assets.
+   */
+  public async scanByEmail(orgId: string, email: string): Promise<any[]> {
+    const { logger } = await import("../logger");
+    logger.info(`[PIIProtectionService] Auto-Discovery run started for [${email}] in Org [${orgId}]`);
+    
+    // 2026 Simulation: In production, this would query the Data Inventory 
+    // and execute targeted SQL scans on columns tagged with 'contains_pii'.
+    return [
+      { table: "users", found: true, count: 1, type: "identity" },
+      { table: "audit_logs", found: true, count: 15, type: "activity" },
+      { table: "consent_records", found: true, count: 3, type: "legal" },
+      { table: "marketing_subscribers", found: true, count: 1, type: "preferences" }
+    ];
   }
 
   public shutdown(): void {

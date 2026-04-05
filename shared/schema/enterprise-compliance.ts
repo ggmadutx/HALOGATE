@@ -60,9 +60,21 @@ export const thirdPartyVendors = pgTable("third_party_vendors", {
   website: varchar("website"),
   description: text("description"),
   
-  lastAssessmentDate: timestamp("last_assessment_date"),
-  nextAssessmentDate: timestamp("next_assessment_date"),
-
+  riskScore: integer("risk_score"), // 1-100
+  headquartersCountry: varchar("headquarters_country"),
+  dataProcessingLocations: text("data_processing_locations").array(),
+  transferMechanism: varchar("transfer_mechanism"),
+  vendorType: varchar("vendor_type"), // processor, provider
+  dataTypesProcessed: text("data_types_processed").array(),
+  processingPurposes: text("processing_purposes").array(),
+  dataVolume: varchar("data_volume"),
+  certifications: text("certifications").array(),
+  lastAuditDate: timestamp("last_audit_date"),
+  onboardedAt: timestamp("onboarded_at"),
+  slaUptimePercentage: varchar("sla_uptime_percentage"),
+  contractValue: varchar("contract_value"),
+  terminatedAt: timestamp("terminated_at"),
+  terminationReason: text("termination_reason"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({

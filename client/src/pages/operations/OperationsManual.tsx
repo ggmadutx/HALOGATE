@@ -506,7 +506,6 @@ const runbooks: Runbook[] = [
  description: "Monitor the event-driven architecture and troubleshoot synchronization issues",
  lastUpdated: "2025-12-28",
  steps: [
- { step: 1, action: "Review console logs for event emissions: [PlatformEvent] prefix" },
  { step: 2, action: "Check health score calculations via [HealthCalculator] logs" },
  { step: 3, action: "Verify notifications created via [NotificationBridge] logs" },
  { step: 4, action: "Monitor activity logging via [ActivityLogger] entries" },

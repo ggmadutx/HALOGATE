@@ -14,8 +14,36 @@ import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 import { sendSuccess, sendError } from "../services/responseHelpers";
 import { logger } from "../logger";
+import { RemediationAgent } from "../services/remediationAgent";
 
 const router = Router();
+
+/**
+ * Trigger autonomous remediation for a specific gap
+ */
+router.post("/remediate/:dbId", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  try {
+    const orgProfileId = getOrgProfileId(req);
+    if (!orgProfileId) return sendError(res, "Organization context required", 403);
+
+    const controlDbId = req.params.dbId;
+    const userId = (req as any).user?.id;
+
+    const result = await RemediationAgent.proposeRemediation(controlDbId, orgProfileId, userId);
+
+    if (!result) {
+      return sendError(res, "Remediation agent failed to generate a plan.", 500);
+    }
+
+    return sendSuccess(res, {
+      message: "Remediation plan generated successfully.",
+      ...result
+    });
+  } catch (error: any) {
+    logger.error(`[GapRemediation] Error: ${error.message}`);
+    return sendError(res, error.message || "Failed to trigger remediation");
+  }
+}));
 
 function getOrgProfileId(req: Request): string | null {
   return (req as any).user?.claims?.metadata?.orgProfileId

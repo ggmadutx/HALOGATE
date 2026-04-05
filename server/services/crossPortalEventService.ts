@@ -13,7 +13,11 @@ import { type CrossBorderSignal } from "@shared/schema/interconnect";
 import type { Response } from "express";
 import { logger } from "../logger";
 import { processComplianceSignal } from "../events/complianceSignals";
-import { type CrossBorderSignal } from "@shared/schema/interconnect";
+import { intentAuditorAgent } from "./intentAuditorAgent";
+import { triageSupervisorAgent } from "./triageSupervisorAgent";
+import { forensicLedgerService } from "./forensicLedgerService";
+import { sovereigntyPulseAgent } from "./sovereigntyPulseAgent";
+import { secopsAgent } from "./secopsAgent";
 
 type EventTopic = 
   | "org.created" | "org.updated" | "org.provisioned" | "org.suspended" | "org.deleted"
@@ -27,9 +31,21 @@ type EventTopic =
   | "customer.activity" | "customer.churn_risk_changed" | "customer.alert_triggered"
   | "compliance.cross_border_signal"
   | "remediation.plan_activated"
+  | "remediation.task_completed"
   | "evidence.harvested"
+  | "evidence.collected"
   | "regulatory.alert_published"
-  | "sentinel.impact_detected";
+  | "sentinel.impact_detected"
+  | "predictive.impact_calculation"
+  | "security.penetration_audit_result"
+  | "prospect.compliance_forecast"
+  | "incident.security_alert"
+  | "pii.breach_detected"
+  | "evidence.uploaded"
+  | "compliance.global_state_reflected"
+  | "reseller.tenant_status_red"
+  | "governance.incident_escalated"
+  | "dsar.report_generated";
 
 interface SSEClient {
   id: string;
@@ -54,6 +70,32 @@ class CrossPortalEventService {
       causationId?: string;
     } = {}
   ): Promise<PlatformEvent> {
+    const agentId = options.sourceUserId?.startsWith("AGENT:") 
+      ? options.sourceUserId.replace("AGENT:", "") 
+      : "system";
+
+    // [SecOps: Intent Auditor] Verify behavioral zero trust before processing
+    const isAuthorized = await intentAuditorAgent.verifyIntent(agentId, topic, payload);
+    if (!isAuthorized) {
+      throw new Error(`Unauthorized agentic intent detected for topic: ${topic}`);
+    }
+
+    // [SecOps: Triage Layer] Classify signal and suppress noise
+    const triage = await triageSupervisorAgent.triageSignal(topic, payload);
+    if (triage.isNoise) {
+      logger.info(`[CrossPortalEventService] Suppressing signal marked as NOISE: ${topic}`);
+    }
+
+    // [SecOps: Sovereignty Pulse] Enforce data residency (NDPA/GDPR)
+    if (options.sourceOrgId) {
+      // In production, we'd fetch the org profile to determine jurisdiction
+      const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({ headquartersCountry: "NG" }); 
+      const isCompliant = await sovereigntyPulseAgent.verifySovereignty(options.sourceOrgId, jurisdiction, process.env.COMPUTE_NODE_ID || "US-EAST-01");
+      if (!isCompliant) {
+        throw new Error(`Data residency violation: Cannot process [${jurisdiction}] data on current node.`);
+      }
+    }
+
     const eventData: InsertPlatformEvent = {
       topic: topic as InsertPlatformEvent["topic"],
       payload,
@@ -75,6 +117,14 @@ class CrossPortalEventService {
       .set({ status: "completed", processedAt: new Date() })
       .where(eq(platformEvents.id, event.id));
 
+    // [SecOps: Forensic Time-Traveler] Log every agentic decision immutably
+    await forensicLedgerService.logAgentDecision(
+      agentId,
+      `PUBLISH:${topic}`,
+      { payload, triage, sourcePortal: options.sourcePortal },
+      options.sourceOrgId
+    );
+
     return event;
   }
 
@@ -89,6 +139,46 @@ class CrossPortalEventService {
       sourcePortal: "compliance-engine",
       sourceOrgId: signal.orgProfileId,
     });
+  }
+
+  /**
+   * 2026 Standardized State Change: Captures before/after snapshots for every capability.
+   * Essential for the Forensic Ledger and Predictive UI.
+   */
+  async emitStateChange(
+    topic: EventTopic,
+    before: any,
+    after: any,
+    options: {
+      orgId: string;
+      userId: string;
+      portal: string;
+      intentContext?: string;
+    }
+  ): Promise<PlatformEvent> {
+    logger.info(`[StateChange] ${topic} for Org [${options.orgId}]. Intent: ${options.intentContext}`);
+
+    return this.publishEvent(topic, {
+      before,
+      after,
+      intentContext: options.intentContext || "standard_operation",
+      diff: this.calculatePayloadDiff(before, after)
+    }, {
+      sourceOrgId: options.orgId,
+      sourceUserId: options.userId,
+      sourcePortal: options.portal
+    });
+  }
+
+  private calculatePayloadDiff(before: any, after: any): any {
+    if (!before || !after) return {};
+    const diff: any = {};
+    for (const key of Object.keys(after)) {
+      if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+        diff[key] = { from: before[key], to: after[key] };
+      }
+    }
+    return diff;
   }
 
   private async notifySubscribers(event: PlatformEvent): Promise<void> {

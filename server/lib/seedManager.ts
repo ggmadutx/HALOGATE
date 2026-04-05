@@ -7,7 +7,7 @@ const seedLogger = logger.child({ service: "SeedManager" });
 
 export interface SeedTask {
   name: string;
-  fn: () => Promise<void> | void;
+  fn: () => Promise<any> | any;
   batchName?: string;
   version?: string;
 }

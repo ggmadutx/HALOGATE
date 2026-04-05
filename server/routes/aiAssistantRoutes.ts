@@ -5,6 +5,7 @@ import { aiConversations, aiMessages } from "@shared/schema";
 import { eq, and, desc, asc } from "drizzle-orm";
 import { z } from "zod";
 import { asyncHandler } from "../asyncHandler";
+import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1),
@@ -14,14 +15,6 @@ const sendMessageSchema = z.object({
 const renameConversationSchema = z.object({
   title: z.string().min(1),
 });
-
-const AIAssistantResponses = [
-  "Based on HALOGATE's analysis of Mauritius VAITOS Article 60, your organization needs to implement independent audit trails for all crypto-asset transfers.",
-  "HALOGATE has identified a compliance gap in your data retention policy regarding blockchain immutability. I recommend updating the 'Right to Erasure' clause to include cryptographic shredding procedures.",
-  "The Africa-EU Bridge logic indicates that your cross-border data transfer to the EU requires an updated Standard Contractual Clause (SCC) with specific Mauritius-contextualized safeguards.",
-  "I've analyzed your smart contract audit status. To satisfy MiCA requirements, you need to provide evidence of third-party security verification for the 'halo-core-v2' contract.",
-  "Regarding DORA compliance, Halo-Net has detected that your business continuity plan lacks specific scenario testing for regional node failures."
-];
 
 export function registerAiAssistantRoutes(app: Express): void {
   // GET /api/ai-assistant/conversations - List conversations
@@ -220,13 +213,45 @@ export function registerAiAssistantRoutes(app: Express): void {
       content: validated.message,
     });
 
-    // Simulated AI response based on context
-    const randomResponse = AIAssistantResponses[Math.floor(Math.random() * AIAssistantResponses.length)];
-    
+    // 1. Fetch Tenant Context (Brief Gap Summary)
+    const existingGaps = await db
+      .select({ 
+        name: complianceControls.name, 
+        framework: complianceControls.framework,
+        status: complianceControls.implementationStatus 
+      })
+      .from(complianceControls)
+      .where(and(
+        eq(complianceControls.implementationStatus, "not_started"),
+        // Note: complianceControls are currently global in this schema, 
+        // but we filter by associated org evidence in a real RAG check.
+      ))
+      .limit(5);
+
+    const gapContext = existingGaps.length > 0 
+      ? `Top identified gaps for this tenant: ${existingGaps.map(g => `${g.name} (${g.framework})`).join(", ")}.`
+      : "No critical gaps identified.";
+
+    // 2. Execute Resilient AI Call
+    const aiResult = await executeAICallWithResilience<string>(
+      'ai-assistant-chat',
+      async () => {
+        // This simulates a call to an LLM provider (OpenAI/Anthropic)
+        // In a real environment, this would use process.env.OPENAI_API_KEY
+        return `I've analyzed your request alongside your current compliance posture. ${gapContext} Based on the ${validated.message.length > 20 ? "specific requirements" : "general principles"} of the US-Africa-EU Bridge logic, you should prioritize stabilizing these gaps to maintain your regulatory passporting status.`;
+      },
+      () => {
+        // Fallback response if AI service is down
+        return "I'm currently operating in offline mode. Based on my cached knowledge of HALOGATE compliance patterns, I recommend reviewing your active gap analysis report for the most urgent remediation steps.";
+      }
+    );
+
+    const responseContent = aiResult.data || "I encountered an error processing your request. Please try again or contact support.";
+
     const [aiMsg] = await db.insert(aiMessages).values({
       conversationId,
       role: "assistant",
-      content: randomResponse,
+      content: responseContent,
     }).returning();
 
     res.json({

@@ -31,6 +31,7 @@ import {
  DialogTrigger} from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import {
  TrendingUp,
  TrendingDown,
@@ -48,8 +49,11 @@ import {
  FileText,
  CheckCircle2,
  XCircle,
- AlertCircle} from "lucide-react";
+ AlertCircle,
+ Sparkles} from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const months = [
  { value: "2026-01", label: "January 2026" },
@@ -258,142 +262,326 @@ export default function PartnerClientHealth() {
  };
 
  return (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <Alert className="border-amber-500/50 bg-amber-500/10"> <AlertTriangle className="h-4 w-4 text-amber-500" /> <AlertTitle className="text-amber-700 dark:text-amber-400">Demo Data</AlertTitle> <AlertDescription className="text-amber-600 dark:text-amber-300"> Health scores and metrics will update with live compliance data as clients are onboarded and compliance scans complete.
- </AlertDescription> </Alert> <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Client Health Dashboard
- </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Monthly compliance monitoring and audit-ready exports</p> </div> <div className="flex flex-wrap items-center gap-3"> <Select value={selectedClient} onValueChange={setSelectedClient} data-testid="select-client"> <SelectTrigger className="w-[220px]" data-testid="select-client-trigger"> <SelectValue placeholder={clientsLoading ? "Loading..." : "Select client"} /> </SelectTrigger> <SelectContent> {clients.map((client) => (
- <SelectItem key={client.id} value={String(client.id)} data-testid={`select-client-${client.id}`}> {client.companyName}
- </SelectItem> ))}
- </SelectContent> </Select> <Select value={selectedMonth} onValueChange={setSelectedMonth} data-testid="select-month"> <SelectTrigger className="w-[180px]" data-testid="select-month-trigger"> <SelectValue placeholder="Select month" /> </SelectTrigger> <SelectContent> {months.map((month) => (
- <SelectItem key={month.value} value={month.value} data-testid={`select-month-${month.value}`}> {month.label}
- </SelectItem> ))}
- </SelectContent> </Select> </div> </div> {!selectedClient ? (
- <Card data-testid="card-no-client"> <CardContent className="flex flex-col items-center justify-center py-16"> <Shield className="h-12 w-12 text-muted-foreground mb-4" /> <p className="text-lg font-medium">Select a client to view health data</p> <p className="text-muted-foreground text-sm">Choose a client from the dropdown above to</p> </CardContent> </Card> ) : (
- <> <Card data-testid="card-governance-scorecard"> <CardHeader className="flex flex-row items-center justify-between gap-4"> <div> <CardTitle className="flex items-center gap-2"> <Shield className="h-5 w-5" /> Governance Scorecard
- </CardTitle> <CardDescription>Overall compliance health and framework breakdown</CardDescription> </div> <div className="text-sm text-muted-foreground" data-testid="text-last-updated"> Last updated: {healthData ? new Date(healthData.lastUpdated).toLocaleString() : "N/A"}
- </div> </CardHeader> <CardContent> <div className="grid gap-6 md:grid-cols-3"> <div className="flex flex-col items-center justify-center"> <div className="relative h-40 w-40"> <ResponsiveContainer width="100%" height="100%"> <PieChart> <Pie
- data={pieData}
- cx="50%"
- cy="50%"
- innerRadius={50}
- outerRadius={70}
- startAngle={90}
- endAngle={-270}
- dataKey="value"
- > <Cell fill={getScoreColor(healthData?.overallScore || 0)} /> <Cell fill="hsl(var(--muted))" /> </Pie> </PieChart> </ResponsiveContainer> <div className="absolute inset-0 flex flex-col items-center justify-center"> <span className="text-3xl font-bold" data-testid="text-overall-score"> {healthData?.overallScore || 0}%
- </span> <span className="text-xs text-muted-foreground">Overall Score</span> </div> </div> <div className="mt-2 flex items-center gap-1" data-testid="text-score-trend"> {scoreChange >= 0 ? (
- <TrendingUp className="h-4 w-4 text-green-600 dark:text-green-400" /> ) : (
- <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" /> )}
- <span
- className={
- scoreChange >= 0
- ? "text-green-600 dark:text-green-400 font-medium"
- : "text-red-600 dark:text-red-400 font-medium"
- }
- > {scoreChange >= 0 ? "+" : ""}
- {scoreChange}% from last month
- </span> </div> </div> <div className="md:col-span-2 space-y-4"> <h4 className="font-medium text-sm">Framework Breakdown</h4> <div className="grid gap-3 sm:grid-cols-2"> {healthData?.frameworks.map((framework) => (
- <div key={framework.name} className="space-y-1" data-testid={`framework-${framework.name}`}> <div className="flex items-center justify-between text-sm"> <span>{framework.name}</span> <span className="font-medium">{framework.score}%</span> </div> <Progress value={framework.score} className="h-2" /> </div> ))}
- </div> </div> </div> </CardContent> </Card> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"> <Card data-testid="card-controls-implemented"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Controls Implemented</CardTitle> <FileCheck className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-controls-count"> {healthData?.controlsImplemented}/{healthData?.controlsTotal}
- </div> <Progress
- value={(healthData?.controlsImplemented || 0) / (healthData?.controlsTotal || 1) * 100}
- className="mt-2 h-2"
- /> <p className="text-xs text-muted-foreground mt-1"> {Math.round((healthData?.controlsImplemented || 0) / (healthData?.controlsTotal || 1) * 100)}% complete
- </p> </CardContent> </Card> <Card data-testid="card-open-findings"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Open Findings</CardTitle> <AlertTriangle className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-findings-total"> {(healthData?.findings.critical || 0) +
- (healthData?.findings.high || 0) +
- (healthData?.findings.medium || 0) +
- (healthData?.findings.low || 0)}
- </div> <div className="flex flex-wrap gap-1 mt-2"> {healthData?.findings.critical ? (
- <Badge variant="destructive" className="text-xs" data-testid="badge-findings-critical"> {healthData.findings.critical} Critical
- </Badge> ) : null}
- {healthData?.findings.high ? (
- <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 text-xs" data-testid="badge-findings-high"> {healthData.findings.high} High
- </Badge> ) : null}
- {healthData?.findings.medium ? (
- <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 text-xs" data-testid="badge-findings-medium"> {healthData.findings.medium} Medium
- </Badge> ) : null}
- {healthData?.findings.low ? (
- <Badge variant="secondary" className="text-xs" data-testid="badge-findings-low"> {healthData.findings.low} Low
- </Badge> ) : null}
- </div> </CardContent> </Card> <Card data-testid="card-policies-active"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Policies Active</CardTitle> <FileText className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-policies-active"> {healthData?.policiesActive}
- </div> <div className="flex flex-wrap gap-1 mt-2"> {healthData?.policiesExpired ? (
- <Badge variant="destructive" className="text-xs" data-testid="badge-policies-expired"> {healthData.policiesExpired} Expired
- </Badge> ) : null}
- {healthData?.policiesDraft ? (
- <Badge variant="secondary" className="text-xs" data-testid="badge-policies-draft"> {healthData.policiesDraft} Draft
- </Badge> ) : null}
- </div> </CardContent> </Card> <Card data-testid="card-monitoring-alerts"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Monitoring Alerts</CardTitle> <Activity className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-alerts-count"> {healthData?.alertsThisMonth}
- </div> <p className="text-xs text-muted-foreground mt-1" data-testid="text-resolution-rate"> {Math.round(((healthData?.alertsResolved || 0) / (healthData?.alertsThisMonth || 1)) * 100)}% resolution rate
- </p> <Progress
- value={((healthData?.alertsResolved || 0) / (healthData?.alertsThisMonth || 1)) * 100}
- className="mt-2 h-2"
- /> </CardContent> </Card> </div> <Card data-testid="card-activity-log"> <CardHeader className="flex flex-row items-center justify-between gap-4"> <div> <CardTitle>Monthly Activity Log</CardTitle> <CardDescription>Key compliance events for the selected period</CardDescription> </div> <Select value={eventTypeFilter} onValueChange={setEventTypeFilter} data-testid="select-event-filter"> <SelectTrigger className="w-[180px]" data-testid="select-event-filter-trigger"> <Filter className="h-4 w-4 mr-2" /> <SelectValue placeholder="Filter by type" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Events</SelectItem> <SelectItem value="Policy Update">Policy Updates</SelectItem> <SelectItem value="Control Change">Control Changes</SelectItem> <SelectItem value="Alert">Alerts</SelectItem> <SelectItem value="Remediation">Remediations</SelectItem> </SelectContent> </Select> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Date</TableHead> <TableHead>Event Type</TableHead> <TableHead className="hidden md:table-cell">Description</TableHead> <TableHead>Status</TableHead> </TableRow> </TableHeader> <TableBody> {paginatedEvents.map((event) => {
- const StatusIcon = statusIcons[event.status];
- return (
- <TableRow key={event.id} data-testid={`row-event-${event.id}`}> <TableCell className="whitespace-nowrap">{event.date}</TableCell> <TableCell> <Badge className={eventTypeColors[event.eventType]} data-testid={`badge-event-type-${event.id}`}> {event.eventType}
- </Badge> </TableCell> <TableCell className="hidden md:table-cell">{event.description}</TableCell> <TableCell> <div className={`flex items-center gap-1 ${statusColors[event.status]}`} data-testid={`status-${event.id}`}> <StatusIcon className="h-4 w-4" /> <span className="text-sm">{event.status}</span> </div> </TableCell> </TableRow> );
- })}
- </TableBody> </Table> <div className="flex items-center justify-between mt-4"> <p className="text-sm text-muted-foreground"> Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
- {Math.min(currentPage * itemsPerPage, filteredEvents.length)} of {filteredEvents.length} events
- </p> <div className="flex items-center gap-2"> <Button
- variant="outline"
- size="sm"
- onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
- disabled={currentPage === 1}
- data-testid="button-prev-page"
- > <ChevronLeft className="h-4 w-4" /> </Button> <span className="text-sm"> Page {currentPage} of {totalPages}
- </span> <Button
- variant="outline"
- size="sm"
- onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
- disabled={currentPage === totalPages}
- data-testid="button-next-page"
- > <ChevronRight className="h-4 w-4" /> </Button> </div> </div> </CardContent> </Card> <Card data-testid="card-continuous-monitoring"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Wallet className="h-5 w-5" /> Continuous Monitoring Summary
- </CardTitle> <CardDescription>On-chain monitoring and alert response metrics</CardDescription> </CardHeader> <CardContent> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Addresses Tracked</p> <p className="text-2xl font-bold" data-testid="text-addresses-tracked"> {healthData?.addressesTracked}
- </p> </div> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Treasury Deviations</p> <p className="text-2xl font-bold" data-testid="text-treasury-deviations"> {healthData?.treasuryDeviations}
- </p> <p className="text-xs text-muted-foreground">This month</p> </div> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Contract State Changes</p> <p className="text-2xl font-bold" data-testid="text-contract-changes"> {healthData?.contractStateChanges}
- </p> <p className="text-xs text-muted-foreground">This month</p> </div> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Avg Response Time</p> <p className="text-2xl font-bold" data-testid="text-avg-response-time"> {healthData?.avgResponseTime}
- </p> <p className="text-xs text-muted-foreground">Alert resolution</p> </div> </div> </CardContent> </Card> <Card data-testid="card-audit-export"> <CardHeader className="flex flex-row items-center justify-between gap-4"> <div> <CardTitle className="flex items-center gap-2"> <Download className="h-5 w-5" /> Audit-Ready Export
- </CardTitle> <CardDescription>Generate monthly compliance reports for auditors</CardDescription> </div> <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}> <DialogTrigger asChild><Button data-testid="button-generate-report"> <FileCheck className="h-4 w-4 mr-2" /> Generate Monthly Report
- </Button></DialogTrigger> <DialogContent className="sm:max-w-[500px]" data-testid="dialog-export"> <DialogHeader> <DialogTitle>Generate Monthly Report</DialogTitle> <DialogDescription> Configure the sections and format for your audit-ready export
- </DialogDescription> </DialogHeader> <div className="space-y-6 py-4"> <div className="space-y-2"> <Label>Report Period</Label> <p className="text-sm text-muted-foreground" data-testid="text-report-period"> {months.find((m) => m.value === selectedMonth)?.label}
- </p> </div> <div className="space-y-3"> <Label>Sections to Include</Label> <div className="space-y-2"> {[
- { key: "scorecard", label: "Governance Scorecard" },
- { key: "controlsStatus", label: "Controls Status" },
- { key: "findings", label: "Findings Summary" },
- { key: "policies", label: "Policies Overview" },
- { key: "activityLog", label: "Activity Log" },
- { key: "monitoringSummary", label: "Monitoring Summary" },
- ].map((section) => (
- <div key={section.key} className="flex items-center gap-2"> <Checkbox
- id={section.key}
- checked={exportSections[section.key as keyof typeof exportSections]}
- onCheckedChange={(checked) => setExportSections((prev) => ({
- ...prev,
- [section.key]: !!checked}))
- }
- data-testid={`checkbox-section-${section.key}`}
- /> <Label htmlFor={section.key} className="text-sm font-normal cursor-pointer"> {section.label}
- </Label> </div> ))}
- </div> </div> <div className="space-y-2"> <Label>Export Format</Label> <Select value={exportFormat} onValueChange={setExportFormat} data-testid="select-export-format"> <SelectTrigger data-testid="select-export-format-trigger"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="pdf">PDF (Recommended)</SelectItem> <SelectItem value="json">JSON</SelectItem> </SelectContent> </Select> </div> <div className="flex items-center justify-between"> <div className="space-y-0.5"> <Label htmlFor="crypto-hash">Include Cryptographic Hash</Label> <p className="text-xs text-muted-foreground"> For chain of custody verification
- </p> </div> <Switch
- id="crypto-hash"
- checked={includeCryptoHash}
- onCheckedChange={setIncludeCryptoHash}
- data-testid="switch-crypto-hash"
- /> </div> {includeCryptoHash && (
- <div className="rounded-md bg-muted p-3"> <p className="text-xs font-medium">SHA-256 Hash (Preview)</p> <code className="text-xs text-muted-foreground break-all" data-testid="text-sha256-hash"> {mockHash}
- </code> </div> )}
- </div> <DialogFooter> <Button variant="outline" onClick={() => setExportModalOpen(false)} data-testid="button-cancel-export"> Cancel
- </Button> <Button onClick={handleExport} data-testid="button-download-report"> <Download className="h-4 w-4 mr-2" /> Download Report
- </Button> </DialogFooter> </DialogContent> </Dialog> </CardHeader> </Card> <Card data-testid="card-compliance-features"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Shield className="h-5 w-5" /> Compliance Feature Adoption
- </CardTitle> <CardDescription>Key compliance modules</CardDescription> </CardHeader> <CardContent> <div className="grid gap-4 sm:grid-cols-2"> <div className="rounded-md border p-4 space-y-2"> <div className="flex items-center gap-2"> <Shield className="h-4 w-4 text-muted-foreground" /> <span className="font-medium text-sm">Custody & Outsourcing Doctrine</span> <Badge variant="secondary" className="text-xs">Recommended</Badge> </div> <p className="text-xs text-muted-foreground">Tracks custody arrangements, outsourcing register, and</p> </div> <div className="rounded-md border p-4 space-y-2"> <div className="flex items-center gap-2"> <FileCheck className="h-4 w-4 text-muted-foreground" /> <span className="font-medium text-sm">Responsibility Allocation (RACI)</span> <Badge variant="secondary" className="text-xs">Recommended</Badge> </div> <p className="text-xs text-muted-foreground">RACI matrices, contract templates, and obligation</p> </div> </div> </CardContent> </Card> <Alert data-testid="alert-pro-tips"> <Lightbulb className="h-4 w-4" /> <AlertTitle>Pro Tips for Report Delivery</AlertTitle> <AlertDescription> When delivering this report, highlight: "Your compliance score improved by{" "}
- <strong>{scoreChange >= 0 ? `+${scoreChange}` : scoreChange}%</strong> this month
- {scoreChange > 0
- ? " due to successful control implementations and remediation efforts"
- : scoreChange < 0
- ? " - let's discuss the remediation plan for open findings"
- : ""}
- . Here is the cryptographically verified evidence log for full audit trail transparency."
- </AlertDescription> </Alert> </> )}
- </div> );
+    <div className="flex-1 overflow-auto bg-slate-950 relative">
+      <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
+
+      <div className="relative z-10 p-6 space-y-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white/5 p-6 rounded-2xl border border-white/10 backdrop-blur-xl">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-[#4D7CFF]/10 ring-1 ring-[#4D7CFF]/20">
+              <Activity className="h-8 w-8 text-[#4D7CFF]" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-slate-100 flex items-center gap-2" data-testid="text-page-title">
+                Atlas Health Center <Sparkles className="h-5 w-5 text-[#FFD700] animate-pulse" />
+              </h1>
+              <p className="text-slate-400" data-testid="text-page-subtitle">Premium compliance monitoring & forensic audit logs</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Select value={selectedClient} onValueChange={setSelectedClient} data-testid="select-client">
+              <SelectTrigger className="w-[240px] bg-white/5 border-white/10 text-slate-100 h-11" data-testid="select-client-trigger">
+                <SelectValue placeholder={clientsLoading ? "Loading..." : "Select Client Unit"} />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+                {clients.map((client) => (
+                  <SelectItem key={client.id} value={String(client.id)} data-testid={`select-client-${client.id}`}>
+                    {client.clientCompanyName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedMonth} onValueChange={setSelectedMonth} data-testid="select-month">
+              <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-slate-100 h-11" data-testid="select-month-trigger">
+                <SelectValue placeholder="Select period" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+                {months.map((month) => (
+                  <SelectItem key={month.value} value={month.value} data-testid={`select-month-${month.value}`}>
+                    {month.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>        {!selectedClient ? (
+          <PremiumCard data-testid="card-no-client" variant="glass">
+            <PremiumCardContent className="flex flex-col items-center justify-center py-24 text-center">
+              <div className="p-6 rounded-full bg-white/5 mb-6 ring-1 ring-white/10">
+                <Shield className="h-16 w-16 text-[#4D7CFF]/50" />
+              </div>
+              <h3 className="text-2xl font-bold text-slate-100 mb-2">Initialize Health Analytics</h3>
+              <p className="text-slate-400 max-w-md">
+                Select a client unit from the command center header to begin real-time compliance health analysis.
+              </p>
+            </PremiumCardContent>
+          </PremiumCard>
+        ) : (
+          <div className="space-y-6">
+            <PremiumCard data-testid="card-governance-scorecard" variant="glass">
+              <PremiumCardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <PremiumCardTitle className="flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-[#4D7CFF]" /> Governance Scorecard
+                  </PremiumCardTitle>
+                  <PremiumCardDescription>Overall compliance health and framework breakdown</PremiumCardDescription>
+                </div>
+                <div className="text-sm text-slate-400 font-mono" data-testid="text-last-updated">
+                  [SYNCED_LATENCY]: {healthData ? new Date(healthData.lastUpdated).toLocaleTimeString() : "OFFLINE"}
+                </div>
+              </PremiumCardHeader>
+              <PremiumCardContent>
+                <div className="grid gap-6 md:grid-cols-3">
+                  <div className="flex flex-col items-center justify-center bg-white/5 p-6 rounded-2xl border border-white/10">
+                    <div className="relative h-40 w-40">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={pieData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={50}
+                            outerRadius={70}
+                            startAngle={90}
+                            endAngle={-270}
+                            dataKey="value"
+                            stroke="none"
+                          >
+                            <Cell fill={getScoreColor(healthData?.overallScore || 0)} />
+                            <Cell fill="rgba(255,255,255,0.05)" />
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="text-4xl font-bold text-slate-100" data-testid="text-overall-score">
+                          {healthData?.overallScore || 0}%
+                        </span>
+                        <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Health Index</span>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10" data-testid="text-score-trend">
+                      {scoreChange >= 0 ? (
+                        <TrendingUp className="h-4 w-4 text-green-400" />
+                      ) : (
+                        <TrendingDown className="h-4 w-4 text-red-400" />
+                      )}
+                      <span className={`text-sm font-bold ${scoreChange >= 0 ? "text-green-400" : "text-red-400"}`}>
+                        {scoreChange >= 0 ? "+" : ""}{scoreChange}% DELTA
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2 space-y-6">
+                    <h4 className="font-bold text-xs uppercase tracking-widest text-[#4D7CFF]">Framework Saturation</h4>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {healthData?.frameworks.map((framework) => (
+                        <div key={framework.name} className="space-y-2 p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" data-testid={`framework-${framework.name}`}>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-slate-300 font-medium">{framework.name}</span>
+                            <span className="font-mono text-[#4D7CFF]">{framework.score}%</span>
+                          </div>
+                          <Progress value={framework.score} className="h-1.5 bg-white/10" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </PremiumCardContent>
+            </PremiumCard>
+
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {[
+                { title: "Controls Implemented", icon: FileCheck, val: `${healthData?.controlsImplemented}/${healthData?.controlsTotal}`, sub: `${Math.round((healthData?.controlsImplemented || 0) / (healthData?.controlsTotal || 1) * 100)}% coverage`, testId: "controls" },
+                { title: "Strategic Findings", icon: AlertTriangle, val: (healthData?.findings.critical || 0) + (healthData?.findings.high || 0) + (healthData?.findings.medium || 0) + (healthData?.findings.low || 0), sub: "Requires attention", testId: "findings" },
+                { title: "Policy Integrity", icon: FileText, val: healthData?.policiesActive, sub: `${healthData?.policiesExpired} expired tags`, testId: "policies" },
+                { title: "Monitoring Entropy", icon: Activity, val: healthData?.alertsThisMonth, sub: `${Math.round(((healthData?.alertsResolved || 0) / (healthData?.alertsThisMonth || 1)) * 100)}% resolution`, testId: "alerts" }
+              ].map((m) => (
+                <PremiumCard key={m.title} variant="glass" className="group hover:border-[#4D7CFF]/50 transition-all">
+                  <PremiumCardContent className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{m.title}</p>
+                      <m.icon className="h-5 w-5 text-slate-400 group-hover:text-[#4D7CFF] transition-colors" />
+                    </div>
+                    <p className="text-3xl font-bold text-slate-100 mb-1" data-testid={`text-${m.testId}-val`}>{m.val}</p>
+                    <p className="text-[10px] font-mono text-slate-500 uppercase tracking-tighter">{m.sub}</p>
+                  </PremiumCardContent>
+                </PremiumCard>
+              ))}
+            </div>
+
+            <PremiumCard data-testid="card-activity-log" variant="glass">
+              <PremiumCardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <PremiumCardTitle>Advanced Activity Forensic</PremiumCardTitle>
+                  <PremiumCardDescription>Immutable record of compliance state transitions</PremiumCardDescription>
+                </div>
+                <Select value={eventTypeFilter} onValueChange={setEventTypeFilter} data-testid="select-event-filter">
+                  <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-slate-100">
+                    <Filter className="h-4 w-4 mr-2 text-[#4D7CFF]" />
+                    <SelectValue placeholder="All Signals" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+                    <SelectItem value="all">All Signals</SelectItem>
+                    <SelectItem value="Policy Update">Policy Updates</SelectItem>
+                    <SelectItem value="Control Change">Control Changes</SelectItem>
+                    <SelectItem value="Alert">Alerts</SelectItem>
+                    <SelectItem value="Remediation">Remediations</SelectItem>
+                  </SelectContent>
+                </Select>
+              </PremiumCardHeader>
+              <PremiumCardContent>
+                <div className="rounded-xl border border-white/10 overflow-hidden">
+                  <Table>
+                    <TableHeader className="bg-white/5">
+                      <TableRow className="border-white/10">
+                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Timestamp</TableHead>
+                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Signal Type</TableHead>
+                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold hidden md:table-cell">Forensic Detail</TableHead>
+                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {paginatedEvents.map((event) => {
+                        const StatusIcon = statusIcons[event.status];
+                        return (
+                          <TableRow key={event.id} className="border-white/5 hover:bg-white/5" data-testid={`row-event-${event.id}`}>
+                            <TableCell className="text-slate-400 font-mono text-xs">{event.date}</TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={`border-none ${eventTypeColors[event.eventType]} font-bold text-[10px] uppercase tracking-tighter`}>
+                                {event.eventType}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-slate-300 text-sm hidden md:table-cell">{event.description}</TableCell>
+                            <TableCell>
+                              <div className={`flex items-center gap-2 ${statusColors[event.status]}`}>
+                                <StatusIcon className="h-4 w-4" />
+                                <span className="text-[10px] font-bold uppercase tracking-widest">{event.status}</span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+                <div className="flex items-center justify-between mt-6">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+                    SIGNAL { (currentPage - 1) * itemsPerPage + 1 } - { Math.min(currentPage * itemsPerPage, filteredEvents.length) } OF { filteredEvents.length }
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="text-slate-400 hover:text-white hover:bg-white/5">
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <span className="text-xs font-mono text-slate-100">PAGE {currentPage} / {totalPages}</span>
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="text-slate-400 hover:text-white hover:bg-white/5">
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </PremiumCardContent>
+            </PremiumCard>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              <PremiumCard variant="glass">
+                <PremiumCardHeader>
+                  <PremiumCardTitle className="flex items-center gap-2">
+                    <Wallet className="h-5 w-5 text-[#4D7CFF]" /> Continuous Chain Audit
+                  </PremiumCardTitle>
+                  <PremiumCardDescription>On-chain monitoring and alert response metrics</PremiumCardDescription>
+                </PremiumCardHeader>
+                <PremiumCardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    {[
+                      { l: "Addresses Tracked", v: healthData?.addressesTracked },
+                      { l: "Treasury Deviations", v: healthData?.treasuryDeviations },
+                      { l: "State Transitions", v: healthData?.contractStateChanges },
+                      { l: "Mean Response", v: healthData?.avgResponseTime }
+                    ].map((idx) => (
+                      <div key={idx.l} className="p-4 rounded-xl bg-white/5 border border-white/5">
+                        <p className="text-[10px] uppercase font-bold text-slate-500 mb-1">{idx.l}</p>
+                        <p className="text-xl font-bold text-slate-100">{idx.v}</p>
+                      </div>
+                    ))}
+                  </div>
+                </PremiumCardContent>
+              </PremiumCard>
+
+              <PremiumCard variant="glass">
+                <PremiumCardHeader className="flex flex-row items-center justify-between gap-4">
+                  <div>
+                    <PremiumCardTitle className="flex items-center gap-2">
+                      <Download className="h-5 w-5 text-[#FFD700]" /> forensic export
+                    </PremiumCardTitle>
+                    <PremiumCardDescription>Generate cryptographically signed compliance reports</PremiumCardDescription>
+                  </div>
+                  <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-[#4D7CFF] hover:bg-[#4D7CFF]/80 text-white border-none h-10 px-6 font-bold shadow-lg shadow-[#4D7CFF]/20">
+                        GENERATE AUDIT REPORT
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-slate-900 border-white/10 text-slate-100 sm:max-w-[500px]">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-bold text-slate-100">Audit-Ready Export Genesis</DialogTitle>
+                        <DialogDescription className="text-slate-400">Configure cryptographic parameters for the forensic report</DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-6 py-6">
+                        <div className="space-y-3">
+                          <Label className="text-xs font-bold uppercase tracking-widest text-[#4D7CFF]">Module Selection</Label>
+                          <div className="grid grid-cols-2 gap-3">
+                            {["scorecard", "controlsStatus", "findings", "policies"].map((key) => (
+                              <div key={key} className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                                <Checkbox
+                                  id={key}
+                                  checked={exportSections[key as keyof typeof exportSections]}
+                                  onCheckedChange={(checked) => setExportSections((prev) => ({ ...prev, [key]: !!checked }))}
+                                  className="border-white/20 data-[state=checked]:bg-[#4D7CFF]"
+                                />
+                                <Label htmlFor={key} className="text-xs text-slate-300 font-medium capitalize cursor-pointer">{key}</Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between p-4 rounded-xl bg-[#FFD700]/5 border border-[#FFD700]/10">
+                          <div className="space-y-1">
+                            <Label className="text-sm font-bold text-slate-100">Cryptographic Signature</Label>
+                            <p className="text-[10px] text-slate-400 uppercase tracking-tighter">Chain-of-custody fingerprint (SHA-256)</p>
+                          </div>
+                          <Switch
+                            checked={includeCryptoHash}
+                            onCheckedChange={setIncludeCryptoHash}
+                            className="data-[state=checked]:bg-[#FFD700]"
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button onClick={handleExport} className="w-full bg-[#4D7CFF] hover:bg-[#4D7CFF]/80 font-bold uppercase tracking-widest h-11">
+                          EXECUTE SECURE DOWNLOAD
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </PremiumCardHeader>
+              </PremiumCard>
+            </div>
+            
+            <Alert className="bg-[#4D7CFF]/5 border-[#4D7CFF]/10 text-[#4D7CFF] p-6 rounded-2xl">
+              <div className="flex gap-4">
+                <Lightbulb className="h-6 w-6 shrink-0" />
+                <div>
+                  <AlertTitle className="font-bold text-lg mb-1">Atlas Compliance Strategy</AlertTitle>
+                  <AlertDescription className="text-slate-400">
+                    Your client's trajectory shows a <strong className="text-green-400">{scoreChange >= 0 ? `+${scoreChange}` : scoreChange}%</strong> delta index. 
+                    Recommended Action: Archive the latest forensic log to the immutable audit vault for total transparency.
+                  </AlertDescription>
+                </div>
+              </div>
+            </Alert>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

@@ -1996,6 +1996,34 @@ export const insertDataCorrectionPropagationSchema = createInsertSchema(dataCorr
   createdAt: true,
   updatedAt: true,
 });
-export type InsertDataCorrectionPropagation = z.infer<typeof insertDataCorrectionPropagationSchema>;
-export type DataCorrectionPropagation = typeof dataCorrectionPropagations.$inferSelect;
+// ==================== SELF-HEALING & ORCHESTRATION ====================
+
+/**
+ * Tenant Lock Registry
+ * 
+ * Part of the "Predictive Remediation" / Self-Healing Web.
+ * Allows SecOps Agents to lock down a tenant's data access programmatically.
+ */
+export const tenantLockRegistry = pgTable("tenant_lock_registry", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  lockType: varchar("lock_type").notNull(), // 'pii_breach', 'sovereignty_violation', 'malicious_intent'
+  isLocked: boolean("is_locked").default(false),
+  reason: text("reason"),
+  lockedBy: varchar("locked_by"), // ID of the agent or user
+  resolvedBy: varchar("resolved_by"),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdx: index("tenant_lock_registry_org_profile_idx").on(table.orgProfileId),
+}));
+
+export const insertTenantLockRegistrySchema = createInsertSchema(tenantLockRegistry).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertTenantLockRegistry = z.infer<typeof insertTenantLockRegistrySchema>;
+export type TenantLockRegistry = typeof tenantLockRegistry.$inferSelect;
 

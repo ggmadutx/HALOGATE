@@ -410,7 +410,6 @@ export default function AutomatedProgramDemo() {
  </Button> <Button variant="outline" className="justify-start" data-testid="button-download-playbooks"> <BookOpen className="h-4 w-4 mr-2" /> Playbook Set (12)
  </Button> </div> </div> </div> </CardContent> </Card> )}
  </div> <div className="space-y-6"> <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <Settings className="h-4 w-4" /> Generation Console
- </CardTitle> </CardHeader> <CardContent> <ScrollArea className="h-[400px] border rounded-md bg-muted/30 p-3"> <div className="space-y-1 font-mono text-xs" data-testid="console-logs"> {logs.length === 0 ? (
  <p className="text-muted-foreground">Waiting for analysis to start...</p> ) : (
  logs.map((log, idx) => (
  <div key={idx} className="text-muted-foreground">{log}</div> ))

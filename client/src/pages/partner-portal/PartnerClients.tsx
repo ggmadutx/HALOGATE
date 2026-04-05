@@ -25,6 +25,7 @@ import {
  DropdownMenuItem,
  DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import {
  Users,
  Building2,
@@ -38,9 +39,12 @@ import {
  AlertCircle,
  AlertTriangle,
  Clock,
- Calendar} from "lucide-react";
+ Calendar,
+ Sparkles} from "lucide-react";
 import { Link } from "wouter";
 import { format, differenceInDays } from "date-fns";
+
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface Client {
  id: string;
@@ -146,71 +150,337 @@ export default function PartnerClients() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-clients-title"> My Clients
- </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> <Button asChild data-testid="button-add-client"><Link href="/partners/submit-client"> <Users className="h-4 w-4 mr-2" /> Submit New Client
- </Link></Button> </div> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="card-total-clients"> <CardContent className="p-6"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-primary/10"> <Building2 className="h-5 w-5 text-primary" /> </div> <div> <p className="text-2xl font-bold" data-testid="text-total-clients">{totalClients}</p> <p className="text-sm text-muted-foreground">Total Clients</p> </div> </div> </CardContent> </Card> <Card data-testid="card-total-mrr"> <CardContent className="p-6"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-green-500/10"> <DollarSign className="h-5 w-5 text-green-500" /> </div> <div> <p className="text-2xl font-bold" data-testid="text-total-mrr"> {formatCurrency(totalMRR)}
- </p> <p className="text-sm text-muted-foreground">Total MRR</p> </div> </div> </CardContent> </Card> <Card data-testid="card-avg-deal"> <CardContent className="p-6"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-blue-500/10"> <TrendingUp className="h-5 w-5 text-blue-500" /> </div> <div> <p className="text-2xl font-bold" data-testid="text-avg-deal"> {formatCurrency(avgDealSize)}
- </p> <p className="text-sm text-muted-foreground">Avg Deal Size</p> </div> </div> </CardContent> </Card> <Card data-testid="card-at-risk"> <CardContent className="p-6"> <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-amber-500/10"> <AlertTriangle className="h-5 w-5 text-amber-500" /> </div> <div> <p className="text-2xl font-bold" data-testid="text-at-risk">{atRiskClients}</p> <p className="text-sm text-muted-foreground">At Risk</p> </div> </div> </CardContent> </Card> </div> <Card data-testid="card-clients-table"> <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Users className="h-5 w-5 text-primary" /> Client Portfolio
- </CardTitle> <CardDescription>All your active and onboarding clients</CardDescription> </div> <div className="relative w-64"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> <Input
- placeholder="Search clients..."
- className="pl-9"
- value={searchQuery}
- onChange={(e) => setSearchQuery(e.target.value)}
- data-testid="input-search-clients"
- /> </div> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Company</TableHead> <TableHead>Tier</TableHead> <TableHead>MRR</TableHead> <TableHead>Status</TableHead> <TableHead>Health</TableHead> <TableHead>Renewal</TableHead> <TableHead className="w-12"></TableHead> </TableRow> </TableHeader> <TableBody> {filteredClients.map((client) => {
- const daysToRenewal = differenceInDays(client.renewalDate, new Date());
- const renewalUrgent = daysToRenewal <= 30;
+    <div className="min-h-screen atlas-mesh-gradient p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-4">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-[#4D7CFF] to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+              <img 
+                src={halogateLogoUrl} 
+                alt="Halogate" 
+                className="relative h-12 w-12 rounded-lg object-cover ring-1 ring-white/10 shadow-2xl"
+                data-testid="img-halogate-logo"
+              />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-100" data-testid="text-clients-title">
+                Client Oversight
+              </h1>
+              <p className="text-[#4D7CFF] font-medium flex items-center gap-2">
+                <Sparkles className="h-4 w-4" />
+                Portfolio Management & Relationship Intelligence
+              </p>
+            </div>
+          </div>
+          <Button asChild className="bg-[#4D7CFF] hover:bg-[#4D7CFF]/90 text-white shadow-[0_0_15px_rgba(77,124,255,0.4)]" data-testid="button-add-client">
+            <Link href="/partners/submit-client">
+              <Users className="h-4 w-4 mr-2" /> Submit New Client
+            </Link>
+          </Button>
+        </div>
 
- return (
- <TableRow key={client.id} data-testid={`row-client-${client.id}`}> <TableCell> <div> <p className="font-medium" data-testid={`text-company-${client.id}`}> {client.companyName}
- </p> <p className="text-sm text-muted-foreground">{client.primaryContact}</p> </div> </TableCell> <TableCell> <Badge className={tierColors[client.tier]} data-testid={`badge-tier-${client.id}`}> {client.tier.charAt(0).toUpperCase() + client.tier.slice(1)}
- </Badge> </TableCell> <TableCell className="font-medium" data-testid={`text-mrr-${client.id}`}> {formatCurrency(client.mrr)}
- </TableCell> <TableCell> <Badge className={statusColors[client.status]} data-testid={`badge-status-${client.id}`}> {statusLabels[client.status]}
- </Badge> </TableCell> <TableCell> <div className="flex items-center gap-2"> {getHealthIcon(client.healthScore)}
- <span className={`font-medium ${getHealthColor(client.healthScore)}`} data-testid={`text-health-${client.id}`}> {client.healthScore}%
- </span> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> {renewalUrgent && <Clock className="h-4 w-4 text-amber-500" />}
- <span className={renewalUrgent ? "text-amber-500" : "text-muted-foreground"} data-testid={`text-renewal-${client.id}`}> {format(client.renewalDate, "MMM d, yyyy")}
- </span> </div> </TableCell> <TableCell> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" data-testid={`button-actions-${client.id}`} aria-label="More actions"> <MoreHorizontal className="h-4 w-4" /> </Button></DropdownMenuTrigger> <DropdownMenuContent align="end"> <DropdownMenuItem
- onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
- data-testid={`menu-view-${client.id}`}
- > <Eye className="h-4 w-4 mr-2" /> View Details
- </DropdownMenuItem> <DropdownMenuItem
- onClick={() => navigate("/partners/support")}
- data-testid={`menu-support-${client.id}`}
- > <Headphones className="h-4 w-4 mr-2" /> Support Request
- </DropdownMenuItem> </DropdownMenuContent> </DropdownMenu> </TableCell> </TableRow> );
- })}
- {filteredClients.length === 0 && (
- <TableRow> <TableCell colSpan={7} className="text-center py-8 text-muted-foreground"> {searchQuery ? "No clients match your search." : "No clients yet. Submit your first client to get started."}
- </TableCell> </TableRow> )}
- </TableBody> </Table> </CardContent> </Card> <Card data-testid="card-upcoming-renewals"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Calendar className="h-5 w-5 text-primary" /> Upcoming Renewals
- </CardTitle> <CardDescription>Clients with renewals in the next 60 days</CardDescription> </CardHeader> <CardContent> <div className="space-y-3"> {clients
- .filter((c) => differenceInDays(c.renewalDate, new Date()) <= 60 && c.status !== "churned")
- .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime())
- .map((client) => {
- const daysLeft = differenceInDays(client.renewalDate, new Date());
- return (
- <div
- key={client.id}
- className="flex items-center justify-between p-4 rounded-lg bg-muted/50"
- data-testid={`renewal-${client.id}`}
- > <div className="flex items-center gap-3"> <div className="p-2 rounded-lg bg-background"> <Building2 className="h-4 w-4 text-primary" /> </div> <div> <p className="font-medium">{client.companyName}</p> <p className="text-sm text-muted-foreground"> {formatCurrency(client.mrr)}/mo
- </p> </div> </div> <div className="text-right"> <Badge className={daysLeft <= 30 ? "bg-amber-500/20 text-amber-600" : "bg-muted"}> {daysLeft} days
- </Badge> <p className="text-sm text-muted-foreground mt-1"> {format(client.renewalDate, "MMM d, yyyy")}
- </p> </div> </div> );
- })}
- {clients.filter((c) => differenceInDays(c.renewalDate, new Date()) <= 60).length === 0 && (
- <p className="text-center text-muted-foreground py-4"> No upcoming renewals in the next 60 days.
- </p> )}
- </div> </CardContent> </Card> <Sheet open={detailOpen} onOpenChange={setDetailOpen}> <SheetContent className="w-full sm:max-w-md"> <SheetHeader> <SheetTitle>{selectedClient?.companyName}</SheetTitle> <SheetDescription>Client details and account summary</SheetDescription> </SheetHeader> {selectedClient && (
- <div className="mt-6 space-y-4"> <div className="grid grid-cols-2 gap-4 text-sm"> <div> <p className="text-muted-foreground">Status</p> <Badge className={statusColors[selectedClient.status]}> {statusLabels[selectedClient.status]}
- </Badge> </div> <div> <p className="text-muted-foreground">Tier</p> <Badge className={tierColors[selectedClient.tier]}> {selectedClient.tier.charAt(0).toUpperCase() + selectedClient.tier.slice(1)}
- </Badge> </div> </div> <Separator /> <div className="space-y-3 text-sm"> <div className="flex justify-between"> <span className="text-muted-foreground">MRR</span> <span className="font-medium">{formatCurrency(selectedClient.mrr)}</span> </div> <div className="flex justify-between"> <span className="text-muted-foreground">Health Score</span> <span className={`font-medium ${getHealthColor(selectedClient.healthScore)}`}> {selectedClient.healthScore}%
- </span> </div> <div className="flex justify-between"> <span className="text-muted-foreground">Contract Start</span> <span className="font-medium">{format(selectedClient.contractStart, "MMM d, yyyy")}</span> </div> <div className="flex justify-between"> <span className="text-muted-foreground">Renewal Date</span> <span className="font-medium">{format(selectedClient.renewalDate, "MMM d, yyyy")}</span> </div> </div> <Separator /> <div className="space-y-2 text-sm"> <p className="font-medium">Primary Contact</p> <p>{selectedClient.primaryContact}</p> <p className="text-muted-foreground">{selectedClient.primaryEmail}</p> </div> <div className="pt-4"> <Button
- className="w-full"
- variant="outline"
- onClick={() => { setDetailOpen(false); navigate("/partners/support"); }}
- > <Headphones className="h-4 w-4 mr-2" /> Open Support Request
- </Button> </div> </div> )}
- </SheetContent> </Sheet> </div> );
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <PremiumCard data-testid="card-total-clients">
+            <PremiumCardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-[#4D7CFF]/10 ring-1 ring-[#4D7CFF]/20">
+                  <Building2 className="h-5 w-5 text-[#4D7CFF]" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-slate-100" data-testid="text-total-clients">{totalClients}</p>
+                  <p className="text-sm text-slate-400">Total Clients</p>
+                </div>
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard data-testid="card-total-mrr">
+            <PremiumCardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-green-500/10 ring-1 ring-green-500/20">
+                  <DollarSign className="h-5 w-5 text-green-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-slate-100" data-testid="text-total-mrr">
+                    {formatCurrency(totalMRR)}
+                  </p>
+                  <p className="text-sm text-slate-400">Total MRR</p>
+                </div>
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard data-testid="card-avg-deal">
+            <PremiumCardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-[#FFD700]/10 ring-1 ring-[#FFD700]/20">
+                  <TrendingUp className="h-5 w-5 text-[#FFD700]" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-slate-100" data-testid="text-avg-deal">
+                    {formatCurrency(avgDealSize)}
+                  </p>
+                  <p className="text-sm text-slate-400">Avg Deal Size</p>
+                </div>
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard data-testid="card-at-risk" variant="glass">
+            <PremiumCardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-amber-500/10 ring-1 ring-amber-500/20">
+                  <AlertTriangle className="h-5 w-5 text-amber-500" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-slate-100" data-testid="text-at-risk">{atRiskClients}</p>
+                  <p className="text-sm text-slate-400">At Risk</p>
+                </div>
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+        </div>
+
+        <PremiumCard data-testid="card-clients-table" className="glass-atlas">
+          <PremiumCardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap border-b border-white/5 bg-white/5">
+            <div>
+              <PremiumCardTitle className="text-slate-100 flex items-center gap-2">
+                <Users className="h-5 w-5 text-[#4D7CFF]" /> Client Portfolio
+              </PremiumCardTitle>
+              <PremiumCardDescription className="text-slate-400">All your active and onboarding clients</PremiumCardDescription>
+            </div>
+            <div className="relative w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search clients..."
+                className="pl-9 bg-black/20 border-white/10 text-slate-100 placeholder:text-slate-500 focus:ring-[#4D7CFF]/50"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                data-testid="input-search-clients"
+              />
+            </div>
+          </PremiumCardHeader>
+          <PremiumCardContent className="p-0">
+            <Table>
+              <TableHeader className="bg-white/5">
+                <TableRow className="border-white/5 hover:bg-transparent">
+                  <TableHead className="text-slate-400 font-medium pt-4">Company</TableHead>
+                  <TableHead className="text-slate-400 font-medium pt-4">Tier</TableHead>
+                  <TableHead className="text-slate-400 font-medium pt-4">MRR</TableHead>
+                  <TableHead className="text-slate-400 font-medium pt-4">Status</TableHead>
+                  <TableHead className="text-slate-400 font-medium pt-4">Health</TableHead>
+                  <TableHead className="text-slate-400 font-medium pt-4">Renewal</TableHead>
+                  <TableHead className="w-12 pt-4"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredClients.map((client) => {
+                  const daysToRenewal = differenceInDays(client.renewalDate, new Date());
+                  const renewalUrgent = daysToRenewal <= 30;
+
+                  return (
+                    <TableRow key={client.id} className="border-white/5 hover:bg-white/5 transition-colors" data-testid={`row-client-${client.id}`}>
+                      <TableCell>
+                        <div className="py-1">
+                          <p className="font-semibold text-slate-100" data-testid={`text-company-${client.id}`}>
+                            {client.companyName}
+                          </p>
+                          <p className="text-xs text-slate-400">{client.primaryContact}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={`${tierColors[client.tier]} border-none shadow-sm`} data-testid={`badge-tier-${client.id}`}>
+                          {client.tier.charAt(0).toUpperCase() + client.tier.slice(1)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-medium text-slate-200" data-testid={`text-mrr-${client.id}`}>
+                        {formatCurrency(client.mrr)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={`${statusColors[client.status]} border-none shadow-sm`} data-testid={`badge-status-${client.id}`}>
+                          {statusLabels[client.status]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {getHealthIcon(client.healthScore)}
+                          <span className={`font-bold ${getHealthColor(client.healthScore)}`} data-testid={`text-health-${client.id}`}>
+                            {client.healthScore}%
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {renewalUrgent && <Clock className="h-4 w-4 text-[#FFD700] animate-pulse" />}
+                          <span className={renewalUrgent ? "text-[#FFD700] font-medium" : "text-slate-400"} data-testid={`text-renewal-${client.id}`}>
+                            {format(client.renewalDate, "MMM d, yyyy")}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-slate-100 hover:bg-white/10" data-testid={`button-actions-${client.id}`} aria-label="More actions">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="bg-slate-900/95 border-white/10 text-slate-200 backdrop-blur-xl">
+                            <DropdownMenuItem
+                              onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
+                              className="focus:bg-white/10 focus:text-white cursor-pointer"
+                              data-testid={`menu-view-${client.id}`}
+                            >
+                              <Eye className="h-4 w-4 mr-2 text-[#4D7CFF]" /> View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => navigate("/partners/support")}
+                              className="focus:bg-white/10 focus:text-white cursor-pointer"
+                              data-testid={`menu-support-${client.id}`}
+                            >
+                              <Headphones className="h-4 w-4 mr-2 text-[#FFD700]" /> Support Request
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {filteredClients.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-12 text-slate-500">
+                      {searchQuery ? "No clients match your search criteria." : "No clients yet. Submit your first client to initiate oversight."}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </PremiumCardContent>
+        </PremiumCard>
+
+        <PremiumCard data-testid="card-upcoming-renewals" className="glass-atlas">
+          <PremiumCardHeader className="border-b border-white/5">
+            <PremiumCardTitle className="text-slate-100 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-[#FFD700]" /> Upcoming Renewals
+            </PremiumCardTitle>
+            <PremiumCardDescription className="text-slate-400">Clients with critical renewal windows (next 60 days)</PremiumCardDescription>
+          </PremiumCardHeader>
+          <PremiumCardContent className="p-6">
+            <div className="space-y-4">
+              {clients
+                .filter((c) => differenceInDays(c.renewalDate, new Date()) <= 60 && c.status !== "churned")
+                .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime())
+                .map((client) => {
+                  const daysLeft = differenceInDays(client.renewalDate, new Date());
+                  return (
+                    <div
+                      key={client.id}
+                      className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
+                      data-testid={`renewal-${client.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-black/40 text-slate-300">
+                          <Building2 className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-slate-100">{client.companyName}</p>
+                          <p className="text-xs text-slate-400">
+                            {formatCurrency(client.mrr)}/mo recurring
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <Badge className={`${daysLeft <= 30 ? "bg-[#FFD700]/20 text-[#FFD700]" : "bg-white/10 text-slate-400"} border-none`}>
+                          {daysLeft} days remaining
+                        </Badge>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {format(client.renewalDate, "MMM d, yyyy")}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              {clients.filter((c) => differenceInDays(c.renewalDate, new Date()) <= 60).length === 0 && (
+                <div className="text-center py-8">
+                  <CheckCircle2 className="h-8 w-8 text-green-500/50 mx-auto mb-2" />
+                  <p className="text-slate-500 text-sm italic">
+                    No critical renewals detected in the next 60 days.
+                  </p>
+                </div>
+              )}
+            </div>
+          </PremiumCardContent>
+        </PremiumCard>
+
+        <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
+          <SheetContent className="w-full sm:max-w-md bg-slate-900 border-white/10 text-slate-100 backdrop-blur-2xl">
+            <SheetHeader className="pb-6 border-b border-white/5">
+              <SheetTitle className="text-2xl font-bold text-white">{selectedClient?.companyName}</SheetTitle>
+              <SheetDescription className="text-slate-400 italic">Client Portfolio Intelligence Summary</SheetDescription>
+            </SheetHeader>
+            {selectedClient && (
+              <div className="mt-8 space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Service Status</p>
+                    <Badge className={`${statusColors[selectedClient.status]} border-none w-full justify-center py-1.5`}>
+                      {statusLabels[selectedClient.status]}
+                    </Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account Tier</p>
+                    <Badge className={`${tierColors[selectedClient.tier]} border-none w-full justify-center py-1.5`}>
+                      {selectedClient.tier.charAt(0).toUpperCase() + selectedClient.tier.slice(1)}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="bg-white/5 rounded-xl p-4 space-y-3 ring-1 ring-white/5">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-400">Monthly Recurring Revenue</span>
+                    <span className="font-bold text-[#4D7CFF]">{formatCurrency(selectedClient.mrr)}</span>
+                  </div>
+                  <Separator className="bg-white/5" />
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-400">Health Index</span>
+                    <span className={`font-bold ${getHealthColor(selectedClient.healthScore)}`}>
+                      {selectedClient.healthScore}% Adequate
+                    </span>
+                  </div>
+                  <Separator className="bg-white/5" />
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-400">Inception Date</span>
+                    <span className="font-medium text-slate-200">{format(selectedClient.contractStart, "MMM d, yyyy")}</span>
+                  </div>
+                  <Separator className="bg-white/5" />
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-400">Next Renewal Threshold</span>
+                    <span className="font-bold text-[#FFD700]">{format(selectedClient.renewalDate, "MMM d, yyyy")}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Key Stakeholder</p>
+                  <div className="bg-white/5 rounded-xl p-4 ring-1 ring-white/5">
+                    <p className="font-semibold text-slate-100">{selectedClient.primaryContact}</p>
+                    <p className="text-sm text-slate-400 mt-1">{selectedClient.primaryEmail}</p>
+                  </div>
+                </div>
+
+                <div className="pt-6">
+                  <Button
+                    className="w-full bg-white/5 hover:bg-white/10 border-white/10 text-slate-200"
+                    variant="outline"
+                    onClick={() => { setDetailOpen(false); navigate("/partners/support"); }}
+                  >
+                    <Headphones className="h-4 w-4 mr-2 text-[#FFD700]" /> Deploy Support Resource
+                  </Button>
+                </div>
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
+      </div>
+    </div>
+  );
 }

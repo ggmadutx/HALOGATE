@@ -711,6 +711,18 @@ html {
     background: linear-gradient(135deg, hsla(var(--primary) / 0.05) 0%, transparent 100%);
   }
 
+  /* Atlas Theme Premium Utilities */
+  .glass-atlas {
+    @apply backdrop-blur-xl bg-slate-950/40 border-amber-500/10 shadow-[0_20px_50px_rgba(30,58,138,0.3)];
+    background-image: linear-gradient(135deg, rgba(30, 58, 138, 0.1) 0%, transparent 100%);
+  }
+
+  .atlas-mesh-gradient {
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(215, 80%, 35%, 0.2) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, hsla(45, 85%, 55%, 0.1) 0px, transparent 50%);
+  }
+
   .animate-premium-in {
     animation: premium-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
@@ -724,6 +736,77 @@ html {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
+  }
+
+  /* 2026 Spatial UI & Glassmorphism */
+  .glass-spatial {
+    @apply backdrop-blur-[32px] bg-white/10 border border-white/20 shadow-2xl;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.05) 0px, transparent 50%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+  }
+
+  .dark .glass-spatial {
+    @apply bg-slate-950/40 border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)];
+  }
+
+  .glass-border {
+    @apply border border-white/20 dark:border-white/10;
+  }
+
+  .elevate-3d-1 {
+    @apply shadow-[0_10px_30px_-10px_rgba(0,0,0,0.3)] transition-all duration-300;
+    transform: perspective(1000px) translate3d(0, 0, 0);
+  }
+
+  .elevate-3d-2 {
+    @apply shadow-[0_20px_50px_-15px_rgba(0,0,0,0.4)] transition-all duration-500;
+    transform: perspective(1000px) translate3d(0, -5px, 20px);
+  }
+
+  .elastic-hover {
+    @apply transition-all duration-500 hover:scale-[1.03] hover:-translate-y-1 active:scale-[0.98];
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .crystalline-float {
+    animation: crystalline-float 6s ease-in-out infinite;
+  }
+
+  @keyframes crystalline-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(2deg); }
+  }
+
+  .handshake-glow {
+    animation: handshake-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes handshake-glow {
+    0%, 100% { filter: drop-shadow(0 0 5px rgba(20, 184, 166, 0.4)); }
+    50% { filter: drop-shadow(0 0 15px rgba(20, 184, 166, 0.8)); }
+  }
+
+  .orbit-rotate {
+    animation: orbit-rotate 10s linear infinite;
+  }
+
+  @keyframes orbit-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Ambient Backlights */
+  .ambient-glow-us {
+    box-shadow: 0 0 60px -10px rgba(59, 130, 246, 0.15);
+  }
+
+  .ambient-glow-africa {
+    box-shadow: 0 0 60px -10px rgba(16, 185, 129, 0.15);
+  }
+
+  .ambient-glow-eu {
+    box-shadow: 0 0 60px -10px rgba(245, 158, 11, 0.15);
   }
 }
 
@@ -1034,3 +1117,52 @@ body.auditor-mode .allow-auditor {
   opacity: 1 !important;
 }
 
+
+/* FOCUS VISIBLE ENHANCED - WCAG 2.2 AA (3:1 Ratio) */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px hsl(var(--background)), 0 0 0 6px hsl(var(--ring) / 0.5);
+}
+
+.dark :focus-visible {
+  outline: 2px solid hsl(var(--accent-glow));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px hsl(var(--background)), 0 0 0 6px hsl(var(--accent-glow) / 0.4);
+}
+
+/* ACCESSIBILITY OVERRIDES - NO MOTION */
+.reduced-motion *, 
+.reduced-motion *::before, 
+.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* TARGET SIZE ENFORCEMENT - Min 24x24 CSS pixels */
+button, 
+[role="button"], 
+input, 
+select {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* High Contrast mode helpers */
+.high-contrast {
+  --foreground: 0 0% 0%;
+  --muted-foreground: 0 0% 10%;
+  --border: 0 0% 0%;
+  --primary: 0 0% 0%;
+  --primary-foreground: 0 0% 100%;
+}
+
+.dark.high-contrast {
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 90%;
+  --border: 0 0% 100%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
+}

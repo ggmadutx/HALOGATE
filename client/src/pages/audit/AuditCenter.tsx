@@ -24,6 +24,7 @@ import {
  Clock} from "lucide-react";
 
 import AuditLogPage from "./AuditLog";
+import { AuditActionHub } from "@/components/audit/AuditActionHub";
 import type { AuditLog, AuditFinding } from "@shared/schema";
 
 const actionDescriptions: Record<string, string> = {
@@ -141,7 +142,11 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
 
  return (
  <div className="flex flex-col h-full"> <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"> <div className="flex items-center justify-between gap-4 px-6 py-4"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2"> <ClipboardCheck className="h-6 w-6 text-primary" /> Audit Center
- </h1> <p className="text-sm text-muted-foreground">Activity logs, audit findings, and remediation</p> </div> </div> </div> <div className="flex-1 overflow-auto p-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6"> <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs"> <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2"> <TrendingUp className="h-4 w-4" /> Overview
+ </h1> <p className="text-sm text-muted-foreground">Activity logs, audit findings, and remediation</p> </div> 
+ <div className="flex items-center gap-3">
+   <AuditActionHub />
+ </div>
+ </div> </div> <div className="flex-1 overflow-auto p-6"> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6"> <TabsList className="grid w-full max-w-md grid-cols-2" data-testid="audit-tabs"> <TabsTrigger value="overview" data-testid="tab-overview" className="gap-2"> <TrendingUp className="h-4 w-4" /> Overview
  </TabsTrigger> <TabsTrigger value="activity" data-testid="tab-activity" className="gap-2"> <History className="h-4 w-4" /> Activity Log
  </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="flex flex-wrap items-center gap-2"> <Button onClick={() => setLocation("/evidence-hub?tab=findings")} data-testid="button-add-finding"> <Plus className="h-4 w-4 mr-2" /> New Finding
  </Button> <Button variant="outline" onClick={() => setLocation("/evidence-library")} data-testid="button-goto-evidence"> <FolderOpen className="h-4 w-4 mr-2" /> Evidence Library

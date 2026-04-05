@@ -66,8 +66,17 @@ import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron"
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
 import { remediationAgent } from "./services/remediationAgent";
-import { harvesterAgent } from "./services/harvesterAgent";
+import { evidenceCollectionAgent } from "./services/evidenceCollectionAgent";
 import { sentinelAgent } from "./services/sentinelAgent";
+import { diplomatAgent } from "./services/diplomatAgent";
+import { ghostAuditorAgent } from "./services/ghostAuditorAgent";
+import { growthForecasterAgent } from "./services/growthForecasterAgent";
+import { horizonScannerAgent } from "./services/horizonScannerAgent";
+import { nexusAgent } from "./services/nexusOnboardingAgent";
+import { esgSentinelAgent } from "./services/esgSentinelAgent";
+import { triageSupervisorAgent } from "./services/triageSupervisorAgent";
+import { secopsAgent } from "./services/secopsAgent";
+import { forensicLedgerService } from "./services/forensicLedgerService";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 
 // Initialize Sentry first (before creating app)
@@ -214,24 +223,44 @@ app.use((req, res, next) => {
 // Listen call moved to top for early handshake
 
 (async () => {
-  const { testConnection } = await import("./db");
-  const dbConnected = await testConnection(3);
-  if (!dbConnected) {
-    logger.error('[STARTUP] Database connection failed after 3 attempts - app may have limited functionality');
-  }
-  
-  app.use(globalTenantIsolationMiddleware);
+  process.on('unhandledRejection', (reason, promise) => {
+    logger.error('[FATAL] Unhandled Promise Rejection', { 
+      reason: reason instanceof Error ? reason.message : reason,
+      stack: reason instanceof Error ? reason.stack : undefined,
+      promise 
+    });
+  });
 
-  await remediationAgent.initialize();
-  await harvesterAgent.initialize();
-  // Sentinel Agent initializes its listeners upon instantiation/import
-  
-  await registerRoutes(httpServer, app);
+  try {
+    const { testConnection } = await import("./db");
+    const dbConnected = await testConnection(3);
+    if (!dbConnected) {
+      logger.error('[STARTUP] Database connection failed after 3 attempts - app may have limited functionality');
+    }
+    
+    app.use(globalTenantIsolationMiddleware);
 
-  const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');
-  initAnchorWebSocketServer(httpServer);
+    await remediationAgent.initialize();
+    // Initialize Autonomous Agentic Fleet
+    sentinelAgent.initialize();
+    diplomatAgent; // Initialized on import
+    ghostAuditorAgent; // Initialized on import
+    growthForecasterAgent; // Initialized on import
+    
+    // 2026 Expansion Fleet
+    secopsAgent; // Root of Trust
+    triageSupervisorAgent; 
+    horizonScannerAgent;
+    nexusAgent;
+    esgSentinelAgent;
+    forensicLedgerService;
 
-  app.use(sentryErrorHandler());
+    await registerRoutes(httpServer, app);
+
+    const { initAnchorWebSocketServer } = await import('./services/anchorWebSocketServer');
+    initAnchorWebSocketServer(httpServer);
+
+    app.use(sentryErrorHandler());
 
   app.use(errorLoggingMiddleware);
   
@@ -303,8 +332,19 @@ app.use((req, res, next) => {
     startAutomationScheduler();
     
     // AWS services and background jobs
-    regulatoryIntelligenceService.start();
-    autoAnchoringService.start();
+    try {
+      regulatoryIntelligenceService.startMonitoring();
+      logger.info("[STARTUP] Regulatory Intelligence Service initialized");
+    } catch (err) {
+      logger.error("[STARTUP] Failed to start Regulatory Intelligence Service:", err);
+    }
+
+    try {
+      autoAnchoringService.initialize();
+      logger.info("[STARTUP] Auto-Anchoring Service initialized");
+    } catch (err) {
+      logger.error("[STARTUP] Failed to start Auto-Anchoring Service:", err);
+    }
   } else {
     logger.warn('[STARTUP] Light Mode: Skipping heavy background services and database-backed persistence');
   }
@@ -455,4 +495,18 @@ app.use((req, res, next) => {
           logger.error('[STARTUP] Phase 3 error (non-fatal)', { error: err.message });
         }
       }, PHASE3_DELAY);
+  } catch (error) {
+    logger.error('[FATAL] Startup sequence failed', { 
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    if (process.env.NODE_ENV !== "production") {
+      try {
+        const { setupVite } = await import("./vite");
+        await setupVite(httpServer, app);
+      } catch (viteError) {
+        logger.error('[FATAL] Vite fallback failed', { error: viteError });
+      }
+    }
+  }
 })();

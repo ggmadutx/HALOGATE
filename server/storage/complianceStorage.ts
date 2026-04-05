@@ -3853,7 +3853,37 @@ export async function getRemediationTasks(planId: string): Promise<RemediationTa
 }
 
 export async function updateRemediationTaskStatus(id: string, status: string, deliverableLink?: string): Promise<void> {
+  const [task] = await db.select()
+    .from(remediationTasks)
+    .where(eq(remediationTasks.id, id))
+    .limit(1);
+
+  if (!task) return;
+
   await db.update(remediationTasks)
-    .set({ status: status as any, deliverableLink, completedAt: status === 'completed' ? new Date() : null, updatedAt: new Date() })
+    .set({ 
+      status: status as any, 
+      deliverableLink, 
+      completedAt: status === 'completed' ? new Date() : null, 
+      updatedAt: new Date() 
+    })
     .where(eq(remediationTasks.id, id));
+
+  // If task is completed, trigger the Evidence Collection Agent
+  if (status === 'completed') {
+    const [plan] = await db.select()
+      .from(remediationPlans)
+      .where(eq(remediationPlans.id, task.remediationPlanId))
+      .limit(1);
+
+    if (plan) {
+      logger.info(`[Remediation] Task ${id} completed. Signaling Evidence Collection Agent for ${plan.sourceControlId}`);
+      await crossPortalEventService.publishEvent("remediation.task_completed", {
+        taskId: id,
+        orgProfileId: task.orgProfileId,
+        sourceControlId: plan.sourceControlId,
+        deliverableLink
+      }, { sourcePortal: "remediation-engine" });
+    }
+  }
 }

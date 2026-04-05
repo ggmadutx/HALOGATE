@@ -237,17 +237,27 @@ export function PredictiveInsightsWidget() {
   const hasMore = overflow.length > 0;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
+    <Card className="glass-spatial border-white/20 elevate-3d-1 overflow-hidden">
+      <CardHeader className="pb-2 border-b border-white/10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <Brain className="h-4 w-4 text-primary" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl glass-spatial elevate-3d-1 bg-primary/5">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary">
+                <circle cx="12" cy="12" r="3.5" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+                <g className="orbit-rotate origin-center">
+                  <circle cx="12" cy="5" r="1.2" fill="currentColor" />
+                  <circle cx="12" cy="19" r="1.2" fill="currentColor" />
+                  <circle cx="5" cy="12" r="1.2" fill="currentColor" />
+                  <circle cx="19" cy="12" r="1.2" fill="currentColor" />
+                  <ellipse cx="12" cy="12" rx="7" ry="7" stroke="currentColor" strokeWidth="0.5" strokeDasharray="2 2" opacity="0.3" />
+                </g>
+              </svg>
             </div>
             <div>
-              <CardTitle className="text-base">Predictive Insights</CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Early warnings before failures occur
+              <CardTitle className="text-base font-bold">Predictive Intelligence</CardTitle>
+              <p className="text-[11px] text-muted-foreground/80 mt-0.5 font-medium">
+                The Oracle is identifying potential compliance shifts
               </p>
             </div>
           </div>

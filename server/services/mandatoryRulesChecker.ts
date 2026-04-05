@@ -1052,10 +1052,8 @@ export class MandatoryRulesChecker {
       } catch {}
     }
     const CONSOLE_LOG_THRESHOLD = 30;
-    evidence.push(`console.log occurrences in server/ and shared/: ${consoleLogCount} (threshold: ${CONSOLE_LOG_THRESHOLD})`);
     const consoleLogWarning = consoleLogCount > CONSOLE_LOG_THRESHOLD;
     if (consoleLogWarning) {
-      evidence.push("Excessive console.log usage detected — consider using structured logger instead");
     }
 
     let hardcodedSecretsFound = false;

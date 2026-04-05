@@ -278,7 +278,6 @@ const CODE_SAMPLES = {
 });
 
 const data = await response.json();
-console.log(data.data);`,
  python: `import requests
 
 response = requests.get(

@@ -5,6 +5,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import { AccessibilityProvider } from "@/hooks/useAccessibility";
+import { GlobalAlertProvider } from "@/hooks/useGlobalAlerts";
+import { RouteAnnouncer } from "@/components/navigation/RouteAnnouncer";
 import { FocusModeProvider } from "@/hooks/useFocusMode";
 import { BridgeProvider } from "@/hooks/useBridge";
 import { PageTransition } from "@/components/navigation/PageTransition";
@@ -204,7 +207,7 @@ function AppContent() {
       return (
         <>
           <AuthenticatedRouter />
-          {user.role === 'auditor' && (
+          {user?.role === 'auditor' && (
             <div className="fixed bottom-0 left-0 right-0 lg:left-64 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t border-green-500/30 p-2 flex items-center justify-center gap-2 shadow-lg animate-in slide-in-from-bottom-5">
               <FileSignature className="h-4 w-4 text-green-500" />
               <span className="text-xs font-mono font-medium tracking-tight">
@@ -239,23 +242,38 @@ function AppContent() {
   return <PublicRouter />;
 }
 
+import { SimpleErrorBoundary } from "@/components/ui/error-boundary";
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <FocusModeProvider>
-          <BridgeProvider>
-            <TooltipProvider>
-              <PageTransition>
-                <AppContent />
-              </PageTransition>
-              <Toaster />
-              <CommandInterface />
-              <VersionCheck />
-            </TooltipProvider>
-          </BridgeProvider>
-        </FocusModeProvider>
-      </ThemeProvider>
+      <GlobalAlertProvider>
+        <AccessibilityProvider>
+          <ThemeProvider>
+            <FocusModeProvider>
+              <BridgeProvider>
+                <TooltipProvider>
+                  <SimpleErrorBoundary>
+                    <a 
+                      href="#main-content" 
+                      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    >
+                      Skip to Main Content
+                    </a>
+                    <RouteAnnouncer />
+                    <PageTransition>
+                      <AppContent />
+                    </PageTransition>
+                  </SimpleErrorBoundary>
+                  <Toaster />
+                  <CommandInterface />
+                  <VersionCheck />
+                </TooltipProvider>
+              </BridgeProvider>
+            </FocusModeProvider>
+          </ThemeProvider>
+        </AccessibilityProvider>
+      </GlobalAlertProvider>
     </QueryClientProvider>
   );
 }

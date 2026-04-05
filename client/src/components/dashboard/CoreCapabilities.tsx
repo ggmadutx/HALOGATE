@@ -57,8 +57,8 @@ export function CoreCapabilities() {
   const pillars = Object.keys(PILLAR_META) as Array<keyof typeof PILLAR_META>;
 
   return (
-    <Card data-testid="card-core-capabilities">
-      <CardHeader className="pb-3">
+    <Card data-testid="card-core-capabilities" className="glass-spatial elevate-3d-1 border-white/20">
+      <CardHeader className="pb-3 border-b border-white/10">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Compass className="h-5 w-5 text-muted-foreground" />
@@ -85,7 +85,7 @@ export function CoreCapabilities() {
               <Button
                 key={feature.id}
                 variant="outline"
-                className="h-auto p-3 flex items-start gap-3 text-left justify-start"
+                className="h-auto p-3 flex items-start gap-3 text-left justify-start elastic-hover glass-border bg-white/5 hover:bg-white/10 transition-all"
                 onClick={() => setLocation(feature.url)}
                 data-testid={`button-core-${feature.id}`}
               >

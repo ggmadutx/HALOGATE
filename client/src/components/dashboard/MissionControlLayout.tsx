@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { FocusModeToggle, FocusModeBanner } from "@/components/ui/FocusModeToggle";
+import { AccessibilitySettingsToggle } from "@/components/dashboard/AccessibilitySettingsToggle";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
@@ -34,6 +35,7 @@ import {
   type FeatureDomain,
 } from "@/lib/featureRegistry";
 import { cn } from "@/lib/utils";
+import { useBridge } from "@/hooks/useBridge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -84,7 +86,7 @@ function MissionControlHeader({ onOpenShareDialog }: MissionControlHeaderProps) 
   };
 
   return (
-    <header className="flex items-center justify-between gap-3 px-3 h-12 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40" role="banner">
+    <header className="flex items-center justify-between gap-3 px-3 h-12 glass-spatial border-b border-white/10 sticky top-0 z-40" role="banner">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <SidebarTrigger data-testid="button-toggle-sidebar" aria-label="Toggle sidebar" className="shrink-0" />
 
@@ -228,6 +230,7 @@ function MissionControlHeader({ onOpenShareDialog }: MissionControlHeaderProps) 
         )}
 
         <NotificationBell />
+        <AccessibilitySettingsToggle />
         <FocusModeToggle />
         <ThemeToggle />
       </div>
@@ -239,6 +242,22 @@ interface MissionControlLayoutProps {
   children: React.ReactNode;
 }
 
+function JurisdictionGlow() {
+  const { state } = useBridge();
+  if (!state.isActive) return null;
+
+  const region = state.targetCountry?.region || state.sourceCountry?.region;
+  
+  return (
+    <div className={cn(
+      "fixed inset-0 pointer-events-none z-0 transition-all duration-1000",
+      region === "US" && "ambient-glow-us opacity-20",
+      region === "Africa" && "ambient-glow-africa opacity-20",
+      region === "EU" && "ambient-glow-eu opacity-20",
+    )} />
+  );
+}
+
 function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
   usePageTitle();
   const [megaDrawerOpen, setMegaDrawerOpen] = useState(false);
@@ -246,6 +265,7 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
 
   return (
     <>
+      <JurisdictionGlow />
       <MegaDrawer open={megaDrawerOpen} onClose={() => setMegaDrawerOpen(false)} />
       <KeyboardShortcuts />
       <a href="#main-content" className="skip-to-content">

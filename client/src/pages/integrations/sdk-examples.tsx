@@ -106,7 +106,6 @@ const dsar = await createDsar({
  email: 'user@example.com',
  name: 'John Doe',
  details: 'Request for all personal data'});
-console.log('Created DSAR:', dsar.id);`,
 
  listDsars: `async function listDsars(status = 'pending', page = 1) {
  const params = new URLSearchParams({
@@ -220,7 +219,6 @@ const incident = await createIncident({
 
 // Usage with async/await
 const completedDsar = await pollDsarStatus('dsar_abc123');
-console.log('DSAR completed:', completedDsar);`,
 
  errorHandling: `class HalogateApiError extends Error {
  constructor(message, statusCode, code) {
@@ -263,9 +261,7 @@ try {
  const dsar = await apiRequest('/api/dsars/dsar_abc123');
 } catch (error) {
  if (error.statusCode === 404) {
- console.log('DSAR not found');
  } else if (error.statusCode === 429) {
- console.log('Rate limited, retry later');
  } else {
  console.error('API Error:', error.message);
  }

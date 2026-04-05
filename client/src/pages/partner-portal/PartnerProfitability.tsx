@@ -28,7 +28,14 @@ import {
  Calendar,
  Star,
  Gift,
+ ArrowLeft,
+ Sparkles,
+ Shield,
  Percent} from "lucide-react";
+import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface TierEconomics {
  name: string;
@@ -149,272 +156,706 @@ function EarningsCalculator() {
  
  const bountyPerNewClient = avgDealValue[0] * (tier.bountyRate / 100);
 
- return (
- <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Calculator className="h-5 w-5" /> Earnings Calculator
- </CardTitle> <CardDescription>Model your recurring revenue based on</CardDescription> </CardHeader> <CardContent className="space-y-6"> <div className="p-4 rounded-lg bg-muted/50 space-y-3"> <label className="text-sm font-medium">Choose Your Model</label> <div className="flex flex-wrap gap-3"> <Button
- variant={earningsModel === "referral" ? "default" : "outline"}
- onClick={() => setEarningsModel("referral")}
- data-testid="button-model-referral"
- > Referral Partner
- </Button> <Button
- variant={earningsModel === "reseller" ? "default" : "outline"}
- onClick={() => setEarningsModel("reseller")}
- data-testid="button-model-reseller"
- > Reseller Partner
- </Button> </div> <p className="text-xs text-muted-foreground"> {earningsModel === "referral" 
- ? "Refer clients to Halogate and earn residual commissions on their ongoing subscriptions."
- : "Purchase licenses at partner discount, resell at list price, keep the margin."}
- </p> </div> <div className="grid gap-6 md:grid-cols-3"> <div className="space-y-3"> <label className="text-sm font-medium">Partner Tier</label> <div className="flex flex-wrap gap-2"> {tierEconomics.map((t) => (
- <Button
- key={t.name}
- variant={partnerTier === t.name ? "default" : "outline"}
- size="sm"
- onClick={() => setPartnerTier(t.name)}
- data-testid={`button-tier-${t.name.toLowerCase()}`}
- > {t.name}
- </Button> ))}
- </div> </div> <div className="space-y-3"> <label className="text-sm font-medium"> Active Clients: <span className="text-foreground font-semibold">{totalClients[0]}</span> </label> <Slider
- value={totalClients}
- onValueChange={setTotalClients}
- min={1}
- max={30}
- step={1}
- className="w-full"
- data-testid="slider-client-count"
- /> <p className="text-xs text-muted-foreground"> Total clients in your portfolio
- </p> </div> <div className="space-y-3"> <label className="text-sm font-medium"> Avg Deal Value: <span className="text-foreground font-semibold">{formatCurrency(avgDealValue[0])}/mo</span> </label> <Slider
- value={avgDealValue}
- onValueChange={setAvgDealValue}
- min={1667}
- max={25000}
- step={100}
- className="w-full"
- data-testid="slider-deal-value"
- /> <p className="text-xs text-muted-foreground"> Average monthly subscription value
- </p> </div> </div> {earningsModel === "referral" ? (
- <div className="space-y-4"> <div className="grid gap-4 sm:grid-cols-3"> <Card className="bg-blue-500/10"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-sm mb-1"> <TrendingUp className="h-4 w-4" /> Monthly Residuals
- </div> <div className="text-2xl font-bold" data-testid="text-monthly-residual"> {formatCurrency(monthlyResidualEarnings)}
- </div> <div className="text-xs text-muted-foreground"> {tier.residualRate}% of client spend
- </div> </CardContent> </Card> <Card className="bg-green-500/10 border-green-500/20"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm mb-1"> <DollarSign className="h-4 w-4" /> Annual Residuals
- </div> <div className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-total-earnings"> {formatCurrency(annualResidualEarnings)}
- </div> <div className="text-xs text-muted-foreground"> Recurring commission income
- </div> </CardContent> </Card> <Card className="bg-purple-500/10"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400 text-sm mb-1"> <Gift className="h-4 w-4" /> Bounty per New Client
- </div> <div className="text-2xl font-bold" data-testid="text-bounty-per-client"> {formatCurrency(bountyPerNewClient)}
- </div> <div className="text-xs text-muted-foreground"> {tier.bountyRate}% one-time bonus
- </div> </CardContent> </Card> </div> <p className="text-xs text-muted-foreground">Residuals are paid monthly based on active</p> </div> ) : (
- <div className="space-y-4"> <div className="grid gap-4 sm:grid-cols-3"> <Card className="bg-muted/50"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <DollarSign className="h-4 w-4" /> Portfolio Value
- </div> <div className="text-2xl font-bold" data-testid="text-list-price"> {formatCurrency(portfolioAnnualRevenue)}
- </div> <div className="text-xs text-muted-foreground"> Annual subscription revenue
- </div> </CardContent> </Card> <Card className="bg-muted/50"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <Percent className="h-4 w-4" /> Your Cost ({100 - tier.discount}%)
- </div> <div className="text-2xl font-bold" data-testid="text-partner-cost"> {formatCurrency(portfolioAnnualRevenue * (1 - tier.discount / 100))}
- </div> <div className="text-xs text-muted-foreground"> What you pay Halogate
- </div> </CardContent> </Card> <Card className="bg-green-500/10 border-green-500/20"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm mb-1"> <DollarSign className="h-4 w-4" /> Annual Margin
- </div> <div className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-total-earnings"> {formatCurrency(annualResellerMargin)}
- </div> <div className="text-xs text-muted-foreground"> {formatCurrency(monthlyResellerMargin)}/mo profit
- </div> </CardContent> </Card> </div> <p className="text-xs text-muted-foreground">Reseller margin is the difference between list</p> </div> )}
- </CardContent> </Card> );
+  return (
+    <PremiumCard variant="glass">
+      <PremiumCardHeader>
+        <PremiumCardTitle className="flex items-center gap-2">
+          <Calculator className="h-5 w-5 text-[#4D7CFF]" /> Earnings Calculator
+        </PremiumCardTitle>
+        <PremiumCardDescription>Model your recurring revenue based on growth metrics</PremiumCardDescription>
+      </PremiumCardHeader>
+      <PremiumCardContent className="space-y-8">
+        <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4 backdrop-blur-md">
+          <label className="text-[10px] uppercase font-bold tracking-widest text-[#4D7CFF]">Choose Your Economic Model</label>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="ghost"
+              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-white/10 ${earningsModel === "referral" ? "bg-[#4D7CFF] text-white border-transparent" : "text-slate-400 hover:text-white hover:bg-white/5"}`}
+              onClick={() => setEarningsModel("referral")}
+              data-testid="button-model-referral"
+            >
+              Referral Partner
+            </Button>
+            <Button
+              variant="ghost"
+              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-white/10 ${earningsModel === "reseller" ? "bg-[#4D7CFF] text-white border-transparent" : "text-slate-400 hover:text-white hover:bg-white/5"}`}
+              onClick={() => setEarningsModel("reseller")}
+              data-testid="button-model-reseller"
+            >
+              Reseller Partner
+            </Button>
+          </div>
+          <p className="text-xs text-slate-400 font-medium">
+            {earningsModel === "referral" 
+              ? "Refer clients to Halogate and earn residual commissions on their ongoing subscriptions."
+              : "Purchase licenses at partner discount, resell at list price, keep the margin."}
+          </p>
+        </div>
+
+        <div className="grid gap-8 md:grid-cols-3">
+          <div className="space-y-4">
+            <label className="text-[10px] uppercase font-bold tracking-widest text-slate-500">Partner Tier</label>
+            <div className="flex flex-wrap gap-2">
+              {tierEconomics.map((t) => (
+                <Button
+                  key={t.name}
+                  variant="ghost"
+                  size="sm"
+                  className={`px-3 font-bold uppercase text-[10px] tracking-tighter border border-white/10 ${partnerTier === t.name ? "bg-[#FFD700] text-slate-900 border-transparent" : "text-slate-400 hover:text-white hover:bg-white/5"}`}
+                  onClick={() => setPartnerTier(t.name)}
+                  data-testid={`button-tier-${t.name.toLowerCase()}`}
+                >
+                  {t.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <label className="text-[10px] uppercase font-bold tracking-widest text-slate-500 flex justify-between">
+              Active Clients <span className="text-white font-mono">{totalClients[0]}</span>
+            </label>
+            <Slider
+              value={totalClients}
+              onValueChange={setTotalClients}
+              min={1}
+              max={30}
+              step={1}
+              className="w-full"
+              data-testid="slider-client-count"
+            />
+            <p className="text-[10px] text-slate-500 uppercase tracking-tighter font-bold">Total instances in your portfolio</p>
+          </div>
+
+          <div className="space-y-4">
+            <label className="text-[10px] uppercase font-bold tracking-widest text-slate-500 flex justify-between">
+              Avg Deal Value <span className="text-white font-mono">{formatCurrency(avgDealValue[0])}/mo</span>
+            </label>
+            <Slider
+              value={avgDealValue}
+              onValueChange={setAvgDealValue}
+              min={1667}
+              max={25000}
+              step={100}
+              className="w-full"
+              data-testid="slider-deal-value"
+            />
+            <p className="text-[10px] text-slate-500 uppercase tracking-tighter font-bold">Average monthly seat/node license</p>
+          </div>
+        </div>
+
+        {earningsModel === "referral" ? (
+          <div className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="p-6 rounded-2xl bg-[#4D7CFF]/5 border border-[#4D7CFF]/10 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[#4D7CFF] text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <TrendingUp className="h-4 w-4" /> Monthly Residuals
+                </div>
+                <div className="text-2xl font-bold text-white font-mono" data-testid="text-monthly-residual">
+                  {formatCurrency(monthlyResidualEarnings)}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  {tier.residualRate}% of net client spend
+                </div>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#22c55e]/5 border border-[#22c55e]/20 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[#22c55e] text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <DollarSign className="h-4 w-4" /> Annual Residuals
+                </div>
+                <div className="text-2xl font-bold text-[#22c55e] font-mono" data-testid="text-total-earnings">
+                  {formatCurrency(annualResidualEarnings)}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  Recurring commission pipeline
+                </div>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#FFD700]/5 border border-[#FFD700]/10 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[#FFD700] text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <Gift className="h-4 w-4" /> Bounty Genesis
+                </div>
+                <div className="text-2xl font-bold text-white font-mono" data-testid="text-bounty-per-client">
+                  {formatCurrency(bountyPerNewClient)}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  {tier.bountyRate}% one-time execution bonus
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <DollarSign className="h-4 w-4" /> Portfolio Value
+                </div>
+                <div className="text-2xl font-bold text-white font-mono" data-testid="text-list-price">
+                  {formatCurrency(portfolioAnnualRevenue)}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  Annual subscription throughput
+                </div>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <Percent className="h-4 w-4" /> Margin Yield ({tier.discount}%)
+                </div>
+                <div className="text-2xl font-bold text-white font-mono" data-testid="text-partner-cost">
+                  {formatCurrency(portfolioAnnualRevenue * (tier.discount / 100))}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  Gross profit before MDF
+                </div>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#22c55e]/5 border border-[#22c55e]/20 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-[#22c55e] text-[10px] uppercase font-bold tracking-widest mb-2">
+                  <TrendingUp className="h-4 w-4" /> Monthly Profit
+                </div>
+                <div className="text-2xl font-bold text-[#22c55e] font-mono" data-testid="text-total-earnings">
+                  {formatCurrency(monthlyResellerMargin)}
+                </div>
+                <div className="text-[10px] text-slate-500 uppercase font-bold mt-1 tracking-tighter">
+                  Net recurring monthly margin
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 function TierProgression() {
- return (
- <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Award className="h-5 w-5" /> Tier Progression Economics
- </CardTitle> <CardDescription>Commission rates and requirements at each</CardDescription> </CardHeader> <CardContent> <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead>Tier</TableHead> <TableHead className="text-right">Reseller Discount</TableHead> <TableHead className="text-right">Referral Bounty</TableHead> <TableHead className="text-right">Residual Rate</TableHead> <TableHead className="text-right">MDF Rate</TableHead> <TableHead className="text-right">Requirements</TableHead> </TableRow> </TableHeader> <TableBody> {tierEconomics.map((tier) => (
- <TableRow key={tier.name} data-testid={`row-tier-${tier.name.toLowerCase()}`}> <TableCell> <Badge className={tier.bgColor}> <Award className="h-3 w-3 mr-1" /> {tier.name}
- </Badge> </TableCell> <TableCell className="text-right font-medium"> {tier.discount}%
- </TableCell> <TableCell className="text-right"> {tier.bountyRate}%
- </TableCell> <TableCell className="text-right"> {tier.residualRate}%
- </TableCell> <TableCell className="text-right"> {tier.mdfRate > 0 ? `${tier.mdfRate}%` : "-"}
- </TableCell> <TableCell className="text-right text-muted-foreground text-sm"> {tier.clientsRequired === 0 
- ? "No minimum" 
- : `${tier.clientsRequired}+ clients, ${formatCurrency(tier.arrRequired)} ARR`}
- </TableCell> </TableRow> ))}
- </TableBody> </Table> </div> <div className="mt-4 p-4 rounded-lg bg-muted/50 text-sm space-y-2"> <div className="flex items-start gap-2"> <Badge variant="outline" className="shrink-0">Discount</Badge> <span className="text-muted-foreground">Reseller partners buy at this discount off list price</span> </div> <div className="flex items-start gap-2"> <Badge variant="outline" className="shrink-0">Bounty</Badge> <span className="text-muted-foreground">Referral partners earn this % of first</span> </div> <div className="flex items-start gap-2"> <Badge variant="outline" className="shrink-0">Residual</Badge> <span className="text-muted-foreground">Ongoing commission on client renewals (both models)</span> </div> <div className="flex items-start gap-2"> <Badge variant="outline" className="shrink-0">MDF</Badge> <span className="text-muted-foreground">Market Development Funds for co-marketing activities</span> </div> </div> <div className="mt-4 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-sm space-y-2"> <p className="font-medium text-amber-700 dark:text-amber-400">MAP Policy — Minimum Advertised Price</p> <p className="text-muted-foreground">Resellers must sell at or above Halogate list</p> </div> <div className="mt-4 p-4 rounded-lg border border-blue-500/30 bg-blue-500/5 text-sm space-y-2"> <p className="font-medium text-blue-700 dark:text-blue-400">Support Responsibilities</p> <p className="text-muted-foreground">Resellers own Tier 1 client support</p> </div> </CardContent> </Card> );
+  return (
+    <PremiumCard variant="glass">
+      <PremiumCardHeader>
+        <PremiumCardTitle className="flex items-center gap-2">
+          <Award className="h-5 w-5 text-[#FFD700]" /> Tier Progression Economics
+        </PremiumCardTitle>
+        <PremiumCardDescription>Commission rates and requirements at each operational volume</PremiumCardDescription>
+      </PremiumCardHeader>
+      <PremiumCardContent>
+        <div className="rounded-xl border border-white/10 overflow-hidden">
+          <Table>
+            <TableHeader className="bg-white/5">
+              <TableRow className="border-white/10">
+                <TableHead className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Tier</TableHead>
+                <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px] tracking-widest">Reseller Discount</TableHead>
+                <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px] tracking-widest">Referral Bounty</TableHead>
+                <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px] tracking-widest">Residual Rate</TableHead>
+                <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px] tracking-widest">MDF Rate</TableHead>
+                <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px] tracking-widest">Requirements</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {tierEconomics.map((tier) => (
+                <TableRow key={tier.name} className="border-white/5 hover:bg-white/5" data-testid={`row-tier-${tier.name.toLowerCase()}`}>
+                  <TableCell>
+                    <Badge variant="outline" className={`border-none ${tier.bgColor} font-bold text-[10px] uppercase tracking-tighter py-1.5`}>
+                      <Award className="h-3 w-3 mr-1" /> {tier.name}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-slate-100 font-bold">
+                    {tier.discount}%
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-slate-300">
+                    {tier.bountyRate}%
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-slate-300">
+                    {tier.residualRate}%
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-[#4D7CFF] font-bold">
+                    {tier.mdfRate > 0 ? `${tier.mdfRate}%` : "-"}
+                  </TableCell>
+                  <TableCell className="text-right text-slate-400 text-[10px] font-bold uppercase tracking-tighter">
+                    {tier.clientsRequired === 0 
+                      ? "NO MINIMUM" 
+                      : `${tier.clientsRequired}+ CLIENTS, ${formatCurrency(tier.arrRequired)} ARR`}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="space-y-3">
+            {[
+              { l: "Discount", v: "Reseller partners purchase licenses at this discount off list price.", c: "border-[#4D7CFF]/30 bg-[#4D7CFF]/5 text-[#4D7CFF]" },
+              { l: "Bounty", v: "Referral partners earn this % of first-year total contract value.", c: "border-[#FFD700]/30 bg-[#FFD700]/5 text-[#FFD700]" }
+            ].map((idx) => (
+              <div key={idx.l} className={`p-4 rounded-xl border ${idx.c} backdrop-blur-sm`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge variant="outline" className="border-current text-[10px] uppercase tracking-widest font-bold bg-transparent">{idx.l}</Badge>
+                </div>
+                <p className="text-[10px] font-bold uppercase tracking-tighter opacity-80 leading-relaxed">{idx.v}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {[
+              { l: "Residual", v: "Ongoing commission on all client renewals paid monthly.", c: "border-[#22c55e]/30 bg-[#22c55e]/5 text-[#22c55e]" },
+              { l: "MDF", v: "Market Development Funds for co-branded compliance seminars.", c: "border-slate-400/30 bg-slate-400/5 text-slate-400" }
+            ].map((idx) => (
+              <div key={idx.l} className={`p-4 rounded-xl border ${idx.c} backdrop-blur-sm`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <Badge variant="outline" className="border-current text-[10px] uppercase tracking-widest font-bold bg-transparent">{idx.l}</Badge>
+                </div>
+                <p className="text-[10px] font-bold uppercase tracking-tighter opacity-80 leading-relaxed">{idx.v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Alert className="mt-8 bg-[#FFD700]/5 border-[#FFD700]/10 text-[#FFD700] rounded-2xl p-6">
+          <div className="flex gap-4">
+            <Shield className="h-6 w-6 shrink-0" />
+            <div>
+              <AlertTitle className="font-bold text-lg mb-1 uppercase tracking-widest">MAP POLICY ENFORCEMENT</AlertTitle>
+              <AlertDescription className="text-slate-400 text-xs font-medium">
+                Minimum Advertised Price (MAP) must be maintained across all public collateral. Resellers retain Tier 1 support obligations for their book of business.
+              </AlertDescription>
+            </div>
+          </div>
+        </Alert>
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 function TimeToProfit() {
- const milestones = [
- {
- month: 1,
- event: "First Client Close",
- referralEarnings: "$45/mo residual + $225 bounty",
- resellerEarnings: "$900/mo margin",
- tier: "Registered",
- description: "Close your first client at $4,500/mo"},
- {
- month: 3,
- event: "Silver Tier Achieved",
- referralEarnings: "$270/mo residual",
- resellerEarnings: "$3,375/mo margin",
- tier: "Silver",
- description: "3 clients at $4,500/mo = $162K ARR"},
- {
- month: 6,
- event: "Sustainable Revenue",
- referralEarnings: "$540/mo residual",
- resellerEarnings: "$6,750/mo margin",
- tier: "Silver",
- description: "6 clients = $324K ARR"},
- {
- month: 9,
- event: "Gold Tier Threshold",
- referralEarnings: "$1,350/mo residual",
- resellerEarnings: "$13,500/mo margin",
- tier: "Gold",
- description: "10 clients = $540K ARR"},
- {
- month: 12,
- event: "Full-Time Potential",
- referralEarnings: "$1,890/mo residual",
- resellerEarnings: "$18,900/mo margin",
- tier: "Gold",
- description: "14 clients = $756K ARR"},
- {
- month: 18,
- event: "Platinum Partner",
- referralEarnings: "$3,600/mo residual",
- resellerEarnings: "$31,500/mo margin",
- tier: "Platinum",
- description: "20+ clients = $1.08M+ ARR"},
- ];
+  const milestones = [
+    {
+      month: 1,
+      event: "First Client Close",
+      referralEarnings: "$45/mo residual + $225 bounty",
+      resellerEarnings: "$900/mo margin",
+      tier: "Registered",
+      description: "Close your first client at $4,500/mo"
+    },
+    {
+      month: 3,
+      event: "Silver Tier Achieved",
+      referralEarnings: "$270/mo residual",
+      resellerEarnings: "$3,375/mo margin",
+      tier: "Silver",
+      description: "3 clients at $4,500/mo = $162K ARR"
+    },
+    {
+      month: 6,
+      event: "Sustainable Revenue",
+      referralEarnings: "$540/mo residual",
+      resellerEarnings: "$6,750/mo margin",
+      tier: "Silver",
+      description: "6 clients = $324K ARR"
+    },
+    {
+      month: 9,
+      event: "Gold Tier Threshold",
+      referralEarnings: "$1,350/mo residual",
+      resellerEarnings: "$13,500/mo margin",
+      tier: "Gold",
+      description: "10 clients = $540K ARR"
+    },
+    {
+      month: 12,
+      event: "Full-Time Potential",
+      referralEarnings: "$1,890/mo residual",
+      resellerEarnings: "$18,900/mo margin",
+      tier: "Gold",
+      description: "14 clients = $756K ARR"
+    },
+    {
+      month: 18,
+      event: "Platinum Partner",
+      referralEarnings: "$3,600/mo residual",
+      resellerEarnings: "$31,500/mo margin",
+      tier: "Platinum",
+      description: "20+ clients = $1.08M+ ARR"
+    },
+  ];
 
- const tierColors: Record<string, string> = {
- Registered: "bg-slate-500",
- Silver: "bg-slate-400",
- Gold: "bg-yellow-500",
- Platinum: "bg-purple-500"};
+  const tierColors: Record<string, string> = {
+    Registered: "bg-slate-500",
+    Silver: "bg-slate-400",
+    Gold: "bg-[#FFD700] text-slate-900",
+    Platinum: "bg-[#4D7CFF] text-white"
+  };
 
- return (
- <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Calendar className="h-5 w-5" /> 18-Month Path to Profitability
- </CardTitle> <CardDescription>Realistic timeline from first client to</CardDescription> </CardHeader> <CardContent> <div className="space-y-4"> {milestones.map((milestone, index) => (
- <div
- key={milestone.month}
- className="flex gap-4"
- data-testid={`milestone-month-${milestone.month}`}
- > <div className="flex flex-col items-center"> <div className={`w-10 h-10 rounded-full ${tierColors[milestone.tier]} flex items-center justify-center text-white font-bold text-sm`}> {milestone.month}
- </div> {index < milestones.length - 1 && (
- <div className="w-0.5 h-full bg-border mt-2" /> )}
- </div> <div className="flex-1 pb-6"> <div className="flex items-center gap-2 flex-wrap"> <h4 className="font-semibold">{milestone.event}</h4> <Badge variant="outline" className="text-xs"> Month {milestone.month}
- </Badge> <Badge className={tierColors[milestone.tier] + " text-white text-xs"}> {milestone.tier}
- </Badge> </div> <p className="text-sm text-muted-foreground mt-1"> {milestone.description}
- </p> <div className="flex gap-4 mt-2 flex-wrap"> <div className="text-sm"> <span className="text-purple-600 dark:text-purple-400 font-medium">Referral: </span> <span className="font-medium"> {milestone.referralEarnings}
- </span> </div> <div className="text-sm"> <span className="text-green-600 dark:text-green-400 font-medium">Reseller: </span> <span className="font-medium">{milestone.resellerEarnings}</span> </div> </div> </div> </div> ))}
- </div> <div className="mt-6 p-4 rounded-lg bg-muted/50 text-sm"> <p className="text-muted-foreground">Projections based on Professional tier ($4,500/mo)</p> </div> </CardContent> </Card> );
+  return (
+    <PremiumCard variant="glass">
+      <PremiumCardHeader>
+        <PremiumCardTitle className="flex items-center gap-2">
+          <Calendar className="h-5 w-5 text-[#4D7CFF]" /> 18-Month Path to Profitability
+        </PremiumCardTitle>
+        <PremiumCardDescription>Realistic timeline from first mandate to full portfolio scale</PremiumCardDescription>
+      </PremiumCardHeader>
+      <PremiumCardContent>
+        <div className="space-y-4">
+          {milestones.map((milestone, index) => (
+            <div
+              key={milestone.month}
+              className="flex gap-6"
+              data-testid={`milestone-month-${milestone.month}`}
+            >
+              <div className="flex flex-col items-center">
+                <div className={`w-12 h-12 rounded-2xl ${tierColors[milestone.tier]} flex items-center justify-center font-bold text-xs ring-4 ring-white/5 shadow-xl`}>
+                  {milestone.month < 10 ? `0${milestone.month}` : milestone.month}
+                </div>
+                {index < milestones.length - 1 && (
+                  <div className="w-px h-full bg-gradient-to-b from-white/10 to-transparent my-2" />
+                )}
+              </div>
+              <div className="flex-1 pb-10">
+                <div className="flex items-center gap-3 flex-wrap mb-2">
+                  <h4 className="font-bold text-white text-lg tracking-tight">{milestone.event}</h4>
+                  <Badge variant="outline" className="border-white/10 text-slate-400 text-[10px] uppercase tracking-widest font-bold">MONTH {milestone.month}</Badge>
+                  <Badge className={`${tierColors[milestone.tier]} text-[10px] uppercase tracking-widest font-bold border-none`}>
+                    {milestone.tier}
+                  </Badge>
+                </div>
+                <p className="text-sm text-slate-400 font-medium">
+                  {milestone.description}
+                </p>
+                <div className="flex gap-6 mt-4 flex-wrap">
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-[10px] uppercase font-bold tracking-widest">
+                    <span className="text-[#FFD700]">Referral:</span>
+                    <span className="text-white font-mono">{milestone.referralEarnings}</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/5 text-[10px] uppercase font-bold tracking-widest">
+                    <span className="text-[#22c55e]">Reseller:</span>
+                    <span className="text-white font-mono">{milestone.resellerEarnings}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 p-6 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
+          <TrendingUp className="h-5 w-5 text-[#FFD700]" />
+          <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Projections based on Atlas Professional node license ($4,500/mo net)</p>
+        </div>
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 function DealValueBreakdown() {
- const [viewTier, setViewTier] = useState("Gold");
- const selectedTier = tierEconomics.find(t => t.name === viewTier) || tierEconomics[2];
+  const [viewTier, setViewTier] = useState("Gold");
+  const selectedTier = tierEconomics.find(t => t.name === viewTier) || tierEconomics[2];
 
- return (
- <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <BarChart3 className="h-5 w-5" /> Deal Value Breakdown
- </CardTitle> <CardDescription>Your earnings per Halogate product at each</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex flex-wrap gap-2"> {tierEconomics.map((tier) => (
- <Button
- key={tier.name}
- variant={viewTier === tier.name ? "default" : "outline"}
- size="sm"
- onClick={() => setViewTier(tier.name)}
- data-testid={`button-deal-tier-${tier.name.toLowerCase()}`}
- > {tier.name}
- </Button> ))}
- </div> <div className="grid gap-6 lg:grid-cols-2"> <div> <h4 className="font-medium mb-3 flex items-center gap-2"> <Badge variant="outline" className="bg-purple-500/10 text-purple-600 dark:text-purple-400"> Referral Model
- </Badge> Bounty + Residual
- </h4> <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead>Product</TableHead> <TableHead className="text-right">Price/mo</TableHead> <TableHead className="text-right">Bounty (one-time)</TableHead> <TableHead className="text-right">Residual/mo</TableHead> </TableRow> </TableHeader> <TableBody> {halogatePricing.map((product) => {
- const bounty = product.monthly * (selectedTier.bountyRate / 100);
- const monthlyResidual = product.monthly * (selectedTier.residualRate / 100);
- 
- return (
- <TableRow key={product.tier} data-testid={`row-referral-${product.tier.toLowerCase().replace(/\s+/g, '-')}`}> <TableCell className="font-medium">{product.tier}</TableCell> <TableCell className="text-right">{formatCurrency(product.monthly)}</TableCell> <TableCell className="text-right text-purple-600 dark:text-purple-400 font-medium"> {formatCurrency(bounty)}
- </TableCell> <TableCell className="text-right text-blue-600 dark:text-blue-400 font-medium"> {formatCurrency(monthlyResidual)}
- </TableCell> </TableRow> );
- })}
- </TableBody> </Table> </div> </div> <div> <h4 className="font-medium mb-3 flex items-center gap-2"> <Badge variant="outline" className="bg-green-500/10 text-green-600 dark:text-green-400"> Reseller Model
- </Badge> Margin Profit
- </h4> <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead>Product</TableHead> <TableHead className="text-right">List Price</TableHead> <TableHead className="text-right">Your Cost ({100 - selectedTier.discount}%)</TableHead> <TableHead className="text-right">Margin/mo</TableHead> </TableRow> </TableHeader> <TableBody> {halogatePricing.map((product) => {
- const partnerCost = product.monthly * (1 - selectedTier.discount / 100);
- const marginProfit = product.monthly * (selectedTier.discount / 100);
- 
- return (
- <TableRow key={product.tier} data-testid={`row-reseller-${product.tier.toLowerCase().replace(/\s+/g, '-')}`}> <TableCell className="font-medium">{product.tier}</TableCell> <TableCell className="text-right">{formatCurrency(product.monthly)}/mo</TableCell> <TableCell className="text-right text-muted-foreground"> {formatCurrency(partnerCost)}/mo
- </TableCell> <TableCell className="text-right text-green-600 dark:text-green-400 font-medium"> {formatCurrency(marginProfit)}/mo
- </TableCell> </TableRow> );
- })}
- </TableBody> </Table> </div> </div> </div> <div className="p-4 rounded-lg bg-muted/50 text-sm"> <p className="font-medium mb-2">Which model is right for you?</p> <div className="grid gap-2 sm:grid-cols-2"> <div> <span className="font-medium text-purple-600 dark:text-purple-400">Referral:</span> <span className="text-muted-foreground ml-2">Lower risk, no upfront cost</span> </div> <div> <span className="font-medium text-green-600 dark:text-green-400">Reseller:</span> <span className="text-muted-foreground ml-2">Higher margins, you control billing</span> </div> </div> </div> </CardContent> </Card> );
+  return (
+    <PremiumCard variant="glass">
+      <PremiumCardHeader>
+        <PremiumCardTitle className="flex items-center gap-2">
+          <BarChart3 className="h-5 w-5 text-[#FFD700]" /> Deal Value Breakdown
+        </PremiumCardTitle>
+        <PremiumCardDescription>Your earnings per HALOGATE product at your current operational tier</PremiumCardDescription>
+      </PremiumCardHeader>
+      <PremiumCardContent className="space-y-8">
+        <div className="flex flex-wrap gap-2 p-1 bg-white/5 rounded-xl border border-white/10 w-fit">
+          {tierEconomics.map((tier) => (
+            <Button
+              key={tier.name}
+              variant="ghost"
+              size="sm"
+              className={`px-4 font-bold uppercase text-[10px] tracking-widest ${viewTier === tier.name ? "bg-[#4D7CFF] text-white" : "text-slate-400 hover:text-white"}`}
+              onClick={() => setViewTier(tier.name)}
+              data-testid={`button-deal-tier-${tier.name.toLowerCase()}`}
+            >
+              {tier.name}
+            </Button>
+          ))}
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest flex items-center gap-2">
+                <Badge variant="outline" className="border-[#4D7CFF]/50 text-[#4D7CFF] bg-[#4D7CFF]/5 font-bold">REFERRAL MODEL</Badge>
+              </h4>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">Bounty + Residual</p>
+            </div>
+            <div className="rounded-xl border border-white/10 overflow-hidden bg-white/5">
+              <Table>
+                <TableHeader className="bg-white/5">
+                  <TableRow className="border-white/10 hover:bg-transparent">
+                    <TableHead className="text-slate-400 font-bold uppercase text-[10px]">Product</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">Price/mo</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">Bounty</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">Residual</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {halogatePricing.map((product) => {
+                    const bounty = product.monthly * (selectedTier.bountyRate / 100);
+                    const monthlyResidual = product.monthly * (selectedTier.residualRate / 100);
+                    return (
+                      <TableRow key={product.tier} className="border-white/5 hover:bg-white/5" data-testid={`row-referral-${product.tier.toLowerCase().replace(/\s+/g, '-')}`}>
+                        <TableCell className="font-bold text-slate-100">{product.tier}</TableCell>
+                        <TableCell className="text-right font-mono text-slate-400">{formatCurrency(product.monthly)}</TableCell>
+                        <TableCell className="text-right text-[#FFD700] font-bold font-mono">
+                          {formatCurrency(bounty)}
+                        </TableCell>
+                        <TableCell className="text-right text-[#4D7CFF] font-bold font-mono">
+                          {formatCurrency(monthlyResidual)}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest flex items-center gap-2">
+                <Badge variant="outline" className="border-[#22c55e]/50 text-[#22c55e] bg-[#22c55e]/5 font-bold">RESELLER MODEL</Badge>
+              </h4>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">Margin Profit</p>
+            </div>
+            <div className="rounded-xl border border-white/10 overflow-hidden bg-white/5">
+              <Table>
+                <TableHeader className="bg-white/5">
+                  <TableRow className="border-white/10 hover:bg-transparent">
+                    <TableHead className="text-slate-400 font-bold uppercase text-[10px]">Product</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">List Price</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">Your Cost</TableHead>
+                    <TableHead className="text-right text-slate-400 font-bold uppercase text-[10px]">Margin/mo</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {halogatePricing.map((product) => {
+                    const partnerCost = product.monthly * (1 - selectedTier.discount / 100);
+                    const marginProfit = product.monthly * (selectedTier.discount / 100);
+                    return (
+                      <TableRow key={product.tier} className="border-white/5 hover:bg-white/5" data-testid={`row-reseller-${product.tier.toLowerCase().replace(/\s+/g, '-')}`}>
+                        <TableCell className="font-bold text-slate-100">{product.tier}</TableCell>
+                        <TableCell className="text-right font-mono text-slate-400">{formatCurrency(product.monthly)}</TableCell>
+                        <TableCell className="text-right text-slate-500 font-mono">
+                          {formatCurrency(partnerCost)}
+                        </TableCell>
+                        <TableCell className="text-right text-[#22c55e] font-bold font-mono">
+                          {formatCurrency(marginProfit)}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 rounded-2xl bg-[#4D7CFF]/5 border border-[#4D7CFF]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Sparkles className="h-5 w-5 text-[#FFD700]" />
+            <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Strategic guidance: Reseller model typically yields 2.5x higher margins.</p>
+          </div>
+          <Button 
+            variant="ghost" 
+            className="text-[#4D7CFF] hover:text-[#4D7CFF] hover:bg-[#4D7CFF]/10 font-bold uppercase text-[10px] tracking-widest"
+            onClick={() => {
+              toast({
+                title: "Strategy Builder Initialized",
+                description: "Deep-dive modeling metrics for your specific region are being synchronized.",
+              });
+            }}
+          >
+            MODEL STRATEGY <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
+        </div>
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 function QuickWins() {
- const wins = [
- {
- icon: Target,
- title: "Focus on Professional Tier",
- description: "At $4,500/mo, Professional offers the best balance of",
- impact: "High"},
- {
- icon: Users,
- title: "Existing Client Upsells",
- description: "Current compliance consulting clients need privacy automation",
- impact: "High"},
- {
- icon: Zap,
- title: "Bundle with Services",
- description: "Add Halogate to your existing compliance/consulting packages",
- impact: "Medium"},
- {
- icon: Clock,
- title: "Annual Contracts Only",
- description: "All Halogate subscriptions are annual",
- impact: "Medium"},
- {
- icon: Star,
- title: "Referral Multiplier",
- description: "Each client generates 1-2 referrals on average",
- impact: "High"},
- {
- icon: PiggyBank,
- title: "Tier Up Quickly",
- description: "3 clients in first 90 days = Silver tier",
- impact: "High"},
- ];
+  const wins = [
+    { icon: Target, title: "Target the Global Professional Node", desc: "Highest node-level growth mandate across the African ecosystem.", impact: "High" },
+    { icon: Users, title: "Portfolio Conversion", desc: "Transition existing client mandates from legacy GRC tools to Atlas.", impact: "High" },
+    { icon: Zap, title: "ZK-Proof Integration", desc: "Upsell Zero-Knowledge compliance modules to financial sector mandates.", impact: "Med" },
+    { icon: Star, title: "Referral Ecosystem", desc: "Each close inherently triggers 1.5x additional referral mandates.", impact: "High" },
+    { icon: PiggyBank, title: "Tier Acceleration", desc: "Quarterly volume mandates accelerate transition to Platinum tier.", impact: "High" }
+  ];
 
- return (
- <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5" /> Quick Wins for Faster Profitability
- </CardTitle> <CardDescription>Proven tactics to accelerate your path</CardDescription> </CardHeader> <CardContent> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"> {wins.map((win, index) => (
- <div
- key={index}
- className="p-4 rounded-lg bg-muted/50 space-y-2"
- data-testid={`card-quickwin-${index}`}
- > <div className="flex items-center gap-2"> <win.icon className="h-5 w-5 text-primary" /> <h4 className="font-medium">{win.title}</h4> </div> <p className="text-sm text-muted-foreground">{win.description}</p> <Badge
- variant="outline"
- className={
- win.impact === "High"
- ? "bg-green-500/10 text-green-600 dark:text-green-400"
- : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
- }
- > {win.impact} Impact
- </Badge> </div> ))}
- </div> </CardContent> </Card> );
+  return (
+    <PremiumCard variant="glass">
+      <PremiumCardHeader>
+        <PremiumCardTitle className="flex items-center gap-2">
+          <Zap className="h-5 w-5 text-[#FFD700]" /> Profitability Accelerators
+        </PremiumCardTitle>
+        <PremiumCardDescription>Proven tactics to decrease your time-to-value for the HALOGATE ecosystem</PremiumCardDescription>
+      </PremiumCardHeader>
+      <PremiumCardContent>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {wins.map((win, index) => (
+            <div
+              key={index}
+              className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-4 hover:border-[#4D7CFF]/30 transition-all group"
+              data-testid={`card-quickwin-${index}`}
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-[#4D7CFF]">
+                  <win.icon className="h-5 w-5" />
+                </div>
+                <h4 className="font-bold text-white tracking-tight leading-tight">{win.title}</h4>
+              </div>
+              <p className="text-xs text-slate-400 font-medium leading-relaxed">{win.desc}</p>
+              <Badge
+                variant="outline"
+                className={`border-none ${win.impact === "High" ? "bg-[#22c55e]/10 text-[#22c55e]" : "bg-[#4D7CFF]/10 text-[#4D7CFF]"} font-bold text-[10px] uppercase tracking-widest`}
+              >
+                {win.impact} Impact
+              </Badge>
+            </div>
+          ))}
+        </div>
+      </PremiumCardContent>
+    </PremiumCard>
+  );
 }
 
 export default function PartnerProfitability() {
- return (
- <div className="min-h-screen bg-background"> <div className="container mx-auto px-4 py-8 max-w-7xl"> <div className="mb-8"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2"> <span>Partner Portal</span> <ArrowRight className="h-4 w-4" /> <span>Path to Profitability</span> </div> <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title"> Reseller Path to Profitability
- </h1> <p className="text-muted-foreground max-w-2xl">Understand exactly how much you can earn as</p> </div> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8"> <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5"> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <DollarSign className="h-4 w-4" /> Reseller Year 1 Potential
- </div> <div className="text-2xl font-bold text-green-600 dark:text-green-400"> $130K+
- </div> <div className="text-xs text-muted-foreground"> 8 clients at Gold (30% margin)
- </div> </CardContent> </Card> <Card> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <Clock className="h-4 w-4" /> Time to Silver
- </div> <div className="text-2xl font-bold"> 3 Clients
- </div> <div className="text-xs text-muted-foreground"> Unlock 25% discount
- </div> </CardContent> </Card> <Card> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <TrendingUp className="h-4 w-4" /> Avg Deal Value
- </div> <div className="text-2xl font-bold"> $4,500/mo
- </div> <div className="text-xs text-muted-foreground"> Professional tier
- </div> </CardContent> </Card> <Card> <CardContent className="pt-4"> <div className="flex items-center gap-2 text-muted-foreground text-sm mb-1"> <CheckCircle2 className="h-4 w-4" /> Break-Even
- </div> <div className="text-2xl font-bold"> 1 Client
- </div> <div className="text-xs text-muted-foreground"> Profitable from day one
- </div> </CardContent> </Card> </div> <Tabs defaultValue="calculator" className="space-y-6"> <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 gap-1"> <TabsTrigger value="calculator" data-testid="tab-calculator"> <Calculator className="h-4 w-4 mr-2" /> Calculator
- </TabsTrigger> <TabsTrigger value="timeline" data-testid="tab-timeline"> <Calendar className="h-4 w-4 mr-2" /> Timeline
- </TabsTrigger> <TabsTrigger value="tiers" data-testid="tab-tiers"> <Award className="h-4 w-4 mr-2" /> Tier Economics
- </TabsTrigger> <TabsTrigger value="deals" data-testid="tab-deals"> <BarChart3 className="h-4 w-4 mr-2" /> Deal Breakdown
- </TabsTrigger> <TabsTrigger value="tactics" data-testid="tab-tactics"> <Zap className="h-4 w-4 mr-2" /> Quick Wins
- </TabsTrigger> </TabsList> <TabsContent value="calculator"> <EarningsCalculator /> </TabsContent> <TabsContent value="timeline"> <TimeToProfit /> </TabsContent> <TabsContent value="tiers"> <TierProgression /> </TabsContent> <TabsContent value="deals"> <DealValueBreakdown /> </TabsContent> <TabsContent value="tactics"> <QuickWins /> </TabsContent> </Tabs> <Card className="mt-8 bg-gradient-to-r from-primary/10 to-primary/5"> <CardContent className="pt-6"> <div className="flex flex-col md:flex-row items-center justify-between gap-4"> <div> <h3 className="text-xl font-semibold mb-1">Ready to Start Earning?</h3> <p className="text-muted-foreground">Apply now and close your first</p> </div> <div className="flex gap-3"> <Button variant="outline" asChild><a href="/partners/portal" data-testid="link-partner-program"> Learn More
- </a></Button> <Button asChild data-testid="button-apply-now"><a href="/partners/apply"> Apply Now
- <ArrowRight className="h-4 w-4 ml-2" /> </a></Button> </div> </div> </CardContent> </Card> </div> </div> );
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  return (
+    <div className="flex-1 overflow-auto bg-slate-950 relative">
+      <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
+<div className="absolute top-0 left-0 right-0 h-96 bg-gradient-to-b from-[#4D7CFF]/10 to-transparent pointer-events-none" />
+
+      <div className="relative z-10 p-6 space-y-6 animate-premium-in">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white/5 p-6 rounded-2xl border border-white/10 backdrop-blur-xl">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-[#FFD700]/10 ring-1 ring-[#FFD700]/20">
+              <TrendingUp className="h-8 w-8 text-[#FFD700]" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-slate-100 flex items-center gap-2" data-testid="text-page-title">
+                Path to Profitability <Sparkles className="h-5 w-5 text-[#4D7CFF] animate-pulse" />
+              </h1>
+              <p className="text-slate-400" data-testid="text-page-subtitle">Premium earnings modeling & tier progression analytics</p>
+            </div>
+          </div>
+
+          <Button 
+            variant="ghost" 
+            onClick={() => setLocation("/partners/portal")}
+            className="text-slate-400 hover:text-white hover:bg-white/5 gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" /> BACK TO COMMAND CENTER
+          </Button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <PremiumCard variant="glass" className="border-[#22c55e]/20 relative overflow-hidden group">
+            <div className="absolute -right-4 -top-4 w-24 h-24 bg-[#22c55e]/10 blur-2xl group-hover:bg-[#22c55e]/20 transition-all duration-700" />
+            <PremiumCardContent className="pt-6">
+              <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase tracking-widest font-bold mb-1">
+                <DollarSign className="h-4 w-4 text-[#22c55e]" /> Year 1 Potential
+              </div>
+              <div className="text-3xl font-bold text-white tracking-tighter group-hover:scale-110 transition-transform origin-left duration-500">$130K+</div>
+              <div className="text-[10px] text-slate-500 uppercase tracking-tighter mt-1 font-bold">8 CLIENTS @ GOLD (30% MARGIN)</div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard variant="glass">
+            <PremiumCardContent className="pt-6">
+              <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase tracking-widest font-bold mb-1">
+                <Clock className="h-4 w-4 text-[#4D7CFF]" /> Time to Silver
+              </div>
+              <div className="text-3xl font-bold text-white tracking-tighter">3 Clients</div>
+              <div className="text-[10px] text-slate-500 uppercase tracking-tighter mt-1 font-bold">UNLOCK 25% DISCOUNT</div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard variant="glass">
+            <PremiumCardContent className="pt-6">
+              <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase tracking-widest font-bold mb-1">
+                <BarChart3 className="h-4 w-4 text-[#FFD700]" /> Avg Deal Value
+              </div>
+              <div className="text-3xl font-bold text-white tracking-tighter">$4,500/mo</div>
+              <div className="text-[10px] text-slate-500 uppercase tracking-tighter mt-1 font-bold">PROFESSIONAL TIER</div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <PremiumCard variant="glass" className="border-[#4D7CFF]/20">
+            <PremiumCardContent className="pt-6">
+              <div className="flex items-center gap-2 text-slate-400 text-[10px] uppercase tracking-widest font-bold mb-1">
+                <CheckCircle2 className="h-4 w-4 text-[#4D7CFF]" /> Break-Even
+              </div>
+              <div className="text-3xl font-bold text-white tracking-tighter">1 Client</div>
+              <div className="text-[10px] text-slate-500 uppercase tracking-tighter mt-1 font-bold">PROFITABLE FROM DAY ONE</div>
+            </PremiumCardContent>
+          </PremiumCard>
+        </div>
+
+        <Tabs defaultValue="calculator" className="space-y-6">
+          <TabsList className="bg-white/5 border border-white/10 p-1 h-14 rounded-xl">
+            {[
+              { v: "calculator", i: Calculator, l: "Calculator" },
+              { v: "timeline", i: Calendar, l: "Timeline" },
+              { v: "tiers", i: Award, l: "Tier Economics" },
+              { v: "deals", i: BarChart3, l: "Deal Breakdown" },
+              { v: "tactics", i: Zap, l: "Quick Wins" }
+            ].map((tab) => (
+              <TabsTrigger 
+                key={tab.v}
+                value={tab.v} 
+                className="data-[state=active]:bg-[#4D7CFF] data-[state=active]:text-white text-slate-400 h-full rounded-lg px-6 font-bold uppercase text-[10px] tracking-widest transition-all"
+                data-testid={`tab-${tab.v}`}
+              >
+                <tab.i className="h-4 w-4 mr-2" /> {tab.l}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <TabsContent value="calculator" className="mt-0 focus-visible:outline-none">
+            <EarningsCalculator />
+          </TabsContent>
+          <TabsContent value="timeline" className="mt-0 focus-visible:outline-none">
+            <TimeToProfit />
+          </TabsContent>
+          <TabsContent value="tiers" className="mt-0 focus-visible:outline-none">
+            <TierProgression />
+          </TabsContent>
+          <TabsContent value="deals" className="mt-0 focus-visible:outline-none">
+            <DealValueBreakdown />
+          </TabsContent>
+          <TabsContent value="tactics" className="mt-0 focus-visible:outline-none">
+            <QuickWins />
+          </TabsContent>
+        </Tabs>
+
+        <PremiumCard variant="glass" className="bg-[#4D7CFF]/5 border-[#4D7CFF]/10">
+          <PremiumCardContent className="py-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div>
+                <h3 className="text-2xl font-bold text-white mb-2">Ready to Start Earning?</h3>
+                <p className="text-slate-400 uppercase text-xs tracking-widest font-bold">Apply now and close your first enterprise mandate.</p>
+              </div>
+              <div className="flex gap-4">
+                <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-white/5 font-bold uppercase tracking-widest px-8" asChild>
+                  <a href="/partners/portal" data-testid="link-partner-program">Documentation</a>
+                </Button>
+                <Button className="bg-[#4D7CFF] hover:bg-[#4D7CFF]/80 text-white border-none font-bold uppercase tracking-widest px-8 h-12 shadow-lg shadow-[#4D7CFF]/20" asChild data-testid="button-apply-now">
+                  <a href="/partners/apply">
+                    Apply Now <ArrowRight className="h-4 w-4 ml-2" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </PremiumCardContent>
+        </PremiumCard>
+      </div>
+    </div>
+  );
 }

@@ -62,7 +62,9 @@ import {
   useFeatureStats,
   useDomainActivity,
   useUserProfile,
+  useTodaysFocus,
 } from "@/hooks/useMissionControlData";
+import { ComplianceCalendar } from "@/components/dashboard/ComplianceCalendar";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 
 interface DomainZoneItemProps {
@@ -195,7 +197,7 @@ export function MissionControlGrid() {
 
   const currentPresetConfig = DASHBOARD_PRESETS[selectedPreset];
   const score = telemetry?.summary?.overallHealth ?? 0;
-  const trend = telemetry?.summary?.overallAuditReadiness > 70 ? "+5% this month" : "Stable";
+  const trend = (telemetry?.summary?.overallAuditReadiness ?? 0) > 70 ? "+5% this month" : "Stable";
   const lastUpdated = new Date().toLocaleDateString();
   const frameworks = telemetry?.pathsProgress ?? [];
   const priorityActions = telemetry?.nextActions ?? [];
@@ -375,8 +377,8 @@ export function MissionControlGrid() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card data-testid="card-mission-control">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Globe2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <CardTitle className="text-base flex items-center gap-2 font-bold tracking-tight">
+              <Globe2 className="h-5 w-5 text-teal-600 dark:text-teal-400" />
               Mission Control — Bridge Picker
             </CardTitle>
           </CardHeader>
@@ -385,7 +387,7 @@ export function MissionControlGrid() {
           </CardContent>
         </Card>
 
-        <AutomatedFeedCard />
+        <ComplianceCalendar />
       </div>
 
       {/* View-specific widgets — consolidated to 6 actionable views */}

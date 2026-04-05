@@ -59,6 +59,11 @@ CREATE POLICY tenant_isolation_policy ON "${table.name}"
     current_setting('app.current_tenant', true) != '' AND
     (
       "${table.column}" = current_setting('app.current_tenant', true)
+    ) AND NOT EXISTS (
+      -- High-Performance Self-Healing Logic: Deny access if tenant is locked
+      SELECT 1 FROM "tenant_lock_registry" 
+      WHERE "org_profile_id" = current_setting('app.current_tenant', true) 
+      AND "is_locked" = true
     )
   );
 

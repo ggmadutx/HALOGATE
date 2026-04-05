@@ -91,6 +91,7 @@ import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
+import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
 import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
 import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
@@ -255,6 +256,7 @@ import auditReadinessRouter from "./routes/auditReadiness";
 import validationRouter from "./routes/validation";
 import { ismsRoleDescriptionsRouter, orgChartArtifactsRouter, backgroundChecksRouter } from "./routes/auditReadinessRoutes";
 import auditPackageRouter from "./routes/auditPackage";
+import auditActionRoutes from "./routes/auditActionRoutes";
 import notificationsRouter from "./routes/notificationsRoute";
 import gapAnalysisRouter from "./routes/gapAnalysisRoute";
 import micaArticleMatrixRouter from "./routes/micaArticleMatrixRoute";
@@ -281,6 +283,7 @@ import securityScanRouter from "./routes/securityScan";
 import zkProofRoutes from "./routes/zkProofRoutes";
 import predictiveAgentRoutes from "./routes/predictiveAgentRoutes";
 import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
+import { calendarSyncService } from "./services/calendarSyncService";
 import { initializeChainConnector } from "./services/chainConnector";
 import { registerDevScenarios } from "./operations/devScenarios";
 import { 
@@ -932,6 +935,7 @@ export async function registerRoutes(
 
   // Register Audit Package Export routes
   app.use("/api/audit-package", isAuthenticated, auditPackageRouter);
+  app.use("/api/audit-actions", isAuthenticated, auditActionRoutes);
 
   // Register Notifications routes (in-app notification bell)
   app.use("/api/notifications", notificationsRouter);
@@ -1497,6 +1501,7 @@ export async function registerRoutes(
   registerPrivacyPortalRoutes(app);
   registerEvidenceLibraryRoutes(app);
   registerPolicyWorkspaceRoutes(app);
+  logger.info("[Routes] Registering core compliance routing table");
   registerComplianceAutomationRoutes(app);
   registerBlockchainDominanceRoutes(app);
   registerAiAssistantRoutes(app);
@@ -1512,6 +1517,7 @@ export async function registerRoutes(
 
 
   // Register modular route modules
+  logger.info("[Routes] Registering modular compliance modules");
   registerTemplateLibraryRoutes(app);
   registerAuditPreparationRoutes(app);
   registerProtocolSecurityRoutes(app);
@@ -1531,8 +1537,13 @@ export async function registerRoutes(
   registerIsoEvidenceCompletionRoutes(app);
   registerIsoCompletionRoutes(app);
   registerOccAuditEvidenceRoutes(app);
+  
+  logger.info("[Routes] Registering CASP/ESMA module");
   registerCaspEsmaRoutes(app);
+  
+  logger.info("[Routes] Registering Mandatory Rules module");
   registerMandatoryRulesRoutes(app);
+  
   registerClientOnboardingRoutes(app);
   registerRegulatoryIntelligenceRoutes(app);
   registerCustomerGuidanceRoutes(app);
@@ -1561,7 +1572,11 @@ export async function registerRoutes(
   registerAutomationImpactRoutes(app);
   registerPartnerActionRoutes(app);
   registerAdminQuickActionsRoutes(app);
+  
+  logger.info("[Routes] Registering Public API routes (async)");
   await registerPublicApiRoutes(app);
+  
+  logger.info("[Routes] Registering Interconnectedness routes");
   registerInterconnectednessRoutes(app);
   app.use('/api/compliance', isAuthenticated, complianceIntelligenceRoutes);
 
@@ -2190,6 +2205,19 @@ export async function registerRoutes(
       )
     );
     res.json(rows);
+  }));
+
+  // GET /api/compliance/calendar-feed
+  // Returns an iCal compatible feed for compliance deadlines
+  app.get("/api/compliance/calendar-feed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const orgId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId || 1;
+    
+    const feed = await calendarSyncService(Number(orgId)).generateComplianceFeed();
+    
+    res.setHeader("Content-Type", "text/calendar");
+    res.setHeader("Content-Disposition", 'attachment; filename="compliance.ics"');
+    res.send(feed);
   }));
 
   app.use('/api/*', (req: Request, res: Response) => {

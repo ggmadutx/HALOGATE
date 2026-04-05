@@ -74,10 +74,12 @@ const SKILLS_BY_DEPARTMENT: Record<string, string[]> = {
   operations: ["Process Optimization", "Vendor Management", "Financial Ops", "HR", "Legal", "Contracts"],
 };
 
+const HALOGATE_ORG_ID = "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca";
+
 const STAFF_MEMBERS: StaffMember[] = [
   // Executive Team
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_001",
     email: "alex.chen@halogate.io",
     firstName: "Alex",
     lastName: "Chen",
@@ -94,7 +96,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_002",
     email: "marcus.williams@halogate.io",
     firstName: "Marcus",
     lastName: "Williams",
@@ -112,7 +114,7 @@ const STAFF_MEMBERS: StaffMember[] = [
   },
   // Customer Success
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_003",
     email: "priya.patel@halogate.io",
     firstName: "Priya",
     lastName: "Patel",
@@ -129,7 +131,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_004",
     email: "james.thompson@halogate.io",
     firstName: "James",
     lastName: "Thompson",
@@ -146,7 +148,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_005",
     email: "elena.kowalski@halogate.io",
     firstName: "Elena",
     lastName: "Kowalski",
@@ -164,7 +166,7 @@ const STAFF_MEMBERS: StaffMember[] = [
   },
   // Engineering
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_006",
     email: "david.kim@halogate.io",
     firstName: "David",
     lastName: "Kim",
@@ -181,7 +183,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_007",
     email: "sarah.johnson@halogate.io",
     firstName: "Sarah",
     lastName: "Johnson",
@@ -198,7 +200,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_008",
     email: "michael.torres@halogate.io",
     firstName: "Michael",
     lastName: "Torres",
@@ -216,7 +218,7 @@ const STAFF_MEMBERS: StaffMember[] = [
   },
   // Sales
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_009",
     email: "jennifer.wright@halogate.io",
     firstName: "Jennifer",
     lastName: "Wright",
@@ -233,7 +235,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_010",
     email: "robert.anderson@halogate.io",
     firstName: "Robert",
     lastName: "Anderson",
@@ -250,7 +252,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_011",
     email: "lisa.martinez@halogate.io",
     firstName: "Lisa",
     lastName: "Martinez",
@@ -268,7 +270,7 @@ const STAFF_MEMBERS: StaffMember[] = [
   },
   // Compliance
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_012",
     email: "amanda.lee@halogate.io",
     firstName: "Amanda",
     lastName: "Lee",
@@ -285,7 +287,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_013",
     email: "kevin.brown@halogate.io",
     firstName: "Kevin",
     lastName: "Brown",
@@ -303,7 +305,7 @@ const STAFF_MEMBERS: StaffMember[] = [
   },
   // Operations
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_014",
     email: "rachel.green@halogate.io",
     firstName: "Rachel",
     lastName: "Green",
@@ -320,7 +322,7 @@ const STAFF_MEMBERS: StaffMember[] = [
     status: "active",
   },
   {
-    id: `staff_${nanoid(12)}`,
+    id: "admin_015",
     email: "thomas.clark@halogate.io",
     firstName: "Thomas",
     lastName: "Clark",
@@ -825,6 +827,32 @@ export async function seedHalogateAdminStaff() {
   logger.info("═══════════════════════════════════════════════════════════════");
   
   try {
+    // 0. Seed corresponding records in users table (fundamental for FKs)
+    logger.info("\n👤 Seeding corresponding User accounts...");
+    const userRecords = STAFF_MEMBERS.map(staff => ({
+      id: staff.id,
+      email: staff.email,
+      firstName: staff.firstName,
+      lastName: staff.lastName,
+      role: "halogate_admin" as any, // Use platform role for admin users
+      orgProfileId: HALOGATE_ORG_ID,
+      status: "active" as any,
+    }));
+
+    await db.insert(users).values(userRecords).onConflictDoUpdate({
+      target: [users.id],
+      set: {
+        email: sql`EXCLUDED.email`,
+        firstName: sql`EXCLUDED.first_name`,
+        lastName: sql`EXCLUDED.last_name`,
+        role: sql`EXCLUDED.role`,
+        orgProfileId: sql`EXCLUDED.org_profile_id`,
+        status: sql`EXCLUDED.status`,
+      }
+    });
+    logger.info(`  ✅ Synchronized/Seeded ${userRecords.length} user account records`);
+
+
     // 1. Seed Platform Staff (15 records)
     logger.info("\n📋 Seeding Platform Staff (15 records)...");
     
@@ -833,7 +861,7 @@ export async function seedHalogateAdminStaff() {
       email: staff.email,
       firstName: staff.firstName,
       lastName: staff.lastName,
-      role: staff.role,
+      role: staff.role as any,
       isActive: staff.isActive,
       lastLoginAt: staff.lastLoginAt,
       createdById: staff.createdById,

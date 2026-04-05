@@ -1349,3 +1349,4 @@ class PredictiveComplianceAgentService {
 }
 
 export const predictiveComplianceAgentService = new PredictiveComplianceAgentService();
+export const predictiveComplianceAgent = predictiveComplianceAgentService;

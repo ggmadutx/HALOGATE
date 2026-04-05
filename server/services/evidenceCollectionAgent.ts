@@ -6,76 +6,91 @@ import {
   type InsertEvidenceChainEntry 
 } from "@shared/schema-audit-phase4";
 import { crossPortalEventService } from "./crossPortalEventService";
-import { evidenceHarvestingRegistry } from "./evidenceHarvestingRegistry";
+import { evidenceCollectionRegistry } from "./evidenceCollectionRegistry";
 import { logger } from "../logger";
 
 /**
- * Evidence Harvester Agent ("The Gatherer")
+ * Evidence Collection Agent ("The Gatherer")
  * 
  * Evolved from the HALOGATE Neural Compliance Network.
- * Autonomously harvests proofs for identified compliance gaps.
+ * Autonomously collects proofs for identified compliance gaps.
  */
-export class HarvesterAgent {
+export class EvidenceCollectionAgent {
   /**
    * Initialize the agent and subscribe to platform triggers
    */
   async initialize() {
-    logger.info("[HarvesterAgent] Initializing Autonomous Gatherer...");
+    logger.info("[EvidenceCollectionAgent] Initializing Autonomous Gatherer...");
     
     // Listen for remediation activations (Phase 1 trigger)
     crossPortalEventService.subscribe("remediation.plan_activated", async (payload: any) => {
-      await this.processHarvestingSignal(payload);
+      await this.processCollectionSignal(payload);
+    });
+
+    // Listen for remediation task completion (Agent 2 primary trigger)
+    crossPortalEventService.subscribe("remediation.task_completed", async (payload: any) => {
+      await this.processTaskCompletion(payload);
     });
 
     // Listen for high-severity predictive drifts (Direct trigger)
     crossPortalEventService.subscribe("compliance.cross_border_signal", async (signal: any) => {
       if (signal.severity === "critical") {
-        await this.processHarvestingSignal(signal);
+        await this.processCollectionSignal(signal);
       }
     });
   }
 
   /**
-   * Process a signal and attempt to harvest evidence for the affected control
+   * Process a task completion signal
    */
-  private async processHarvestingSignal(payload: any) {
+  private async processTaskCompletion(payload: any) {
+    const { taskId, orgProfileId, sourceControlId } = payload;
+    logger.info(`[EvidenceCollectionAgent] Task ${taskId} completed for ${sourceControlId}. Initiating collection...`);
+    
+    await this.processCollectionSignal({ orgProfileId, sourceControlId, trigger: "task_completion", taskId });
+  }
+
+  /**
+   * Process a signal and attempt to collect evidence for the affected control
+   */
+  private async processCollectionSignal(payload: any) {
     const { orgProfileId, sourceControlId } = payload;
     
     if (!orgProfileId || !sourceControlId) return;
 
-    logger.info(`[HarvesterAgent] Signal received for ${sourceControlId} (Org: ${orgProfileId}). Identifying proof sources...`);
+    logger.info(`[EvidenceCollectionAgent] Signal received for ${sourceControlId} (Org: ${orgProfileId}). Identifying proof sources...`);
 
-    const logic = evidenceHarvestingRegistry[sourceControlId];
+    const logic = evidenceCollectionRegistry[sourceControlId];
     
     if (!logic) {
-      logger.warn(`[HarvesterAgent] No automated harvesting logic found for control ID: ${sourceControlId}`);
+      logger.warn(`[EvidenceCollectionAgent] No automated collection logic found for control ID: ${sourceControlId}`);
       return;
     }
 
     try {
-      // 1. Harvest the Proof
+      // 1. Collect the Proof
       const proofResult = await logic(String(orgProfileId));
       
       // 2. Register in Evidence Chain
       const entryId = await this.registerEvidence(orgProfileId, proofResult);
       
-      logger.info(`[HarvesterAgent] Successfully harvested ${proofResult.type} for ${sourceControlId}. Chain Entry: ${entryId}`);
+      logger.info(`[EvidenceCollectionAgent] Successfully collected ${proofResult.type} for ${sourceControlId}. Chain Entry: ${entryId}`);
       
       // 3. Emit success signal
-      await crossPortalEventService.publishEvent("evidence.harvested", {
+      await crossPortalEventService.publishEvent("evidence.collected", {
         orgProfileId,
         controlId: sourceControlId,
         entryId,
         evidenceType: proofResult.type
-      }, { sourcePortal: "harvester-agent" });
+      }, { sourcePortal: "evidence-collection-agent" });
 
     } catch (error) {
-      logger.error(`[HarvesterAgent] Failed to harvest evidence for ${sourceControlId}:`, error);
+      logger.error(`[EvidenceCollectionAgent] Failed to collect evidence for ${sourceControlId}:`, error);
     }
   }
 
   /**
-   * Register harvested content into the 2026-standard Evidence Chain
+   * Register collected content into the 2026-standard Evidence Chain
    */
   private async registerEvidence(orgProfileId: string, proof: any): Promise<number> {
     const contentStr = JSON.stringify(proof.content);
@@ -94,17 +109,17 @@ export class HarvesterAgent {
 
     const newEntry: InsertEvidenceChainEntry = {
       orgProfileId,
-      chainId: `autonomous-harvest-${orgProfileId}`,
+      chainId: `autonomous-collection-${orgProfileId}`,
       sequenceNumber,
       evidenceType: proof.type,
-      sourceId: `harvester-${crypto.randomUUID().slice(0, 8)}`,
+      sourceId: `collector-${crypto.randomUUID().slice(0, 8)}`,
       sourceTitle: proof.title,
       contentHash,
       previousHash,
       chainHash,
-      signedBy: "system:harvester-agent",
+      signedBy: "system:evidence-collection-agent",
       metadata: {
-        harvestedAt: new Date().toISOString(),
+        collectedAt: new Date().toISOString(),
         automated: true
       }
     };
@@ -114,4 +129,4 @@ export class HarvesterAgent {
   }
 }
 
-export const harvesterAgent = new HarvesterAgent();
+export const evidenceCollectionAgent = new EvidenceCollectionAgent();

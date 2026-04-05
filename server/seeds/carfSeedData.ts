@@ -1,4 +1,5 @@
 import { storage } from "../storage";
+import crypto from "crypto";
 import type { InsertCarfReport, InsertCarfTransaction, InsertCarfReportableUser } from "@shared/schema";
 import { logger } from "../logger";
 
@@ -16,7 +17,6 @@ export async function seedCarfDataOnStartup(): Promise<void> {
   const euJurisdictions = ["DE", "FR", "NL", "IT", "ES", "AT", "BE", "LU", "IE", "PT"];
   const assets = ["BTC", "ETH", "USDC", "USDT", "SOL", "MATIC", "LINK", "UNI"];
   
-  const crypto = require('crypto');
   const generateHash = (seed: string) => `0x${crypto.createHash('sha256').update(seed).digest('hex')}`;
   
   const deadlines2026: Record<string, string> = {
