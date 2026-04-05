@@ -74,3 +74,6 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 - If a request is too large for a quick edit, stop and escalate appropriately.
 - After backend changes, restart the app and verify it is healthy.
 - Keep GitHub diffs narrowly scoped to the stated task; avoid unrelated churn, cross-domain refactors, and opportunistic cleanup unless explicitly requested.
+- Follow the `change-discipline` skill on every code-changing task: declare scope before starting, check regression surface, run the pre-merge checklist, and log follow-ups instead of expanding scope.
+- Never mix feature additions, bug fixes, refactors, and cleanups in a single working session.
+- Before editing server/index.ts or any startup-chain file, verify the full initialization path still completes (DB → middleware → routes → Vite).
