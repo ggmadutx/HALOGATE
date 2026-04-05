@@ -73,3 +73,4 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 - Never break the application.
 - If a request is too large for a quick edit, stop and escalate appropriately.
 - After backend changes, restart the app and verify it is healthy.
+- Keep GitHub diffs narrowly scoped to the stated task; avoid unrelated churn, cross-domain refactors, and opportunistic cleanup unless explicitly requested.
