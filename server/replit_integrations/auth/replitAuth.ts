@@ -152,6 +152,7 @@ export async function setupAuth(app: Express) {
     user.orgProfileId = dbUser.orgProfileId;
     user.orgProfile = dbUser.orgProfile;
     user.status = dbUser.status;
+    user.hasSeenGriotOnboarding = dbUser.hasSeenGriotOnboarding;
     
     verified(null, user);
   };
@@ -239,6 +240,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       role: devRole,
       orgId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
       orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
+      hasSeenGriotOnboarding: false, // Default for dev users
       orgProfile: {
         id: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
         name: "Dev Demo Org",

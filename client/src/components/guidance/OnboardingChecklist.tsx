@@ -105,7 +105,7 @@ export function OnboardingChecklist() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <CardTitle className="text-xl font-bold flex items-center gap-2">
-              Get Started with Halogate
+              Get Started with Griot
               {isComplete && <PartyPopper className="w-5 h-5 text-halogen-teal" />}
             </CardTitle>
             <CardDescription>

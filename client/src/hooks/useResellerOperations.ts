@@ -9,7 +9,8 @@
  * - MDF (Marketing Development Funds)
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 // ============================================================================
 // Type Definitions
@@ -92,12 +93,30 @@ export interface PartnerAlert {
   dueDate?: Date;
 }
 
+export interface InfrastructureHealth {
+  wallets: { used: number; total: number; percentage: number };
+  frameworks: { used: number; total: number; percentage: number };
+  nodes: { used: number; total: number; percentage: number };
+  status: "healthy" | "warning" | "critical";
+}
+
+export interface StripeStatus {
+  isConnected: boolean;
+  onboardingComplete: boolean;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  accountId?: string;
+  requirements?: string[];
+}
+
 export interface PartnerDashboardOverview {
   pipeline: ClientPipelineMetrics;
   commissions: CommissionMetrics;
   performance: PerformanceMetrics;
   training: TrainingStatus;
   mdf: MDFMetrics;
+  infrastructure: InfrastructureHealth;
+  stripe: StripeStatus;
   recentDeals: DealRegistration[];
   alerts: {
     urgent: number;
@@ -105,7 +124,7 @@ export interface PartnerDashboardOverview {
     total: number;
     items: PartnerAlert[];
   };
-  lastUpdated: Date;
+  lastUpdated: string;
 }
 
 // ============================================================================
@@ -200,5 +219,23 @@ export function usePartnerDashboardOverview() {
     queryKey: ["/api/reseller/operations/overview"],
     staleTime: 1000 * 60 * 3, // 3 min cache
     refetchOnWindowFocus: true,
+  });
+}
+
+/**
+ * Mutation to initiate Stripe Connect onboarding
+ * Returns a Stripe Connect Onboarding link
+ */
+export function useConnectStripe() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/reseller/revenue/connect");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/reseller/operations/overview"] });
+    },
   });
 }

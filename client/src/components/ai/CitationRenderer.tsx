@@ -53,7 +53,7 @@ function CitationBadge({ citation }: { citation: Citation }) {
                 data-testid={`citation-internal-${citation.regulation}`}
               >
                 <ArrowRight className="h-3 w-3 mr-1" />
-                View in Halogate
+                View in Griot
               </Button>
             )}
             <Button

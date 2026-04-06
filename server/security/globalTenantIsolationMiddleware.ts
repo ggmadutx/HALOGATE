@@ -59,6 +59,14 @@ const PUBLIC_ENDPOINTS = [
   "/api/crypto-shredding-demo",
   "/api/stablecoin-demo",
   "/api/stablecoin-reserve-demo",
+  // Regulatory Ingestion Pipeline - API key authorized
+  "/api/regulatory-ingestion/ingest",
+
+  // Partner Revenue - Stripe Webhooks
+  "/api/partner/revenue/webhook",
+
+  // Client-side error reporting (temporary debug)
+  "/api/client-error",
 ];
 
 // Platform admin routes that have their own authorization

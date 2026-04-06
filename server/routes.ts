@@ -31,6 +31,7 @@ import { registerBillingRoutes } from "./routes/billingRoutes";
 import { registerSecurityQuestionnaireRoutes } from "./routes/securityQuestionnaire";
 import signatureRoutes from "./routes/signatureRoutes";
 import signNowRoutes from "./routes/signNowRoutes";
+import governanceRoutes from "./routes/governanceRoutes";
 import governanceSignoffRoutes from "./routes/governanceSignoffRoutes";
 import { regulatoryIntelligenceService } from "./services/regulatoryIntelligenceService";
 import { WebhookDispatcher, WEBHOOK_EVENTS } from "./events/webhooks";
@@ -93,6 +94,7 @@ import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
 import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
+import { registerRegulatoryIngestionRoutes } from "./routes/regulatoryIngestion";
 import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
   isRequestBlocked,
@@ -133,6 +135,7 @@ import {
   apiVersionMiddleware,
 } from "./operations/day2Operations";
 import { auditLoggerMiddleware } from "./middleware/auditLogger";
+import { AuditLogService } from "./services/auditLogService";
 import { perUserRateLimiter } from "./middleware/userRateLimiter";
 import privacyNoticeRoutes from "./routes/privacy-notice-routes";
 import rcsaRoutes from "./routes/rcsa-routes";
@@ -149,6 +152,7 @@ import partnerMdfRoutes from "./routes/partner-mdf";
 import partnerOnboardingRoutes from "./routes/partner-onboarding";
 import partnerDemoRoutes from "./routes/partner-demo";
 import partnerExportRoutes from "./routes/partnerExportRoutes";
+import partnerRevenueRoutes from "./routes/partner-revenue";
 import demoAccessRoutes from "./routes/demoAccessRoutes";
 import publicLeadsRoutes from "./routes/public-leads";
 import { registerInterconnectednessRoutes } from "./routes/interconnectedness";
@@ -742,6 +746,9 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Public routes (before auth)
+  app.use("/api/partner/revenue", partnerRevenueRoutes);
+
   if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
     logger.warn("[Auth] DEV_AUTH_BYPASS enabled — standard authentication disabled");
     
@@ -1397,7 +1404,26 @@ export async function registerRoutes(
     next();
   });
 
+  // Manual Audit Log recording (specifically for LIABILITY_TRANSFER and important sovereign events)
+  app.post("/api/audit/logs", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { action, details, severity, resourceType, resourceId } = req.body;
+      
+      const logId = await AuditLogService.logMutation({
+        req,
+        action: action || "MANUAL_LOG",
+        resourceType: resourceType || "system",
+        resourceId: resourceId || undefined,
+        severity: severity || "info",
+        details: details || {}
+      });
 
+      res.status(201).json({ success: true, logId });
+    } catch (error: any) {
+      logger.error(`[AuditLogAPI] Failed to record manual log: ${error.message}`);
+      res.status(500).json({ error: "Failed to record audit log" });
+    }
+  });
 
   // Privacy Notice Management routes
   app.use("/api/privacy-notices", isAuthenticated, privacyNoticeRoutes);
@@ -1522,6 +1548,8 @@ export async function registerRoutes(
   registerAuditPreparationRoutes(app);
   registerProtocolSecurityRoutes(app);
   registerAdminPlatformRoutes(app);
+  app.use("/api/governance", governanceRoutes);
+  app.use("/api/governance-signoffs", governanceSignoffRoutes);
   registerAdminComplianceRoutes(app);
   registerCustomerOperationsRoutes(app);
   registerRegionalComplianceRoutes(app);
@@ -2126,6 +2154,7 @@ export async function registerRoutes(
   registerAuditReportRoutes(app);
   registerAuditReportBuilderRoutes(app);
   registerInternalAuditManagementRoutes(app);
+  registerRegulatoryIngestionRoutes(app);
 
 
 

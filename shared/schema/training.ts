@@ -54,6 +54,7 @@ export const trainingModules = pgTable("training_modules", {
 // Training Progress
 export const trainingProgress = pgTable("training_progress", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   userId: varchar("user_id")
     .references(() => users.id)
     .notNull(),
@@ -69,11 +70,12 @@ export const trainingProgress = pgTable("training_progress", {
   certificateUrl: varchar("certificate_url"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => [
-  index("training_progress_user_idx").on(table.userId), // Find all progress for a user
-  index("training_progress_user_status_idx").on(table.userId, table.status, table.dueDate), // Performance: User+status+deadline queries
-  index("training_progress_module_idx").on(table.moduleId), // Find all progress for a module
-]);
+}, (table) => ({
+  orgProfileIdIdx: index("training_progress_org_idx").on(table.orgProfileId),
+  userIdx: index("training_progress_user_idx").on(table.userId), // Find all progress for a user
+  userStatusIdx: index("training_progress_user_status_idx").on(table.userId, table.status, table.dueDate), // Performance: User+status+deadline queries
+  moduleIdx: index("training_progress_module_idx").on(table.moduleId), // Find all progress for a module
+}));
 
 // Assignment Scope Enum
 
@@ -138,6 +140,7 @@ export type TrainingQuestion = typeof trainingQuestions.$inferSelect;
 // Training Quiz Attempts - tracks each user's quiz attempt
 export const trainingQuizAttempts = pgTable("training_quiz_attempts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   userId: varchar("user_id")
     .references(() => users.id)
     .notNull(),
@@ -152,7 +155,11 @@ export const trainingQuizAttempts = pgTable("training_quiz_attempts", {
   answers: jsonb("answers"), // Array of { questionId, selectedOptionId, isCorrect }
   completedAt: timestamp("completed_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("training_quiz_attempts_org_idx").on(table.orgProfileId),
+  userIdx: index("training_quiz_attempts_user_idx").on(table.userId),
+  moduleIdx: index("training_quiz_attempts_module_idx").on(table.moduleId),
+}));
 
 
 export const insertTrainingQuizAttemptSchema = createInsertSchema(trainingQuizAttempts).omit({

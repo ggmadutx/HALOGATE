@@ -117,6 +117,7 @@ export const supportTickets = pgTable("support_tickets", {
 // Ticket Comments/Replies
 export const ticketComments = pgTable("ticket_comments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   ticketId: varchar("ticket_id").notNull().references(() => supportTickets.id),
   
   // Comment content
@@ -135,6 +136,7 @@ export const ticketComments = pgTable("ticket_comments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("ticket_comments_org_idx").on(table.orgProfileId),
   ticketIdx: index("ticket_comments_ticket_idx").on(table.ticketId),
   createdAtIdx: index("ticket_comments_created_at_idx").on(table.createdAt),
 }));
@@ -167,6 +169,7 @@ export const slaPolicies = pgTable("sla_policies", {
 // Ticket Status History - Track all status changes
 export const ticketStatusHistory = pgTable("ticket_status_history", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   ticketId: varchar("ticket_id").notNull().references(() => supportTickets.id),
   
   previousStatus: ticketStatusEnum("previous_status"),
@@ -179,6 +182,7 @@ export const ticketStatusHistory = pgTable("ticket_status_history", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("ticket_status_history_org_idx").on(table.orgProfileId),
   ticketIdx: index("ticket_status_history_ticket_idx").on(table.ticketId),
 }));
 
@@ -676,6 +680,7 @@ export type Invoice = typeof invoices.$inferSelect;
 // Invoice Line Items - Detailed breakdown of charges
 export const invoiceLineItems = pgTable("invoice_line_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   invoiceId: varchar("invoice_id").references(() => invoices.id).notNull(),
   
   // Line item details
@@ -698,6 +703,7 @@ export const invoiceLineItems = pgTable("invoice_line_items", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("invoice_line_items_org_idx").on(table.orgProfileId),
   invoiceIdx: index("invoice_line_items_invoice_idx").on(table.invoiceId),
 }));
 
@@ -714,6 +720,7 @@ export type InvoiceLineItem = typeof invoiceLineItems.$inferSelect;
 // Payments - Payment transaction records
 export const payments = pgTable("payments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   invoiceId: varchar("invoice_id").references(() => invoices.id).notNull(),
   billingAccountId: varchar("billing_account_id").references(() => billingAccounts.id).notNull(),
   
@@ -746,6 +753,7 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("payments_org_idx").on(table.orgProfileId),
   invoiceIdx: index("payments_invoice_idx").on(table.invoiceId),
   billingAccountIdx: index("payments_billing_account_idx").on(table.billingAccountId),
   statusIdx: index("payments_status_idx").on(table.status),
@@ -766,6 +774,7 @@ export type Payment = typeof payments.$inferSelect;
 // Invoice Reminders - Scheduled reminder tracking
 export const invoiceReminders = pgTable("invoice_reminders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   invoiceId: varchar("invoice_id").references(() => invoices.id).notNull(),
   
   // Reminder schedule
@@ -781,6 +790,7 @@ export const invoiceReminders = pgTable("invoice_reminders", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("invoice_reminders_org_idx").on(table.orgProfileId),
   invoiceIdx: index("invoice_reminders_invoice_idx").on(table.invoiceId),
   scheduledForIdx: index("invoice_reminders_scheduled_for_idx").on(table.scheduledFor),
 }));
@@ -840,10 +850,12 @@ export type BillingCycle = typeof billingCycles.$inferSelect;
 // User Achievements - Tracks unlocked achievements per user
 export const userAchievements = pgTable("user_achievements", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   userId: varchar("user_id").references(() => users.id).notNull(),
   achievementId: varchar("achievement_id").notNull(),
   unlockedAt: timestamp("unlocked_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("user_achievements_org_idx").on(table.orgProfileId),
   userAchievementUnique: unique("user_achievement_unique").on(table.userId, table.achievementId),
   userIdx: index("user_achievements_user_idx").on(table.userId),
 }));
@@ -5260,12 +5272,14 @@ export type CookieScan = typeof cookieScans.$inferSelect;
 
 export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   stripeEventId: varchar("stripe_event_id", { length: 255 }).notNull().unique(),
   eventType: varchar("event_type", { length: 100 }).notNull(),
   payload: jsonb("payload").notNull(),
   processedAt: timestamp("processed_at").defaultNow().notNull(),
   status: varchar("status", { length: 20 }).default("processed").notNull(),
 }, (table) => ({
+  orgProfileIdIdx: index("stripe_webhook_events_org_idx").on(table.orgProfileId),
   stripeEventIdIdx: index("stripe_webhook_events_stripe_event_id_idx").on(table.stripeEventId),
   eventTypeIdx: index("stripe_webhook_events_event_type_idx").on(table.eventType),
 }));

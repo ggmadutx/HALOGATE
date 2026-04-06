@@ -16,10 +16,18 @@ export interface RemediationPlanResult {
 }
 
 export class RemediationAgent {
+  constructor() {
+    this.initialize();
+  }
+
+  public initialize() {
+    logger.info("[RemediationAgent] Initializing Remediation Orchestrator...");
+  }
+
   /**
    * Generates and persists a remediation plan for a specific control gap.
    */
-  static async proposeRemediation(
+  public async proposeRemediation(
     controlDbId: string, 
     orgProfileId: string,
     userId?: string
@@ -176,3 +184,5 @@ export class RemediationAgent {
     });
   }
 }
+
+export const remediationAgent = new RemediationAgent();

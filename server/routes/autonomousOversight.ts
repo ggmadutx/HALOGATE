@@ -12,6 +12,8 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
 import { HistoricalAnalysisService } from "../services/HistoricalAnalysisService";
+import { sovereignPulseService } from "../services/sovereignPulseService";
+import { auditLogs } from "@shared/schema/compliance";
 
 /**
  * Autonomous Oversight Hub Routes
@@ -19,6 +21,59 @@ import { HistoricalAnalysisService } from "../services/HistoricalAnalysisService
  * Provides human-in-the-loop visibility into the Sentinel and Remediation agents.
  */
 export function registerAutonomousOversightRoutes(app: Express) {
+
+  /**
+   * GET /api/admin/pulse/status
+   * Fetches the status of the last Sovereign Pulse execution.
+   */
+  app.get("/api/admin/pulse/status", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (user.role !== "halogate_admin") {
+        return res.status(403).json({ error: "Platform Admin access required" });
+      }
+
+      const [lastPulse] = await db.select()
+        .from(auditLogs)
+        .where(eq(auditLogs.action, "SOVEREIGN_PULSE_COMPLETE"))
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(1);
+
+      res.json({
+        status: "active",
+        lastPulse: lastPulse || null,
+        nextPulseScheduled: "Calculated by UnifiedJobScheduler"
+      });
+    } catch (error) {
+      logger.error("[OversightHub] Failed to fetch pulse status:", error);
+      res.status(500).json({ error: "Failed to fetch pulse status" });
+    }
+  });
+
+  /**
+   * POST /api/admin/pulse/trigger
+   * Manually triggers a Sovereign Pulse execution.
+   */
+  app.post("/api/admin/pulse/trigger", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (user.role !== "halogate_admin") {
+        return res.status(403).json({ error: "Platform Admin access required" });
+      }
+
+      logger.info(`[OversightHub] Manual pulse trigger initiated by ${user.email}`);
+      
+      // Execute pulse asynchronously
+      sovereignPulseService.triggerPulseManually().catch(err => {
+        logger.error("[OversightHub] Manual pulse execution failed:", err);
+      });
+
+      res.json({ message: "Sovereign Pulse pulse initiated", status: "processing" });
+    } catch (error) {
+      logger.error("[OversightHub] Failed to trigger pulse:", error);
+      res.status(500).json({ error: "Failed to trigger pulse" });
+    }
+  });
   
   /**
    * GET /api/compliance/sentinel/detections

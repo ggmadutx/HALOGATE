@@ -1,5 +1,5 @@
 /**
- * React Query hooks for Halogate Admin Operations
+ * React Query hooks for Griot Admin Operations
  *
  * Provides data fetching for the Admin Operations Command Center
  * - Platform health monitoring

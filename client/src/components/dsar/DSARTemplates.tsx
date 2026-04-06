@@ -143,7 +143,7 @@ function replacePlaceholders(content: string, dsar?: DsarRequest | null, customF
     "{{request_type}}": dsar.type || "",
     "{{request_date}}": dsar.createdAt ? new Date(dsar.createdAt).toLocaleDateString() : "",
     "{{wallet_address}}": dsar.walletAddress || "N/A",
-    "{{company_name}}": customFields?.companyName || "Halogate",
+    "{{company_name}}": customFields?.companyName || "Griot",
     "{{dpo_name}}": customFields?.dpoName || "Data Protection Officer",
     "{{dpo_email}}": customFields?.dpoEmail || "dpo@company.com",
     "{{response_date}}": new Date().toLocaleDateString(),

@@ -124,6 +124,7 @@ export const maturityQuestions = pgTable("maturity_questions", {
 // Maturity Assessment Responses
 export const maturityResponses = pgTable("maturity_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   assessmentId: varchar("assessment_id").references(() => maturityAssessments.id, { onDelete: "cascade" }).notNull(), // HIGH FIX #15: Cascade delete responses when assessment deleted
   questionId: varchar("question_id").references(() => maturityQuestions.id).notNull(),
   
@@ -132,7 +133,9 @@ export const maturityResponses = pgTable("maturity_responses", {
   evidence: text("evidence"),
   
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("maturity_responses_org_idx").on(table.orgProfileId),
+}));
 
 // Audit Finding Tracker - CAP Workflow
 
@@ -220,6 +223,7 @@ export const auditFindings = pgTable("audit_findings", {
 // KPI Metrics History - For Dashboard Trends
 export const kpiMetrics = pgTable("kpi_metrics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   
   // Metric Identity
   metricName: varchar("metric_name").notNull(),
@@ -244,7 +248,11 @@ export const kpiMetrics = pgTable("kpi_metrics", {
   breakdown: jsonb("breakdown"), // Additional details as JSON
   
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("kpi_metrics_org_idx").on(table.orgProfileId),
+  metricNameIdx: index("kpi_metrics_name_idx").on(table.metricName),
+  categoryIdx: index("kpi_metrics_category_idx").on(table.metricCategory),
+}));
 
 // PIA/DPIA Templates Library
 
@@ -1204,6 +1212,7 @@ export type ControlMonitoringRecord = typeof controlMonitoringRecords.$inferSele
 // ============================================================================
 export const backupVerificationLogs = pgTable("backup_verification_logs", {
   id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   status: varchar("status", { length: 20 }).notNull(),
   totalTablesChecked: integer("total_tables_checked").notNull().default(0),
   totalRowsVerified: integer("total_rows_verified").notNull().default(0),
@@ -1212,7 +1221,9 @@ export const backupVerificationLogs = pgTable("backup_verification_logs", {
   durationMs: integer("duration_ms"),
   triggeredBy: varchar("triggered_by", { length: 50 }).default("scheduled"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("backup_verification_logs_org_idx").on(table.orgProfileId),
+}));
 
 
 export const insertBackupVerificationLogSchema = createInsertSchema(backupVerificationLogs).omit({

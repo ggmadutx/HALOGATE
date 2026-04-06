@@ -82,9 +82,24 @@ export interface DealRegistration {
   expectedCloseDate?: Date;
 }
 
+export interface InfrastructureHealth {
+  wallets: { used: number; limit: number; status: "healthy" | "warning" | "critical" };
+  frameworks: { used: number; limit: number; status: "healthy" | "warning" | "critical" };
+  nodes: { used: number; limit: number; status: "healthy" | "warning" | "critical" };
+}
+
+export interface ClientResourceMetrics {
+  id: string;
+  name: string;
+  tier: string;
+  wallets: { used: number; limit: number };
+  frameworks: { used: number; limit: number };
+  nodes: { used: number; limit: number };
+}
+
 export interface PartnerAlert {
   id: string;
-  type: "commission" | "training" | "deal" | "mdf" | "client";
+  type: "commission" | "training" | "deal" | "mdf" | "client" | "infrastructure" | "revenue";
   severity: "info" | "warning" | "urgent";
   title: string;
   description: string;
@@ -443,10 +458,129 @@ class ResellerOperationsService {
   }
 
   /**
+   * Get Stripe connection status for a partner
+   */
+  async getStripeStatus(partnerId: string): Promise<boolean> {
+    const partner = await db.query.resellerPartners.findFirst({
+      where: eq(db.query.resellerPartners.id, partnerId),
+      columns: { stripeConnectedAccountId: true },
+    });
+    return !!partner?.stripeConnectedAccountId;
+  }
+
+  /**
+   * Get aggregated infrastructure health across all managed clients
+   */
+  async getInfrastructureHealth(partnerId: string): Promise<InfrastructureHealth> {
+    const clients = await db.query.orgProfiles.findMany({
+      where: eq(db.query.orgProfiles.resellerPartnerId, partnerId),
+      columns: { id: true, walletLimit: true, frameworkLimit: true, nodeLimit: true },
+    });
+
+    if (clients.length === 0) {
+      return {
+        wallets: { used: 0, limit: 0, status: "healthy" },
+        frameworks: { used: 0, limit: 0, status: "healthy" },
+        nodes: { used: 0, limit: 0, status: "healthy" },
+      };
+    }
+
+    const clientIds = clients.map((c) => c.id);
+
+    // Sum limits
+    const totalWalletLimit = clients.reduce((sum, c) => sum + (c.walletLimit || 0), 0);
+    const totalFrameworkLimit = clients.reduce((sum, c) => sum + (c.frameworkLimit || 0), 0);
+    const totalNodeLimit = clients.reduce((sum, c) => sum + (c.nodeLimit || 0), 0);
+
+    // Count actual usage
+    const [wallets, frameworks, nodes] = await Promise.all([
+      db.query.walletProfiles.findMany({
+        where: sql`org_profile_id IN ${clientIds}`,
+      }),
+      db.query.orgFrameworks.findMany({
+        where: sql`org_profile_id IN ${clientIds} AND is_active = true`,
+      }),
+      db.query.dedicatedNodes.findMany({
+        where: sql`org_profile_id IN ${clientIds}`,
+      }),
+    ]);
+
+    const getStatus = (used: number, limit: number): "healthy" | "warning" | "critical" => {
+      if (limit === 0) return used > 0 ? "critical" : "healthy";
+      const ratio = used / limit;
+      if (ratio >= 0.9) return "critical";
+      if (ratio >= 0.7) return "warning";
+      return "healthy";
+    };
+
+    return {
+      wallets: { 
+        used: wallets.length, 
+        limit: totalWalletLimit, 
+        status: getStatus(wallets.length, totalWalletLimit) 
+      },
+      frameworks: { 
+        used: frameworks.length, 
+        limit: totalFrameworkLimit, 
+        status: getStatus(frameworks.length, totalFrameworkLimit) 
+      },
+      nodes: { 
+        used: nodes.length, 
+        limit: totalNodeLimit, 
+        status: getStatus(nodes.length, totalNodeLimit) 
+      },
+    };
+  }
+
+  /**
+   * Get per-client resource utilization metrics
+   */
+  async getClientResourceMetrics(partnerId: string): Promise<ClientResourceMetrics[]> {
+    const clients = await db.query.orgProfiles.findMany({
+      where: eq(db.query.orgProfiles.resellerPartnerId, partnerId),
+      columns: { id: true, name: true, subscriptionTier: true, walletLimit: true, frameworkLimit: true, nodeLimit: true },
+    });
+
+    if (clients.length === 0) return [];
+
+    const metrics = await Promise.all(
+      clients.map(async (client) => {
+        const [wallets, frameworks, nodes] = await Promise.all([
+          db.query.walletProfiles.findMany({ where: eq(db.query.walletProfiles.orgProfileId, client.id) }),
+          db.query.orgFrameworks.findMany({ where: and(eq(db.query.orgFrameworks.orgProfileId, client.id), eq(db.query.orgFrameworks.isActive, true)) }),
+          db.query.dedicatedNodes.findMany({ where: eq(db.query.dedicatedNodes.orgProfileId, client.id) }),
+        ]);
+
+        return {
+          id: client.id,
+          name: client.name,
+          tier: client.subscriptionTier || "essentials",
+          wallets: { used: wallets.length, limit: client.walletLimit || 0 },
+          frameworks: { used: frameworks.length, limit: client.frameworkLimit || 0 },
+          nodes: { used: nodes.length, limit: client.nodeLimit || 0 },
+        };
+      })
+    );
+
+    return metrics;
+  }
+
+  /**
    * Get complete partner dashboard overview
    */
   async getPartnerDashboardOverview(partnerId: string) {
-    const [pipeline, commissions, performance, training, mdf, deals, alerts] = await Promise.all([
+    const [
+      pipeline, 
+      commissions, 
+      performance, 
+      training, 
+      mdf, 
+      deals, 
+      alerts,
+      stripeConnected,
+      infrastructure,
+      clientMetrics
+    ] = await Promise.all([
       this.getClientPipelineMetrics(partnerId),
       this.getCommissionMetrics(partnerId),
       this.getPerformanceMetrics(partnerId),
@@ -454,7 +588,34 @@ class ResellerOperationsService {
       this.getMDFMetrics(partnerId),
       this.getDealRegistrations(partnerId, 5),
       this.getPartnerAlerts(partnerId),
+      this.getStripeStatus(partnerId),
+      this.getInfrastructureHealth(partnerId),
+      this.getClientResourceMetrics(partnerId),
     ]);
+
+    // Add revenue connectivity alert if not connected
+    if (!stripeConnected) {
+      alerts.unshift({
+        id: "stripe-not-connected",
+        type: "revenue",
+        severity: "warning",
+        title: "Revenue Connectivity Required",
+        description: "Connect your Stripe account to enable automated commission payouts.",
+        actionRequired: true,
+      });
+    }
+
+    // Add infrastructure alerts for critical status
+    if (infrastructure.wallets.status === "critical" || infrastructure.nodes.status === "critical") {
+      alerts.unshift({
+        id: "infra-threshold-critical",
+        type: "infrastructure",
+        severity: "urgent",
+        title: "Critical Infrastructure Limit",
+        description: "One or more managed clients have reached 90% of their resource capacity.",
+        actionRequired: true,
+      });
+    }
 
     return {
       pipeline,
@@ -463,6 +624,9 @@ class ResellerOperationsService {
       training,
       mdf,
       recentDeals: deals,
+      stripeConnected,
+      infrastructure,
+      clientMetrics,
       alerts: {
         urgent: alerts.filter((a) => a.severity === "urgent").length,
         warning: alerts.filter((a) => a.severity === "warning").length,

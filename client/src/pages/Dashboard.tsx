@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
+import { getTruthConfidence } from "@shared/oracle-agent";
 import { MilestoneNudge } from "@/components/ui/UpgradeNudge";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { PATHWAY_SUMMARIES } from "@/lib/jurisdictionMesh";
@@ -54,11 +55,15 @@ import {
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
 import { BridgePicker } from "@/components/bridge/BridgePicker";
+import { GriotOnboardingModal } from "@/components/dashboard/GriotOnboardingModal";
+import { IntegrityGapBanner } from "@/components/dashboard/IntegrityGapBanner";
+import { AGENT_CAPABILITIES } from "@/components/analytics/AdminKillSwitch";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -124,6 +129,43 @@ const journeyPhases = [
  { id: "testing", label: "Audit Ready", icon: FileCheck },
  { id: "verification", label: "Expand", icon: CheckCircle2 },
 ];
+
+function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: string | Date; framework?: string }) {
+  const { score, label, color } = getTruthConfidence(lastUpdated, framework);
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className={cn(
+          "flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-semibold transition-all cursor-help hover:opacity-80",
+          color
+        )} data-testid="confidence-badge">
+          <div className="flex items-center gap-1">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className={cn(
+                "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                score >= 95 ? "bg-blue-400" : score >= 75 ? "bg-amber-400" : "bg-red-400"
+              )}></span>
+              <span className={cn(
+                "relative inline-flex rounded-full h-1.5 w-1.5",
+                score >= 95 ? "bg-blue-500" : score >= 75 ? "bg-amber-500" : "bg-red-500"
+              )}></span>
+            </span>
+            <span>{score}% Truth</span>
+          </div>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-[200px] text-[10px] p-2">
+        <div className="flex items-center gap-1.5 font-bold mb-1">
+          <AlertCircle className="h-3 w-3" />
+          Epistemic Integrity Notice
+        </div>
+        This represents the confidence score in the underlying technical evidence.
+        Fresh data (refreshed in the last 24h) scales to 100%. Older data decays automatically.
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }) {
   const radius = (size - 12) / 2;
@@ -512,7 +554,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
 ];
 
 const DEFAULT_METRICS = ["jurisdictions-active", "frameworks-mapped", "mica-readiness", "open-incidents", "early-warnings"];
-const METRICS_PREF_KEY = "halogate_dashboard_metrics";
+const METRICS_PREF_KEY = "griot_dashboard_metrics";
 
 function getStoredMetrics(): string[] {
   try {
@@ -664,7 +706,7 @@ function MissionControlCard() {
 
 function AutomatedFeedCard() {
   const feedItems = [
-    { id: "f1", agent: "Agent Halo", action: "mapped 8 of your NDPA controls to equivalent MiCA requirements — 6 transfer directly, 2 need remediation", time: "2m ago", status: "pending" as const, cta: "View Gap Report", href: "/cross-border-bridge" },
+    { id: "f1", agent: "Griot", action: "mapped 8 of your NDPA controls to equivalent MiCA requirements — 6 transfer directly, 2 need remediation", time: "2m ago", status: "pending" as const, cta: "View Gap Report", href: "/cross-border-bridge" },
     { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
     { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
     { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
@@ -863,7 +905,11 @@ function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }
 }
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
+  const [isGriotOnboardingOpen, setIsGriotOnboardingOpen] = useState(
+    user?.role === "org_admin" && !user?.hasSeenGriotOnboarding
+  );
 
   const dashboardTour = useTour({
     tourId: tourConfigs.dashboard.id,
@@ -958,7 +1004,6 @@ export default function Dashboard() {
       }));
   }, [predictiveData]);
 
-  const { user } = useAuth();
 
   const formattedDate = useMemo(() => {
     const now = new Date();
@@ -1040,8 +1085,12 @@ export default function Dashboard() {
     );
   }
 
+  const disabledModulesCount = AGENT_CAPABILITIES.filter(c => c.status !== "active").length;
+
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard">
+      <PredictiveIntelBanner />
+      <IntegrityGapBanner disabledModulesCount={disabledModulesCount} />
       <GuidedTour
         isActive={dashboardTour.isActive}
         currentStep={dashboardTour.currentStep}
@@ -1066,7 +1115,10 @@ export default function Dashboard() {
           <p className="text-sm text-teal-600 dark:text-teal-400 font-medium" data-testid="text-corridor-status">{corridorStatus}</p>
         </div>
         <div className="flex items-center gap-4 shrink-0">
-          <HealthScoreRing score={healthScore} />
+          <div className="flex flex-col items-end gap-1.5">
+            <HealthScoreRing score={healthScore} />
+            <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
+          </div>
           <RestartTourButton
             isCompleted={dashboardTour.isCompleted}
             onRestart={dashboardTour.restartTour}
@@ -1130,6 +1182,10 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <GriotOnboardingModal 
+        isOpen={isGriotOnboardingOpen} 
+        onClose={() => setIsGriotOnboardingOpen(false)} 
+      />
     </div>
   );
 }

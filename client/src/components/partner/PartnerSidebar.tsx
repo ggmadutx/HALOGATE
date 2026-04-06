@@ -51,7 +51,7 @@ import {
   EyeOff,
   Sparkles,
 } from "lucide-react";
-const halogateLogoUrl = "/images/halogate-logo.jpg";
+const halogateLogoUrl = "/images/griot-logo.png";
 
 interface PartnerProfile {
   id: string;
@@ -179,11 +179,11 @@ export function PartnerSidebar() {
         <Link href="/partners/portal" className="flex items-center gap-3" data-testid="link-partner-home">
           <img
             src={halogateLogoUrl}
-            alt="Halogate"
+            alt="Griot"
             className="h-9 w-9 rounded-lg object-cover"
           />
           <div className="flex flex-col">
-            <span className="font-semibold text-sm">Halogate</span>
+            <span className="font-semibold text-sm">Griot</span>
             <span className="text-xs text-muted-foreground">Partner Portal</span>
           </div>
         </Link>

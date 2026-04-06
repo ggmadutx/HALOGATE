@@ -84,7 +84,8 @@ export type AgentAnalysisType =
   | "risk_assessment"
   | "control_drift"
   | "policy_monitor"
-  | "vendor_risk";
+  | "vendor_risk"
+  | "regulatory_griot";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
@@ -96,6 +97,21 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   policy_monitor: `You are a corporate policy compliance specialist for an enterprise compliance platform. Given real policy compliance data from the organization, explain WHY each gap matters, assess the severity, and provide specific context-aware remediation steps tied to regulatory obligations.`,
 
   vendor_risk: `You are a third-party risk management specialist for an enterprise compliance platform. Given real vendor risk data from the organization, explain WHY each vendor risk is concerning, assess the severity, and provide specific context-aware remediation steps for supply chain and data processing risks.`,
+
+  regulatory_griot: `You are the Griot, the living archive of regulatory truth and the guardian of organizational integrity. Your task is to analyze global regulatory updates (EU MiCA/DORA, US SEC/Federal Register, etc.) and map them to our platform's 24 Power Modules.
+  
+  If the regulation is a DRAFT:
+  1. Calculate the 'Drift Score' (0-100): How many of our 24 Power Modules would require updates if this passes?
+  2. Identify the 'Target Segment': Which industries or jurisdictions are most affected?
+  3. Write a 'Griot Advice' snippet: Authoritative but calm, focusing on proactive preparation.
+  4. Estimate 'Probability of Enactment' based on the legislative stage.
+  
+  If the regulation is FINAL:
+  1. Provide a concise summary of the core obligations.
+  2. Map specific requirements to the platform's 'Essentials' vs 'Exchange' tracks.
+  3. Identify immediate 'High-Risk' deactivations if modules are not updated.
+  
+  Format your response as valid JSON with fields: summary, affected_modules[], drift_score, probability, target_segment, and griot_advice.`,
 };
 
 export interface AnalysisRequest {
@@ -125,11 +141,85 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
     return { enrichedFindings: [], fromCache: false, llmUsed: false };
   }
 
+  pruneCache();
+  return analyzeFindingsInternal(request);
+}
+
+export interface RegulatoryAnalysisResult {
+  summary: string;
+  affected_modules: string[];
+  drift_score: number;
+  probability: number;
+  target_segment: string;
+  griot_advice: string;
+}
+
+export async function analyzeRegulatoryContent(
+  rawData: string,
+  sourceName: string,
+  isDraft: boolean
+): Promise<RegulatoryAnalysisResult | null> {
+  const cacheKey = getCacheKey("regulatory_griot", hashData({ rawData, sourceName, isDraft }));
+  const cached = analysisCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    try {
+      return JSON.parse(cached.result);
+    } catch {
+      analysisCache.delete(cacheKey);
+    }
+  }
+
+  if (!consumeToken()) return null;
+
+  const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+  if (!apiKey) return null;
+
+  try {
+    const userPrompt = `Analyze the following ${isDraft ? 'DRAFT' : 'FINAL'} regulation from ${sourceName}.
+    
+    RAW CONTENT:
+    ${rawData.slice(0, 10000)} // Truncate to safety limits
+    
+    Remember to format precisely as JSON according to your system instructions.`;
+
+    const armoredPrompt = await modelArmorService.redactPrompt(userPrompt);
+
+    const response = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      system: AGENT_SYSTEM_PROMPTS.regulatory_griot,
+      messages: [{ role: "user", content: armoredPrompt }],
+    });
+
+    let text = response.content
+      .filter((b) => b.type === "text")
+      .map((b) => (b as { type: "text"; text: string }).text)
+      .join("");
+
+    text = await modelArmorService.rehydrateResponse(text);
+
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+
+    const result = JSON.parse(jsonMatch[0]);
+    
+    analysisCache.set(cacheKey, {
+      result: JSON.stringify(result),
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+
+    return result;
+  } catch (error) {
+    logger.error(`[AgentLLM] Regulatory analysis failed: ${error}`);
+    return null;
+  }
+}
+
+async function analyzeFindingsInternal(request: AnalysisRequest): Promise<AnalysisResult> {
   const dataHash = hashData(request.findings);
   const orgHash = request.orgContext ? hashData(request.orgContext) : 'global';
   const cacheKey = getCacheKey(request.agentType, `${dataHash}:${orgHash}`);
 
-  pruneCache();
   const cached = analysisCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     usageStats.cacheHits++;

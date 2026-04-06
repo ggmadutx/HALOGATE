@@ -26,7 +26,7 @@ import { publicAuthenticatedPaths } from "@/routes";
 import {
   PublicRouter,
   AuthenticatedRouter,
-  HalogateAdminRouter,
+  GriotAdminRouter,
   PartnerRouter,
 } from "@/routes/registry";
 
@@ -184,7 +184,7 @@ function AppContent() {
 
     if (isAdminRoute) {
       if (canAccessPlatformAdmin(user)) {
-        return <HalogateAdminRouter />;
+        return <GriotAdminRouter />;
       }
       return <Redirect to="/" />;
     }

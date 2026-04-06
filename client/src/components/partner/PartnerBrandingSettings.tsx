@@ -176,7 +176,7 @@ function BrandingPreview({
 
       {showPoweredBy && (
         <div className="p-2 text-center text-xs text-muted-foreground border-t bg-muted/30">
-          {poweredByText || "Powered by Halogate"}
+          {poweredByText || "Powered by Griot"}
         </div>
       )}
     </div>
@@ -256,7 +256,7 @@ export function PartnerBrandingSettings() {
       customDomain: "",
       trustCenterHeader: "",
       trustCenterFooter: "",
-      poweredByText: "Powered by Halogate",
+      poweredByText: "Powered by Griot",
       showPoweredBy: true,
       isActive: true,
     },
@@ -269,7 +269,7 @@ export function PartnerBrandingSettings() {
       customDomain: brandingConfig.customDomain || "",
       trustCenterHeader: brandingConfig.trustCenterHeader || "",
       trustCenterFooter: brandingConfig.trustCenterFooter || "",
-      poweredByText: brandingConfig.poweredByText || "Powered by Halogate",
+      poweredByText: brandingConfig.poweredByText || "Powered by Griot",
       showPoweredBy: brandingConfig.showPoweredBy ?? true,
       isActive: brandingConfig.isActive ?? true,
     } : undefined,
@@ -646,7 +646,7 @@ export function PartnerBrandingSettings() {
                           <FormControl>
                             <Input
                               {...field}
-                              placeholder="Powered by Halogate"
+                              placeholder="Powered by Griot"
                               data-testid="input-powered-by-text"
                             />
                           </FormControl>
@@ -740,7 +740,7 @@ export function PartnerBrandingSettings() {
                 trustCenterHeader={watchedValues.trustCenterHeader || ""}
                 trustCenterFooter={watchedValues.trustCenterFooter || ""}
                 showPoweredBy={watchedValues.showPoweredBy}
-                poweredByText={watchedValues.poweredByText || "Powered by Halogate"}
+                poweredByText={watchedValues.poweredByText || "Powered by Griot"}
               />
             </CardContent>
           </Card>

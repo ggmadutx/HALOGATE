@@ -90,6 +90,7 @@ const FRAMEWORKS = [
 const JURISDICTIONS = [
  { id: "eu", label: "European Union", frameworks: ["gdpr", "mica", "dora", "casp_esma"] },
  { id: "us", label: "United States", frameworks: ["soc2", "hipaa", "ccpa", "nist", "genius_act", "occ_banking"] },
+ { id: "us_enterprise_quickstart", label: "US Enterprise Quick-Start (SOC 2, ISO, HIPAA)", frameworks: ["soc2", "iso27001", "hipaa", "nist"] },
  { id: "uk", label: "United Kingdom", frameworks: ["iso27001", "iso27701", "gdpr"] },
  { id: "singapore", label: "Singapore (MAS)", frameworks: ["iso27001", "iso27701"] },
  { id: "hong_kong", label: "Hong Kong (SFC/HKMA)", frameworks: ["iso27001", "iso27701"] },
@@ -164,13 +165,14 @@ const FRAMEWORK_REQUIRED_DOCUMENTS: Record<string, { name: string; description: 
   { name: "Security Policies", description: "Written policies covering areas like access control, encryption, and incident response" },
   { name: "Monitoring Evidence", description: "Logs, dashboards, and reports showing that your controls are operating effectively" },
  ],
- hipaa: [
-  { name: "HIPAA Privacy Policy", description: "Policy describing how you protect patient health information (PHI)" },
-  { name: "Security Risk Assessment", description: "Documented evaluation of threats to electronic protected health information (ePHI)" },
-  { name: "Business Associate Agreements (BAAs)", description: "Contracts with vendors who have access to protected health information" },
-  { name: "Workforce Training Records", description: "Evidence that staff have been trained on HIPAA requirements and data handling" },
-  { name: "Breach Notification Procedures", description: "Plan for notifying affected individuals and HHS in the event of a breach" },
- ],
+  hipaa: [
+    { name: "HIPAA Privacy Policy", description: "Policy describing how you protect patient health information (PHI)" },
+    { name: "Security Risk Assessment", description: "Documented evaluation of threats to electronic protected health information (ePHI)" },
+    { name: "Business Associate Agreements (BAAs)", description: "Contracts with vendors who have access to protected health information (Staged in TPRM Hub)" },
+    { name: "Workforce Training Records", description: "Evidence that staff have been trained on HIPAA requirements and data handling" },
+    { name: "Breach Notification Procedures", description: "Plan for notifying affected individuals and HHS in the event of a breach" },
+    { name: "Electronic PHI Safeguards", description: "Implementation of technical controls for ePHI (Passkeys, BYOK Encryption, Network Segmentation)" },
+  ],
  pci_dss: [
   { name: "Self-Assessment Questionnaire (SAQ)", description: "Standardized form to evaluate your compliance with PCI DSS requirements" },
   { name: "Network Diagram", description: "Diagram showing how cardholder data flows through your systems and networks" },

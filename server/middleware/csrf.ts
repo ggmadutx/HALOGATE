@@ -104,6 +104,12 @@ export function validateCsrfToken(): RequestHandler {
       // Replit auth special route
       "/__replauth",
 
+      // Regulatory Ingestion Pipeline - API key authorized
+      "/api/regulatory-ingestion/ingest",
+
+      // Partner Revenue - Stripe Webhooks
+      "/api/partner/revenue/webhook",
+
       // Client-side error reporting (temporary debug)
       "/api/client-error",
     ];

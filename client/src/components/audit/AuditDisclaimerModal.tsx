@@ -95,7 +95,7 @@ export function AuditDisclaimerModal({
               </div>
               <div className="text-sm text-muted-foreground space-y-2">
                 <p>
-                  <strong>Nature of Platform:</strong> Halogate is a software tool designed to assist organizations
+                  <strong>Nature of Platform:</strong> Griot is a software tool designed to assist organizations
                   in building, managing, and documenting Governance, Risk, and Compliance (GRC) programs.
                 </p>
                 <p>
@@ -175,7 +175,7 @@ export function AuditDisclaimerModal({
               </div>
               <div className="text-sm text-muted-foreground space-y-2">
                 <p>
-                  <strong>Halogate and Authorized Resellers Are NOT:</strong>
+                  <strong>Griot and Authorized Resellers Are NOT:</strong>
                 </p>
                 <ul className="list-disc list-inside space-y-1 ml-2">
                   <li>Certified Public Accountants (CPA) or accounting firms</li>

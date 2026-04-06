@@ -62,7 +62,7 @@ export function WelcomeBanner({
 
           <div className="flex-1 space-y-2">
             <h3 className="text-lg font-semibold">
-              Welcome to Halogate, {userName}
+              Welcome to Griot, {userName}
             </h3>
 
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

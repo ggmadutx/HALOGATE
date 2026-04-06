@@ -812,8 +812,10 @@ class PredictiveComplianceAgentService {
         switch (payload.type) {
           case "DSAR_SUBMITTED":
           case "DSAR_UPDATED":
+            const dsarStatus = payload.status || "new";
             prediction.title = `Rights Bridge Alert: ${mapping.targetFramework} SAR Readiness Impact`;
-            prediction.description = `A ${payload.type} event in the source jurisdiction predictively impacts ${mapping.targetControlId} (${mapping.targetFramework}). Shadow audit indicates an 85% requirement for reciprocal data lineage verification to prevent SLA breach in ${mapping.targetFramework}.`;
+            prediction.description = `Active DSAR ${payload.ticketNumber || payload.id} (Status: ${dsarStatus}) in the source jurisdiction predictively impacts ${mapping.targetControlId} (${mapping.targetFramework}). Shadow audit indicates an 85% requirement for reciprocal data lineage verification to prevent SLA breach in ${mapping.targetFramework}.`;
+            prediction.severity = dsarStatus === "at_risk" ? "high" : "low";
             prediction.confidence = 85;
             break;
             
@@ -919,14 +921,6 @@ class PredictiveComplianceAgentService {
             prediction.confidence = 90;
             break;
 
-          case "DSAR_SUBMITTED":
-          case "DSAR_UPDATED":
-            prediction.title = `Rights Bridge: ${mapping.targetFramework} Rights Management SLA`;
-            const dsarStatus = payload.status || "new";
-            prediction.description = `Active DSAR ${payload.ticketNumber || payload.id} status [${dsarStatus}] for ${mapping.targetFramework} requires predictive evidence verification of ${mapping.targetControlId}.`;
-            prediction.severity = dsarStatus === "at_risk" ? "high" : "low";
-            prediction.confidence = 85;
-            break;
 
           case "COOKIE_CONSENT_MUTATED":
             prediction.title = `Rights Bridge: ${mapping.targetFramework} Cookie Vitality Alert`;

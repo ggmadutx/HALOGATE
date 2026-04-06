@@ -34,8 +34,8 @@ import {
  SidebarInset,
  SidebarSeparator} from "@/components/ui/sidebar";
 import {
- Shield,
- ShieldCheck,
+ GriotIcon,
+ GriotIcon,
  FileText,
  Scale,
  Link2,
@@ -56,10 +56,11 @@ import type { AiConversation, AiMessage } from "@shared/schema";
 import { PolicyGapAnalysis, type PolicyGap } from "@/components/ai/PolicyGapAnalysis";
 import { ContextualSuggestions } from "@/components/ai/ContextualSuggestions";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 
 const COMPLIANCE_DOMAINS = [
  {
- icon: Shield,
+ icon: GriotIcon,
  title: "Privacy Regulations",
  description: "GDPR, CCPA, LGPD, and global privacy frameworks",
  prompt: "What are the key GDPR requirements that apply to blockchain-based data processing?"},
@@ -240,7 +241,7 @@ export default function AIAssistant() {
  const showWelcome = !selectedConversationId || messages.length === 0;
 
  return (
- <div className="h-[calc(100vh-6rem)]" data-testid="page-ai-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <ShieldCheck className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Halo</p> </div> </div> <Button
+ <div className="h-[calc(100vh-6rem)]" data-testid="page-ai-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <GriotIcon className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Griot</p> </div> </div> <Button
  variant="outline"
  className="w-full gap-2"
  onClick={() => {
@@ -319,7 +320,7 @@ export default function AIAssistant() {
  style={{
  boxShadow: "0 0 40px hsl(166 100% 70% / 0.15), 0 0 80px hsl(166 100% 70% / 0.08)",
  background: "hsl(var(--primary) / 0.08)"}}
- > <Shield className="w-12 h-12 text-primary" data-testid="icon-welcome-shield" /> </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Halo
+ > <GriotIcon className="w-12 h-12 text-primary" data-testid="icon-welcome-griot" /> </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Griot
  </h1> <p className="text-muted-foreground text-center max-w-md mb-8" data-testid="text-welcome-subtitle">Your AI compliance guide for privacy and regulatory intelligence</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full mb-8"> {COMPLIANCE_DOMAINS.map((domain, index) => (
  <div
  key={index}
@@ -332,7 +333,7 @@ export default function AIAssistant() {
  /> <div className="shrink-0 mt-0.5"> <domain.icon className="text-primary" /> </div> <div className="min-w-0"> <p className="text-sm font-semibold mb-1" data-testid={`text-domain-title-${index}`}> {domain.title}
  </p> <p className="text-xs text-muted-foreground"> {domain.description}
  </p> </div> <ArrowRight className="text-muted-foreground shrink-0 mt-0.5 ml-auto" /> </div> ))}
- </div> <div className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="text-powered-by"> <ShieldCheck className="w-3 h-3" /> Powered by Halogate AI
+ </div> <div className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="text-powered-by"> <GriotIcon className="w-3 h-3" /> Powered by Griot AI
  </div> </div> ) : (
  <div className="p-6 space-y-4"> {messages.map((message) => (
  <div
@@ -342,7 +343,7 @@ export default function AIAssistant() {
  }`}
  data-testid={`message-${message.id}`}
  > {message.role === "assistant" && (
- <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <Shield className="h-4 w-4 text-primary" /> </div> )}
+ <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <GriotIcon className="h-4 w-4 text-primary" /> </div> )}
  <div
  className={`max-w-[70%] rounded-md p-3 ${
  message.role === "user"
@@ -357,7 +358,7 @@ export default function AIAssistant() {
  <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center shrink-0"> <User className="h-4 w-4 text-primary-foreground" /> </div> )}
  </div> ))}
  {sendMessageMutation.isPending && (
- <div className="flex gap-3 justify-start" data-testid="typing-indicator"> <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <Shield className="h-4 w-4 text-primary animate-pulse" /> </div> <div className="max-w-[70%] rounded-md p-3 bg-muted"> <div className="flex gap-1"> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} /> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} /> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} /> </div> </div> </div> )}
+ <div className="flex gap-3 justify-start" data-testid="typing-indicator"> <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <GriotIcon className="h-4 w-4 text-primary animate-pulse" /> </div> <div className="max-w-[70%] rounded-md p-3 bg-muted"> <div className="flex gap-1"> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} /> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} /> <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} /> </div> </div> </div> )}
  <div ref={messagesEndRef} /> </div> )}
  </ScrollArea> <div className="border-t px-4 py-3"> <p className="text-xs text-muted-foreground mb-2" data-testid="text-ai-disclaimer">Responses are AI-generated</p> <div className="flex gap-2"> <Textarea
  placeholder="Ask about GDPR, MiCA, blockchain privacy, smart"

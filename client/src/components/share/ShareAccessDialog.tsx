@@ -137,7 +137,7 @@ export function ShareAccessDialog({ open, onOpenChange }: ShareAccessDialogProps
         <DialogHeader>
           <DialogTitle data-testid="text-share-dialog-title">Share Platform Access</DialogTitle>
           <DialogDescription>
-            Create a shareable link to give a colleague read-only access to explore Halogate.
+            Create a shareable link to give a colleague read-only access to explore Griot.
           </DialogDescription>
         </DialogHeader>
 

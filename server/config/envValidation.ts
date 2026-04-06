@@ -36,6 +36,10 @@ const ENV_VARS: EnvVar[] = [
   // Monitoring
   { name: "SENTRY_DSN", required: false, description: "Sentry error tracking DSN" },
   { name: "REDIS_URL", required: false, description: "Redis connection URL" },
+  
+  // Stripe Connect
+  { name: "STRIPE_SECRET_KEY", required: false, description: "Stripe Secret Key" },
+  { name: "STRIPE_WEBHOOK_SECRET", required: false, description: "Stripe Webhook Secret" },
 ];
 
 export function validateEnvironment(): { valid: boolean; missing: string[]; warnings: string[] } {

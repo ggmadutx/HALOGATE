@@ -63,7 +63,7 @@ describe("Mission Control - Integration Tests", () => {
     });
 
     // Check if welcome banner is shown for new users
-    const welcomeText = screen.queryByText(/Welcome to Halogate/i);
+    const welcomeText = screen.queryByText(/Welcome to Griot/i);
 
     if (welcomeText) {
       // Find and click dismiss button

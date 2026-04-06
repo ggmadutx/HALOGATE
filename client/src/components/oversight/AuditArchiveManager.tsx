@@ -231,7 +231,7 @@ export function AuditArchiveManager() {
             <History className="h-12 w-12 text-muted-foreground/50 mb-4" />
             <CardTitle className="text-muted-foreground italic">No historical reports archived</CardTitle>
             <CardDescription className="max-w-[300px] mt-2">
-              Archives help Halogate's AI identify inherited compliance and missing gaps for faster onboarding.
+              Archives help Griot's AI identify inherited compliance and missing gaps for faster onboarding.
             </CardDescription>
           </Card>
         ) : (
@@ -316,7 +316,7 @@ export function AuditArchiveManager() {
                           Gap Analysis Results: {assessment.framework}
                         </DialogTitle>
                         <DialogDescription>
-                          AI mapped legacy requirements to current Halogate controls. Summary of what was inherited vs. what is missing.
+                          AI mapped legacy requirements to current Griot controls. Summary of what was inherited vs. what is missing.
                         </DialogDescription>
                       </DialogHeader>
 

@@ -28,14 +28,14 @@ class GhostAuditorAgent {
   private initialize() {
     logger.info("[GhostAuditorAgent] Initializing Adversarial Hardening Agent...");
     
-    // Run an audit every 4 hours (simulated as 10 minutes for this session demo)
+    // NOTE: Internal interval deactivated in favor of UnifiedJobScheduler orchestration via SovereignPulseService
+    /*
     const intervalMs = process.env.NODE_ENV === 'production' ? 4 * 60 * 60 * 1000 : 10 * 60 * 1000;
-    
     this.auditInterval = setInterval(() => {
       this.conductPenetrationAudit();
     }, intervalMs);
-
     logger.info(`[GhostAuditorAgent] Background Penetration Audits scheduled every ${intervalMs / 60000} minutes`);
+    */
     
     // Also allow manual trigger via event
     crossPortalEventService.subscribe("security.trigger_penetration_audit", async () => {
@@ -46,12 +46,12 @@ class GhostAuditorAgent {
   /**
    * Conducts a simulated penetration audit across tenant boundaries
    */
-  private async conductPenetrationAudit() {
+  public async conductPenetrationAudit() {
     logger.info("[GhostAuditorAgent] STARTING adversarial penetration audit...");
 
     try {
       // 1. Pick two random, active tenants
-      const tenants = await db.select().from(orgProfiles).where(eq(orgProfiles.status, 'active')).limit(2);
+      const tenants = await db.select().from(orgProfiles).where(eq(orgProfiles.onboardingCompleted, true)).limit(2);
       
       if (tenants.length < 2) {
         logger.warn("[GhostAuditorAgent] Not enough active tenants to conduct cross-tenant audit.");

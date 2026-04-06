@@ -70,6 +70,7 @@ import {
   Workflow,
   BadgeCheck,
   Network,
+  Map as MapIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -82,7 +83,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { SecurityHeartbeat } from "./SecurityHeartbeat";
 
 
-const halogateLogoUrl = "/images/halogate-logo.jpg";
+const halogateLogoUrl = "/images/griot-logo.png";
 
 interface NavItem {
   id: string;
@@ -104,94 +105,88 @@ interface NavGroup {
 }
 
 const quickAccessItems: NavItem[] = [
-  { id: "dashboard", title: "Today", href: "/dashboard", icon: LayoutDashboard },
-  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-autopilot", icon: Zap },
-  { id: "action-items", title: "Action Items", href: "/compliance-calendar", icon: ClipboardList },
-  { id: "operations-center", title: "Operations Center", href: "/operations-center", icon: Compass },
-  { id: "ai-assistant", title: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
+  { id: "dashboard", title: "Compliance Today", href: "/dashboard", icon: LayoutDashboard },
+  { id: "sovereign-data", title: "Sovereign Data", href: "/sovereign-data", icon: Database },
+  { id: "audit-ready", title: "Audit-Ready Hub", href: "/audit-ready-hub", icon: Shield },
+  { id: "market-intel", title: "Market Intelligence", href: "/market-intelligence", icon: Globe2 },
+  { id: "platform-ops", title: "Platform Ops", href: "/system-enterprise", icon: Activity },
 ];
+
+const DOMESTIC_12_MODULES = new Set([
+  "pii-discovery", "dsar-automation", "consent-manager",
+  "evidence-vault", "control-frameworks", "policy-manager", "gap-analyzer", "auditor-portal",
+  "vendor-assessor", "vulnerability-scanner",
+  "ai-governance", "identity-access"
+]);
 
 const sidebarNavGroups: NavGroup[] = [
   {
-    id: "market-access",
-    label: "Market Access",
-    icon: Globe2,
+    id: "sovereign-data",
+    label: "Sovereign Data",
+    icon: Database,
     defaultOpen: true,
     items: [
-      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight, description: "See how your NDPA/POPIA controls map to MiCA & GDPR" },
-      { id: "market-access-hub", title: "Jurisdiction Mapper", href: "/global-market-access", icon: Globe2, description: "Select jurisdictions, get applicable frameworks" },
-      { id: "mica", title: "MiCA & DORA", href: "/mica-dora-hub", icon: Scale, description: "EU crypto & digital finance regulations" },
-      { id: "licensing-pathways", title: "Licensing Pathways", href: "/casp-licensing", icon: FileCheck, description: "CASP, EMI, VASP authorization steps" },
-      { id: "cross-framework", title: "Cross-Framework Map", href: "/regulatory-cross-reference?tab=control-mappings", icon: Network, description: "Reuse controls across frameworks" },
+      { id: "pii-discovery", title: "PII Discovery", href: "/data-inventory", icon: Search, description: "Automated identity scanning across nodes" },
+      { id: "dsar-automation", title: "DSAR Automation", href: "/dsar", icon: Users, description: "Fulfill subject data requests instantly" },
+      { id: "consent-manager", title: "Consent Manager", href: "/consent-hub", icon: Fingerprint, description: "Global preference center management" },
+      { id: "data-mapping", title: "Data Inventory", href: "/data-inventory", icon: Database, description: "Live data flow visualization" },
+      { id: "residency-guard", title: "Residency Guard", href: "/data-inventory?tab=residency", icon: Shield, description: "Enforce jurisdictional data boundaries" },
     ],
   },
   {
-    id: "identity-privacy",
-    label: "Identity & Privacy",
-    icon: Fingerprint,
-    defaultOpen: false,
-    items: [
-      { id: "dsar", title: "DSAR Management", href: "/dsar", icon: Users, description: "Data Subject Access Requests — handle in 30 days" },
-      { id: "consent", title: "Consent Hub", href: "/consent-hub", icon: Fingerprint },
-      { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
-      { id: "pia", title: "Privacy Assessments", href: "/pia", icon: FileText, description: "PIA / DPIA — assess risk before new data processing" },
-      { id: "ropa", title: "RoPA Generator", href: "/ropa-generator", icon: FileCheck, description: "Records of Processing Activities (Art. 30 GDPR)" },
-      { id: "privacy-complaints", title: "Complaint Tracking", href: "/privacy-complaints", icon: MessageSquareWarning },
-      { id: "privacy-notices", title: "Privacy Notices", href: "/privacy-notices", icon: Bell, advanced: true },
-      { id: "retention-schedules", title: "Retention Schedules", href: "/retention-schedules", icon: Calendar, advanced: true },
-      { id: "legal-basis", title: "Legal Basis", href: "/legal-basis-justification", icon: Scale, advanced: true },
-      { id: "whistleblower", title: "Whistleblower Channel", href: "/whistleblower", icon: MessageSquare, advanced: true },
-    ],
-  },
-  {
-    id: "risk-security",
-    label: "Risk & Security",
+    id: "audit-ready-hub",
+    label: "Audit-Ready Hub",
     icon: Shield,
     defaultOpen: false,
     items: [
-      { id: "incidents", title: "Incidents & Breach", href: "/incident-hub", icon: AlertTriangle },
-      { id: "sentinel-oversight", title: "Sentinel Oversight", href: "/compliance/sentinel-oversight", icon: UserCheck, description: "Human-in-the-loop compliance control" },
-      { id: "vendor-mgmt", title: "Vendor Management", href: "/vendor-management", icon: Building2 },
-      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardList, description: "Risk & Control Self-Assessment — map risks to controls" },
-      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: Shield, description: "FATF Travel Rule — VASP-to-VASP data sharing" },
-      { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Zap },
-      { id: "smart-contracts", title: "Smart Contracts", href: "/smart-contract-audit", icon: FileCheck },
-      { id: "physical-security", title: "Physical Security", href: "/physical-security", icon: Shield, advanced: true },
+      { id: "evidence-vault", title: "Evidence Vault", href: "/evidence-hub", icon: FileCheck, description: "Hashed proof of control enforcement" },
+      { id: "control-frameworks", title: "Control Frameworks", href: "/certification-hub", icon: Scale, description: "SOC 2, ISO 27001, & NDPA mapping" },
+      { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen, description: "Legally signed governance artifacts" },
+      { id: "gap-analyzer", title: "Gap Analyzer", href: "/assessment-hub?tab=gap", icon: BarChart3, description: "Real-time remediation tracking" },
+      { id: "auditor-portal", title: "Auditor Portal", href: "/evidence-hub?tab=auditor", icon: UserCheck, description: "Read-only verification gateway" },
     ],
   },
   {
-    id: "governance-policy",
-    label: "Governance & Policy",
-    icon: Scale,
+    id: "market-intelligence",
+    label: "Market Intelligence",
+    icon: Globe2,
     defaultOpen: false,
     items: [
-      { id: "policies", title: "Policy Library", href: "/policies", icon: BookOpen },
-      { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot },
-      { id: "training", title: "Training Portal", href: "/training", icon: GraduationCap },
-      { id: "regulatory-intel", title: "Regulatory Intel", href: "/regulatory-intelligence", icon: Activity },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/global-market-access", icon: MapIcon, description: "Live regulatory status by region" },
+      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight, description: "Map NDPA to MiCA/GDPR instantly" },
+      { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/mica-dora-hub", icon: Activity, description: "EU Digital Finance compliance status" },
+      { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck, description: "VASP / CASP authorization pathways" },
     ],
   },
   {
-    id: "audit-proof",
-    label: "Audit & Proof",
-    icon: FileCheck,
+    id: "partner-risk",
+    label: "Partner Risk (TPRM)",
+    icon: Network,
     defaultOpen: false,
     items: [
-      { id: "evidence-hub", title: "Evidence & Audit", href: "/evidence-hub", icon: Shield },
-      { id: "evidence-anchoring", title: "Evidence Anchoring", href: "/evidence-anchoring", icon: Database, description: "Timestamp compliance evidence on Bitcoin (immutable)" },
-      { id: "certification-hub", title: "Certifications", href: "/certification-hub", icon: FileCheck },
-      { id: "gap-analysis", title: "Gap Analysis", href: "/assessment-hub?tab=gap", icon: BarChart3 },
-      { id: "reports", title: "Reports & Analytics", href: "/reports", icon: BarChart3 },
-      { id: "executive-dashboard", title: "Executive View", href: "/executive-dashboard", icon: BarChart3 },
-      { id: "command-center", title: "Command Center", href: "/compliance-command-center", icon: Zap },
-      { id: "strategic-resilience", title: "Strategic Resilience", href: "/strategic-resilience", icon: Workflow },
-      { id: "ai-verification", title: "AI Verification", href: "/ai-verification-hub", icon: BadgeCheck },
+      { id: "vendor-assessor", title: "Vendor Assessor", href: "/vendor-management", icon: Building2, description: "Automated third-party due diligence" },
+      { id: "vulnerability-scanner", title: "Vulnerability Scanner", href: "/vendor-management?tab=vulnerabilities", icon: AlertTriangle, description: "Live partner security health scores" },
+      { id: "risk-register", title: "Risk Register", href: "/rcsa", icon: ClipboardList, description: "Consolidated enterprise risk map" },
+      { id: "supply-chain-map", title: "Supply Chain Map", href: "/vendor-management?tab=supply-chain", icon: Workflow, description: "Trace data across the vendor ecosystem" },
+    ],
+  },
+  {
+    id: "platform-ops",
+    label: "Platform Ops",
+    icon: Activity,
+    defaultOpen: false,
+    items: [
+      { id: "sovereignty-pulse", title: "Sovereignty Pulse", href: "/system-enterprise", icon: Zap, description: "Real-time policy enforcement telemetry" },
+      { id: "ai-governance", title: "AI Governance", href: "/ai-governance", icon: Bot, description: "Algorithmic audit and bias tracking" },
+      { id: "identity-access", title: "Identity & Access", href: "/settings?tab=iam", icon: UserCheck, description: "FIDO2 / Passkey security lockdown" },
+      { id: "automation-logs", title: "Automation Logs", href: "/settings?tab=audit-logs", icon: Activity, description: "Tamper-proof audit trails" },
+      { id: "trust-center", title: "Transparency Hub", href: "/ai-verification-hub", icon: BadgeCheck, description: "Public-facing compliance proof" },
     ],
   },
 ];
 
-const FAVORITES_KEY = "halogate_sidebar_favorites";
-const EXPANDED_KEY = "halogate_sidebar_expanded";
+const FAVORITES_KEY = "griot_sidebar_favorites";
+const EXPANDED_KEY = "griot_sidebar_expanded";
 
 function getStoredFavorites(): string[] {
   try {
@@ -246,12 +241,22 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   });
 
   const filteredNavGroups = useMemo(() => {
+    let groups = sidebarNavGroups;
+
+    // Filter for regional scope (US Domestic Step-Down)
+    if (orgProfile?.regionScope === 'US_DOMESTIC' && !showAllFeatures) {
+      groups = groups.map(group => ({
+        ...group,
+        items: group.items.filter(item => DOMESTIC_12_MODULES.has(item.id))
+      })).filter(group => group.items.length > 0);
+    }
+
     return (!selectedArchetype || showAllFeatures)
-      ? sidebarNavGroups
-      : sidebarNavGroups.filter((group) => 
+      ? groups
+      : groups.filter((group) => 
           isSidebarGroupRelevant(group.id, selectedArchetype)
         );
-  }, [selectedArchetype, showAllFeatures]);
+  }, [selectedArchetype, showAllFeatures, orgProfile?.regionScope]);
 
   useEffect(() => {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
@@ -262,8 +267,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   }, [expandedGroups]);
 
   const allItems = useMemo(() => {
-    return [...quickAccessItems, ...sidebarNavGroups.flatMap((g) => g.items)];
-  }, []);
+    const apps = [...quickAccessItems, ...sidebarNavGroups.flatMap((g) => g.items)];
+    if (orgProfile?.regionScope === 'US_DOMESTIC' && !showAllFeatures) {
+      return apps.filter(item => item.id === 'dashboard' || DOMESTIC_12_MODULES.has(item.id));
+    }
+    return apps;
+  }, [orgProfile?.regionScope, showAllFeatures]);
 
   const favoriteItems = useMemo(() => {
     return favorites
@@ -332,12 +341,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
         <Link href="/dashboard" className="flex items-center gap-3" data-testid="link-sidebar-home">
           <img
             src={halogateLogoUrl}
-            alt="Halogate"
+            alt="Griot"
             className="h-8 w-8 rounded-lg object-cover shrink-0"
           />
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-sm truncate">Halogate</span>
+              <span className="font-semibold text-sm truncate">Griot</span>
               <span className="text-[11px] text-muted-foreground truncate">{orgName}</span>
             </div>
           )}
@@ -732,6 +741,20 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
       </SidebarContent>
 
       <SidebarFooter className="border-t p-2 space-y-2">
+        {orgProfile?.regionScope === 'US_DOMESTIC' && !showAllFeatures && (
+          <div className="px-2 py-1">
+            <Button 
+              variant="outline" 
+              className="w-full justify-start border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary h-9 gap-2 shadow-sm"
+              onClick={() => setShowAllFeatures(true)}
+              aria-label="Upgrade to global capabilities and unlock cross-border compliance modules."
+              data-testid="button-go-global"
+            >
+              <Globe2 className="h-4 w-4" />
+              <span className="text-xs font-semibold">Go Global</span>
+            </Button>
+          </div>
+        )}
         <SecurityHeartbeat isCollapsed={isCollapsed} />
 
         <DropdownMenu>

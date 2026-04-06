@@ -280,7 +280,7 @@ export default function InsightProofOfDeletion() {
             {`// Proof of Deletion Anchor Workflow\n` +
             `const evidenceHash = crypto.createHash('sha256').update(deletionCertificate).digest('hex');\n` +
             `const rfc3161Token = await tsa.getTimestamp(evidenceHash);\n` +
-            `const txHash = await chain.anchor(rfc3161Token.digest);\n` +
+            `const txHash = await chain.anchor(rfc3161Token.digest);\n`}
           </div>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed text-sm">
             By anchoring only the <strong>hash</strong> of the deletion proof, the organization maintains privacy (no PII is on-chain) while providing absolute proof of the event's integrity and timing.

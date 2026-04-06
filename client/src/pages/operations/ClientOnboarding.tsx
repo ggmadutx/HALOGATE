@@ -772,837 +772,418 @@ export default function ClientOnboarding() {
               </TabsList>
             </Tabs>
             
-            {activeTab === "onboarding" && (
-              <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
+            {activeTab === "qbr-reports" && (
+              <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold px-6 py-6" data-testid="button-new-onboarding">
-                    <Plus className="w-5 h-5" /> New Provisioning
+                  <Button data-testid="button-new-qbr" className="rounded-xl shadow-lg shadow-primary/20 bg-primary/10 border-primary/20 text-primary hover:bg-primary/20">
+                    <Plus className="h-4 w-4 mr-2" /> Generate QBR
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                       <Zap className="h-5 w-5 text-primary" /> Initialize Blueprint
+                       <FileText className="h-5 w-5 text-primary" /> Generate Quarterly Business Review
                     </DialogTitle>
-                    <DialogDescription>Generate a new infrastructure onboarding sequence</DialogDescription>
+                    <DialogDescription>Create a new QBR report for a client. Data will be pulled from Morning Pulse metrics.</DialogDescription>
                   </DialogHeader>
- <div className="space-y-4 py-4"> <div className="space-y-2"> <Label>Client Name</Label> <Input
- data-testid="input-client-name"
- value={newClient.clientName}
- onChange={e => setNewClient({ ...newClient, clientName: e.target.value })}
- placeholder="Acme Corporation"
- /> </div> <div className="space-y-2"> <Label>Client Email</Label> <Input
- data-testid="input-client-email"
- type="email"
- value={newClient.clientEmail}
- onChange={e => setNewClient({ ...newClient, clientEmail: e.target.value })}
- placeholder="ops@acme.com"
- /> </div> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>SLA Tier</Label> <Select
- value={newClient.slaTier}
- onValueChange={v => setNewClient({ ...newClient, slaTier: v as any })}
- > <SelectTrigger data-testid="select-sla-tier"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="platinum">Platinum</SelectItem> <SelectItem value="gold">Gold</SelectItem> <SelectItem value="silver">Silver</SelectItem> <SelectItem value="bronze">Bronze</SelectItem> <SelectItem value="free">Free</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Region</Label> <Select
- value={newClient.region}
- onValueChange={v => setNewClient({ ...newClient, region: v })}
- > <SelectTrigger data-testid="select-region"> <SelectValue /> </SelectTrigger> <SelectContent> {regions && Object.entries(regions).map(([key, config]: [string, any]) => (
- <SelectItem key={key} value={key}>{config.datacenter}</SelectItem> ))}
- </SelectContent> </Select> </div> </div> <div className="space-y-2"> <Label>Contract Value (Annual)</Label> <Input
- data-testid="input-contract-value"
- type="number"
- value={newClient.contractValue}
- onChange={e => setNewClient({ ...newClient, contractValue: parseInt(e.target.value) || 0 })}
- placeholder="50000"
- /> </div> <div className="space-y-2"> <Label>Client Source</Label> <Select
- value={newClient.source}
- onValueChange={v => setNewClient({ ...newClient, source: v as "direct" | "partner" })}
- > <SelectTrigger data-testid="select-source"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="direct">Direct Sale</SelectItem> <SelectItem value="partner">Partner Referred</SelectItem> </SelectContent> </Select> </div> {newClient.source === "partner" && (
- <div className="space-y-2"> <Label>Referring Partner</Label> <Input
- data-testid="input-partner-name"
- value={newClient.partnerName}
- onChange={e => setNewClient({ ...newClient, partnerName: e.target.value })}
- placeholder="Partner company name"
- /> </div> )}
- <div className="space-y-2"> <Label>Notes</Label> <Textarea
- data-testid="input-notes"
- value={newClient.notes}
- onChange={e => setNewClient({ ...newClient, notes: e.target.value })}
- placeholder="Special requirements or notes..."
- rows={3}
- /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setShowNewDialog(false)}>Cancel</Button> <Button
- data-testid="button-create-onboarding"
- onClick={() => createMutation.mutate(newClient)}
- disabled={!newClient.clientName || !newClient.clientEmail || createMutation.isPending}
- > {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
- Start Onboarding
- </Button> </DialogFooter> </DialogContent> </Dialog> )}
- {activeTab === "qbr-reports" && (
- <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-qbr"> <Plus className="h-4 w-4 mr-2" /> Generate QBR
- </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Generate Quarterly Business Review</DialogTitle> <DialogDescription> Create a new QBR report for a client. Data will be pulled from Morning Pulse metrics.
- </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="clientId">Client ID</Label> <Input
- id="clientId"
- value={newQBRClient.clientId}
- onChange={(e) => setNewQBRClient({ ...newQBRClient, clientId: e.target.value })}
- placeholder="e.g., onb-001"
- data-testid="input-qbr-client-id"
- /> </div> <div className="space-y-2"> <Label htmlFor="clientName">Client Name</Label> <Input
- id="clientName"
- value={newQBRClient.clientName}
- onChange={(e) => setNewQBRClient({ ...newQBRClient, clientName: e.target.value })}
- placeholder="e.g., Acme Corporation"
- data-testid="input-qbr-client-name"
- /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setNewQBRDialogOpen(false)} data-testid="button-cancel-qbr">Cancel</Button> <Button
- onClick={() => generateQBRMutation.mutate(newQBRClient)}
- disabled={!newQBRClient.clientId || !newQBRClient.clientName || generateQBRMutation.isPending}
- data-testid="button-generate-qbr"
- > {generateQBRMutation.isPending ? "Generating..." : "Generate QBR"}
- </Button> </DialogFooter> </DialogContent> </Dialog> )}
-        </div>
-      </div> 
-      
-      {activeTab === "workflow" && (
-        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <AiSynthesisPanel 
-            title="Provisioning Neural Forecast" 
-            glowColor="rgba(0, 255, 255, 0.15)"
-            icon={<Activity className="h-5 w-5" />}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <InsightCard 
-                label="Provisioning Velocity" 
-                value="4.2d" 
-                trend={{ value: "12%", isPositive: true }} 
-                icon={Timer}
-              />
-              <InsightCard 
-                label="Blueprint Integrity" 
-                value="98.4%" 
-                icon={ShieldCheck}
-              />
-              <InsightCard 
-                label="Neural Bottlenecks" 
-                value="2 Active" 
-                trend={{ value: "1 New", isPositive: false }} 
-                icon={ZapOff}
-              />
-              <InsightCard 
-                label="Orchestration Health" 
-                value="Optimal" 
-                icon={Activity}
-              />
-            </div>
-          </AiSynthesisPanel>
-
-          <PremiumCard className="p-1">
-            <PremiumCardContent className="p-0">
-              <OnboardingWorkflow />
-            </PremiumCardContent>
-          </PremiumCard>
-        </div>
-      )}
-
-      {activeTab === "invitations" && (
-        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight">Access Orchestration</h2>
-              <p className="text-muted-foreground font-medium">Provision credential silos and environment access</p>
-            </div>
-            
-            <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
-              <DialogTrigger asChild>
-                <Button className="rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold px-6 py-5" data-testid="button-new-invite">
-                  <Plus className="w-5 h-5" /> Provision Member
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
-                <DialogHeader>
-                  <DialogTitle className="text-xl font-bold flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-primary" /> Create Access Token
-                  </DialogTitle>
-                  <DialogDescription>Grant secure portal access to client team members</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label>Target Organization</Label>
-                    <Select
-                      value={newInvite.orgProfileId}
-                      onValueChange={v => setNewInvite({ ...newInvite, orgProfileId: v })}
-                    >
-                      <SelectTrigger className="bg-white/5 border-white/10" data-testid="select-org">
-                        <SelectValue placeholder="Select organization" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-900 border-white/10">
-                        {orgProfiles?.map(org => (
-                          <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label>Given Name</Label>
+                      <Label htmlFor="clientId">Client ID</Label>
                       <Input
-                        className="bg-white/5 border-white/10"
-                        data-testid="input-first-name"
-                        value={newInvite.firstName}
-                        onChange={e => setNewInvite({ ...newInvite, firstName: e.target.value })}
-                        placeholder="John"
+                        id="clientId"
+                        value={newQBRClient.clientId}
+                        onChange={(e) => setNewQBRClient({ ...newQBRClient, clientId: e.target.value })}
+                        placeholder="e.g., onb-001"
+                        data-testid="input-qbr-client-id"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Family Name</Label>
+                      <Label htmlFor="clientName">Client Name</Label>
                       <Input
-                        className="bg-white/5 border-white/10"
-                        data-testid="input-last-name"
-                        value={newInvite.lastName}
-                        onChange={e => setNewInvite({ ...newInvite, lastName: e.target.value })}
-                        placeholder="Doe"
+                        id="clientName"
+                        value={newQBRClient.clientName}
+                        onChange={(e) => setNewQBRClient({ ...newQBRClient, clientName: e.target.value })}
+                        placeholder="e.g., Acme Corporation"
+                        data-testid="input-qbr-client-name"
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Registry Email</Label>
-                    <Input
-                      className="bg-white/5 border-white/10"
-                      data-testid="input-invite-email"
-                      type="email"
-                      value={newInvite.email}
-                      onChange={e => setNewInvite({ ...newInvite, email: e.target.value })}
-                      placeholder="john@company.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Privilege Tier</Label>
-                    <Select
-                      value={newInvite.role}
-                      onValueChange={v => setNewInvite({ ...newInvite, role: v })}
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setNewQBRDialogOpen(false)} data-testid="button-cancel-qbr">Cancel</Button>
+                    <Button
+                      onClick={() => generateQBRMutation.mutate(newQBRClient)}
+                      disabled={!newQBRClient.clientId || !newQBRClient.clientName || generateQBRMutation.isPending}
+                      data-testid="button-generate-qbr"
                     >
-                      <SelectTrigger className="bg-white/5 border-white/10" data-testid="select-role">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-900 border-white/10">
-                        <SelectItem value="admin">Root Administrator</SelectItem>
-                        <SelectItem value="compliance_officer">Compliance Architect</SelectItem>
-                        <SelectItem value="auditor">External Auditor (RO)</SelectItem>
-                        <SelectItem value="viewer">Standard Analyst</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <DialogFooter className="border-t border-white/5 pt-4">
-                  <Button variant="ghost" onClick={() => setShowInviteDialog(false)} className="hover:bg-white/5">Cancel</Button>
-                  <Button
-                    className="shadow-lg shadow-primary/20"
-                    data-testid="button-send-invite"
-                    onClick={() => createInviteMutation.mutate(newInvite)}
-                    disabled={!newInvite.email || !newInvite.orgProfileId || createInviteMutation.isPending}
-                  >
-                    {createInviteMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
-                    Issue Access Token
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+                      {generateQBRMutation.isPending ? "Generating..." : "Generate QBR"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
-
-          {invitationsLoading ? (
-            <div className="flex flex-col items-center justify-center py-24 gap-4">
-              <div className="relative">
-                <Loader2 className="w-12 h-12 animate-spin text-primary" />
-                <div className="absolute inset-0 bg-primary/20 blur-xl animate-pulse" />
+        </div>
+      </div>
+      
+      <div className="flex-1 overflow-hidden">
+        {activeTab === "workflow" && (
+          <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <AiSynthesisPanel 
+              title="Provisioning Neural Forecast" 
+              glowColor="rgba(0, 255, 255, 0.15)"
+              className="border-primary/20"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <InsightCard 
+                  label="Provisioning Velocity" 
+                  value="1.2ms" 
+                  trend="+0.3%" 
+                  trendType="up"
+                  icon={<Zap className="h-4 w-4" />}
+                />
+                <InsightCard 
+                  label="Node Stability" 
+                  value="99.99%" 
+                  trend="Stable" 
+                  trendType="neutral"
+                  icon={<Activity className="h-4 w-4" />}
+                />
+                <InsightCard 
+                  label="Active Sequences" 
+                  value="12" 
+                  trend="+2" 
+                  trendType="up"
+                  icon={<GitBranch className="h-4 w-4" />}
+                />
+                <InsightCard 
+                  label="Health Metric" 
+                  value="A+" 
+                  trend="Optimal" 
+                  trendType="up"
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                />
               </div>
-              <p className="text-sm font-medium text-muted-foreground animate-pulse tracking-widest">SYNCHRONIZING REGISTRY...</p>
-            </div>
-          ) : !invitations || invitations.length === 0 ? (
-            <PremiumCard variant="glass" className="border-dashed border-white/10">
-              <PremiumCardContent className="py-24 text-center">
-                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-primary/20">
-                  <Mail className="w-10 h-10 text-primary opacity-50" />
-                </div>
-                <h3 className="text-xl font-bold mb-2">Registry Empty</h3>
-                <p className="text-muted-foreground max-w-sm mx-auto mb-8 font-medium">No active invitation tokens found in the credential store.</p>
-                <Button variant="secondary" onClick={() => setShowInviteDialog(true)} className="px-8 font-bold border-white/10 bg-white/5 hover:bg-white/10">
-                  <Plus className="w-4 h-4 mr-2" /> Issue First Token
-                </Button>
+            </AiSynthesisPanel>
+
+            <PremiumCard className="p-1">
+              <PremiumCardContent className="p-0">
+                <OnboardingWorkflow />
               </PremiumCardContent>
             </PremiumCard>
-          ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {invitations.map(invitation => {
-                const isExpired = new Date(invitation.expiresAt) < new Date();
-                const effectiveStatus = invitation.status === "pending" && isExpired ? "expired" : invitation.status;
-                
-                return (
-                  <PremiumCard key={invitation.id} glow={effectiveStatus === 'pending' && !isExpired} data-testid={`card-invitation-${invitation.id}`}>
-                    <PremiumCardHeader className="pb-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Shield className="w-4 h-4 text-primary" />
-                            <span className="text-[10px] font-bold text-primary tracking-widest uppercase">ACCESS TOKEN</span>
-                          </div>
-                          <PremiumCardTitle className="text-lg truncate max-w-[180px]">{invitation.email}</PremiumCardTitle>
-                        </div>
-                        <Badge variant="outline" className={cn("rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider", invitationStatusColors[effectiveStatus])}>
-                          {effectiveStatus}
-                        </Badge>
-                      </div>
-                    </PremiumCardHeader>
-                    <PremiumCardContent className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Privilege</span>
-                          <div className="text-sm font-semibold text-white/90">{roleLabels[invitation.role] || invitation.role}</div>
-                        </div>
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Entropy</span>
-                          <div className="text-sm font-mono text-white/40">SHA-256 Valid</div>
-                        </div>
-                      </div>
-                      
-                      <GlassyProgress value={isExpired ? 0 : 75} size="sm" color={isExpired ? "#ef4444" : "#00f5ff"} />
-                      
-                      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-2">
-                        <span>Issued: {format(new Date(invitation.createdAt), "MMM d")}</span>
-                        <span className={isExpired ? "text-rose-400" : ""}>Expires: {format(new Date(invitation.expiresAt), "MMM d")}</span>
-                      </div>
+          </div>
+        )}
 
-                      <div className="flex items-center gap-2 pt-2">
-                        {invitation.status === "pending" && !isExpired && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              className="flex-1 bg-white/5 border-white/10 hover:bg-white/10 font-bold h-9"
-                              onClick={() => copyInviteLink(invitation.token)}
-                              data-testid={`button-copy-${invitation.id}`}
-                            >
-                              <Copy className="w-3.5 h-3.5 mr-1.5" /> Copy
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-rose-400 hover:text-rose-300 hover:bg-rose-400/10 h-9"
-                              onClick={() => {
-                                setProcessingInvitationId(invitation.id);
-                                revokeInviteMutation.mutate({ id: invitation.id });
-                              }}
-                              disabled={processingInvitationId === invitation.id}
-                              data-testid={`button-revoke-${invitation.id}`}
-                            >
-                              {processingInvitationId === invitation.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                            </Button>
-                          </>
-                        )}
-                        {(invitation.status === "expired" || (invitation.status === "pending" && isExpired) || invitation.status === "revoked") && (
+        {activeTab === "invitations" && (
+          <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight">Access Orchestration</h2>
+                <p className="text-muted-foreground font-medium">Provision credential silos and environment access</p>
+              </div>
+              
+              <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
+                <DialogTrigger asChild>
+                  <Button className="rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold px-6 py-6" data-testid="button-new-invite">
+                    <Plus className="w-5 h-5" /> New Invitation
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                       <Mail className="h-5 w-5 text-primary" /> Dispatch Invitation
+                    </DialogTitle>
+                    <DialogDescription>Invite a client administrator to the provisioned portal</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Target Email</Label>
+                      <Input
+                        type="email"
+                        value={inviteEmail}
+                        onChange={e => setInviteEmail(e.target.value)}
+                        placeholder="admin@client.com"
+                        data-testid="input-invite-email"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Role Assignment</Label>
+                      <Select value={inviteRole} onValueChange={setInviteRole}>
+                        <SelectTrigger data-testid="select-invite-role">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-slate-900 border-white/10">
+                          <SelectItem value="admin">Tenant Admin</SelectItem>
+                          <SelectItem value="manager">Operations Manager</SelectItem>
+                          <SelectItem value="viewer">Audit Viewer</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setShowInviteDialog(false)}>Cancel</Button>
+                    <Button
+                      onClick={() => createInviteMutation.mutate()}
+                      disabled={!inviteEmail || createInviteMutation.isPending}
+                      data-testid="button-dispatch-invite"
+                    >
+                      {createInviteMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                      Dispatch invitation
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            {invitesLoading ? (
+              <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Accessing Registry...</p>
+              </div>
+            ) : (
+              <div className="grid gap-6">
+                {(invitations || []).map((invite) => (
+                  <PremiumCard key={invite.id} className="group hover:border-primary/20 transition-all duration-500">
+                    <PremiumCardContent className="flex items-center justify-between p-6">
+                      <div className="flex items-center gap-6">
+                        <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-primary/20 group-hover:bg-primary/5 transition-all">
+                          <Mail className="w-6 h-6 text-muted-foreground group-hover:text-primary" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-bold text-lg text-white/90" data-testid={`text-invite-email-${invite.id}`}>
+                              {invite.email}
+                            </span>
+                            <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary font-bold">
+                              {invite.role.toUpperCase()}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-3 mt-1.5 text-xs font-medium text-muted-foreground uppercase tracking-widest">
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="h-3 w-3" /> EXPIRES {format(new Date(invite.expiresAt), "MMM d, HH:mm")}
+                            </span>
+                            <span className="w-1 h-1 rounded-full bg-white/10" />
+                            <span className={invite.status === "pending" ? "text-orange-400" : "text-emerald-400"}>
+                              {invite.status.toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {invite.status === "pending" && (
                           <Button
                             size="sm"
-                            variant="secondary"
-                            className="w-full bg-white/5 border-white/10 hover:bg-white/10 font-bold h-9"
-                            onClick={() => {
-                              setProcessingInvitationId(invitation.id);
-                              resendInviteMutation.mutate(invitation.id);
-                            }}
-                            disabled={processingInvitationId === invitation.id}
-                            data-testid={`button-resend-${invitation.id}`}
+                            variant="ghost"
+                            className="h-9 font-bold bg-white/5 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 border border-white/10 hover:border-red-500/20"
+                            onClick={() => deleteInviteMutation.mutate(invite.id)}
+                            disabled={deleteInviteMutation.isPending}
+                            data-testid={`button-revoke-${invite.id}`}
                           >
-                            {processingInvitationId === invitation.id ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5 mr-1.5" />}
-                            Regenerate Token
+                            <XCircle className="w-4 h-4 mr-2" /> Revoke
                           </Button>
                         )}
                       </div>
                     </PremiumCardContent>
                   </PremiumCard>
-                );
-              })}
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "qbr-reports" && (
+          <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
+              <CommStatCard
+                title="Intelligence Assets"
+                value={qbrs?.length || 0}
+                icon={<FileText className="h-4 w-4" />}
+                description="Total generated QBRs"
+              />
+              <CommStatCard
+                title="Neural Accuracy"
+                value="98.4%"
+                icon={<Activity className="h-4 w-4" />}
+                description="Predictive synthesis rating"
+              />
+              <InsightCard label="Market Sentiment" value="Bullish" variant="glass" className="lg:col-span-1" />
+              <InsightCard label="Risk Entropy" value="Low" variant="glass" className="lg:col-span-1" />
+              <InsightCard label="Compute Efficiency" value="94%" variant="glass" className="lg:col-span-1" />
             </div>
-          )}
-        </div>
-      )}
-      {activeTab === "qbr-reports" && (
-        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-            <CommStatCard
-              title="Intelligence Assets"
-              value={commStats?.sentQBRs ?? 0}
-              icon={FileText}
-              trend={{ value: "+2.4%", positive: true }}
-              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
-            />
-            <CommStatCard
-              title="Survey Feedback"
-              value={commStats?.completedSurveys ?? 0}
-              icon={ClipboardList}
-              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
-            />
-            <CommStatCard
-              title="Migration Sentiment"
-              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
-              icon={Star}
-              trend={{ value: "Stable", positive: true }}
-            />
-            <CommStatCard
-              title="Tactical Reminders"
-              value={upcomingReminders.length}
-              icon={Bell}
-            />
-            <CommStatCard
-              title="Engineering Loop"
-              value={commStats?.openTickets ?? 0}
-              icon={Ticket}
-              description="Backlog items"
-            />
-          </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PremiumCard variant="glass" className="flex flex-col border-white/10">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <BarChart3 className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Quarterly Business Intelligence</PremiumCardTitle>
-                    <PremiumCardDescription>Infrastructure resilience & compliance synthesis</PremiumCardDescription>
-                  </div>
+            <div className="grid gap-6">
+              {qbrsLoading ? (
+                <div className="flex items-center justify-center py-20">
+                  <Loader2 className="h-10 w-10 animate-spin text-primary" />
                 </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-0 flex-1">
-                <ScrollArea className="h-[500px]">
-                  <div className="p-6 space-y-3">
-                    {qbrsLoading ? (
-                      <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
-                    ) : qbrs.length === 0 ? (
-                      <p className="text-center text-muted-foreground py-12 font-medium">No QBR reports generated</p>
-                    ) : (
-                      qbrs.map((qbr) => (
-                        <div
-                          key={qbr.id}
-                          className={cn(
-                            "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
-                            selectedQBR?.id === qbr.id 
-                              ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
-                              : "bg-white/5 border-white/10 hover:bg-white/10"
-                          )}
-                          onClick={() => setSelectedQBR(qbr)}
-                          data-testid={`card-qbr-${qbr.id}`}
-                        >
-                          <div className="flex items-center justify-between gap-4 relative z-10">
-                            <div>
-                              <p className="font-bold text-white/90 group-hover:text-primary transition-colors">{qbr.clientName}</p>
-                              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
-                                {qbr.quarter} {qbr.year} • {formatDistanceToNow(new Date(qbr.generatedAt))} ago
-                              </p>
-                            </div>
-                            <QBRStatusBadge status={qbr.status} />
-                          </div>
-                          {selectedQBR?.id === qbr.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </PremiumCardContent>
-            </PremiumCard>
-
-            <PremiumCard variant="glass" className="flex flex-col border-white/10 overflow-hidden">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-accent-glow/10">
-                    <Eye className="h-5 w-5 text-accent-glow" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Intelligence Preview</PremiumCardTitle>
-                    <PremiumCardDescription>
-                      {selectedQBR ? `${selectedQBR.clientName} Data Synthesis` : "Select an artifact to analyze"}
-                    </PremiumCardDescription>
-                  </div>
-                </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-0 flex-1 relative">
-                {selectedQBR ? (
-                  <div className="flex flex-col h-[500px]">
-                    <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
-                       <QBRStatusBadge status={selectedQBR.status} />
-                       <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 text-xs font-bold bg-white/5 hover:bg-white/10"
-                          onClick={() => handleDownloadQBR(selectedQBR.id)}
-                          data-testid="button-download-qbr"
-                        >
-                          <Download className="h-3.5 w-3.5 mr-2" /> Export PDF
-                        </Button>
-                        {selectedQBR.status === "draft" && (
-                          <Button
-                            size="sm"
-                            className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
-                            onClick={() => sendQBRMutation.mutate(selectedQBR.id)}
-                            disabled={sendQBRMutation.isPending}
-                            data-testid="button-send-qbr"
-                          >
-                            <Send className="h-3.5 w-3.5 mr-2" /> Finalize & Send
-                          </Button>
-                        )}
-                       </div>
-                    </div>
-                    <ScrollArea className="flex-1 p-6">
-                      <div className="space-y-8">
-                        {Object.entries(selectedQBR?.sections ?? {}).map(([key, section]) => (
-                          <div key={key} className="space-y-4">
-                            <h4 className="text-xs font-bold text-primary uppercase tracking-widest flex items-center gap-2">
-                              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                              {section.title}
-                            </h4>
-                            <div className="grid gap-3">
-                              {section.metrics.map((metric, idx) => (
-                                <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5 group hover:border-white/10 transition-colors">
-                                  <span className="text-sm font-medium text-white/70">{metric.label}</span>
-                                  <div className="flex items-center gap-3">
-                                    <span className="text-sm font-bold">{metric.value}</span>
-                                    {metric.trend && <TrendIcon trend={metric.trend} />}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </div>
-                ) : (
-                  <div className="h-[500px] flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
-                    <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/10">
-                      <FileText className="h-8 w-8 opacity-20" />
-                    </div>
-                    <p className="font-medium">No QBR intelligence selected for analysis</p>
-                    <p className="text-xs mt-2 max-w-[200px]">Select a report from the list to preview metadata and compliance synthesis.</p>
-                  </div>
-                )}
-              </PremiumCardContent>
-            </PremiumCard>
-          </div>
-        </div>
-      )}
-      {activeTab === "surveys" && (
-        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-            <CommStatCard
-              title="Intelligence Assets"
-              value={commStats?.sentQBRs ?? 0}
-              icon={FileText}
-              trend={{ value: "+2.4%", positive: true }}
-              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
-            />
-            <CommStatCard
-              title="Survey Feedback"
-              value={commStats?.completedSurveys ?? 0}
-              icon={ClipboardList}
-              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
-            />
-            <CommStatCard
-              title="Migration Sentiment"
-              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
-              icon={Star}
-              trend={{ value: "Stable", positive: true }}
-            />
-            <CommStatCard
-              title="Tactical Reminders"
-              value={upcomingReminders.length}
-              icon={Bell}
-            />
-            <CommStatCard
-              title="Engineering Loop"
-              value={commStats?.openTickets ?? 0}
-              icon={Ticket}
-              description="Backlog items"
-            />
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PremiumCard variant="glass" className="flex flex-col border-white/10">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <ClipboardList className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Sentiment Signals</PremiumCardTitle>
-                    <PremiumCardDescription>Post-Onboarding field data collection</PremiumCardDescription>
-                  </div>
-                </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-0 flex-1">
-                <ScrollArea className="h-[500px]">
-                  <div className="p-6 space-y-4">
-                    {surveysLoading ? (
-                      <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
-                    ) : surveys.length === 0 ? (
-                      <p className="text-center text-muted-foreground py-12 font-medium">No sentiment signals scheduled</p>
-                    ) : (
-                      surveys.map((survey) => (
-                        <div
-                          key={survey.id}
-                          className={cn(
-                            "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
-                            selectedSurvey?.id === survey.id 
-                              ? "bg-primary/10 border-primary" 
-                              : "bg-white/5 border-white/10 hover:bg-white/10"
-                          )}
-                          onClick={() => setSelectedSurvey(survey)}
-                          data-testid={`card-survey-${survey.id}`}
-                        >
-                          <div className="flex items-center justify-between gap-4 relative z-10">
-                            <div>
-                              <p className="font-bold text-white/90 group-hover:text-primary transition-colors">{survey.clientName}</p>
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">
-                                {survey.status === "scheduled" ? "ETD" : "SENT"} {format(new Date(survey.scheduledFor), "MMM d, yyyy")}
-                              </p>
-                            </div>
-                            <SurveyStatusBadge status={survey.status} />
-                          </div>
-                          {survey.automationTicketCreated && (
-                            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-primary uppercase bg-primary/10 w-fit px-2 py-0.5 rounded">
-                              <Ticket className="h-3 w-3" /> SYNTHESIS LOOP ACTIVE
-                            </div>
-                          )}
-                           {selectedSurvey?.id === survey.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </PremiumCardContent>
-            </PremiumCard>
-
-            <PremiumCard variant="glass" className="flex flex-col border-white/10">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-accent-glow/10">
-                    <MessageSquare className="h-5 w-5 text-accent-glow" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Response Analytics</PremiumCardTitle>
-                    <PremiumCardDescription>
-                      {selectedSurvey ? selectedSurvey.clientName : "Select individual response"}
-                    </PremiumCardDescription>
-                  </div>
-                </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-0 flex-1">
-                {selectedSurvey ? (
-                  <div className="flex flex-col h-[500px]">
-                    <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
-                      <SurveyStatusBadge status={selectedSurvey.status} />
-                      {selectedSurvey.status === "scheduled" && (
-                        <Button
-                          size="sm"
-                          className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
-                          onClick={() => sendSurveyMutation.mutate(selectedSurvey.id)}
-                          disabled={sendSurveyMutation.isPending}
-                          data-testid="button-send-survey"
-                        >
-                          <Send className="h-3.5 w-3.5 mr-2" /> Deploy Survey
-                        </Button>
-                      )}
-                    </div>
-                    <ScrollArea className="flex-1 p-6">
-                      <div className="space-y-6">
-                         <div className="flex items-center gap-2 mb-4">
-                           <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-                           <span className="text-xs font-bold text-primary uppercase tracking-widest">Neural Response Synthesis</span>
-                         </div>
-                         {selectedSurvey.questions.map((q, idx) => (
-                          <div key={q.id} className="p-4 rounded-xl bg-white/5 border border-white/5 relative overflow-hidden group hover:border-white/10 transition-colors">
-                            <div className="flex items-center justify-between mb-2">
-                               <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-tighter border-primary/20 text-primary bg-primary/5">{q.category}</Badge>
-                            </div>
-                            <p className="text-sm font-medium text-white/80 mb-4">{q.question}</p>
-                            {selectedSurvey.responses && (
-                              <div className="mt-2 text-sm font-bold text-primary flex items-center gap-2">
-                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                                Response: {String(selectedSurvey.responses.find(r => r.questionId === q.id)?.value ?? "Incomplete")}
-                              </div>
-                            )}
-                          </div>
-                        ))}
-
-                        {selectedSurvey.feedbackSummary && (
-                          <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/10 border-dashed">
-                             <h4 className="text-xs font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
-                               <Activity className="h-3.5 w-3.5" /> High-Density Feedback Summary
-                             </h4>
-                             <p className="text-sm leading-relaxed text-white/70 italic">"{selectedSurvey.feedbackSummary}"</p>
-                          </div>
-                        )}
-                      </div>
-                    </ScrollArea>
-                  </div>
-                ) : (
-                  <div className="h-[500px] flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
-                    <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/10">
-                      <ClipboardList className="h-8 w-8 opacity-20" />
-                    </div>
-                    <p className="font-medium">Synthesis node awaiting telemetry selection</p>
-                  </div>
-                )}
-              </PremiumCardContent>
-            </PremiumCard>
-          </div>
-        </div>
-      )}
-      {activeTab === "reminders" && (
-        <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-            <CommStatCard
-              title="Intelligence Assets"
-              value={commStats?.sentQBRs ?? 0}
-              icon={FileText}
-              trend={{ value: "+2.4%", positive: true }}
-              description={`${commStats?.draftQBRs ?? 0} Synthesis drafts`}
-            />
-            <CommStatCard
-              title="Survey Feedback"
-              value={commStats?.completedSurveys ?? 0}
-              icon={ClipboardList}
-              description={`${commStats?.pendingSurveys ?? 0} Field inputs`}
-            />
-            <CommStatCard
-              title="Migration Sentiment"
-              value={commStats?.avgMigrationRating ? `${commStats.avgMigrationRating}/5` : "N/A"}
-              icon={Star}
-              trend={{ value: "Stable", positive: true }}
-            />
-            <CommStatCard
-              title="Tactical Reminders"
-              value={upcomingReminders.length}
-              icon={Bell}
-            />
-            <CommStatCard
-              title="Engineering Loop"
-              value={commStats?.openTickets ?? 0}
-              icon={Ticket}
-              description="Backlog items"
-            />
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-1">
-            <PremiumCard variant="glass" className="border-white/10">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Timer className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Tactical Reminders</PremiumCardTitle>
-                    <PremiumCardDescription>Automated orchestration signals based on lifecycle events</PremiumCardDescription>
-                  </div>
-                </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-6">
-                <div className="space-y-3">
-                  {remindersLoading ? (
-                    <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
-                  ) : reminders.length === 0 ? (
-                    <p className="text-center text-muted-foreground py-12">No active reminders in the queue</p>
-                  ) : (
-                    reminders.filter(r => r.status === "pending").map((reminder) => (
-                      <div
-                        key={reminder.id}
-                        className="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-4 group hover:border-white/10 transition-all"
-                        data-testid={`card-reminder-${reminder.id}`}
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-primary group-hover:scale-110 transition-transform">
-                            {reminder.type === "qbr" && <FileText className="h-5 w-5" />}
-                            {reminder.type === "survey" && <ClipboardList className="h-5 w-5" />}
-                            {reminder.type === "check_in" && <MessageSquare className="h-5 w-5" />}
-                            {reminder.type === "renewal" && <RefreshCw className="h-5 w-5" />}
+              ) : (qbrs || []).length === 0 ? (
+                <PremiumCard variant="dim" className="p-12 text-center">
+                  <FileQuestion className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
+                  <h3 className="text-xl font-bold text-white/50">Zero Intelligence Assets</h3>
+                  <p className="text-muted-foreground mt-2">Initialize a neural QBR sequence to begin analysis.</p>
+                </PremiumCard>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {(qbrs || []).map((qbr) => (
+                    <PremiumCard key={qbr.id} className="group hover:border-primary/20 transition-all duration-300">
+                      <PremiumCardHeader className="flex flex-row items-center justify-between pb-2">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                            <FileText className="h-4 w-4 text-primary" />
                           </div>
                           <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <p className="font-bold text-white/90">{reminder.clientName}</p>
-                              <ReminderTypeBadge type={reminder.type} />
-                            </div>
-                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                              Deadline: {format(new Date(reminder.scheduledFor), "MMM d, yyyy")} ({formatDistanceToNow(new Date(reminder.scheduledFor))} remaining)
+                            <h3 className="font-bold text-white/90 truncate max-w-[200px]" data-testid={`text-qbr-name-${qbr.id}`}>
+                              {qbr.clientName}
+                            </h3>
+                            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-0.5">
+                              {qbr.clientId} • {format(new Date(qbr.createdAt), "MMM d, yyyy")}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-8 text-xs font-bold hover:bg-white/5"
-                            onClick={() => dismissReminderMutation.mutate(reminder.id)}
-                            disabled={dismissReminderMutation.isPending}
-                            data-testid={`button-dismiss-${reminder.id}`}
+                        <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-bold">
+                          {qbr.status.toUpperCase()}
+                        </Badge>
+                      </PremiumCardHeader>
+                      <PremiumCardContent>
+                        <div className="flex items-center gap-2 mt-4">
+                          <Button 
+                            className="flex-1 h-9 font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20"
+                            onClick={() => window.open(qbr.reportUrl, "_blank")}
+                            data-testid={`button-view-qbr-${qbr.id}`}
                           >
-                            Dismiss
+                            <ExternalLink className="h-3.5 w-3.5 mr-2" /> View Synthesis
                           </Button>
                           <Button 
-                            size="sm" 
-                            className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
-                            data-testid={`button-action-${reminder.id}`}
-                            onClick={() => {
-                              if (reminder.type === "qbr") setActiveTab("qbr-reports");
-                              else if (reminder.type === "survey") setActiveTab("surveys");
-                            }}
+                            variant="outline" 
+                            size="icon" 
+                            className="h-9 w-9 bg-white/5 border-white/10 hover:bg-white/10"
+                            onClick={() => deleteQBRMutation.mutate(qbr.id)}
+                            disabled={deleteQBRMutation.isPending}
+                            data-testid={`button-delete-qbr-${qbr.id}`}
                           >
-                            Execute Action <ArrowRight className="h-3 w-3 ml-2" />
+                            <Trash2 className="h-3.5 w-3.5 text-muted-foreground" />
                           </Button>
                         </div>
-                      </div>
-                    ))
-                  )}
+                      </PremiumCardContent>
+                    </PremiumCard>
+                  ))}
                 </div>
-              </PremiumCardContent>
-            </PremiumCard>
+              )}
+            </div>
+          </div>
+        )}
 
-            <PremiumCard variant="glass" className="border-white/10">
-              <PremiumCardHeader className="border-b border-white/5 pb-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-orange-500/10">
-                    <Ticket className="h-5 w-5 text-orange-400" />
-                  </div>
-                  <div>
-                    <PremiumCardTitle>Automation Loop Queue</PremiumCardTitle>
-                    <PremiumCardDescription>Engineering backlog generated from intelligence vectors</PremiumCardDescription>
-                  </div>
+        {activeTab === "surveys" && (
+          <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+             <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight">Ecosystem Sentiment</h2>
+                  <p className="text-muted-foreground font-medium">Capture client pulse and satisfaction metrics</p>
                 </div>
-              </PremiumCardHeader>
-              <PremiumCardContent className="p-6">
-                <div className="space-y-4">
+                <Button className="font-bold gap-2 rounded-xl" onClick={() => toast({ title: "Module Offline", description: "Survey orchestration engine currently in maintenance." })}>
+                   <Plus className="w-4 h-4" /> Initialize Pulse
+                </Button>
+             </div>
+
+             <div className="grid gap-6 md:grid-cols-3">
+                <PremiumCard className="p-2">
+                   <PremiumCardContent className="p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                         <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                            <Smile className="h-4 w-4 text-emerald-400" />
+                         </div>
+                         <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">+4.2%</Badge>
+                      </div>
+                      <div>
+                         <p className="text-2xl font-black">9.2</p>
+                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Global CSAT Node</p>
+                      </div>
+                   </PremiumCardContent>
+                </PremiumCard>
+                <PremiumCard className="p-2 text-primary shadow-lg shadow-primary/10">
+                   <PremiumCardContent className="p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                         <div className="p-2 rounded-lg bg-primary/20 border border-primary/30">
+                            <Star className="h-4 w-4 text-white" />
+                         </div>
+                         <Badge className="bg-white/20 text-white border-white/20">Stable</Badge>
+                      </div>
+                      <div>
+                         <p className="text-2xl font-black text-white">88</p>
+                         <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-1">Net Promoter Volatility</p>
+                      </div>
+                   </PremiumCardContent>
+                </PremiumCard>
+                <PremiumCard className="p-2">
+                   <PremiumCardContent className="p-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                         <div className="p-2 rounded-lg bg-orange-500/10 border border-orange-500/20">
+                            <Megaphone className="h-4 w-4 text-orange-400" />
+                         </div>
+                         <Badge className="bg-orange-500/10 text-orange-400 border-orange-500/20">12 Pending</Badge>
+                      </div>
+                      <div>
+                         <p className="text-2xl font-black">42%</p>
+                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Neural Response Rate</p>
+                      </div>
+                   </PremiumCardContent>
+                </PremiumCard>
+             </div>
+
+             <PremiumCard variant="dim" className="p-16 text-center border-dashed border-white/5">
+                <Zap className="h-12 w-12 text-primary/20 mx-auto mb-4 animate-pulse" />
+                <h3 className="text-xl font-bold text-white/30">Sentiment Stream Initializing</h3>
+                <p className="text-muted-foreground mt-2 max-w-sm mx-auto font-medium">Neural survey engine is mapping ecosystem sentiment. Deployment protocols pending Phase 4 stabilization.</p>
+             </PremiumCard>
+          </div>
+        )}
+
+        {activeTab === "reminders" && (
+          <div className="flex-1 overflow-auto p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="flex items-center justify-between">
+               <div>
+                 <h2 className="text-2xl font-extrabold tracking-tight">Oversight Pulse</h2>
+                 <p className="text-muted-foreground font-medium">Pending operational vectors and stability tasks</p>
+               </div>
+               <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/20 px-3 py-1 font-bold">
+                    {(ticketsQuery.data || []).filter(t => t.status === "open").length} OPEN
+                  </Badge>
+                  <Button variant="outline" className="font-bold border-white/10 bg-white/5 hover:bg-white/10" onClick={() => ticketsQuery.refetch()}>
+                    <RefreshCw className="h-4 w-4 mr-2" /> Sync Nodes
+                  </Button>
+               </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <PremiumCard className="p-2">
+               <PremiumCardHeader>
+                  <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                     <AlertCircle className="h-3.5 w-3.5 text-orange-400" /> High-Entropy Tickets
+                  </h3>
+               </PremiumCardHeader>
+               <PremiumCardContent className="space-y-4">
                   {ticketsLoading ? (
-                    <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin text-primary" /></div>
-                  ) : tickets.length === 0 ? (
-                    <p className="text-center text-muted-foreground py-12">Automation loop is currently clear</p>
+                    <div className="py-12 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+                  ) : (ticketsQuery.data || []).filter(t => t.status !== "resolved").length === 0 ? (
+                    <div className="py-12 text-center text-muted-foreground font-medium">All stability vectors nominal.</div>
                   ) : (
-                    tickets.map((ticket) => (
-                      <div
-                        key={ticket.id}
-                        className="p-5 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors"
-                        data-testid={`card-ticket-${ticket.id}`}
-                      >
+                    (ticketsQuery.data || []).filter(t => t.status !== "resolved").map(ticket => (
+                      <div key={ticket.id} className="p-4 rounded-xl bg-white/5 border border-white/5 group hover:border-primary/20 transition-all">
                         <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-2 flex-wrap">
-                              <p className="font-bold text-white/90">{ticket.title}</p>
-                              <TicketPriorityBadge priority={ticket.priority} />
-                              <TicketStatusBadge status={ticket.status} />
-                            </div>
-                            <p className="text-sm text-muted-foreground mb-4 line-clamp-2 leading-relaxed">{ticket.description}</p>
-                            <div className="flex items-center gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                              <span className="flex items-center gap-1.5"><Building2 className="h-3 w-3" /> {ticket.clientName}</span>
-                              <span className="flex items-center gap-1.5"><Zap className="h-3 w-3" /> {(ticket.sourceType || "").toUpperCase()} ORIGIN</span>
-                              <span>{formatDistanceToNow(new Date(ticket.createdAt))} ago</span>
-                            </div>
+                          <div className="space-y-1">
+                             <div className="font-bold text-white/90">{ticket.title}</div>
+                             <p className="text-xs text-muted-foreground line-clamp-1">{ticket.description}</p>
+                             <div className="flex items-center gap-3 mt-2 text-[9px] font-bold text-white/30 uppercase tracking-tighter">
+                               <span className="flex items-center gap-1"><User className="h-2.5 w-2.5" /> {ticket.reporterName || "SYSTEM"}</span>
+                               <span>•</span>
+                               <span>{formatDistanceToNow(new Date(ticket.createdAt))} ago</span>
+                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             {ticket.status === "open" && (
-                              <Button
-                                size="sm"
-                                variant="secondary"
+                              <Button 
+                                size="sm" 
+                                variant="secondary" 
                                 className="h-8 text-xs font-bold bg-white/5 border-white/10 hover:bg-white/10"
                                 onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "in_progress" })}
                                 disabled={updateTicketMutation.isPending}
@@ -1612,8 +1193,8 @@ export default function ClientOnboarding() {
                               </Button>
                             )}
                             {ticket.status === "in_progress" && (
-                              <Button
-                                size="sm"
+                              <Button 
+                                size="sm" 
                                 className="h-8 text-xs font-bold shadow-lg shadow-primary/20"
                                 onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "resolved" })}
                                 disabled={updateTicketMutation.isPending}
@@ -1627,395 +1208,505 @@ export default function ClientOnboarding() {
                       </div>
                     ))
                   )}
-                </div>
-              </PremiumCardContent>
+               </PremiumCardContent>
             </PremiumCard>
-          </div>
-        </div>
-      )}
-      {activeTab === "onboarding" && (
-        <div className="flex-1 flex overflow-hidden animate-in fade-in duration-700">
-          <div className="w-96 border-r border-white/5 bg-white/[0.02] backdrop-blur-xl overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-white/5 bg-white/[0.02]">
-               <div className="flex items-center justify-between mb-2">
-                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Neural Provisions</h3>
-                 <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">{onboardings?.length ?? 0} Nodes</Badge>
-               </div>
-            </div>
-            <ScrollArea className="flex-1">
-              <div className="p-4 space-y-3">
-                {isLoading ? (
-                  <div className="flex flex-col items-center justify-center py-12 space-y-4">
-                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                    <p className="text-xs font-bold text-muted-foreground uppercase">Syncing Registry...</p>
-                  </div>
-                ) : (() => {
-                  const filteredOnboardings = onboardings?.filter(o => sourceFilter === "all" || o.source === sourceFilter || (!o.source && sourceFilter === "direct")) || [];
-                  
-                  return filteredOnboardings.length === 0 ? (
-                    <div className="py-12 text-center">
-                      <Zap className="h-8 w-8 text-muted-foreground/20 mx-auto mb-4" />
-                      <p className="text-sm font-medium text-muted-foreground">No active provisioning paths</p>
-                    </div>
+            
+            <PremiumCard className="p-2 border-white/5 bg-white/[0.01]">
+               <PremiumCardHeader>
+                  <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Resolution Log
+                  </h3>
+               </PremiumCardHeader>
+               <PremiumCardContent className="space-y-4">
+                  {(ticketsQuery.data || []).filter(t => t.status === "resolved").length === 0 ? (
+                    <div className="py-12 text-center text-muted-foreground/30 text-[10px] font-bold uppercase tracking-widest italic">Zero historical nodes archived.</div>
                   ) : (
-                    filteredOnboardings.map(onboarding => (
-                      <div
-                        key={onboarding.id}
-                        className={cn(
-                          "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
-                          selectedOnboarding?.id === onboarding.id 
-                            ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
-                            : "bg-white/5 border-white/10 hover:bg-white/10"
-                        )}
-                        onClick={() => {
-                          setSelectedOnboarding(onboarding);
-                          const currentPhase = onboarding.phases.find(p => p.status === "in_progress") || onboarding.phases[0];
-                          setActivePhase(currentPhase?.phaseId || null);
-                        }}
-                        data-testid={`card-onboarding-${onboarding.id}`}
-                      >
-                        <div className="flex items-start justify-between gap-3 relative z-10">
-                          <div className="min-w-0 flex-1">
-                             <div className="font-bold text-white/90 group-hover:text-primary transition-colors truncate">{onboarding.clientName}</div>
-                             <div className="flex items-center gap-2 mt-2">
-                               <Badge className={cn("text-[9px] font-black tracking-tighter h-4", tierColors[onboarding.slaTier])}>
-                                 {onboarding.slaTier.toUpperCase()}
-                               </Badge>
-                               <Badge variant="outline" className={cn("text-[9px] font-bold h-4 bg-white/5 border-white/10", statusColors[onboarding.status])}>
-                                 {(onboarding.status || "unknown").replace("_", " ").toUpperCase()}
-                               </Badge>
+                    (ticketsQuery.data || []).filter(t => t.status === "resolved").map(ticket => (
+                      <div key={ticket.id} className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10 opacity-75">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="space-y-1">
+                             <div className="font-bold text-emerald-400/90 text-sm">{ticket.title}</div>
+                             <div className="flex items-center gap-3 mt-2 text-[9px] font-bold text-emerald-500/40 uppercase tracking-tighter" title={new Date(ticket.updatedAt || ticket.createdAt).toISOString()}>
+                               <span className="flex items-center gap-1"><Clock className="h-2.5 w-2.5" /> ARCHIVED {format(new Date(ticket.updatedAt || ticket.createdAt), "MMM d, HH:mm")}</span>
+                               <span>•</span>
+                               <span>{formatDistanceToNow(new Date(ticket.createdAt))} ago</span>
                              </div>
                           </div>
-                          <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
-                            {onboarding.source === "partner" ? <Users className="h-3 w-3 text-accent-glow" /> : <Building2 className="h-3 w-3 text-primary" />}
-                          </div>
                         </div>
-                        <div className="mt-4 space-y-1 relative z-10">
-                           <div className="flex justify-between text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                             <span>Core Stability</span>
-                             <span>{getPhaseProgress(onboarding)}%</span>
-                           </div>
-                           <GlassyProgress value={getPhaseProgress(onboarding)} className="h-1" />
-                        </div>
-                        {selectedOnboarding?.id === onboarding.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
                       </div>
                     ))
-                  );
-                })()}
-              </div>
-            </ScrollArea>
+                  )}
+               </PremiumCardContent>
+            </PremiumCard>
+            </div>
           </div>
+        )}
 
-          <div className="flex-1 overflow-auto bg-gradient-to-br from-background via-background/95 to-primary/5">
-            {selectedOnboarding ? (
-              <div className="p-8 space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
-                <div className="flex items-start justify-between gap-6">
-                   <div className="space-y-4">
-                      <div className="flex items-center gap-4">
-                         <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                            <Building2 className="h-6 w-6 text-primary" />
-                         </div>
-                         <div>
-                            <h2 className="text-3xl font-black tracking-tight text-white/95" data-testid="text-selected-client">
-                              {selectedOnboarding.clientName}
-                            </h2>
-                            <div className="flex items-center gap-3 mt-1">
-                               <Badge className={cn("font-black text-[10px]", tierColors[selectedOnboarding.slaTier])}>
-                                 {selectedOnboarding.slaTier.toUpperCase()} ARCHITECTURE
-                               </Badge>
-                               <span className="text-[10px] font-bold text-muted-foreground flex items-center gap-1.5">
-                                 <Clock className="h-3 w-3" /> INITIALIZED {formatDistanceToNow(new Date(selectedOnboarding.startedAt), { addSuffix: true }).toUpperCase()}
-                               </span>
+        {activeTab === "onboarding" && (
+          <div className="flex-1 flex overflow-hidden animate-in fade-in duration-700">
+            <div className="w-96 border-r border-white/5 bg-white/[0.02] backdrop-blur-xl overflow-hidden flex flex-col">
+              <div className="p-6 border-b border-white/5 bg-white/[0.02]">
+                 <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Neural Registry</h3>
+                    <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">{onboardings?.length ?? 0} Nodes</Badge>
+                 </div>
+                 <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full rounded-xl shadow-lg shadow-primary/20 gap-2 font-bold h-11" data-testid="button-new-onboarding">
+                        <Plus className="w-4 h-4" /> New Provisioning
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                           <Zap className="h-5 w-5 text-primary" /> Initialize Blueprint
+                        </DialogTitle>
+                        <DialogDescription>Generate a new infrastructure onboarding sequence</DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                          <Label>Client Name</Label>
+                          <Input
+                            data-testid="input-client-name"
+                            value={newClient.clientName}
+                            onChange={e => setNewClient({ ...newClient, clientName: e.target.value })}
+                            placeholder="Acme Corporation"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Client Email</Label>
+                          <Input
+                            data-testid="input-client-email"
+                            type="email"
+                            value={newClient.clientEmail}
+                            onChange={e => setNewClient({ ...newClient, clientEmail: e.target.value })}
+                            placeholder="ops@acme.com"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>SLA Tier</Label>
+                            <Select
+                              value={newClient.slaTier}
+                              onValueChange={v => setNewClient({ ...newClient, slaTier: v as any })}
+                            >
+                              <SelectTrigger data-testid="select-sla-tier">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-slate-900 border-white/10">
+                                <SelectItem value="platinum">Platinum</SelectItem>
+                                <SelectItem value="gold">Gold</SelectItem>
+                                <SelectItem value="silver">Silver</SelectItem>
+                                <SelectItem value="bronze">Bronze</SelectItem>
+                                <SelectItem value="free">Free</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Region</Label>
+                            <Select
+                              value={newClient.region}
+                              onValueChange={v => setNewClient({ ...newClient, region: v })}
+                            >
+                              <SelectTrigger data-testid="select-region">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-slate-900 border-white/10">
+                                {Object.entries(regions || {}).map(([key, config]: [string, any]) => (
+                                  <SelectItem key={key} value={key}>{config.datacenter}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setShowNewDialog(false)}>Cancel</Button>
+                        <Button
+                          data-testid="button-create-onboarding"
+                          onClick={() => createMutation.mutate(newClient)}
+                          disabled={!newClient.clientName || !newClient.clientEmail || createMutation.isPending}
+                        >
+                          {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                          Start Onboarding
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                 </Dialog>
+              </div>
+              <ScrollArea className="flex-1">
+                <div className="p-4 space-y-3">
+                  {isLoading ? (
+                    <div className="flex flex-col items-center justify-center py-12 space-y-4">
+                      <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                      <p className="text-xs font-bold text-muted-foreground uppercase">Syncing Registry...</p>
+                    </div>
+                  ) : (() => {
+                    const filteredOnboardings = (onboardings || []).filter(o => sourceFilter === "all" || o.source === sourceFilter || (!o.source && sourceFilter === "direct"));
+                    
+                    return filteredOnboardings.length === 0 ? (
+                      <div className="py-12 text-center">
+                        <Zap className="h-8 w-8 text-muted-foreground/20 mx-auto mb-4" />
+                        <p className="text-sm font-medium text-muted-foreground">No active provisioning paths</p>
+                      </div>
+                    ) : (
+                      filteredOnboardings.map(onboarding => (
+                        <div
+                          key={onboarding.id}
+                          className={cn(
+                            "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
+                            selectedOnboarding?.id === onboarding.id 
+                              ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
+                              : "bg-white/5 border-white/10 hover:bg-white/10"
+                          )}
+                          onClick={() => {
+                            setSelectedOnboarding(onboarding);
+                            const currentPhase = onboarding.phases.find(p => p.status === "in_progress") || onboarding.phases[0];
+                            setActivePhase(currentPhase?.phaseId || null);
+                          }}
+                          data-testid={`card-onboarding-${onboarding.id}`}
+                        >
+                          <div className="flex items-start justify-between gap-3 relative z-10">
+                            <div className="min-w-0 flex-1">
+                               <div className="font-bold text-white/90 group-hover:text-primary transition-colors truncate">{onboarding.clientName}</div>
+                               <div className="flex items-center gap-2 mt-2">
+                                 <Badge className={cn("text-[9px] font-black tracking-tighter h-4", tierColors[onboarding.slaTier])}>
+                                   {onboarding.slaTier.toUpperCase()}
+                                 </Badge>
+                                 <Badge variant="outline" className={cn("text-[9px] font-bold h-4 bg-white/5 border-white/10", statusColors[onboarding.status])}>
+                                   {(onboarding.status || "unknown").replace("_", " ").toUpperCase()}
+                                 </Badge>
+                               </div>
                             </div>
-                         </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-6 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] bg-white/5 w-fit px-4 py-2 rounded-full border border-white/5">
-                         <span className="flex items-center gap-2">
-                           <Globe className="h-3.5 w-3.5 text-primary/60" /> {regions?.[selectedOnboarding.region]?.datacenter || selectedOnboarding.region}
-                         </span>
-                         <span className="flex items-center gap-2">
-                           <DollarSign className="h-3.5 w-3.5 text-primary/60" /> ${selectedOnboarding.contractValue.toLocaleString()} ACV
-                         </span>
-                         <span className="flex items-center gap-2">
-                           {selectedOnboarding.source === "partner" ? <Users className="h-3.5 w-3.5 text-accent-glow/60" /> : <Shield className="h-3.5 w-3.5 text-primary/60" />}
-                           {selectedOnboarding.source === "partner" ? `VIA ${selectedOnboarding.partnerName ?? "PARTNER"}` : "DIRECT PROVISION"}
-                         </span>
-                      </div>
-                   </div>
-
-                   <div className="flex items-center gap-3">
-                      <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => setEsignModalOpen(true)}>
-                        <FileText className="h-4 w-4 mr-2" /> E-Sign MSA
-                      </Button>
-                      <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => downloadScript(selectedOnboarding.id)}>
-                        <FileCode className="h-4 w-4 mr-2" /> Dev Payload
-                      </Button>
-                      <Separator orientation="vertical" className="h-8 mx-2 bg-white/10" />
-                      {selectedOnboarding.status === "in_progress" ? (
-                        <Button variant="outline" className="h-10 text-xs font-bold border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "on_hold" })}>
-                          <Pause className="h-4 w-4 mr-2" /> Suspension
-                        </Button>
-                      ) : selectedOnboarding.status === "on_hold" ? (
-                        <Button className="h-10 text-xs font-bold shadow-lg shadow-primary/20" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "in_progress" })}>
-                          <PlayCircle className="h-4 w-4 mr-2" /> Reactivate
-                        </Button>
-                      ) : null}
-                   </div>
+                            <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
+                              {onboarding.source === "partner" ? <Users className="h-3 w-3 text-accent-glow" /> : <Building2 className="h-3 w-3 text-primary" />}
+                            </div>
+                          </div>
+                          <div className="mt-4 space-y-1 relative z-10">
+                             <div className="flex justify-between text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
+                               <span>Core Stability</span>
+                               <span>{getPhaseProgress(onboarding)}%</span>
+                             </div>
+                             <GlassyProgress value={getPhaseProgress(onboarding)} className="h-1" />
+                          </div>
+                          {selectedOnboarding?.id === onboarding.id && <div className="absolute top-0 right-0 w-1 h-full bg-primary" />}
+                        </div>
+                      ))
+                    );
+                  })()}
                 </div>
+              </ScrollArea>
+            </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <div className="lg:col-span-2 space-y-8">
-                    <div className="flex items-center gap-2 pb-2 overflow-x-auto no-scrollbar">
-                      {phases?.map((phase, idx) => {
-                        const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
-                        const isActive = activePhase === phase.id;
-                        const isCompleted = phaseProgress?.status === "completed";
-                        const isInProgress = phaseProgress?.status === "in_progress";
+            <div className="flex-1 overflow-auto bg-gradient-to-br from-background via-background/95 to-primary/5">
+              {selectedOnboarding ? (
+                <div className="p-8 space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
+                  <div className="flex items-start justify-between gap-6">
+                     <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                           <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                              <Building2 className="h-6 w-6 text-primary" />
+                           </div>
+                           <div>
+                              <h2 className="text-3xl font-extrabold tracking-tight text-white/95" data-testid="text-selected-client">
+                                {selectedOnboarding.clientName}
+                              </h2>
+                              <div className="flex items-center gap-3 mt-1">
+                                 <Badge className={cn("font-black text-[10px]", tierColors[selectedOnboarding.slaTier])}>
+                                   {selectedOnboarding.slaTier.toUpperCase()} ARCHITECTURE
+                                 </Badge>
+                                 <span className="text-[10px] font-bold text-muted-foreground flex items-center gap-1.5 uppercase tracking-wider">
+                                   <Clock className="h-3 w-3" /> INITIALIZED {formatDistanceToNow(new Date(selectedOnboarding.startedAt), { addSuffix: true }).toUpperCase()}
+                                 </span>
+                              </div>
+                           </div>
+                        </div>
+                        
+                        <div className="flex items-center gap-6 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] bg-white/5 w-fit px-4 py-2 rounded-full border border-white/5">
+                           <span className="flex items-center gap-2">
+                             <Globe className="h-3.5 w-3.5 text-primary/60" /> {regions?.[selectedOnboarding.region]?.datacenter || selectedOnboarding.region}
+                           </span>
+                           <span className="flex items-center gap-2">
+                             <DollarSign className="h-3.5 w-3.5 text-primary/60" /> ${selectedOnboarding.contractValue.toLocaleString()} ACV
+                           </span>
+                           <span className="flex items-center gap-2">
+                             {selectedOnboarding.source === "partner" ? <Users className="h-3.5 w-3.5 text-accent-glow/60" /> : <Shield className="h-3.5 w-3.5 text-primary/60" />}
+                             {selectedOnboarding.source === "partner" ? `VIA ${selectedOnboarding.partnerName ?? "PARTNER"}` : "DIRECT PROVISION"}
+                           </span>
+                        </div>
+                     </div>
+
+                      <div className="flex items-center gap-3">
+                        <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => setEsignModalOpen(true)}>
+                          <FileText className="h-4 w-4 mr-2 text-primary" /> E-Sign MSA
+                        </Button>
+                        <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => downloadScript(selectedOnboarding.id)}>
+                          <FileCode className="h-4 w-4 mr-2 text-primary" /> Dev Payload
+                        </Button>
+                        <Separator orientation="vertical" className="h-8 mx-2 bg-white/10" />
+                        {selectedOnboarding.status === "in_progress" ? (
+                          <Button variant="outline" className="h-10 text-xs font-bold border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "on_hold" })}>
+                            <Pause className="h-4 w-4 mr-2" /> Suspension
+                          </Button>
+                        ) : selectedOnboarding.status === "on_hold" ? (
+                          <Button className="h-10 text-xs font-bold shadow-lg shadow-primary/20" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "in_progress" })}>
+                            <PlayCircle className="h-4 w-4 mr-2" /> Reactivate
+                          </Button>
+                        ) : null}
+                      </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 space-y-8">
+                      <div className="flex items-center gap-2 pb-2 overflow-x-auto no-scrollbar">
+                        {phases?.map((phase, idx) => {
+                          const phaseProgress = (selectedOnboarding.phases || []).find(p => p.phaseId === phase.id);
+                          const isActive = activePhase === phase.id;
+                          const isCompleted = phaseProgress?.status === "completed";
+                          const isInProgress = phaseProgress?.status === "in_progress";
+                          
+                          return (
+                            <div key={phase.id} className="flex items-center">
+                              <button
+                                onClick={() => setActivePhase(phase.id)}
+                                className={cn(
+                                  "flex items-center gap-2.5 px-5 py-2.5 rounded-xl border transition-all relative overflow-hidden",
+                                  isActive 
+                                    ? "bg-primary text-primary-foreground border-primary shadow-xl shadow-primary/20" 
+                                    : isCompleted 
+                                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
+                                      : isInProgress
+                                        ? "bg-primary/10 border-primary/20 text-primary"
+                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
+                                )}
+                                data-testid={`button-phase-${phase.id}`}
+                              >
+                                <div className={cn(
+                                  "w-6 h-6 rounded-lg flex items-center justify-center",
+                                  isActive ? "bg-white/20" : "bg-white/5"
+                                )}>
+                                  {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isInProgress ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Circle className="w-3.5 h-3.5" />}
+                                </div>
+                                <span className="text-xs font-black tracking-wider uppercase">{phase.shortName}</span>
+                                {isActive && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/30" />}
+                              </button>
+                              {idx < (phases?.length || 0) - 1 && <ChevronRight className="w-4 h-4 text-white/10 mx-1" />}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {activePhase && phases && phases.filter(p => p.id === activePhase).map(phase => {
+                        const phaseProgress = (selectedOnboarding.phases || []).find(p => p.phaseId === phase.id);
+                        const Icon = getPhaseIcon(phase.icon);
                         
                         return (
-                          <div key={phase.id} className="flex items-center">
-                            <button
-                              onClick={() => setActivePhase(phase.id)}
-                              className={cn(
-                                "flex items-center gap-2.5 px-5 py-2.5 rounded-xl border transition-all relative overflow-hidden",
-                                isActive 
-                                  ? "bg-primary text-primary-foreground border-primary shadow-xl shadow-primary/20" 
-                                  : isCompleted 
-                                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
-                                    : isInProgress
-                                      ? "bg-primary/10 border-primary/20 text-primary"
-                                      : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
-                              )}
-                              data-testid={`button-phase-${phase.id}`}
-                            >
-                              <div className={cn(
-                                "w-6 h-6 rounded-lg flex items-center justify-center",
-                                isActive ? "bg-white/20" : "bg-white/5"
-                              )}>
-                                {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isInProgress ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Circle className="w-3.5 h-3.5" />}
-                              </div>
-                              <span className="text-xs font-black tracking-wider uppercase">{phase.shortName}</span>
-                              {isActive && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/30" />}
-                            </button>
-                            {idx < (phases?.length || 0) - 1 && <ChevronRight className="w-4 h-4 text-white/10 mx-1" />}
+                          <div key={phase.id} className="space-y-6">
+                             <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
+                                    <Icon className="h-5 w-5 text-primary" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <h3 className="text-lg font-extrabold text-white/90 truncate">{phase.name}</h3>
+                                    <p className="text-xs font-medium text-muted-foreground truncate">{phase.description}</p>
+                                  </div>
+                                </div>
+                                <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary h-6 font-bold px-3">
+                                  {phase.tasks.filter(t => (phaseProgress?.tasks || []).find(tp => tp.taskId === t.id)?.completed).length} / {phase.tasks.length} SYNCED
+                                </Badge>
+                             </div>
+
+                             <div className="grid gap-4">
+                                {phase.tasks.map(task => {
+                                  const taskProgress = (phaseProgress?.tasks || []).find(t => t.taskId === task.id);
+                                  const isCompleted = taskProgress?.completed;
+                                  const isAutomating = automatingTask === task.id;
+                                  
+                                  return (
+                                    <div
+                                      key={task.id}
+                                      className={cn(
+                                        "p-5 rounded-2xl border transition-all group",
+                                        isCompleted 
+                                          ? "bg-emerald-500/5 border-emerald-500/20 opacity-80" 
+                                          : "bg-white/5 border-white/5 hover:border-white/10"
+                                      )}
+                                    >
+                                      <div className="flex items-start gap-4">
+                                        <div className="pt-1">
+                                           <Checkbox
+                                            checked={isCompleted}
+                                            className="border-white/20 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                                            onCheckedChange={checked => {
+                                              updateTaskMutation.mutate({
+                                                onboardingId: selectedOnboarding.id,
+                                                taskId: task.id,
+                                                completed: !!checked
+                                              });
+                                            }}
+                                            disabled={updateTaskMutation.isPending}
+                                            data-testid={`checkbox-task-${task.id}`}
+                                          />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                           <div className="flex items-center gap-3 flex-wrap">
+                                              <span className={cn(
+                                                "font-bold text-sm",
+                                                isCompleted ? "line-through text-muted-foreground font-medium" : "text-white/90"
+                                              )}>
+                                                {task.title}
+                                              </span>
+                                              {task.required && <Badge variant="outline" className="text-[9px] font-bold h-4 border-primary/30 text-primary/80">CRITICAL</Badge>}
+                                              {task.automatable && (
+                                                <Badge className="text-[9px] font-black h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                                                  <Zap className="h-2.5 w-2.5 mr-1" /> NEURAL SYNC
+                                                </Badge>
+                                              )}
+                                           </div>
+                                           <p className="text-xs font-medium text-muted-foreground mt-1 leading-relaxed">
+                                             {task.description}
+                                           </p>
+                                           
+                                           {taskProgress?.automationResult && (
+                                             <div className={cn(
+                                               "mt-3 p-3 rounded-xl text-[10px] font-bold uppercase tracking-wider flex items-center gap-2",
+                                               taskProgress.automationResult.success 
+                                                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" 
+                                                 : "bg-red-500/10 text-red-400 border border-red-500/20"
+                                             )}>
+                                                {taskProgress.automationResult.success ? <CheckCheck className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                                                {taskProgress.automationResult.output}
+                                             </div>
+                                           )}
+
+                                           {isCompleted && taskProgress?.completedAt && (
+                                             <div className="mt-3 flex items-center gap-2 text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">
+                                                <Clock className="h-3 w-3" /> VALIDATED {format(new Date(taskProgress.completedAt), "MMM d, HH:mm")} BY {taskProgress.completedBy?.toUpperCase()}
+                                             </div>
+                                           )}
+                                        </div>
+                                        {task.automatable && !isCompleted && (
+                                          <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="h-8 text-[10px] font-black uppercase tracking-tighter bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20"
+                                            onClick={() => {
+                                              setAutomatingTask(task.id);
+                                              automateTaskMutation.mutate({
+                                                onboardingId: selectedOnboarding.id,
+                                                taskId: task.id
+                                              });
+                                            }}
+                                            disabled={isAutomating || automateTaskMutation.isPending}
+                                            data-testid={`button-automate-${task.id}`}
+                                          >
+                                            {isAutomating ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Zap className="h-2.5 w-2.5 mr-1" /> RUN SYNC</>}
+                                          </Button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                             </div>
                           </div>
                         );
                       })}
                     </div>
 
-                    {activePhase && phases && phases.filter(p => p.id === activePhase).map(phase => {
-                      const phaseProgress = selectedOnboarding.phases.find(p => p.phaseId === phase.id);
-                      const Icon = getPhaseIcon(phase.icon);
-                      
-                      return (
-                        <div key={phase.id} className="space-y-6">
-                           <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
-                                  <Icon className="h-5 w-5 text-primary" />
-                                </div>
+                    <div className="space-y-8">
+                      <AiSynthesisPanel 
+                        title="Oversight Synthesis" 
+                        subtitle="Predictive Provisioning Analysis"
+                        className="border-white/10"
+                      >
+                        <div className="space-y-6">
+                          <div className="space-y-2">
+                             <div className="flex justify-between text-[10px] font-black text-white/50 uppercase tracking-widest">
+                               <span>Stability Vector</span>
+                               <span>88%</span>
+                             </div>
+                             <GlassyProgress value={88} className="h-1 bg-white/5" />
+                          </div>
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+                             <p className="text-[11px] leading-relaxed text-primary/90 font-medium">
+                               Infrastructure nodes for <span className="text-white font-bold">{selectedOnboarding.clientName}</span> are showing nominal latency. Predictive synthesis suggests 99.9% go-live readiness upon completion of Phase 4.
+                             </p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                             <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                                <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Risk Buffer</p>
+                                <p className="text-lg font-black text-emerald-400">NOMINAL</p>
+                             </div>
+                             <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                                <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Bottlenecks</p>
+                                <p className="text-lg font-black text-white/90">ZERO</p>
+                             </div>
+                          </div>
+                        </div>
+                      </AiSynthesisPanel>
+
+                      <PremiumCard variant="glass" className="border-white/10">
+                        <PremiumCardHeader className="pb-4">
+                           <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                              <ClipboardCheck className="h-3.5 w-3.5" /> High-Density Audit Log
+                           </h4>
+                        </PremiumCardHeader>
+                        <PremiumCardContent className="space-y-4">
+                           {[1, 2, 3].map(i => (
+                             <div key={i} className="flex gap-3 pb-3 border-b border-white/5 last:border-0 last:pb-0">
+                                <div className="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
                                 <div>
-                                  <h3 className="text-lg font-black text-white/90">{phase.name}</h3>
-                                  <p className="text-xs font-medium text-muted-foreground">{phase.description}</p>
+                                   <p className="text-[11px] font-bold text-white/80">Capability Node Resolved</p>
+                                   <p className="text-[9px] text-muted-foreground mt-0.5">2.4m ago • SEC-OP-SYNC</p>
                                 </div>
-                              </div>
-                              <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary h-6 font-bold px-3">
-                                {phase.tasks.filter(t => phaseProgress?.tasks.find(tp => tp.taskId === t.id)?.completed).length} / {phase.tasks.length} SYNCED
-                              </Badge>
-                           </div>
-
-                           <div className="grid gap-4">
-                              {phase.tasks.map(task => {
-                                const taskProgress = phaseProgress?.tasks.find(t => t.taskId === task.id);
-                                const isCompleted = taskProgress?.completed;
-                                const isAutomating = automatingTask === task.id;
-                                
-                                return (
-                                  <div
-                                    key={task.id}
-                                    className={cn(
-                                      "p-5 rounded-2xl border transition-all group",
-                                      isCompleted 
-                                        ? "bg-emerald-500/5 border-emerald-500/20 opacity-80" 
-                                        : "bg-white/5 border-white/5 hover:border-white/10"
-                                    )}
-                                  >
-                                    <div className="flex items-start gap-4">
-                                      <div className="pt-1">
-                                         <Checkbox
-                                          checked={isCompleted}
-                                          className="border-white/20 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
-                                          onCheckedChange={checked => {
-                                            updateTaskMutation.mutate({
-                                              onboardingId: selectedOnboarding.id,
-                                              taskId: task.id,
-                                              completed: !!checked
-                                            });
-                                          }}
-                                          disabled={updateTaskMutation.isPending}
-                                          data-testid={`checkbox-task-${task.id}`}
-                                        />
-                                      </div>
-                                      <div className="flex-1 min-w-0">
-                                         <div className="flex items-center gap-3 flex-wrap">
-                                            <span className={cn(
-                                              "font-bold text-sm",
-                                              isCompleted ? "line-through text-muted-foreground font-medium" : "text-white/90"
-                                            )}>
-                                              {task.title}
-                                            </span>
-                                            {task.required && <Badge variant="outline" className="text-[9px] font-bold h-4 border-primary/30 text-primary/80">CRITICAL</Badge>}
-                                            {task.automatable && (
-                                              <Badge className="text-[9px] font-black h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
-                                                <Zap className="h-2.5 w-2.5 mr-1" /> NEURAL SYNC
-                                              </Badge>
-                                            )}
-                                         </div>
-                                         <p className="text-xs font-medium text-muted-foreground mt-1 leading-relaxed">
-                                           {task.description}
-                                         </p>
-                                         
-                                         {taskProgress?.automationResult && (
-                                           <div className={cn(
-                                             "mt-3 p-3 rounded-xl text-[10px] font-bold uppercase tracking-wider flex items-center gap-2",
-                                             taskProgress.automationResult.success 
-                                               ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" 
-                                               : "bg-red-500/10 text-red-400 border border-red-500/20"
-                                           )}>
-                                              {taskProgress.automationResult.success ? <CheckCheck className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
-                                              {taskProgress.automationResult.output}
-                                           </div>
-                                         )}
-
-                                         {isCompleted && taskProgress?.completedAt && (
-                                           <div className="mt-3 flex items-center gap-2 text-[9px] font-bold text-muted-foreground uppercase tracking-widest opacity-60">
-                                              <Clock className="h-3 w-3" /> VALIDATED {format(new Date(taskProgress.completedAt), "MMM d, HH:mm")} BY {taskProgress.completedBy?.toUpperCase()}
-                                           </div>
-                                         )}
-                                      </div>
-                                      {task.automatable && !isCompleted && (
-                                        <Button
-                                          size="sm"
-                                          variant="ghost"
-                                          className="h-8 text-[10px] font-black uppercase tracking-tighter bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20"
-                                          onClick={() => {
-                                            setAutomatingTask(task.id);
-                                            automateTaskMutation.mutate({
-                                              onboardingId: selectedOnboarding.id,
-                                              taskId: task.id
-                                            });
-                                          }}
-                                          disabled={isAutomating || automateTaskMutation.isPending}
-                                          data-testid={`button-automate-${task.id}`}
-                                        >
-                                          {isAutomating ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Zap className="h-2.5 w-2.5 mr-1" /> RUN SYNC</>}
-                                        </Button>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="space-y-8">
-                    <AiSynthesisPanel 
-                      title="Oversight Synthesis" 
-                      subtitle="Predictive Provisioning Analysis"
-                      className="border-white/10"
-                    >
-                      <div className="space-y-6">
-                        <div className="space-y-2">
-                           <div className="flex justify-between text-[10px] font-black text-white/50 uppercase tracking-widest">
-                             <span>Stability Vector</span>
-                             <span>88%</span>
-                           </div>
-                           <GlassyProgress value={88} className="h-1 bg-white/5" />
-                        </div>
-                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                           <p className="text-[11px] leading-relaxed text-primary/90 font-medium">
-                             Infrastructure nodes for <span className="text-white font-bold">{selectedOnboarding.clientName}</span> are showing nominal latency. Predictive synthesis suggests 99.9% go-live readiness upon completion of Phase 4.
-                           </p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                           <div className="p-3 rounded-xl bg-white/5 border border-white/5">
-                              <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Risk Buffer</p>
-                              <p className="text-lg font-black text-emerald-400">NOMINAL</p>
-                           </div>
-                           <div className="p-3 rounded-xl bg-white/5 border border-white/5">
-                              <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Bottlenecks</p>
-                              <p className="text-lg font-black text-white/90">ZERO</p>
-                           </div>
-                        </div>
-                      </div>
-                    </AiSynthesisPanel>
-
-                    <PremiumCard variant="glass" className="border-white/10">
-                      <PremiumCardHeader className="pb-4">
-                         <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                            <ClipboardCheck className="h-3.5 w-3.5" /> High-Density Audit Log
-                         </h4>
-                      </PremiumCardHeader>
-                      <PremiumCardContent className="space-y-4">
-                         {[1, 2, 3].map(i => (
-                           <div key={i} className="flex gap-3 pb-3 border-b border-white/5 last:border-0 last:pb-0">
-                              <div className="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
-                              <div>
-                                 <p className="text-[11px] font-bold text-white/80">Capability Node Resolved</p>
-                                 <p className="text-[9px] text-muted-foreground mt-0.5">2.4m ago • SEC-OP-SYNC</p>
-                              </div>
-                           </div>
-                         ))}
-                      </PremiumCardContent>
-                    </PremiumCard>
+                             </div>
+                           ))}
+                        </PremiumCardContent>
+                      </PremiumCard>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="h-full flex flex-col items-center justify-center p-12 text-center">
-                 <div className="w-24 h-24 bg-primary/5 rounded-3xl border border-primary/10 flex items-center justify-center mb-8 animate-pulse">
-                    <Shield className="h-10 w-10 text-primary/40" />
-                 </div>
-                 <h2 className="text-2xl font-black text-white/90 mb-2">Awaiting Selection</h2>
-                 <p className="text-sm font-medium text-muted-foreground max-w-sm">Choose a provisioning node from the registry to initialize Oversight AI predictive analysis.</p>
-              </div>
-            )}
-          </div>
-          
-          <div className="w-96 border-l border-white/5 bg-white/[0.01] backdrop-blur-xl flex flex-col overflow-hidden">
-             <div className="p-6 border-b border-white/5">
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Blueprint Integrity</h3>
-             </div>
-             <ScrollArea className="flex-1">
-                <div className="p-6">
-                  <WorkflowChecklist />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center p-12 text-center">
+                   <div className="w-24 h-24 bg-primary/5 rounded-3xl border border-primary/10 flex items-center justify-center mb-8 animate-pulse">
+                      <Shield className="h-10 w-10 text-primary/40" />
+                   </div>
+                   <h2 className="text-2xl font-black text-white/90 mb-2">Awaiting Selection</h2>
+                   <p className="text-sm font-medium text-muted-foreground max-w-sm">Choose a provisioning node from the registry to initialize Oversight AI predictive analysis.</p>
                 </div>
-             </ScrollArea>
+              )}
+            </div>
+            
+            <div className="w-96 border-l border-white/5 bg-white/[0.01] backdrop-blur-xl flex flex-col overflow-hidden">
+               <div className="p-6 border-b border-white/5">
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Blueprint Integrity</h3>
+               </div>
+               <ScrollArea className="flex-1">
+                  <div className="p-6">
+                    <WorkflowChecklist />
+                  </div>
+               </ScrollArea>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {selectedOnboarding && (
-        <ESignModal
-          open={esignModalOpen}
-          onOpenChange={setEsignModalOpen}
-          documentName={`Master Services Agreement - ${selectedOnboarding.clientName}`}
-          documentContent={CUSTOMER_SERVICE_AGREEMENT}
-          documentTemplateId="customer-msa"
-          onSuccess={() => {
-            toast({
-              title: "Agreement Sent",
-              description: `Master Services Agreement sent to ${selectedOnboarding.clientEmail} for execution.`
-            });
-          }}
-        />
-      )}
+        {selectedOnboarding && (
+          <ESignModal
+            open={esignModalOpen}
+            onOpenChange={setEsignModalOpen}
+            documentName={`Master Services Agreement - ${selectedOnboarding.clientName}`}
+            documentContent={CUSTOMER_SERVICE_AGREEMENT}
+            documentTemplateId="customer-msa"
+            onSuccess={() => {
+              toast({
+                title: "Agreement Sent",
+                description: `Master Services Agreement sent to ${selectedOnboarding.clientEmail} for execution.`
+              });
+            }}
+          />
+        )}
+      </div>
     </div>
   );
-};
-
-export default HalogateAdminProvisioning;
+}

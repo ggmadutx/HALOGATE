@@ -8,11 +8,11 @@ import { SiDiscord } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
-function HalogateLogo({ className }: { className?: string }) {
+function GriotLogo({ className }: { className?: string }) {
   return (
     <img 
       src={halogateLogoUrl} 
-      alt="Halogate logo" 
+      alt="Griot logo" 
       className={`${className} rounded-md object-cover`}
     />
   );
@@ -74,8 +74,8 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-[#0a0a0f]/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3" data-testid="header-logo-home">
-            <HalogateLogo className="w-9 h-9" />
-            <span className="text-xl font-semibold tracking-tight">Halogate</span>
+            <GriotLogo className="w-9 h-9" />
+            <span className="text-xl font-semibold tracking-tight">Griot</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -221,8 +221,8 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
               {/* Brand */}
               <div className="col-span-2 md:col-span-1">
                 <div className="flex items-center gap-3 mb-4">
-                  <HalogateLogo className="w-8 h-8" />
-                  <span className="text-lg font-semibold">Halogate</span>
+                  <GriotLogo className="w-8 h-8" />
+                  <span className="text-lg font-semibold">Griot</span>
                 </div>
                 <p className="text-gray-600 dark:text-gray-500 text-sm">
                   Enterprise blockchain compliance infrastructure.
@@ -283,7 +283,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
             </div>
             
             <div className="pt-8 border-t border-gray-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-600">
-              <span>&copy; {new Date().getFullYear()} Halogate. All rights reserved.</span>
+              <span>&copy; {new Date().getFullYear()} Griot. All rights reserved.</span>
               <div className="flex items-center gap-6">
                 <Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-security">Security</Link>
                 <Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-privacy">Privacy</Link>

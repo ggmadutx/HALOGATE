@@ -28,7 +28,7 @@ interface PageHelp {
 const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   "/partners/portal": {
     title: "Partner Dashboard",
-    whyHere: "This is your command center for managing your Halogate partnership. See pipeline metrics, client status, commission earnings, and tier progress at a glance.",
+    whyHere: "This is your command center for managing your Griot partnership. See pipeline metrics, client status, commission earnings, and tier progress at a glance.",
     whatToDo: [
       "Review your active clients and their compliance status",
       "Check pending commissions and earnings",
@@ -66,7 +66,7 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/onboarding": {
     title: "Onboarding Checklist",
-    whyHere: "Step-by-step guide for onboarding new clients onto Halogate. Ensures no critical steps are missed during client setup.",
+    whyHere: "Step-by-step guide for onboarding new clients onto Griot. Ensures no critical steps are missed during client setup.",
     whatToDo: [
       "Follow the checklist for each new client",
       "Complete all required configuration steps",
@@ -139,7 +139,7 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/demo-sandbox": {
     title: "Demo Sandbox",
-    whyHere: "Spin up isolated demo environments to showcase Halogate to prospects. Each sandbox has sample data and configurable scenarios.",
+    whyHere: "Spin up isolated demo environments to showcase Griot to prospects. Each sandbox has sample data and configurable scenarios.",
     whatToDo: [
       "Create a sandbox for your upcoming demo",
       "Configure the demo scenario for your prospect's industry",
@@ -264,7 +264,7 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
   },
   "/partners/battlecard": {
     title: "Sales Battlecard",
-    whyHere: "Competitive positioning, objection handling, and value propositions for selling Halogate. Your essential sales preparation tool.",
+    whyHere: "Competitive positioning, objection handling, and value propositions for selling Griot. Your essential sales preparation tool.",
     whatToDo: [
       "Review competitive positioning before prospect meetings",
       "Practice objection handling responses",

@@ -6,8 +6,10 @@ import {
   Power, ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, XCircle,
   Bot, Shield, Zap, Globe, Lock, ToggleLeft, ToggleRight, AlertOctagon
 } from "lucide-react";
+import { AffirmationModal } from "@/components/dashboard/AffirmationModal";
+import { apiRequest } from "@/lib/queryClient";
 
-interface AgentCapability {
+export interface AgentCapability {
   id: string;
   agentName: string;
   capability: string;
@@ -21,7 +23,7 @@ interface AgentCapability {
   description: string;
 }
 
-const AGENT_CAPABILITIES: AgentCapability[] = [
+export const AGENT_CAPABILITIES: AgentCapability[] = [
   {
     id: "cap-001",
     agentName: "Data Discovery Agent",
@@ -141,6 +143,7 @@ const statusConfig = (s: AgentCapability["status"]) => {
 export function AdminKillSwitchCard() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toggledItems, setToggledItems] = useState<Map<string, "active" | "disabled" | "throttled" | "kill-switched">>(new Map());
+  const [pendingAction, setPendingAction] = useState<{ id: string; status: "active" | "disabled" | "throttled" | "kill-switched"; name: string } | null>(null);
 
   const getStatus = (item: AgentCapability) => toggledItems.get(item.id) || item.status;
 
@@ -149,7 +152,36 @@ export function AdminKillSwitchCard() {
   const throttledCount = AGENT_CAPABILITIES.filter(c => getStatus(c) === "throttled").length;
 
   const handleToggle = (id: string, newStatus: "active" | "disabled" | "throttled" | "kill-switched") => {
-    setToggledItems(prev => new Map(prev).set(id, newStatus));
+    const item = AGENT_CAPABILITIES.find(c => c.id === id);
+    if (!item) return;
+
+    if (newStatus === "disabled" || newStatus === "kill-switched") {
+      setPendingAction({ id, status: newStatus, name: item.agentName });
+      return;
+    }
+
+    executeToggle(id, newStatus);
+  };
+
+  const executeToggle = async (id: string, newStatus: string) => {
+    setToggledItems(prev => new Map(prev).set(id, newStatus as any));
+    
+    if (newStatus === "disabled" || newStatus === "kill-switched") {
+      // Record liability transfer event
+      try {
+        await apiRequest("POST", "/api/audit/logs", {
+          action: "LIABILITY_TRANSFER",
+          details: {
+            capabilityId: id,
+            newStatus: newStatus,
+            affirmed: true,
+            timestamp: new Date().toISOString()
+          }
+        });
+      } catch (err) {
+        console.error("Failed to record liability transfer:", err);
+      }
+    }
   };
 
   return (
@@ -299,6 +331,18 @@ export function AdminKillSwitchCard() {
           })}
         </div>
       </CardContent>
+
+      {pendingAction && (
+        <AffirmationModal
+          isOpen={!!pendingAction}
+          onClose={() => setPendingAction(null)}
+          onConfirm={() => {
+            executeToggle(pendingAction.id, pendingAction.status);
+            setPendingAction(null);
+          }}
+          moduleName={pendingAction.name}
+        />
+      )}
     </Card>
   );
 }

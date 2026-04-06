@@ -130,7 +130,7 @@ export function PageTransition({ children }: PageTransitionProps) {
                 />
                 <img
                   src={halogateLogoUrl}
-                  alt="Halogate"
+                  alt="Griot"
                   className="relative h-16 w-16 rounded-xl object-cover"
                   style={{ boxShadow: "0 0 40px rgba(100,255,218,0.4)" }}
                 />

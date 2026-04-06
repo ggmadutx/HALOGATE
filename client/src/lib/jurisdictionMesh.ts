@@ -42,7 +42,7 @@ export interface PathwaySummary {
   valueForOriginFirm: string;
   valueForBridgeFirm?: string;
   valueForTargetMarket: string;
-  valueForHalogate: string;
+  valueForGriot: string;
   stepCount: number;
 }
 
@@ -189,7 +189,7 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     valueForOriginFirm: 'EU market presence without building EU subsidiary. Lower cost, faster than direct MiCA authorisation.',
     valueForBridgeFirm: 'US technology partner + US distribution network + higher AUM.',
     valueForTargetMarket: 'EU institutional clients gain US-grade technology with MiCA-compliant protection.',
-    valueForHalogate: 'Manages US (FinCEN/SEC) + Mauritius (VAITOS) + EU (MiCA/DORA/GDPR) compliance in one platform.',
+    valueForGriot: 'Manages US (FinCEN/SEC) + Mauritius (VAITOS) + EU (MiCA/DORA/GDPR) compliance in one platform.',
     stepCount: 5,
   },
   {
@@ -203,9 +203,9 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     description: 'Partner with South Africa FSCA-licensed CASP to access EU institutional markets under MiCA Article 60, leveraging G20/FSB standing.',
     rationale: 'South Africa G20/FSB membership provides institutional credibility with EU regulators. Best for institutional-grade operators.',
     valueForOriginFirm: 'EU institutional market access via G20-recognised African partner.',
-    valueForBridgeFirm: 'US technology partner + international standing + access to Halogate network.',
+    valueForBridgeFirm: 'US technology partner + international standing + access to Griot network.',
     valueForTargetMarket: 'EU institutional investors gain African market liquidity and US technology.',
-    valueForHalogate: 'Manages US + SA (FSCA/POPIA/FIC) + EU (MiCA/GDPR) compliance.',
+    valueForGriot: 'Manages US + SA (FSCA/POPIA/FIC) + EU (MiCA/GDPR) compliance.',
     stepCount: 4,
   },
   {
@@ -216,11 +216,11 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     bridgeJurisdictions: [],
     totalEstimatedWeeks: 8,
     complexity: 'low',
-    description: 'MiCA-authorised EU CASP gains US institutional visibility through Halogate network + FinCEN MSB registration + Regulation S programme.',
+    description: 'MiCA-authorised EU CASP gains US institutional visibility through Griot network + FinCEN MSB registration + Regulation S programme.',
     rationale: 'EU MiCA credibility is increasingly valued by US institutional investors. FinCEN MSB enables compliant US onboarding.',
     valueForOriginFirm: 'US market visibility and institutional distribution without full SEC broker-dealer registration.',
     valueForTargetMarket: 'US institutional investors access MiCA-compliant EU crypto services.',
-    valueForHalogate: 'Connects EU MiCA CASPs with US institutional investors and African bridge partners.',
+    valueForGriot: 'Connects EU MiCA CASPs with US institutional investors and African bridge partners.',
     stepCount: 4,
   },
   {
@@ -231,11 +231,11 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     bridgeJurisdictions: [],
     totalEstimatedWeeks: 23,
     complexity: 'medium',
-    description: 'African VASP achieves MiCA-alignment certification via Halogate, then lists as a verified EU-bridge partner available to US firms.',
-    rationale: 'US firms actively seek pre-vetted African bridge partners. African VASPs with Halogate MiCA-alignment badge command partnership premiums.',
+    description: 'African VASP achieves MiCA-alignment certification via Griot, then lists as a verified EU-bridge partner available to US firms.',
+    rationale: 'US firms actively seek pre-vetted African bridge partners. African VASPs with Griot MiCA-alignment badge command partnership premiums.',
     valueForOriginFirm: 'US institutional recognition + premium valuations as EU licensing bridge + partnership enquiries.',
     valueForTargetMarket: 'US firms gain pre-vetted, compliance-verified African bridge partners.',
-    valueForHalogate: 'Revenue from both sides: African VASP compliance management + US firm compliance management.',
+    valueForGriot: 'Revenue from both sides: African VASP compliance management + US firm compliance management.',
     stepCount: 4,
   },
   {
@@ -247,11 +247,11 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     totalEstimatedWeeks: 36,
     complexity: 'high',
     description: 'Nigerian fintech or VASP achieves NDPA/GAID compliance, partners with Mauritius FSC-licensed entity, then applies for MiCA Article 60 recognition for EU market access.',
-    rationale: 'Nigerian firms have product-market fit in Africa\'s largest market. NDPA GAID compliance + Mauritius bridge provides credible EU path. Halogate manages all three frameworks.',
+    rationale: 'Nigerian firms have product-market fit in Africa\'s largest market. NDPA GAID compliance + Mauritius bridge provides credible EU path. Griot manages all three frameworks.',
     valueForOriginFirm: 'EU market access from Africa\'s largest economy. International credibility via MiCA alignment. Premium partner valuations.',
-    valueForBridgeFirm: 'Nigerian market access + technology partnership + Halogate compliance platform.',
+    valueForBridgeFirm: 'Nigerian market access + technology partnership + Griot compliance platform.',
     valueForTargetMarket: 'EU institutional investors gain access to Africa\'s largest fintech ecosystem via regulated, MiCA-compliant pathway.',
-    valueForHalogate: 'Manages NG (SEC/NDPA/GAID) + MU (VAITOS) + EU (MiCA/GDPR) in one platform. Revenue from cross-border corridor.',
+    valueForGriot: 'Manages NG (SEC/NDPA/GAID) + MU (VAITOS) + EU (MiCA/GDPR) in one platform. Revenue from cross-border corridor.',
     stepCount: 5,
   },
   {
@@ -262,11 +262,11 @@ export const PATHWAY_SUMMARIES: PathwaySummary[] = [
     bridgeJurisdictions: [],
     totalEstimatedWeeks: 16,
     complexity: 'medium',
-    description: 'Fintech operating in one African market expands to others (e.g., Nigeria → South Africa → Kenya). Halogate maps overlapping NDPA/POPIA/Kenya DPA requirements and identifies shared controls.',
-    rationale: 'African fintechs expanding regionally face 3+ different data protection laws and VASP licensing requirements. Halogate shows exactly what overlaps and what\'s additive per market.',
+    description: 'Fintech operating in one African market expands to others (e.g., Nigeria → South Africa → Kenya). Griot maps overlapping NDPA/POPIA/Kenya DPA requirements and identifies shared controls.',
+    rationale: 'African fintechs expanding regionally face 3+ different data protection laws and VASP licensing requirements. Griot shows exactly what overlaps and what\'s additive per market.',
     valueForOriginFirm: 'Single platform for NDPA + POPIA + Kenya DPA. Identify shared controls that satisfy multiple frameworks. Faster expansion with pre-mapped requirements.',
     valueForTargetMarket: 'Regulated fintech entry with proper compliance from day one.',
-    valueForHalogate: 'Multi-market subscription. Cross-framework control mapping demonstrates platform value.',
+    valueForGriot: 'Multi-market subscription. Cross-framework control mapping demonstrates platform value.',
     stepCount: 4,
   },
 ];
@@ -510,17 +510,17 @@ export const MESH_VALUE_PROPOSITION = {
   },
   eu: {
     headline: 'EU → US Distribution',
-    description: 'MiCA-authorised CASPs gain US institutional market visibility through Halogate\'s network. FinCEN MSB registration handled in one platform alongside your MiCA compliance.',
+    description: 'MiCA-authorised CASPs gain US institutional market visibility through Griot\'s network. FinCEN MSB registration handled in one platform alongside your MiCA compliance.',
     callToAction: 'Access US Markets',
   },
   africa: {
     headline: 'Africa → Global Recognition',
-    description: 'African VASPs with Halogate\'s MiCA-alignment certification become sought-after EU bridge partners for US firms, commanding higher valuations and attracting international capital.',
+    description: 'African VASPs with Griot\'s MiCA-alignment certification become sought-after EU bridge partners for US firms, commanding higher valuations and attracting international capital.',
     callToAction: 'Get MiCA-Aligned',
   },
   halogate: {
     headline: 'One Platform, Three Markets',
-    description: 'Halogate is the only compliance platform purpose-built for the US-EU-Africa triangle. Manage FinCEN, MiCA, DORA, GDPR, VAITOS, and African VASP frameworks in a single dashboard.',
+    description: 'Griot is the only compliance platform purpose-built for the US-EU-Africa triangle. Manage FinCEN, MiCA, DORA, GDPR, VAITOS, and African VASP frameworks in a single dashboard.',
     callToAction: 'Start Global Compliance',
   },
 };

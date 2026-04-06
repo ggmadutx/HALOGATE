@@ -46,7 +46,7 @@ export function VersionCheck() {
       title: "New Version Available",
       description: (
         <div className="space-y-2">
-          <p>A new version of Halogate is available. Please refresh to get the latest features and fixes.</p>
+          <p>A new version of Griot is available. Please refresh to get the latest features and fixes.</p>
           <Button 
             size="sm" 
             onClick={() => window.location.reload()}

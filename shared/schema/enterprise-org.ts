@@ -107,9 +107,15 @@ export const orgProfiles = pgTable("org_profiles", {
   onboardingMode: onboardingModeEnum("onboarding_mode"), // automated or manual program building
   
   // Subscription & Billing
-  subscriptionTier: subscriptionTierEnum("subscription_tier").default("diy"),
+  subscriptionTier: subscriptionTierEnum("subscription_tier").default("essentials_us"),
   subscriptionStartedAt: timestamp("subscription_started_at"),
   trialEndsAt: timestamp("trial_ends_at"),
+  
+  // Operation Hard-Cap: Subscription Limits
+  walletLimit: integer("wallet_limit").default(5),
+  frameworkLimit: integer("framework_limit").default(1),
+  nodeLimit: integer("node_limit").default(0),
+  allowedFrameworks: text("allowed_frameworks").array().default([]),
   
   // White-label Options (Enterprise/Institutional feature)
   whiteLabel: boolean("white_label").default(false), // Customer can remove Halogate branding
@@ -144,6 +150,7 @@ export const orgProfiles = pgTable("org_profiles", {
   
   // Data Residency - Regional data center preference for compliance
   dataRegion: varchar("data_region"), // us-east, eu-west, uk-south, ap-southeast, me-central
+  regionScope: varchar("region_scope").default("GLOBAL"), // GLOBAL or US_DOMESTIC
   
   // Time Zone - Used for SLA calculations, report timestamps, and notification scheduling
   timezone: varchar("timezone"), // IANA timezone identifier (e.g., America/New_York, Europe/London)
@@ -152,6 +159,34 @@ export const orgProfiles = pgTable("org_profiles", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Organization Frameworks Tracker (Resource Limit Enforcement)
+export const orgFrameworks = pgTable("org_frameworks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  framework: varchar("framework").notNull(),
+  isActive: boolean("is_active").default(true),
+  addedAt: timestamp("added_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("org_frameworks_org_profile_id_idx").on(table.orgProfileId),
+  orgFrameworkUnique: unique("unique_org_framework").on(table.orgProfileId, table.framework),
+}));
+
+// Dedicated Nodes Tracker (Resource Limit Enforcement)
+export const dedicatedNodes = pgTable("dedicated_nodes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  nodeName: varchar("node_name").notNull(),
+  nodeType: varchar("node_type").notNull(), // validator, full, rpc, archiver
+  network: varchar("network").notNull(),
+  status: varchar("status").default("provisioning"),
+  provider: varchar("provider"), // aws, azure, gcp, bare-metal
+  resourceSpecs: jsonb("resource_specs"), // cpu, ram, storage
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("dedicated_nodes_org_profile_id_idx").on(table.orgProfileId),
+}));
 
 // File Uploads - Encrypted file storage with organization isolation
 
@@ -425,3 +460,10 @@ export type AutomationLog = typeof automationLogs.$inferSelect;
 export type InsertAutomationLog = z.infer<typeof insertAutomationLogSchema>;
 export type LifecycleCheckpoint = typeof lifecycleCheckpoints.$inferSelect;
 export type InsertLifecycleCheckpoint = z.infer<typeof insertLifecycleCheckpointSchema>;
+export const insertOrgFrameworkSchema = createInsertSchema(orgFrameworks).omit({ id: true, addedAt: true });
+export const insertDedicatedNodeSchema = createInsertSchema(dedicatedNodes).omit({ id: true, createdAt: true, updatedAt: true });
+
+export type OrgFramework = typeof orgFrameworks.$inferSelect;
+export type InsertOrgFramework = z.infer<typeof insertOrgFrameworkSchema>;
+export type DedicatedNode = typeof dedicatedNodes.$inferSelect;
+export type InsertDedicatedNode = z.infer<typeof insertDedicatedNodeSchema>;

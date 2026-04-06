@@ -108,6 +108,30 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
+  app.post("/api/user/complete-griot-onboarding", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      
+      const user = await storage.updateUser(userId, { hasSeenGriotOnboarding: true });
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      
+      // Update session user to reflect the change immediately
+      if (req.user) {
+        (req.user as any).hasSeenGriotOnboarding = true;
+      }
+      
+      res.json({ success: true, hasSeenGriotOnboarding: true });
+    } catch (error) {
+      logger.error("Error completing Griot onboarding:", error);
+      res.status(500).json({ error: "Failed to complete Griot onboarding" });
+    }
+  }));
+
   app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const userId = (req.user as any)?.claims?.sub;

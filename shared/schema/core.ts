@@ -112,14 +112,15 @@ export const onboardingModeEnum = pgEnum("onboarding_mode", [
 
 
 export const subscriptionTierEnum = pgEnum("subscription_tier", [
-  // 7-tier pricing model (December 2025) - Competitive with OneTrust/TrustArc
-  "essentials",     // $649/mo - 1 seat, 5 DSARs, CCPA only, basic AI (NEW entry-level)
-  "diy",            // $799/mo - 2 seats, 10 DSARs, CCPA only, AI included
-  "starter",        // $1,499/mo - 8 seats, 50 DSARs, 3 US state regs, full AI
-  "professional",   // $2,999/mo - 25 seats, 250 DSARs, 10 multi-regs, full AI
-  "enterprise",     // $6,999/mo - 75 seats, 500 DSARs, 50+ regs, SOC2/ISO prep
-  "enterprise_plus", // $11,999/mo - 200 seats, 1000 DSARs, 100 regs, dedicated support
-  "custom",         // $18,999/mo - unlimited everything, private deployment
+  // 2-Track Enterprise Pricing (Finalized Jan 2026)
+  // Track 1: US Enterprise & Cross-Border
+  "essentials_us",   // $20k/yr - SOC 2/HIPAA/ISO/CCPA Readiness (Autonomous AI)
+  "business_global", // $125k/yr - Full Global GRC Engine (DPO-on-Demand)
+
+  // Track 2: Web3 Protocols, Exchanges & Sovereigns
+  "protocol_web3",   // $75k/yr - DeFi/Protocol/DAO Governance
+  "exchange_web3",   // $150k/yr - VASP/MiCA/DORA Regulatory Insurance
+  "global_sov",      // $350k/yr - Institutional Sovereign (CBDC/National GRC)
 ]);
 
 // Tier-based seat limits and role availability configuration
@@ -127,7 +128,7 @@ export const subscriptionTierEnum = pgEnum("subscription_tier", [
 
 // Tier-based seat limits and role availability configuration
 // This drives upgrade pressure as teams grow
-export type SubscriptionTier = "essentials" | "diy" | "starter" | "professional" | "enterprise" | "enterprise_plus" | "custom";
+export type SubscriptionTier = "essentials_us" | "business_global" | "protocol_web3" | "exchange_web3" | "global_sov";
 export type UserRole = "admin" | "compliance_officer" | "auditor" | "viewer" | "dpo" | "privacy_manager" | "privacy_analyst" | "security_architect" | "data_steward" | "executive_sponsor";
 
 
@@ -143,68 +144,50 @@ export interface TierSeatConfig {
 
 
 export const TIER_SEAT_CONFIG: Record<SubscriptionTier, TierSeatConfig> = {
-  essentials: {
-    tier: "essentials",
-    monthlyPrice: 649,
-    totalSeats: 1,
+  essentials_us: {
+    tier: "essentials_us",
+    monthlyPrice: 1666,
+    totalSeats: 5,
     availableRoles: ["admin", "viewer"],
     specialistSeats: 0,
     datastewardSeats: 0,
-    description: "Solo practitioner - 1 admin seat",
+    description: "US Domestic Standard - 1 Framework, Autonomous AI",
   },
-  diy: {
-    tier: "diy",
-    monthlyPrice: 799,
-    totalSeats: 2,
-    availableRoles: ["admin", "compliance_officer", "viewer"],
-    specialistSeats: 0,
-    datastewardSeats: 0,
-    description: "Small team - 2 seats, basic roles",
-  },
-  starter: {
-    tier: "starter",
-    monthlyPrice: 1499,
-    totalSeats: 8,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager"],
-    specialistSeats: 1, // Choose 1: DPO or Privacy Manager
-    datastewardSeats: 1,
-    description: "Growing team - 8 seats, 1 specialist slot",
-  },
-  professional: {
-    tier: "professional",
-    monthlyPrice: 2999,
-    totalSeats: 25,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "data_steward"],
-    specialistSeats: 3, // DPO + Privacy Manager + 1 more
-    datastewardSeats: 3,
-    description: "Scaling organization - 25 seats, 3 specialist slots",
-  },
-  enterprise: {
-    tier: "enterprise",
-    monthlyPrice: 6999,
-    totalSeats: 75,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 10, // All specialist roles available
+  business_global: {
+    tier: "business_global",
+    monthlyPrice: 10416,
+    totalSeats: 50,
+    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "security_architect"],
+    specialistSeats: 5,
     datastewardSeats: 10,
-    description: "Enterprise team - 75 seats, full role access",
+    description: "Global GRC Engine - All Privacy/Security Frameworks",
   },
-  enterprise_plus: {
-    tier: "enterprise_plus",
-    monthlyPrice: 11999,
-    totalSeats: 200,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 25,
-    datastewardSeats: 25,
-    description: "Large enterprise - 200 seats, dedicated support",
+  protocol_web3: {
+    tier: "protocol_web3",
+    monthlyPrice: 6250,
+    totalSeats: 15,
+    availableRoles: ["admin", "compliance_officer", "viewer", "security_architect"],
+    specialistSeats: 2,
+    datastewardSeats: 2,
+    description: "Web3 DeFi/Protocol - DAO Governance & Smart Contract GRC",
   },
-  custom: {
-    tier: "custom",
-    monthlyPrice: 18999,
-    totalSeats: 999999, // Effectively unlimited
+  exchange_web3: {
+    tier: "exchange_web3",
+    monthlyPrice: 12500,
+    totalSeats: 100,
+    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "security_architect", "executive_sponsor"],
+    specialistSeats: 10,
+    datastewardSeats: 20,
+    description: "VASP/Exchange Regulatory Insurance - MiCA/DORA/Travel Rule",
+  },
+  global_sov: {
+    tier: "global_sov",
+    monthlyPrice: 29166,
+    totalSeats: 999,
     availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 999999,
-    datastewardSeats: 999999,
-    description: "Unlimited - custom deployment",
+    specialistSeats: 50,
+    datastewardSeats: 100,
+    description: "Institutional Sovereign - Single-Tenant Private Node",
   },
 };
 
@@ -223,73 +206,75 @@ export interface ConnectorTierConfig {
 // Tier order for comparison (higher index = higher tier)
 
 // Tier order for comparison (higher index = higher tier)
-const TIER_ORDER: SubscriptionTier[] = ["essentials", "diy", "starter", "professional", "enterprise", "enterprise_plus", "custom"];
+const TIER_ORDER: SubscriptionTier[] = ["essentials_us", "protocol_web3", "business_global", "exchange_web3", "global_sov"];
 
 
 export const CONNECTOR_TIER_CONFIG: Record<string, ConnectorTierConfig> = {
   // Essentials/DIY tier: Basic communication connectors
-  slack: { connectorId: "slack", minimumTier: "essentials", category: "communication" },
-  microsoft_teams: { connectorId: "microsoft_teams", minimumTier: "essentials", category: "communication" },
-  zoom: { connectorId: "zoom", minimumTier: "essentials", category: "communication" },
+  slack: { connectorId: "slack", minimumTier: "essentials_us", category: "communication" },
+  microsoft_teams: { connectorId: "microsoft_teams", minimumTier: "essentials_us", category: "communication" },
+  zoom: { connectorId: "zoom", minimumTier: "essentials_us", category: "communication" },
 
-  // Starter tier: Identity connectors
-  okta: { connectorId: "okta", minimumTier: "starter", category: "identity" },
-  azure_ad: { connectorId: "azure_ad", minimumTier: "starter", category: "identity" },
-  auth0: { connectorId: "auth0", minimumTier: "starter", category: "identity" },
-  onelogin: { connectorId: "onelogin", minimumTier: "starter", category: "identity" },
-  ping_identity: { connectorId: "ping_identity", minimumTier: "starter", category: "identity" },
-  jumpcloud: { connectorId: "jumpcloud", minimumTier: "starter", category: "identity" },
+  // Protocol/Starter tier: Identity connectors
+  okta: { connectorId: "okta", minimumTier: "protocol_web3", category: "identity" },
+  azure_ad: { connectorId: "azure_ad", minimumTier: "protocol_web3", category: "identity" },
+  auth0: { connectorId: "auth0", minimumTier: "protocol_web3", category: "identity" },
+  onelogin: { connectorId: "onelogin", minimumTier: "protocol_web3", category: "identity" },
+  ping_identity: { connectorId: "ping_identity", minimumTier: "protocol_web3", category: "identity" },
+  jumpcloud: { connectorId: "jumpcloud", minimumTier: "protocol_web3", category: "identity" },
 
   // Professional tier: Cloud, HR, Dev tools
-  aws: { connectorId: "aws", minimumTier: "professional", category: "cloud" },
-  azure: { connectorId: "azure", minimumTier: "professional", category: "cloud" },
-  gcp: { connectorId: "gcp", minimumTier: "professional", category: "cloud" },
-  workday: { connectorId: "workday", minimumTier: "professional", category: "hr" },
-  bamboohr: { connectorId: "bamboohr", minimumTier: "professional", category: "hr" },
-  adp: { connectorId: "adp", minimumTier: "professional", category: "hr" },
-  github: { connectorId: "github", minimumTier: "professional", category: "dev_tools" },
-  gitlab: { connectorId: "gitlab", minimumTier: "professional", category: "dev_tools" },
-  jira: { connectorId: "jira", minimumTier: "professional", category: "dev_tools" },
-  bitbucket: { connectorId: "bitbucket", minimumTier: "professional", category: "dev_tools" },
-  azure_devops: { connectorId: "azure_devops", minimumTier: "professional", category: "dev_tools" },
+  aws: { connectorId: "aws", minimumTier: "business_global", category: "cloud" },
+  azure: { connectorId: "azure", minimumTier: "business_global", category: "cloud" },
+  gcp: { connectorId: "gcp", minimumTier: "business_global", category: "cloud" },
+  workday: { connectorId: "workday", minimumTier: "business_global", category: "hr" },
+  bamboohr: { connectorId: "bamboohr", minimumTier: "business_global", category: "hr" },
+  adp: { connectorId: "adp", minimumTier: "business_global", category: "hr" },
+  github: { connectorId: "github", minimumTier: "business_global", category: "dev_tools" },
+  gitlab: { connectorId: "gitlab", minimumTier: "business_global", category: "dev_tools" },
+  jira: { connectorId: "jira", minimumTier: "business_global", category: "dev_tools" },
+  bitbucket: { connectorId: "bitbucket", minimumTier: "business_global", category: "dev_tools" },
+  azure_devops: { connectorId: "azure_devops", minimumTier: "business_global", category: "dev_tools" },
 
   // Enterprise tier: Security, GRC, DLP, Network
-  crowdstrike: { connectorId: "crowdstrike", minimumTier: "enterprise", category: "endpoint" },
-  sentinelone: { connectorId: "sentinelone", minimumTier: "enterprise", category: "endpoint" },
-  carbon_black: { connectorId: "carbon_black", minimumTier: "enterprise", category: "endpoint" },
-  splunk: { connectorId: "splunk", minimumTier: "enterprise", category: "security" },
-  datadog: { connectorId: "datadog", minimumTier: "enterprise", category: "analytics" },
-  servicenow: { connectorId: "servicenow", minimumTier: "enterprise", category: "dev_tools" },
-  servicenow_grc: { connectorId: "servicenow_grc", minimumTier: "enterprise", category: "grc" },
-  onetrust: { connectorId: "onetrust", minimumTier: "enterprise", category: "grc" },
-  sailpoint: { connectorId: "sailpoint", minimumTier: "enterprise", category: "grc" },
-  saviynt: { connectorId: "saviynt", minimumTier: "enterprise", category: "grc" },
-  symantec_dlp: { connectorId: "symantec_dlp", minimumTier: "enterprise", category: "dlp" },
-  digital_guardian: { connectorId: "digital_guardian", minimumTier: "enterprise", category: "dlp" },
-  forcepoint: { connectorId: "forcepoint", minimumTier: "enterprise", category: "dlp" },
-  palo_alto: { connectorId: "palo_alto", minimumTier: "enterprise", category: "network" },
-  fortinet: { connectorId: "fortinet", minimumTier: "enterprise", category: "network" },
-  zscaler: { connectorId: "zscaler", minimumTier: "enterprise", category: "network" },
-  cloudflare: { connectorId: "cloudflare", minimumTier: "enterprise", category: "network" },
+  // Enterprise track: Security, GRC, DLP, Network
+  crowdstrike: { connectorId: "crowdstrike", minimumTier: "exchange_web3", category: "endpoint" },
+  sentinelone: { connectorId: "sentinelone", minimumTier: "exchange_web3", category: "endpoint" },
+  carbon_black: { connectorId: "carbon_black", minimumTier: "exchange_web3", category: "endpoint" },
+  splunk: { connectorId: "splunk", minimumTier: "exchange_web3", category: "security" },
+  datadog: { connectorId: "datadog", minimumTier: "exchange_web3", category: "analytics" },
+  servicenow: { connectorId: "servicenow", minimumTier: "exchange_web3", category: "dev_tools" },
+  servicenow_grc: { connectorId: "servicenow_grc", minimumTier: "exchange_web3", category: "grc" },
+  onetrust: { connectorId: "onetrust", minimumTier: "exchange_web3", category: "grc" },
+  sailpoint: { connectorId: "sailpoint", minimumTier: "exchange_web3", category: "grc" },
+  saviynt: { connectorId: "saviynt", minimumTier: "exchange_web3", category: "grc" },
+  symantec_dlp: { connectorId: "symantec_dlp", minimumTier: "exchange_web3", category: "dlp" },
+  digital_guardian: { connectorId: "digital_guardian", minimumTier: "exchange_web3", category: "dlp" },
+  forcepoint: { connectorId: "forcepoint", minimumTier: "exchange_web3", category: "dlp" },
+  palo_alto: { connectorId: "palo_alto", minimumTier: "exchange_web3", category: "network" },
+  fortinet: { connectorId: "fortinet", minimumTier: "exchange_web3", category: "network" },
+  zscaler: { connectorId: "zscaler", minimumTier: "exchange_web3", category: "network" },
+  cloudflare: { connectorId: "cloudflare", minimumTier: "exchange_web3", category: "network" },
 
   // Enterprise Plus/Custom tier: Advanced security and specialized tools
-  qualys: { connectorId: "qualys", minimumTier: "enterprise_plus", category: "security" },
-  tenable: { connectorId: "tenable", minimumTier: "enterprise_plus", category: "security" },
-  rapid7: { connectorId: "rapid7", minimumTier: "enterprise_plus", category: "security" },
-  snyk: { connectorId: "snyk", minimumTier: "enterprise_plus", category: "dev_tools" },
-  sonarqube: { connectorId: "sonarqube", minimumTier: "enterprise_plus", category: "dev_tools" },
-  veracode: { connectorId: "veracode", minimumTier: "enterprise_plus", category: "dev_tools" },
-  checkmarx: { connectorId: "checkmarx", minimumTier: "enterprise_plus", category: "dev_tools" },
-  knowbe4: { connectorId: "knowbe4", minimumTier: "enterprise_plus", category: "security" },
-  proofpoint: { connectorId: "proofpoint", minimumTier: "enterprise_plus", category: "security" },
-  mimecast: { connectorId: "mimecast", minimumTier: "enterprise_plus", category: "security" },
-  docker: { connectorId: "docker", minimumTier: "enterprise_plus", category: "infrastructure" },
-  kubernetes: { connectorId: "kubernetes", minimumTier: "enterprise_plus", category: "infrastructure" },
-  terraform: { connectorId: "terraform", minimumTier: "enterprise_plus", category: "infrastructure" },
-  vault: { connectorId: "vault", minimumTier: "enterprise_plus", category: "security" },
-  hashicorp_vault: { connectorId: "hashicorp_vault", minimumTier: "enterprise_plus", category: "security" },
-  bigid: { connectorId: "bigid", minimumTier: "enterprise_plus", category: "dlp" },
-  varonis: { connectorId: "varonis", minimumTier: "enterprise_plus", category: "dlp" },
+  // Global Sovereign track: Advanced security and specialized node tools
+  qualys: { connectorId: "qualys", minimumTier: "global_sov", category: "security" },
+  tenable: { connectorId: "tenable", minimumTier: "global_sov", category: "security" },
+  rapid7: { connectorId: "rapid7", minimumTier: "global_sov", category: "security" },
+  snyk: { connectorId: "snyk", minimumTier: "global_sov", category: "dev_tools" },
+  sonarqube: { connectorId: "sonarqube", minimumTier: "global_sov", category: "dev_tools" },
+  veracode: { connectorId: "veracode", minimumTier: "global_sov", category: "dev_tools" },
+  checkmarx: { connectorId: "checkmarx", minimumTier: "global_sov", category: "dev_tools" },
+  knowbe4: { connectorId: "knowbe4", minimumTier: "global_sov", category: "security" },
+  proofpoint: { connectorId: "proofpoint", minimumTier: "global_sov", category: "security" },
+  mimecast: { connectorId: "mimecast", minimumTier: "global_sov", category: "security" },
+  docker: { connectorId: "docker", minimumTier: "global_sov", category: "infrastructure" },
+  kubernetes: { connectorId: "kubernetes", minimumTier: "global_sov", category: "infrastructure" },
+  terraform: { connectorId: "terraform", minimumTier: "global_sov", category: "infrastructure" },
+  vault: { connectorId: "vault", minimumTier: "global_sov", category: "security" },
+  hashicorp_vault: { connectorId: "hashicorp_vault", minimumTier: "global_sov", category: "security" },
+  bigid: { connectorId: "bigid", minimumTier: "global_sov", category: "dlp" },
+  varonis: { connectorId: "varonis", minimumTier: "global_sov", category: "dlp" },
 };
 
 // Helper function to compare tier levels
@@ -303,8 +288,8 @@ function getTierLevel(tier: SubscriptionTier): number {
 export function isConnectorAvailableForTier(connectorId: string, tier: SubscriptionTier): boolean {
   const config = CONNECTOR_TIER_CONFIG[connectorId];
   if (!config) {
-    // Unknown connectors default to enterprise_plus tier requirement
-    return getTierLevel(tier) >= getTierLevel("enterprise_plus");
+    // Unknown connectors default to global_sov tier requirement
+    return getTierLevel(tier) >= getTierLevel("global_sov");
   }
   return getTierLevel(tier) >= getTierLevel(config.minimumTier);
 }
@@ -314,7 +299,7 @@ export function isConnectorAvailableForTier(connectorId: string, tier: Subscript
 // Get the minimum tier required for a specific connector
 export function getMinimumTierForConnector(connectorId: string): SubscriptionTier {
   const config = CONNECTOR_TIER_CONFIG[connectorId];
-  return config?.minimumTier ?? "enterprise_plus";
+  return config?.minimumTier ?? "global_sov";
 }
 
 // Get all connector IDs available for a given tier
@@ -348,7 +333,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Full organization control, user management, billing access",
     permissions: ["manage_users", "manage_billing", "manage_settings", "approve_policies", "view_all"],
     isSpecialist: false,
-    minimumTier: "essentials",
+    minimumTier: "essentials_us",
     approvalAuthority: true,
   },
   compliance_officer: {
@@ -357,7 +342,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Privacy program oversight, policy approval, DPIA sign-off",
     permissions: ["approve_policies", "approve_dpia", "manage_dsars", "view_audit_logs", "generate_reports"],
     isSpecialist: false,
-    minimumTier: "diy",
+    minimumTier: "essentials_us",
     approvalAuthority: true,
   },
   auditor: {
@@ -366,7 +351,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Read-only audit access, evidence review, report generation",
     permissions: ["view_audit_logs", "view_evidence", "generate_reports", "view_all"],
     isSpecialist: false,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: false,
   },
   viewer: {
@@ -375,7 +360,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Basic read-only dashboard access",
     permissions: ["view_dashboard"],
     isSpecialist: false,
-    minimumTier: "essentials",
+    minimumTier: "essentials_us",
     approvalAuthority: false,
   },
   dpo: {
@@ -384,7 +369,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Legal authority over DPIAs, incident disclosures, policy publication (required for EU entities)",
     permissions: ["approve_dpia", "approve_policies", "manage_breaches", "regulatory_sign_off", "view_all"],
     isSpecialist: true,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: true,
   },
   privacy_manager: {
@@ -393,7 +378,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Orchestrates workflows, assigns tasks, manages evidence collection",
     permissions: ["manage_workflows", "assign_tasks", "manage_evidence", "manage_vendors", "view_all"],
     isSpecialist: true,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: false,
   },
   privacy_analyst: {
@@ -402,7 +387,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Hands-on DSAR processing, vendor reviews - execute but not approve",
     permissions: ["process_dsars", "review_vendors", "collect_evidence", "view_assigned"],
     isSpecialist: false,
-    minimumTier: "professional",
+    minimumTier: "business_global",
     approvalAuthority: false,
   },
   security_architect: {
@@ -411,7 +396,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Technical approvals, data flow reviews, remediation oversight",
     permissions: ["approve_data_flows", "manage_integrations", "technical_review", "view_all"],
     isSpecialist: true,
-    minimumTier: "enterprise",
+    minimumTier: "exchange_web3",
     approvalAuthority: true,
   },
   data_steward: {
@@ -420,7 +405,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Department-level data governance, classification decisions",
     permissions: ["manage_classifications", "department_approvals", "view_department"],
     isSpecialist: false,
-    minimumTier: "professional",
+    minimumTier: "business_global",
     approvalAuthority: true,
   },
   executive_sponsor: {
@@ -429,7 +414,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Read-only KPI dashboards with approval override capability",
     permissions: ["view_kpis", "executive_override", "view_all"],
     isSpecialist: true,
-    minimumTier: "enterprise",
+    minimumTier: "exchange_web3",
     approvalAuthority: true,
   },
 };
@@ -2907,6 +2892,7 @@ export const findingSourceEnum = pgEnum("finding_source", [
 export const documentVersionStatusEnum = pgEnum("document_version_status", [
   "draft",
   "published",
+  "authorized",
   "archived",
   "superseded",
 ]);
@@ -3040,6 +3026,7 @@ export const users = pgTable("users", {
   totpEnabled: boolean("totp_enabled").default(false), // Whether TOTP is enabled
   totpBackupCodes: json("totp_backup_codes").$type<string[]>(), // Backup codes for account recovery
   securityQuestions: json("security_questions").$type<Array<{ question: string; answerHash: string }>>(), // Security questions for DSAR verification
+  hasSeenGriotOnboarding: boolean("has_seen_griot_onboarding").default(false), // Tracking for the premium Griot introduction
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [

@@ -51,16 +51,21 @@ export class AssetIndexingService {
 
     logger.info(`[AssetIndexing] Identified ${assets.length} total assets. Upserting to ai_systems...`);
 
-    for (const asset of assets) {
-      // Basic upsert logic (check by name and org)
-      const existing = await db.query.aiSystems.findFirst({
-        where: (as, { and, eq }) => and(eq(as.name, asset.name), eq(as.orgProfileId, orgProfileId))
-      });
+    // Skip DB persistence for SYSTEM_ADMIN scope to avoid FK violations on org_profiles
+    if (orgProfileId === "SYSTEM_ADMIN") {
+      logger.info("[AssetIndexing] SYSTEM_ADMIN scope detected. Skipping DB persistence (Heartbeat mode).");
+    } else {
+      for (const asset of assets) {
+        // Basic upsert logic (check by name and org)
+        const existing = await db.query.aiSystems.findFirst({
+          where: (as, { and, eq }) => and(eq(as.name, asset.name), eq(as.orgProfileId, orgProfileId))
+        });
 
-      if (existing) {
-        await db.update(aiSystems).set(asset).where(eq(aiSystems.id, existing.id));
-      } else {
-        await db.insert(aiSystems).values(asset);
+        if (existing) {
+          await db.update(aiSystems).set(asset).where(eq(aiSystems.id, existing.id));
+        } else {
+          await db.insert(aiSystems).values(asset);
+        }
       }
     }
 

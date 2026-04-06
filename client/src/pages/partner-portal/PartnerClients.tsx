@@ -5,151 +5,210 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import {
- Sheet,
- SheetContent,
- SheetHeader,
- SheetTitle,
- SheetDescription} from "@/components/ui/sheet";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription
+} from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import {
- Table,
- TableBody,
- TableCell,
- TableHead,
- TableHeader,
- TableRow} from "@/components/ui/table";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@/components/ui/table";
 import {
- DropdownMenu,
- DropdownMenuContent,
- DropdownMenuItem,
- DropdownMenuTrigger} from "@/components/ui/dropdown-menu";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import {
- Users,
- Building2,
- DollarSign,
- TrendingUp,
- Search,
- MoreHorizontal,
- Eye,
- Headphones,
- CheckCircle2,
- AlertCircle,
- AlertTriangle,
- Clock,
- Calendar,
- Sparkles} from "lucide-react";
+  Users,
+  Building2,
+  DollarSign,
+  TrendingUp,
+  Search,
+  MoreHorizontal,
+  Eye,
+  Headphones,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
+  Clock,
+  Calendar,
+  Sparkles,
+  ShieldCheck,
+  Zap,
+  Layers,
+  History
+} from "lucide-react";
 import { Link } from "wouter";
-import { format, differenceInDays } from "date-fns";
+import { format, differenceInDays, differenceInHours } from "date-fns";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
+interface InfrastructureMetric {
+  used: number;
+  limit: number;
+}
+
+interface Infrastructure {
+  wallets: InfrastructureMetric;
+  frameworks: InfrastructureMetric;
+  nodes: InfrastructureMetric;
+  lastUpdated: string;
+}
+
 interface Client {
- id: string;
- companyName: string;
- tier: "starter" | "professional" | "business" | "enterprise";
- mrr: number;
- status: "active" | "at_risk" | "churned" | "onboarding";
- renewalDate: Date;
- healthScore: number;
- contractStart: Date;
- primaryContact: string;
- primaryEmail: string;
+  id: string;
+  companyName: string;
+  tier: "starter" | "professional" | "business" | "enterprise";
+  mrr: number;
+  status: "active" | "at_risk" | "churned" | "onboarding";
+  renewalDate: Date;
+  healthScore: number;
+  contractStart: Date;
+  primaryContact: string;
+  primaryEmail: string;
+  infrastructure?: Infrastructure;
 }
 
 interface ApiClient {
- id: string;
- companyName: string;
- tier: string;
- mrr: number;
- status: string;
- renewalDate: string;
- healthScore: number;
- contractStart: string;
- primaryContact: string;
- primaryEmail: string;
+  id: string;
+  companyName: string;
+  tier: string;
+  mrr: number;
+  status: string;
+  renewalDate: string;
+  healthScore: number;
+  contractStart: string;
+  primaryContact: string;
+  primaryEmail: string;
+  infrastructure?: Infrastructure;
 }
 
 const statusColors: Record<string, string> = {
- active: "bg-green-500/20 text-green-600 dark:text-green-400",
- at_risk: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
- churned: "bg-destructive/20 text-destructive",
- onboarding: "bg-blue-500/20 text-blue-600 dark:text-blue-400"};
+  active: "bg-green-500/20 text-green-600 dark:text-green-400",
+  at_risk: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
+  churned: "bg-destructive/20 text-destructive",
+  onboarding: "bg-blue-500/20 text-blue-600 dark:text-blue-400"
+};
 
 const statusLabels: Record<string, string> = {
- active: "Active",
- at_risk: "At Risk",
- churned: "Churned",
- onboarding: "Onboarding"};
+  active: "Active",
+  at_risk: "At Risk",
+  churned: "Churned",
+  onboarding: "Onboarding"
+};
 
 const tierColors: Record<string, string> = {
- starter: "bg-muted text-muted-foreground",
- professional: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
- business: "bg-purple-500/20 text-purple-600 dark:text-purple-400",
- enterprise: "bg-amber-500/20 text-amber-600 dark:text-amber-400"};
+  starter: "bg-muted text-muted-foreground",
+  professional: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
+  business: "bg-purple-500/20 text-purple-600 dark:text-purple-400",
+  enterprise: "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+};
 
 function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(cents / 100);
 }
 
 function getHealthIcon(score: number) {
- if (score >= 80) return <CheckCircle2 className="h-4 w-4 text-green-500" />;
- if (score >= 50) return <AlertCircle className="h-4 w-4 text-amber-500" />;
- return <AlertTriangle className="h-4 w-4 text-destructive" />;
+  if (score >= 80) return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+  if (score >= 50) return <AlertCircle className="h-4 w-4 text-amber-500" />;
+  return <AlertTriangle className="h-4 w-4 text-destructive" />;
 }
 
 function getHealthColor(score: number) {
- if (score >= 80) return "text-green-500";
- if (score >= 50) return "text-amber-500";
- return "text-destructive";
+  if (score >= 80) return "text-green-500";
+  if (score >= 50) return "text-amber-500";
+  return "text-destructive";
+}
+
+function ConfidenceBadge({ lastUpdated }: { lastUpdated?: string }) {
+  if (!lastUpdated) return null;
+  
+  const hoursAgo = differenceInHours(new Date(), new Date(lastUpdated));
+  let score = 100;
+  let color = "text-green-400 border-green-500/30 bg-green-500/10";
+  let label = "High Confidence";
+
+  if (hoursAgo > 48) {
+    score = 45;
+    color = "text-destructive border-destructive/30 bg-destructive/10";
+    label = "Stale Data";
+  } else if (hoursAgo > 24) {
+    score = 75;
+    color = "text-amber-400 border-amber-500/30 bg-amber-500/10";
+    label = "Verifying...";
+  } else if (hoursAgo > 1) {
+    score = 95;
+    color = "text-blue-400 border-blue-500/30 bg-blue-500/10";
+    label = "Solid";
+  }
+
+  return (
+    <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] uppercase tracking-tighter font-bold shadow-sm ${color}`}>
+      <ShieldCheck className="h-3 w-3" />
+      <span>{label} ({score}%)</span>
+    </div>
+  );
 }
 
 export default function PartnerClients() {
- const [, navigate] = useLocation();
- const [searchQuery, setSearchQuery] = useState("");
- const [selectedClient, setSelectedClient] = useState<Client | null>(null);
- const [detailOpen, setDetailOpen] = useState(false);
+  const [, navigate] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
- const { data: apiClients = [], isLoading, isError } = useQuery<ApiClient[]>({
- queryKey: ["/api/my-partner/clients"]});
+  const { data: apiClients = [], isLoading, isError } = useQuery<ApiClient[]>({
+    queryKey: ["/api/my-partner/clients"]
+  });
 
- const clients: Client[] = apiClients.map(c => ({
- ...c,
- tier: c.tier as Client["tier"],
- status: c.status as Client["status"],
- renewalDate: new Date(c.renewalDate),
- contractStart: new Date(c.contractStart)}));
+  const clients: Client[] = apiClients.map(c => ({
+    ...c,
+    tier: c.tier as Client["tier"],
+    status: c.status as Client["status"],
+    renewalDate: new Date(c.renewalDate),
+    contractStart: new Date(c.contractStart)
+  }));
 
- const filteredClients = clients.filter((client) => client.companyName.toLowerCase().includes(searchQuery.toLowerCase())
- );
+  const filteredClients = clients.filter((client) => client.companyName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
- const totalClients = clients.filter((c) => c.status !== "churned").length;
- const totalMRR = clients
- .filter((c) => c.status !== "churned")
- .reduce((sum, c) => sum + c.mrr, 0);
- const avgDealSize = totalClients > 0 ? totalMRR / totalClients : 0;
- const atRiskClients = clients.filter((c) => c.status === "at_risk").length;
+  const totalClients = clients.filter((c) => c.status !== "churned").length;
+  const totalMRR = clients
+    .filter((c) => c.status !== "churned")
+    .reduce((sum, c) => sum + c.mrr, 0);
+  const avgDealSize = totalClients > 0 ? totalMRR / totalClients : 0;
+  const atRiskClients = clients.filter((c) => c.status === "at_risk").length;
 
- if (isLoading) {
- return (
- <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
- <Skeleton key={i} className="h-32" /> ))}
- </div> <Skeleton className="h-96" /> </div> );
- }
+  if (isLoading) {
+    return (
+      <div className="space-y-6 p-8"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
+        <Skeleton key={i} className="h-32" /> ))}
+      </div> <Skeleton className="h-96" /> </div> );
+  }
 
- if (isError) {
- return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-clients-title"> My Clients
- </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
- }
+  if (isError) {
+    return (
+      <div className="space-y-6 p-8"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight text-white"> My Clients
+      </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card className="bg-slate-900 border-white/10"> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
+  }
 
- return (
+  return (
     <div className="min-h-screen atlas-mesh-gradient p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -413,9 +472,12 @@ export default function PartnerClients() {
         </PremiumCard>
 
         <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
-          <SheetContent className="w-full sm:max-w-md bg-slate-900 border-white/10 text-slate-100 backdrop-blur-2xl">
+          <SheetContent className="w-full sm:max-w-md bg-slate-900 border-white/10 text-slate-100 backdrop-blur-2xl overflow-y-auto">
             <SheetHeader className="pb-6 border-b border-white/5">
-              <SheetTitle className="text-2xl font-bold text-white">{selectedClient?.companyName}</SheetTitle>
+              <div className="flex items-center justify-between mb-2">
+                <SheetTitle className="text-2xl font-bold text-white">{selectedClient?.companyName}</SheetTitle>
+                <ConfidenceBadge lastUpdated={selectedClient?.infrastructure?.lastUpdated} />
+              </div>
               <SheetDescription className="text-slate-400 italic">Client Portfolio Intelligence Summary</SheetDescription>
             </SheetHeader>
             {selectedClient && (
@@ -458,6 +520,71 @@ export default function PartnerClients() {
                     <span className="font-bold text-[#FFD700]">{format(selectedClient.renewalDate, "MMM d, yyyy")}</span>
                   </div>
                 </div>
+
+                {selectedClient.infrastructure && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Infrastructure Utilization</p>
+                      <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                        <History className="h-3 w-3" />
+                        Verified {format(new Date(selectedClient.infrastructure.lastUpdated), "HH:mm")}
+                      </p>
+                    </div>
+                    
+                    <div className="grid gap-4">
+                      {/* Wallets */}
+                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <Zap className="h-4 w-4 text-[#FFD700]" />
+                            <span className="text-sm font-medium text-slate-200">Active Wallets</span>
+                          </div>
+                          <span className="text-xs font-bold text-slate-400">
+                            {selectedClient.infrastructure.wallets.used} / {selectedClient.infrastructure.wallets.limit}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(selectedClient.infrastructure.wallets.used / selectedClient.infrastructure.wallets.limit) * 100} 
+                          className="h-1.5 bg-white/5"
+                        />
+                      </div>
+
+                      {/* Frameworks */}
+                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4 text-[#4D7CFF]" />
+                            <span className="text-sm font-medium text-slate-200">Compliance Frameworks</span>
+                          </div>
+                          <span className="text-xs font-bold text-slate-400">
+                            {selectedClient.infrastructure.frameworks.used} / {selectedClient.infrastructure.frameworks.limit}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(selectedClient.infrastructure.frameworks.used / selectedClient.infrastructure.frameworks.limit) * 100} 
+                          className="h-1.5 bg-white/5"
+                        />
+                      </div>
+
+                      {/* Nodes */}
+                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <Layers className="h-4 w-4 text-emerald-400" />
+                            <span className="text-sm font-medium text-slate-200">Dedicated Nodes</span>
+                          </div>
+                          <span className="text-xs font-bold text-slate-400">
+                            {selectedClient.infrastructure.nodes.used} / {selectedClient.infrastructure.nodes.limit}
+                          </span>
+                        </div>
+                        <Progress 
+                          value={selectedClient.infrastructure.nodes.limit > 0 ? (selectedClient.infrastructure.nodes.used / selectedClient.infrastructure.nodes.limit) * 100 : 0} 
+                          className="h-1.5 bg-white/5"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Key Stakeholder</p>

@@ -206,7 +206,7 @@ app.get("/api/my-partner/info", isAuthenticated, requireRole("reseller", "haloga
   }
 });
 
-// GET /api/my-partner/clients - Get current partner's active clients
+// GET /api/my-partner/clients - Get current partner's active clients with real infrastructure metrics
 app.get("/api/my-partner/clients", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
   try {
     const dbUser = (req as any).dbUser;
@@ -214,70 +214,81 @@ app.get("/api/my-partner/clients", isAuthenticated, requireRole("reseller", "hal
       return res.status(401).json({ error: "User not found" });
     }
     
-    const isAdmin = dbUser.role === "halogate_admin";
-    
     const partner = await storage.getResellerPartnerByUserId(dbUser.id);
     if (!partner) {
-      if (isAdmin) {
-        return res.json([]);
-      }
+      if (dbUser.role === "halogate_admin") return res.json([]);
       return res.status(404).json({ error: "Partner profile not found" });
     }
     
+    // Fetch submissions
     const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
+    const activeSubmissions = submissions.filter(s => s.status === "active" || s.status === "provisioning");
     
+    if (activeSubmissions.length === 0) {
+      return res.json([]);
+    }
+
+    // Fetch associated org profiles for real metrics
+    const orgIds = activeSubmissions.map(s => s.provisionedOrgId).filter(Boolean) as string[];
+    
+    // Detailed mapping with infrastructure usage
     const tierPricing: Record<string, number> = {
-      essentials: 64900,
-      diy: 79900,
-      starter: 149900,
-      professional: 299900,
-      enterprise: 699900,
-      enterprise_plus: 1199900,
-      custom: 1899900,
+      essentials: 64900, diy: 79900, starter: 149900, professional: 299900,
+      business: 499900, enterprise: 699900, enterprise_plus: 1199900, custom: 1899900,
     };
 
     const tierMapping: Record<string, string> = {
-      essentials: "starter",
-      diy: "starter",
-      starter: "starter",
-      professional: "professional",
-      business: "business",
-      enterprise: "enterprise",
-      enterprise_plus: "enterprise",
-      custom: "enterprise",
+      essentials: "starter", diy: "starter", starter: "starter", professional: "professional",
+      business: "business", enterprise: "enterprise", enterprise_plus: "enterprise", custom: "enterprise",
     };
 
-    const activeClients = submissions
-      .filter(s => s.status === "active" || s.status === "provisioning")
-      .map(submission => {
-        const contractStart = submission.createdAt || new Date();
-        const renewalDate = new Date(contractStart);
-        renewalDate.setFullYear(renewalDate.getFullYear() + 1);
+    const clients = await Promise.all(activeSubmissions.map(async (submission) => {
+      const contractStart = submission.createdAt || new Date();
+      const renewalDate = new Date(contractStart);
+      renewalDate.setFullYear(renewalDate.getFullYear() + 1);
+      
+      let infrastructure = null;
+      let healthScore = 85;
+
+      if (submission.provisionedOrgId) {
+        // Fetch real org profile data if available
+        const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, submission.provisionedOrgId)).limit(1);
         
-        const daysSinceSubmission = Math.floor((Date.now() - new Date(contractStart).getTime()) / (1000 * 60 * 60 * 24));
-        let healthScore = 85;
-        if (daysSinceSubmission < 30) healthScore = 75;
-        else if (daysSinceSubmission > 180) healthScore = Math.min(95, 85 + Math.floor(daysSinceSubmission / 60));
-        
-        const status = submission.status === "provisioning" ? "onboarding" : "active";
-        
-        return {
-          id: submission.id,
-          companyName: submission.clientCompanyName,
-          tier: tierMapping[submission.selectedTier] || "starter",
-          mrr: tierPricing[submission.selectedTier] || 149900,
-          status,
-          renewalDate: renewalDate.toISOString(),
-          healthScore,
-          contractStart: new Date(contractStart).toISOString(),
-          primaryContact: submission.primaryContactName,
-          primaryEmail: submission.primaryContactEmail,
-        };
-      });
+        if (org) {
+          // Get current counts for infrastructure
+          const [walletCount] = await db.select({ count: count() }).from(walletProfiles).where(eq(walletProfiles.orgProfileId, org.id));
+          const [frameworkCount] = await db.select({ count: count() }).from(orgFrameworks).where(eq(orgFrameworks.orgProfileId, org.id));
+          const [nodeCount] = await db.select({ count: count() }).from(dedicatedNodes).where(eq(dedicatedNodes.orgProfileId, org.id));
+
+          infrastructure = {
+            wallets: { used: Number(walletCount?.count || 0), limit: org.walletLimit || 5 },
+            frameworks: { used: Number(frameworkCount?.count || 0), limit: org.frameworkLimit || 1 },
+            nodes: { used: Number(nodeCount?.count || 0), limit: org.nodeLimit || 0 },
+            lastUpdated: org.updatedAt?.toISOString() || new Date().toISOString()
+          };
+
+          healthScore = org.overallProgress || 85;
+        }
+      }
+
+      return {
+        id: submission.id,
+        companyName: submission.clientCompanyName,
+        tier: tierMapping[submission.selectedTier] || "starter",
+        mrr: tierPricing[submission.selectedTier] || 149900,
+        status: submission.status === "provisioning" ? "onboarding" : "active",
+        renewalDate: renewalDate.toISOString(),
+        healthScore,
+        contractStart: new Date(contractStart).toISOString(),
+        primaryContact: submission.primaryContactName,
+        primaryEmail: submission.primaryContactEmail,
+        infrastructure
+      };
+    }));
     
-    res.json(activeClients);
+    res.json(clients);
   } catch (error) {
-    logger.error("Error fetching partner clients:", error);
+    logger.error("Error fetching partner clients with infra metrics:", error);
     res.status(500).json({ error: "Failed to fetch partner clients" });
   }
 });

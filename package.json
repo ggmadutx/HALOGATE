@@ -170,6 +170,7 @@
     "remark-gfm": "^4.0.1",
     "sns-validator": "^0.3.5",
     "ssh2-sftp-client": "^12.0.1",
+    "stripe": "^22.0.0",
     "superagent": "^10.3.0",
     "supertest": "^7.2.2",
     "tailwind-merge": "^2.6.0",

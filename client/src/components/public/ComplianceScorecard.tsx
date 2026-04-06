@@ -677,7 +677,7 @@ export function ComplianceScorecard() {
           <CardHeader>
             <CardTitle>Ready to Improve Your Compliance Score?</CardTitle>
             <CardDescription className="text-gray-700">
-              Halogate automates MiCA, DORA, and Travel Rule compliance for crypto companies
+              Griot automates MiCA, DORA, and Travel Rule compliance for crypto companies
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

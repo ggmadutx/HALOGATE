@@ -53,7 +53,7 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function HalogateAdminLayout({ children }: { children: React.ReactNode }) {
+function GriotAdminLayout({ children }: { children: React.ReactNode }) {
   usePageTitle();
   return (
     <AdminCommandCenter>
@@ -284,16 +284,16 @@ export function AuthenticatedRouter() {
   );
 }
 
-export function HalogateAdminRouter() {
+export function GriotAdminRouter() {
   return (
-    <HalogateAdminLayout>
+    <GriotAdminLayout>
       <Suspense fallback={<PageLoader />}>
         <Switch>
           {adminRoutes.map(renderRoute)}
           <Route><Redirect to="/halogate-admin" /></Route>
         </Switch>
       </Suspense>
-    </HalogateAdminLayout>
+    </GriotAdminLayout>
   );
 }
 

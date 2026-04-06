@@ -170,7 +170,7 @@ export const KMS_PROVIDER_META: Record<KMSProvider, { label: string; icon: strin
   azure_key_vault: { label: "Azure Key Vault", icon: "🔷", region: "Azure Cloud" },
   hashicorp_vault: { label: "HashiCorp Vault", icon: "🔐", region: "Self-Hosted / Cloud" },
   gcp_kms: { label: "Google Cloud KMS", icon: "🌐", region: "GCP Cloud" },
-  platform_managed: { label: "Platform Managed", icon: "🏢", region: "Halogate Infrastructure" },
+  platform_managed: { label: "Platform Managed", icon: "🏢", region: "Griot Infrastructure" },
 };
 
 interface SovereigntyExtension {

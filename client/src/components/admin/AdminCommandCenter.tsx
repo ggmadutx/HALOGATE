@@ -304,7 +304,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                 <SheetTitle className="flex items-center gap-2">
                   <img
                     src={halogateLogoUrl}
-                    alt="Halogate Admin"
+                    alt="Griot Admin"
                     className="h-6 w-6 rounded-md object-cover"
                   />
                   Admin Portal
@@ -400,7 +400,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               />
               <img
                 src={halogateLogoUrl}
-                alt="Halogate Admin"
+                alt="Griot Admin"
                 className="relative h-8 w-8 rounded-md object-cover"
                 data-testid="img-logo-command-center"
               />
@@ -539,7 +539,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                       {user?.firstName} {user?.lastName}
                     </span>
                     <span className="text-xs font-normal text-muted-foreground">
-                      {user?.role === "halogate_admin" ? "Halogate Admin" : user?.role}
+                      {user?.role === "halogate_admin" ? "Griot Admin" : user?.role}
                     </span>
                   </div>
                 </DropdownMenuLabel>

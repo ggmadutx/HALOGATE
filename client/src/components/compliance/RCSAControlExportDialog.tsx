@@ -180,7 +180,7 @@ export default function RCSAControlExportDialog({
           <div className="bg-muted/50 rounded-md p-3 text-sm">
             <p className="text-muted-foreground">
               {format === "pdf" ? (
-                <>PDF format is ideal for sharing and printing. It includes full control details with professional Halogate branding.</>
+                <>PDF format is ideal for sharing and printing. It includes full control details with professional Griot branding.</>
               ) : (
                 <>DOCX format allows further editing in Microsoft Word or compatible applications.</>
               )}

@@ -13,6 +13,8 @@ export * from './schema/regulationRegistry';
 export * from './schema/crossMappings';
 export * from './schema/remediation';
 export * from './schema-kms';
+export * from './schema/evidence';
+export * from './schema/regulatoryIngestion';
 
 export {
   mdfActivityCategoryEnum,

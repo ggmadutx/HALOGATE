@@ -25,7 +25,7 @@ type User = BaseUser & {
  * RBAC Helper Functions
  * 
  * Three distinct access domains:
- * 1. Platform Staff (halogate_admin, halogate_support) - Internal Halogate employees
+ * 1. Platform Staff (halogate_admin, halogate_support) - Internal Griot employees
  * 2. Customer/Tenant (admin, compliance_officer, auditor, viewer) - Privacy platform users
  * 3. Reseller/Partner (reseller) - Channel partners
  */

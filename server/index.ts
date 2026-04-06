@@ -76,8 +76,9 @@ import { nexusAgent } from "./services/nexusOnboardingAgent";
 import { esgSentinelAgent } from "./services/esgSentinelAgent";
 import { triageSupervisorAgent } from "./services/triageSupervisorAgent";
 import { secopsAgent } from "./services/secopsAgent";
-import { forensicLedgerService } from "./services/forensicLedgerService";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
+import { sovereignPulseService } from "./services/sovereignPulseService";
+import { forensicLedgerService } from "./services/forensicLedgerService";
 
 // Initialize Sentry first (before creating app)
 if (process.env.LIGHT_MODE !== 'true') {
@@ -254,6 +255,7 @@ app.use((req, res, next) => {
     nexusAgent;
     esgSentinelAgent;
     forensicLedgerService;
+    sovereignPulseService; // Orchestrator Heartbeat
 
     await registerRoutes(httpServer, app);
 

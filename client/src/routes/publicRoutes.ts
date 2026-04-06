@@ -78,7 +78,7 @@ const ComplianceGuidanceHub = lazy(() => import("@/pages/guidance/ComplianceGuid
 const PublicRoadmap = lazy(() => import("@/pages/public/PublicRoadmap"));
 const CompetitiveComparison = lazy(() => import("@/pages/public/CompetitiveComparison"));
 const CaseStudies = lazy(() => import("@/pages/public/CaseStudies"));
-const HalogateTrust = lazy(() => import("@/pages/public/HalogateTrust"));
+const GriotTrust = lazy(() => import("@/pages/public/GriotTrust"));
 const ComplianceJourneyCaseStudy = lazy(() => import("@/pages/public/ComplianceJourneyCaseStudy"));
 const RegulatoryNews = lazy(() => import("@/pages/public/RegulatoryNews"));
 const IntegrationDirectory = lazy(() => import("@/pages/public/IntegrationDirectory"));
@@ -184,8 +184,8 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/compare", component: CompetitiveComparison, category: "public" },
   { path: "/case-studies", component: CaseStudies, category: "public" },
   { path: "/case-studies/compliance-journey", component: ComplianceJourneyCaseStudy, category: "public" },
-  { path: "/trust", component: HalogateTrust, category: "public" },
-  { path: "/trust-center", component: HalogateTrust, category: "public" },
+  { path: "/trust", component: GriotTrust, category: "public" },
+  { path: "/trust-center", component: GriotTrust, category: "public" },
   { path: "/verify", component: AuditorVerificationPortal, category: "public" },
   { path: "/guided-tour", component: GuidedTour, category: "public" },
   { path: "/roadmap", component: PublicRoadmap, category: "public" },
