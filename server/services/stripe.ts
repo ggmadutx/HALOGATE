@@ -1,4 +1,3 @@
-import Stripe from "stripe";
 import { logger } from "../logger";
 import { db } from "../db";
 import { resellerPartners, partnerCommissions } from "../../shared/schema/partner";
@@ -6,14 +5,20 @@ import { eq } from "drizzle-orm";
 
 const stripeKey = process.env.STRIPE_SECRET_KEY || "sk_test_51MockKeyForDevOnly2026";
 const isStripeSimulated = !process.env.STRIPE_SECRET_KEY;
+let stripe: any = null;
 
 if (isStripeSimulated) {
   logger.warn("[Stripe] No STRIPE_SECRET_KEY found. Running in SIMULATION MODE.");
 }
 
-const stripe = new Stripe(stripeKey, {
-  apiVersion: "2023-10-16" as any, // pinned version for stability
-});
+async function getStripeClient() {
+  if (stripe) return stripe;
+  const { default: Stripe } = await import("stripe");
+  stripe = new Stripe(stripeKey, {
+    apiVersion: "2023-10-16" as any,
+  });
+  return stripe;
+}
 
 export class StripeService {
   /**
@@ -33,6 +38,7 @@ export class StripeService {
         return mockAccount;
       }
 
+      const stripeClient = await getStripeClient();
       const account = await stripe.accounts.create({
         type: "express",
         email: email,
@@ -127,7 +133,8 @@ export class StripeService {
         return mockTransfer;
       }
 
-      const transfer = await stripe.transfers.create({
+      const stripeClient = await getStripeClient();
+      const transfer = await stripeClient.transfers.create({
         amount: commission.commissionAmount,
         currency: "usd",
         destination: partner.stripeConnectedAccountId,
@@ -160,10 +167,11 @@ export class StripeService {
    * Handle Stripe Webhooks
    */
   static async handleWebhook(payload: Buffer, sig: string) {
-    let event: Stripe.Event;
+    const stripeClient = await getStripeClient();
+    let event: any;
 
     try {
-      event = stripe.webhooks.constructEvent(
+      event = stripeClient.webhooks.constructEvent(
         payload,
         sig,
         process.env.STRIPE_WEBHOOK_SECRET || ""
