@@ -13,12 +13,12 @@ const GriotAdminPartnerApplications = lazy(() => import("@/pages/halogate-admin/
 const GriotAdminPartners = lazy(() => import("@/pages/halogate-admin/HalogateAdminPartners"));
 const GriotAdminHelpdesk = lazy(() => import("@/pages/halogate-admin/HalogateAdminHelpdesk"));
 const GriotAdminOperationsCenter = lazy(() => import("@/pages/halogate-admin/HalogateAdminOperationsCenter"));
-const OperationsCommandCenter = lazy(() => import("@/pages/griot-admin/OperationsCommandCenter"));
+const OperationsCommandCenter = lazy(() => import("@/pages/halogate-admin/OperationsCommandCenter"));
 const CustomerHealthDashboard = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const BillingDashboard = lazy(() => import("@/pages/griot-admin/BillingDashboard"));
-const OrganizationsManagement = lazy(() => import("@/pages/griot-admin/OrganizationsManagement"));
-const StaffManagement = lazy(() => import("@/pages/griot-admin/StaffManagement"));
-const CacheMonitoringDashboard = lazy(() => import("@/pages/griot-admin/CacheMonitoringDashboard"));
+const BillingDashboard = lazy(() => import("@/pages/halogate-admin/BillingDashboard"));
+const OrganizationsManagement = lazy(() => import("@/pages/halogate-admin/OrganizationsManagement"));
+const StaffManagement = lazy(() => import("@/pages/halogate-admin/StaffManagement"));
+const CacheMonitoringDashboard = lazy(() => import("@/pages/halogate-admin/CacheMonitoringDashboard"));
 const AdminProfile = lazy(() => import("@/pages/halogate-admin/AdminProfile"));
 const AdminSettings = lazy(() => import("@/pages/halogate-admin/AdminSettings"));
 const GriotAdminAccessReviews = lazy(() => import("@/pages/halogate-admin/HalogateAdminAccessReviews"));
@@ -132,6 +132,6 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/griot-admin/iso-gap-analysis", component: ISOGapAnalysis, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "read" } },
   { path: "/griot-admin/ai-trust-governance", component: AITrustGovernance, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "engineering.monitoring", access: "read" } },
   { path: "/griot-admin/bitcoin-anchoring", component: BitcoinAnchoringOversight, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "blockchain.monitoring", access: "read" } },
-  { path: "/griot-admin/regulatory-ingestion", component: lazy(() => import("@/pages/griot-admin/RegulatoryIngestionDashboard")), category: "admin", requiresAuth: true, requiredPermission: { sectionId: "privacy.oversight", access: "full" } },
+  { path: "/griot-admin/regulatory-ingestion", component: lazy(() => import("@/pages/halogate-admin/RegulatoryIngestionDashboard")), category: "admin", requiresAuth: true, requiredPermission: { sectionId: "privacy.oversight", access: "full" } },
   { path: "/griot-admin", component: GriotAdminDashboard, category: "admin", requiresAuth: true },
 ];
