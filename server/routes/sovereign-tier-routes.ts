@@ -1,10 +1,20 @@
 import { Router } from "express";
 import { db, withTenantRLS } from "../db";
-import { incidentTemplates, documentVersions } from "@shared/schema";
+import { 
+  incidentTemplates, 
+  documentVersions, 
+  reserveMonitors, 
+  reserveAttestations,
+  merkleTrees,
+  merkleProofs
+} from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { logger } from "../logger";
+import { reserveMonitoringService } from "../services/reserveMonitoringService";
+import { merkleTreeService } from "../services/merkleTreeService";
+import { zkAttestationService } from "../services/zkAttestationService";
 
 const router = Router();
 
@@ -106,6 +116,138 @@ router.patch("/security/lockdown", isAuthenticated, requireRole("admin", "haloga
   } catch (error) {
     logger.error(`[Sovereign] Lockdown error: ${(error as Error).message}`);
     res.status(500).json({ error: "Security lockdown operation failed" });
+  }
+});
+
+/**
+ * Sovereign Tier: Proof of Reserve Monitors
+ * GET /api/sovereign/reserves/monitors
+ */
+router.get("/reserves/monitors", isAuthenticated, async (req, res) => {
+  const orgProfileId = getSecureOrgProfileId(req);
+  if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+  try {
+    // Ensure at least one monitor exists for demo/burn-in
+    await reserveMonitoringService.ensureMonitor(orgProfileId);
+
+    const monitors = await withTenantRLS(orgProfileId, async (tx) => {
+      return await tx.select()
+        .from(reserveMonitors)
+        .where(eq(reserveMonitors.orgProfileId, orgProfileId));
+    });
+
+    res.json(monitors);
+  } catch (error) {
+    logger.error(`[Sovereign] Error fetching monitors: ${(error as Error).message}`);
+    res.status(500).json({ error: "Failed to fetch reserve monitors" });
+  }
+});
+
+/**
+ * Sovereign Tier: Sync Reserves
+ * POST /api/sovereign/reserves/sync
+ */
+router.post("/reserves/sync", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+  const orgProfileId = getSecureOrgProfileId(req);
+  const { monitorId } = req.body;
+
+  if (!orgProfileId || !monitorId) return res.status(400).json({ error: "Missing required fields" });
+
+  try {
+    const updated = await reserveMonitoringService.syncReserves(monitorId);
+    res.json(updated);
+  } catch (error) {
+    logger.error(`[Sovereign] Sync error: ${(error as Error).message}`);
+    res.status(500).json({ error: "Failed to sync reserves" });
+  }
+});
+
+/**
+ * Sovereign Tier: Perform Attestation (Merkle Tree Generation)
+ * POST /api/sovereign/reserves/attest
+ */
+router.post("/reserves/attest", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+  const orgProfileId = getSecureOrgProfileId(req);
+  const { monitorId } = req.body;
+
+  if (!orgProfileId || !monitorId) return res.status(400).json({ error: "Missing required fields" });
+
+  try {
+    const attestation = await reserveMonitoringService.performAttestation(orgProfileId, monitorId);
+    res.json(attestation);
+  } catch (error) {
+    logger.error(`[Sovereign] Attestation error: ${(error as Error).message}`);
+    res.status(500).json({ error: "Failed to perform solvency attestation" });
+  }
+});
+
+/**
+ * Sovereign Tier: Get Latest Attestation
+ * GET /api/sovereign/reserves/latest
+ */
+router.get("/reserves/latest", isAuthenticated, async (req, res) => {
+  const orgProfileId = getSecureOrgProfileId(req);
+  const { monitorId } = req.query;
+
+  if (!orgProfileId || !monitorId) return res.status(400).json({ error: "Missing required fields" });
+
+  try {
+    const attestation = await reserveMonitoringService.getLatestAttestation(monitorId as string);
+    res.json(attestation || { message: "No attestations found" });
+  } catch (error) {
+    logger.error(`[Sovereign] Fetch attestation error: ${(error as Error).message}`);
+    res.status(500).json({ error: "Failed to fetch latest attestation" });
+  }
+});
+
+/**
+ * Sovereign Tier: Verify Individual Account Inclusion
+ * GET /api/sovereign/reserves/verify-account/:accountId
+ */
+router.get("/reserves/verify-account/:accountId", isAuthenticated, async (req, res) => {
+  const orgProfileId = getSecureOrgProfileId(req);
+  const { accountId } = req.params;
+  const { treeId } = req.query;
+
+  if (!orgProfileId || !accountId) return res.status(400).json({ error: "Missing required fields" });
+
+  try {
+    let targetTreeId = treeId as string;
+    
+    // If no treeId provided, find the latest liability tree
+    if (!targetTreeId) {
+      const [latestTree] = await db.select()
+        .from(merkleTrees)
+        .where(and(eq(merkleTrees.orgProfileId, orgProfileId), eq(merkleTrees.treeType, "liability")))
+        .orderBy(desc(merkleTrees.createdAt))
+        .limit(1);
+      
+      if (!latestTree) return res.status(404).json({ error: "No liability trees found for verification" });
+      targetTreeId = latestTree.id;
+    }
+
+    const proof = await merkleTreeService.getProofForAccount(targetTreeId, accountId);
+    if (!proof) return res.status(404).json({ error: "Proof not found for this account in the selected tree" });
+
+    const [tree] = await db.select().from(merkleTrees).where(eq(merkleTrees.id, targetTreeId));
+    
+    // Perform real-time verification server-side as well
+    const verified = merkleTreeService.verifyProof(proof.leafHash, proof.proofPath as any, tree.rootHash);
+
+    res.json({
+      accountId,
+      treeId: targetTreeId,
+      rootHash: tree.rootHash,
+      leafHash: proof.leafHash,
+      proofPath: proof.proofPath,
+      balanceSnapshot: proof.balanceSnapshot,
+      verified,
+      timestamp: tree.createdAt
+    });
+  } catch (error) {
+    logger.error(`[Sovereign] Verification error: ${(error as Error).message}`);
+    res.status(500).json({ error: "Verification process failed" });
   }
 });
 

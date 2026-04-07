@@ -18,6 +18,7 @@ import {
   detectSQLInjection,
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
+import { controlModificationGuard } from "./middleware/controlModificationGuard";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
 import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";
@@ -859,6 +860,9 @@ export async function registerRoutes(
 
   // Enforce Auditor Verification Mode (Global Read-Only for Auditors)
   app.use("/api", auditorVerificationMiddleware);
+
+  // Enforce Sovereign Time-Lock for Control Modifications (Phase 7 Burn-in)
+  app.use("/api", controlModificationGuard);
 
   // Initialize Security Scan Scheduler
   try {

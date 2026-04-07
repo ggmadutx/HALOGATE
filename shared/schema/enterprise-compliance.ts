@@ -21,7 +21,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
-import { adminQueueEnum, alertImpactLevelEnum, anomalyTypeEnum, assessmentStatusEnum, certificationStatusEnum, certificationTypeEnum, checklistStatusEnum, dataClassificationEnum, dataSourceTypeEnum, eventStatusEnum, eventTopicEnum, evidenceDocumentTypeEnum, evidenceFrequencyEnum, evidenceLinkTypeEnum, evidenceRequirementStatusEnum, evidenceStatusEnum, findingSeverityEnum, isolationCheckTypeEnum, lifecycleStageEnum, milestoneTypeEnum, notificationAudienceEnum, notificationSeverityEnum, portalTypeEnum, privacyApprovalRoleEnum, privacyCheckStatusEnum, privacyDesignStageEnum, publicDsarRequestTypeEnum, publicDsarStatusEnum, publishStatusEnum, recommendationPriorityEnum, recommendationTypeEnum, redactionRuleTypeEnum, redactionStrategyEnum, regulationTypeEnum, regulatoryImpactAnalysisStatusEnum, regulatoryUpdateStatusEnum, remediationStatusEnum, scanStatusEnum, securityMaturityEnum, securityPostureEnum, subscriptionTargetTypeEnum, throttleStatusEnum, tpVendorCategoryEnum, tpVendorRiskLevelEnum, tpVendorStatusEnum, trustCenterAccessLevelEnum, trustCenterCertStatusEnum, users, vendorAssessmentStatusEnum, vendorAssessmentTypeEnum, vendorQuestionnaireStatusEnum } from './core';
+import { adminQueueEnum, alertImpactLevelEnum, anomalyTypeEnum, assessmentStatusEnum, certificationStatusEnum, certificationTypeEnum, checklistStatusEnum, dataClassificationEnum, dataSourceTypeEnum, eventStatusEnum, eventTopicEnum, evidenceDocumentTypeEnum, evidenceFrequencyEnum, evidenceLinkTypeEnum, evidenceRequirementStatusEnum, evidenceStatusEnum, findingSeverityEnum, isolationCheckTypeEnum, lifecycleStageEnum, milestoneTypeEnum, notificationAudienceEnum, notificationSeverityEnum, pendingChangeStatusEnum, portalTypeEnum, privacyApprovalRoleEnum, privacyCheckStatusEnum, privacyDesignStageEnum, publicDsarRequestTypeEnum, publicDsarStatusEnum, publishStatusEnum, recommendationPriorityEnum, recommendationTypeEnum, redactionRuleTypeEnum, redactionStrategyEnum, regulationTypeEnum, regulatoryImpactAnalysisStatusEnum, regulatoryUpdateStatusEnum, remediationStatusEnum, scanStatusEnum, securityMaturityEnum, securityPostureEnum, subscriptionTargetTypeEnum, throttleStatusEnum, tpVendorCategoryEnum, tpVendorRiskLevelEnum, tpVendorStatusEnum, trustCenterAccessLevelEnum, trustCenterCertStatusEnum, users, vendorAssessmentStatusEnum, vendorAssessmentTypeEnum, vendorQuestionnaireStatusEnum } from './core';
 import { resellerEscalations } from './partner';
 import { orgProfiles } from './enterprise-org';
 
@@ -2374,3 +2374,40 @@ export const insertSecurityAssessmentResponseSchema = createInsertSchema(securit
 });
 export type InsertSecurityAssessmentResponse = z.infer<typeof insertSecurityAssessmentResponseSchema>;
 export type SecurityAssessmentResponse = typeof securityAssessmentResponses.$inferSelect;
+
+// ==========================================
+// SOVEREIGN GOVERNANCE - Pending Control Changes (Time-Lock)
+// ==========================================
+
+export const pendingControlChanges = pgTable("pending_control_changes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  
+  controlId: varchar("control_id").notNull(),
+  changeType: varchar("change_type", { length: 20 }).notNull(), // 'UPDATE', 'DELETE'
+  changeData: jsonb("change_data").notNull(),
+  
+  status: pendingChangeStatusEnum("status").default("pending"),
+  
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  executedAt: timestamp("executed_at"),
+  
+  requestedByUserId: varchar("requested_by_user_id").references(() => users.id),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdx: index("pending_control_changes_org_idx").on(table.orgProfileId),
+  statusIdx: index("pending_control_changes_status_idx").on(table.status),
+  scheduledIdx: index("pending_control_changes_scheduled_idx").on(table.scheduledAt),
+}));
+
+export const insertPendingControlChangeSchema = createInsertSchema(pendingControlChanges).omit({
+  id: true,
+  status: true,
+  executedAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertPendingControlChange = z.infer<typeof insertPendingControlChangeSchema>;
+export type PendingControlChange = typeof pendingControlChanges.$inferSelect;

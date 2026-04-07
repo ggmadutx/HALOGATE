@@ -53,24 +53,28 @@ Generate a professional narrative explaining why this requirement is met based o
 
       const response = await anthropic.messages.create({
         model: MODEL,
-        max_tokens: 1024,
+        max_tokens: 1536,
         system: systemPrompt,
         messages: [{ role: "user", content: prompt }],
       });
 
       const content = response.content[0].type === "text" ? response.content[0].text : "";
 
-      // Simple parsing logic for the prototype (ideally we'd use structured output)
+      // Enhanced parsing for the Sovereign Tier
+      const reasoningTrace = content.includes("Reasoning Trace") 
+        ? content.split("Reasoning Trace")[1].split("Conclusion")[0].trim()
+        : "Automated logic mapping complete.";
+
       return {
         requirementReference: request.regulationReference,
         narrativeText: content,
         chainOfProof: [
-          `Verification of Evidence Hashes: ${request.evidenceHashes.slice(0, 2).join("...")}`,
-          `Analysis of Jurisdictional Dependency: ${request.impactData.originJurisdiction} -> ${request.impactData.impactedJurisdictions.join(", ")}`,
-          `Validation of Control implementation against ${request.frameworkRequirement}`
+          `CRYPTOGRAPHIC_PULSE: Verification of hashes [${request.evidenceHashes.slice(0, 3).join(", ")}...]`,
+          `LOGIC_TRACE: ${reasoningTrace.substring(0, 200)}...`,
+          `SOVEREIGN_VOUCHER: Autonomous validation of ${request.frameworkRequirement} against ${request.regulationReference}`
         ],
         evidenceVerification: "CRYPTOGRAPHICALLY_VERIFIED",
-        conclusion: "SATISFIED"
+        conclusion: content.includes("Conclusion: SATISFIED") ? "SATISFIED" : "PARTIAL"
       };
     } catch (error) {
       logger.error("[NarrativeGen] Error generating narrative:", error);

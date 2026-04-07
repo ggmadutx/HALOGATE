@@ -2353,6 +2353,12 @@ export const auditFrameworkEnum = pgEnum("audit_framework", [
   "soc2_type1", "soc2_type2", "iso27001", "iso27701", "pci_dss", "hipaa", "gdpr", "ccpa", "custom"
 ]);
 
+export const pendingChangeStatusEnum = pgEnum("pending_change_status", [
+  "pending",
+  "executed",
+  "cancelled",
+]);
+
 export const frameworkUpdateStatusEnum = pgEnum("framework_update_status", [
   "analyzing", "controls_ready", "deployed", "archived"
 ]);

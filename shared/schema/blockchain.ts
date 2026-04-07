@@ -937,16 +937,101 @@ export type InsertStakingComplianceEvents = z.infer<typeof insertStakingComplian
 export type StakingComplianceEvents = typeof stakingComplianceEvents.$inferSelect;
 
 // ============================================================================
-
+// SOVEREIGN TIER: PROOF OF RESERVE & MERKLE VERIFICATION
 // ============================================================================
 
-// ============================================================================
-// Certification Gap Modules - Incident Response, Risk Assessment,
+/**
+ * Reserve Monitors
+ * Defines the entities and assets being monitored for reserve backing
+ */
+export const reserveMonitors = pgTable("reserve_monitors", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  entityName: varchar("entity_name").notNull(),
+  entityType: varchar("entity_type", { length: 50 }).notNull(), // stablecoin, exchange, custodian, defi
+  assetType: varchar("asset_type").notNull(), // USDC, BTC, ETH, etc.
+  chain: varchar("chain").notNull(),
+  targetRatio: real("target_ratio").default(100.0),
+  currentReserves: numeric("current_reserves").default("0"),
+  currentLiabilities: numeric("current_liabilities").default("0"),
+  lastSyncAt: timestamp("last_sync_at"),
+  monitoringEnabled: boolean("monitoring_enabled").default(true),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("reserve_monitor_org_idx").on(table.orgProfileId),
+  entityTypeIdx: index("reserve_monitor_type_idx").on(table.entityType),
+}));
 
-// ============================================================================
+/**
+ * Reserve Attestations
+ * Immutable record of point-in-time solvency and reserve checks
+ */
+export const reserveAttestations = pgTable("reserve_attestations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  monitorId: varchar("monitor_id").references(() => reserveMonitors.id),
+  attestationType: varchar("attestation_type").notNull(), // merkle, chainlink, automated
+  totalReserves: numeric("total_reserves").notNull(),
+  totalLiabilities: numeric("total_liabilities").notNull(),
+  coverageRatio: real("coverage_ratio").notNull(),
+  proofHash: varchar("proof_hash", { length: 128 }), // Root hash or ZK proof hash
+  verifier: varchar("verifier").default("halogate-sovereign-verifier"),
+  status: varchar("status").default("pending"), // verified, pending, disputed
+  attestedAt: timestamp("attested_at").defaultNow(),
+  externalProofUrl: varchar("external_proof_url"),
+  metadata: jsonb("metadata"),
+}, (table) => ({
+  orgProfileIdIdx: index("reserve_attestation_org_idx").on(table.orgProfileId),
+  monitorIdIdx: index("reserve_attestation_monitor_idx").on(table.monitorId),
+  statusIdx: index("reserve_attestation_status_idx").on(table.status),
+}));
 
-// ============================================================================
+/**
+ * Merkle Trees
+ * Stores the structure and root of liability trees
+ */
+export const merkleTrees = pgTable("merkle_trees", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  treeType: varchar("tree_type").default("liability"),
+  rootHash: varchar("root_hash", { length: 128 }).notNull(),
+  treeHeight: integer("tree_height").notNull(),
+  leafCount: integer("leaf_count").notNull(),
+  context: jsonb("context"), // e.g. snapshots for a specific audit period
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("merkle_tree_org_idx").on(table.orgProfileId),
+  rootIdx: index("merkle_tree_root_idx").on(table.rootHash),
+}));
 
-// ============================================================================
-// Lightweight Analytics - Privacy-respecting page view tracking
-// ============================================================================
+/**
+ * Merkle Proofs
+ * Individual proof paths for users/accounts to verify balance inclusion
+ */
+export const merkleProofs = pgTable("merkle_proofs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  treeId: varchar("tree_id").references(() => merkleTrees.id, { onDelete: "cascade" }),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  accountId: varchar("account_id").notNull(),
+  leafHash: varchar("leaf_hash", { length: 128 }).notNull(),
+  proofPath: jsonb("proof_path").notNull(), // Array of siblings and indices
+  balanceSnapshot: numeric("balance_snapshot").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  treeIdIdx: index("merkle_proof_tree_idx").on(table.treeId),
+  accountIdIdx: index("merkle_proof_account_idx").on(table.accountId),
+  orgProfileIdIdx: index("merkle_proof_org_idx").on(table.orgProfileId),
+}));
+
+export const insertReserveMonitorSchema = createInsertSchema(reserveMonitors).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertReserveAttestationSchema = createInsertSchema(reserveAttestations).omit({ id: true, attestedAt: true });
+export const insertMerkleTreeSchema = createInsertSchema(merkleTrees).omit({ id: true, createdAt: true });
+export const insertMerkleProofSchema = createInsertSchema(merkleProofs).omit({ id: true, createdAt: true });
+
+export type ReserveMonitor = typeof reserveMonitors.$inferSelect;
+export type ReserveAttestation = typeof reserveAttestations.$inferSelect;
+export type MerkleTree = typeof merkleTrees.$inferSelect;
+export type MerkleProof = typeof merkleProofs.$inferSelect;
+

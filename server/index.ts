@@ -79,6 +79,8 @@ import { secopsAgent } from "./services/secopsAgent";
 import { rtaEngineService as rtaAgent } from "./services/rtaEngineService";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 import { sovereignPulseService } from "./services/sovereignPulseService";
+import { governanceWorker } from "./services/governanceWorker";
+import { burnInTelemetryService } from "./services/burnInTelemetryService";
 import { forensicLedgerService } from "./services/forensicLedgerService";
 
 // Initialize Sentry first (before creating app)

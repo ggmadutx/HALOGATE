@@ -52,12 +52,18 @@ export default function BurnInHUD() {
     refetchInterval: 5000,
   });
 
+  const { data: pendingChanges, isLoading: isLoadingPending } = useQuery<any[]>({
+    queryKey: ["/api/admin/forge/pending-changes"],
+    refetchInterval: 10000,
+  });
+
   const initiateMutation = useMutation({
     mutationFn: async (durationHours: number) => {
       return apiRequest("POST", "/api/admin/forge/burn-in-initiate", { durationHours });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/forge/burn-in-status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/forge/pending-changes"] });
       toast({
         title: "Sovereign Burn-in Initiated",
         description: "The 48-hour autonomous validation window is now active.",
@@ -71,6 +77,10 @@ export default function BurnInHUD() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/forge/burn-in-status"] });
+      // If it was a reserve shock, also invalidate PoR data
+      if (variables === 'reserve_shock') {
+        queryClient.invalidateQueries({ queryKey: ["/api/sovereign/reserves/monitors"] });
+      }
       toast({
         title: "Stress Test Pulse Triggered",
         description: `Autonomous reasoning scenario for ${variables} has been injected.`,
@@ -217,6 +227,10 @@ export default function BurnInHUD() {
                     <Waves className="h-4 w-4 mr-2" />
                     Sovereign Reasoning
                   </TabsTrigger>
+                  <TabsTrigger value="governance" className="data-[state=active]:bg-amber-600 data-[state=active]:text-white">
+                    <Lock className="h-4 w-4 mr-2" />
+                    Governance
+                  </TabsTrigger>
                   <TabsTrigger value="security" className="data-[state=active]:bg-red-600 data-[state=active]:text-white">
                     <ShieldAlert className="h-4 w-4 mr-2" />
                     Security Pulses
@@ -315,11 +329,12 @@ export default function BurnInHUD() {
                         </Button>
                         <Button 
                           variant="outline"
-                          className="border-slate-800 text-slate-400"
-                          onClick={() => stressTestMutation.mutate('mica')}
+                          className="border-slate-800 text-slate-400 hover:bg-orange-500/10 hover:text-orange-500 hover:border-orange-500/50"
+                          onClick={() => stressTestMutation.mutate('reserve_shock')}
+                          disabled={stressTestMutation.isPending}
                         >
-                          <RotateCcw className="mr-2 h-4 w-4" />
-                          STRESS MICA
+                          <AlertTriangle className="mr-2 h-4 w-4" />
+                          RESERVE SHOCK
                         </Button>
                       </div>
                     </CardContent>
@@ -375,6 +390,83 @@ export default function BurnInHUD() {
                     </CardContent>
                   </Card>
                 </div>
+              </TabsContent>
+
+              <TabsContent value="governance" className="m-0">
+                <Card className="bg-slate-900/50 border-slate-800">
+                  <CardHeader className="border-b border-slate-800 pb-4">
+                    <CardTitle className="text-lg flex items-center text-white">
+                      <Lock className="h-5 w-5 mr-3 text-amber-500" />
+                      Sovereign Control Staging (24h Time-Lock)
+                    </CardTitle>
+                    <CardDescription className="text-slate-500">
+                      Modifications intercepted by the Governance Guard. Staged for 24-hour autonomous verification.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <ScrollArea className="h-[600px] w-full">
+                      <div className="p-4 space-y-4">
+                        {pendingChanges?.map((change: any) => {
+                          const scheduledDate = new Date(change.scheduledAt);
+                          const releaseDate = new Date(scheduledDate.getTime() + 24 * 60 * 60 * 1000);
+                          const now = new Date();
+                          const isReleased = now >= releaseDate;
+                          
+                          return (
+                            <div key={change.id} className="bg-black/40 border-l-2 border-amber-500/50 p-4 rounded-r-lg">
+                              <div className="flex justify-between items-start mb-3">
+                                <div className="flex gap-2">
+                                  <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-tighter text-amber-500 border-amber-500/30">
+                                    {change.actionType}
+                                  </Badge>
+                                  <Badge variant="outline" className="text-[10px] uppercase font-mono tracking-tighter text-slate-500 border-slate-800">
+                                    {change.targetControlId}
+                                  </Badge>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                  <span className="text-[10px] text-slate-600 uppercase mb-1">Staged At</span>
+                                  <span className="text-[10px] text-white tabular-nums">
+                                    {format(scheduledDate, 'yyyy-MM-dd HH:mm:ss')}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="space-y-3 font-mono text-xs">
+                                <div className="bg-slate-950/50 p-3 rounded border border-slate-900">
+                                  <span className="text-slate-600 block mb-1">Attempted Parameters</span>
+                                  <pre className="text-amber-200/70 whitespace-pre-wrap truncate max-h-24 overflow-y-auto">
+                                    {JSON.stringify(change.attemptedData, null, 2)}
+                                  </pre>
+                                </div>
+                                <div className="flex justify-between items-end">
+                                  <div>
+                                    <span className="text-slate-600 block mb-1">Status</span>
+                                    <Badge className={isReleased ? "bg-green-500/10 text-green-500 border-green-500/30" : "bg-amber-500/10 text-amber-500 border-amber-500/30 animate-pulse"}>
+                                      {isReleased ? "READY_FOR_RELEASE" : "TIME_LOCKED_STAGING"}
+                                    </Badge>
+                                  </div>
+                                  <div className="text-right">
+                                    <span className="text-slate-600 block mb-1">Autonomous Release</span>
+                                    <span className="text-amber-500 font-bold">
+                                      {format(releaseDate, 'yyyy-MM-dd HH:mm:ss')}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="mt-2 text-[10px] text-slate-600">
+                                  VIOLATION_ID: {change.telemetryEventId || "N/A"}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {(!pendingChanges || pendingChanges.length === 0) && (
+                          <div className="text-center py-20 text-slate-600 italic">
+                            No intercepted control modifications in this window.
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
               </TabsContent>
 
               <TabsContent value="security" className="m-0">
