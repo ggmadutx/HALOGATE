@@ -132,6 +132,6 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/griot-admin/iso-gap-analysis", component: ISOGapAnalysis, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.audit", access: "read" } },
   { path: "/griot-admin/ai-trust-governance", component: AITrustGovernance, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "engineering.monitoring", access: "read" } },
   { path: "/griot-admin/bitcoin-anchoring", component: BitcoinAnchoringOversight, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "blockchain.monitoring", access: "read" } },
-  { path: "/griot-admin/regulatory-ingestion", component: lazy(() => import("@/pages/halogate-admin/RegulatoryIngestionDashboard")), category: "admin", requiresAuth: true, requiredPermission: { sectionId: "privacy.oversight", access: "full" } },
+  { path: "/griot-admin/regulatory-ingestion", component: lazy(() => import("@/pages/griot-admin/RegulatoryIngestionDashboard")), category: "admin", requiresAuth: true, requiredPermission: { sectionId: "privacy.oversight", access: "full" } },
   { path: "/griot-admin", component: GriotAdminDashboard, category: "admin", requiresAuth: true },
 ];
