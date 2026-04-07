@@ -71,6 +71,8 @@ import {
   BadgeCheck,
   Network,
   Map as MapIcon,
+  Lock,
+  CheckCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrgProfile } from "@shared/schema";
@@ -157,6 +159,14 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/market/mica-dora", icon: Activity, description: "EU Digital Finance compliance status" },
       { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck, description: "VASP / CASP authorization pathways" },
       { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network, description: "Travel Rule, DeFi, DAO, ZK Attestation & Proof of Reserves" },
+      { id: "travel-rule", title: "Travel Rule", href: "/travel-rule", icon: ArrowLeftRight, description: "FATF Travel Rule compliance gateway" },
+      { id: "smart-contract-audit", title: "Smart Contract Audit", href: "/smart-contract-audit", icon: FileCheck, description: "Automated smart contract security review" },
+      { id: "defi-compliance", title: "DeFi Compliance", href: "/defi-compliance", icon: Activity, description: "Decentralized finance regulatory controls" },
+      { id: "dao-governance", title: "DAO Governance", href: "/dao-governance", icon: Building2, description: "Decentralized governance compliance" },
+      { id: "stablecoin-reserves", title: "Stablecoin Reserves", href: "/stablecoin-reserves", icon: Shield, description: "Reserve attestation and monitoring" },
+      { id: "proof-of-reserves", title: "Proof of Reserves", href: "/proof-of-reserves", icon: CheckCircle, description: "Cryptographic reserve verification" },
+      { id: "zk-attestation", title: "ZK Attestation", href: "/zk-attestation", icon: Lock, description: "Zero-knowledge compliance proofs" },
+      { id: "nft-compliance", title: "NFT Compliance", href: "/nft-compliance", icon: FileText, description: "NFT regulatory requirements" },
     ],
   },
   {

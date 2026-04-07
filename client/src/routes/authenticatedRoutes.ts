@@ -33,6 +33,15 @@ const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
 
+const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
+const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));
+const DeFiCompliance = lazy(() => import("@/pages/blockchain/DeFiCompliance"));
+const DAOGovernance = lazy(() => import("@/pages/blockchain/DAOGovernance"));
+const StablecoinReserves = lazy(() => import("@/pages/blockchain/StablecoinReserves"));
+const ProofOfReserves = lazy(() => import("@/pages/blockchain/ProofOfReserves"));
+const ZKAttestation = lazy(() => import("@/pages/blockchain/ZKAttestation"));
+const NFTCompliance = lazy(() => import("@/pages/blockchain/NFTCompliance"));
+
 /**
  * AUTHENTICATED ROUTES
  * Consolidating 65+ legacy features into 24 High-Impact Modules under 6 Power Engines.
@@ -67,6 +76,16 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
   { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
   { path: "/rcsa", component: RCSAPage, category: "authenticated", requiresAuth: true },
+
+  // --- 4. STANDALONE WEB3 PAGES ---
+  { path: "/travel-rule", component: TravelRuleGateway, category: "authenticated", requiresAuth: true },
+  { path: "/smart-contract-audit", component: SmartContractAudit, category: "authenticated", requiresAuth: true },
+  { path: "/defi-compliance", component: DeFiCompliance, category: "authenticated", requiresAuth: true },
+  { path: "/dao-governance", component: DAOGovernance, category: "authenticated", requiresAuth: true },
+  { path: "/stablecoin-reserves", component: StablecoinReserves, category: "authenticated", requiresAuth: true },
+  { path: "/proof-of-reserves", component: ProofOfReserves, category: "authenticated", requiresAuth: true },
+  { path: "/zk-attestation", component: ZKAttestation, category: "authenticated", requiresAuth: true },
+  { path: "/nft-compliance", component: NFTCompliance, category: "authenticated", requiresAuth: true },
   { path: "/ai-verification-hub", component: AIVerificationHub, category: "authenticated", requiresAuth: true },
   { path: "/incidents", component: Incidents, category: "authenticated", requiresAuth: true },
 
@@ -100,7 +119,6 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/global-market-access", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mesh" },
   { path: "/mica-dora-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mica-dora" },
   { path: "/mica-dora", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mica-dora" },
-  { path: "/travel-rule", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/blockchain" },
   { path: "/blockchain-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=blockchain-verification" },
   { path: "/audit-workspace-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub?tab=audit-overview" },
 
