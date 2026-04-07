@@ -42,7 +42,7 @@ export default function OperationsIntelligence() {
             </div>
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-foreground">Operations & Intelligence</h1>
-              <p className="text-muted-foreground">Halo AI co-pilot, automated oversight, and global regulatory radar</p>
+              <p className="text-muted-foreground">Griot co-pilot, automated oversight, and global regulatory radar</p>
             </div>
           </div>
 
@@ -54,7 +54,7 @@ export default function OperationsIntelligence() {
               </TabsTrigger>
               <TabsTrigger value="halo" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Sparkles className="h-4 w-4" />
-                Halo AI
+                Griot Assistant
               </TabsTrigger>
               <TabsTrigger value="ai-gov" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Brain className="h-4 w-4" />
@@ -77,7 +77,7 @@ export default function OperationsIntelligence() {
               <OpsCenter />
             </TabsContent>
             <TabsContent value="halo" className="mt-0 ring-offset-background focus-visible:outline-none">
-              <HaloAI />
+              <GriotAI />
             </TabsContent>
             <TabsContent value="ai-gov" className="mt-0 ring-offset-background focus-visible:outline-none">
               <AIGovernance />

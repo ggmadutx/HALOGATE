@@ -87,9 +87,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        sans: ["'Inter'", "sans-serif"],
+        display: ["'Outfit'", "sans-serif"],
+        mono: ["'Roboto Mono'", "monospace"],
       },
       keyframes: {
         "accordion-down": {
@@ -108,12 +108,17 @@ export default {
           from: { opacity: "0", transform: "scale(0.96)" },
           to: { opacity: "1", transform: "scale(1)" },
         },
+        heartbeat: {
+          "0%, 100%": { "border-color": "rgba(16, 185, 129, 0.1)", "box-shadow": "0 0 0 rgba(16, 185, 129, 0)" },
+          "50%": { "border-color": "rgba(16, 185, 129, 0.4)", "box-shadow": "0 0 15px rgba(16, 185, 129, 0.15)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "slide-up-fade": "slide-up-fade 0.4s ease-out",
         "scale-in": "scale-in 0.2s ease-out",
+        heartbeat: "heartbeat 3s ease-in-out infinite",
       },
     },
   },

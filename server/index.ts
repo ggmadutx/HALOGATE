@@ -76,6 +76,7 @@ import { nexusAgent } from "./services/nexusOnboardingAgent";
 import { esgSentinelAgent } from "./services/esgSentinelAgent";
 import { triageSupervisorAgent } from "./services/triageSupervisorAgent";
 import { secopsAgent } from "./services/secopsAgent";
+import { rtaEngineService as rtaAgent } from "./services/rtaEngineService";
 import { loadAnchoringSecrets } from "./services/anchoringSecretsService";
 import { sovereignPulseService } from "./services/sovereignPulseService";
 import { forensicLedgerService } from "./services/forensicLedgerService";
@@ -93,6 +94,19 @@ if (!envValidation.valid) {
 
 // Validate production configuration
 validateProductionConfig();
+
+// Enforce Sovereign Tier environment guards (MR-011)
+(async () => {
+  try {
+    await productionSafety.validateProductionConfig();
+  } catch (err) {
+    logger.error(`[STARTUP] Sovereign environment validation failed: ${(err as Error).message}`);
+    // In production, we might want to exit here if MR-011 is strictly enforced
+    if (process.env.NODE_ENV === "production") {
+      process.exit(1);
+    }
+  }
+})();
 
 const app = express();
 app.disable('x-powered-by');
@@ -493,6 +507,14 @@ app.use((req, res, next) => {
           );
 
           log("[STARTUP] Phase 3 complete — full initialization done");
+          
+          // Launch Red Team Agent (RTA) Autonomous Security Verification
+          log("[SECURITY] Launching Red Team Agent (RTA) Chaos Simulation...");
+          rtaAgent.runChaosSimulation().then(results => {
+            log(`[SECURITY] RTA Simulation Complete. Security Score: ${results.score}%`);
+          }).catch(err => {
+            logger.error("[SECURITY] RTA Simulation crashed", { err });
+          });
         } catch (err: any) {
           logger.error('[STARTUP] Phase 3 error (non-fatal)', { error: err.message });
         }

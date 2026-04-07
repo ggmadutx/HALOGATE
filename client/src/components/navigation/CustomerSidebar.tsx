@@ -27,9 +27,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
 import {
   LayoutDashboard,
@@ -83,6 +85,8 @@ import { JourneyProgressCompact } from "@/components/journey/JourneyProgress";
 import { ArchetypeSelectorDialog } from "@/components/dashboard/ArchetypeSelector";
 import { Eye, EyeOff } from "lucide-react";
 import { SecurityHeartbeat } from "./SecurityHeartbeat";
+import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+
 
 
 const halogateLogoUrl = "/images/griot-logo.png";
@@ -245,7 +249,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const { selectedArchetype, showAllFeatures, setShowAllFeatures } = useCustomerArchetype();
+  const [griotOpen, setGriotOpen] = useState(false);
   const { state: bridgeState, relevantSidebarIds, corridorLabel } = useBridge();
+
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
@@ -347,508 +353,116 @@ export function CustomerSidebar({ onOpenMegaDrawer }: CustomerSidebarProps) {
   const showPartnerLink = isReseller(user) || isPlatformStaff(user);
 
   return (
-    <Sidebar collapsible="icon" data-testid="customer-sidebar">
-      <SidebarHeader className="border-b p-3">
-        <Link href="/dashboard" className="flex items-center gap-3" data-testid="link-sidebar-home">
-          <img
-            src={halogateLogoUrl}
-            alt="Griot"
-            className="h-8 w-8 rounded-lg object-cover shrink-0"
-          />
-          {!isCollapsed && (
-            <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-sm truncate">Griot</span>
-              <span className="text-[11px] text-muted-foreground truncate">{orgName}</span>
-            </div>
-          )}
-        </Link>
-      </SidebarHeader>
+    <>
+      <Sidebar 
+        collapsible="none" 
+        className="w-16 border-r border-white/5 bg-[#09090b] z-40"
+        data-testid="customer-sidebar"
+      >
+        <SidebarHeader className="h-14 flex items-center justify-center border-b border-white/5">
+          <Link href="/dashboard" className="p-2 transition-transform hover:scale-105">
+            <img
+              src={halogateLogoUrl}
+              alt="Halogate"
+              className="h-8 w-8 rounded-lg object-cover"
+            />
+          </Link>
+        </SidebarHeader>
 
-      <SidebarContent>
-        <ScrollArea className="flex-1">
-          {!isCollapsed && bridgeState.isActive && corridorLabel && (
-            <div className="px-3 pt-2 pb-1">
-              <Link href="/cross-border-bridge?tab=bridge-lifecycle">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-teal-500/10 border border-teal-500/20 hover:bg-teal-500/15 transition-colors" data-testid="sidebar-active-bridge">
-                  <Globe2 className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono text-teal-600 dark:text-teal-400 uppercase tracking-wider">Active Bridge</div>
-                    <div className="text-xs font-medium truncate">{corridorLabel}</div>
-                  </div>
-                </div>
-              </Link>
-            </div>
-          )}
-          {!isCollapsed && (
-            <div className="px-3 pt-2 pb-1">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-                <Input
-                  placeholder="Filter..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-8 pl-8 text-sm bg-muted/50 border-none focus-visible:ring-1"
-                  data-testid="input-sidebar-search"
-                />
-              </div>
-            </div>
-          )}
-
-          {searchResults && searchResults.length > 0 && (
-            <SidebarGroup>
-              {!isCollapsed && (
-                <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
-                  Results ({searchResults.length})
-                </SidebarGroupLabel>
-              )}
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {searchResults.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item.href);
-                    return (
-                      <SidebarMenuItem key={item.id}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={active}
-                          data-testid={`nav-search-${item.id}`}
-                        >
-                          <Link href={item.href} onClick={() => setSearchQuery("")}>
-                            <Icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {searchResults && searchResults.length === 0 && (
-            <div className="px-4 py-6 text-center text-sm text-muted-foreground" data-testid="sidebar-no-results">
-              No features match "{searchQuery}"
-            </div>
-          )}
-
-          {!searchResults && (
-            <SidebarGroup>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {quickAccessItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item.href);
-                    return (
-                      <SidebarMenuItem key={item.id}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={active}
-                          data-testid={`nav-${item.id}`}
-                        >
-                          <Link href={item.href}>
-                            <Icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {!searchResults && favoriteItems.length > 0 && (
-            <SidebarGroup>
-              {!isCollapsed && (
-                <SidebarGroupLabel className="text-[11px] uppercase tracking-wider text-muted-foreground/70">
-                  Favorites
-                </SidebarGroupLabel>
-              )}
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {favoriteItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = isActive(item.href);
-                    return (
-                      <SidebarMenuItem key={item.id}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={active}
-                          data-testid={`nav-fav-${item.id}`}
-                        >
-                          <Link href={item.href}>
-                            <Icon className="h-4 w-4" />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {!searchResults && !isCollapsed && selectedArchetype && (
-            <div className="px-3 py-1.5">
-              <JourneyProgressCompact />
-            </div>
-          )}
-
-          {!searchResults && !isCollapsed && (
-            <div className="px-3 py-1.5">
-              <div className="flex items-center justify-between">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setShowAllFeatures(!showAllFeatures)}
-                      className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                      data-testid="button-toggle-all-features"
-                    >
-                      {showAllFeatures ? (
-                        <><EyeOff className="h-3 w-3" /> Focused view</>
-                      ) : bridgeState.isActive ? (
-                        <><Eye className="h-3 w-3" /> <span className="text-teal-500">Filtered to corridor</span></>
-                      ) : (
-                        <><Eye className="h-3 w-3" /> Show all</>
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                    {showAllFeatures
-                      ? "Show only features relevant to your corridor"
-                      : bridgeState.isActive
-                      ? `Showing tools for ${corridorLabel} — click to see all`
-                      : "Show all platform features"}
-                  </TooltipContent>
-                </Tooltip>
-                {selectedArchetype && (
-                  <ArchetypeSelectorDialog
-                    trigger={
-                      <button
-                        type="button"
-                        className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                        data-testid="button-sidebar-change-archetype"
-                      >
-                        Change
-                      </button>
-                    }
-                  />
-                )}
-              </div>
-            </div>
-          )}
-
-          {!searchResults && filteredNavGroups.map((group) => {
-            const GroupIcon = group.icon;
-            const isExpanded = expandedGroups.has(group.id);
-
-            if (isCollapsed) {
-              return (
-                <SidebarGroup key={group.id}>
-                  <SidebarGroupContent>
-                    <SidebarMenu>
-                      {group.items.slice(0, 2).map((item) => {
-                        const Icon = item.icon;
-                        const active = isActive(item.href);
-                        return (
-                          <SidebarMenuItem key={item.id}>
-                            <SidebarMenuButton
-                              asChild
-                              isActive={active}
-                              data-testid={`nav-${item.id}`}
-                            >
-                              <Link href={item.href}>
-                                <Icon className="h-4 w-4" />
-                                <span>{item.title}</span>
-                              </Link>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        );
-                      })}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              );
-            }
-
-            return (
-              <SidebarGroup key={group.id}>
-                <SidebarGroupLabel
-                  asChild
-                  data-testid={`nav-group-${group.id}`}
-                >
-                <button
-                  type="button"
-                  className="flex items-center w-full cursor-pointer select-none hover:text-foreground transition-colors text-[11px] uppercase tracking-wider bg-transparent border-none p-0 font-inherit"
-                  onClick={() => toggleGroup(group.id)}
-                  aria-expanded={isExpanded}
-                  aria-label={`Toggle ${group.label} section`}
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-1.5">
-                      <GroupIcon className="h-3.5 w-3.5" />
-                      <span>{group.label}</span>
-                    </div>
-                    <ChevronRight
-                      className={cn(
-                        "h-3 w-3 transition-transform duration-200",
-                        isExpanded && "rotate-90"
-                      )}
-                    />
-                  </div>
-                </button>
-                </SidebarGroupLabel>
-                {isExpanded && (
-                  <SidebarGroupContent>
-                    <SidebarMenu>
-                      {group.items.filter(item => !item.advanced).map((item) => {
-                        const Icon = item.icon;
-                        const active = isActive(item.href);
-                        const isFav = favorites.includes(item.id);
-                        const isBridgeRelevant = bridgeState.isActive && relevantSidebarIds.has(item.id);
-
-                        return (
-                          <SidebarMenuItem key={item.id}>
-                            <SidebarMenuButton
-                              asChild
-                              isActive={active}
-                              data-testid={`nav-${item.id}`}
-                            >
-                              <Link href={item.href}>
-                                <Icon className="h-4 w-4 shrink-0" />
-                                <span className="flex flex-col min-w-0">
-                                  <span>{item.title}</span>
-                                  {item.description && (
-                                    <span className="text-[10px] text-muted-foreground/70 font-normal leading-tight truncate">{item.description}</span>
-                                  )}
-                                </span>
-                                {isBridgeRelevant && (
-                                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" data-testid={`bridge-dot-${item.id}`} />
-                                )}
-                              </Link>
-                            </SidebarMenuButton>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    toggleFavorite(item.id);
-                                  }}
-                                  className={cn(
-                                    "absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded opacity-0 group-hover/menu-item:opacity-100 hover:bg-accent transition-all",
-                                    isFav && "opacity-100 text-yellow-500"
-                                  )}
-                                  aria-label={isFav ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
-                                  data-testid={`btn-fav-${item.id}`}
-                                >
-                                  <Star className={cn("h-3 w-3", isFav && "fill-yellow-500")} />
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent side="right">
-                                {isFav ? "Remove from favorites" : "Add to favorites"}
-                              </TooltipContent>
-                            </Tooltip>
-                          </SidebarMenuItem>
-                        );
-                      })}
-                    </SidebarMenu>
-                    {group.items.some(item => item.advanced && isItemVisible(item)) && (
-                      <>
-                        <div className="px-3 pt-2 pb-1">
-                          <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60 font-medium" data-testid={`label-advanced-${group.id}`}>Advanced</span>
-                        </div>
-                        <SidebarMenu>
-                          {group.items.filter(item => item.advanced && isItemVisible(item)).map((item) => {
-                            const Icon = item.icon;
-                            const active = isActive(item.href);
-                            const isFav = favorites.includes(item.id);
-                            const isBridgeRelevant = bridgeState.isActive && relevantSidebarIds.has(item.id);
-
-                            return (
-                              <SidebarMenuItem key={item.id}>
-                                <SidebarMenuButton
-                                  asChild
-                                  isActive={active}
-                                  data-testid={`nav-${item.id}`}
-                                >
-                                  <Link href={item.href}>
-                                    <Icon className="h-4 w-4" />
-                                    <span>{item.title}</span>
-                                    {isBridgeRelevant && (
-                                      <span className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" data-testid={`bridge-dot-${item.id}`} />
-                                    )}
-                                  </Link>
-                                </SidebarMenuButton>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <button
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        toggleFavorite(item.id);
-                                      }}
-                                      className={cn(
-                                        "absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded opacity-0 group-hover/menu-item:opacity-100 hover:bg-accent transition-all",
-                                        isFav && "opacity-100 text-yellow-500"
-                                      )}
-                                      aria-label={isFav ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
-                                      data-testid={`btn-fav-${item.id}`}
-                                    >
-                                      <Star className={cn("h-3 w-3", isFav && "fill-yellow-500")} />
-                                    </button>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="right">
-                                    {isFav ? "Remove from favorites" : "Add to favorites"}
-                                  </TooltipContent>
-                                </Tooltip>
-                              </SidebarMenuItem>
-                            );
-                          })}
-                        </SidebarMenu>
-                      </>
-                    )}
-                  </SidebarGroupContent>
-                )}
-              </SidebarGroup>
-            );
-          })}
-
-          {!searchResults && (
-          <SidebarGroup>
+        <SidebarContent className="hide-scrollbar">
+          <SidebarGroup className="px-0">
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="items-center py-4 space-y-4">
+                {quickAccessItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <SidebarMenuItem key={item.id}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <SidebarMenuButton
+                            asChild
+                            className={cn(
+                              "h-10 w-10 p-0 flex items-center justify-center rounded-xl transition-all duration-300",
+                              active 
+                                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]" 
+                                : "text-white/30 hover:text-white/60 hover:bg-white/5"
+                            )}
+
+                            data-testid={`nav-${item.id}`}
+                          >
+                            <Link href={item.href}>
+                              <Icon className="h-5 w-5" />
+                            </Link>
+                          </SidebarMenuButton>
+                        </TooltipTrigger>
+                        <TooltipContent side="right" className="glass-spatial border-white/10 uppercase text-[10px] tracking-widest font-mono">
+                          {item.title}
+                        </TooltipContent>
+                      </Tooltip>
+                    </SidebarMenuItem>
+                  );
+                })}
+
+                <div className="h-px w-8 bg-white/5 mx-auto my-2" />
+
+                {/* Tactical Griot Button */}
                 <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={onOpenMegaDrawer}
-                    tooltip="Browse All Features"
-                    data-testid="nav-browse-all"
-                  >
-                    <LayoutGrid className="h-4 w-4" />
-                    <span>Browse All Features</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive("/settings")}
-                    data-testid="nav-settings"
-                  >
-                    <Link href="/settings">
-                      <Settings className="h-4 w-4" />
-                      <span>Settings</span>
-                    </Link>
-                  </SidebarMenuButton>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button 
+                        onClick={() => setGriotOpen(true)}
+                        className="h-10 w-10 flex items-center justify-center rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:bg-emerald-500/10 hover:border-emerald-500/30 transition-all group relative"
+                      >
+                        <Bot className="h-5 w-5 text-emerald-500/60 group-hover:text-emerald-500 transition-colors" />
+                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" className="bg-[#09090b] text-emerald-500 border-emerald-500/20 uppercase text-[10px] tracking-[0.2em] font-mono">
+                       Summon Griot
+                    </TooltipContent>
+                  </Tooltip>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-          )}
-        </ScrollArea>
-      </SidebarContent>
+        </SidebarContent>
 
-      <SidebarFooter className="border-t p-2 space-y-2">
-        {orgProfile?.regionScope === 'US_DOMESTIC' && !showAllFeatures && (
-          <div className="px-2 py-1">
-            <Button 
-              variant="outline" 
-              className="w-full justify-start border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary h-9 gap-2 shadow-sm"
-              onClick={() => setShowAllFeatures(true)}
-              aria-label="Upgrade to global capabilities and unlock cross-border compliance modules."
-              data-testid="button-go-global"
-            >
-              <Globe2 className="h-4 w-4" />
-              <span className="text-xs font-semibold">Go Global</span>
-            </Button>
-          </div>
-        )}
-        <SecurityHeartbeat isCollapsed={isCollapsed} />
+        <SidebarFooter className="p-3 space-y-4 border-t border-white/5 flex flex-col items-center">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button 
+                onClick={onOpenMegaDrawer}
+                className="h-10 w-10 flex items-center justify-center rounded-xl text-white/20 hover:text-white/60 hover:bg-white/5 transition-all"
+              >
+                <LayoutGrid className="h-5 w-5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" className="glass-spatial border-white/10 uppercase text-[10px] tracking-widest font-mono">
+              Systems Index
+            </TooltipContent>
+          </Tooltip>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "flex items-center gap-3 w-full rounded-lg p-2 hover:bg-accent transition-colors text-left",
-                isCollapsed && "justify-center"
-              )}
-              data-testid="button-user-menu"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-medium shrink-0">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-bold text-primary transition-transform hover:scale-110">
                 {userInitials}
-              </div>
-              {!isCollapsed && (
-                <>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{userName}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">
-                      {(user?.role || "user").replace(/_/g, " ")}
-                    </p>
-                  </div>
-                  <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" />
-                </>
-              )}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-56">
-            <div className="px-2 py-1.5">
-              <p className="text-sm font-medium">{userName}</p>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/settings" className="cursor-pointer" data-testid="menu-profile">
-                <User className="h-4 w-4 mr-2" />
-                Profile & Settings
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings" className="cursor-pointer" data-testid="menu-billing">
-                <CreditCard className="h-4 w-4 mr-2" />
-                Billing & Plans
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/notifications" className="cursor-pointer" data-testid="menu-notifications">
-                <Bell className="h-4 w-4 mr-2" />
-                Notifications
-              </Link>
-            </DropdownMenuItem>
-            {showAdminLink && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/halogate-admin" className="cursor-pointer" data-testid="menu-admin">
-                    <Shield className="h-4 w-4 mr-2" />
-                    Admin Portal
-                  </Link>
-                </DropdownMenuItem>
-              </>
-            )}
-            {showPartnerLink && (
-              <DropdownMenuItem asChild>
-                <Link href="/partners/portal" className="cursor-pointer" data-testid="menu-partner">
-                  <Building2 className="h-4 w-4 mr-2" />
-                  Partner Portal
-                </Link>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => logout()}
-              disabled={isLoggingOut}
-              className="cursor-pointer text-destructive focus:text-destructive"
-              data-testid="menu-logout"
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              {isLoggingOut ? "Signing out..." : "Sign Out"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarFooter>
-    </Sidebar>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="right" align="end" className="w-56 glass-spatial border-white/10">
+               <DropdownMenuLabel className="font-display">Platform Instance</DropdownMenuLabel>
+               <DropdownMenuSeparator className="bg-white/5" />
+               <DropdownMenuItem asChild><Link href="/settings">Identity Forge</Link></DropdownMenuItem>
+               {showAdminLink && <DropdownMenuItem asChild><Link href="/halogate-admin">The Forge (Admin)</Link></DropdownMenuItem>}
+               <DropdownMenuSeparator className="bg-white/5" />
+               <DropdownMenuItem onClick={() => logout()} className="text-destructive">Disconnect</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarFooter>
+      </Sidebar>
+
+      <GriotSideSheet open={griotOpen} onClose={() => setGriotOpen(false)} />
+    </>
   );
 }
+
