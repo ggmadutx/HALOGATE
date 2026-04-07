@@ -14,7 +14,7 @@ const GriotAdminPartners = lazy(() => import("@/pages/halogate-admin/HalogateAdm
 const GriotAdminHelpdesk = lazy(() => import("@/pages/halogate-admin/HalogateAdminHelpdesk"));
 const GriotAdminOperationsCenter = lazy(() => import("@/pages/halogate-admin/HalogateAdminOperationsCenter"));
 const OperationsCommandCenter = lazy(() => import("@/pages/halogate-admin/OperationsCommandCenter"));
-const CustomerHealthDashboard = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
+const CustomerHealthDashboard = lazy(() => import("@/pages/halogate-admin/CustomerHealthDashboard"));
 const BillingDashboard = lazy(() => import("@/pages/halogate-admin/BillingDashboard"));
 const OrganizationsManagement = lazy(() => import("@/pages/halogate-admin/OrganizationsManagement"));
 const StaffManagement = lazy(() => import("@/pages/halogate-admin/StaffManagement"));
@@ -22,14 +22,14 @@ const CacheMonitoringDashboard = lazy(() => import("@/pages/halogate-admin/Cache
 const AdminProfile = lazy(() => import("@/pages/halogate-admin/AdminProfile"));
 const AdminSettings = lazy(() => import("@/pages/halogate-admin/AdminSettings"));
 const GriotAdminAccessReviews = lazy(() => import("@/pages/halogate-admin/HalogateAdminAccessReviews"));
-const FrameworkManagement = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const InfrastructureMonitor = lazy(() => import("@/pages/halogate-admin/HalogateAdminOperationsCenter"));
+const FrameworkManagement = lazy(() => import("@/pages/halogate-admin/FrameworkManagement"));
+const InfrastructureMonitor = lazy(() => import("@/pages/halogate-admin/InfrastructureMonitor"));
 const AdminDiagramHub = lazy(() => import("@/pages/halogate-admin/AdminDiagramHub"));
-const QuestionnaireManagement = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const CustodyOversight = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
+const QuestionnaireManagement = lazy(() => import("@/pages/halogate-admin/QuestionnaireManagement"));
+const CustodyOversight = lazy(() => import("@/pages/halogate-admin/CustodyOversight"));
 const AdminDiagramEditor = lazy(() => import("@/pages/halogate-admin/AdminDiagramEditor"));
-const DemoAccessManagement = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const SanctionsScreening = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
+const DemoAccessManagement = lazy(() => import("@/pages/halogate-admin/DemoAccessManagement"));
+const SanctionsScreening = lazy(() => import("@/pages/halogate-admin/SanctionsScreening"));
 const AuthenticationAnalytics = lazy(() => import("@/pages/analytics/AuthenticationAnalytics"));
 const AdminDataTransfers = lazy(() => import("@/pages/admin/AdminDataTransfers"));
 const MandatoryRulesCheck = lazy(() => import("@/pages/admin/MandatoryRulesCheck"));
@@ -65,9 +65,9 @@ const StatementOfApplicability = lazy(() => import("@/pages/audit/StatementOfApp
 const RiskTreatmentPlan = lazy(() => import("@/pages/audit/RiskTreatmentPlan"));
 const GovernanceSignOff = lazy(() => import("@/pages/audit/GovernanceSignOff"));
 const ISOGapAnalysis = lazy(() => import("@/pages/compliance/ISOGapAnalysis"));
-const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const BitcoinAnchoringOversight = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
-const GlobalComplianceHub = lazy(() => import("@/pages/halogate-admin/HalogateAdminDashboard"));
+const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/AITrustGovernance"));
+const BitcoinAnchoringOversight = lazy(() => import("@/pages/halogate-admin/BitcoinAnchoringOversight"));
+const GlobalComplianceHub = lazy(() => import("@/pages/halogate-admin/GlobalComplianceHub"));
 
 export const adminRoutes: AdminRouteConfig[] = [
   { path: "/griot-admin/compliance-insights", component: GlobalComplianceHub, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.frameworks", access: "read" } },
