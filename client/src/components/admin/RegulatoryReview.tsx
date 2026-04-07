@@ -26,6 +26,13 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { RawRegulatoryIngestion } from "@shared/schema";
 import { format } from "date-fns";
 
+interface GriotSummary {
+  summary?: string;
+  impacted_modules?: string[];
+  griot_advice?: string;
+  probability?: number;
+}
+
 interface RegulatoryReviewProps {
   regulation: RawRegulatoryIngestion;
   onApproved?: () => void;
@@ -34,7 +41,7 @@ interface RegulatoryReviewProps {
 export function RegulatoryReview({ regulation, onApproved }: RegulatoryReviewProps) {
   const { toast } = useToast();
   const [isApproving, setIsApproving] = useState(false);
-  const summary = regulation.griotSummary as any;
+  const summary = regulation.griotSummary as GriotSummary | null;
   
   if (!summary) {
     return (

@@ -106,10 +106,10 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "dashboard", title: "Compliance Today", href: "/dashboard", icon: LayoutDashboard },
-  { id: "sovereign-data", title: "Sovereign Data", href: "/sovereign-data", icon: Database },
-  { id: "audit-ready", title: "Audit-Ready Hub", href: "/audit-ready-hub", icon: Shield },
-  { id: "market-intel", title: "Market Intelligence", href: "/market-intelligence", icon: Globe2 },
-  { id: "platform-ops", title: "Platform Ops", href: "/system-enterprise", icon: Activity },
+  { id: "sovereign-data", title: "Sovereign Data", href: "/sovereign", icon: Database },
+  { id: "audit-ready", title: "Audit-Ready Hub", href: "/audit", icon: Shield },
+  { id: "market-intel", title: "Market Intelligence", href: "/market", icon: Globe2 },
+  { id: "platform-ops", title: "Platform Ops", href: "/system", icon: Activity },
 ];
 
 const DOMESTIC_12_MODULES = new Set([

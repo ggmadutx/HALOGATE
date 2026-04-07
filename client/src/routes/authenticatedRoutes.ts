@@ -27,6 +27,7 @@ const Settings = lazy(() => import("@/pages/settings/Settings"));
 const Billing = lazy(() => import("@/pages/settings/Billing"));
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const IntegrationHub = lazy(() => import("@/pages/integrations/IntegrationHub"));
+const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
 
 /**
  * AUTHENTICATED ROUTES
@@ -73,8 +74,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/crypto-shredding", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/sovereign/inventory" },
 
   // Audit-Ready Workspace Redirects
-  { path: "/evidence-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/vault" },
-  { path: "/evidence-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/vault" },
+  { path: "/evidence-hub", component: EvidenceHub, category: "authenticated", requiresAuth: true },
+  { path: "/evidence-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub" },
   { path: "/assessment-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
   { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
   { path: "/enterprise-controls", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/risk-controls" },
@@ -91,8 +92,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/mica-dora-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mica-dora" },
   { path: "/mica-dora", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mica-dora" },
   { path: "/travel-rule", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/blockchain" },
-  { path: "/blockchain-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/blockchain" },
-  { path: "/audit-workspace-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/vault" },
+  { path: "/blockchain-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub" },
+  { path: "/audit-workspace-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub" },
 
   // TPRM Hub Redirects
   { path: "/vendor-management", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/tprm/vendors" },
