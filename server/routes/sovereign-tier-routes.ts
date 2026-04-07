@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db } from "../db";
+import { db, withTenantRLS } from "../db";
 import { incidentTemplates, documentVersions } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
@@ -19,10 +19,12 @@ router.get("/incident-templates", isAuthenticated, async (req, res) => {
   }
 
   try {
-    const templates = await db.select()
-      .from(incidentTemplates)
-      .where(eq(incidentTemplates.orgProfileId, orgProfileId))
-      .orderBy(desc(incidentTemplates.createdAt));
+    const templates = await withTenantRLS(orgProfileId, async (tx) => {
+      return await tx.select()
+        .from(incidentTemplates)
+        .where(eq(incidentTemplates.orgProfileId, orgProfileId))
+        .orderBy(desc(incidentTemplates.createdAt));
+    });
 
     res.json(templates);
   } catch (error) {
@@ -48,20 +50,23 @@ router.post("/incident-templates", isAuthenticated, requireRole("admin", "haloga
   }
 
   try {
-    const [newTemplate] = await db.insert(incidentTemplates).values({
-      orgProfileId,
-      name,
-      description,
-      classification,
-      defaultSeverity,
-      steps: steps ? JSON.stringify(steps) : null,
-    }).returning();
+    const newTemplate = await withTenantRLS(orgProfileId, async (tx) => {
+      const [inserted] = await tx.insert(incidentTemplates).values({
+        orgProfileId,
+        name,
+        description,
+        classification,
+        defaultSeverity,
+        steps: steps ? JSON.stringify(steps) : null,
+      }).returning();
+      return inserted;
+    });
 
     logger.info(`[Sovereign] Created new incident playbook for ${orgProfileId}: ${name}`);
     res.status(201).json(newTemplate);
   } catch (error) {
-    logger.error(`[Sovereign] Error creating template: ${(error as Error).message}`, { error });
-    res.status(500).json({ error: "Failed to create Sovereign incident template", details: (error as Error).message });
+    logger.error(`[Sovereign] Error creating template: ${(error as Error).message}`);
+    res.status(500).json({ error: "Failed to create Sovereign incident template" });
   }
 });
 

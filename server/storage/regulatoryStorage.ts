@@ -1335,16 +1335,16 @@ export async function getByokClientKeyByArn(keyArn: string): Promise<ByokClientK
   return key;
 }
 
-export async function getByokClientKeysByOrganization(organizationId: number): Promise<ByokClientKey[]> {
+export async function getByokClientKeysByOrganization(orgProfileId: string): Promise<ByokClientKey[]> {
   return await db.select().from(byokClientKeys)
-    .where(eq(byokClientKeys.organizationId, organizationId))
+    .where(eq(byokClientKeys.orgProfileId, orgProfileId))
     .orderBy(desc(byokClientKeys.registeredAt));
 }
 
-export async function getActiveByokKey(organizationId: number): Promise<ByokClientKey | undefined> {
+export async function getActiveByokKey(orgProfileId: string): Promise<ByokClientKey | undefined> {
   const [key] = await db.select().from(byokClientKeys)
     .where(and(
-      eq(byokClientKeys.organizationId, organizationId),
+      eq(byokClientKeys.orgProfileId, orgProfileId),
       eq(byokClientKeys.status, "active")
     ));
   return key;

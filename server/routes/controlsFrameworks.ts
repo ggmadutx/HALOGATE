@@ -5,6 +5,7 @@ import { db } from "../db";
 import multer from "multer";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { asyncHandler } from "../asyncHandler";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 function requireRole(...allowedRoles: string[]) {
   return async (req: Request, res: Response, next: Function) => {
@@ -80,7 +81,13 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     },
   });
 
-  app.post("/api/controls/import/csv", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "halogate_admin"), csvUpload.single("file"), asyncHandler(async (req: Request, res: Response) => {
+  app.post(
+    "/api/controls/import/csv",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Control CSV Import"),
+    requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "halogate_admin"),
+    csvUpload.single("file"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No CSV file uploaded" });
@@ -204,7 +211,12 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // PUT /api/controls/validation-config - Update validation configuration
-  app.put("/api/controls/validation-config", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.put(
+    "/api/controls/validation-config",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Update Validation Config"),
+    requireRole("admin", "halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
       const user = req.user as any;
@@ -229,7 +241,12 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   // ═══════════════════════════════════════════════════════════════════════════
 
   // POST /api/controls/mappings/:mappingId/review - Submit expert review
-  app.post("/api/controls/mappings/:mappingId/review", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.post(
+    "/api/controls/mappings/:mappingId/review",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Submit Expert Review"),
+    requireRole("admin", "compliance_officer", "dpo", "halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
       const { mappingId } = req.params;
@@ -309,7 +326,12 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // POST /api/experts/credentials - Add expert credential
-  app.post("/api/experts/credentials", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.post(
+    "/api/experts/credentials",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Add Expert Credential"),
+    requireRole("admin", "compliance_officer", "dpo", "halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
       const user = req.user as any;
@@ -410,7 +432,12 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // POST /api/frameworks/seed - Seed initial framework versions (admin only)
-  app.post("/api/frameworks/seed", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.post(
+    "/api/frameworks/seed",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Seed Framework Versions"),
+    requireRole("admin", "halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");
 
@@ -426,7 +453,12 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // PUT /api/frameworks/:frameworkCode/license - Update license status
-  app.put("/api/frameworks/:frameworkCode/license", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.put(
+    "/api/frameworks/:frameworkCode/license",
+    isAuthenticated,
+    burnInTelemetryService.sovereignLockMiddleware("Update License Status"),
+    requireRole("admin", "halogate_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");
       const { frameworkCode } = req.params;

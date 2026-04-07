@@ -7,7 +7,7 @@ import { eq, sql } from "drizzle-orm";
 
 describe("Sovereign Tier API Integration", () => {
   let app: any;
-  let testOrgId = "1";
+  let testOrgId = "sovereign-test-org-" + Math.random().toString(36).substring(7);
   const testCsrfToken = "test-csrf-token-for-integration-tests";
 
   beforeEach(async () => {
@@ -15,9 +15,9 @@ describe("Sovereign Tier API Integration", () => {
     
     // Ensure test organization exists for foreign key constraints
     await db.execute(sql`
-      INSERT INTO org_profiles (id, name, industry, size)
-      VALUES (${testOrgId}, 'Test Sovereign Org', 'Technology', 'enterprise')
-      ON CONFLICT (id) DO NOTHING
+      INSERT INTO org_profiles (id, name, industry, size, org_slug)
+      VALUES (${testOrgId}, 'Test Sovereign Org', 'Technology', 'enterprise', ${'slug-' + testOrgId})
+      ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
     `);
 
     // Clear test data for this org
@@ -26,7 +26,7 @@ describe("Sovereign Tier API Integration", () => {
 
 
   describe("Incident Playbooks", () => {
-    it.skip("should allow creating and listing incident templates within an org", async () => {
+    it("should allow creating and listing incident templates within an org", async () => {
       const newTemplate = {
         name: "Sovereign Ransomware Protocol",
         description: "Specialized response for Sovereign Tier assets",

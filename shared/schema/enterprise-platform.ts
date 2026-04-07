@@ -25,6 +25,7 @@ import { accessReviewCampaignStatusEnum, accessReviewDecisionEnum, activityEvent
 import { resellerPartners } from './partner';
 import { aiContentFeedback, aiPromptTemplates } from './regulatory';
 import { orgProfiles } from './enterprise-org';
+import { thirdPartyVendors, vendorQuestionnaires } from './enterprise-compliance';
 
 
 // ============================================================================
@@ -586,6 +587,7 @@ export const billingAccounts = pgTable("billing_accounts", {
   stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
   stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
   stripeSubscriptionStatus: varchar("stripe_subscription_status", { length: 50 }),
+  enclaveLocation: varchar("enclave_location", { length: 50 }).default("DALLAS"), // DALLAS, LAGOS, LONDON
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -602,6 +604,67 @@ export const insertBillingAccountSchema = createInsertSchema(billingAccounts).om
 });
 export type InsertBillingAccount = z.infer<typeof insertBillingAccountSchema>;
 export type BillingAccount = typeof billingAccounts.$inferSelect;
+
+
+// ============================================================================
+// DARK FORGE BURN-IN - Sovereign Recording Infrastructure
+// ============================================================================
+
+export const burnInTelemetry = pgTable("burn_in_telemetry", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  
+  // Telemetry Type
+  type: varchar("type", { length: 50 }).notNull(), // 'logic_trace', 'security_pulse', 'latency_drift'
+  event: varchar("event", { length: 255 }).notNull(), // 'MICA_GAP_ANALYSIS', 'RLS_BYPASS_ATTEMPT', etc.
+  
+  // High-fidelity metadata
+  metadata: jsonb("metadata").notNull(), // The full reasoning trace or security details
+  
+  // Performance metrics
+  latencyMs: integer("latency_ms"),
+  
+  timestamp: timestamp("timestamp").defaultNow(),
+}, (table) => ({
+  orgProfileIdx: index("burn_in_telemetry_org_idx").on(table.orgProfileId),
+  typeIdx: index("burn_in_telemetry_type_idx").on(table.type),
+  eventIdx: index("burn_in_telemetry_event_idx").on(table.event),
+  timestampIdx: index("burn_in_telemetry_timestamp_idx").on(table.timestamp),
+}));
+
+export const burnInState = pgTable("burn_in_state", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  
+  isActive: boolean("is_active").default(false).notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time").notNull(),
+  
+  // Sovereign Affirmation lock status
+  lockStatus: varchar("lock_status", { length: 50 }).default("enforced"), // 'enforced', 'bypassed'
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdx: index("burn_in_state_org_idx").on(table.orgProfileId),
+  isActiveIdx: index("burn_in_state_is_active_idx").on(table.isActive),
+}));
+
+export const insertBurnInTelemetrySchema = createInsertSchema(burnInTelemetry).omit({
+  id: true,
+  timestamp: true,
+});
+export type InsertBurnInTelemetry = z.infer<typeof insertBurnInTelemetrySchema>;
+export type BurnInTelemetry = typeof burnInTelemetry.$inferSelect;
+
+export const insertBurnInStateSchema = createInsertSchema(burnInState).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertBurnInState = z.infer<typeof insertBurnInStateSchema>;
+export type BurnInState = typeof burnInState.$inferSelect;
+
 
 // Invoices - Professional invoice records
 
@@ -5389,52 +5452,8 @@ export const documentVersions = pgTable("document_versions", {
 export type DocumentVersion = typeof documentVersions.$inferSelect;
 export const insertDocumentVersionSchema = createInsertSchema(documentVersions).omit({ id: true, createdAt: true });
 
-/**
- * TPRM (Third-Party Risk Management)
- */
-
-// Third-Party Vendors Registry
-export const thirdPartyVendors = pgTable("third_party_vendors", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  
-  vendorName: varchar("vendor_name").notNull(),
-  category: tpVendorCategoryEnum("category").notNull(),
-  riskLevel: tpVendorRiskLevelEnum("risk_level").default("medium"),
-  status: tpVendorStatusEnum("status").default("active"),
-  
-  contractStartDate: timestamp("contract_start_date"),
-  contractEndDate: timestamp("contract_end_date"),
-  dataProcessingAgreement: boolean("data_processing_agreement").default(false),
-  
-  privacyContact: varchar("privacy_contact"),
-  website: varchar("website"),
-  description: text("description"),
-  
-  riskScore: integer("risk_score"), // 1-100
-  headquartersCountry: varchar("headquarters_country"),
-  dataProcessingLocations: text("data_processing_locations").array(),
-  transferMechanism: varchar("transfer_mechanism"),
-  vendorType: varchar("vendor_type"), // processor, provider
-  dataTypesProcessed: text("data_types_processed").array(),
-  processingPurposes: text("processing_purposes").array(),
-  dataVolume: varchar("data_volume"),
-  certifications: text("certifications").array(),
-  lastAuditDate: timestamp("last_audit_date"),
-  onboardedAt: timestamp("onboarded_at"),
-  slaUptimePercentage: varchar("sla_uptime_percentage"),
-  contractValue: varchar("contract_value"),
-  terminatedAt: timestamp("terminated_at"),
-  terminationReason: text("termination_reason"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  orgProfileIdIdx: index("tp_vendors_org_idx").on(table.orgProfileId),
-  statusIdx: index("tp_vendors_status_idx").on(table.status),
-}));
-
-export type ThirdPartyVendor = typeof thirdPartyVendors.$inferSelect;
-export const insertThirdPartyVendorSchema = createInsertSchema(thirdPartyVendors).omit({ id: true, createdAt: true, updatedAt: true });
+// TPRM (Third-Party Risk Management)
+// Note: thirdPartyVendors and its schemas are imported from enterprise-compliance.ts
 
 // Vendor Risk Assessments
 export const vendorAssessments = pgTable("vendor_assessments", {
@@ -5477,39 +5496,28 @@ export type VendorAssessment = typeof vendorAssessments.$inferSelect;
 export const insertVendorAssessmentSchema = createInsertSchema(vendorAssessments).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Vendor Questionnaires
-export const vendorQuestionnaires = pgTable("vendor_questionnaires", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  vendorId: varchar("vendor_id").references(() => thirdPartyVendors.id, { onDelete: "cascade" }).notNull(),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+// Note: vendorQuestionnaires and its schemas are imported from enterprise-compliance.ts
 
-  templateName: varchar("template_name").notNull(),
-  
-  questions: jsonb("questions").$type<{
-    id: string;
-    question: string;
-    category: string;
-    required: boolean;
-  }[]>().default([]),
-  
-  responses: jsonb("responses").$type<{
-    questionId: string;
-    answer: string;
-    notes?: string;
-    attachments?: string[];
-  }[]>().default([]),
-  
-  status: vendorQuestionnaireStatusEnum("status").default("sent"),
-  sentDate: timestamp("sent_date").defaultNow(),
-  completedDate: timestamp("completed_date"),
-  
+
+
+// ============================================================================
+// Sovereign Passport - Audit Enclave & Ephemeral Access
+// ============================================================================
+
+export const auditEnclaves = pgTable("audit_enclaves", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  passportToken: varchar("passport_token").notNull().unique(), // Ephemeral token
+  auditorName: varchar("auditor_name"), // e.g., "EY", "Deloitte"
+  scope: text("scope"), // e.g., "SOC2", "MiCA"
+  expiresAt: timestamp("expires_at").notNull(),
+  lastAccessedAt: timestamp("last_accessed_at"),
   createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("vendor_quest_org_idx").on(table.orgProfileId),
-  vendorIdIdx: index("vendor_quest_vendor_idx").on(table.vendorId),
+  orgProfileIdIdx: index("audit_enclave_org_idx").on(table.orgProfileId),
+  tokenIdx: index("audit_enclave_token_idx").on(table.passportToken),
 }));
 
-export type VendorQuestionnaire = typeof vendorQuestionnaires.$inferSelect;
-export const insertVendorQuestionnaireSchema = createInsertSchema(vendorQuestionnaires).omit({ id: true, createdAt: true, updatedAt: true });
-
-
+export const insertAuditEnclaveSchema = createInsertSchema(auditEnclaves).omit({ id: true, createdAt: true });
+export type AuditEnclave = typeof auditEnclaves.$inferSelect;
+export type InsertAuditEnclave = z.infer<typeof insertAuditEnclaveSchema>;

@@ -6,6 +6,9 @@ import { eq, and, desc, asc } from "drizzle-orm";
 import { z } from "zod";
 import { asyncHandler } from "../asyncHandler";
 import { executeAICallWithResilience } from "../ai/aiServiceResilience";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
+import { complianceControls } from "@shared/schema";
+import { sql } from "drizzle-orm";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1),
@@ -253,6 +256,21 @@ export function registerAiAssistantRoutes(app: Express): void {
       role: "assistant",
       content: responseContent,
     }).returning();
+
+    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording
+    await burnInTelemetryService.logEvent({
+      orgProfileId,
+      type: 'logic_trace',
+      event: `Griot Chat Reasoning: Conversation ${conversationId}`,
+      metadata: {
+        conversationId,
+        userMessage: validated.message,
+        gapContext,
+        aiResponse: responseContent,
+        impactedGaps: existingGaps.map(g => ({ name: g.name, framework: g.framework })),
+        logicModule: "ai-assistant-router"
+      }
+    });
 
     res.json({
       conversationId,

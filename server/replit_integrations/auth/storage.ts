@@ -24,6 +24,13 @@ class AuthStorage implements IAuthStorage {
   async upsertUser(userData: UpsertUser): Promise<any> {
     const now = new Date();
     
+    // Platform Owner & Testing Account logic
+    const platformOwners = (process.env.PLATFORM_OWNER_EMAILS || "").split(",").map(e => e.trim().toLowerCase());
+    const isPlatformOwner = userData.email && platformOwners.includes(userData.email.toLowerCase());
+    const isTestAccount = userData.email && userData.email.toLowerCase() === (process.env.TEST_USER_EMAIL || "test@halogate.com").toLowerCase();
+    
+    const assignedRole = (isPlatformOwner || isTestAccount) ? "halogate_admin" : "admin";
+    
     // Helper to get user with profile
     const getUserWithProfile = async (id: string) => {
       return db.query.users.findFirst({
@@ -50,6 +57,8 @@ class AuthStorage implements IAuthStorage {
             profileImageUrl: userData.profileImageUrl,
             lastLoginAt: now,
             updatedAt: now,
+            role: assignedRole, // Ensure role matches current platform ownership status
+            status: isPlatformOwner ? 'active' : existingByEmail.status, // Prevent deactivation of owners
           })
           .where(eq(users.email, userData.email));
         
@@ -74,6 +83,8 @@ class AuthStorage implements IAuthStorage {
             email: userData.email,
             lastLoginAt: now,
             updatedAt: now,
+            role: assignedRole,
+            status: isPlatformOwner ? 'active' : existingById.status,
           })
           .where(eq(users.id, userData.id));
         
@@ -87,6 +98,7 @@ class AuthStorage implements IAuthStorage {
       .values({
         ...userData,
         status: 'active',
+        role: assignedRole,
         lastLoginAt: now,
       })
       .returning();
@@ -115,7 +127,7 @@ class AuthStorage implements IAuthStorage {
         .update(users)
         .set({
           orgProfileId: newOrg.id,
-          role: "admin",
+          role: assignedRole,
           updatedAt: now,
         })
         .where(eq(users.id, user.id));

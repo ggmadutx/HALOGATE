@@ -89,6 +89,7 @@ import { registerChaosEngineeringRoutes } from "./routes/chaosEngineering";
 import { registerAutomationGapResolutionRoutes } from "./routes/automationGapResolution";
 import { registerAutomationImpactRoutes } from "./routes/automationImpactRoutes";
 import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
+import { registerBurnInRoutes } from "./routes/burnInRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
@@ -750,7 +751,7 @@ export async function registerRoutes(
   // Public routes (before auth)
   app.use("/api/partner/revenue", partnerRevenueRoutes);
 
-  if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+  if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true") {
     logger.warn("[Auth] DEV_AUTH_BYPASS enabled — standard authentication disabled");
     
     // Global bypass middleware for /api routes
@@ -1606,6 +1607,7 @@ export async function registerRoutes(
   registerAutomationGapResolutionRoutes(app);
   registerAutomationImpactRoutes(app);
   registerPartnerActionRoutes(app);
+  registerBurnInRoutes(app);
   registerAdminQuickActionsRoutes(app);
   
   logger.info("[Routes] Registering Public API routes (async)");
@@ -2165,14 +2167,7 @@ export async function registerRoutes(
 
 
 
-  seedCarfDataOnStartup().catch(err => logger.error("Error seeding CARF data:", err));
-  seedAccessReviewDataOnStartup().catch(err => logger.error("Error seeding access review data:", err));
-  seedDoraCompletionData().catch(err => logger.error("Error seeding DORA completion data:", err));
-  seedClientOnboardingDataOnStartup().catch(err => logger.error("Error seeding client onboarding data:", err));
-  seedAdminDiagramsOnStartup().catch(err => logger.error("Error seeding admin diagrams:", err));
-  seedRegulatoryUpdatesOnStartup().catch(err => logger.error("Error seeding regulatory updates:", err));
-  seedCustomerExperienceData().catch(err => logger.error("Error seeding customer experience data:", err));
-  seedHelpCenterData().catch(err => logger.error("Error seeding help center data:", err));
+  // Seeding tasks are now managed via SeedOrchestrator in server/index.ts
 
   // Seed Merkle trees and proofs from existing blockchain anchors
   import('./services/merkleTreeService.js').then(({ merkleTreeService }) => {

@@ -15,6 +15,7 @@ import { generateInvoicePDF } from "../documents/invoiceGenerator";
 import { addDays, startOfMonth, endOfMonth, format } from "date-fns";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
+import { StripeService } from "./stripe";
 
 // TRADITIONAL TRACK - Standard Compliance
 // Annual-only contracts. Monthly figures are for installment billing only.
@@ -116,22 +117,30 @@ const COUNTRY_TAX_RATES: Record<string, number> = {
   "Japan": 0.10,       // Consumption tax
 };
 
-function getTaxRate(state?: string | null, country?: string | null, taxExempt?: boolean | null): number {
-  // Tax-exempt customers pay no tax
+// STRIPE TAX INTEGRATION (Phase 7)
+// Automatically calculate tax via Stripe Tax API for Sovereign Enclave customers
+async function calculateStripeTax(
+  amount: number, 
+  currency: string, 
+  location: string | null | undefined, 
+  taxExempt: boolean | null | undefined
+): Promise<number> {
   if (taxExempt) return 0;
-  
-  // For US customers, check state-specific SaaS tax rates
-  if (country === "United States" && state && US_STATE_TAX_RATES[state]) {
-    return US_STATE_TAX_RATES[state];
+  if (!location || location === "NONE") return 0;
+
+  try {
+    const calculation = await StripeService.calculateTax({
+      amount: Math.round(amount * 100), // Stripe expects cents
+      currency: currency.toLowerCase(),
+      location: location as any,
+    });
+
+    // Stripe Tax returns amount in cents
+    return (calculation as any).tax_amount / 100;
+  } catch (error: any) {
+    logger.error("[Billing] Stripe Tax calculation failed, falling back to manual rates", { error: error.message });
+    return -1; // Indicator to use fallback
   }
-  
-  // For international customers, use country VAT rates
-  if (country && COUNTRY_TAX_RATES[country]) {
-    return COUNTRY_TAX_RATES[country];
-  }
-  
-  // Default: no tax (most B2B SaaS jurisdictions)
-  return 0;
 }
 
 function generateInvoiceNumber(): string {
@@ -223,8 +232,30 @@ export async function createSubscriptionInvoice(
   }
 
   const subtotal = lineItemsToCreate.reduce((sum, item) => sum + parseFloat(item.amount), 0);
-  const taxRate = getTaxRate(billingAccount.billingState, billingAccount.billingCountry, billingAccount.taxExempt);
-  const taxAmount = subtotal * taxRate;
+  
+  // Modernized Tax Calculation (Phase 7): Use Stripe Tax for Enclave/Sovereign customers
+  let taxAmount = 0;
+  if (billingAccount.enclaveLocation && billingAccount.enclaveLocation !== "NONE") {
+    const stripeTax = await calculateStripeTax(
+      subtotal, 
+      "usd", 
+      billingAccount.enclaveLocation, 
+      billingAccount.taxExempt
+    );
+    
+    if (stripeTax !== -1) {
+      taxAmount = stripeTax;
+      logger.info(`[Billing] Stripe Tax calculated: $${taxAmount.toFixed(2)} for ${billingAccount.enclaveLocation}`);
+    } else {
+      // Fallback to manual if Stripe fails
+      const taxRate = getTaxRate(billingAccount.billingState, billingAccount.billingCountry, billingAccount.taxExempt);
+      taxAmount = subtotal * taxRate;
+    }
+  } else {
+    const taxRate = getTaxRate(billingAccount.billingState, billingAccount.billingCountry, billingAccount.taxExempt);
+    taxAmount = subtotal * taxRate;
+  }
+
   const total = subtotal + taxAmount;
 
   const [invoice] = await db
@@ -773,6 +804,16 @@ export async function processPaymentReminders(): Promise<{
 export async function runBillingAutomation(): Promise<void> {
   logger.info("[Billing] Running billing automation cycle...");
   
+  // Phase 7: Ensure Stripe Tax is activated
+  try {
+    const isTaxActive = await StripeService.confirmTaxActivation();
+    if (!isTaxActive) {
+      logger.warn("[Billing] WARNING: Stripe Tax is not active. Automated global compliance may be degraded.");
+    }
+  } catch (err) {
+    logger.debug("[Billing] Stripe Tax activation check skipped during automation.");
+  }
+
   let overdueCount = 0;
   let reminders = { processed: 0 };
   
@@ -1353,4 +1394,67 @@ export async function addSeatOveragesToInvoice(
   };
 }
 
+/**
+ * Gets a billing account for an organization.
+ * 
+ * @param orgProfileId - The organization profile ID
+ * @returns The billing account or undefined if not found
+ */
+export async function getBillingAccount(orgProfileId: string): Promise<BillingAccount | undefined> {
+  const [account] = await db
+    .select()
+    .from(billingAccounts)
+    .where(eq(billingAccounts.orgProfileId, orgProfileId))
+    .limit(1);
+  return account;
+}
+
+/**
+ * Updates a billing account for an organization.
+ * Maintains RLS-compliance by using the orgProfileId for scoping.
+ * 
+ * @param orgProfileId - The organization profile ID
+ * @param data - The billing account data to update
+ * @returns The updated billing account
+ */
+export async function updateBillingAccount(
+  orgProfileId: string,
+  data: Partial<BillingAccount>
+): Promise<BillingAccount> {
+  const [existing] = await db
+    .select()
+    .from(billingAccounts)
+    .where(eq(billingAccounts.orgProfileId, orgProfileId))
+    .limit(1);
+
+  if (!existing) {
+    // If it doesn't exist, create it (idempotent)
+    const { billingAccount } = await StripeService.createBillingAccountForOrg(orgProfileId, "diy");
+    const [updated] = await db
+      .update(billingAccounts)
+      .set({
+        ...data,
+        updatedAt: new Date(),
+      })
+      .where(eq(billingAccounts.id, billingAccount.id))
+      .returning();
+    
+    logger.info(`[Billing] Created and updated billing account for org ${orgProfileId}`);
+    return updated;
+  }
+
+  const [updated] = await db
+    .update(billingAccounts)
+    .set({
+      ...data,
+      updatedAt: new Date(),
+    })
+    .where(eq(billingAccounts.id, existing.id))
+    .returning();
+
+  logger.info(`[Billing] Updated billing account ${updated.id} for org ${orgProfileId}`);
+  return updated;
+}
+
 logger.info("[BillingService] Invoice-based billing service initialized");
+

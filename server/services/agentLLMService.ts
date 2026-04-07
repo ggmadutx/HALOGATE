@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "../logger";
 import { modelArmorService } from "./modelArmorService";
+import { burnInTelemetryService } from "./burnInTelemetryService";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
@@ -117,6 +118,7 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
 export interface AnalysisRequest {
   agentType: AgentAnalysisType;
   findings: Record<string, unknown>[];
+  orgProfileId: string;
   orgContext?: string;
 }
 
@@ -203,6 +205,22 @@ export async function analyzeRegulatoryContent(
 
     const result = JSON.parse(jsonMatch[0]);
     
+    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording
+    await burnInTelemetryService.logEvent({
+      orgProfileId: "system", // Regulatory analysis is a system-level autonomous action
+      type: 'logic_trace',
+      event: `Griot Regulatory Analysis: ${sourceName}`,
+      metadata: {
+        source: sourceName,
+        isDraft,
+        driftScore: result.drift_score,
+        griotAdvice: result.griot_advice,
+        affectedModules: result.affected_modules,
+        reasoningChain: result.summary,
+        model: MODEL
+      }
+    });
+
     analysisCache.set(cacheKey, {
       result: JSON.stringify(result),
       expiresAt: Date.now() + CACHE_TTL_MS,
@@ -322,6 +340,19 @@ Return ONLY the JSON array, no other text.`;
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
 
+    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording for General Findings
+    await burnInTelemetryService.logEvent({
+      orgProfileId: request.orgProfileId,
+      type: 'logic_trace',
+      event: `Griot Analysis: ${request.agentType}`,
+      metadata: {
+        agentType: request.agentType,
+        findingsCount: request.findings.length,
+        griotAdvice: enrichedFindings[0]?.analysis?.slice(0, 200) + "...",
+        model: MODEL
+      }
+    });
+
     usageStats.llmCalls++;
     logger.info(`[AgentLLM] LLM analysis complete for ${request.agentType}: ${enrichedFindings.length} findings enriched`);
     return { enrichedFindings, fromCache: false, llmUsed: true };
@@ -329,6 +360,19 @@ Return ONLY the JSON array, no other text.`;
     usageStats.fallbacks++;
     const msg = error instanceof Error ? error.message : "Unknown error";
     logger.error(`[AgentLLM] LLM analysis failed for ${request.agentType}: ${msg}`);
+
+    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording for Analysis Failures
+    await burnInTelemetryService.logEvent({
+      orgProfileId: request.orgProfileId,
+      type: 'logic_trace',
+      event: `Griot Analysis Failure: ${request.agentType}`,
+      metadata: {
+        agentType: request.agentType,
+        error: msg,
+        status: "fallback_invoked"
+      }
+    });
+
     return buildFallback(request.findings);
   }
 }

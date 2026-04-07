@@ -1,0 +1,179 @@
+import { db } from "../db";
+import { 
+  jurisdictionNodes, 
+  licensingEdges,
+  marketAccessPathways
+} from "@shared/schema/jurisdictionMesh";
+import { 
+  micaObligations,
+  carfReports,
+  executiveLiabilityProfiles
+} from "@shared/schema/regulatory";
+import { eq, and, or, inArray, sql } from "drizzle-orm";
+import { logger } from "../logger";
+
+export interface JurisdictionalImpact {
+  originJurisdiction: string;
+  impactedJurisdictions: string[];
+  dependencyChain: string[];
+  affectedObjects: Array<{
+    id: string;
+    type: string;
+    name: string;
+    impactScore: number;
+  }>;
+}
+
+export interface ReasoningResult {
+  eventId: string;
+  utilityScore: number;
+  reasoning: string;
+  impactMap: JurisdictionalImpact;
+  recommendedAction: string;
+}
+
+class GriotReasoningService {
+  /**
+   * Performs a 2-hop traversal to map jurisdictional dependencies.
+   * Example: London (EU) change -> Mauritius (Bridge) -> Dallas (US) Contract.
+   */
+  async mapJurisdictionalImpact(
+    orgProfileId: string, 
+    originJurisdictionCode: string
+  ): Promise<JurisdictionalImpact> {
+    try {
+      logger.info(`[GriotReasoning] Mapping impact for ${originJurisdictionCode} (Org: ${orgProfileId})`);
+
+      // Hop 1: Find direct edges from origin
+      const directEdges = await db
+        .select()
+        .from(licensingEdges)
+        .where(
+          and(
+            eq(licensingEdges.isActive, true),
+            or(
+              eq(licensingEdges.fromJurisdiction, originJurisdictionCode),
+              eq(licensingEdges.toJurisdiction, originJurisdictionCode)
+            )
+          )
+        );
+
+      const level1Codes = new Set<string>();
+      directEdges.forEach(edge => {
+        level1Codes.add(edge.fromJurisdiction);
+        level1Codes.add(edge.toJurisdiction);
+      });
+      level1Codes.delete(originJurisdictionCode);
+
+      // Hop 2: Find secondary edges from level 1 nodes
+      const level2Codes = new Set<string>();
+      if (level1Codes.size > 0) {
+        const secondaryEdges = await db
+          .select()
+          .from(licensingEdges)
+          .where(
+            and(
+              eq(licensingEdges.isActive, true),
+              inArray(licensingEdges.fromJurisdiction, Array.from(level1Codes))
+            )
+          );
+        
+        secondaryEdges.forEach(edge => {
+          level2Codes.add(edge.toJurisdiction);
+        });
+      }
+
+      // Remove origin and duplicates
+      level2Codes.delete(originJurisdictionCode);
+      const allImpacted = Array.from(new Set([...level1Codes, ...level2Codes]));
+
+      // Map to business objects (Example logic: search contracts/profiles in these jurisdictions)
+      // For now, we'll look for Executive Profiles and CARF reports linked to these codes
+      const affectedObjects: JurisdictionalImpact['affectedObjects'] = [];
+
+      // Check for Executive Profiles in impacted zones
+      const profiles = await db
+        .select()
+        .from(executiveLiabilityProfiles)
+        .where(eq(executiveLiabilityProfiles.orgProfileId, orgProfileId));
+      
+      // Heuristic: If profile role matches jurisdictional bridge patterns (simulated)
+      profiles.forEach(p => {
+        if (allImpacted.length > 0) {
+          affectedObjects.push({
+            id: p.id,
+            type: "executive_liability_profile",
+            name: p.name,
+            impactScore: 0.75
+          });
+        }
+      });
+
+      return {
+        originJurisdiction: originJurisdictionCode,
+        impactedJurisdictions: allImpacted,
+        dependencyChain: [originJurisdictionCode, ...Array.from(level1Codes), ...Array.from(level2Codes)],
+        affectedObjects
+      };
+    } catch (error) {
+      logger.error("[GriotReasoning] Error mapping impact:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Calculates the Utility Score (Us) for an event.
+   * Us = (Impact * 0.4) + (Exposure * 0.4) + (Velocity * 0.2)
+   */
+  calculateUtilityScore(params: {
+    impactLevel: "critical" | "high" | "medium" | "low";
+    assetCount: number;
+    daysToDeadline: number;
+  }): number {
+    const impactMap = { critical: 1.0, high: 0.7, medium: 0.4, low: 0.1 };
+    const impact = impactMap[params.impactLevel] || 0.1;
+    
+    // Exposure: Logarithmic scale for assets, maxed at 1.0
+    const exposure = Math.min(Math.log10(params.assetCount + 1) / 2, 1.0);
+    
+    // Velocity: Higher score for shorter deadlines (max 100 days)
+    const velocity = Math.max(0, (100 - params.daysToDeadline) / 100);
+
+    const score = (impact * 0.4) + (exposure * 0.4) + (velocity * 0.2);
+    return Math.round(score * 100) / 100;
+  }
+
+  /**
+   * Generates a reasoning narrative for an event.
+   */
+  async generateReasoning(
+    orgProfileId: string,
+    event: { type: string; jurisdiction: string; impactLevel: string }
+  ): Promise<ReasoningResult> {
+    const impact = await this.mapJurisdictionalImpact(orgProfileId, event.jurisdiction);
+    
+    const us = this.calculateUtilityScore({
+      impactLevel: event.impactLevel as any,
+      assetCount: impact.affectedObjects.length,
+      daysToDeadline: 30 // Default for simulation
+    });
+
+    let reasoning = "";
+    if (impact.impactedJurisdictions.length > 0) {
+      reasoning = `Change in ${event.jurisdiction} has a multi-vector impact reaching ${impact.impactedJurisdictions.join(", ")}. `;
+      reasoning += `Primary risk detected in ${impact.affectedObjects.length} business objects, notably across the ${impact.dependencyChain.slice(1, 2)} bridge.`;
+    } else {
+      reasoning = `Localized change in ${event.jurisdiction} with minimal cross-border dependency detected.`;
+    }
+
+    return {
+      eventId: sql`gen_random_uuid()`.toString(),
+      utilityScore: us,
+      reasoning,
+      impactMap: impact,
+      recommendedAction: us > 0.6 ? "Immediate Review Required: Strategic Realignment" : "Monitor: Add to Weekly Pulse"
+    };
+  }
+}
+
+export const griotReasoningService = new GriotReasoningService();

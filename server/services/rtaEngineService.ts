@@ -1,6 +1,7 @@
 import { db, withTenantRLS } from "../db";
 import { securityIncidents } from "@shared/schema";
 import { secretsVaultService } from "./secretsVaultService";
+import { burnInTelemetryService } from "./burnInTelemetryService";
 import { logger } from "../logger";
 import { sql, eq, count } from "drizzle-orm";
 import { evidenceVault } from "@shared/schema/evidence";
@@ -33,6 +34,15 @@ class RtaEngineService {
     const score = (passedCount / results.length) * 100;
 
     logger.info(`[RTA] Simulation complete. Security Score: ${score}%`);
+
+    // DARK FORGE BURN-IN: Record Security Pulse
+    // Using a 'global' scope for the autonomous chaos unless targeted
+    await burnInTelemetryService.logEvent({
+      orgProfileId: "system", // Autonomous agents run on system scope
+      type: "security_pulse",
+      event: "RTA_CHAOS_SIMULATION",
+      metadata: { score, tests: results },
+    });
 
     return { score, tests: results };
   }

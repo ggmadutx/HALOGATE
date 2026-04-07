@@ -68,6 +68,7 @@ const ISOGapAnalysis = lazy(() => import("@/pages/compliance/ISOGapAnalysis"));
 const AITrustGovernance = lazy(() => import("@/pages/halogate-admin/AITrustGovernance"));
 const BitcoinAnchoringOversight = lazy(() => import("@/pages/halogate-admin/BitcoinAnchoringOversight"));
 const GlobalComplianceHub = lazy(() => import("@/pages/halogate-admin/GlobalComplianceHub"));
+const BurnInHUD = lazy(() => import("@/pages/admin/BurnInHUD"));
 
 export const adminRoutes: AdminRouteConfig[] = [
   { path: "/griot-admin/compliance-insights", component: GlobalComplianceHub, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "compliance.frameworks", access: "read" } },
@@ -133,5 +134,6 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/griot-admin/ai-trust-governance", component: AITrustGovernance, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "engineering.monitoring", access: "read" } },
   { path: "/griot-admin/bitcoin-anchoring", component: BitcoinAnchoringOversight, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "blockchain.monitoring", access: "read" } },
   { path: "/griot-admin/regulatory-ingestion", component: lazy(() => import("@/pages/griot-admin/RegulatoryIngestionDashboard")), category: "admin", requiresAuth: true, requiredPermission: { sectionId: "privacy.oversight", access: "full" } },
+  { path: "/halogate-admin/burn-in", component: BurnInHUD, category: "admin", requiresAuth: true },
   { path: "/griot-admin", component: GriotAdminDashboard, category: "admin", requiresAuth: true },
 ];

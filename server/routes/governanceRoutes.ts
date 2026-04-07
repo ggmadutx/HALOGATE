@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { governanceService } from "../services/governanceService";
 import { z } from "zod";
-import { validateBody } from "../middleware/security";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 const router = Router();
 
@@ -16,9 +16,15 @@ const authorizePolicySchema = z.object({
   versionId: z.string().uuid(),
 });
 
-router.post("/authorize-policy", async (req: any, res) => {
+router.post(
+  "/authorize-policy",
+  burnInTelemetryService.sovereignLockMiddleware("Authorize Policy"),
+  async (req: any, res) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
     const { versionId } = authorizePolicySchema.parse(req.body);
     const userId = req.user?.id || req.user?.claims?.sub;
 
@@ -31,7 +37,7 @@ router.post("/authorize-policy", async (req: any, res) => {
       userAgent: req.headers["user-agent"] || "unknown",
     };
 
-    logger.info(`[GovernanceRoute] Authorize attempt: version ${versionId} by user ${userId}`);
+    logger.info(`[GovernanceRoute] Authorize attempt: version ${versionId} by user ${userId} for org ${orgProfileId}`);
 
     const result = await governanceService.authorizePolicy(
       orgProfileId,
@@ -51,9 +57,15 @@ const batchAuthorizeSchema = z.object({
   versionIds: z.array(z.string().uuid()),
 });
 
-router.post("/batch-authorize", async (req: any, res) => {
+router.post(
+  "/batch-authorize",
+  burnInTelemetryService.sovereignLockMiddleware("Batch Authorize"),
+  async (req: any, res) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
     const { versionIds } = batchAuthorizeSchema.parse(req.body);
     const userId = req.user?.id || req.user?.claims?.sub;
 
@@ -83,6 +95,9 @@ router.post("/batch-authorize", async (req: any, res) => {
 router.post("/generate-audit-pack", async (req: any, res) => {
   try {
     const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
     const userId = req.user?.id || req.user?.claims?.sub;
 
     if (!userId) {

@@ -275,6 +275,7 @@ async function evaluateBreachSentinel(config: Record<string, any>, agentId: stri
       details: ind.details,
     })),
     orgContext: orgProfileId ? `Organization ${orgProfileId}` : undefined,
+    orgProfileId: orgProfileId || undefined,
   });
 
   for (let i = 0; i < selectedIndicators.length; i++) {
@@ -453,6 +454,7 @@ async function evaluateRiskAssessment(config: Record<string, any>, agentId: stri
       impactArea: gap.impactArea,
     })),
     orgContext: orgProfileId ? `Organization ${orgProfileId}` : undefined,
+    orgProfileId: orgProfileId || undefined,
   });
 
   for (let i = 0; i < selectedGaps.length; i++) {
@@ -624,6 +626,7 @@ async function evaluateControlDrift(config: Record<string, any>, agentId: string
       affectedResources: drift.affectedResources,
     })),
     orgContext: orgProfileId ? `Organization ${orgProfileId}` : undefined,
+    orgProfileId: orgProfileId || undefined,
   });
 
   for (let i = 0; i < selectedDrifts.length; i++) {
@@ -832,6 +835,7 @@ async function evaluatePolicyMonitor(config: Record<string, any>, agentId: strin
       severity: g.severity,
     })),
     orgContext: orgProfileId ? `Organization ${orgProfileId}` : undefined,
+    orgProfileId: orgProfileId || undefined,
   });
 
   for (let i = 0; i < selectedGaps.length; i++) {
@@ -1001,6 +1005,7 @@ async function evaluateVendorRisk(config: Record<string, any>, agentId: string, 
       details: r.details,
     })),
     orgContext: orgProfileId ? `Organization ${orgProfileId}` : undefined,
+    orgProfileId: orgProfileId || undefined,
   });
 
   for (let i = 0; i < selectedRisks.length; i++) {

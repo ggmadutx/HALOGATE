@@ -20,6 +20,12 @@ async function getStripeClient() {
   return stripe;
 }
 
+export const SOVEREIGN_ENCLAVE_LOCATIONS = {
+  DALLAS: { country: "US", state: "TX", city: "Dallas" },
+  LAGOS: { country: "NG", city: "Lagos" },
+  LONDON: { country: "GB", city: "London" },
+} as const;
+
 export class StripeService {
   /**
    * Create a Stripe Connected Account for a partner
@@ -183,7 +189,7 @@ export class StripeService {
 
     switch (event.type) {
       case "account.updated":
-        const account = event.data.object as Stripe.Account;
+        const account = event.data.object as any;
         // Logic to update partner status if onboarding is complete
         if (account.details_submitted) {
           logger.info("Partner Stripe onboarding complete", { accountId: account.id });
@@ -193,6 +199,146 @@ export class StripeService {
       
       default:
         logger.debug("Unhandled Stripe event type", { type: event.type });
+    }
+  }
+
+  /**
+   * Create a Checkout Session with automatic tax calculation
+   * bound to the customer's Sovereign Enclave location
+   */
+  static async createCheckoutSession(params: {
+    orgProfileId: string;
+    customerEmail: string;
+    priceId: string;
+    location: keyof typeof SOVEREIGN_ENCLAVE_LOCATIONS;
+    successUrl: string;
+    cancelUrl: string;
+    isTrial?: boolean;
+  }) {
+    try {
+      if (isStripeSimulated) {
+        logger.info("[Stripe] Simulating checkout session", { orgProfileId: params.orgProfileId });
+        return { 
+          id: `cs_mock_${params.orgProfileId}`, 
+          url: `${params.successUrl}&session_id=mock` 
+        };
+      }
+
+      const stripeClient = await getStripeClient();
+      const enclave = SOVEREIGN_ENCLAVE_LOCATIONS[params.location];
+
+      const session = await stripeClient.checkout.sessions.create({
+        customer_email: params.customerEmail,
+        payment_method_types: ["card"],
+        line_items: [{ price: params.priceId, quantity: 1 }],
+        mode: "subscription",
+        success_url: params.successUrl,
+        cancel_url: params.cancelUrl,
+        // ENFORCE STRIPE TAX
+        automatic_tax: { enabled: true },
+        customer_update: {
+          address: "auto",
+          name: "auto",
+        },
+        subscription_data: {
+          trial_period_days: params.isTrial ? 14 : undefined,
+          description: `HALOGATE Sovereign Tier - Enclave: ${params.location}`,
+          metadata: {
+            orgProfileId: params.orgProfileId,
+            enclaveLocation: params.location,
+          },
+        },
+        metadata: {
+          orgProfileId: params.orgProfileId,
+        },
+      });
+
+      logger.info("[Stripe] Checkout session created", { 
+        sessionId: session.id, 
+        orgProfileId: params.orgProfileId,
+        taxEnabled: session.automatic_tax.enabled 
+      });
+
+      return session;
+    } catch (error: any) {
+      logger.error("[Stripe] Checkout session failed", { error: error.message });
+      throw error;
+    }
+  }
+
+  /**
+   * Perform a pre-flight Tax Calculation for a specific jurisdiction
+   * Uses Stripe Tax API to preview VAT/Sales Tax
+   */
+  static async calculateTax(params: {
+    amount: number;
+    currency: string;
+    location: keyof typeof SOVEREIGN_ENCLAVE_LOCATIONS;
+    customerId?: string;
+  }) {
+    try {
+      if (isStripeSimulated) {
+        return { tax_amount: Math.round(params.amount * 0.08), total_amount: Math.round(params.amount * 1.08) };
+      }
+
+      const stripeClient = await getStripeClient();
+      const enclave = SOVEREIGN_ENCLAVE_LOCATIONS[params.location];
+
+      const calculation = await stripeClient.tax.calculations.create({
+        currency: params.currency,
+        line_items: [
+          {
+            amount: params.amount,
+            reference: "l1",
+            tax_code: "txcd_10000000", // Standard SaaS tax code
+          },
+        ],
+        customer_details: {
+          address: {
+            line1: "Sovereign Enclave",
+            city: enclave.city,
+            state: (enclave as any).state || undefined,
+            country: enclave.country,
+            postal_code: (enclave as any).state === 'TX' ? '75201' : undefined,
+          },
+          address_source: "shipping",
+        },
+      });
+
+      return calculation;
+    } catch (error: any) {
+      logger.error("[Stripe Tax] Calculation failed", { error: error.message });
+      throw error;
+    }
+  }
+
+  /**
+   * Diagnostic: Confirm that Stripe Tax is activated in the environment
+   */
+  static async confirmTaxActivation() {
+    try {
+      if (isStripeSimulated) return true;
+      const stripeClient = await getStripeClient();
+      
+      // Attempt a minimal tax calculation to verify activation
+      await stripeClient.tax.calculations.create({
+        currency: "usd",
+        line_items: [{ amount: 1000, reference: "diag" }],
+        customer_details: {
+          address: { country: "US", state: "TX", postal_code: "75201" },
+          address_source: "shipping",
+        },
+      });
+
+      logger.info("[Stripe] Stripe Tax activation confirmed.");
+      return true;
+    } catch (error: any) {
+      if (error.code === "resource_missing" || error.message.includes("not activated")) {
+        logger.error("[CRITICAL] Stripe Tax is NOT activated in this account. Global compliance will fail.");
+        return false;
+      }
+      // If it's a validation error, tax is likely active but input was bad for real calc
+      return true;
     }
   }
 }

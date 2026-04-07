@@ -104,18 +104,28 @@ export const db = drizzle(pool, { schema });
  * isolated to the specified organization ID by the RLS policies on the actual tables.
  */
 export async function withTenantRLS<T>(
-  orgProfileId: string | number,
-  callback: (tx: any) => Promise<T>
+  orgProfileId: string | number | null,
+  callback: (tx: any) => Promise<T>,
+  bypassRLS = false
 ): Promise<T> {
-  if (!orgProfileId) {
+  if (!orgProfileId && !bypassRLS) {
     throw new Error("Critical Security Violation: Execution attempted without an active organization ID.");
   }
   
   return await db.transaction(async (tx) => {
-    // Inject the organization context strictly within this transaction boundary (is_local = true)
-    await tx.execute(sql`SELECT set_config('app.current_org_id', ${String(orgProfileId)}, true)`);
-    // Also set app.current_tenant for backward compatibility if needed
-    await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(orgProfileId)}, true)`);
+    if (bypassRLS) {
+      // In bypass mode, we set a flag that the RLS policy will respect
+      await tx.execute(sql`SELECT set_config('app.bypass_rls', 'true', true)`);
+      // We also set current_tenant to a dummy value to avoid RLS null checks failing if applicable
+      await tx.execute(sql`SELECT set_config('app.current_tenant', 'BYPASS', true)`);
+    } else {
+      // Inject the organization context strictly within this transaction boundary (is_local = true)
+      await tx.execute(sql`SELECT set_config('app.current_org_id', ${String(orgProfileId)}, true)`);
+      // Also set app.current_tenant for backward compatibility if needed
+      await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(orgProfileId)}, true)`);
+      // Ensure bypass is disabled for this transaction
+      await tx.execute(sql`SELECT set_config('app.bypass_rls', 'false', true)`);
+    }
     return await callback(tx);
   });
 }

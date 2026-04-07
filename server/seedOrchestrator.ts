@@ -83,6 +83,7 @@ import { seedMicaExtendedModulesData } from "./seeds/micaExtendedModulesSeed";
 import { seedCaspEsmaData } from "./seeds/caspEsmaSeed";
 import { seedDoraCompletionData } from "./seeds/doraCompletionSeed";
 import { seedDoraModulesData } from "./seeds/doraModulesSeed";
+import { seedCarfDataOnStartup } from "./seeds/carfSeedData";
 // Batch 29 — ISO / Audit completion
 import { seedIsoCompletionData } from "./seeds/isoCompletionSeed";
 import { seedIsoEvidenceData } from "./seeds/isoEvidenceSeed";
@@ -316,6 +317,7 @@ export async function runAllSeeds(): Promise<void> {
       { name: "CaspEsma",                   fn: seedCaspEsmaData },
       { name: "DoraCompletion",             fn: seedDoraCompletionData },
       { name: "DoraModules",                fn: () => seedDoraModulesData("1") },
+      { name: "CarfData",                   fn: seedCarfDataOnStartup },
     ];
 
     const batch29: SeedTask[] = [

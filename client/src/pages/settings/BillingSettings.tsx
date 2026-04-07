@@ -30,6 +30,7 @@ interface BillingAccount {
  preferredCurrency: string;
  invoiceNotes?: string;
  poNumber?: string;
+ enclaveLocation?: string;
 }
 
 interface BillingSummary {
@@ -57,6 +58,12 @@ export default function BillingSettings() {
  const [billingSummary, setBillingSummary] = useState<BillingSummary | null>(null);
  const [vatValidation, setVatValidation] = useState<any>(null);
 
+ const ENCLAVE_LOCATIONS = [
+    { value: "dallas", label: "US Enclave (Dallas)", description: "Authorized for US federal and commercial workloads. US Nexus tax rules apply." },
+    { value: "lagos", label: "Africa Enclave (Lagos)", description: "Optimized for NITDA and African regional compliance. Nigerian VAT applies." },
+    { value: "london", label: "EU/UK Enclave (London)", description: "GDPR and UK Data Protection Act compliant. UK/EU VAT rules apply." },
+  ];
+
  const [formData, setFormData] = useState({
  isBusinessCustomer: true,
  companyName: "",
@@ -69,7 +76,9 @@ export default function BillingSettings() {
  taxId: "",
  taxIdType: "",
  invoiceNotes: "",
- poNumber: ""});
+ poNumber: "",
+ enclaveLocation: "dallas"
+ });
 
  useEffect(() => {
  fetchBillingAccount();
@@ -97,7 +106,9 @@ export default function BillingSettings() {
  taxId: data.billingAccount.taxId || "",
  taxIdType: data.billingAccount.taxIdType || "",
  invoiceNotes: data.billingAccount.invoiceNotes || "",
- poNumber: data.billingAccount.poNumber || ""});
+ poNumber: data.billingAccount.poNumber || "",
+ enclaveLocation: data.billingAccount.enclaveLocation || "dallas"
+ });
  }
  }
  } catch (error) {
@@ -260,7 +271,56 @@ export default function BillingSettings() {
  </p> </div> </div> ) : (
  <Alert> <CreditCard className="h-4 w-4" /> <AlertDescription> No active subscription found. Contact sales to get started with a plan.
  </AlertDescription> </Alert> )}
- </CardContent> </Card> <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
+ </CardContent> </Card>
+
+ <Card className="border-primary/20 bg-primary/5">
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <CardTitle>Sovereign Infrastructure & Tax Routing</CardTitle>
+            <span className="px-2 py-0.5 rounded-full bg-primary text-[10px] text-white font-bold uppercase tracking-wider">Phase 7 Live</span>
+          </div>
+          <CardDescription>Select the Sovereign Enclave for your infrastructure and billing jurisdiction</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-3">
+            <Label>Regional Enclave Selection *</Label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {ENCLAVE_LOCATIONS.map((enclave) => (
+                <div 
+                  key={enclave.value}
+                  className={`relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                    formData.enclaveLocation === enclave.value 
+                      ? 'border-primary bg-primary/10 ring-2 ring-primary/20' 
+                      : 'border-muted bg-card hover:border-primary/50'
+                  }`}
+                  onClick={() => setFormData({ ...formData, enclaveLocation: enclave.value })}
+                  data-testid={`enclave-option-${enclave.value}`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-bold text-sm">{enclave.label}</span>
+                    {formData.enclaveLocation === enclave.value && (
+                      <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                        <Check className="h-3 w-3 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {enclave.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Alert className="bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="text-xs">
+              Enclave selection determines where your data is processed and identifies the tax jurisdiction for Stripe Tax calculations.
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+
+ <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
  id="isBusinessCustomer"
  checked={formData.isBusinessCustomer}
  onCheckedChange={(checked) => setFormData({ ...formData, isBusinessCustomer: checked as boolean })

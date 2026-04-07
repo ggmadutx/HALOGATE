@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 // Lazy load the sub-modules
 const OpsCenter = lazy(() => import("@/pages/Dashboard"));
-const HaloAI = lazy(() => import("@/pages/ai/AIAssistant"));
+const GriotAI = lazy(() => import("@/pages/ai/GriotAssistant"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
 const RegulatoryIntelligence = lazy(() => import("@/pages/regulatory/RegulatoryIntelligence"));
 

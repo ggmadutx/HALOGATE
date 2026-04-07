@@ -327,6 +327,38 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       res.status(500).json({ error: error.message || "Failed to convert trial to paid" });
     }
   });
+ 
+  // Get billing account details for current organization
+  app.get("/api/billing/account", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (!user?.orgProfileId) {
+        return res.status(400).json({ error: "No organization profile found" });
+      }
+
+      const account = await billingService.getBillingAccount(user.orgProfileId);
+      res.json({ billingAccount: account || null });
+    } catch (error: any) {
+      logger.error("[Billing] Error getting account details:", error);
+      res.status(500).json({ error: error.message || "Failed to get billing account" });
+    }
+  });
+
+  // Update billing account details for current organization
+  app.post("/api/billing/account", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (!user?.orgProfileId) {
+        return res.status(400).json({ error: "No organization profile found" });
+      }
+
+      const updatedAccount = await billingService.updateBillingAccount(user.orgProfileId, req.body);
+      res.json({ billingAccount: updatedAccount });
+    } catch (error: any) {
+      logger.error("[Billing] Error updating account details:", error);
+      res.status(500).json({ error: error.message || "Failed to update billing account" });
+    }
+  });
 
   // CRITICAL FIX (BUG-004): Refund Processing Endpoint
   app.post("/api/admin/billing/payments/:paymentId/refund", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {

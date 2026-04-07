@@ -48,7 +48,9 @@ export const regulationAnalyses = pgTable("regulation_analyses", {
   detectedLanguage: varchar("detected_language"),
   wasTranslated: boolean("was_translated").default(false),
   analyzedBy: varchar("analyzed_by").references(() => users.id),
-  status: varchar("status").default("pending"), // pending, reviewed, implemented
+  status: varchar("status").default("pending"), 
+  isSynthetic: boolean("is_synthetic").default(false),
+  reasoningTrace: text("reasoning_trace"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -1969,6 +1971,47 @@ export type InsertOshaPpeAssessment = z.infer<typeof insertOshaPpeAssessmentSche
 export type OshaPpeAssessment = typeof oshaPpeAssessments.$inferSelect;
 
 // ============================================================================
+// Griot Autonomous Reasoning - Notification Pulse & Batching
+// ============================================================================
+
+export const notificationPulseBatches = pgTable("notification_pulse_batches", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  batchName: varchar("batch_name").notNull(), 
+  status: varchar("status", { length: 50 }).default("collecting").notNull(), 
+  itemCount: integer("item_count").default(0),
+  averageUtilityScore: real("average_utility_score"),
+  flushedAt: timestamp("flushed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("pulse_batch_org_idx").on(table.orgProfileId),
+  statusIdx: index("pulse_batch_status_idx").on(table.status),
+}));
+
+export const notificationPulseItems = pgTable("notification_pulse_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  batchId: varchar("batch_id").references(() => notificationPulseBatches.id, { onDelete: "cascade" }),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  title: varchar("title").notNull(),
+  message: text("message"),
+  metadata: jsonb("metadata"), 
+  utilityScore: real("utility_score").notNull(),
+  jurisdictionCode: varchar("jurisdiction_code"),
+  urgencyLevel: varchar("urgency_level", { length: 50 }), 
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  batchIdIdx: index("pulse_item_batch_idx").on(table.batchId),
+  orgProfileIdIdx: index("pulse_item_org_idx").on(table.orgProfileId),
+}));
+
+export type NotificationPulseBatch = typeof notificationPulseBatches.$inferSelect;
+export const insertNotificationPulseBatchSchema = createInsertSchema(notificationPulseBatches).omit({ id: true, createdAt: true });
+
+export type NotificationPulseItem = typeof notificationPulseItems.$inferSelect;
+export const insertNotificationPulseItemSchema = createInsertSchema(notificationPulseItems).omit({ id: true, createdAt: true });
+
+// ============================================================================
 // Free Data Risk Scanner - Public Tool for Lead Generation
 // ============================================================================
+
 

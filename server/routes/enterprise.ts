@@ -19,6 +19,7 @@ import { createValidateBody as validateBody, paginateArray, createPaginatedRespo
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { db } from "../db";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { 
   insertRegulatoryHierarchySchema,
   insertLegalBasisJustificationSchema,
@@ -324,6 +325,14 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgProfileId = dbUser?.orgProfileId || "";
+
+      // Sovereign Affirmation Lock - Phase 7.5
+      // This prevents manual toggling of compliance modules during the 48-hour burn-in.
+      await burnInTelemetryService.enforceLock(orgProfileId, "Compliance Power Module Toggle");
+
       const control = await storage.updateEnterpriseControl(req.params.id, req.body);
       await logAuditEvent(req, "UPDATE", "enterprise_control", control.id, control.controlName);
       res.json(control);
