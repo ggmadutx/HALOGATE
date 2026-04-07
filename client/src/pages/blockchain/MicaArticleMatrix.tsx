@@ -167,7 +167,7 @@ export default function MicaArticleMatrix() {
             Article-level compliance status — live cross-reference against your platform data
           </p>
         </div>
-        <Button variant="outline" onClick={() => window.location.href = "/mica-dora-hub"}>
+        <Button variant="outline" onClick={() => window.location.href = "/market/mica-dora"}>
           <Shield className="w-4 h-4 mr-2" /> MiCA/DORA Hub
         </Button>
       </div>

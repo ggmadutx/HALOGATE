@@ -307,7 +307,7 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
     items.push({
       title: `${stats.activeDsars} Active DSAR${stats.activeDsars > 1 ? "s" : ""}`,
       description: "Subject access requests awaiting action",
-      href: "/dsar",
+      href: "/sovereign/rights",
       icon: Users,
       priority: "medium"
     });
@@ -441,7 +441,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     id: "active-dsars",
     label: "Active DSARs",
     getValue: (s) => s?.activeDsars ?? 0,
-    href: "/dsar",
+    href: "/sovereign/rights",
     icon: Users,
     getColor: () => "text-blue-500",
     getBgColor: () => "bg-blue-500/10",
@@ -471,7 +471,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     id: "data-assets",
     label: "Data Assets",
     getValue: (s) => s?.dataCategories ?? 0,
-    href: "/data-inventory",
+    href: "/sovereign/inventory",
     icon: Database,
     getColor: () => "text-amber-500",
     getBgColor: () => "bg-amber-500/10",
@@ -519,7 +519,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     id: "jurisdictions-active",
     label: "Jurisdictions",
     getValue: (_, extras) => extras?.jurisdictionsActive ?? 0,
-    href: "/global-market-access",
+    href: "/market/mesh",
     icon: Globe,
     getColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "text-teal-500" : "text-muted-foreground",
     getBgColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "bg-teal-500/10" : "bg-muted",
@@ -539,7 +539,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     id: "mica-readiness",
     label: "MiCA Ready",
     getValue: (_, extras) => `${extras?.micaReadiness ?? 0}%`,
-    href: "/mica-dora-hub",
+    href: "/market/mica-dora",
     icon: TrendingUp,
     getColor: (_, extras) => {
       const r = extras?.micaReadiness ?? 0;

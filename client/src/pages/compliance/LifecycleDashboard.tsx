@@ -181,9 +181,9 @@ function AlertsSection({ tasks }: { tasks: LifecycleTask[] }) {
 }
 
 const MODULE_TILES = [
- { id: "dsar", label: "DSAR Requests", href: "/dsar", icon: Users, description: "Subject access requests" },
+ { id: "dsar", label: "DSAR Requests", href: "/sovereign/rights", icon: Users, description: "Subject access requests" },
  { id: "policies", label: "Policies", href: "/policies", icon: FileText, description: "Privacy policies" },
- { id: "data-inventory", label: "Data Inventory", href: "/data-inventory", icon: Database, description: "Data mapping" },
+ { id: "data-inventory", label: "Data Inventory", href: "/sovereign/inventory", icon: Database, description: "Data mapping" },
  { id: "consent", label: "Consent", href: "/consent", icon: Cookie, description: "Consent orchestration" },
  { id: "dpia", label: "Privacy Impact", href: "/dpia", icon: FileSearch, description: "DPIA assessments" },
  { id: "controls", label: "Controls", href: "/enterprise-controls", icon: Shield, description: "Privacy controls" },
@@ -216,7 +216,7 @@ function QuickActions({ currentStage }: { currentStage: string }) {
  { label: "View Playbooks", href: "/playbooks", icon: FileText },
  ],
  monitoring: [
- { label: "Review Incidents", href: "/incident-hub", icon: AlertTriangle },
+ { label: "Review Incidents", href: "/system/incidents", icon: AlertTriangle },
  { label: "DSAR Requests", href: "/dsar-requests", icon: FileText },
  ],
  completion: [
@@ -231,7 +231,7 @@ function QuickActions({ currentStage }: { currentStage: string }) {
  <Button key={action.href} variant="outline" className="w-full justify-start gap-2" asChild data-testid={`action-${action.label.toLowerCase().replace(/\s+/g, '-')}`}><Link href={action.href}> <action.icon className="w-4 h-4" /> {action.label}
  </Link></Button> ))}
  <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-view-all-tasks"><Link href="/lifecycle"> <Clock className="w-4 h-4" /> View All Tasks
- </Link></Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-data-inventory"><Link href="/data-inventory"> <Eye className="w-4 h-4" /> Data Inventory
+ </Link></Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-data-inventory"><Link href="/sovereign/inventory"> <Eye className="w-4 h-4" /> Data Inventory
  </Link></Button> <Button variant="outline" className="w-full justify-start gap-2" asChild data-testid="action-automation"><Link href="/automation-hub"> <Bot className="w-4 h-4" /> Automation Rules
  </Link></Button> </div> </CardContent> </Card> );
 }

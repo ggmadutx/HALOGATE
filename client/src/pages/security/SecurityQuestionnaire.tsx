@@ -386,7 +386,7 @@ export default function SecurityQuestionnaire() {
  steps.push({
  title: "Complete Vendor Assessments",
  description: "Review and assess your third-party vendors",
- href: "/vendor-management",
+ href: "/tprm/vendors",
  iconClass: "bg-emerald-500/10 text-emerald-500",
  priority: 4});
  }

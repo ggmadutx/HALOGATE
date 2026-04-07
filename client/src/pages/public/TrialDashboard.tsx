@@ -69,7 +69,7 @@ const featureCards = [
  {
  title: "Data Inventory",
  description: "Map and classify your data assets",
- href: "/data-inventory",
+ href: "/sovereign/inventory",
  icon: Database},
  {
  title: "Policy Templates",

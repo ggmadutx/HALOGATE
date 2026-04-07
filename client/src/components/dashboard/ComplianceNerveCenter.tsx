@@ -172,7 +172,7 @@ export function ComplianceNerveCenter() {
             title="Active DSARs"
             value={data.activeDsars}
             icon={FileSearch}
-            href="/dsar"
+            href="/sovereign/rights"
             status={data.breachedDsars > 0 ? "critical" : data.activeDsars > 5 ? "warning" : "healthy"}
             subtitle={data.breachedDsars > 0 ? `${data.breachedDsars} breached SLA` : undefined}
           />
@@ -195,7 +195,7 @@ export function ComplianceNerveCenter() {
             title="Breached SLAs"
             value={data.breachedDsars}
             icon={Clock}
-            href="/dsar"
+            href="/sovereign/rights"
             status={data.breachedDsars > 0 ? "critical" : "healthy"}
           />
           <MetricCard

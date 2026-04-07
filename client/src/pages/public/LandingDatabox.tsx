@@ -193,7 +193,7 @@ export default function LandingDatabox() {
               data-testid="button-hero-request-demo"
               asChild
             >
-              <Link href="/global-market-access">Map Your Jurisdictions<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              <Link href="/market/mesh">Map Your Jurisdictions<ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
             <Button
               size="lg"
@@ -490,7 +490,7 @@ export default function LandingDatabox() {
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Tell us where you operate. See every applicable framework instantly — NDPA, GDPR, MiCA, POPIA, and more.</p>
                     <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-white border-0" asChild data-testid="button-tool-jurisdiction-mapper">
-                      <Link href="/global-market-access">Map Your Jurisdictions<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                      <Link href="/market/mesh">Map Your Jurisdictions<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
                     </Button>
                   </div>
                 </div>
@@ -683,7 +683,7 @@ export default function LandingDatabox() {
               data-testid="button-cta-demos"
               asChild
             >
-              <Link href="/global-market-access">Explore Jurisdiction Mapper</Link>
+              <Link href="/market/mesh">Explore Jurisdiction Mapper</Link>
             </Button>
           </div>
         </div>

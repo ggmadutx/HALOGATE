@@ -28,6 +28,10 @@ const Billing = lazy(() => import("@/pages/settings/Billing"));
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const IntegrationHub = lazy(() => import("@/pages/integrations/IntegrationHub"));
 const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
+const CrossBorderBridge = lazy(() => import("@/pages/compliance/CrossBorderBridge"));
+const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
+const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
+const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
 
 /**
  * AUTHENTICATED ROUTES
@@ -60,6 +64,11 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/integrations", component: IntegrationHub, category: "authenticated", requiresAuth: true },
   { path: "/settings", component: Settings, category: "authenticated", requiresAuth: true },
   { path: "/billing", component: Billing, category: "authenticated", requiresAuth: true },
+  { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
+  { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
+  { path: "/rcsa", component: RCSAPage, category: "authenticated", requiresAuth: true },
+  { path: "/ai-verification-hub", component: AIVerificationHub, category: "authenticated", requiresAuth: true },
+  { path: "/incidents", component: Incidents, category: "authenticated", requiresAuth: true },
 
   // --- 4. THE KILL LIST (REDIRECTIONS) ---
   // Sovereign Data Engine Redirects
@@ -114,4 +123,5 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/incident-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/system/incidents" },
   { path: "/audit-logs", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/system/logs" },
   { path: "/platform-status", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/system/status" },
+  { path: "/system-enterprise", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/system" },
 ];

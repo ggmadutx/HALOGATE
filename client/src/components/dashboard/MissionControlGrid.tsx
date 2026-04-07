@@ -594,14 +594,14 @@ function PrivacyDataCards() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="DSAR Queue" icon={FileSearch} iconColor="text-blue-500" href="/dsar" testId="card-action-dsar">
+        <ActionCard title="DSAR Queue" icon={FileSearch} iconColor="text-blue-500" href="/sovereign/rights" testId="card-action-dsar">
           <p className="text-sm text-muted-foreground">Process data subject access requests</p>
           <Button variant="outline" size="sm" className="mt-3 w-full" data-testid="button-open-dsar">
             Open DSAR Manager
           </Button>
         </ActionCard>
 
-        <ActionCard title="Consent Management" icon={HeartHandshake} iconColor="text-pink-500" href="/consent-hub" testId="card-action-consent">
+        <ActionCard title="Consent Management" icon={HeartHandshake} iconColor="text-pink-500" href="/sovereign/consent" testId="card-action-consent">
           <div className="text-3xl font-bold">{consentCount}</div>
           <p className="text-sm text-muted-foreground">consent policies configured</p>
         </ActionCard>
@@ -613,7 +613,7 @@ function PrivacyDataCards() {
           </Button>
         </ActionCard>
 
-        <ActionCard title="Data Inventory" icon={Database} iconColor="text-amber-500" href="/data-inventory" testId="card-action-inventory">
+        <ActionCard title="Data Inventory" icon={Database} iconColor="text-amber-500" href="/sovereign/inventory" testId="card-action-inventory">
           <div className="text-3xl font-bold">{inventoryCount}</div>
           <p className="text-sm text-muted-foreground">data assets inventoried</p>
         </ActionCard>
@@ -749,7 +749,7 @@ function SecurityOpsCards() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <ActionCard title="Incident Hub" icon={AlertTriangle} iconColor="text-red-500" href="/incident-hub" testId="card-action-incidents">
+        <ActionCard title="Incident Hub" icon={AlertTriangle} iconColor="text-red-500" href="/system/incidents" testId="card-action-incidents">
           <div className="text-3xl font-bold">{openIncidents}</div>
           <p className="text-sm text-muted-foreground">open incidents</p>
           {criticalIncidents > 0 && <Badge variant="destructive" className="mt-2">{criticalIncidents} critical</Badge>}

@@ -28,7 +28,7 @@ const quickActions = [
   {
     id: "create-dsar",
     label: "New DSAR",
-    href: "/dsar",
+    href: "/sovereign/rights",
     icon: Users,
     color: "bg-blue-500 hover:bg-blue-600 text-white",
   },

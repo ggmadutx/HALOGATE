@@ -361,7 +361,7 @@ export default function ComplianceAutopilotPage() {
                     Run the Africa–EU Bridge
                   </Button>
                 </Link>
-                <Link href="/global-market-access">
+                <Link href="/market/mesh">
                   <Button variant="outline" data-testid="button-empty-select-jurisdictions">
                     Select My Jurisdictions
                     <ArrowRight className="h-4 w-4 ml-2" />

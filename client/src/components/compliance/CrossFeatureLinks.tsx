@@ -122,7 +122,7 @@ export const FEATURE_LINKS = {
   dsarManagement: {
     title: "DSAR Management",
     description: "Manage data subject access requests and SLA tracking",
-    href: "/dsar",
+    href: "/sovereign/rights",
     icon: FileSearch,
     countKey: "activeDsars",
     countLabel: "active requests",
@@ -167,7 +167,7 @@ export const FEATURE_LINKS = {
   vendorManagement: {
     title: "Vendor Management",
     description: "Third-party risk management and vendor assessments",
-    href: "/vendor-management",
+    href: "/tprm/vendors",
     icon: Scale,
     countKey: "vendorsNeedingReview",
     countLabel: "need review",
