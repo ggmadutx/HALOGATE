@@ -6,10 +6,10 @@ import { Truck, Handshake, ShieldAlert, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
-const VendorInventory = lazy(() => import("@/modules/consulates/VendorManagement"));
-const PartnerEcosystem = lazy(() => import("@/modules/consulates/PartnerCommandCenter"));
-const RiskScoring = lazy(() => import("@/modules/consulates/VendorRisk"));
+// Lazy load the sub-modules
+const VendorInventory = lazy(() => import("@/pages/third-party/VendorManagement"));
+const PartnerEcosystem = lazy(() => import("@/pages/partner/PartnerCommandCenter"));
+const RiskScoring = lazy(() => import("@/pages/third-party/VendorRisk"));
 
 export default function TPRMHub() {
   const [, setLocation] = useLocation();

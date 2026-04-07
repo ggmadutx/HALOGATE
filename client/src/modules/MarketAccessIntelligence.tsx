@@ -6,10 +6,10 @@ import { Globe, Landmark, Blocks, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
-const RegulatoryMesh = lazy(() => import("@/modules/consulates/RegulatorSubmissions"));
-const MicaDoraHub = lazy(() => import("@/modules/consulates/MicaDoraHub"));
-const BlockchainCompliance = lazy(() => import("@/modules/consulates/TravelRuleGateway"));
+// Lazy load the sub-modules
+const RegulatoryMesh = lazy(() => import("@/pages/regulatory/RegulatorSubmissions"));
+const MicaDoraHub = lazy(() => import("@/pages/regulatory/MicaDoraHub"));
+const BlockchainCompliance = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 
 export default function MarketAccessIntelligence() {
   const [, setLocation] = useLocation();

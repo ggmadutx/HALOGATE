@@ -6,11 +6,11 @@ import { Activity, Sparkles, Brain, Scale, Newspaper, ArrowLeft } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
-const OpsCenter = lazy(() => import("@/pages/Dashboard")); // Keeping as is if not moved
-const HaloAI = lazy(() => import("@/modules/consulates/AIAssistant"));
-const AIGovernance = lazy(() => import("@/modules/consulates/AIGovernance"));
-const RegulatoryIntelligence = lazy(() => import("@/modules/consulates/RegulatoryIntelligence"));
+// Lazy load the sub-modules
+const OpsCenter = lazy(() => import("@/pages/Dashboard"));
+const HaloAI = lazy(() => import("@/pages/ai/AIAssistant"));
+const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
+const RegulatoryIntelligence = lazy(() => import("@/pages/regulatory/RegulatoryIntelligence"));
 
 export default function OperationsIntelligence() {
   const [, setLocation] = useLocation();

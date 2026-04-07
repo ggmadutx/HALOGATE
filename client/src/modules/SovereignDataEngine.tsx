@@ -6,12 +6,12 @@ import { Database, FileSearch, CheckCircle2, Shield, Laptop, ArrowLeft } from "l
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
+// Lazy load the sub-modules
 const DataInventory = lazy(() => import("@/modules/consulates/DataInventory"));
-const DSARManagement = lazy(() => import("@/modules/consulates/DSARManagement"));
-const ConsentHub = lazy(() => import("@/modules/consulates/ConsentHub"));
-const PrivacyByDesign = lazy(() => import("@/modules/consulates/PrivacyByDesign"));
-const PrivacyPortalAdmin = lazy(() => import("@/modules/consulates/PrivacyPortalAdmin"));
+const DSARManagement = lazy(() => import("@/pages/privacy/DSARManagement"));
+const ConsentHub = lazy(() => import("@/pages/privacy/ConsentHub"));
+const PrivacyByDesign = lazy(() => import("@/pages/privacy/PrivacyByDesign"));
+const PrivacyPortalAdmin = lazy(() => import("@/pages/privacy/PrivacyPortalAdmin"));
 
 export default function SovereignDataEngine() {
   const [, setLocation] = useLocation();

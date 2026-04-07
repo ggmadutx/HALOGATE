@@ -6,13 +6,13 @@ import { Settings, Shield, AlertCircle, History, Building, Activity, ArrowLeft }
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
-const IAMManagement = lazy(() => import("@/modules/consulates/AccessControl"));
-const SecurityConfig = lazy(() => import("@/modules/consulates/SecurityPosture"));
-const IncidentHub = lazy(() => import("@/modules/consulates/IncidentHub"));
-const AuditLogs = lazy(() => import("@/modules/consulates/AuditLog"));
-const EnterpriseAdmin = lazy(() => import("@/modules/consulates/EnterpriseControls"));
-const PlatformStatus = lazy(() => import("@/modules/consulates/PlatformStatus"));
+// Lazy load the sub-modules
+const IAMManagement = lazy(() => import("@/pages/security/AccessControl"));
+const SecurityConfig = lazy(() => import("@/pages/security/SecurityPosture"));
+const IncidentHub = lazy(() => import("@/pages/incidents/IncidentHub"));
+const AuditLogs = lazy(() => import("@/pages/audit/AuditLog"));
+const EnterpriseAdmin = lazy(() => import("@/pages/compliance/EnterpriseControls"));
+const PlatformStatus = lazy(() => import("@/pages/PlatformStatus"));
 
 export default function SystemEnterprise() {
   const [, setLocation] = useLocation();
