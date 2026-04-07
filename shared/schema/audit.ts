@@ -440,41 +440,10 @@ export type FrameworkAssessment = typeof frameworkAssessments.$inferSelect;
  * Document Versions
  * Tracks all versions of legal documents with checksums for integrity
  */
-export const documentVersions = pgTable("document_versions", {
-  id: serial("id").primaryKey(),
-  documentId: varchar("document_id", { length: 255 }).notNull(),
-  documentName: varchar("document_name", { length: 255 }).notNull(),
-  version: varchar("version", { length: 50 }).notNull(),
-  effectiveDate: timestamp("effective_date").notNull(),
-  createdDate: timestamp("created_date").defaultNow().notNull(),
-  createdBy: varchar("created_by", { length: 255 }).notNull(),
-  status: documentVersionStatusEnum("status").default("draft").notNull(),
-  changeType: documentChangeTypeEnum("change_type").notNull(),
-  changeDescription: text("change_description").notNull(),
-  previousVersionId: varchar("previous_version_id", { length: 255 }),
-  requiresReacceptance: boolean("requires_reacceptance").default(false).notNull(),
-  notificationSent: boolean("notification_sent").default(false).notNull(),
-  notificationDate: timestamp("notification_date"),
-  content: text("content").notNull(),
-  checksum: varchar("checksum", { length: 64 }).notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  documentIdIdx: index("idx_document_versions_document_id").on(table.documentId),
-  versionIdx: index("idx_document_versions_version").on(table.version),
-  statusIdx: index("idx_document_versions_status").on(table.status),
-  effectiveDateIdx: index("idx_document_versions_effective_date").on(table.effectiveDate),
-  documentVersionIdx: index("idx_document_versions_document_version").on(table.documentId, table.version),
-}));
 
 
-export const insertDocumentVersionSchema = createInsertSchema(documentVersions).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-export type InsertDocumentVersion = z.infer<typeof insertDocumentVersionSchema>;
-export type DocumentVersion = typeof documentVersions.$inferSelect;
+
+
 
 /**
  * Document Acceptances

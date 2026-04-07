@@ -49,16 +49,11 @@ export function useAuditDisclaimer() {
 
       try {
         // Check acceptance status via API
-        const response = await apiRequest<{
-          requiresAcceptance: boolean;
-          hasAccepted: boolean;
-          lastAcceptanceDate: string | null;
-          latestVersion: string;
-          context: string;
-        }>(
+        const res = await apiRequest(
           "GET",
           `/api/document-acceptances/check/${user.id}/audit-disclaimer`
         );
+        const response = await res.json();
 
         setStatus({
           requiresAcceptance: response.requiresAcceptance,
@@ -99,7 +94,7 @@ export function useAuditDisclaimer() {
     try {
       await apiRequest("POST", "/api/document-acceptances", {
         userId: user.id,
-        organizationId: user.orgProfileId,
+        orgProfileId: user.orgProfileId,
         documentId: "audit-disclaimer",
         documentName: "Audit Disclaimer",
         version: "1.0",

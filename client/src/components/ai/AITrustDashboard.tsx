@@ -331,7 +331,7 @@ function RegisterAgentDialog({ onSuccess }: { onSuccess: () => void }) {
         <div className="grid gap-4 py-2">
           <div className="grid gap-2">
             <Label htmlFor="agent-name">Name *</Label>
-            <Input id="agent-name" placeholder="e.g., Halo" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
+            <Input id="agent-name" placeholder="e.g., Griot" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="input-agent-name" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">

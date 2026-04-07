@@ -21,7 +21,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
-import { accessReviewCampaignStatusEnum, accessReviewDecisionEnum, activityEventCategoryEnum, activityEventSeverityEnum, aiValidationStatusEnum, auditFrameworkEnum, auditPackageStatusEnum, auditUploadStatusEnum, bcdrTestStatusEnum, bcdrTestTypeEnum, billingAccountStatusEnum, billingCycleFrequencyEnum, blockchainBusinessTypeEnum, blockchainNetworkEnum, breachNotificationStatusEnum, changePriorityEnum, changeStatusEnum, changeTypeEnum, churnRiskLevelEnum, complianceFrameworkCategoryEnum, consentFrameworkEnum, consentModelEnum, cookieComplianceStatusEnum, cookieScannerStatusEnum, customerAlertStatusEnum, customerAlertTypeEnum, doraResilienceSessionStatusEnum, evidenceCollectionStatusEnum, frameworkUpdateStatusEnum, gapSeverityEnum, insurancePolicyTypeEnum, invitationRoleEnum, invitationStatusEnum, invoiceStatusEnum, knownIssueSeverityEnum, lineItemTypeEnum, micaAssessmentSessionStatusEnum, pamAccessLevelEnum, pamRequestStatusEnum, parsedFindingStatusEnum, pathPhaseEnum, paymentMethodEnum, paymentStatusEnum, paymentTermsEnum, playbookCategoryEnum, playbookTaskStatusEnum, processCadenceEnum, progressStatusEnum, rcsaExportStatusEnum, rcsaExportTypeEnum, rcsaImplementationStatusEnum, regulatoryImpactEnum, regulatoryJurisdictionEnum, regulatoryStatusEnum, scanFrequencyEnum, serviceCategoryEnum, smartPathFeedbackStatusEnum, smartPathPriorityEnum, sodConflictSeverityEnum, soxControlCategoryEnum, soxTestStatusEnum, stablecoinReserveSessionStatusEnum, subscriptionTierEnum, supportTierEnum, ticketCategoryEnum, ticketPriorityEnum, ticketStatusEnum, transactionFlagEnum, travelRuleSessionStatusEnum, users, vaspLicensingSessionStatusEnum, vaspVerificationStatusEnum, vulnSeverityEnum, vulnStatusEnum, walletRiskLevelEnum } from './core';
+import { accessReviewCampaignStatusEnum, accessReviewDecisionEnum, activityEventCategoryEnum, activityEventSeverityEnum, aiValidationStatusEnum, auditFrameworkEnum, auditPackageStatusEnum, auditUploadStatusEnum, bcdrTestStatusEnum, bcdrTestTypeEnum, billingAccountStatusEnum, billingCycleFrequencyEnum, blockchainBusinessTypeEnum, blockchainNetworkEnum, breachNotificationStatusEnum, changePriorityEnum, changeStatusEnum, changeTypeEnum, churnRiskLevelEnum, complianceFrameworkCategoryEnum, consentFrameworkEnum, consentModelEnum, cookieComplianceStatusEnum, cookieScannerStatusEnum, customerAlertStatusEnum, customerAlertTypeEnum, documentAcceptanceMethodEnum, documentChangeTypeEnum, documentVersionStatusEnum, doraIncidentClassificationEnum, doraResilienceSessionStatusEnum, evidenceCollectionStatusEnum, frameworkUpdateStatusEnum, gapSeverityEnum, incidentSeverityEnum, insurancePolicyTypeEnum, invitationRoleEnum, invitationStatusEnum, invoiceStatusEnum, knownIssueSeverityEnum, lineItemTypeEnum, micaAssessmentSessionStatusEnum, pamAccessLevelEnum, pamRequestStatusEnum, parsedFindingStatusEnum, pathPhaseEnum, paymentMethodEnum, paymentStatusEnum, paymentTermsEnum, playbookCategoryEnum, playbookTaskStatusEnum, processCadenceEnum, progressStatusEnum, rcsaExportStatusEnum, rcsaExportTypeEnum, rcsaImplementationStatusEnum, regulatoryImpactEnum, regulatoryJurisdictionEnum, regulatoryStatusEnum, scanFrequencyEnum, serviceCategoryEnum, smartPathFeedbackStatusEnum, smartPathPriorityEnum, sodConflictSeverityEnum, soxControlCategoryEnum, soxTestStatusEnum, stablecoinReserveSessionStatusEnum, subscriptionTierEnum, supportTierEnum, ticketCategoryEnum, ticketPriorityEnum, ticketStatusEnum, tpVendorCategoryEnum, tpVendorRiskLevelEnum, tpVendorStatusEnum, transactionFlagEnum, travelRuleSessionStatusEnum, users, vaspLicensingSessionStatusEnum, vaspVerificationStatusEnum, vendorAssessmentStatusEnum, vendorAssessmentTypeEnum, vendorQuestionnaireStatusEnum, vulnSeverityEnum, vulnStatusEnum, walletRiskLevelEnum } from './core';
 import { resellerPartners } from './partner';
 import { aiContentFeedback, aiPromptTemplates } from './regulatory';
 import { orgProfiles } from './enterprise-org';
@@ -5323,19 +5323,30 @@ export const insertSecurityIncidentSchema = createInsertSchema(securityIncidents
 
 /**
  * Incident Response Playbook Templates
+ * Catalog of pre-configured incident templates (MiCA/DORA aligned)
  */
 export const incidentTemplates = pgTable("incident_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   name: varchar("name").notNull(),
   description: text("description"),
-  steps: jsonb("steps").notNull(), // Array of response steps
+  
+  classification: doraIncidentClassificationEnum("classification").default("minor"),
+  defaultSeverity: incidentSeverityEnum("default_severity").default("medium"),
+  defaultFields: jsonb("default_fields"),
+  
+  steps: jsonb("steps"), // Array of response steps
   severityMapping: varchar("severity_mapping"),
+  
   isGlobal: boolean("is_global").default(false),
+  isActive: boolean("is_active").default(true),
+  
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export type IncidentTemplate = typeof incidentTemplates.$inferSelect;
+export const insertIncidentTemplateSchema = createInsertSchema(incidentTemplates).omit({ id: true, createdAt: true, updatedAt: true });
 
 /**
  * Document Versioning (Change Management Audit Trail)
@@ -5344,18 +5355,161 @@ export type IncidentTemplate = typeof incidentTemplates.$inferSelect;
 export const documentVersions = pgTable("document_versions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  
   documentType: varchar("document_type").notNull(), // 'policy', 'procedure', 'system_config'
   documentId: varchar("document_id").notNull(),
+  documentName: varchar("document_name"),
   version: varchar("version").notNull(),
-  changes: text("changes").notNull(),
+  
+  effectiveDate: timestamp("effective_date"),
+  status: documentVersionStatusEnum("status").default("draft").notNull(),
+  
+  changeType: documentChangeTypeEnum("change_type"),
+  changes: text("changes").notNull(), // change summary
+  content: text("content"), // full content
+  
   authorId: varchar("author_id").references(() => users.id),
   authorName: varchar("author_name"),
+  
+  requiresReacceptance: boolean("requires_reacceptance").default(false),
+  notificationSent: boolean("notification_sent").default(false),
+  notificationDate: timestamp("notification_date"),
+  
+  checksum: varchar("checksum", { length: 64 }),
   signature: text("signature"), // Blockchain-anchored hash
+  
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   orgDocIdx: index("doc_version_org_doc_idx").on(table.orgProfileId, table.documentId),
+  statusIdx: index("doc_version_status_idx").on(table.status),
 }));
+
 
 export type DocumentVersion = typeof documentVersions.$inferSelect;
 export const insertDocumentVersionSchema = createInsertSchema(documentVersions).omit({ id: true, createdAt: true });
+
+/**
+ * TPRM (Third-Party Risk Management)
+ */
+
+// Third-Party Vendors Registry
+export const thirdPartyVendors = pgTable("third_party_vendors", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  
+  vendorName: varchar("vendor_name").notNull(),
+  category: tpVendorCategoryEnum("category").notNull(),
+  riskLevel: tpVendorRiskLevelEnum("risk_level").default("medium"),
+  status: tpVendorStatusEnum("status").default("active"),
+  
+  contractStartDate: timestamp("contract_start_date"),
+  contractEndDate: timestamp("contract_end_date"),
+  dataProcessingAgreement: boolean("data_processing_agreement").default(false),
+  
+  privacyContact: varchar("privacy_contact"),
+  website: varchar("website"),
+  description: text("description"),
+  
+  riskScore: integer("risk_score"), // 1-100
+  headquartersCountry: varchar("headquarters_country"),
+  dataProcessingLocations: text("data_processing_locations").array(),
+  transferMechanism: varchar("transfer_mechanism"),
+  vendorType: varchar("vendor_type"), // processor, provider
+  dataTypesProcessed: text("data_types_processed").array(),
+  processingPurposes: text("processing_purposes").array(),
+  dataVolume: varchar("data_volume"),
+  certifications: text("certifications").array(),
+  lastAuditDate: timestamp("last_audit_date"),
+  onboardedAt: timestamp("onboarded_at"),
+  slaUptimePercentage: varchar("sla_uptime_percentage"),
+  contractValue: varchar("contract_value"),
+  terminatedAt: timestamp("terminated_at"),
+  terminationReason: text("termination_reason"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("tp_vendors_org_idx").on(table.orgProfileId),
+  statusIdx: index("tp_vendors_status_idx").on(table.status),
+}));
+
+export type ThirdPartyVendor = typeof thirdPartyVendors.$inferSelect;
+export const insertThirdPartyVendorSchema = createInsertSchema(thirdPartyVendors).omit({ id: true, createdAt: true, updatedAt: true });
+
+// Vendor Risk Assessments
+export const vendorAssessments = pgTable("vendor_assessments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vendorId: varchar("vendor_id").references(() => thirdPartyVendors.id, { onDelete: "cascade" }).notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+
+  assessmentType: vendorAssessmentTypeEnum("assessment_type").notNull(),
+  assessorId: varchar("assessor_id").references(() => users.id),
+  assessmentDate: timestamp("assessment_date").defaultNow(),
+  
+  overallScore: integer("overall_score"), // 0-100
+  dataSecurityScore: integer("data_security_score"), // 0-100
+  privacyComplianceScore: integer("privacy_compliance_score"), // 0-100
+  contractualScore: integer("contractual_score"), // 0-100
+  
+  findings: jsonb("findings").$type<{
+    category: string;
+    severity: string;
+    description: string;
+    remediation: string;
+  }[]>().default([]),
+  
+  recommendations: jsonb("recommendations").$type<{
+    priority: string;
+    recommendation: string;
+    dueDate?: string;
+  }[]>().default([]),
+  
+  status: vendorAssessmentStatusEnum("status").default("draft"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdIdx: index("vendor_ass_org_idx").on(table.orgProfileId),
+  vendorIdIdx: index("vendor_ass_vendor_idx").on(table.vendorId),
+}));
+
+export type VendorAssessment = typeof vendorAssessments.$inferSelect;
+export const insertVendorAssessmentSchema = createInsertSchema(vendorAssessments).omit({ id: true, createdAt: true, updatedAt: true });
+
+// Vendor Questionnaires
+export const vendorQuestionnaires = pgTable("vendor_questionnaires", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vendorId: varchar("vendor_id").references(() => thirdPartyVendors.id, { onDelete: "cascade" }).notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+
+  templateName: varchar("template_name").notNull(),
+  
+  questions: jsonb("questions").$type<{
+    id: string;
+    question: string;
+    category: string;
+    required: boolean;
+  }[]>().default([]),
+  
+  responses: jsonb("responses").$type<{
+    questionId: string;
+    answer: string;
+    notes?: string;
+    attachments?: string[];
+  }[]>().default([]),
+  
+  status: vendorQuestionnaireStatusEnum("status").default("sent"),
+  sentDate: timestamp("sent_date").defaultNow(),
+  completedDate: timestamp("completed_date"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdIdx: index("vendor_quest_org_idx").on(table.orgProfileId),
+  vendorIdIdx: index("vendor_quest_vendor_idx").on(table.vendorId),
+}));
+
+export type VendorQuestionnaire = typeof vendorQuestionnaires.$inferSelect;
+export const insertVendorQuestionnaireSchema = createInsertSchema(vendorQuestionnaires).omit({ id: true, createdAt: true, updatedAt: true });
+
 

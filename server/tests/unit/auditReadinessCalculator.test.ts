@@ -58,6 +58,7 @@ describe('Audit Readiness Calculator', () => {
       expect(result.categories).toHaveProperty('capa');
       expect(result.categories).toHaveProperty('bcdr');
       expect(result.categories).toHaveProperty('documents');
+      expect(result.categories).toHaveProperty('risks');
     });
 
     it('should have valid category structure for each category', async () => {
@@ -126,14 +127,14 @@ describe('Audit Readiness Calculator', () => {
       }
     });
 
-    it('should calculate overall score as average of 8 categories', async () => {
+    it('should calculate overall score as average of 9 categories', async () => {
       const result = await calculateAuditReadiness(1);
 
       const categoryValues = Object.values(result.categories);
-      expect(categoryValues.length).toBe(8);
+      expect(categoryValues.length).toBe(9);
 
       const sum = categoryValues.reduce((acc, cat) => acc + cat.percentage, 0);
-      const expectedScore = Math.round(sum / 8);
+      const expectedScore = Math.round(sum / 9);
       expect(result.overallScore).toBe(expectedScore);
     });
   });

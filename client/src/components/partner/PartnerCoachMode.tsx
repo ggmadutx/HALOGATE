@@ -64,7 +64,7 @@ interface Client {
 interface CoachSession {
   id: string;
   partnerId: string;
-  clientOrgId: string;
+  orgProfileId: string;
   startedAt: string;
   endedAt: string | null;
   sessionType: "shadow" | "support";
@@ -155,18 +155,15 @@ export function PartnerCoachMode() {
   });
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery<DashboardData>({
-    queryKey: ["/api/partner/coach/client", activeSessionData?.activeSession?.clientOrgId, "dashboard"],
+    queryKey: ["/api/partner/coach/client", activeSessionData?.activeSession?.orgProfileId, "dashboard"],
     enabled: !!activeSessionData?.activeSession,
   });
 
   const startSessionMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("/api/partner/coach/start-session", {
-        method: "POST",
-        body: JSON.stringify({
-          clientOrgId: selectedClientId,
-          sessionType,
-        }),
+      return apiRequest("POST", "/api/partner/coach/start-session", {
+        orgProfileId: selectedClientId,
+        sessionType,
       });
     },
     onSuccess: () => {
@@ -188,12 +185,9 @@ export function PartnerCoachMode() {
 
   const endSessionMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("/api/partner/coach/end-session", {
-        method: "POST",
-        body: JSON.stringify({
-          sessionId: activeSessionData?.activeSession?.id,
-          notes: endSessionNotes,
-        }),
+      return apiRequest("POST", "/api/partner/coach/end-session", {
+        sessionId: activeSessionData?.activeSession?.id,
+        notes: endSessionNotes,
       });
     },
     onSuccess: () => {

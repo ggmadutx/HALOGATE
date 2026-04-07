@@ -128,31 +128,31 @@ const domainColors: Record<
   FeatureDomain,
   { bg: string; border: string; text: string; gradient: string }
 > = {
-  blockchain_web3: {
+  market_intelligence: {
     bg: "bg-cyan-500/5",
     border: "border-cyan-500/20",
     text: "text-cyan-500",
     gradient: "from-cyan-500/20 to-transparent",
   },
-  program_core: {
+  sovereign_data: {
     bg: "bg-blue-500/5",
     border: "border-blue-500/20",
     text: "text-blue-500",
     gradient: "from-blue-500/20 to-transparent",
   },
-  automation_intelligence: {
+  ops_intel: {
     bg: "bg-purple-500/5",
     border: "border-purple-500/20",
     text: "text-purple-500",
     gradient: "from-purple-500/20 to-transparent",
   },
-  governance_evidence: {
+  audit_workspace: {
     bg: "bg-emerald-500/5",
     border: "border-emerald-500/20",
     text: "text-emerald-500",
     gradient: "from-emerald-500/20 to-transparent",
   },
-  system_services: {
+  system_enterprise: {
     bg: "bg-slate-500/5",
     border: "border-slate-500/20",
     text: "text-slate-500",
@@ -161,11 +161,11 @@ const domainColors: Record<
 };
 
 const domainIcons: Record<FeatureDomain, any> = {
-  blockchain_web3: Blocks,
-  program_core: Shield,
-  automation_intelligence: Brain,
-  governance_evidence: Gavel,
-  system_services: Layers,
+  market_intelligence: Blocks,
+  sovereign_data: Shield,
+  ops_intel: Brain,
+  audit_workspace: Gavel,
+  system_enterprise: Layers,
 };
 
 export function MissionControlGrid() {
@@ -272,16 +272,18 @@ export function MissionControlGrid() {
   };
 
   const domains: FeatureDomain[] = [
-    "blockchain_web3",
-    "program_core",
-    "automation_intelligence",
-    "governance_evidence",
+    "market_intelligence",
+    "sovereign_data",
+    "ops_intel",
+    "audit_workspace",
+    "tprm_hub",
+    "system_enterprise",
   ];
 
   const defaultExpandedDomain =
     preferences.expandedDomains.length > 0
       ? preferences.expandedDomains[0]
-      : "blockchain_web3";
+      : "market_intelligence";
 
   const hasIncompleteTasks = quickStartTasks.some((t) => !t.completed);
   const hasPriorityActions = priorityActions.length > 0;
@@ -293,14 +295,15 @@ export function MissionControlGrid() {
           <div>
             <h1
               className="text-2xl font-bold"
-              data-testid="text-operations-hub-title"
+              data-testid="text-capabilities-hub-title"
             >
-              Operations Hub
+              Capabilities Hub
             </h1>
             <p className="text-muted-foreground">
-              {featureRegistry.length} compliance capabilities at your command
+              {featureRegistry.length} automated compliance tools available
             </p>
           </div>
+
           <div className="flex items-center gap-2" data-tour-step="view-toggle">
             <ArchetypeSelectorDialog />
             <ContextualHelpButton />

@@ -141,6 +141,7 @@ import privacyNoticeRoutes from "./routes/privacy-notice-routes";
 import rcsaRoutes from "./routes/rcsa-routes";
 import subprocessorRoutes from "./routes/subprocessor-routes";
 import documentVersionRoutes from "./routes/document-version-routes";
+import sovereignTierRoutes from "./routes/sovereign-tier-routes";
 import dsarRoutes from "./routes/dsar";
 import complaintRoutes from "./routes/complaintRoutes";
 import retentionRoutes from "./routes/retentionRoutes";
@@ -1493,6 +1494,9 @@ export async function registerRoutes(
 
   // Change Management & Document Versioning (MR-010)
   app.use("/api/document-versions", isAuthenticated, documentVersionRoutes);
+
+  // Sovereign Tier Infrastructure (MR-011)
+  app.use("/api/sovereign", isAuthenticated, sovereignTierRoutes);
 
   // RCSA Control Management routes (defense-in-depth: mount-level auth + individual route auth in rcsa-routes.ts)
   app.use("/api", isAuthenticated, rcsaRoutes);

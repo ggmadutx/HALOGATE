@@ -50,14 +50,12 @@ function AppContent() {
       const returnTo = sessionStorage.getItem("halogate_return_to");
       if (returnTo) {
         sessionStorage.removeItem("halogate_return_to");
-        setLocation(returnTo === "/dashboard" ? "/mission-control" : returnTo);
+        // Remove the forced redirect from /dashboard to /mission-control
+        setLocation(returnTo);
         return;
       }
       
-      if (location === "/dashboard") {
-        setLocation("/mission-control");
-        return;
-      }
+      // Removed the /dashboard to /mission-control redirect
       
       if (shouldRedirectToTour && !hasOnboardingRedirectedRef.current && !isPlatformStaff(user) && !isReseller(user)) {
         hasOnboardingRedirectedRef.current = true;
@@ -65,6 +63,7 @@ function AppContent() {
         return;
       }
       
+      // Primary role-based landing logic
       if (location === "/" && !hasRedirectedRef.current) {
         hasRedirectedRef.current = true;
         if (isPlatformStaff(user)) {
@@ -79,11 +78,13 @@ function AppContent() {
           setLocation("/guided-tour");
           return;
         }
-        setLocation("/mission-control");
+        // Change default landing from /mission-control to /dashboard
+        setLocation("/dashboard");
         return;
       }
     }
   }, [isAuthenticated, user, location, setLocation, isOnboardingComplete, shouldRedirectToTour]);
+
 
   useEffect(() => {
     if (isLoading || isAuthenticated || demoReconnectAttemptedRef.current) return;

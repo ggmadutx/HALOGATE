@@ -261,7 +261,6 @@ function JurisdictionGlow() {
 function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
   usePageTitle();
   const [megaDrawerOpen, setMegaDrawerOpen] = useState(false);
-  const [shareDialogOpen, setShareDialogOpen] = useState(false);
 
   return (
     <>
@@ -271,27 +270,31 @@ function MissionControlLayoutInner({ children }: MissionControlLayoutProps) {
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
+      {/* M3 Navigation Rail Component (Refactored Sidebar) */}
       <CustomerSidebar onOpenMegaDrawer={() => setMegaDrawerOpen(true)} />
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <MissionControlHeader
-          onOpenShareDialog={() => setShareDialogOpen(true)}
-        />
+      
+      <div className="flex flex-col flex-1 overflow-hidden relative">
         <FocusModeBanner />
-        <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
+        {/* Persistent Tactical HUD Area */}
+        <main id="main-content" className="flex-1 overflow-auto bg-[#09090b] relative z-10" role="main">
           <RecentPagesBar portal="customer" />
-          <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
-            {children}
+          <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
+            <div className="flex-1 p-6 lg:p-8">
+              {children}
+            </div>
             <div className="mt-auto px-6 pb-6 space-y-4 focus-hide">
               <FeatureDiscoveryBar />
               <NextSteps />
             </div>
           </div>
         </main>
+        
+        {/* Griot Persistent Side Sheet can be triggered here or live globally */}
       </div>
+      
       <div className="focus-hide">
         <QuickActionsFAB />
       </div>
-      <ShareAccessDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen} />
       <WorkflowContextPanel />
     </>
   );

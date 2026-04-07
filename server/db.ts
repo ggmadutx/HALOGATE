@@ -99,21 +99,23 @@ export const db = drizzle(pool, { schema });
 
 /**
  * Executes a database transaction inherently shielded by unbypassable Row-Level Security.
- * This instructs the PostgreSQL connection to execute a `SET LOCAL app.current_tenant` 
+ * This instructs the PostgreSQL connection to execute a `SET LOCAL app.current_org_id` 
  * within the transaction block. All queries within this callback will be mathematically 
- * isolated to the specified tenant ID by the RLS policies on the actual tables.
+ * isolated to the specified organization ID by the RLS policies on the actual tables.
  */
 export async function withTenantRLS<T>(
-  tenantId: string | number,
-  callback: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>
+  orgProfileId: string | number,
+  callback: (tx: any) => Promise<T>
 ): Promise<T> {
-  if (!tenantId) {
-    throw new Error("Critical Security Violation: Execution attempted without an active tenant ID.");
+  if (!orgProfileId) {
+    throw new Error("Critical Security Violation: Execution attempted without an active organization ID.");
   }
   
   return await db.transaction(async (tx) => {
-    // Inject the tenant context strictly within this transaction boundary (is_local = true)
-    await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(tenantId)}, true)`);
+    // Inject the organization context strictly within this transaction boundary (is_local = true)
+    await tx.execute(sql`SELECT set_config('app.current_org_id', ${String(orgProfileId)}, true)`);
+    // Also set app.current_tenant for backward compatibility if needed
+    await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(orgProfileId)}, true)`);
     return await callback(tx);
   });
 }

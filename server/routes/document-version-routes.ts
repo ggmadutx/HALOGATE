@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db";
-import { documentVersions } from "../../shared/schema/security";
+import { documentVersions } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";

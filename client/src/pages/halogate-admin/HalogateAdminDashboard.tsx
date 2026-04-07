@@ -46,6 +46,7 @@ import {
   AdminQuickActions,
   AdminJourneyProgressWidget,
 } from "@/components/admin/AdminArchetypeSelector";
+import { SecurityFortressCard } from "@/components/admin/SecurityFortressCard";
 
 interface PreFlightResult {
   overallScore: number;
@@ -171,18 +172,7 @@ export default function HalogateAdminDashboard() {
         </AiSynthesisPanel>
 
         <div className="space-y-6">
-          <PremiumCard glow>
-            <PremiumCardHeader className="pb-2">
-              <PremiumCardTitle className="text-sm flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" /> Active Oversight Agents
-              </PremiumCardTitle>
-            </PremiumCardHeader>
-            <PremiumCardContent className="space-y-4">
-              <AgentStatus label="Compliance Sentinel" status="Monitoring" />
-              <AgentStatus label="Data Flow Harvester" status="Aggregating" />
-              <AgentStatus label="Risk Predictor" status="Analyzing" />
-            </PremiumCardContent>
-          </PremiumCard>
+          <SecurityFortressCard />
 
           <PremiumCard variant="outline">
             <PremiumCardContent className="p-4 flex items-center justify-between">

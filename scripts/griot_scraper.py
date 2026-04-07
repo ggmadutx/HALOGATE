@@ -5,7 +5,7 @@ import uuid
 import sys
 from datetime import datetime
 
-# HALOGATE REGULATORY INGESTION PIPELINE (RIP)
+# GRIOT REGULATORY INGESTION PIPELINE (RIP)
 # Target: Global Registries (EU MiCA, US SEC, Federal Register)
 
 API_ENDPOINT = "http://localhost:6060/api/regulatory-ingestion/ingest"
@@ -13,19 +13,19 @@ API_AUTH_TOKEN = "system-scraper-alpha-7" # In a production environment, use a r
 
 def ingest_regulation(data):
     """
-    Push ingested regulation to the Halogate API
+    Push ingested regulation to the Griot API
     """
     print(f"[RIP] Ingesting: {data['sourceName']} - {data['sourceUrl']}")
     try:
         # Note: In a real environment, you would use a proper API key for authorization.
         # This script assumes it's running in an environment where it can authenticate with the 
-        # Halogate platform's ingestion endpoint.
+        # Griot platform's ingestion endpoint.
         response = requests.post(
             API_ENDPOINT,
             json=data,
             headers={
                 "Content-Type": "application/json",
-                "x-rip-secret": "halogate_internal_rip_2026"
+                "x-rip-secret": "griot_internal_rip_2026"
             }
         )
         if response.status_code == 201:
@@ -76,7 +76,7 @@ def simulate_us_sec_update():
     }
 
 if __name__ == "__main__":
-    print(f"--- [RIP] HALOGATE REGULATORY SCRAPER STARTING ---")
+    print(f"--- [RIP] GRIOT REGULATORY SCRAPER STARTING ---")
     print(f"Timestamp: {datetime.now().isoformat()}")
     
     # In a real environment, you would use Playwright to scrape real URLs here

@@ -7,50 +7,63 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { usePartnerArchetype } from "@/hooks/usePartnerArchetype";
 import { isPartnerSidebarGroupRelevant } from "@/lib/partnerArchetypes";
-import { PartnerJourneyCompact } from "@/components/partner/PartnerArchetypeSelector";
-import {
-  LayoutDashboard,
-  UserPlus,
-  Users,
-  DollarSign,
-  GraduationCap,
-  FileText,
-  Headphones,
-  Swords,
-  Award,
-  LogOut,
-  Building2,
-  TrendingUp,
-  BookOpen,
-  TicketCheck,
-  Target,
-  ClipboardCheck,
-  Activity,
-  UserCheck,
-  Megaphone,
-  Bot,
-  Calendar,
+import { 
+  LayoutDashboard, 
+  Activity, 
+  Users, 
+  ClipboardCheck, 
+  Building2, 
+  ShieldCheck, 
+  UserCheck, 
+  Bot, 
+  Anchor, 
+  UserPlus, 
+  TrendingUp, 
+  Swords, 
+  Link2, 
+  FlaskConical, 
+  GraduationCap, 
+  Award, 
+  FileText, 
+  BookOpen, 
+  Target, 
+  DollarSign, 
+  Megaphone, 
+  Calendar, 
+  TicketCheck, 
+  Headphones, 
   Scale,
-  Link2,
-  FlaskConical,
-  ShieldCheck,
+  LogOut,
   Home,
-  Anchor,
-  Eye,
-  EyeOff,
-  Sparkles,
+  LayoutGrid
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+
 const halogateLogoUrl = "/images/griot-logo.png";
 
 interface PartnerProfile {
@@ -61,244 +74,190 @@ interface PartnerProfile {
 }
 
 interface NavItem {
+  id: string;
   title: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   tierRequired?: "Gold" | "Platinum";
+  category: string;
 }
 
-interface NavGroup {
-  group: string;
-  items: NavItem[];
-}
-
-const partnerNavItems: NavGroup[] = [
-  {
-    group: "Overview",
-    items: [
-      { title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard },
-      { title: "Command Center", href: "/partners/command-center", icon: Activity },
-      { title: "My Clients", href: "/partners/clients", icon: Users },
-    ],
-  },
-  {
-    group: "Client Management",
-    items: [
-      { title: "Onboarding Checklist", href: "/partners/onboarding", icon: ClipboardCheck },
-      { title: "Governance Builder", href: "/partners/governance-builder", icon: Building2 },
-      { title: "Client Health", href: "/partners/client-health", icon: Activity },
-      { title: "HIPAA Readiness", href: "/partners/hipaa-readiness", icon: ShieldCheck },
-      { title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck },
-      { title: "AI Trust Overview", href: "/partners/ai-overview", icon: Bot },
-      { title: "Evidence Anchoring", href: "/partners/evidence-anchoring", icon: Anchor },
-    ],
-  },
-  {
-    group: "Sales",
-    items: [
-      { title: "Submit Client", href: "/partners/submit-client", icon: UserPlus },
-      { title: "Deal Registration", href: "/partners/deals", icon: TrendingUp },
-      { title: "Sales Battlecard", href: "/partners/battlecard", icon: Swords },
-      { title: "Demo Access", href: "/partners/demo-access", icon: Link2 },
-      { title: "Demo Sandbox", href: "/partners/demo-sandbox", icon: FlaskConical },
-      { title: "Managed Services", href: "/partners/managed-services", icon: Building2 },
-    ],
-  },
-  {
-    group: "Enablement",
-    items: [
-      { title: "Training & Certification", href: "/partners/training", icon: GraduationCap },
-      { title: "Certification", href: "/partners/certification", icon: Award },
-      { title: "Marketing Resources", href: "/partners/resources", icon: FileText },
-      { title: "Product Documentation", href: "/partners/docs", icon: BookOpen },
-    ],
-  },
-  {
-    group: "Earnings",
-    items: [
-      { title: "Path to Profitability", href: "/partners/profitability", icon: Target },
-      { title: "Commissions", href: "/partners/commissions", icon: DollarSign },
-      { title: "Tier Progress", href: "/partners/tier", icon: Award },
-      { title: "MDF Requests", href: "/partners/mdf", icon: Megaphone, tierRequired: "Gold" },
-      { title: "QBR Sessions", href: "/partners/qbr", icon: Calendar, tierRequired: "Gold" },
-    ],
-  },
-  {
-    group: "Support",
-    items: [
-      { title: "Client Support", href: "/partners/support", icon: TicketCheck },
-      { title: "Escalate Issue", href: "/partners/escalations", icon: Headphones },
-    ],
-  },
-  {
-    group: "Legal",
-    items: [
-      { title: "Agreements & Documents", href: "/partners/legal", icon: Scale },
-    ],
-  },
+const partnerNavItems: NavItem[] = [
+  { id: "dashboard", title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard, category: "Overview" },
+  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Activity, category: "Overview" },
+  { id: "clients", title: "My Clients", href: "/partners/clients", icon: Users, category: "Overview" },
+  { id: "onboarding", title: "Onboarding Checklist", href: "/partners/onboarding", icon: ClipboardCheck, category: "Client Mgmt" },
+  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Client Mgmt" },
+  { id: "hipaa", title: "HIPAA Readiness", href: "/partners/hipaa-readiness", icon: ShieldCheck, category: "Client Mgmt" },
+  { id: "auditor", title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck, category: "Client Mgmt" },
+  { id: "anchoring", title: "Evidence Anchoring", href: "/partners/evidence-anchoring", icon: Anchor, category: "Client Mgmt" },
+  { id: "submit-client", title: "Submit Client", href: "/partners/submit-client", icon: UserPlus, category: "Sales" },
+  { id: "deals", title: "Deal Registration", href: "/partners/deals", icon: TrendingUp, category: "Sales" },
+  { id: "battlecard", title: "Sales Battlecard", href: "/partners/battlecard", icon: Swords, category: "Sales" },
+  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Link2, category: "Sales" },
+  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Building2, category: "Sales" },
+  { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
+  { id: "certification", title: "Certification", href: "/partners/certification", icon: Award, category: "Enablement" },
+  { id: "profitability", title: "Profitability", href: "/partners/profitability", icon: Target, category: "Earnings" },
+  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Earnings" },
+  { id: "mdf", title: "MDF Requests", href: "/partners/mdf", icon: Megaphone, category: "Earnings", tierRequired: "Gold" },
+  { id: "qbr", title: "QBR Sessions", href: "/partners/qbr", icon: Calendar, category: "Earnings", tierRequired: "Gold" },
+  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: Headphones, category: "Support" },
+  { id: "legal", title: "Legal & Agreements", href: "/partners/legal", icon: Scale, category: "Legal" },
 ];
-
-const tierColors: Record<string, string> = {
-  Registered: "bg-muted text-muted-foreground",
-  Silver: "bg-slate-400/20 text-slate-600 dark:text-slate-300 border-slate-400/30",
-  Gold: "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 border-yellow-500/30",
-  Platinum: "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/30",
-};
-
-function isGoldOrHigher(tier: string): boolean {
-  return tier === "Gold" || tier === "Platinum";
-}
 
 export function PartnerSidebar() {
   const [location] = useLocation();
   const { user, logout, isLoggingOut } = useAuth();
-  const { selectedArchetype, showAllFeatures, setShowAllFeatures, isFeatureRelevant } = usePartnerArchetype();
-  const [selectorOpen, setSelectorOpen] = useState(false);
+  const { selectedArchetype, showAllFeatures, isFeatureRelevant } = usePartnerArchetype();
+  const [griotOpen, setGriotOpen] = useState(false);
 
   const { data: partnerProfile } = useQuery<PartnerProfile>({
     queryKey: ["/api/my-partner/profile"],
   });
 
   const currentTier = partnerProfile?.tier || "Registered";
-  const canAccessGoldFeatures = isGoldOrHigher(currentTier);
+  const canAccessGoldFeatures = currentTier === "Gold" || currentTier === "Platinum";
 
-  const filteredNavGroups = useMemo(() => {
-    if (!selectedArchetype || showAllFeatures) return partnerNavItems;
-    return partnerNavItems
-      .filter((g) => isPartnerSidebarGroupRelevant(g.group, selectedArchetype))
-      .map((g) => ({
-        ...g,
-        items: g.items.filter((item) => isFeatureRelevant(item.href)),
-      }))
-      .filter((g) => g.items.length > 0);
+  const visibleItems = useMemo(() => {
+    let items = partnerNavItems;
+    if (selectedArchetype && !showAllFeatures) {
+       items = items.filter(item => isFeatureRelevant(item.href));
+    }
+    return items;
   }, [selectedArchetype, showAllFeatures, isFeatureRelevant]);
 
+  const isActive = (href: string) => {
+    if (href === "/partners/portal") return location === "/partners/portal";
+    return location === href || location.startsWith(href);
+  };
+
+  const userInitials = (user?.firstName?.[0] || user?.email?.[0] || "P").toUpperCase();
+
   return (
-    <Sidebar>
-      <SidebarHeader className="border-b p-4">
-        <Link href="/partners/portal" className="flex items-center gap-3" data-testid="link-partner-home">
-          <img
-            src={halogateLogoUrl}
-            alt="Griot"
-            className="h-9 w-9 rounded-lg object-cover"
-          />
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm">Griot</span>
-            <span className="text-xs text-muted-foreground">Partner Portal</span>
-          </div>
-        </Link>
-      </SidebarHeader>
+    <>
+      <Sidebar 
+        collapsible="none" 
+        className="w-16 border-r border-white/5 bg-[#09090b]/80 backdrop-blur-xl z-50 transition-all duration-500"
+      >
+        <SidebarHeader className="h-14 flex items-center justify-center border-b border-white/5">
+          <Link href="/partners/portal" className="p-2 transition-transform hover:scale-105">
+            <img
+              src={halogateLogoUrl}
+              alt="Halogate"
+              className="h-8 w-8 rounded-lg object-cover"
+            />
+          </Link>
+        </SidebarHeader>
 
-      <SidebarContent>
-        {selectedArchetype && <PartnerJourneyCompact />}
-
-        {selectedArchetype && (
-          <div className="px-3 pb-1 flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 text-[11px] px-2 w-full justify-start gap-1.5"
-              onClick={() => setShowAllFeatures(!showAllFeatures)}
-              data-testid="button-partner-toggle-all"
-            >
-              {showAllFeatures ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-              {showAllFeatures ? "Focused view" : "Show all"}
-            </Button>
-          </div>
-        )}
-
-        {filteredNavGroups.map((group) => (
-          <SidebarGroup key={group.group}>
-            <SidebarGroupLabel>{group.group}</SidebarGroupLabel>
+        <SidebarContent className="hide-scrollbar">
+          <SidebarGroup className="px-0">
             <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => {
-                  const isActive = location === item.href || 
-                    (item.href !== "/partners/portal" && location.startsWith(item.href));
+              <SidebarMenu className="items-center py-4 space-y-4">
+                {visibleItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
                   const isGated = item.tierRequired && !canAccessGoldFeatures;
                   
                   return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive}
-                        className={isGated ? "opacity-60" : ""}
-                        data-testid={`nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-                      ><Link href={item.href}>
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.title}</span>
-                          {isGated && (
-                            <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0">
-                              Gold+
-                            </Badge>
-                          )}
-                        </Link>
-                      </SidebarMenuButton>
+                    <SidebarMenuItem key={item.id}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <SidebarMenuButton
+                            asChild
+                            className={cn(
+                              "h-10 w-10 p-0 flex items-center justify-center rounded-xl transition-all duration-300",
+                              active 
+                                ? "bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]" 
+                                : "text-white/30 hover:text-white/60 hover:bg-white/5",
+                              isGated && "opacity-20 cursor-not-allowed grayscale"
+                            )}
+                            data-testid={`nav-${item.id}`}
+                          >
+                            <Link href={isGated ? "#" : item.href} onClick={(e) => isGated && e.preventDefault()}>
+                              <Icon className="h-5 w-5" />
+                              {isGated && (
+                                <div className="absolute top-0 right-0 h-1.5 w-1.5 rounded-full bg-yellow-500/50" />
+                              )}
+                            </Link>
+                          </SidebarMenuButton>
+                        </TooltipTrigger>
+                        <TooltipContent side="right" className="glass-spatial border-white/10 p-3 w-48">
+                          <div className="flex flex-col gap-1">
+                            <span className="text-[10px] font-mono tracking-widest text-[#10b981]/60 uppercase">{item.category}</span>
+                            <span className="text-[11px] font-semibold text-white/90">{item.title}</span>
+                            {isGated && (
+                              <Badge variant="outline" className="mt-1 text-[9px] border-yellow-500/30 text-yellow-500/80 w-fit">
+                                {item.tierRequired}+ Required
+                              </Badge>
+                            )}
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
                     </SidebarMenuItem>
                   );
                 })}
+
+                <div className="h-px w-8 bg-white/5 mx-auto my-2" />
+
+                {/* Griot Pulse Button */}
+                <SidebarMenuItem>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button 
+                        onClick={() => setGriotOpen(true)}
+                        className="h-10 w-10 flex items-center justify-center rounded-xl bg-[#10b981]/5 border border-[#10b981]/10 hover:bg-[#10b981]/10 hover:border-[#10b981]/30 transition-all group relative"
+                      >
+                        <Bot className="h-5 w-5 text-[#10b981]/60 group-hover:text-[#10b981] transition-colors" />
+                        <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#10b981] shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" className="bg-[#09090b] text-[#10b981] border-[#10b981]/20 uppercase text-[10px] tracking-[0.2em] font-mono">
+                       Summon Griot
+                    </TooltipContent>
+                  </Tooltip>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        ))}
-      </SidebarContent>
+        </SidebarContent>
 
-      <SidebarFooter className="border-t p-4">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-            <Building2 className="h-4 w-4 text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate" data-testid="text-partner-name">
-              {user?.firstName || "Partner"} {user?.lastName || "User"}
-            </p>
-            <Badge 
-              variant="outline" 
-              className={`text-xs ${tierColors[currentTier] || ""}`}
-              data-testid="badge-partner-tier"
-            >
-              {currentTier} Partner
-            </Badge>
-          </div>
-        </div>
+        <SidebarFooter className="p-3 space-y-4 border-t border-white/5 flex flex-col items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="h-8 w-8 rounded-full bg-[#10b981]/20 border border-[#10b981]/30 flex items-center justify-center text-[10px] font-bold text-[#10b981] transition-transform hover:scale-110">
+                {userInitials}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="right" align="end" className="w-56 glass-spatial border-white/10">
+               <DropdownMenuLabel className="font-display">Partner Intelligence</DropdownMenuLabel>
+               <DropdownMenuSeparator className="bg-white/5" />
+               <div className="px-2 py-1.5">
+                  <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-1">Company</p>
+                  <p className="text-xs font-semibold text-white/80 truncate">{partnerProfile?.companyName || "Organization"}</p>
+                  <Badge variant="outline" className="mt-2 text-[10px] bg-[#10b981]/5 border-[#10b981]/20 text-[#10b981]">
+                    {currentTier} Tier
+                  </Badge>
+               </div>
+               <DropdownMenuSeparator className="bg-white/5" />
+               <DropdownMenuItem asChild><Link href="/partners/branding">Branding Lab</Link></DropdownMenuItem>
+               <DropdownMenuItem asChild><Link href="/partners/settings">Operations Center</Link></DropdownMenuItem>
+               {isPlatformStaff(user) && (
+                 <>
+                   <DropdownMenuSeparator className="bg-white/5" />
+                   <DropdownMenuItem asChild><Link href="/halogate-admin">The Forge (Admin)</Link></DropdownMenuItem>
+                   <DropdownMenuItem asChild><Link href="/mission-control">Customer Core</Link></DropdownMenuItem>
+                 </>
+               )}
+               <DropdownMenuSeparator className="bg-white/5" />
+               <DropdownMenuItem onClick={() => logout()} className="text-destructive font-semibold">Disconnect</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarFooter>
+      </Sidebar>
 
-        {isPlatformStaff(user) && (
-          <div className="space-y-1 mb-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full justify-start"
-              asChild
-              data-testid="button-switch-to-admin"
-            ><Link href="/halogate-admin">
-                <ShieldCheck className="h-4 w-4 mr-2" />
-                Admin Portal
-              </Link></Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start"
-              asChild
-              data-testid="button-switch-to-customer"
-            ><Link href="/mission-control">
-                <Home className="h-4 w-4 mr-2" />
-                Customer Portal
-              </Link></Button>
-          </div>
-        )}
+      <GriotSideSheet open={griotOpen} onClose={() => setGriotOpen(false)} />
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full justify-start"
-          onClick={() => logout()}
-          disabled={isLoggingOut}
-          data-testid="button-logout"
-        >
-          <LogOut className="h-4 w-4 mr-2" />
-          {isLoggingOut ? "Signing out..." : "Sign Out"}
-        </Button>
-      </SidebarFooter>
-    </Sidebar>
+    </>
   );
 }

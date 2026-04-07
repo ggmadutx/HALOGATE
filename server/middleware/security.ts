@@ -362,7 +362,7 @@ export const corsConfig = {
       process.env.FRONTEND_URL,
       'http://localhost:5173',
       'http://localhost:3000',
-      'https://compliance.halogate.com',
+      'https://compliance.griot.ai',
       // Replit development domains
       /https:\/\/.*\.replit\.dev$/,
       /https:\/\/.*\.replit\.app$/,
@@ -432,9 +432,11 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   // FAST PATH: Explicitly exempt the regulatory ingestion pipeline (RIP)
   // This route handles large volumes of raw text that often triggers false positives
   const ripSecret = req.header("x-rip-secret");
-  const isIngestion = ripSecret === "halogate_internal_rip_2026" || 
-                     ripSecret === "system-scraper-alpha-7" ||
-                     req.originalUrl?.includes('regulatory-ingestion');
+  const pathToCheck = req.originalUrl || req.path;
+  const isIngestion = ripSecret === "griot_rip_secret_2026_v1" || 
+                     ripSecret === process.env.RIP_SECRET ||
+                     pathToCheck.includes('/regulatory-ingestion/') ||
+                     pathToCheck.includes('/api/regulatory-ingestion/');
                      
   if (isIngestion) {
     return next();
@@ -458,7 +460,6 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   ];
   
   // Check both req.path (relative) and req.originalUrl (full) to handle both mount scenarios
-  const pathToCheck = req.originalUrl || req.path;
   const isExempt = exemptRoutes.some(route => pathToCheck === route || pathToCheck.startsWith(route));
   
   if (isExempt) {

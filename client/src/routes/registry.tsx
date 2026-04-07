@@ -10,6 +10,7 @@ import { PartnerSidebar } from "@/components/partner/PartnerSidebar";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
+import { PartnerLayout } from "@/components/partner/PartnerLayout";
 import { PartnerContextualHelpButton } from "@/components/partner/PartnerContextualHelp";
 import { PartnerPageTracker } from "@/components/partner/PartnerPageTracker";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
@@ -64,95 +65,6 @@ function GriotAdminLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PartnerLayout({ children }: { children: React.ReactNode }) {
-  usePageTitle();
-  const [location] = useLocation();
-  const currentPage = getPageByPath(location);
-  const style = {
-    "--sidebar-width": "18rem",
-    "--sidebar-width-icon": "4rem",
-  };
-
-  return (
-    <div className="partner-theme">
-      <SidebarProvider style={style as React.CSSProperties}>
-        <div className="flex h-screen w-full">
-          <PartnerSidebar />
-          <div className="flex flex-col flex-1 overflow-hidden bg-background">
-            <a href="#main-content" className="skip-to-content">
-              Skip to main content
-            </a>
-            <header className="flex items-center justify-between gap-4 px-4 h-14 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-              <div className="flex items-center gap-3 min-w-0">
-                <SidebarTrigger data-testid="button-partner-sidebar-toggle" aria-label="Toggle sidebar navigation" />
-                <div className="hidden sm:flex items-center gap-1.5 min-w-0" data-testid="partner-header-breadcrumb">
-                  <span className="text-sm text-muted-foreground shrink-0">Partner Portal</span>
-                  {currentPage && currentPage.path !== "/partners/portal" && (
-                    <>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
-                      <span className="text-sm font-medium text-foreground truncate" data-testid="partner-header-page-title">
-                        {currentPage.shortTitle || currentPage.title}
-                      </span>
-                    </>
-                  )}
-                  {!currentPage && location !== "/partners/portal" && (
-                    <>
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
-                      <span className="text-sm font-medium text-foreground truncate">
-                        {location.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 text-muted-foreground hidden sm:flex h-8 text-xs"
-                  onClick={() => openCommandPalette()}
-                  data-testid="button-partner-open-command"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  <span>Search...</span>
-                  <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-0.5 rounded border bg-muted px-1 font-mono text-[10px] font-medium text-muted-foreground">
-                    <span>{typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+'}</span>K
-                  </kbd>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="sm:hidden h-8 w-8"
-                  onClick={() => openCommandPalette()}
-                  data-testid="button-partner-open-command-mobile"
-                  aria-label="Search"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-                <PartnerContextualHelpButton />
-                <NotificationBell />
-                <ThemeToggle />
-              </div>
-            </header>
-            <main id="main-content" className="flex-1 overflow-auto bg-muted/30 dark:bg-background" role="main">
-              <RecentPagesBar portal="partner" />
-              <div className="p-4 sm:p-6">
-              <PartnerPageTracker />
-              <PageNavigation className="mb-4" />
-              <ErrorBoundary>
-                <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
-                  {children}
-                </div>
-              </ErrorBoundary>
-              </div>
-            </main>
-            <KeyboardShortcuts />
-          </div>
-        </div>
-      </SidebarProvider>
-    </div>
-  );
-}
 
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();

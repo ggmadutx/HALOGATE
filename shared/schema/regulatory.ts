@@ -1522,22 +1522,7 @@ export type IncidentTimeline = typeof incidentTimeline.$inferSelect;
 // ========================================
 
 // Incident Templates - Catalog of pre-configured incident templates
-export const incidentTemplates = pgTable("incident_templates", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  classification: doraIncidentClassificationEnum("classification"),
-  defaultSeverity: incidentSeverityEnum("default_severity"),
-  defaultFields: jsonb("default_fields"),
-  description: text("description"),
-  isActive: boolean("is_active").default(true),
-});
 
-
-export const insertIncidentTemplateSchema = createInsertSchema(incidentTemplates).omit({
-  id: true,
-});
-export type InsertIncidentTemplate = z.infer<typeof insertIncidentTemplateSchema>;
-export type IncidentTemplate = typeof incidentTemplates.$inferSelect;
 
 // Incident Jurisdictions - Junction table for cross-border incidents
 

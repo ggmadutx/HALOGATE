@@ -497,23 +497,7 @@ export type InsertPlaybookChangeLog = z.infer<typeof insertPlaybookChangeLogSche
 
 // Privacy Lifecycle Orchestrator Types
 
-// Vendor Risk Registry - Third-party/Sub-processor tracking
-export const vendorAssessments = pgTable("vendor_assessments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  vendorName: varchar("vendor_name").notNull(),
-  assessmentType: varchar("assessment_type").notNull(), // security, privacy, compliance
-  status: varchar("status").default("pending"), // pending, completed, reviewed
-  overallScore: integer("overall_score"),
-  findings: jsonb("findings"),
-  assessedBy: varchar("assessed_by").references(() => users.id),
-  nextAssessmentDate: timestamp("next_assessment_date"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  orgProfileIdIdx: index("vendor_assessments_org_idx").on(table.orgProfileId),
-  statusIdx: index("vendor_assessments_status_idx").on(table.status),
-}));
+
 
 export const vendorRegistry = pgTable("vendor_registry", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

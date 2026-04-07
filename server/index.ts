@@ -40,7 +40,7 @@ import { requestIdMiddleware, requestLoggingMiddleware, errorLoggingMiddleware }
 import { syntheticMonitor } from "./monitoring/synthetic-transactions";
 import { initSentry, sentryRequestHandler, sentryTracingHandler, sentryErrorHandler } from "./lib/sentry";
 import { validateProductionConfig, sanitizeForLogging } from './lib/productionConfig';
-import { initializeProductionSafety as productionSafety } from './operations/productionSafety';
+import { productionSafety } from './operations/productionSafety';
 import { securityHeaders, sanitizeRequest } from './middleware/security';
 import { cspNonceInjector } from './middleware/cspNonceInjector';
 import { createRateLimit } from './middleware/rateLimit';

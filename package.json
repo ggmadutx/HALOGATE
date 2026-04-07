@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development node --env-file=.env node_modules/.bin/tsx server/index.ts",
-    "dev:light": "NODE_OPTIONS='--import tsx --max-old-space-size=1536' tsx server/index.ts",
+    "dev:light": "NODE_OPTIONS='--import tsx --max-old-space-size=1536' tsx --env-file=.env server/index.ts",
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.mjs",
     "check": "tsc",
@@ -18,7 +18,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "prepare": "husky",
-    "check:security": "tsx server/scripts/ghost-check.ts"
+    "check:security": "tsx server/scripts/ghost-check.ts",
+    "check:compliance": "tsx scripts/run_compliance_check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.2",

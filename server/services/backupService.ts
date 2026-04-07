@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { bcdrPlans } from "../../shared/schema/security";
+import { bcdrPlans } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 

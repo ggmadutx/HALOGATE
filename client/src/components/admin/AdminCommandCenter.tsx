@@ -81,7 +81,9 @@ import { AdminPageTracker } from "@/components/admin/AdminPageTracker";
 import { AdminJourneyCompact } from "@/components/admin/AdminArchetypeSelector";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
+
 
 interface SystemStatus {
   name: string;
@@ -280,380 +282,102 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   const activeItems = filteredIntentGroups.find((g) => g.id === activeGroup)?.items || [];
 
   return (
-    <div className="admin-theme flex flex-col min-h-screen bg-background">
+    <div className="flex min-h-screen bg-[#09090b] text-foreground font-sans overflow-hidden">
+      <KeyboardShortcuts />
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
-      <header
-        className="sticky top-0 z-50 flex items-center justify-between gap-2 md:gap-4 px-3 md:px-4 h-14 border-b bg-sidebar/95 backdrop-blur supports-[backdrop-filter]:bg-sidebar/80 border-border"
-        data-testid="header-systems-bar"
-      >
-        <div className="flex items-center gap-2 md:gap-3">
-          {/* Mobile menu button */}
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild><Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden"
-                data-testid="button-admin-mobile-menu"
-               aria-label="Menu">
-                <Menu className="h-5 w-5" />
-              </Button></SheetTrigger>
-            <SheetContent side="left" className="w-[280px] p-0">
-              <SheetHeader className="p-4 border-b">
-                <SheetTitle className="flex items-center gap-2">
-                  <img
-                    src={halogateLogoUrl}
-                    alt="Griot Admin"
-                    className="h-6 w-6 rounded-md object-cover"
-                  />
-                  Admin Portal
-                </SheetTitle>
-              </SheetHeader>
-              <div className="py-4 overflow-y-auto max-h-[calc(100vh-140px)]">
-                {selectedArchetype && (
-                  <div className="px-4 pb-3 mb-2 border-b">
-                    <div className="flex items-center justify-between">
-                      <Label htmlFor="admin-mobile-show-all" className="text-xs text-muted-foreground">Show all sections</Label>
-                      <Switch
-                        id="admin-mobile-show-all"
-                        checked={showAllFeatures}
-                        onCheckedChange={setShowAllFeatures}
-                        data-testid="switch-admin-mobile-show-all"
-                      />
-                    </div>
-                    <AdminJourneyCompact />
-                  </div>
-                )}
-                {filteredIntentGroups.map((group) => (
-                  <div key={group.id} className="mb-4">
-                    <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {group.label}
-                    </div>
-                    {group.items.map((item) => {
-                      const isActive = isItemActive(item.url);
-                      return (
-                        <Button
-                          key={item.title}
-                          variant="ghost"
-                          asChild
-                          className={`w-full justify-start gap-3 px-4 h-10 rounded-none ${
-                            isActive
-                              ? "text-primary bg-primary/10 font-medium"
-                              : "text-muted-foreground"
-                          }`}
-                          data-testid={`mobile-link-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-                        ><Link
-                            href={item.url}
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <item.icon className="h-4 w-4" />
-                            {item.title}
-                          </Link></Button>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-              {/* Switch Portal section for mobile */}
-              <div className="border-t p-4">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                  Switch Portal
-                </div>
-                <div className="space-y-1">
-                  <Button
-                    variant="ghost"
-                    asChild
-                    className="w-full justify-start gap-3 h-10"
-                    data-testid="mobile-link-landing"
-                  ><Link href="/" onClick={() => setMobileMenuOpen(false)}>
-                      <Globe className="h-4 w-4" />
-                      Landing Page
-                    </Link></Button>
-                  <Button
-                    variant="ghost"
-                    asChild
-                    className="w-full justify-start gap-3 h-10"
-                    data-testid="mobile-link-customer-portal"
-                  ><Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
-                      <Building2 className="h-4 w-4" />
-                      Customer Portal
-                    </Link></Button>
-                  <Button
-                    variant="ghost"
-                    asChild
-                    className="w-full justify-start gap-3 h-10"
-                    data-testid="mobile-link-partner-portal"
-                  ><Link href="/partners/portal" onClick={() => setMobileMenuOpen(false)}>
-                      <Users className="h-4 w-4" />
-                      Partner Portal
-                    </Link></Button>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
 
-          <Link href="/halogate-admin">
-            <div className="relative">
-              <div
-                className="absolute -inset-1 rounded-lg blur-sm opacity-60 bg-primary/30"
-              />
-              <img
-                src={halogateLogoUrl}
-                alt="Griot Admin"
-                className="relative h-8 w-8 rounded-md object-cover"
-                data-testid="img-logo-command-center"
-              />
+      {/* Persistent Tactical HUD Area for Admin (The Forge) */}
+      <div className="flex flex-col flex-1 overflow-hidden relative">
+        <header className="sticky top-0 z-50 bg-[#09090b]/80 backdrop-blur-md border-b border-white/5 px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-8 w-8 rounded bg-primary/20 flex items-center justify-center border border-primary/30">
+              <Command className="h-4 w-4 text-primary" />
             </div>
-          </Link>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" data-testid="button-system-status">
-                <div className="flex items-center gap-1">
-                  {systemStatuses.map((status) => (
-                    <div
-                      key={status.name}
-                      className={`h-2 w-2 rounded-full ${
-                        status.status === "healthy" ? "bg-emerald-400" :
-                        status.status === "warning" ? "bg-amber-400" :
-                        status.status === "error" ? "bg-red-400" : "bg-gray-400"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <ChevronDown className="h-3 w-3" />
-              </Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuLabel>System Status</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {systemStatuses.map((status) => (
-                <DropdownMenuItem key={status.name} className="gap-2">
-                  <div className={`h-2.5 w-2.5 rounded-full ${
-                    status.status === "healthy" ? "bg-emerald-400" :
-                    status.status === "warning" ? "bg-amber-400" :
-                    status.status === "error" ? "bg-red-400" : "bg-gray-400"
-                  }`} />
-                  <span>{status.name}</span>
-                  <span className="ml-auto text-xs text-muted-foreground capitalize">{status.status}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        {/* Desktop search - hidden on mobile */}
-        <div className="hidden md:flex flex-1 max-w-md mx-4">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search or command..."
-              className="pl-9 pr-16 bg-accent/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 cursor-pointer"
-              data-testid="input-command-search"
-              readOnly
-              onClick={() => openCommandPalette()}
-            />
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-muted-foreground">
-              <Command className="h-3 w-3" />
-              <span>K</span>
+            <div>
+              <h1 className="text-sm font-semibold tracking-tight font-display">The Forge</h1>
+              <p className="text-[10px] font-mono opacity-40 uppercase tracking-widest">Sovereign Logic v2.6</p>
             </div>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1 md:gap-2">
-          {/* Mobile search button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            data-testid="button-mobile-search"
-            onClick={() => openCommandPalette()}
-          >
-            <Search className="h-5 w-5" />
-          </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="outline" size="sm" className="gap-1.5 hidden sm:flex" data-testid="button-switch-portal">
-                <Globe className="h-4 w-4" />
-                <ChevronDown className="h-3 w-3" />
-              </Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Switch Portal</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild data-testid="menu-item-landing"><Link href="/" className="flex items-center gap-2">
-                  <Globe className="h-4 w-4" />
-                  Landing Page
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild data-testid="menu-item-reseller"><Link href="/partners/portal" className="flex items-center gap-2">
-                  <Handshake className="h-4 w-4" />
-                  Reseller Portal
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild data-testid="menu-item-customer"><Link href="/dashboard" className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Customer Dashboard
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Tooltip>
-            <TooltipTrigger asChild><Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShareOpen(true)}
-                data-testid="button-admin-share-access"
-                aria-label="Share platform access"
-              >
-                <Share2 className="h-4 w-4" />
-              </Button></TooltipTrigger>
-            <TooltipContent>Share Access</TooltipContent>
-          </Tooltip>
-
-          <AdminContextualHelpButton />
-          <ThemeToggle />
-          <NotificationBell />
-
-          <div className="ml-2 pl-2 border-l border-border">
+          
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white/5 rounded-md border border-white/5 mr-4">
+               <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+               <span className="text-[10px] font-mono opacity-60 uppercase">System Ready</span>
+            </div>
+            <AdminContextualHelpButton />
+            <ThemeToggle />
+            <NotificationBell />
+            <div className="h-8 w-px bg-white/10 mx-2" />
             <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button
-                  variant="ghost"
-                  className="flex items-center gap-2"
-                  data-testid="button-user-menu"
-                >
-                  <Avatar className="h-8 w-8">
-                    {user?.profileImageUrl && (
-                      <AvatarImage src={user.profileImageUrl} alt={user.firstName || "User"} />
-                    )}
-                    <AvatarFallback className="text-xs bg-primary/20 text-primary">
-                      {getInitials(user?.firstName, user?.lastName)}
-                    </AvatarFallback>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-white/5">
+                  <Avatar className="h-8 w-8 border border-white/10">
+                    <AvatarFallback className="text-[10px] bg-primary/20 text-primary">ADM</AvatarFallback>
                   </Avatar>
-                  <ChevronDown className="h-4 w-4" />
-                </Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div className="flex flex-col">
-                    <span>
-                      {user?.firstName} {user?.lastName}
-                    </span>
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {user?.role === "halogate_admin" ? "Griot Admin" : user?.role}
-                    </span>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem data-testid="menu-item-profile">
-                  <User className="mr-2 h-4 w-4" />
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem data-testid="menu-item-settings">
-                  <Settings className="mr-2 h-4 w-4" />
-                  Settings
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild data-testid="menu-item-customer-view"><Link href="/dashboard">
-                    <Building2 className="mr-2 h-4 w-4" />
-                    Switch to Customer View
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild data-testid="menu-item-logout"><a href="/api/logout" className="text-destructive">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Logout
-                  </a>
-                </DropdownMenuItem>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 glass-spatial border-white/10">
+                <DropdownMenuLabel>Admin Control</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-white/10" />
+                <DropdownMenuItem asChild><Link href="/dashboard">Mission Control</Link></DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive">Term. Session</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Desktop navigation - hidden on mobile (mobile uses sheet menu) */}
-      <nav
-        className="hidden md:block sticky top-[57px] z-40 border-b backdrop-blur-md bg-sidebar/90 border-border"
-        data-testid="nav-operations-spine"
-      >
-        <div className="flex items-center justify-evenly w-full px-6 py-3 gap-8">
-          {selectedArchetype && (
-            <div className="flex items-center gap-2 shrink-0 pr-4 border-r border-border">
-              <Label htmlFor="admin-show-all" className="text-xs text-muted-foreground whitespace-nowrap">All</Label>
-              <Switch
-                id="admin-show-all"
-                checked={showAllFeatures}
-                onCheckedChange={setShowAllFeatures}
-                data-testid="switch-admin-show-all"
-              />
-            </div>
-          )}
+        {/* Global Intent Navigation (Operations Spine Refactored) */}
+        <nav className="flex items-center px-6 py-2 border-b border-white/5 bg-[#09090b] gap-2 overflow-x-auto hide-scrollbar">
           {filteredIntentGroups.map((group) => (
             <button
               key={group.id}
               onClick={() => toggleGroup(group.id)}
-              className={`px-5 py-2.5 rounded-md text-sm font-medium transition-all flex items-center gap-2 hover-elevate ${
+              className={cn(
+                "px-4 py-1.5 rounded-md text-[11px] font-medium uppercase tracking-wider transition-all whitespace-nowrap",
                 activeGroup === group.id
-                  ? "text-primary bg-primary/10 shadow-sm"
-                  : "text-muted-foreground"
-              }`}
-              data-testid={`button-intent-${group.id}`}
+                  ? "bg-primary/10 text-primary border border-primary/20"
+                  : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              )}
             >
               {group.label}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${
-                  activeGroup === group.id ? "rotate-180" : ""
-                }`}
-              />
             </button>
           ))}
-        </div>
+        </nav>
 
+        {/* Sub-item HUD */}
         {activeGroup && activeItems.length > 0 && (
-          <div
-            className={`flex items-center justify-center px-8 py-3 border-t border-border overflow-x-auto ${
-              activeItems.length > 6 ? "gap-4" : "gap-10"
-            }`}
-            data-testid="nav-sub-items"
-          >
+          <div className="flex items-center px-6 py-2 bg-[#09090b]/50 border-b border-white/5 overflow-x-auto hide-scrollbar gap-6">
             {activeItems.map((item) => {
               const isActive = isItemActive(item.url);
               return (
                 <Link
                   key={item.title}
                   href={item.url}
-                  className={`flex items-center gap-2.5 px-5 py-2.5 rounded-md text-sm whitespace-nowrap transition-all hover-elevate ${
-                    isActive
-                      ? "text-primary bg-primary/15 font-medium shadow-sm"
-                      : "text-muted-foreground"
-                  }`}
-                  data-testid={`link-nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                  className={cn(
+                    "flex items-center gap-2 group transition-all",
+                    isActive ? "text-emerald-400" : "text-white/30 hover:text-white/50"
+                  )}
                 >
-                  <item.icon className="h-4 w-4" />
-                  <span>{item.title}</span>
+                  <item.icon className={cn("h-3.5 w-3.5", isActive ? "text-emerald-400" : "text-white/20 group-hover:text-white/40")} />
+                  <span className="text-[11px] font-medium whitespace-nowrap uppercase tracking-tight">{item.title}</span>
                 </Link>
               );
             })}
           </div>
         )}
-      </nav>
 
-      <main 
-        id="main-content"
-        className="flex-1 overflow-auto bg-muted/30 dark:bg-background" 
-        data-testid="main-workspace"
-      >
-        <RecentPagesBar portal="admin" />
-        <div className="p-4 md:p-6">
-        <AdminPageTracker />
-        <PageNavigation className="mb-4" />
-        <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
-          {children}
-        </div>
-        </div>
-      </main>
+        <main id="main-content" className="flex-1 overflow-auto relative z-10 p-6 lg:p-8">
+          <AdminPageTracker />
+          <PageNavigation className="mb-6 opacity-60 hover:opacity-100 transition-opacity" />
+          <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+            {children}
+          </div>
+        </main>
+      </div>
 
       <ShareAccessDialog open={shareOpen} onOpenChange={setShareOpen} />
-      <KeyboardShortcuts />
     </div>
   );
 }

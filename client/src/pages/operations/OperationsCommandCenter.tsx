@@ -270,7 +270,7 @@ function QuickActionsPanel() {
           <Link href="/ai-assistant">
             <Button variant="ghost" className="w-full justify-start text-sm gap-2" data-testid="link-ai-assistant">
               <Sparkles className="h-4 w-4" />
-              AI Assistant
+              Griot Assistant
             </Button>
           </Link>
         </div>
@@ -296,9 +296,9 @@ export default function OperationsCommandCenter() {
     <div className="space-y-6" data-testid="page-operations-command-center">
       <div>
         <PageBreadcrumb
-          items={[
+          segments={[
             { label: "Dashboard", href: "/" },
-            { label: "Operations Command Center" },
+            { label: "Operations Command Center", href: "/operations" },
           ]}
         />
         <h1 className="text-3xl font-semibold mt-2" data-testid="title-operations-center">

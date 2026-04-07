@@ -70,7 +70,7 @@ interface QbrTemplate {
 interface QbrReport {
   id: string;
   partnerId: string;
-  clientOrgId: string;
+  orgProfileId: string;
   templateId: string | null;
   reportData: {
     clientName: string;
@@ -96,7 +96,7 @@ interface QbrReport {
 interface ClientInfo {
   id: string;
   companyName: string;
-  orgId: string;
+  orgProfileId: string;
 }
 
 const DEFAULT_SECTIONS: QbrSection[] = [
@@ -673,7 +673,7 @@ export default function QBRTemplateBuilder({ onGenerateReport }: QBRTemplateBuil
                 </SelectTrigger>
                 <SelectContent>
                   {clients?.map((client) => (
-                    <SelectItem key={client.id} value={client.orgId}>
+                    <SelectItem key={client.id} value={client.orgProfileId}>
                       {client.companyName}
                     </SelectItem>
                   ))}

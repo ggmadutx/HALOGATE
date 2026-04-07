@@ -23,7 +23,7 @@ function getPartnerId(req: any): string | null {
 }
 
 const startSessionSchema = z.object({
-  clientOrgId: z.string().min(1, "Client organization ID is required"),
+  orgProfileId: z.string().min(1, "Organization profile ID is required"),
   sessionType: z.enum(["shadow", "support"]).default("shadow"),
 });
 
@@ -102,7 +102,7 @@ export function registerPartnerCoachRoutes(app: Express) {
         return res.status(400).json({ error: parsed.error.errors[0].message });
       }
 
-      const { clientOrgId, sessionType } = parsed.data;
+      const { orgProfileId, sessionType } = parsed.data;
 
       const partner = await db.select().from(resellerPartners).where(eq(resellerPartners.id, partnerId)).limit(1);
       if (!partner.length) {
@@ -115,7 +115,7 @@ export function registerPartnerCoachRoutes(app: Express) {
         .from(resellerClientSubmissions)
         .where(
           and(
-            eq(resellerClientSubmissions.id, clientOrgId),
+            eq(resellerClientSubmissions.id, orgProfileId),
             eq(resellerClientSubmissions.resellerPartnerCode, partnerCode)
           )
         )
@@ -147,7 +147,7 @@ export function registerPartnerCoachRoutes(app: Express) {
         .insert(partnerCoachSessions)
         .values({
           partnerId,
-          clientOrgId,
+          orgProfileId,
           sessionType,
           startedAt: new Date(),
         })
@@ -248,7 +248,7 @@ export function registerPartnerCoachRoutes(app: Express) {
               clientIndustry: resellerClientSubmissions.clientIndustry,
             })
             .from(resellerClientSubmissions)
-            .where(eq(resellerClientSubmissions.id, session.clientOrgId))
+            .where(eq(resellerClientSubmissions.id, session.orgProfileId))
             .limit(1);
 
           return {
@@ -305,7 +305,7 @@ export function registerPartnerCoachRoutes(app: Express) {
           selectedTier: resellerClientSubmissions.selectedTier,
         })
         .from(resellerClientSubmissions)
-        .where(eq(resellerClientSubmissions.id, activeSession[0].clientOrgId))
+        .where(eq(resellerClientSubmissions.id, activeSession[0].orgProfileId))
         .limit(1);
 
       res.json({ 
@@ -341,7 +341,7 @@ export function registerPartnerCoachRoutes(app: Express) {
         .where(
           and(
             eq(partnerCoachSessions.partnerId, partnerId),
-            eq(partnerCoachSessions.clientOrgId, clientId),
+            eq(partnerCoachSessions.orgProfileId, clientId),
             isNull(partnerCoachSessions.endedAt)
           )
         )

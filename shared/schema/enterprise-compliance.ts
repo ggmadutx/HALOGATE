@@ -86,38 +86,7 @@ export const thirdPartyVendors = pgTable("third_party_vendors", {
 
 // Vendor Risk Assessments
 
-// Vendor Risk Assessments
-export const vendorAssessments = pgTable("vendor_assessments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  vendorId: varchar("vendor_id").references(() => thirdPartyVendors.id, { onDelete: "cascade" }).notNull(), // Cascade delete assessments when vendor deleted
 
-  assessmentType: vendorAssessmentTypeEnum("assessment_type").notNull(),
-  assessorId: varchar("assessor_id").references(() => users.id),
-  assessmentDate: timestamp("assessment_date").defaultNow(),
-  
-  overallScore: integer("overall_score"), // 0-100
-  dataSecurityScore: integer("data_security_score"), // 0-100
-  privacyComplianceScore: integer("privacy_compliance_score"), // 0-100
-  contractualScore: integer("contractual_score"), // 0-100
-  
-  findings: jsonb("findings").$type<{
-    category: string;
-    severity: string;
-    description: string;
-    remediation: string;
-  }[]>().default([]),
-  
-  recommendations: jsonb("recommendations").$type<{
-    priority: string;
-    recommendation: string;
-    dueDate?: string;
-  }[]>().default([]),
-  
-  status: vendorAssessmentStatusEnum("status").default("draft"),
-  
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
 
 // Vendor Questionnaires
 
@@ -162,13 +131,7 @@ export type InsertThirdPartyVendor = z.infer<typeof insertThirdPartyVendorSchema
 export type ThirdPartyVendor = typeof thirdPartyVendors.$inferSelect;
 
 
-export const insertVendorAssessmentSchema = createInsertSchema(vendorAssessments).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-export type InsertVendorAssessment = z.infer<typeof insertVendorAssessmentSchema>;
-export type VendorAssessment = typeof vendorAssessments.$inferSelect;
+
 
 
 export const insertVendorQuestionnaireSchema = createInsertSchema(vendorQuestionnaires).omit({

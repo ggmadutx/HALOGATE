@@ -28,7 +28,7 @@ export type FeatureCluster =
   // TPRM Hub
   | "vendor_ops" | "partner_health" | "supply_chain"
   // Operations & Intelligence
-  | "ops_center" | "halo_ai" | "ai_gov" | "reg_intel"
+  | "ops_center" | "griot_ai" | "ai_gov" | "reg_intel"
   // System & Enterprise
   | "enterprise_sec" | "system_admin";
 
@@ -263,15 +263,15 @@ export const featureRegistry: Feature[] = [
     new: true 
   },
   { 
-    id: "halo_ai", 
-    title: "Halo AI Copilot", 
-    shortTitle: "Halo", 
-    description: "Context-aware conversational assistant for compliance automation", 
-    url: "/ops/halo-ai", 
+    id: "griot_ai", 
+    title: "Griot: The Living Archive", 
+    shortTitle: "Griot", 
+    description: "Sovereign AI memory and context-aware conversational assistant for compliance automation", 
+    url: "/ops/griot-ai", 
     icon: Bot, 
     domain: "ops_intel", 
-    cluster: "halo_ai", 
-    keywords: ["assistant", "chat", "halo", "ai", "copilot", "automate"] 
+    cluster: "griot_ai", 
+    keywords: ["assistant", "chat", "griot", "ai", "copilot", "memory", "archive"] 
   },
   { 
     id: "ai_governance", 
@@ -362,7 +362,7 @@ export const domainMeta: Record<FeatureDomain, { title: string; description: str
   },
   ops_intel: {
     title: "Operations & Intelligence",
-    description: "AI-driven automation, Halo Copilot, and regulatory intel",
+    description: "AI-driven automation, Griot Copilot, and regulatory intel",
     icon: Cpu,
     color: "purple"
   },
@@ -399,7 +399,7 @@ export const clusterMeta: Record<FeatureCluster, { title: string; domain: Featur
   supply_chain: { title: "Supply Chain", domain: "tprm_hub" },
   // Ops & Intel
   ops_center: { title: "Operations Center", domain: "ops_intel" },
-  halo_ai: { title: "Halo AI", domain: "ops_intel" },
+  griot_ai: { title: "Griot AI", domain: "ops_intel" },
   ai_gov: { title: "AI Governance", domain: "ops_intel" },
   reg_intel: { title: "Regulatory Intel", domain: "ops_intel" },
   // System & Enterprise
