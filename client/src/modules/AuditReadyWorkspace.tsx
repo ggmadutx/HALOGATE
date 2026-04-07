@@ -6,13 +6,12 @@ import { FolderOpen, Target, ShieldCheck, Route, ClipboardList, AlertTriangle, A
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Lazy load the sub-modules from the locked consulate
-const EvidenceHub = lazy(() => import("@/modules/consulates/EvidenceHub"));
-const AssessmentHub = lazy(() => import("@/modules/consulates/AssessmentHub"));
-const ControlsLibrary = lazy(() => import("@/modules/consulates/ControlsLibrary"));
-const ComplianceAutopilot = lazy(() => import("@/modules/consulates/ComplianceAutopilotPage"));
-const CertificationHub = lazy(() => import("@/modules/consulates/CertificationHub"));
-const RemediationDashboard = lazy(() => import("@/modules/consulates/RemediationDashboard"));
+const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
+const AssessmentHub = lazy(() => import("@/pages/compliance/AssessmentHub"));
+const ControlsLibrary = lazy(() => import("@/pages/compliance/ControlsLibrary"));
+const ComplianceAutopilot = lazy(() => import("@/pages/compliance/ComplianceAutopilotPage"));
+const CertificationHub = lazy(() => import("@/pages/audit/CertificationHub"));
+const RemediationDashboard = lazy(() => import("@/pages/operations/RemediationDashboard"));
 
 export default function AuditReadyWorkspace() {
   const [, setLocation] = useLocation();

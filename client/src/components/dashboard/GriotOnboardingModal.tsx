@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { cn } from "@/lib/utils";
 
 interface GriotOnboardingModalProps {
   isOpen: boolean;
@@ -206,5 +207,3 @@ export function GriotOnboardingModal({ isOpen, onClose }: GriotOnboardingModalPr
   );
 }
 
-// Helper for class names since I don't have the context of where cn is exactly but it's usually at @/lib/utils
-import { cn } from "@/lib/utils";

@@ -112,9 +112,9 @@ const ATTESTATION_STATUS_COLORS: Record<string, { bg: string; text: string }> = 
  failed: { bg: "bg-red-500/10 dark:bg-red-500/20", text: "text-red-700 dark:text-red-400" }};
 
 const ATTESTATION_STATUS_LABELS: Record<string, string> = {
- unattested: "Unattested",
- pending: "Pending",
- anchored: "Anchored",
+ unattested: "Not Anchored",
+ pending: "Pending Anchor",
+ anchored: "Anchored to Bitcoin",
  failed: "Failed"};
 
 interface AttestationStats {
@@ -462,17 +462,17 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  <TableRow key={item.id} data-testid={`row-evidence-${item.id}`}> <TableCell> <div className="flex items-center gap-3"> <div className="p-2 bg-muted rounded-md"> <DocumentTypeIcon type={item.documentType} /> </div> <div> <div className="font-medium">{item.title}</div> <div className="text-sm text-muted-foreground line-clamp-1"> {item.description || item.fileName || "No description"}
  </div> </div> </div> </TableCell> <TableCell> <Badge variant="secondary" className="capitalize"> {item.documentType.replace(/_/g, " ")}
  </Badge> </TableCell> <TableCell> <StatusBadge status={item.status || "active"} /> </TableCell> <TableCell> {(() => {
- const status = (item as any).attestationStatus || "unattested";
+ const status = item.attestationStatus || "unattested";
  const colors = ATTESTATION_STATUS_COLORS[status] || ATTESTATION_STATUS_COLORS.unattested;
- const label = ATTESTATION_STATUS_LABELS[status] || "Unattested";
+ const label = ATTESTATION_STATUS_LABELS[status] || "Not Anchored";
  return (
  <div className="flex items-center gap-1"> <Badge variant="outline" className={`${colors.bg} ${colors.text}`} data-testid={`badge-attestation-${item.id}`}> {label}
- </Badge> {status === "anchored" && (item as any).attestationExplorerUrl && (
+ </Badge> {status === "anchored" && item.attestationExplorerUrl && (
  <Button
  size="icon"
  variant="ghost"
  className="h-6 w-6"
- onClick={() => window.open((item as any).attestationExplorerUrl, "_blank")}
+ onClick={() => window.open(item.attestationExplorerUrl, "_blank")}
  data-testid={`link-explorer-${item.id}`}
  > <ExternalLinkIcon className="h-3 w-3" /> </Button> )}
  </div> );
@@ -501,7 +501,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  onClick={() => window.open(item.fileUrl!, "_blank")}
  data-testid={`button-view-${item.id}`}
  > <ExternalLinkIcon className="h-4 w-4" /> </Button> )}
- {((item as any).attestationStatus !== "anchored") && (
+ {(item.attestationStatus !== "anchored") && (
  <Button
  size="icon"
  variant="ghost"
@@ -509,7 +509,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  disabled={attestMutation.isPending}
  data-testid={`button-attest-${item.id}`}
  > <Shield className="h-4 w-4" /> </Button> )}
- {(item as any).attestationStatus === "anchored" && (
+ {item.attestationStatus === "anchored" && (
  <Button
  size="icon"
  variant="ghost"

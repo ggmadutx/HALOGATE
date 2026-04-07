@@ -92,6 +92,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/mica-dora", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/mica-dora" },
   { path: "/travel-rule", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/blockchain" },
   { path: "/blockchain-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/market/blockchain" },
+  { path: "/audit-workspace-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/vault" },
 
   // TPRM Hub Redirects
   { path: "/vendor-management", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/tprm/vendors" },
