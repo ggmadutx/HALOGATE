@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -149,7 +149,7 @@ export function AuditActionHub() {
   );
 }
 
-function Badge({ children, className, variant = "default" }: any) {
+function Badge({ children, className, variant = "default" }: { children: ReactNode; className?: string; variant?: string }) {
   return (
     <span className={cn(
       "px-2 py-0.5 rounded-full font-bold",

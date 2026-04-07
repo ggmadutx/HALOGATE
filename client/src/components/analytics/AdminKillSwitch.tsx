@@ -164,7 +164,7 @@ export function AdminKillSwitchCard() {
   };
 
   const executeToggle = async (id: string, newStatus: string) => {
-    setToggledItems(prev => new Map(prev).set(id, newStatus as any));
+    setToggledItems(prev => new Map(prev).set(id, newStatus as "active" | "disabled" | "throttled" | "kill-switched"));
     
     if (newStatus === "disabled" || newStatus === "kill-switched") {
       // Record liability transfer event

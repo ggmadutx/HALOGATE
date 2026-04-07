@@ -143,7 +143,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "control-frameworks", title: "Control Frameworks", href: "/certification-hub", icon: Scale, description: "SOC 2, ISO 27001, & NDPA mapping" },
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen, description: "Legally signed governance artifacts" },
       { id: "gap-analyzer", title: "Gap Analyzer", href: "/assessment-hub?tab=gap", icon: BarChart3, description: "Real-time remediation tracking" },
-      { id: "auditor-portal", title: "Auditor Portal", href: "/evidence-hub?tab=auditor", icon: UserCheck, description: "Read-only verification gateway" },
+      { id: "auditor-portal", title: "Auditor Portal", href: "/evidence-hub?tab=audit-overview", icon: UserCheck, description: "Read-only verification gateway" },
     ],
   },
   {
