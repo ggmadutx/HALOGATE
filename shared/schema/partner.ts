@@ -1267,7 +1267,7 @@ export type SyncFinding = typeof syncFindings.$inferSelect;
 
 export const ixbrlWhitePapers = pgTable("ixbrl_white_papers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   title: varchar("title", { length: 500 }).notNull(),
   status: ixbrlWhitePaperStatusEnum("status").default("draft"),
   version: integer("version").default(1),
@@ -1288,7 +1288,7 @@ export const ixbrlWhitePapers = pgTable("ixbrl_white_papers", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("ixbrl_white_papers_organization_idx").on(table.organizationId),
+  organizationIdx: index("ixbrl_white_papers_org_profile_idx").on(table.orgProfileId),
   statusIdx: index("ixbrl_white_papers_status_idx").on(table.status),
 }));
 
@@ -1368,7 +1368,7 @@ export type IxbrlValidationRun = typeof ixbrlValidationRuns.$inferSelect;
 export const partnerCoachSessions = pgTable("partner_coach_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull().references(() => resellerPartners.id),
-  clientOrgId: varchar("client_org_id", { length: 255 }).notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   startedAt: timestamp("started_at").defaultNow().notNull(),
   endedAt: timestamp("ended_at"),
   sessionType: partnerCoachSessionTypeEnum("session_type").default("shadow").notNull(),
@@ -1377,7 +1377,7 @@ export const partnerCoachSessions = pgTable("partner_coach_sessions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   partnerIdIdx: index("idx_partner_coach_sessions_partner_id").on(table.partnerId),
-  clientOrgIdIdx: index("idx_partner_coach_sessions_client_org_id").on(table.clientOrgId),
+  orgProfileIdIdx: index("idx_partner_coach_sessions_org_profile_id").on(table.orgProfileId),
   startedAtIdx: index("idx_partner_coach_sessions_started_at").on(table.startedAt),
   activeSessionIdx: index("idx_partner_coach_sessions_active").on(table.partnerId, table.endedAt),
 }));
@@ -1471,7 +1471,7 @@ export type PartnerQbrTemplate = typeof partnerQbrTemplates.$inferSelect;
 export const partnerQbrReports = pgTable("partner_qbr_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   partnerId: varchar("partner_id", { length: 255 }).notNull().references(() => resellerPartners.id),
-  clientOrgId: varchar("client_org_id", { length: 255 }).notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   templateId: varchar("template_id", { length: 255 }).references(() => partnerQbrTemplates.id),
   reportData: jsonb("report_data").notNull().$type<{
     clientName: string;
@@ -1498,7 +1498,7 @@ export const partnerQbrReports = pgTable("partner_qbr_reports", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   partnerIdIdx: index("idx_partner_qbr_reports_partner_id").on(table.partnerId),
-  clientOrgIdIdx: index("idx_partner_qbr_reports_client_org_id").on(table.clientOrgId),
+  orgProfileIdIdx: index("idx_partner_qbr_reports_org_profile_id").on(table.orgProfileId),
   templateIdIdx: index("idx_partner_qbr_reports_template_id").on(table.templateId),
   generatedAtIdx: index("idx_partner_qbr_reports_generated_at").on(table.generatedAt),
 }));

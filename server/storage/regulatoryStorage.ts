@@ -624,19 +624,40 @@ export async function updateComplianceProcess(id: number, data: Partial<InsertCo
   return updated;
 }
 
-export async function getAuditReadinessScores(orgId: number): Promise<AuditReadinessScore[]> {
-  return db.select().from(auditReadinessScores)
+export async function getAuditReadinessScores(orgId: number): Promise<(AuditReadinessScore & { isStale: boolean })[]> {
+  const scores = await db.select().from(auditReadinessScores)
     .where(eq(auditReadinessScores.orgId, orgId))
     .orderBy(desc(auditReadinessScores.updatedAt));
+
+  const now = new Date();
+  const IS_STALE_THRESHOLD = 24 * 60 * 60 * 1000; // 24 hours
+
+  return scores.map(score => ({
+    ...score,
+    isStale: score.updatedAt 
+      ? (now.getTime() - new Date(score.updatedAt).getTime() > IS_STALE_THRESHOLD)
+      : true
+  }));
 }
 
-export async function getAuditReadinessScore(orgId: number, frameworkId: number): Promise<AuditReadinessScore | undefined> {
+export async function getAuditReadinessScore(orgId: number, frameworkId: number): Promise<(AuditReadinessScore & { isStale: boolean }) | undefined> {
   const [score] = await db.select().from(auditReadinessScores)
     .where(and(
       eq(auditReadinessScores.orgId, orgId),
       eq(auditReadinessScores.frameworkId, frameworkId)
     ));
-  return score;
+
+  if (!score) return undefined;
+
+  const now = new Date();
+  const IS_STALE_THRESHOLD = 24 * 60 * 60 * 1000; // 24 hours
+
+  return {
+    ...score,
+    isStale: score.updatedAt 
+      ? (now.getTime() - new Date(score.updatedAt).getTime() > IS_STALE_THRESHOLD)
+      : true
+  };
 }
 
 export async function createAuditReadinessScore(score: InsertAuditReadinessScore): Promise<AuditReadinessScore> {

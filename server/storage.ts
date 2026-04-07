@@ -1807,8 +1807,8 @@ export interface IStorage {
   updateComplianceProcess(id: number, data: Partial<InsertComplianceProcess>): Promise<ComplianceProcess | undefined>;
 
   // Audit Readiness Scores
-  getAuditReadinessScores(orgId: number): Promise<AuditReadinessScore[]>;
-  getAuditReadinessScore(orgId: number, frameworkId: number): Promise<AuditReadinessScore | undefined>;
+  getAuditReadinessScores(orgId: number): Promise<(AuditReadinessScore & { isStale: boolean })[]>;
+  getAuditReadinessScore(orgId: number, frameworkId: number): Promise<(AuditReadinessScore & { isStale: boolean }) | undefined>;
   createAuditReadinessScore(score: InsertAuditReadinessScore): Promise<AuditReadinessScore>;
   updateAuditReadinessScore(orgId: number, frameworkId: number, data: Partial<InsertAuditReadinessScore>): Promise<AuditReadinessScore | undefined>;
 

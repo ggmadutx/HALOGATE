@@ -483,7 +483,7 @@ export type DocumentVersion = typeof documentVersions.$inferSelect;
 export const documentAcceptances = pgTable("document_acceptances", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull(),
-  organizationId: varchar("organization_id", { length: 255 }),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   documentVersionId: varchar("document_version_id", { length: 255 }).notNull(),
   documentId: varchar("document_id", { length: 255 }).notNull(),
   documentName: varchar("document_name", { length: 255 }).notNull(),
@@ -499,7 +499,7 @@ export const documentAcceptances = pgTable("document_acceptances", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   userIdIdx: index("idx_document_acceptances_user_id").on(table.userId),
-  organizationIdIdx: index("idx_document_acceptances_organization_id").on(table.organizationId),
+  orgProfileIdIdx: index("idx_document_acceptances_org_profile_id").on(table.orgProfileId),
   documentVersionIdIdx: index("idx_document_acceptances_document_version_id").on(table.documentVersionId),
   documentIdIdx: index("idx_document_acceptances_document_id").on(table.documentId),
   acceptanceDateIdx: index("idx_document_acceptances_acceptance_date").on(table.acceptanceDate),

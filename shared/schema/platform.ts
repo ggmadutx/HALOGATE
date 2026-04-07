@@ -34,7 +34,7 @@ import { orgProfiles } from './enterprise';
 export const dismissedRecommendations = pgTable("dismissed_recommendations", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull(),
-  organizationId: varchar("organization_id", { length: 255 }).notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   recommendationId: varchar("recommendation_id", { length: 255 }).notNull(),
   recommendationType: varchar("recommendation_type", { length: 100 }).notNull(),
   recommendationCategory: varchar("recommendation_category", { length: 100 }),
@@ -42,8 +42,8 @@ export const dismissedRecommendations = pgTable("dismissed_recommendations", {
   reason: varchar("reason", { length: 500 }),
 }, (table) => ({
   uniqueUserRecommendation: uniqueIndex("idx_user_recommendation_unique").on(table.userId, table.recommendationId),
-  userOrgIdx: index("idx_dismissed_recommendations_user_org").on(table.userId, table.organizationId),
-  orgIdx: index("idx_dismissed_recommendations_org").on(table.organizationId),
+  userOrgIdx: index("idx_dismissed_recommendations_user_org").on(table.userId, table.orgProfileId),
+  orgIdx: index("idx_dismissed_recommendations_org").on(table.orgProfileId),
   dismissedAtIdx: index("idx_dismissed_recommendations_dismissed_at").on(table.dismissedAt),
 }));
 
@@ -66,7 +66,7 @@ export type DismissedRecommendation = typeof dismissedRecommendations.$inferSele
 
 export const workflowModeUsage = pgTable("workflow_mode_usage", {
   id: serial("id").primaryKey(),
-  orgId: varchar("org_id", { length: 255 }).notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   userId: varchar("user_id", { length: 255 }).notNull(),
   mode: workflowModeUsageEnum("mode").notNull(),
   activatedAt: timestamp("activated_at").defaultNow().notNull(),
@@ -75,11 +75,11 @@ export const workflowModeUsage = pgTable("workflow_mode_usage", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_workflow_mode_usage_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_workflow_mode_usage_org_profile_id").on(table.orgProfileId),
   userIdIdx: index("idx_workflow_mode_usage_user_id").on(table.userId),
   modeIdx: index("idx_workflow_mode_usage_mode").on(table.mode),
   activatedAtIdx: index("idx_workflow_mode_usage_activated_at").on(table.activatedAt),
-  orgModeIdx: index("idx_workflow_mode_usage_org_mode").on(table.orgId, table.mode),
+  orgModeIdx: index("idx_workflow_mode_usage_org_mode").on(table.orgProfileId, table.mode),
 }));
 
 

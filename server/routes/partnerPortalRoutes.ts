@@ -9,7 +9,7 @@ import { db } from "../db";
 import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
-import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores } from "@shared/schema";
+import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores, partnerCoachSessions, resellerManagedClients } from "@shared/schema";
 
 export function registerPartnerPortalRoutes(app: Express) {
 // ===== Partner Portal Routes (My Partner - Current User's Partner Data) =====
@@ -1421,12 +1421,12 @@ app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("r
     const partner = await storage.getResellerPartnerByUserId(user.id);
     if (partner) {
       const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
-      clientOrgIds = submissions.filter(s => s.orgId).map(s => s.orgId!);
+      clientOrgIds = submissions.filter(s => (s as any).provisionedOrgId).map(s => (s as any).provisionedOrgId!);
     }
   } else {
     // Admin view - get all client org IDs
     const allSubmissions = await storage.getAllResellerClientSubmissions();
-    clientOrgIds = allSubmissions.filter(s => s.orgId).map(s => s.orgId!);
+    clientOrgIds = allSubmissions.filter(s => (s as any).provisionedOrgId).map(s => (s as any).provisionedOrgId!);
   }
 
   const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
@@ -1435,7 +1435,7 @@ app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("r
   if (clientOrgIds.length > 0) {
     const rows = await db
       .select({
-        orgId: workflowModeUsage.orgId,
+        orgProfileId: workflowModeUsage.orgProfileId,
         mode: workflowModeUsage.mode,
         sessions: sql<number>`count(*)::int`,
         totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
@@ -1444,33 +1444,33 @@ app.get("/api/partner/analytics/workflow-usage", isAuthenticated, requireRole("r
       .from(workflowModeUsage)
       .where(
         and(
-          sql`org_id = ANY(${clientOrgIds})`,
+          sql`org_profile_id = ANY(${clientOrgIds})`,
           gte(workflowModeUsage.activatedAt, cutoffDate)
         )
       )
-      .groupBy(workflowModeUsage.orgId, workflowModeUsage.mode);
+      .groupBy(workflowModeUsage.orgProfileId, workflowModeUsage.mode);
     usageRows = rows as typeof usageRows;
   }
 
-  const clientUsage = clientOrgIds.map(orgId => {
+  const clientUsage = clientOrgIds.map(orgProfileId => {
     const usageByMode: Record<string, { count: number; totalMinutes: number; activeUsers: number }> = {};
     modes.forEach(mode => {
-      const row = usageRows.find(r => r.orgId === orgId && r.mode === mode);
+      const row = usageRows.find(r => (r as any).orgProfileId === orgProfileId && r.mode === mode);
       usageByMode[mode] = {
         count: row?.sessions ?? 0,
         totalMinutes: row?.totalMinutes ?? 0,
         activeUsers: row?.uniqueUsers ?? 0,
       };
     });
-    return { orgId, usageByMode };
+    return { orgProfileId, usageByMode };
   });
 
   const aggregatedByMode = modes.map(mode => ({
     mode,
     totalSessions: usageRows.filter(r => r.mode === mode).reduce((sum, r) => sum + r.sessions, 0),
     totalMinutes: usageRows.filter(r => r.mode === mode).reduce((sum, r) => sum + r.totalMinutes, 0),
-    clientsUsing: new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => r.orgId)).size,
-    adoptionRate: Math.round((new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => r.orgId)).size / Math.max(clientOrgIds.length, 1)) * 100),
+    clientsUsing: new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => (r as any).orgProfileId)).size,
+    adoptionRate: Math.round((new Set(usageRows.filter(r => r.mode === mode && r.sessions > 0).map(r => (r as any).orgProfileId)).size / Math.max(clientOrgIds.length, 1)) * 100),
   }));
 
   res.json({
@@ -1501,7 +1501,7 @@ app.get("/api/partner/analytics/workflow-usage/:clientId", isAuthenticated, requ
     .from(workflowModeUsage)
     .where(
       and(
-        eq(workflowModeUsage.orgId, clientId),
+        eq(workflowModeUsage.orgProfileId, clientId),
         gte(workflowModeUsage.activatedAt, cutoffDate)
       )
     )
@@ -1556,11 +1556,11 @@ app.get("/api/partner/analytics/adoption-summary", isAuthenticated, requireRole(
     const partner = await storage.getResellerPartnerByUserId(user.id);
     if (partner) {
       const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
-      clientOrgIds = submissions.filter(s => s.orgId).map(s => s.orgId!);
+      clientOrgIds = submissions.filter(s => (s as any).provisionedOrgId).map(s => (s as any).provisionedOrgId!);
     }
   } else {
     const allSubmissions = await storage.getAllResellerClientSubmissions();
-    clientOrgIds = allSubmissions.filter(s => s.orgId).map(s => s.orgId!);
+    clientOrgIds = allSubmissions.filter(s => (s as any).provisionedOrgId).map(s => (s as any).provisionedOrgId!);
   }
 
   const modes = ["automated", "manual", "quick-start", "guided", "advanced"] as const;
@@ -1574,11 +1574,11 @@ app.get("/api/partner/analytics/adoption-summary", isAuthenticated, requireRole(
       .select({
         mode: workflowModeUsage.mode,
         sessions: sql<number>`count(*)::int`,
-        uniqueOrgs: sql<number>`count(distinct org_id)::int`,
+        uniqueOrgs: sql<number>`count(distinct org_profile_id)::int`,
         totalMinutes: sql<number>`coalesce(sum(duration_minutes), 0)::int`,
       })
       .from(workflowModeUsage)
-      .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff)))
+      .where(and(sql`org_profile_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff)))
       .groupBy(workflowModeUsage.mode);
 
     return modes.map(mode => {
@@ -1606,10 +1606,10 @@ app.get("/api/partner/analytics/adoption-summary", isAuthenticated, requireRole(
   let activeClientCount = 0;
   if (clientOrgIds.length > 0) {
     const activeRows = await db
-      .select({ orgId: workflowModeUsage.orgId })
+      .select({ orgProfileId: workflowModeUsage.orgProfileId })
       .from(workflowModeUsage)
-      .where(and(sql`org_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff30)))
-      .groupBy(workflowModeUsage.orgId);
+      .where(and(sql`org_profile_id = ANY(${clientOrgIds})`, gte(workflowModeUsage.activatedAt, cutoff30)))
+      .groupBy(workflowModeUsage.orgProfileId);
     activeClientCount = activeRows.length;
   }
 
@@ -1932,5 +1932,197 @@ app.post("/api/partner/battlecard/export-pdf", isAuthenticated, asyncHandler(asy
   res.send(pdfBuffer);
 }));
 
+// ===== Partner Coach Mode Routes =====
+
+// GET /api/partner/coach/clients - Get clients managed by current partner
+app.get("/api/partner/coach/clients", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(404).json({ error: "Partner profile not found" });
+  }
+
+  const partnerId = partner?.id || "admin-preview";
+  
+  const clients = await db.select()
+    .from(resellerManagedClients)
+    .where(eq(resellerManagedClients.resellerId, partnerId));
+    
+  res.json(clients);
+}));
+
+// GET /api/partner/coach/active-session - Get current active coaching session
+app.get("/api/partner/coach/active-session", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(404).json({ error: "Partner profile not found" });
+  }
+
+  const partnerId = partner?.id || "admin-preview";
+  
+  const [activeSession] = await db.select()
+    .from(partnerCoachSessions)
+    .where(
+      and(
+        eq(partnerCoachSessions.partnerId, partnerId),
+        isNull(partnerCoachSessions.endedAt)
+      )
+    )
+    .limit(1);
+    
+  res.json(activeSession || null);
+}));
+
+// POST /api/partner/coach/start-session - Start a coaching/shadowing session
+app.post("/api/partner/coach/start-session", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(404).json({ error: "Partner profile not found" });
+  }
+
+  const { orgProfileId, sessionType } = req.body;
+  if (!orgProfileId) {
+    return res.status(400).json({ error: "Client ID (orgProfileId) is required" });
+  }
+
+  const partnerId = partner?.id || "admin-preview";
+  
+  // Close any existing active sessions first
+  await db.update(partnerCoachSessions)
+    .set({ endedAt: new Date() })
+    .where(
+      and(
+        eq(partnerCoachSessions.partnerId, partnerId),
+        isNull(partnerCoachSessions.endedAt)
+      )
+    );
+
+  const [session] = await db.insert(partnerCoachSessions)
+    .values({
+      partnerId,
+      orgProfileId,
+      sessionType: sessionType || "shadow",
+      startedAt: new Date(),
+    })
+    .returning();
+    
+  logAuditEvent({
+    userId: dbUser.id,
+    orgProfileId: orgProfileId,
+    action: "START_COACH_SESSION",
+    resourceType: "coach_session",
+    resourceId: session.id,
+    status: "success",
+    metadata: { sessionType }
+  });
+
+  res.json(session);
+}));
+
+// POST /api/partner/coach/end-session - End a coaching/shadowing session
+app.post("/api/partner/coach/end-session", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(404).json({ error: "Partner profile not found" });
+  }
+
+  const { sessionId, notes } = req.body;
+  if (!sessionId) {
+    return res.status(400).json({ error: "Session ID is required" });
+  }
+
+  const [session] = await db.update(partnerCoachSessions)
+    .set({ 
+      endedAt: new Date(),
+      notes 
+    })
+    .where(eq(partnerCoachSessions.id, sessionId))
+    .returning();
+    
+  if (!session) {
+    return res.status(404).json({ error: "Session not found" });
+  }
+
+  logAuditEvent({
+    userId: dbUser.id,
+    orgProfileId: session.orgProfileId,
+    action: "END_COACH_SESSION",
+    resourceType: "coach_session",
+    resourceId: session.id,
+    status: "success",
+    metadata: { notes }
+  });
+
+  res.json(session);
+}));
+
+// GET /api/partner/coach/sessions - Get session history
+app.get("/api/partner/coach/sessions", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(404).json({ error: "Partner profile not found" });
+  }
+
+  const partnerId = partner?.id || "admin-preview";
+  
+  const sessions = await db.select()
+    .from(partnerCoachSessions)
+    .where(eq(partnerCoachSessions.partnerId, partnerId))
+    .orderBy(desc(partnerCoachSessions.startedAt));
+    
+  res.json(sessions);
+}));
+
+// GET /api/partner/coach/client/:orgProfileId/dashboard - Get read-only dashboard for coached client
+app.get("/api/partner/coach/client/:orgProfileId/dashboard", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const { orgProfileId } = req.params;
+  
+  // Verify this client is actually managed by the partner
+  const dbUser = (req as any).dbUser;
+  const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+  
+  if (!partner && dbUser.role !== "halogate_admin") {
+    return res.status(403).json({ error: "Not authorized" });
+  }
+
+  if (partner) {
+    const [managedClient] = await db.select()
+      .from(resellerManagedClients)
+      .where(
+        and(
+          eq(resellerManagedClients.resellerId, partner.id),
+          eq(resellerManagedClients.orgProfileId, orgProfileId)
+        )
+      )
+      .limit(1);
+      
+    if (!managedClient && dbUser.role !== "halogate_admin") {
+      return res.status(403).json({ error: "Client not managed by this partner" });
+    }
+  }
+
+  // Fetch a summary of dashboard metrics for the client
+  // In a real implementation, this would aggregate implementation scores, policy status, etc.
+  const [healthScore] = await db.select()
+    .from(customerHealthScores)
+    .where(eq(customerHealthScores.orgProfileId, orgProfileId))
+    .orderBy(desc(customerHealthScores.createdAt))
+    .limit(1);
+
+  res.json({
+    orgProfileId,
+    healthScore: healthScore || { overallScore: 0, status: "stable" },
+    coachingTier: "Premium Partner Support"
+  });
+}));
 
 }

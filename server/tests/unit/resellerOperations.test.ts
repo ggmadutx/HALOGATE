@@ -10,6 +10,7 @@ vi.mock("../../db", () => ({
           companyName: "Test Partner",
           status: "active",
           commissionRate: 20,
+          stripeConnectedAccountId: "acct_123",
         })),
         findMany: vi.fn(() => Promise.resolve([
           { id: "partner-123", status: "active" },
@@ -17,6 +18,21 @@ vi.mock("../../db", () => ({
         ])),
       },
       resellerClientSubmissions: {
+        findMany: vi.fn(() => Promise.resolve([])),
+      },
+      orgProfiles: {
+        findMany: vi.fn(() => Promise.resolve([
+          { id: "client-1", name: "Client 1", walletLimit: 5, frameworkLimit: 2, nodeLimit: 1 },
+        ])),
+        findFirst: vi.fn(() => Promise.resolve({ id: "client-1", name: "Client 1" })),
+      },
+      walletProfiles: {
+        findMany: vi.fn(() => Promise.resolve([])),
+      },
+      orgFrameworks: {
+        findMany: vi.fn(() => Promise.resolve([])),
+      },
+      dedicatedNodes: {
         findMany: vi.fn(() => Promise.resolve([])),
       },
     },

@@ -1489,7 +1489,10 @@ export async function registerRoutes(
     }
 
     return isAuthenticated(req, res, next);
-  }, documentVersionRoutes);
+  });
+
+  // Change Management & Document Versioning (MR-010)
+  app.use("/api/document-versions", isAuthenticated, documentVersionRoutes);
 
   // RCSA Control Management routes (defense-in-depth: mount-level auth + individual route auth in rcsa-routes.ts)
   app.use("/api", isAuthenticated, rcsaRoutes);

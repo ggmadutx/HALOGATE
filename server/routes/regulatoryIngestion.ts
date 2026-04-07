@@ -16,8 +16,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
   app.post(
     "/api/regulatory-ingestion/ingest",
     (req, res, next) => {
-      const secret = req.headers["x-rip-secret"];
-      if (secret === process.env.RIP_SECRET || secret === "halogate_internal_rip_2026") {
+      const ripSecret = req.header("x-rip-secret");
+      if (ripSecret === process.env.RIP_SECRET || ripSecret === "griot_internal_rip_2026") {
         return next();
       }
       return isAuthenticated(req, res, next);
@@ -42,7 +42,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
   app.get(
     "/api/regulatory-ingestion/pending",
     isAuthenticated,
-    requireRole("admin", "halogate_admin"),
+    requireRole("admin", "griot_admin"),
     asyncHandler(async (req: Request, res: Response) => {
       const pending = await regulatoryIngestionService.getPendingRegulations();
       res.json(pending);
@@ -57,7 +57,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
   app.post(
     "/api/regulatory-ingestion/approve/:id",
     isAuthenticated,
-    requireRole("admin", "halogate_admin"),
+    requireRole("admin", "griot_admin"),
     asyncHandler(async (req: Request, res: Response) => {
       const user = req.user as any;
       const result = await regulatoryIngestionService.approveRegulation(
@@ -94,7 +94,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
   app.post(
     "/api/regulatory-ingestion/re-analyze/:id",
     isAuthenticated,
-    requireRole("admin", "halogate_admin"),
+    requireRole("admin", "griot_admin"),
     asyncHandler(async (req: Request, res: Response) => {
       const result = await regulatoryIngestionService.processWithGriot(req.params.id);
       if (!result) {

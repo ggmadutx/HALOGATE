@@ -211,7 +211,7 @@ export type InsertIctControl = z.infer<typeof insertIctControlSchema>;
 // CARF Reports - Main reporting entity for tax periods
 export const carfReports = pgTable("carf_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   
   // Reporting period and jurisdiction
   reportingPeriod: varchar("reporting_period", { length: 20 }).notNull(), // e.g., "2025-Q1", "2025"
@@ -237,7 +237,7 @@ export const carfReports = pgTable("carf_reports", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("carf_reports_organization_idx").on(table.organizationId),
+  organizationIdx: index("carf_reports_org_profile_idx").on(table.orgProfileId),
   jurisdictionIdx: index("carf_reports_jurisdiction_idx").on(table.jurisdiction),
   statusIdx: index("carf_reports_status_idx").on(table.status),
   periodIdx: index("carf_reports_period_idx").on(table.reportingPeriod),
@@ -410,7 +410,7 @@ export type CarfReportableUser = typeof carfReportableUsers.$inferSelect;
 
 export const executiveProfiles = pgTable("executive_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   userId: varchar("user_id"),
   name: varchar("name", { length: 255 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
@@ -422,7 +422,7 @@ export const executiveProfiles = pgTable("executive_profiles", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("executive_profiles_organization_idx").on(table.organizationId),
+  organizationIdx: index("executive_profiles_org_profile_idx").on(table.orgProfileId),
   userIdx: index("executive_profiles_user_idx").on(table.userId),
   riskLevelIdx: index("executive_profiles_risk_level_idx").on(table.riskLevel),
 }));
@@ -472,6 +472,7 @@ export const complianceAttestations = pgTable("compliance_attestations", {
   attestedAt: timestamp("attested_at").defaultNow(),
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   executiveIdx: index("compliance_attestations_executive_idx").on(table.executiveId),
   typeIdx: index("compliance_attestations_type_idx").on(table.attestationType),
@@ -532,7 +533,7 @@ export type ComplianceAttestation = typeof complianceAttestations.$inferSelect;
 
 export const executiveLiabilityProfiles = pgTable("executive_liability_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   executiveId: varchar("executive_id").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   role: executiveLiabilityRoleEnum("role").notNull(),
@@ -542,7 +543,7 @@ export const executiveLiabilityProfiles = pgTable("executive_liability_profiles"
   lastAssessmentDate: timestamp("last_assessment_date"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("exec_liability_profiles_org_idx").on(table.organizationId),
+  organizationIdx: index("exec_liability_profiles_org_idx").on(table.orgProfileId),
   executiveIdx: index("exec_liability_profiles_exec_idx").on(table.executiveId),
   roleIdx: index("exec_liability_profiles_role_idx").on(table.role),
 }));
@@ -621,7 +622,7 @@ export type ExecutiveLiabilityEvent = typeof executiveLiabilityEvents.$inferSele
 
 export const ncaPassportApplications = pgTable("nca_passport_applications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   homeNca: varchar("home_nca", { length: 10 }).notNull(),
   hostNcas: text("host_ncas").array().default([]),
   serviceTypes: text("service_types").array().default([]),
@@ -634,7 +635,7 @@ export const ncaPassportApplications = pgTable("nca_passport_applications", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("nca_passport_apps_org_idx").on(table.organizationId),
+  organizationIdx: index("nca_passport_apps_org_idx").on(table.orgProfileId),
   homeNcaIdx: index("nca_passport_apps_home_nca_idx").on(table.homeNca),
   statusIdx: index("nca_passport_apps_status_idx").on(table.status),
 }));
@@ -686,7 +687,7 @@ export const ncaRequirements = pgTable("nca_requirements", {
 
 export const oamSubmissions = pgTable("oam_submissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   reportId: varchar("report_id").notNull(),
   oamCode: varchar("oam_code", { length: 20 }).notNull(),
   submissionType: varchar("submission_type", { length: 50 }).notNull(),
@@ -701,7 +702,7 @@ export const oamSubmissions = pgTable("oam_submissions", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdx: index("oam_submissions_org_idx").on(table.organizationId),
+  orgProfileIdIdx: index("oam_submissions_org_idx").on(table.orgProfileId),
   reportIdx: index("oam_submissions_report_idx").on(table.reportId),
   oamIdx: index("oam_submissions_oam_idx").on(table.oamCode),
   statusIdx: index("oam_submissions_status_idx").on(table.status),
@@ -760,7 +761,7 @@ export type NcaRequirement = typeof ncaRequirements.$inferSelect;
 
 export const blockchainComplianceContent = pgTable("blockchain_compliance_content", {
   id: serial("id").primaryKey(),
-  organizationId: integer("organization_id"),
+  orgProfileId: varchar("org_profile_id").notNull(),
   featureArea: blockchainComplianceFeatureAreaEnum("feature_area").notNull(),
   contentType: blockchainComplianceContentTypeEnum("content_type").notNull(),
   title: text("title").notNull(),
@@ -778,7 +779,7 @@ export const blockchainComplianceContent = pgTable("blockchain_compliance_conten
   featureAreaIdx: index("blockchain_compliance_content_feature_idx").on(table.featureArea),
   contentTypeIdx: index("blockchain_compliance_content_type_idx").on(table.contentType),
   statusIdx: index("blockchain_compliance_content_status_idx").on(table.status),
-  orgIdx: index("blockchain_compliance_content_org_idx").on(table.organizationId),
+  orgIdx: index("blockchain_compliance_content_org_idx").on(table.orgProfileId),
 }));
 
 
@@ -794,7 +795,7 @@ export type BlockchainComplianceContent = typeof blockchainComplianceContent.$in
 export const complianceWorkbookProgress = pgTable("compliance_workbook_progress", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
-  organizationId: integer("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   contentId: integer("content_id").notNull().references(() => blockchainComplianceContent.id),
   progressData: jsonb("progress_data").default({}),
   completionPercentage: integer("completion_percentage").default(0),
@@ -803,7 +804,7 @@ export const complianceWorkbookProgress = pgTable("compliance_workbook_progress"
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   userIdx: index("compliance_workbook_progress_user_idx").on(table.userId),
-  orgIdx: index("compliance_workbook_progress_org_idx").on(table.organizationId),
+  orgIdx: index("compliance_workbook_progress_org_idx").on(table.orgProfileId),
   contentIdx: index("compliance_workbook_progress_content_idx").on(table.contentId),
   userContentUnique: unique("compliance_workbook_progress_user_content").on(table.userId, table.contentId),
 }));
@@ -856,7 +857,7 @@ export type ComplianceChecklistItem = typeof complianceChecklistItems.$inferSele
 
 export const byokClientKeys = pgTable("byok_client_keys", {
   id: serial("id").primaryKey(),
-  organizationId: integer("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   keyArn: text("key_arn").notNull(),
   keyAlias: text("key_alias"),
   keyType: byokKeyTypeEnum("key_type").notNull(),
@@ -874,16 +875,17 @@ export const byokClientKeys = pgTable("byok_client_keys", {
   policySnapshot: jsonb("policy_snapshot").default({}),
   registeredBy: text("registered_by"),
   registeredAt: timestamp("registered_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
   expiresAt: timestamp("expires_at"),
   revokedAt: timestamp("revoked_at"),
   revokedBy: text("revoked_by"),
   revokeReason: text("revoke_reason"),
   metadata: jsonb("metadata").default({}),
 }, (table) => ({
-  orgIdx: index("byok_client_keys_org_idx").on(table.organizationId),
+  orgIdx: index("byok_client_keys_org_idx").on(table.orgProfileId),
   statusIdx: index("byok_client_keys_status_idx").on(table.status),
   arnIdx: index("byok_client_keys_arn_idx").on(table.keyArn),
-  orgArnUnique: unique("byok_client_keys_org_arn").on(table.organizationId, table.keyArn),
+  orgArnUnique: unique("byok_client_keys_org_arn").on(table.orgProfileId, table.keyArn),
 }));
 
 
@@ -938,7 +940,7 @@ export type ByokHandshakeEvent = typeof byokHandshakeEvents.$inferSelect;
 
 export const sovereignReports = pgTable("sovereign_reports", {
   id: serial("id").primaryKey(),
-  organizationId: integer("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").notNull(),
   resellerId: integer("reseller_id"),
   reportType: sovereignReportTypeEnum("report_type").notNull(),
   title: text("title").notNull(),
@@ -971,7 +973,7 @@ export const sovereignReports = pgTable("sovereign_reports", {
   archivedAt: timestamp("archived_at"),
   metadata: jsonb("metadata").default({}),
 }, (table) => ({
-  orgIdx: index("sovereign_reports_org_idx").on(table.organizationId),
+  orgIdx: index("sovereign_reports_org_idx").on(table.orgProfileId),
   typeIdx: index("sovereign_reports_type_idx").on(table.reportType),
   statusIdx: index("sovereign_reports_status_idx").on(table.status),
   byokKeyIdx: index("sovereign_reports_byok_key_idx").on(table.byokKeyId),
@@ -1061,7 +1063,7 @@ export type SovereignReportAuditLog = typeof sovereignReportAuditLog.$inferSelec
 
 export const esmaTaxonomyMappings = pgTable("esma_taxonomy_mappings", {
   id: serial("id").primaryKey(),
-  organizationId: integer("organization_id"),
+  orgProfileId: varchar("org_profile_id").notNull(),
   internalFieldPath: text("internal_field_path").notNull(),
   internalFieldName: text("internal_field_name").notNull(),
   esmaTaxonomyTag: text("esma_taxonomy_tag").notNull(),
@@ -1076,7 +1078,7 @@ export const esmaTaxonomyMappings = pgTable("esma_taxonomy_mappings", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdx: index("esma_taxonomy_mappings_org_idx").on(table.organizationId),
+  orgIdx: index("esma_taxonomy_mappings_org_idx").on(table.orgProfileId),
   tagIdx: index("esma_taxonomy_mappings_tag_idx").on(table.esmaTaxonomyTag),
   fieldIdx: index("esma_taxonomy_mappings_field_idx").on(table.internalFieldPath),
 }));
