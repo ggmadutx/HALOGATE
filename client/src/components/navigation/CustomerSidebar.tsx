@@ -139,7 +139,7 @@ const sidebarNavGroups: NavGroup[] = [
     icon: Shield,
     defaultOpen: false,
     items: [
-      { id: "evidence-vault", title: "Evidence Vault", href: "/evidence-hub", icon: FileCheck, description: "Hashed proof of control enforcement" },
+      { id: "evidence-vault", title: "Evidence & Audit Hub", href: "/evidence-hub", icon: FileCheck, description: "Blockchain-anchored audit evidence & workspace" },
       { id: "control-frameworks", title: "Control Frameworks", href: "/certification-hub", icon: Scale, description: "SOC 2, ISO 27001, & NDPA mapping" },
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen, description: "Legally signed governance artifacts" },
       { id: "gap-analyzer", title: "Gap Analyzer", href: "/assessment-hub?tab=gap", icon: BarChart3, description: "Real-time remediation tracking" },
@@ -156,6 +156,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight, description: "Map NDPA to MiCA/GDPR instantly" },
       { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/mica-dora-hub", icon: Activity, description: "EU Digital Finance compliance status" },
       { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck, description: "VASP / CASP authorization pathways" },
+      { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network, description: "Travel Rule, DeFi, DAO, ZK Attestation & Proof of Reserves" },
     ],
   },
   {
