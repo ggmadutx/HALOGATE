@@ -5285,3 +5285,77 @@ export const stripeWebhookEvents = pgTable("stripe_webhook_events", {
 }));
 
 export type StripeWebhookEvent = typeof stripeWebhookEvents.$inferSelect;
+
+// ============================================
+// SOVEREIGN TIER SECURITY ENHANCEMENTS
+// ============================================
+
+/**
+ * Security Incident Log
+ * Centralized log for security events, Red Team Agent findings, and breach alerts.
+ */
+export const securityIncidents = pgTable("security_incidents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  severity: varchar("severity").notNull(), // fatal, critical, high, medium, low
+  type: varchar("type").notNull(), // e.g., 'rls_bypass_attempt', 'secret_retrieval'
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  metadata: jsonb("metadata").$type<{
+    attackerIp?: string;
+    targetResource?: string;
+    errorCode?: string;
+    payload?: any;
+  }>(),
+  isBreach: boolean("is_breach").default(false).notNull(),
+  detectedBy: varchar("detected_by").default("system").notNull(),
+  remediated: boolean("remediated").default(false).notNull(),
+  remediationPlanId: varchar("remediation_plan_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgIdIdx: index("security_inc_org_idx").on(table.orgProfileId),
+  severityIdx: index("security_inc_severity_idx").on(table.severity),
+}));
+
+export type SecurityIncident = typeof securityIncidents.$inferSelect;
+export const insertSecurityIncidentSchema = createInsertSchema(securityIncidents).omit({ id: true, createdAt: true, updatedAt: true });
+
+/**
+ * Incident Response Playbook Templates
+ */
+export const incidentTemplates = pgTable("incident_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  steps: jsonb("steps").notNull(), // Array of response steps
+  severityMapping: varchar("severity_mapping"),
+  isGlobal: boolean("is_global").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type IncidentTemplate = typeof incidentTemplates.$inferSelect;
+
+/**
+ * Document Versioning (Change Management Audit Trail)
+ * Tracks all significant changes to policies, configs, and compliance state.
+ */
+export const documentVersions = pgTable("document_versions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  documentType: varchar("document_type").notNull(), // 'policy', 'procedure', 'system_config'
+  documentId: varchar("document_id").notNull(),
+  version: varchar("version").notNull(),
+  changes: text("changes").notNull(),
+  authorId: varchar("author_id").references(() => users.id),
+  authorName: varchar("author_name"),
+  signature: text("signature"), // Blockchain-anchored hash
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgDocIdx: index("doc_version_org_doc_idx").on(table.orgProfileId, table.documentId),
+}));
+
+export type DocumentVersion = typeof documentVersions.$inferSelect;
+export const insertDocumentVersionSchema = createInsertSchema(documentVersions).omit({ id: true, createdAt: true });
+

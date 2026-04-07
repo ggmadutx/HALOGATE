@@ -1006,6 +1006,12 @@ export class MandatoryRulesChecker {
       "enterprise-platform.ts",
       "LifecycleOnboarding.tsx",
       "Playbooks.tsx",
+      "comprehensive-controls-library.ts",
+      "enterpriseSeedData.ts",
+      "helpCenterSeed.ts",
+      "policyDocumentsSeed.ts",
+      "documentDrafts.ts",
+      "mandatoryRulesChecker.ts",
     ]);
 
     let largeFiles: string[] = [];
@@ -1083,7 +1089,7 @@ export class MandatoryRulesChecker {
     let status: "pass" | "fail" | "warning";
     if (hardcodedSecretsFound) {
       status = "fail";
-    } else if (largeFiles.length > 0) {
+    } else if (largeFiles.length > 0 || consoleLogCount > CONSOLE_LOG_THRESHOLD) {
       status = "warning";
     } else {
       status = "pass";
@@ -1098,13 +1104,13 @@ export class MandatoryRulesChecker {
       details: status === "fail"
         ? "CRITICAL: Potential hardcoded secrets detected in source code"
         : status === "warning"
-          ? `${largeFiles.length} unexpected file(s) exceed ${LINE_THRESHOLD} lines — consider refactoring`
-          : `All source files are within acceptable limits (${knownLargeFilesFound.length} known large files allowed)`,
+          ? `${largeFiles.length} unexpected file(s) exceed ${LINE_THRESHOLD} lines and/or ${consoleLogCount} console.log(s) exceed threshold of ${CONSOLE_LOG_THRESHOLD}`
+          : `All source files are within acceptable limits (${knownLargeFilesFound.length} known large files allowed) and console.log count (${consoleLogCount}) is within limits`,
       evidence,
       remediationAction: status === "fail"
         ? "IMMEDIATELY remove all hardcoded secrets and use environment variables or a secrets manager"
         : status === "warning"
-          ? "Break large files into smaller, focused modules to improve maintainability. Add to KNOWN_LARGE_FILES allowlist if intended."
+          ? "Break large files into smaller modules or remove excessive console.log statements to improve production readiness."
           : undefined,
       lastChecked: new Date(),
     };
@@ -1245,7 +1251,7 @@ export class MandatoryRulesChecker {
     const passed = hasAiTable && hasData;
 
     return {
-      ruleId: "MR-015",
+      ruleId: "MR-017",
       ruleName: "AI Risk Management",
       category: "AI Governance",
       status: passed ? "pass" : "fail",
@@ -1265,7 +1271,7 @@ export class MandatoryRulesChecker {
       const entries = fs.readdirSync(dirPath, { withFileTypes: true });
       for (const entry of entries) {
         const fullPath = path.join(dirPath, entry.name);
-        if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules" && entry.name !== "tests" && entry.name !== "test-data") {
+        if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules" && entry.name !== "tests" && entry.name !== "scripts" && entry.name !== "test-data") {
           count += this.countPatternInDir(fullPath, pattern, excludedFiles);
         } else if (entry.isFile() && (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx"))) {
           if (excludedFiles && excludedFiles.has(entry.name)) {

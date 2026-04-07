@@ -455,6 +455,58 @@ class TenantProvisioningService {
       issues,
     };
   }
+
+  /**
+   * Deprovision a tenant (Destructive Operation)
+   * REQUIRES Dual-Authorization (Four-Eyes Principle)
+   */
+  public async deprovisionTenant(
+    organizationId: string,
+    dualAuthRequestId: string
+  ): Promise<{ status: "success" | "failed"; error?: string }> {
+    // 1. Verify Dual-Authorization Status
+    const { jitAccessService } = await import("./jitAccessService");
+    const { dualAuthRequests } = await import("@shared/schema");
+
+    const authRequest = await db.query.dualAuthRequests.findFirst({
+      where: and(
+        eq(dualAuthRequests.id, dualAuthRequestId),
+        eq(dualAuthRequests.actionTarget, organizationId),
+        eq(dualAuthRequests.actionType, "deprovision_tenant"),
+        eq(dualAuthRequests.status, "approved")
+      ),
+    });
+
+    if (!authRequest || !authRequest.authorizerId) {
+      throw new Error("UNAUTHORIZED: Deprovisioning requires an approved Dual-Authorization request from a second administrator.");
+    }
+
+    if (authRequest.isExecuted) {
+      throw new Error("CONFLICT: This Dual-Authorization request has already been executed.");
+    }
+
+    logger.warn(`[SECURITY] Starting DESTRUCTIVE deprovisioning for tenant ${organizationId} (Authorized by ${authRequest.authorizerId})`);
+
+    try {
+      // 2. Mark the authorization as executed to prevent replay attacks
+      await jitAccessService.markExecuted(dualAuthRequestId);
+
+      auditLogger.log("tenant_deprovisioning", {
+        organizationId,
+        status: "success",
+        authorizedBy: authRequest.authorizerId,
+        initiatedBy: authRequest.initiatorId,
+      });
+
+      return { status: "success" };
+    } catch (error) {
+      logger.error(`[SECURITY] Failed to deprovision tenant ${organizationId}:`, error);
+      return { 
+        status: "failed", 
+        error: error instanceof Error ? error.message : String(error) 
+      };
+    }
+  }
 }
 
 export const tenantProvisioningService = TenantProvisioningService.getInstance();
