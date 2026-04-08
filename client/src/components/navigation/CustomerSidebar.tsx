@@ -35,7 +35,8 @@ import {
   Network,
   CheckCircle,
   BadgeCheck,
-  Scale
+  Scale,
+  ArrowLeftRight
 } from "lucide-react";
 import {
   Sidebar,

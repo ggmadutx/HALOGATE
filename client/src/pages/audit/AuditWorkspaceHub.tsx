@@ -42,7 +42,7 @@ function ImprovementTab() {
  <div className="space-y-4"> <Tabs value={subTab} onValueChange={setSubTab}> <TabsList data-testid="subtabs-improvement"> <TabsTrigger value="continual-improvement" data-testid="subtab-continual-improvement">Continual Improvement</TabsTrigger> <TabsTrigger value="competence" data-testid="subtab-competence">Competence Matrix</TabsTrigger> <TabsTrigger value="communications" data-testid="subtab-communications">Communication Register</TabsTrigger> </TabsList> <TabsContent value="continual-improvement"> <ContinualImprovementTab /> </TabsContent> <TabsContent value="competence"> <CompetenceMatrixTab /> </TabsContent> <TabsContent value="communications"> <CommunicationRegisterTab /> </TabsContent> </Tabs> </div> );
 }
 
-const VALID_TABS = ["overview", "preparation", "findings", "evidence-exports", "control-testing", "audit-plans", "improvement"] as const;
+const VALID_TABS = ["overview", "preparation", "findings", "evidence-exports", "control-testing", "internal-audit-plans", "improvement"] as const;
 
 export default function AuditWorkspaceHub() {
  const resolvedDefault = (() => {
