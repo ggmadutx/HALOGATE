@@ -1,4 +1,3 @@
-import { BigQuery } from '@google-cloud/bigquery';
 import { db } from "../db";
 import { orgProfiles } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -21,16 +20,23 @@ export interface BigQueryLogEntry {
   timestamp: string;
 }
 
-export class BigQueryOffloadService {
-  private static clients: Map<string, BigQuery> = new Map();
+async function getBigQueryClass() {
+  try {
+    const mod = await import('@google-cloud/bigquery');
+    return mod.BigQuery;
+  } catch {
+    throw new Error('BigQuery package not installed. Install @google-cloud/bigquery to use this feature.');
+  }
+}
 
-  private static getClient(projectId: string, location?: string): BigQuery {
+export class BigQueryOffloadService {
+  private static clients: Map<string, any> = new Map();
+
+  private static async getClient(projectId: string, location?: string): Promise<any> {
     const key = `${projectId}:${location || 'US'}`;
     if (!this.clients.has(key)) {
-      this.clients.set(key, new BigQuery({
-        projectId,
-        location,
-      }));
+      const BigQuery = await getBigQueryClass();
+      this.clients.set(key, new BigQuery({ projectId, location }));
     }
     return this.clients.get(key)!;
   }
@@ -40,7 +46,6 @@ export class BigQueryOffloadService {
    */
   static async streamLog(orgProfileId: string, entry: any) {
     try {
-      // 1. Fetch org BigQuery config
       const [profile] = await db
         .select({
           bqEnabled: orgProfiles.bqEnabled,
@@ -56,11 +61,10 @@ export class BigQueryOffloadService {
         return; // Silent bypass if not configured
       }
 
-      const bq = this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
+      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
       const dataset = bq.dataset(profile.bqDataset);
       const table = dataset.table('audit_logs');
 
-      // 2. Prepare BigQuery entry
       const bqEntry: BigQueryLogEntry = {
         org_profile_id: String(orgProfileId),
         user_id: entry.userId || null,
@@ -78,12 +82,9 @@ export class BigQueryOffloadService {
         timestamp: new Date().toISOString(),
       };
 
-      // 3. Insert into BigQuery
       await table.insert([bqEntry]);
-      
       logger.info(`[BigQueryOffload] Successfully streamed log for org ${orgProfileId} to ${profile.bqProjectId}.${profile.bqDataset}.audit_logs`);
     } catch (error: any) {
-      // We log but don't fail the main request if BigQuery is down
       logger.error(`[BigQueryOffload] Failed to stream log: ${error.message}`, {
         orgProfileId,
         error: error.stack
@@ -95,7 +96,7 @@ export class BigQueryOffloadService {
    * Initializes the BigQuery audit_logs table schema for an org
    */
   static async initTable(orgProfileId: string) {
-     try {
+    try {
       const [profile] = await db
         .select()
         .from(orgProfiles)
@@ -106,9 +107,9 @@ export class BigQueryOffloadService {
         throw new Error("BigQuery not configured for this organization.");
       }
 
-      const bq = this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
+      const bq = await this.getClient(profile.bqProjectId, profile.bqLocation || 'US');
       const dataset = bq.dataset(profile.bqDataset);
-      
+
       const [exists] = await dataset.exists();
       if (!exists) {
         await dataset.create();
@@ -117,7 +118,7 @@ export class BigQueryOffloadService {
 
       const table = dataset.table('audit_logs');
       const [tableExists] = await table.exists();
-      
+
       if (!tableExists) {
         const schema = [
           { name: 'org_profile_id', type: 'STRING', mode: 'REQUIRED' },
