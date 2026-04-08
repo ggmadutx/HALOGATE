@@ -347,40 +347,6 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           ))}
         </nav>
 
-        {/* Sub-item HUD */}
-        {activeGroup && activeItems.length > 0 && (
-          <div className="flex items-center px-6 py-2 bg-[#09090b]/50 border-b border-white/5 overflow-x-auto hide-scrollbar gap-6">
-            {activeItems.map((item) => {
-              const isActive = isItemActive(item.url);
-              return (
-                <Link
-                  key={item.title}
-                  href={item.url}
-                  className={cn(
-          </SidebarFooter>
-        </Sidebar>
-
-        <div className="flex flex-col flex-1 overflow-hidden relative">
-          <header className="sticky top-0 z-40 bg-[hsl(var(--obsidian-deep))]/80 backdrop-blur-md border-b border-white/5 px-6 h-14 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="h-8 w-8 rounded-lg bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20 shadow-[0_0_8px_rgba(6,182,212,0.2)]">
-                <Command className="h-4 w-4 text-cyan-400" />
-              </div>
-              <div>
-                <h1 className="text-sm font-black tracking-tighter text-white uppercase italic">The Forge</h1>
-                <p className="text-[9px] font-mono opacity-40 uppercase tracking-[0.2em]">Sovereign Platform v2.6</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-white/[0.02] rounded-lg border border-white/5 mr-4">
-                 <div className="h-1.5 w-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.5)] animate-pulse" />
-                 <span className="text-[10px] font-mono opacity-60 uppercase tracking-widest">Logic Active</span>
-              </div>
-              <AdminContextualHelpButton />
-              <NotificationBell />
-            </div>
-          </header>
 
           {/* Sub-item HUD (Refined Density) */}
           {activeGroup && activeItems.length > 0 && (
@@ -411,8 +377,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               {children}
             </div>
           </main>
-        </div>
-      </SidebarProvider>
+      </div>
     </div>
   );
 }
