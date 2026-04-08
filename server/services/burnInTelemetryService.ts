@@ -57,16 +57,23 @@ class BurnInTelemetryService {
    * Check if the 48-hour burn-in is currently active for a tenant
    */
   public async isBurnInActive(orgProfileId: string): Promise<boolean> {
-    const now = new Date();
-    const state = await db.query.burnInState.findFirst({
-      where: and(
-        eq(burnInState.orgProfileId, orgProfileId),
-        eq(burnInState.isActive, true),
-        gt(burnInState.endTime, now)
-      ),
-    });
+    try {
+      const now = new Date();
+      const state = await db.query.burnInState.findFirst({
+        where: and(
+          eq(burnInState.orgProfileId, orgProfileId),
+          eq(burnInState.isActive, true),
+          gt(burnInState.endTime, now)
+        ),
+      });
 
-    return !!state;
+      return !!state;
+    } catch (error: any) {
+      if (error?.message?.includes("does not exist") || error?.code === "42P01") {
+        return false;
+      }
+      throw error;
+    }
   }
 
   /**

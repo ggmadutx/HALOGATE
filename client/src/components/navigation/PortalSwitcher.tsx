@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function PortalSwitcher() {
+export function PortalSwitcher({ variant = "sidebar" }: { variant?: "sidebar" | "header" }) {
   const [location] = useLocation();
   const { user } = useAuth();
   
@@ -67,28 +67,49 @@ export function PortalSwitcher() {
   const current = portalConfig[activePortal];
   const Icon = current.icon;
 
+  const isHeader = variant === "header";
+
   return (
-    <div className="px-3 py-4 w-full border-b border-white/5 bg-black/20">
+    <div className={cn(
+      isHeader ? "" : "px-3 py-4 w-full border-b border-white/5 bg-black/20"
+    )}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className={cn(
-            "w-full flex items-center justify-between p-2 rounded-xl border obsidian-surface hover:scale-[1.02] active:scale-[0.98] transition-all group",
+            "flex items-center justify-between rounded-xl border obsidian-surface hover:scale-[1.02] active:scale-[0.98] transition-all group",
+            isHeader ? "p-1.5 gap-2" : "w-full p-2",
             current.border
-          )}>
+          )} data-testid="portal-switcher-trigger">
             <div className="flex items-center gap-3">
-              <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center border", current.bg, current.border)}>
-                <Icon className={cn("h-4 w-4", current.color)} />
+              <div className={cn("rounded-lg flex items-center justify-center border", current.bg, current.border, isHeader ? "h-7 w-7" : "h-8 w-8")}>
+                <Icon className={cn(isHeader ? "h-3.5 w-3.5" : "h-4 w-4", current.color)} />
               </div>
-              <div className="text-left">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 leading-none mb-1">Domain</p>
-                <p className="text-xs font-bold text-white tracking-tight">{current.label}</p>
-              </div>
+              {!isHeader && (
+                <div className="text-left">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 leading-none mb-1">Domain</p>
+                  <p className="text-xs font-bold text-white tracking-tight">{current.label}</p>
+                </div>
+              )}
             </div>
-            <ChevronRight className="h-4 w-4 text-white/20 group-hover:text-white/40 group-hover:translate-x-0.5 transition-all" />
+            <ChevronRight className={cn("text-white/20 group-hover:text-white/40 group-hover:translate-x-0.5 transition-all", isHeader ? "h-3 w-3" : "h-4 w-4")} />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" className="w-64 glass-spatial border-white/10 ml-2">
-          {roles.reseller && (
+        <DropdownMenuContent side={isHeader ? "bottom" : "right"} align="start" className="w-64 glass-spatial border-white/10 ml-2">
+          {roles.customer && activePortal !== "customer" && (
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard" className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 cursor-pointer">
+                <div className="h-8 w-8 rounded-lg bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+                  <LayoutDashboard className="h-4 w-4 text-emerald-500" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold">Mission Control</p>
+                  <p className="text-[10px] text-muted-foreground">Compliance Dashboard</p>
+                </div>
+              </Link>
+            </DropdownMenuItem>
+          )}
+
+          {roles.reseller && activePortal !== "reseller" && (
             <DropdownMenuItem asChild>
               <Link href="/partners/portal" className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 cursor-pointer">
                 <div className="h-8 w-8 rounded-lg bg-indigo-500/10 flex items-center justify-center border border-indigo-500/20">
@@ -102,7 +123,7 @@ export function PortalSwitcher() {
             </DropdownMenuItem>
           )}
 
-          {roles.admin && (
+          {roles.admin && activePortal !== "admin" && (
             <DropdownMenuItem asChild>
               <Link href="/halogate-admin" className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 cursor-pointer">
                 <div className="h-8 w-8 rounded-lg bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20">

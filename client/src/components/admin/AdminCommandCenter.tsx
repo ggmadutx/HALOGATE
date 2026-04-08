@@ -291,9 +291,8 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       <div className="flex flex-col flex-1 overflow-hidden relative">
         <header className="sticky top-0 z-50 bg-[#09090b]/80 backdrop-blur-md border-b border-white/5 px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="h-8 w-8 rounded bg-primary/20 flex items-center justify-center border border-primary/30">
-              <Command className="h-4 w-4 text-primary" />
-            </div>
+            <PortalSwitcher variant="header" />
+            <div className="h-px w-6 bg-white/10 rotate-90" />
             <div>
               <h1 className="text-sm font-semibold tracking-tight font-display">The Forge</h1>
               <p className="text-[10px] font-mono opacity-40 uppercase tracking-widest">Sovereign Logic v2.6</p>
