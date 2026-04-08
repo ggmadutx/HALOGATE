@@ -3,6 +3,7 @@ import { ShieldAlert, ShieldCheck, ShieldX, Activity, Lock, Cpu, Zap, RefreshCw,
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 
 /**
  * Security Fortress Monitor
