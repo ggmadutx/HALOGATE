@@ -31,24 +31,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
- Globe,
- Shield,
- FileText,
- Calendar,
- CheckCircle,
- Clock,
- AlertTriangle,
- XCircle,
- Send,
- Building2,
- MapPin,
- Bell,
- ChevronRight,
- Plus,
- Download,
- Eye,
- Flag,
- Landmark} from "lucide-react";
+  Globe,
+  Shield,
+  FileText,
+  Calendar,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  XCircle,
+  Send,
+  Building2,
+  MapPin,
+  Bell,
+  ChevronRight,
+  Plus,
+  Download,
+  Eye,
+  Flag,
+  Landmark
+} from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 
 type PassportStatus = "authorized" | "pending" | "not_applied" | "notified";

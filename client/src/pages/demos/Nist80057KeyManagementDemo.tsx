@@ -8,29 +8,30 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
- Key,
- Shield,
- CheckCircle,
- XCircle,
- AlertTriangle,
- ArrowLeft,
- ArrowRight,
- Loader2,
- Terminal,
- Hash,
- Clock,
- Lock,
- RefreshCw,
- Download,
- Database,
- Server,
- FileCheck,
- Zap,
- Settings,
- HardDrive,
- RotateCcw,
- ShieldCheck,
- Archive} from "lucide-react";
+  Key,
+  Shield,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  Terminal,
+  Hash,
+  Clock,
+  Lock,
+  RefreshCw,
+  Download,
+  Database,
+  Server,
+  FileCheck,
+  Zap,
+  Settings,
+  HardDrive,
+  RotateCcw,
+  ShieldCheck,
+  Archive
+} from "lucide-react";
 
 interface DemoStep {
  step: number;

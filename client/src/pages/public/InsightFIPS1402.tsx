@@ -31,9 +31,8 @@ import {
   ShieldCheck,
   Users,
   XCircle,
-  Zap,
-} from "lucide-react"
-import { Button } from "@/components/ui/button";
+  Zap
+} from "lucide-react";import { Button } from "@/components/ui/button";
 
 export default function InsightFIPS1402() {
   useEffect(() => {

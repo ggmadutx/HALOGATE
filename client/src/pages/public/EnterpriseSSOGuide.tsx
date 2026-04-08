@@ -6,22 +6,23 @@ import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/hooks/use-auth";
 import {
- ArrowRight,
- Shield,
- Lock,
- Users,
- Building2,
- CheckCircle2,
- Clock,
- Key,
- UserCheck,
- Settings,
- Zap,
- ArrowLeft,
- Globe,
- ShieldCheck,
- Fingerprint,
- RefreshCw} from "lucide-react";
+  ArrowRight,
+  Shield,
+  Lock,
+  Users,
+  Building2,
+  CheckCircle2,
+  Clock,
+  Key,
+  UserCheck,
+  Settings,
+  Zap,
+  ArrowLeft,
+  Globe,
+  ShieldCheck,
+  Fingerprint,
+  RefreshCw
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const supportedProtocols = [

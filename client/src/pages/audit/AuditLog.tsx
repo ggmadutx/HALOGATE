@@ -27,16 +27,17 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
- ChevronLeft,
- ChevronRight,
- Download,
- CalendarIcon,
- Filter,
- History,
- User,
- FileText,
- Eye,
- RefreshCw} from "lucide-react";
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  CalendarIcon,
+  Filter,
+  History,
+  User,
+  FileText,
+  Eye,
+  RefreshCw
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AuditLog } from "@shared/schema";
 import AuditEventDetail from "@/components/audit/AuditEventDetail";

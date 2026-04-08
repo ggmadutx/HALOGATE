@@ -18,8 +18,21 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- FileText, CheckCircle2, Clock, AlertTriangle, ShieldCheck, History, ChevronDown, ChevronUp, PenTool,
- Eye, X, CalendarClock, TrendingUp, Download} from "lucide-react";
+  FileText,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  ShieldCheck,
+  History,
+  ChevronDown,
+  ChevronUp,
+  PenTool,
+  Eye,
+  X,
+  CalendarClock,
+  TrendingUp,
+  Download
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 

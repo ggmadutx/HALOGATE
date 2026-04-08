@@ -16,7 +16,7 @@ import {
   FileText,
   ExternalLink,
   TrendingDown,
-  BarChart3,
+  BarChart3
 } from "lucide-react";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 

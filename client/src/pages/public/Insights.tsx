@@ -19,6 +19,15 @@ interface InsightItem {
 
 const insights: InsightItem[] = [
  {
+  id: "50",
+  title: "The Sovereign Mesh: Multi-Jurisdictional Collision and Resolution in the Africa-US-EU Triangle",
+  description: "How to navigate the conflicting mandates of the Nigerian NDPA, EU MiCA, and US Federal standards using cryptographic sovereignty and the Griot reasoning engine.",
+  type: "whitepaper" as const,
+  slug: "sovereign-mesh",
+  readTime: "40 min read",
+  publishedDate: "April 2026",
+  featured: true},
+ {
  id: "49",
  title: "Supply Chain Contamination: How Your 4th-Party Vendor's Breach Becomes Your Problem",
  description: "You vetted your vendor. Did you vet their vendors? The SolarWinds attack reached 18,000 organizations through one trusted supplier. 4th-party risk is the fastest-growing compliance blind spot.",

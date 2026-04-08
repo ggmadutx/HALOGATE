@@ -15,23 +15,24 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import {
- ArrowLeft,
- Save,
- Eye,
- Send,
- Trash2,
- FileText,
- GitBranch,
- AlertCircle,
- CheckCircle,
- Loader2,
- Clock,
- User,
- UserCheck,
- UserX,
- Users,
- ThumbsUp,
- ThumbsDown} from "lucide-react";
+  ArrowLeft,
+  Save,
+  Eye,
+  Send,
+  Trash2,
+  FileText,
+  GitBranch,
+  AlertCircle,
+  CheckCircle,
+  Loader2,
+  Clock,
+  User,
+  UserCheck,
+  UserX,
+  Users,
+  ThumbsUp,
+  ThumbsDown
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import type { PolicyDraft, Policy } from "@shared/schema";
 import {

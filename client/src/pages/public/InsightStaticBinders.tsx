@@ -26,10 +26,8 @@ import {
   ShieldX,
   Timer,
   TrendingUp,
-  Zap,
-} from "lucide-react"
-
-export default function InsightStaticBinders() {
+  Zap
+} from "lucide-react";export default function InsightStaticBinders() {
   useEffect(() => {
     const title = "Static vs. Dynamic Audit Evidence: The Evidence Temporality Framework";
     const description = "An analytical study of the point-in-time compliance problem and the transition toward continuous, dynamic evidence meshes in modern GRC architectures.";

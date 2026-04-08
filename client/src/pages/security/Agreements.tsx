@@ -16,17 +16,18 @@ import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient as qc } from "@/lib/queryClient";
 import {
- FileSignature,
- Send,
- Clock,
- CheckCircle2,
- XCircle,
- AlertTriangle,
- Plus,
- Trash2,
- RefreshCw,
- MoreHorizontal,
- Eye} from "lucide-react";
+  FileSignature,
+  Send,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Plus,
+  Trash2,
+  RefreshCw,
+  MoreHorizontal,
+  Eye
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface Signatory {

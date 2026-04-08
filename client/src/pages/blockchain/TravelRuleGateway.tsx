@@ -19,23 +19,24 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import {
- ArrowRightLeft,
- ArrowDownLeft,
- ArrowUpRight,
- CheckCircle,
- Clock,
- Send,
- XCircle,
- AlertCircle,
- Link2,
- Shield,
- Wallet,
- Users,
- TrendingUp,
- ChevronDown,
- ChevronUp,
- Info,
- Globe} from "lucide-react";
+  ArrowRightLeft,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle,
+  Clock,
+  Send,
+  XCircle,
+  AlertCircle,
+  Link2,
+  Shield,
+  Wallet,
+  Users,
+  TrendingUp,
+  ChevronDown,
+  ChevronUp,
+  Info,
+  Globe
+} from "lucide-react";
 import { format } from "date-fns";
 
 const JURISDICTION_THRESHOLDS = [

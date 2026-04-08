@@ -97,7 +97,10 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
 
     while (i < lines.length && lines[i].includes("|")) {
       const line = lines[i].trim();
-      if (line.match(/^\|[-:\s|]+\|$/)) {
+      const isTableSeparator = line.startsWith("|") && 
+                             line.endsWith("|") && 
+                             line.split('').every(char => "|-:\t ".includes(char));
+      if (isTableSeparator) {
         i++;
         continue;
       }

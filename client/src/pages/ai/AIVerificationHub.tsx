@@ -10,8 +10,15 @@ import { ProvenanceMetadataCard } from "@/components/ai/ProvenanceMetadata";
 import { RegulatoryRegressionTestingCard } from "@/components/ai/RegulatoryRegressionTesting";
 import { ValidationGateCard } from "@/components/ai/ValidationGate";
 import {
-  ShieldCheck, Brain, FlaskConical, Scale, Fingerprint,
-  Swords, FileText, TestTubes, Lock
+  ShieldCheck,
+  Brain,
+  FlaskConical,
+  Scale,
+  Fingerprint,
+  Swords,
+  FileText,
+  TestTubes,
+  Lock
 } from "lucide-react";
 
 const VALID_TABS = [

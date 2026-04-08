@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { 
-  History, 
-  Search, 
-  Zap, 
-  AlertCircle, 
-  Plus, 
+import {
+  History,
+  Search,
+  Zap,
+  AlertCircle,
+  Plus,
   Filter,
   RefreshCw,
   Database,

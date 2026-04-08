@@ -29,23 +29,23 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
- Handshake, 
- Plus, 
- Building2, 
- Users, 
- DollarSign, 
- Copy, 
- Check, 
- Activity,
- Clock,
- AlertTriangle,
- TrendingUp,
- Target,
- CheckCircle,
- ExternalLink,
- BarChart3,
- Heart
+import {
+  Handshake,
+  Plus,
+  Building2,
+  Users,
+  DollarSign,
+  Copy,
+  Check,
+  Activity,
+  Clock,
+  AlertTriangle,
+  TrendingUp,
+  Target,
+  CheckCircle,
+  ExternalLink,
+  BarChart3,
+  Heart
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";

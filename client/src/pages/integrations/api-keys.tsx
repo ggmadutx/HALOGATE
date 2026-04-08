@@ -39,14 +39,15 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Key,
- Plus,
- Copy,
- Trash2,
- CalendarIcon,
- AlertTriangle,
- Check,
- Shield} from "lucide-react";
+  Key,
+  Plus,
+  Copy,
+  Trash2,
+  CalendarIcon,
+  AlertTriangle,
+  Check,
+  Shield
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ApiKey = {

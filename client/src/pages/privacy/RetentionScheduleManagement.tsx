@@ -20,8 +20,16 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
-  Plus, Search, Calendar, Database, Trash2, Shield,
-  AlertTriangle, CheckCircle2, RefreshCcw, Clock
+  Plus,
+  Search,
+  Calendar,
+  Database,
+  Trash2,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  RefreshCcw,
+  Clock
 } from "lucide-react";
 
 const DISPOSAL_METHODS = [

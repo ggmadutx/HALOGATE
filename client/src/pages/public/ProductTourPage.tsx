@@ -6,16 +6,16 @@ import { useToast } from "@/hooks/use-toast";
 import ProductTour from "@/components/public/ProductTour";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- Play,
- CheckCircle2,
- BarChart3,
- Shield,
- FileText,
- Bell,
- Users,
- Zap,
- ArrowLeft,
- ArrowRight
+  Play,
+  CheckCircle2,
+  BarChart3,
+  Shield,
+  FileText,
+  Bell,
+  Users,
+  Zap,
+  ArrowLeft,
+  ArrowRight
 } from "lucide-react";
 
 function GradientBackground() {

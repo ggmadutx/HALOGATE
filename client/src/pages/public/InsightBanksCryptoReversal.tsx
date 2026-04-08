@@ -28,9 +28,8 @@ import {
   TrendingUp,
   Users,
   XCircle,
-  Zap,
-} from "lucide-react"
-import { Button } from "@/components/ui/button";
+  Zap
+} from "lucide-react";import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 export default function InsightBanksCryptoReversal() {

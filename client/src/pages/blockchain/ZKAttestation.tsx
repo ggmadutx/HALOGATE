@@ -6,14 +6,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Fingerprint,
- Shield,
- CheckCircle,
- Key,
- Users,
- Clock,
- AlertCircle,
- Globe} from "lucide-react";
+  Fingerprint,
+  Shield,
+  CheckCircle,
+  Key,
+  Users,
+  Clock,
+  AlertCircle,
+  Globe
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface ZKProvider {

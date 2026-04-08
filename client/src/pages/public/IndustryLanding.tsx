@@ -6,20 +6,21 @@ import { PublicLayout } from "@/components/public/PublicLayout";
 import { Link } from "wouter";
 import { PLATFORM_STATS } from "@/lib/platform-constants";
 import {
- Shield,
- Zap,
- Clock,
- CheckCircle2,
- ArrowRight,
- Building2,
- Coins,
- Lock,
- Globe,
- Users,
- Scale,
- FileText,
- AlertTriangle,
- TrendingUp} from "lucide-react";
+  Shield,
+  Zap,
+  Clock,
+  CheckCircle2,
+  ArrowRight,
+  Building2,
+  Coins,
+  Lock,
+  Globe,
+  Users,
+  Scale,
+  FileText,
+  AlertTriangle,
+  TrendingUp
+} from "lucide-react";
 
 interface IndustryContent {
  title: string;

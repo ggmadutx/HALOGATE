@@ -12,19 +12,20 @@ import {
  TableRow} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Award,
- Crown,
- Target,
- TrendingUp,
- DollarSign,
- Users,
- CheckCircle2,
- ArrowUp,
- Star,
- Percent,
- Gift,
- GraduationCap,
- Calendar} from "lucide-react";
+  Award,
+  Crown,
+  Target,
+  TrendingUp,
+  DollarSign,
+  Users,
+  CheckCircle2,
+  ArrowUp,
+  Star,
+  Percent,
+  Gift,
+  GraduationCap,
+  Calendar
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface TierBenefits {

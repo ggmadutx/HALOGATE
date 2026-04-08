@@ -4,19 +4,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- ArrowLeft,
- ArrowRight,
- Shield,
- Clock,
- TrendingUp,
- FileText,
- CheckCircle2,
- Building2,
- Sparkles,
- Target,
- Zap,
- Award,
- ChevronRight} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Shield,
+  Clock,
+  TrendingUp,
+  FileText,
+  CheckCircle2,
+  Building2,
+  Sparkles,
+  Target,
+  Zap,
+  Award,
+  ChevronRight
+} from "lucide-react";
 
 export default function CaseStudies() {
  return (

@@ -6,23 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- GraduationCap,
- Award,
- CheckCircle2,
- Play,
- Clock,
- BookOpen,
- Target,
- Users,
- Code,
- TrendingUp,
- Star,
- ArrowRight,
- RotateCcw,
- Trophy,
- Zap,
- Shield,
- FileText} from "lucide-react";
+  GraduationCap,
+  Award,
+  CheckCircle2,
+  Play,
+  Clock,
+  BookOpen,
+  Target,
+  Users,
+  Code,
+  TrendingUp,
+  Star,
+  ArrowRight,
+  RotateCcw,
+  Trophy,
+  Zap,
+  Shield,
+  FileText
+} from "lucide-react";
 
 type ModuleStatus = "not_started" | "in_progress" | "completed";
 

@@ -46,20 +46,21 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { 
- Plus, 
- Search, 
- Brain, 
- AlertTriangle, 
- CheckCircle2, 
- XCircle,
- ChevronDown,
- Building2,
- Calendar,
- Database,
- Shield,
- ClipboardCheck,
- ArrowRight} from "lucide-react";
+import {
+  Plus,
+  Search,
+  Brain,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  ChevronDown,
+  Building2,
+  Calendar,
+  Database,
+  Shield,
+  ClipboardCheck,
+  ArrowRight
+} from "lucide-react";
 import { Link } from "wouter";
 import type { AiSystem, AiAssessment, BiasTest, TrainingDataset, AiRiskAssessment, AiGovernancePolicy } from "@shared/schema";
 import { insertAiSystemSchema, insertAiAssessmentSchema, insertBiasTestSchema, insertTrainingDatasetSchema, insertAiRiskAssessmentSchema, insertAiGovernancePolicySchema } from "@shared/schema";

@@ -14,26 +14,27 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- BookOpen,
- Code,
- Settings,
- FileText,
- ExternalLink,
- Search,
- Lightbulb,
- Shield,
- Zap,
- Database,
- Key,
- Webhook,
- Users,
- Clock,
- CheckCircle2,
- ArrowRight,
- Link2,
- Bell,
- Activity,
- Layers} from "lucide-react";
+  BookOpen,
+  Code,
+  Settings,
+  FileText,
+  ExternalLink,
+  Search,
+  Lightbulb,
+  Shield,
+  Zap,
+  Database,
+  Key,
+  Webhook,
+  Users,
+  Clock,
+  CheckCircle2,
+  ArrowRight,
+  Link2,
+  Bell,
+  Activity,
+  Layers
+} from "lucide-react";
 import { Link } from "wouter";
 
 interface DocSection {

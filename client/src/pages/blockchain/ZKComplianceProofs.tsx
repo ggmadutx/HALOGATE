@@ -12,18 +12,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Shield,
- CheckCircle,
- Clock,
- AlertCircle,
- Lock,
- FileCheck,
- Database,
- FileText,
- RefreshCw,
- Copy,
- Eye,
- Fingerprint} from "lucide-react";
+  Shield,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Lock,
+  FileCheck,
+  Database,
+  FileText,
+  RefreshCw,
+  Copy,
+  Eye,
+  Fingerprint
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface ZkCircuit {

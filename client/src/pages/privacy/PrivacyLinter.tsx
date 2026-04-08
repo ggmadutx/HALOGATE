@@ -11,19 +11,19 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { 
- Shield, 
- Code, 
- AlertTriangle, 
- CheckCircle, 
- XCircle, 
- Download,
- Play,
- FileCode,
- GitBranch,
- Clock,
- Copy,
- Loader2
+import {
+  Shield,
+  Code,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Download,
+  Play,
+  FileCode,
+  GitBranch,
+  Clock,
+  Copy,
+  Loader2
 } from "lucide-react";
 import { format } from "date-fns";
 import {

@@ -26,10 +26,8 @@ import {
   Target,
   Timer,
   TrendingUp,
-  Zap,
-} from "lucide-react"
-
-export default function InsightFreshnessFallacy() {
+  Zap
+} from "lucide-react";export default function InsightFreshnessFallacy() {
   useEffect(() => {
     const title = "Evidence Temporality: The Decay of Static Compliance Posture";
     const description = "An empirical study of the 'freshness fallacy' in GRC and the requirement for sub-minute evidence currency in modern regulatory frameworks.";

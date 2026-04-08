@@ -20,22 +20,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- BarChart3,
- TrendingUp,
- Users,
- DollarSign,
- Award,
- ArrowUpRight,
- ArrowDownRight,
- RefreshCw,
- Crown,
- Target,
- Percent,
- Heart,
- Activity,
- AlertTriangle,
- CheckCircle2,
- XCircle} from "lucide-react";
+  BarChart3,
+  TrendingUp,
+  Users,
+  DollarSign,
+  Award,
+  ArrowUpRight,
+  ArrowDownRight,
+  RefreshCw,
+  Crown,
+  Target,
+  Percent,
+  Heart,
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle
+} from "lucide-react";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";

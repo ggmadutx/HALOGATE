@@ -11,26 +11,27 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
- Shield,
- ClipboardCheck,
- AlertTriangle,
- FileText,
- Scale,
- Users,
- CheckCircle2,
- Mail,
- Globe,
- Building2,
- Zap,
- Clock,
- Calendar,
- HeadphonesIcon,
- Download,
- Database,
- Loader2,
- Package,
- History,
- ArrowRight} from "lucide-react";
+  Shield,
+  ClipboardCheck,
+  AlertTriangle,
+  FileText,
+  Scale,
+  Users,
+  CheckCircle2,
+  Mail,
+  Globe,
+  Building2,
+  Zap,
+  Clock,
+  Calendar,
+  HeadphonesIcon,
+  Download,
+  Database,
+  Loader2,
+  Package,
+  History,
+  ArrowRight
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PartnerBrandingConfig {

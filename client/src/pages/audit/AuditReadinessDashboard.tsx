@@ -6,24 +6,25 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- CheckCircle2,
- AlertTriangle,
- Clock,
- FileCheck,
- Shield,
- Users,
- BookOpen,
- Briefcase,
- TrendingUp,
- Download,
- ExternalLink,
- Calendar,
- Target,
- ClipboardCheck,
- LifeBuoy,
- FolderOpen,
- Package,
- ArrowRight} from "lucide-react";
+  CheckCircle2,
+  AlertTriangle,
+  Clock,
+  FileCheck,
+  Shield,
+  Users,
+  BookOpen,
+  Briefcase,
+  TrendingUp,
+  Download,
+  ExternalLink,
+  Calendar,
+  Target,
+  ClipboardCheck,
+  LifeBuoy,
+  FolderOpen,
+  Package,
+  ArrowRight
+} from "lucide-react";
 import { useLocation } from "wouter";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { useToast } from "@/hooks/use-toast";

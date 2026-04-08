@@ -5,23 +5,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
- Shield,
- Hash,
- FileCheck,
- Link2,
- ExternalLink,
- CheckCircle2,
- ArrowRight,
- Copy,
- Check,
- ShieldCheck,
- Terminal,
- BookOpen,
- Layers,
- Lock,
- HelpCircle,
- Download,
- Globe} from "lucide-react";
+  Shield,
+  Hash,
+  FileCheck,
+  Link2,
+  ExternalLink,
+  CheckCircle2,
+  ArrowRight,
+  Copy,
+  Check,
+  ShieldCheck,
+  Terminal,
+  BookOpen,
+  Layers,
+  Lock,
+  HelpCircle,
+  Download,
+  Globe
+} from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 
 export default function AuditorVerificationGuide() {

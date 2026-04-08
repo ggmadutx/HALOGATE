@@ -7,24 +7,25 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { 
- Shield, 
- Award, 
- CheckCircle2, 
- AlertTriangle,
- ArrowRight,
- ArrowLeft,
- RotateCcw,
- Download,
- Target,
- Lock,
- Users,
- Database,
- Scale,
- Landmark,
- BookOpen,
- ClipboardCheck,
- FileText} from "lucide-react";
+import {
+  Shield,
+  Award,
+  CheckCircle2,
+  AlertTriangle,
+  ArrowRight,
+  ArrowLeft,
+  RotateCcw,
+  Download,
+  Target,
+  Lock,
+  Users,
+  Database,
+  Scale,
+  Landmark,
+  BookOpen,
+  ClipboardCheck,
+  FileText
+} from "lucide-react";
 
 interface AssessmentQuestion {
  id: string;

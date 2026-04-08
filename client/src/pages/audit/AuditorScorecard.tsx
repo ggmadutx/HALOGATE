@@ -6,14 +6,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Award,
- Star,
- Users,
- ClipboardCheck,
- Building2,
- Calendar,
- FileText,
- AlertCircle} from "lucide-react";
+  Award,
+  Star,
+  Users,
+  ClipboardCheck,
+  Building2,
+  Calendar,
+  FileText,
+  AlertCircle
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface AuditorScorecard {

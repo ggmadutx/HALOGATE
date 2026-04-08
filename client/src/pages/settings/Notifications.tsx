@@ -2,21 +2,22 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import {
- Bell,
- Calendar,
- FileText,
- AlertTriangle,
- BookOpen,
- GraduationCap,
- Info,
- Trash2,
- Check,
- CheckCheck,
- Filter,
- ArrowRightLeft,
- Scale,
- ExternalLink,
- X} from "lucide-react";
+  Bell,
+  Calendar,
+  FileText,
+  AlertTriangle,
+  BookOpen,
+  GraduationCap,
+  Info,
+  Trash2,
+  Check,
+  CheckCheck,
+  Filter,
+  ArrowRightLeft,
+  Scale,
+  ExternalLink,
+  X
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

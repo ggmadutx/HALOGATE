@@ -31,20 +31,21 @@ import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus,
- Search,
- Shield,
- AlertTriangle,
- CheckCircle,
- Link2,
- RefreshCw,
- Activity,
- Wallet,
- AlertCircle,
- Ban,
- Clock,
- Check,
- XCircle} from "lucide-react";
+  Plus,
+  Search,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Link2,
+  RefreshCw,
+  Activity,
+  Wallet,
+  AlertCircle,
+  Ban,
+  Clock,
+  Check,
+  XCircle
+} from "lucide-react";
 import { format } from "date-fns";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";

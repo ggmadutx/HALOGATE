@@ -16,28 +16,29 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import {
- Globe,
- CheckCircle,
- Shield,
- FileText,
- Calculator,
- ClipboardCheck,
- Award,
- Play,
- ArrowRight,
- Loader2,
- XCircle,
- Terminal,
- Zap,
- MapPin,
- Briefcase,
- Scale,
- Building2,
- AlertTriangle,
- DollarSign,
- ArrowLeft,
- Calendar,
- RefreshCw} from "lucide-react";
+  Globe,
+  CheckCircle,
+  Shield,
+  FileText,
+  Calculator,
+  ClipboardCheck,
+  Award,
+  Play,
+  ArrowRight,
+  Loader2,
+  XCircle,
+  Terminal,
+  Zap,
+  MapPin,
+  Briefcase,
+  Scale,
+  Building2,
+  AlertTriangle,
+  DollarSign,
+  ArrowLeft,
+  Calendar,
+  RefreshCw
+} from "lucide-react";
 
 interface DemoStep {
  step: number;

@@ -25,7 +25,7 @@ import {
   BarChart3,
   GitBranch,
   Target,
-  FileWarning,
+  FileWarning
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

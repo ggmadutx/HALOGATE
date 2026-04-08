@@ -14,18 +14,19 @@ import {
  ResponsiveContainer,
  Cell} from "recharts";
 import {
- ArrowRight,
- Building2,
- Clock,
- Coins,
- AlertTriangle,
- TrendingUp,
- Shield,
- Palette,
- Users,
- Target,
- BarChart3,
- Info} from "lucide-react";
+  ArrowRight,
+  Building2,
+  Clock,
+  Coins,
+  AlertTriangle,
+  TrendingUp,
+  Shield,
+  Palette,
+  Users,
+  Target,
+  BarChart3,
+  Info
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 

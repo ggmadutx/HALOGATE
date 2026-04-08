@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Shield, 
-  Zap, 
-  FileCheck, 
-  Play, 
-  Terminal, 
-  Code, 
-  Database, 
+import {
+  Shield,
+  Zap,
+  FileCheck,
+  Play,
+  Terminal,
+  Code,
+  Database,
   Network,
   CheckCircle,
   AlertCircle,

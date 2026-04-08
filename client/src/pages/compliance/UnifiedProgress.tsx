@@ -4,22 +4,23 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Activity,
- AlertCircle,
- ArrowDown,
- ArrowRight,
- ArrowUp,
- CheckCircle,
- Clock,
- FileCheck,
- Gauge,
- Minus,
- PlayCircle,
- Route,
- Shield,
- Target,
- TrendingUp,
- Zap} from "lucide-react";
+  Activity,
+  AlertCircle,
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CheckCircle,
+  Clock,
+  FileCheck,
+  Gauge,
+  Minus,
+  PlayCircle,
+  Route,
+  Shield,
+  Target,
+  TrendingUp,
+  Zap
+} from "lucide-react";
 
 interface Summary {
  overallHealth: number;

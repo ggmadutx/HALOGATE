@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { db } from '../db';
-import { merkleTrees, merkleProofs } from '@shared/schema';
+import { reserveMerkleTrees, reserveMerkleProofs } from '@shared/schema';
 import { eq, sql } from 'drizzle-orm';
 import { logger } from '../logger';
 
@@ -136,7 +136,7 @@ class MerkleTreeService {
     const treeResult = this.buildTree(leafHashes);
 
     // Persist tree root
-    const [tree] = await db.insert(merkleTrees).values({
+    const [tree] = await db.insert(reserveMerkleTrees).values({
       orgProfileId,
       treeType: 'liability',
       rootHash: treeResult.root,
@@ -161,7 +161,7 @@ class MerkleTreeService {
 
     // Batch insert proofs if large
     if (proofChunks.length > 0) {
-      await db.insert(merkleProofs).values(proofChunks);
+      await db.insert(reserveMerkleProofs).values(proofChunks);
     }
 
     logger.info(`[MerkleTree] Successfully persisted liability tree id=${tree.id} root=${tree.rootHash.slice(0, 16)}...`);
@@ -170,17 +170,17 @@ class MerkleTreeService {
 
   async getProofForAccount(treeId: string, accountId: string): Promise<any> {
     const [proof] = await db.select()
-      .from(merkleProofs)
-      .where(sql`${merkleProofs.treeId} = ${treeId} AND ${merkleProofs.accountId} = ${accountId}`);
+      .from(reserveMerkleProofs)
+      .where(sql`${reserveMerkleProofs.treeId} = ${treeId} AND ${reserveMerkleProofs.accountId} = ${accountId}`);
     
     return proof;
   }
 
   async getLatestTreeRoot(orgProfileId: string, treeType: string = 'liability'): Promise<string | null> {
     const [tree] = await db.select()
-      .from(merkleTrees)
-      .where(sql`${merkleTrees.orgProfileId} = ${orgProfileId} AND ${merkleTrees.treeType} = ${treeType}`)
-      .orderBy(sql`${merkleTrees.createdAt} DESC`)
+      .from(reserveMerkleTrees)
+      .where(sql`${reserveMerkleTrees.orgProfileId} = ${orgProfileId} AND ${reserveMerkleTrees.treeType} = ${treeType}`)
+      .orderBy(sql`${reserveMerkleTrees.createdAt} DESC`)
       .limit(1);
     
     return tree ? tree.rootHash : null;

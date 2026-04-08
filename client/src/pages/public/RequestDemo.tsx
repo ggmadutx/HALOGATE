@@ -30,17 +30,17 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { apiRequest } from "@/lib/queryClient";
 import {
- ArrowLeft,
- ArrowRight,
- Building2,
- CheckCircle2,
- Shield,
- Clock,
- Users,
-
- Lock,
- Award,
- User} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Shield,
+  Clock,
+  Users,
+  Lock,
+  Award,
+  User
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {

@@ -6,12 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  ShieldAlert, 
-  CheckCircle2, 
-  Clock, 
-  Zap, 
-  UserCheck, 
+import {
+  ShieldAlert,
+  CheckCircle2,
+  Clock,
+  Zap,
+  UserCheck,
   ArrowRight,
   ShieldCheck,
   AlertTriangle,

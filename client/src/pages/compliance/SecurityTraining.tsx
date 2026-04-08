@@ -21,15 +21,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
- GraduationCap,
- BookOpen,
- Award,
- CheckCircle2,
- Clock,
- AlertTriangle,
- Users,
- Plus,
- Download} from "lucide-react";
+  GraduationCap,
+  BookOpen,
+  Award,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Users,
+  Plus,
+  Download
+} from "lucide-react";
 
 interface TrainingSummary {
  totalPrograms: number;

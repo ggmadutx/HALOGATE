@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Activity,
- AlertTriangle,
- Shield,
- CheckCircle,
- Database,
- BarChart3,
- Clock,
- Zap
+  Activity,
+  AlertTriangle,
+  Shield,
+  CheckCircle,
+  Database,
+  BarChart3,
+  Clock,
+  Zap
 } from "lucide-react";
 
 const riskLevelColors: Record<string, string> = {

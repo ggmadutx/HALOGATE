@@ -6,23 +6,23 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
-import { 
- Bot, 
- Play, 
- Shield, 
- AlertTriangle, 
- CheckCircle2, 
- Clock, 
- TrendingUp,
- Eye,
- XCircle,
- AlertCircle,
- Activity,
- Zap,
- Target,
- RefreshCw,
- Brain,
- Database
+import {
+  Bot,
+  Play,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  TrendingUp,
+  Eye,
+  XCircle,
+  AlertCircle,
+  Activity,
+  Zap,
+  Target,
+  RefreshCw,
+  Brain,
+  Database
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";

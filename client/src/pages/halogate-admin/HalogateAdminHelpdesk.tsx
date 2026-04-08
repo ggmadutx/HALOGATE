@@ -30,25 +30,26 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Ticket,
- Clock,
- CheckCircle,
- AlertCircle,
- MessageSquare,
- Send,
- AlertTriangle,
- Timer,
- Search,
- ChevronDown,
- User,
- Building2,
- ArrowUp,
- Lock,
- MoreHorizontal,
- Users,
- Inbox,
- History,
- ArrowRight} from "lucide-react";
+  Ticket,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  MessageSquare,
+  Send,
+  AlertTriangle,
+  Timer,
+  Search,
+  ChevronDown,
+  User,
+  Building2,
+  ArrowUp,
+  Lock,
+  MoreHorizontal,
+  Users,
+  Inbox,
+  History,
+  ArrowRight
+} from "lucide-react";
 import { format, formatDistanceToNow, differenceInHours } from "date-fns";
 import type { SupportTicket, TicketComment, User as UserType, TicketStatusHistory } from "@shared/schema";
 import {

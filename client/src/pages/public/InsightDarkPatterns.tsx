@@ -25,7 +25,7 @@ import {
   MousePointer2,
   Activity,
   UserCheck,
-  Building2,
+  Building2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

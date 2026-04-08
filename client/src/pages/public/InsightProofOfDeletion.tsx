@@ -24,9 +24,8 @@ import {
   Search,
   Shield,
   ShieldCheck,
-  Zap,
-} from "lucide-react"
-import { Button } from "@/components/ui/button";
+  Zap
+} from "lucide-react";import { Button } from "@/components/ui/button";
 
 export default function InsightProofOfDeletion() {
   useEffect(() => {

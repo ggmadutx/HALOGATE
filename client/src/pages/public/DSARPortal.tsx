@@ -11,16 +11,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
- Download,
- Trash2,
- FileOutput,
- Edit3,
- ArrowLeft,
- ArrowRight,
- CheckCircle,
- AlertTriangle,
- Link2,
- Check} from "lucide-react";
+  Download,
+  Trash2,
+  FileOutput,
+  Edit3,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  AlertTriangle,
+  Link2,
+  Check
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 type RequestType = "access" | "erasure" | "portability" | "rectification";

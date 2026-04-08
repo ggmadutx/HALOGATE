@@ -25,21 +25,22 @@ import {
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import {
- Search,
- CheckCircle2,
- CheckCircle,
- AlertCircle,
- XCircle,
- ChevronDown,
- ChevronRight,
- List,
- Grid3X3,
- Scale,
- FileText,
- ArrowRight,
- ArrowLeftRight,
- Info,
- Zap} from "lucide-react";
+  Search,
+  CheckCircle2,
+  CheckCircle,
+  AlertCircle,
+  XCircle,
+  ChevronDown,
+  ChevronRight,
+  List,
+  Grid3X3,
+  Scale,
+  FileText,
+  ArrowRight,
+  ArrowLeftRight,
+  Info,
+  Zap
+} from "lucide-react";
 import type { RegulatoryCrossReference, CrossFrameworkMapping } from "@shared/schema";
 
 type MappingStrength = "strong" | "moderate" | "weak";

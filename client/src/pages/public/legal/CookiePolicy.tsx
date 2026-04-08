@@ -4,14 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- Cookie,
- Settings,
- BarChart3,
- Shield,
- CheckCircle2,
- Lock,
- Globe} from "lucide-react";
+  ArrowLeft,
+  Cookie,
+  Settings,
+  BarChart3,
+  Shield,
+  CheckCircle2,
+  Lock,
+  Globe
+} from "lucide-react";
 
 const cookieCategories = [
  {

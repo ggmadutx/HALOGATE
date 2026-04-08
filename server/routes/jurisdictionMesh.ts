@@ -4,6 +4,7 @@
  * REST endpoints for the US-EU-Africa market access topology.
  * Provides pathway recommendations, jurisdiction data, and
  * cross-border compliance guidance.
+ * Last Updated: 2026-04-08T13:52:00Z
  */
 
 import { Router } from "express";
@@ -29,6 +30,8 @@ import {
   getCriticalEUAccessControls,
 } from "../compliance-controls/africa-eu-bridge";
 import { getMeshFrameworks, getAfricanBridgeFrameworks } from "../../shared/regulatoryData";
+import { TaxonomyService, type Jurisdiction } from "../services/TaxonomyService";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 const router = Router();
 
@@ -177,6 +180,68 @@ router.get("/frameworks", (req, res) => {
  */
 router.get("/frameworks/african-bridges", (req, res) => {
   res.json(getAfricanBridgeFrameworks());
+});
+
+/**
+ * GET /api/jurisdiction-mesh/taxonomy/jurisdictions
+ * Returns all supported jurisdiction IDs for the taxonomy engine
+ */
+router.get("/taxonomy/jurisdictions", (req, res) => {
+  res.json(TaxonomyService.getJurisdictions());
+});
+
+/**
+ * GET /api/jurisdiction-mesh/taxonomy/manifest
+ * Returns the full comprehensive taxonomy manifest
+ */
+router.get("/taxonomy/manifest", (req, res) => {
+  const { jurisdiction } = req.query;
+  if (jurisdiction) {
+    try {
+      return res.json(TaxonomyService.getManifest(jurisdiction as Jurisdiction));
+    } catch (e) {
+      return res.status(404).json({ error: "Jurisdiction not found" });
+    }
+  }
+  res.status(400).json({ error: "Please specify a jurisdiction" });
+});
+
+/**
+ * POST /api/jurisdiction-mesh/taxonomy/resolve
+ * Resolves regulatory collisions and proof requirements across the mesh
+ */
+router.post("/taxonomy/resolve", async (req, res) => {
+  const { jurisdictions, orgProfileId } = req.body;
+  if (!jurisdictions || !Array.isArray(jurisdictions)) {
+    return res.status(400).json({ error: "Invalid jurisdictions array" });
+  }
+
+  const resolution = TaxonomyService.getCollisionResolution(jurisdictions as Jurisdiction[]);
+  const sovereign = TaxonomyService.getSovereignMetadata(jurisdictions as Jurisdiction[]);
+
+  // Log to burn-in telemetry if orgProfileId is provided
+  if (orgProfileId) {
+    try {
+      await burnInTelemetryService.logTaxonomyReasoning({
+        orgProfileId,
+        jurisdictions,
+        resolution: resolution.resolutions.join("; ") || "Direct Jurisdictional Alignment",
+        metadata: {
+          sovereign,
+          mandatoryProofs: resolution.mandatoryProofs,
+          timestamp: new Date().toISOString()
+        }
+      });
+    } catch (e) {
+      // Non-blocking log failure
+      console.error("[TAXONOMY API] Telemetry logging failed:", e);
+    }
+  }
+
+  res.json({
+    ...resolution,
+    sovereign
+  });
 });
 
 /**

@@ -19,6 +19,8 @@ import {
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
 import { controlModificationGuard } from "./middleware/controlModificationGuard";
+import { griotAdvisorService } from "./services/GriotAdvisorService";
+import { forensicTimelineService } from "./services/ForensicTimelineService";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
 import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";
@@ -90,7 +92,9 @@ import { registerChaosEngineeringRoutes } from "./routes/chaosEngineering";
 import { registerAutomationGapResolutionRoutes } from "./routes/automationGapResolution";
 import { registerAutomationImpactRoutes } from "./routes/automationImpactRoutes";
 import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
-import { registerBurnInRoutes } from "./routes/burnInRoutes";
+import burnInRouter from "./routes/burnInRoutes";
+import reasoningNexusRouter from "./routes/reasoningNexusRoutes";
+import complianceEnforcementRouter from "./routes/complianceEnforcementRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
@@ -1611,7 +1615,16 @@ export async function registerRoutes(
   registerAutomationGapResolutionRoutes(app);
   registerAutomationImpactRoutes(app);
   registerPartnerActionRoutes(app);
-  registerBurnInRoutes(app);
+  app.get("/api/griot/recommendations", isAuthenticated, requireOrgMembership(), asyncHandler(async (req, res) => {
+    const module = req.query.module as string || "dashboard";
+    const orgProfileId = req.user!.orgId.toString();
+    const advice = await griotAdvisorService.getModuleAdvice(orgProfileId, module);
+    res.json(advice);
+  }));
+
+  app.use("/api/admin/forge", burnInRouter);
+  app.use("/api/admin/global", reasoningNexusRouter);
+  app.use("/api/compliance-enforcement", complianceEnforcementRouter);
   registerAdminQuickActionsRoutes(app);
   
   logger.info("[Routes] Registering Public API routes (async)");
@@ -2201,6 +2214,22 @@ export async function registerRoutes(
     const rows = await db.select().from(crossFrameworkMappings).where(and(...conditions));
     res.json(rows);
   }));
+
+  // Forensic Timeline History
+  app.get("/api/admin/history/timeline", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const orgProfileId = req.query.orgProfileId as string;
+    if (!orgProfileId) return res.status(400).send("orgProfileId required");
+
+    try {
+      const timeline = await forensicTimelineService.getTimeline(orgProfileId, {
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 50,
+      });
+      res.json(timeline);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
 
   // GET /api/cross-framework-mappings/frameworks
   // Returns the distinct framework names that have mappings (for populating filter dropdowns)

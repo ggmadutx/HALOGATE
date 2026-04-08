@@ -9,24 +9,25 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- FileText,
- Scale,
- CreditCard,
- Shield,
- Gavel,
- Users,
- Server,
- AlertTriangle,
- CheckCircle2,
- Lock,
- FileCheck,
- Ban,
- RefreshCw,
- Mail,
- Globe,
- BookOpen,
- Handshake} from "lucide-react";
+  ArrowLeft,
+  FileText,
+  Scale,
+  CreditCard,
+  Shield,
+  Gavel,
+  Users,
+  Server,
+  AlertTriangle,
+  CheckCircle2,
+  Lock,
+  FileCheck,
+  Ban,
+  RefreshCw,
+  Mail,
+  Globe,
+  BookOpen,
+  Handshake
+} from "lucide-react";
 
 export default function Terms() {
  const breadcrumbs = [

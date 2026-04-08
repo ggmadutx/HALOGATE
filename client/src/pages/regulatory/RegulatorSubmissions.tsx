@@ -10,14 +10,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- FileText,
- Clock,
- CheckCircle,
- Upload,
- Building2,
- Calendar,
- AlertCircle,
- Play} from "lucide-react";
+  FileText,
+  Clock,
+  CheckCircle,
+  Upload,
+  Building2,
+  Calendar,
+  AlertCircle,
+  Play
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface SubmissionTemplate {

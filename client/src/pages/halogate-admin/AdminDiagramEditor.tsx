@@ -30,8 +30,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
- ArrowLeft, Plus, Save, Settings, GitBranch, Workflow, AlertTriangle,
- Layers, ShieldAlert, Users, Server, Cog, Loader2, FileDown} from "lucide-react";
+  ArrowLeft,
+  Plus,
+  Save,
+  Settings,
+  GitBranch,
+  Workflow,
+  AlertTriangle,
+  Layers,
+  ShieldAlert,
+  Users,
+  Server,
+  Cog,
+  Loader2,
+  FileDown
+} from "lucide-react";
 import type { Diagram, DiagramNode as DbDiagramNode, DiagramEdge as DbDiagramEdge } from "@shared/schema";
 
 const allNodeTypes = {

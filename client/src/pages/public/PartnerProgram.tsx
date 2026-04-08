@@ -13,23 +13,24 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
- ArrowRight,
- Check,
- DollarSign,
- TrendingUp,
- Users,
- Target,
- Award,
- Briefcase,
- Scale,
- Calculator,
- Server,
- ClipboardCheck,
- GraduationCap,
- Rocket,
- Building2,
- Gavel,
- FileCheck} from "lucide-react";
+  ArrowRight,
+  Check,
+  DollarSign,
+  TrendingUp,
+  Users,
+  Target,
+  Award,
+  Briefcase,
+  Scale,
+  Calculator,
+  Server,
+  ClipboardCheck,
+  GraduationCap,
+  Rocket,
+  Building2,
+  Gavel,
+  FileCheck
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const partnerBenefits = [

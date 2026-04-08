@@ -6,14 +6,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Network,
- Globe,
- Link2,
- Brain,
- FileText,
- Building2,
- Scale,
- ArrowRight} from "lucide-react";
+  Network,
+  Globe,
+  Link2,
+  Brain,
+  FileText,
+  Building2,
+  Scale,
+  ArrowRight
+} from "lucide-react";
 
 interface RegulatoryEntity {
  id: string;

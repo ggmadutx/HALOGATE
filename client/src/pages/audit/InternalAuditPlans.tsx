@@ -18,8 +18,22 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, Search, ClipboardList, Calendar, CheckCircle2, Clock, Pencil, Trash2, Users,
- ChevronDown, ChevronUp, Link2, Shield, BarChart3, AlertTriangle} from "lucide-react";
+  Plus,
+  Search,
+  ClipboardList,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Pencil,
+  Trash2,
+  Users,
+  ChevronDown,
+  ChevronUp,
+  Link2,
+  Shield,
+  BarChart3,
+  AlertTriangle
+} from "lucide-react";
 import { CertificationPageHeader, CertificationEmptyState } from "@/components/audit/CertificationPageHeader";
 import { getCertificationConfig } from "@/lib/certificationConfig";
 

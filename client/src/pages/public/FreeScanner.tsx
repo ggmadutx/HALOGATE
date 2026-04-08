@@ -11,26 +11,27 @@ import { DataCollectionDisclaimer } from "@/components/ui/data-collection-discla
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import {
- Upload,
- Shield,
- AlertTriangle,
- CheckCircle2,
- FileText,
- Mail,
- CreditCard,
- Phone,
- MapPin,
- User,
- Calendar,
- Globe,
- ArrowLeft,
- ArrowRight,
- Loader2,
- Search,
- Lock,
- Zap,
- AlertCircle,
- RotateCcw} from "lucide-react";
+  Upload,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  Mail,
+  CreditCard,
+  Phone,
+  MapPin,
+  User,
+  Calendar,
+  Globe,
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
+  Search,
+  Lock,
+  Zap,
+  AlertCircle,
+  RotateCcw
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface ScanResult {

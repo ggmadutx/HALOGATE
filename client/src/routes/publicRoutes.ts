@@ -13,6 +13,7 @@ const Blog = lazy(() => import("@/pages/public/Blog"));
 const BlogPostPage = lazy(() => import("@/pages/public/BlogPostPage"));
 const Insights = lazy(() => import("@/pages/public/Insights"));
 const InsightPage = lazy(() => import("@/pages/public/InsightPage"));
+const InsightSovereignMesh = lazy(() => import("@/pages/public/InsightSovereignMesh"));
 const ROICalculator = lazy(() => import("@/pages/public/ROICalculator"));
 const RequestDemo = lazy(() => import("@/pages/public/RequestDemo"));
 const DemoAccess = lazy(() => import("@/pages/public/DemoAccess"));
@@ -109,6 +110,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/blog/:slug", component: BlogPostPage, category: "public" },
   { path: "/insights", component: Insights, category: "public" },
   { path: "/insights/:slug", component: InsightPage, category: "public" },
+  { path: "/insights/sovereign-mesh", component: InsightSovereignMesh, category: "public" },
   { path: "/roi-calculator", component: ROICalculator, category: "public" },
   { path: "/request-demo", component: RequestDemo, category: "public" },
   { path: "/demo/:token", component: DemoAccess, category: "public" },

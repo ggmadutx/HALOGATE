@@ -13,9 +13,18 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import {
- Download, FileSpreadsheet, FileText, BarChart3, 
- Shield, Target, AlertTriangle, TrendingUp, Clock,
- CheckCircle2, RefreshCw, History
+  Download,
+  FileSpreadsheet,
+  FileText,
+  BarChart3,
+  Shield,
+  Target,
+  AlertTriangle,
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  RefreshCw,
+  History
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";

@@ -34,7 +34,7 @@ import {
   FileWarning,
   Brain,
   Fingerprint,
-  RefreshCw,
+  RefreshCw
 } from "lucide-react";
 
 export default function InsightPoisonedFeedbackLoop() {

@@ -3,6 +3,7 @@ import { db } from "../db";
 import { auditLogs } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { logger } from "../logger";
+import { BigQueryOffloadService } from "./BigQueryOffloadService";
 
 export interface AuditLogEntry {
   orgProfileId?: number | string;
@@ -102,6 +103,15 @@ export class AuditLogService {
         previousHash,
         retentionExpiresAt,
       }).returning({ id: auditLogs.id });
+
+      // Asynchronously offload to BigQuery if configured
+      if (orgProfileId) {
+        BigQueryOffloadService.streamLog(String(orgProfileId), {
+          ...entry,
+          integrityHash,
+          previousHash,
+        }).catch(err => logger.error(`[AuditLogService] BigQuery offload background error: ${err.message}`));
+      }
 
       return inserted.id;
     } catch (error: any) {

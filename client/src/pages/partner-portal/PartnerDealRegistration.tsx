@@ -28,16 +28,17 @@ import {
  SelectValue} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- TrendingUp,
- Plus,
- Building2,
- DollarSign,
- Clock,
- CheckCircle2,
- XCircle,
- AlertCircle,
- Shield,
- Target} from "lucide-react";
+  TrendingUp,
+  Plus,
+  Building2,
+  DollarSign,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Shield,
+  Target
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format, differenceInDays } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";

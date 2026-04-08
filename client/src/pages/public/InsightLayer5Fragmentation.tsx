@@ -3,28 +3,29 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import {
- AlertTriangle,
- Scale,
- Shield,
- CheckCircle2,
- XCircle,
- ArrowRight,
- Globe,
- Building2,
- Landmark,
- Lock,
- TrendingUp,
- Users,
- BarChart3,
- Map,
- Target,
- Layers,
- Gavel,
- Network,
- FileText,
- Flag,
- Briefcase,
- ShieldCheck} from "lucide-react";
+  AlertTriangle,
+  Scale,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  ArrowRight,
+  Globe,
+  Building2,
+  Landmark,
+  Lock,
+  TrendingUp,
+  Users,
+  BarChart3,
+  Map,
+  Target,
+  Layers,
+  Gavel,
+  Network,
+  FileText,
+  Flag,
+  Briefcase,
+  ShieldCheck
+} from "lucide-react";
 
 export default function InsightLayer5Fragmentation() {
  useEffect(() => {

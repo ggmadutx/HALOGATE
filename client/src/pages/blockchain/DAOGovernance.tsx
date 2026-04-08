@@ -42,21 +42,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Users,
- Plus,
- CheckCircle,
- AlertTriangle,
- Clock,
- Shield,
- Vote,
- Loader2,
- AlertCircle,
- Wallet,
- FileText,
- Scale,
- Ban,
- DollarSign,
- ArrowRight} from "lucide-react";
+  Users,
+  Plus,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  Shield,
+  Vote,
+  Loader2,
+  AlertCircle,
+  Wallet,
+  FileText,
+  Scale,
+  Ban,
+  DollarSign,
+  ArrowRight
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface DAOOrganization {

@@ -28,24 +28,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import {
- FileText,
- CheckCircle,
- AlertCircle,
- Clock,
- Download,
- Eye,
- ChevronRight,
- ChevronLeft,
- Shield,
- Building2,
- Coins,
- AlertTriangle,
- Server,
- FileCode,
- FileJson,
- FileBadge,
- Check,
- X} from "lucide-react";
+  FileText,
+  CheckCircle,
+  AlertCircle,
+  Clock,
+  Download,
+  Eye,
+  ChevronRight,
+  ChevronLeft,
+  Shield,
+  Building2,
+  Coins,
+  AlertTriangle,
+  Server,
+  FileCode,
+  FileJson,
+  FileBadge,
+  Check,
+  X
+} from "lucide-react";
 
 const WIZARD_STEPS = [
  { id: "token", label: "Token Details", icon: Coins },

@@ -33,24 +33,25 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import {
- TrendingUp,
- TrendingDown,
- Shield,
- AlertTriangle,
- FileCheck,
- Download,
- Clock,
- Activity,
- Wallet,
- Lightbulb,
- ChevronLeft,
- ChevronRight,
- Filter,
- FileText,
- CheckCircle2,
- XCircle,
- AlertCircle,
- Sparkles} from "lucide-react";
+  TrendingUp,
+  TrendingDown,
+  Shield,
+  AlertTriangle,
+  FileCheck,
+  Download,
+  Clock,
+  Activity,
+  Wallet,
+  Lightbulb,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Sparkles
+} from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";

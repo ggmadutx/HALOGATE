@@ -6,18 +6,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { 
- Ticket, 
- MessageSquare, 
- Bell, 
- AlertTriangle, 
- ShieldCheck,
- Zap,
- Clock,
- CheckCircle2,
- Eye,
- Check,
- ArrowUpRight} from "lucide-react";
+import {
+  Ticket,
+  MessageSquare,
+  Bell,
+  AlertTriangle,
+  ShieldCheck,
+  Zap,
+  Clock,
+  CheckCircle2,
+  Eye,
+  Check,
+  ArrowUpRight
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { SupportTicket, DemoRequest, CustomerAlert } from "@shared/schema";

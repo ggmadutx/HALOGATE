@@ -9,27 +9,28 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { useAuth } from "@/hooks/use-auth";
 import {
- ArrowRight,
- ArrowLeft,
- Shield,
- Network,
- Library,
- Key,
- Workflow,
- Scale,
- Plug,
- CheckCircle2,
- Home,
- X,
- Sparkles,
- Globe,
- FileCheck,
- Lock,
- Zap,
- Database,
- TrendingUp,
- Rocket,
- SkipForward} from "lucide-react";
+  ArrowRight,
+  ArrowLeft,
+  Shield,
+  Network,
+  Library,
+  Key,
+  Workflow,
+  Scale,
+  Plug,
+  CheckCircle2,
+  Home,
+  X,
+  Sparkles,
+  Globe,
+  FileCheck,
+  Lock,
+  Zap,
+  Database,
+  TrendingUp,
+  Rocket,
+  SkipForward
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 type TourStep = 

@@ -24,8 +24,22 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, FileText, Shield, CheckCircle2, XCircle, AlertTriangle, Pencil, Trash2, ArrowLeft,
- Download, Layers, BarChart3, Link2, Eye, GaugeCircle} from "lucide-react";
+  Plus,
+  FileText,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Pencil,
+  Trash2,
+  ArrowLeft,
+  Download,
+  Layers,
+  BarChart3,
+  Link2,
+  Eye,
+  GaugeCircle
+} from "lucide-react";
 
 interface SoAVersion {
  id: string;

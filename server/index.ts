@@ -256,6 +256,8 @@ app.use((req, res, next) => {
     }
     
     app.use(globalTenantIsolationMiddleware);
+    const { sovereigntyFinalityMiddleware } = await import("./middleware/sovereigntyFinalityMiddleware");
+    app.use(sovereigntyFinalityMiddleware);
 
     // RemediationAgent is static — no initialization needed
     // Initialize Autonomous Agentic Fleet

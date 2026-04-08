@@ -18,26 +18,27 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- ArrowRight,
- Shield,
- Heart,
- AlertTriangle,
- Calendar,
- Building2,
- Users,
- CheckCircle2,
- FileText,
- Scale,
- Lock,
- UserCheck,
- Bell,
- DollarSign,
- Server,
- ArrowLeft,
- Info,
- ShieldCheck,
- Key,
- Eye} from "lucide-react";
+  ArrowRight,
+  Shield,
+  Heart,
+  AlertTriangle,
+  Calendar,
+  Building2,
+  Users,
+  CheckCircle2,
+  FileText,
+  Scale,
+  Lock,
+  UserCheck,
+  Bell,
+  DollarSign,
+  Server,
+  ArrowLeft,
+  Info,
+  ShieldCheck,
+  Key,
+  Eye
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const phiElements = [

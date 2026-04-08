@@ -9,22 +9,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- Shield,
- Eye,
- Lock,
- Database,
- Globe,
- FileText,
- Cookie,
- Users,
- RefreshCw,
- Mail,
- CheckCircle2,
- Server,
- Key,
- UserCheck,
- Heart} from "lucide-react";
+  ArrowLeft,
+  Shield,
+  Eye,
+  Lock,
+  Database,
+  Globe,
+  FileText,
+  Cookie,
+  Users,
+  RefreshCw,
+  Mail,
+  CheckCircle2,
+  Server,
+  Key,
+  UserCheck,
+  Heart
+} from "lucide-react";
 
 export default function PrivacyPolicy() {
  const breadcrumbs = [

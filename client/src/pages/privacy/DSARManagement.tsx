@@ -37,25 +37,26 @@ import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Search,
- Filter,
- Download,
- Eye,
- CheckCircle,
- XCircle,
- Clock,
- Inbox,
- FileSearch,
- UserCheck,
- CheckCircle2,
- AlertTriangle,
- Timer,
- TrendingUp,
- Calendar,
- Shield,
- FileText,
- ClipboardList,
- Plus} from "lucide-react";
+  Search,
+  Filter,
+  Download,
+  Eye,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Inbox,
+  FileSearch,
+  UserCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Timer,
+  TrendingUp,
+  Calendar,
+  Shield,
+  FileText,
+  ClipboardList,
+  Plus
+} from "lucide-react";
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 import { FlowDiagram } from "@/components/ui/FlowDiagram";

@@ -7,15 +7,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Activity,
- AlertTriangle,
- Shield,
- Code,
- Clock,
- CheckCircle,
- XCircle,
- Zap,
- Eye} from "lucide-react";
+  Activity,
+  AlertTriangle,
+  Shield,
+  Code,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Zap,
+  Eye
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
 interface MonitoredContract {

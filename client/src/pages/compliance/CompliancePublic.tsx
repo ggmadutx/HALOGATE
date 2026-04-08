@@ -4,18 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- Shield,
- FileCheck,
- Globe,
- Scale,
- Building2,
- Landmark,
- ArrowRight,
- Check,
- Network,
- Fingerprint,
- FileText,
- AlertTriangle} from "lucide-react";
+  Shield,
+  FileCheck,
+  Globe,
+  Scale,
+  Building2,
+  Landmark,
+  ArrowRight,
+  Check,
+  Network,
+  Fingerprint,
+  FileText,
+  AlertTriangle
+} from "lucide-react";
 
 const frameworks = [
  {

@@ -155,6 +155,12 @@ export const orgProfiles = pgTable("org_profiles", {
   // Time Zone - Used for SLA calculations, report timestamps, and notification scheduling
   timezone: varchar("timezone"), // IANA timezone identifier (e.g., America/New_York, Europe/London)
   
+  // BigQuery Integration (Forensic Offload)
+  bqProjectId: varchar("bq_project_id"),
+  bqDataset: varchar("bq_dataset"),
+  bqLocation: varchar("bq_location").default("US"),
+  bqEnabled: boolean("bq_enabled").default(false),
+
   createdBy: varchar("created_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

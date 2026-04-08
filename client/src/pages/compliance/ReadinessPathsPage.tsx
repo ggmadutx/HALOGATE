@@ -7,9 +7,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import {
-  Route, CheckCircle2, Clock, ArrowRight, FileText,
-  Shield, Globe, AlertTriangle, TrendingUp, Layers, Target,
-  Compass,
+  Route,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  FileText,
+  Shield,
+  Globe,
+  AlertTriangle,
+  TrendingUp,
+  Layers,
+  Target,
+  Compass
 } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect } from "react";

@@ -41,24 +41,26 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
- Plus,
- Calendar,
- List,
- ChevronLeft,
- ChevronRight,
- Clock,
- Edit,
- Trash2,
- Bell,
- FileText,
- Shield,
- Building2,
- GraduationCap,
- AlertTriangle,
- AlertCircle,
- Tag,
- User,
- RefreshCw, Zap} from "lucide-react";
+  Plus,
+  Calendar,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Edit,
+  Trash2,
+  Bell,
+  FileText,
+  Shield,
+  Building2,
+  GraduationCap,
+  AlertTriangle,
+  AlertCircle,
+  Tag,
+  User,
+  RefreshCw,
+  Zap
+} from "lucide-react";
 import { Link } from "wouter";
 import type { ComplianceEvent, InsertComplianceEvent, User as UserType } from "@shared/schema";
 import { insertComplianceEventSchema } from "@shared/schema";

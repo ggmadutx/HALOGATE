@@ -20,7 +20,15 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, Search, BookOpen, Link2, List, Layers, Pencil, Trash2} from "lucide-react";
+  Plus,
+  Search,
+  BookOpen,
+  Link2,
+  List,
+  Layers,
+  Pencil,
+  Trash2
+} from "lucide-react";
 
 const CATEGORIES = ["Organizational", "People", "Physical", "Technological"];
 

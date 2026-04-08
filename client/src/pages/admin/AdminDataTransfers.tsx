@@ -11,19 +11,20 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Download,
- Package,
- Clock,
- FileArchive,
- RefreshCw,
- XCircle,
- CheckCircle,
- AlertCircle,
- Info,
- ArrowUpDown,
- BarChart3,
- Loader2,
- Send} from "lucide-react";
+  Download,
+  Package,
+  Clock,
+  FileArchive,
+  RefreshCw,
+  XCircle,
+  CheckCircle,
+  AlertCircle,
+  Info,
+  ArrowUpDown,
+  BarChart3,
+  Loader2,
+  Send
+} from "lucide-react";
 
 const DATA_CATEGORIES = [
  { key: "policies", label: "Policies & Governance", help: "All approved policies, procedures, and governance documents" },

@@ -5,15 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- BarChart3,
- TrendingUp,
- TrendingDown,
- Download,
- RefreshCw,
- Clock,
- Mouse,
- Star,
- Target} from "lucide-react";
+  BarChart3,
+  TrendingUp,
+  TrendingDown,
+  Download,
+  RefreshCw,
+  Clock,
+  Mouse,
+  Star,
+  Target
+} from "lucide-react";
 import { navigationAnalytics } from "@/lib/navigationAnalytics";
 
 export default function NavigationAnalyticsDashboard() {

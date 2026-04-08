@@ -27,15 +27,16 @@ import {
  TableRow} from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
- Layers,
- RotateCw,
- FileCheck,
- FileX,
- FileSearch,
- ArrowLeft,
- Eye,
- RefreshCw,
- Settings} from "lucide-react";
+  Layers,
+  RotateCw,
+  FileCheck,
+  FileX,
+  FileSearch,
+  ArrowLeft,
+  Eye,
+  RefreshCw,
+  Settings
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
  useFrameworks,

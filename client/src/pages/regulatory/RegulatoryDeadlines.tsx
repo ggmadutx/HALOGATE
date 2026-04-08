@@ -8,19 +8,20 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import {
- Clock,
- AlertTriangle,
- Calendar,
- Shield,
- ArrowRight,
- CheckCircle2,
- XCircle,
- Globe,
- Coins,
- Building2,
- Scale,
- Zap,
- FileText} from "lucide-react";
+  Clock,
+  AlertTriangle,
+  Calendar,
+  Shield,
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
+  Globe,
+  Coins,
+  Building2,
+  Scale,
+  Zap,
+  FileText
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {

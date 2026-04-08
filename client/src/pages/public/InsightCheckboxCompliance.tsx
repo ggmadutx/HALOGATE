@@ -21,10 +21,8 @@ import {
   Shield,
   ShieldAlert,
   Target,
-  Zap,
-} from "lucide-react"
-
-export default function InsightCheckboxCompliance() {
+  Zap
+} from "lucide-react";export default function InsightCheckboxCompliance() {
   useEffect(() => {
     const title = "Audit Methodology: Point-in-Time vs. Continuous Assessment";
     const description = "An empirical analysis of the compliance-security gap and the regulatory weight of continuous monitoring evidence in modern GRC frameworks.";

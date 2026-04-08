@@ -992,7 +992,7 @@ export const reserveAttestations = pgTable("reserve_attestations", {
  * Merkle Trees
  * Stores the structure and root of liability trees
  */
-export const merkleTrees = pgTable("merkle_trees", {
+export const reserveMerkleTrees = pgTable("merkle_trees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   treeType: varchar("tree_type").default("liability"),
@@ -1007,12 +1007,12 @@ export const merkleTrees = pgTable("merkle_trees", {
 }));
 
 /**
- * Merkle Proofs
- * Individual proof paths for users/accounts to verify balance inclusion
+ * Reserve Merkle Proofs
+ * Individual proof paths for users/accounts to verify balance inclusion in PoR audits.
  */
-export const merkleProofs = pgTable("merkle_proofs", {
+export const reserveMerkleProofs = pgTable("merkle_proofs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  treeId: varchar("tree_id").references(() => merkleTrees.id, { onDelete: "cascade" }),
+  treeId: varchar("tree_id").references(() => reserveMerkleTrees.id, { onDelete: "cascade" }),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   accountId: varchar("account_id").notNull(),
   leafHash: varchar("leaf_hash", { length: 128 }).notNull(),
@@ -1027,11 +1027,11 @@ export const merkleProofs = pgTable("merkle_proofs", {
 
 export const insertReserveMonitorSchema = createInsertSchema(reserveMonitors).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertReserveAttestationSchema = createInsertSchema(reserveAttestations).omit({ id: true, attestedAt: true });
-export const insertMerkleTreeSchema = createInsertSchema(merkleTrees).omit({ id: true, createdAt: true });
-export const insertMerkleProofSchema = createInsertSchema(merkleProofs).omit({ id: true, createdAt: true });
+export const insertReserveMerkleTreeSchema = createInsertSchema(reserveMerkleTrees).omit({ id: true, createdAt: true });
+export const insertReserveMerkleProofSchema = createInsertSchema(reserveMerkleProofs).omit({ id: true, createdAt: true });
 
 export type ReserveMonitor = typeof reserveMonitors.$inferSelect;
 export type ReserveAttestation = typeof reserveAttestations.$inferSelect;
-export type MerkleTree = typeof merkleTrees.$inferSelect;
-export type MerkleProof = typeof merkleProofs.$inferSelect;
+export type ReserveMerkleTree = typeof reserveMerkleTrees.$inferSelect;
+export type ReserveMerkleProof = typeof reserveMerkleProofs.$inferSelect;
 

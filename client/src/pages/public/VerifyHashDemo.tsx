@@ -10,23 +10,24 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- CheckCircle2,
- XCircle,
- ArrowRight,
- Shield,
- Clock,
- Hash,
- FileText,
- Copy,
- RefreshCw,
- Lock,
- Fingerprint,
- AlertTriangle,
- Upload,
- ExternalLink,
- Layers,
- Link2,
- ChevronRight} from "lucide-react";
+  CheckCircle2,
+  XCircle,
+  ArrowRight,
+  Shield,
+  Clock,
+  Hash,
+  FileText,
+  Copy,
+  RefreshCw,
+  Lock,
+  Fingerprint,
+  AlertTriangle,
+  Upload,
+  ExternalLink,
+  Layers,
+  Link2,
+  ChevronRight
+} from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";

@@ -4,13 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation } from "wouter";
 import {
- Cookie,
- Palette,
- Users,
- TrendingUp,
- Shield,
- CheckCircle2,
- BarChart3} from "lucide-react";
+  Cookie,
+  Palette,
+  Users,
+  TrendingUp,
+  Shield,
+  CheckCircle2,
+  BarChart3
+} from "lucide-react";
 
 type CookieCategory = {
  id: string;

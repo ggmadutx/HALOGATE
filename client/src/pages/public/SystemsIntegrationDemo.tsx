@@ -6,25 +6,25 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
-import { 
- Database, 
- Server, 
- CheckCircle2, 
- XCircle, 
- Clock, 
- Play,
- ArrowLeft,
- ArrowRight,
- RefreshCw,
- Shield,
- User,
- FileText,
- Link2,
- Zap,
- AlertTriangle,
- Search,
- Download,
- Mail
+import {
+  Database,
+  Server,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Play,
+  ArrowLeft,
+  ArrowRight,
+  RefreshCw,
+  Shield,
+  User,
+  FileText,
+  Link2,
+  Zap,
+  AlertTriangle,
+  Search,
+  Download,
+  Mail
 } from "lucide-react";
 
 interface DataSource {

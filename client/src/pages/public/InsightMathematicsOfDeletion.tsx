@@ -26,9 +26,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   Trash2,
-  Zap,
-} from "lucide-react"
-import { Button } from "@/components/ui/button";
+  Zap
+} from "lucide-react";import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 export default function InsightMathematicsOfDeletion() {

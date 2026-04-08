@@ -33,7 +33,7 @@ import {
   Briefcase,
   FileWarning,
   Brain,
-  Fingerprint,
+  Fingerprint
 } from "lucide-react";
 
 export default function InsightAgenticDataPoisoning() {

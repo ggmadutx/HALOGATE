@@ -12,21 +12,22 @@ import {
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/hooks/use-auth";
 import {
- ArrowLeft,
- ArrowRight,
- Check,
- DollarSign,
- TrendingUp,
- Users,
- Award,
- Briefcase,
- GraduationCap,
- Megaphone,
- Shield,
- UserCheck,
- FileCheck,
- Handshake,
- Send} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  DollarSign,
+  TrendingUp,
+  Users,
+  Award,
+  Briefcase,
+  GraduationCap,
+  Megaphone,
+  Shield,
+  UserCheck,
+  FileCheck,
+  Handshake,
+  Send
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const keyMetrics = [

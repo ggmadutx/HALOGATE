@@ -11,23 +11,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { SecurityAssessmentSummaryCard } from "@/components/security/SecurityAssessmentStep";
-import { 
- FileText, 
- Database, 
- Shield, 
- GraduationCap, 
- PlayCircle, 
- ClipboardList,
- Check,
- ChevronRight,
- Wand2,
- ArrowRight,
- RefreshCw,
- AlertTriangle,
- Code,
- Copy,
- Server,
- Network
+import {
+  FileText,
+  Database,
+  Shield,
+  GraduationCap,
+  PlayCircle,
+  ClipboardList,
+  Check,
+  ChevronRight,
+  Wand2,
+  ArrowRight,
+  RefreshCw,
+  AlertTriangle,
+  Code,
+  Copy,
+  Server,
+  Network
 } from "lucide-react";
 
 const formatStatus = (status: string): string => {

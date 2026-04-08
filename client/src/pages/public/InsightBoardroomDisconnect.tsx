@@ -28,10 +28,8 @@ import {
   Target,
   UserCheck,
   XCircle,
-  Zap,
-} from "lucide-react"
-
-export default function InsightBoardroomDisconnect() {
+  Zap
+} from "lucide-react";export default function InsightBoardroomDisconnect() {
   useEffect(() => {
     const title = "Information Architecture: Bridging the Board-Level Security Intelligence Gap";
     const description = "An analysis of the structural communication barriers between technical security functions and board-level oversight, and the implementation of empirical reporting frameworks for director-level defensibility.";

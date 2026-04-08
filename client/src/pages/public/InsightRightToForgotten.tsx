@@ -25,7 +25,7 @@ import {
   Binary,
   GitBranch,
   Network,
-  ArrowRight,
+  ArrowRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

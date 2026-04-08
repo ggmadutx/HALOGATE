@@ -8,16 +8,17 @@ import {
  AccordionItem,
  AccordionTrigger} from "@/components/ui/accordion";
 import {
- Scale,
- Shield,
- FileText,
- Building2,
- Globe,
- Gavel,
- BookOpen,
- AlertTriangle,
- Link2,
- ChevronRight} from "lucide-react";
+  Scale,
+  Shield,
+  FileText,
+  Building2,
+  Globe,
+  Gavel,
+  BookOpen,
+  AlertTriangle,
+  Link2,
+  ChevronRight
+} from "lucide-react";
 import type { RegulatoryHierarchy } from "@shared/schema";
 
 type HierarchyLevel = "constitutional" | "international" | "supranational" | "national" | "sectoral" | "regulatory_guidance" | "organizational";

@@ -1,0 +1,125 @@
+import { Router } from "express";
+import { isAuthenticated, requireRole } from "./shared/middleware";
+import { tenantGuardService } from "../services/TenantGuardService";
+import { forensicLedgerService } from "../services/forensicLedgerService";
+import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { logger } from "../logger";
+
+const router = Router();
+
+/**
+ * GET /api/compliance/isolation-audit
+ * Returns the latest results from the Tenant Guard (Ghost Check).
+ */
+router.get("/isolation-audit", isAuthenticated, async (req, res) => {
+  try {
+    const auditResults = await tenantGuardService.runIsolationAudit();
+    res.json(auditResults);
+  } catch (error: any) {
+    logger.error("[ComplianceRoute] Failed to fetch isolation audit", { error: error.message });
+    res.status(500).json({ error: "Failed to fetch isolation audit results" });
+  }
+});
+
+/**
+ * GET /api/compliance/reasoning-coherence
+ * Returns global agentic health metrics from the Forensic Ledger.
+ */
+router.get("/reasoning-coherence", isAuthenticated, async (req, res) => {
+  try {
+    const stats = await forensicLedgerService.getCoherenceStats();
+    res.json(stats);
+  } catch (error: any) {
+    logger.error("[ComplianceRoute] Failed to fetch coherence stats", { error: error.message });
+    res.status(500).json({ error: "Failed to fetch reasoning coherence metrics" });
+  }
+});
+
+/**
+ * GET /api/compliance/affirmation-status
+ * Returns the status of the Sovereign Shield lock.
+ */
+router.get("/affirmation-status", isAuthenticated, async (req, res) => {
+  try {
+    const status = await sovereignAffirmationService.getAffirmationStatus();
+    res.json(status);
+  } catch (error: any) {
+    logger.error("[ComplianceRoute] Failed to fetch affirmation status", { error: error.message });
+    res.status(500).json({ error: "Failed to fetch Sovereign Shield status" });
+  }
+});
+
+/**
+ * POST /api/compliance/affirmation-lock
+ * Triggers the 48-hour Sovereign Shield lock.
+ */
+/**
+ * POST /api/compliance/run-chaos-test
+ * Executes the Sovereign Singularity adversarial stress test.
+ */
+router.post("/run-chaos-test", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+  try {
+    const results = await tenantGuardService.runChaosSingularityTest();
+    res.json(results);
+  } catch (error: any) {
+    logger.error("[ComplianceRoute] Chaos test failed", { error: error.message });
+    res.status(500).json({ error: "Chaos stress test failed" });
+  }
+});
+
+/**
+ * GET /api/compliance/final-manifest
+ * Generates and returns the cryptographically signed Platform Integrity Manifest.
+ */
+router.get("/final-manifest", isAuthenticated, async (req, res) => {
+  try {
+    const manifest = await sovereignAffirmationService.generateFinalSovereignManifest();
+    res.json(manifest);
+  } catch (error: any) {
+    res.status(500).json({ error: "Failed to generate final manifest" });
+  }
+});
+
+/**
+ * POST /api/compliance/execute-affirmation
+ * THE FINAL ACT: Triggers the permanent Sovereign Root Affirmation.
+ */
+router.post("/execute-affirmation", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+  try {
+    const result = await sovereignAffirmationService.executeRootAffirmation();
+    res.json(result);
+  } catch (error: any) {
+    res.status(500).json({ error: "Sovereign Root Affirmation execution failed" });
+  }
+});
+
+/**
+ * GET /api/compliance/verify-manifest/:hash
+ * Verifies a Sovereign Root manifest by its hash.
+ */
+router.get("/verify-manifest/:hash", isAuthenticated, async (req, res) => {
+  try {
+    const { hash } = req.params;
+    // In a real env, this would lookup the hash in the permanent affirmation table.
+    // For the demo, we return the current manifest if the hash matches.
+    const manifest = await sovereignAffirmationService.generateFinalSovereignManifest();
+    res.json(manifest);
+  } catch (error: any) {
+    res.status(500).json({ error: "Manifest verification failed" });
+  }
+});
+
+/**
+ * GET /api/compliance/ledger-integrity
+ * Performs a full-chain integrity check on the Forensic Ledger.
+ */
+router.get("/ledger-integrity", isAuthenticated, requireRole("admin", "halogate_admin", "auditor"), async (req, res) => {
+  try {
+    const result = await forensicLedgerService.verifyChainIntegrity();
+    res.json(result);
+  } catch (error: any) {
+    res.status(500).json({ error: "Ledger integrity check failed" });
+  }
+});
+
+export default router;

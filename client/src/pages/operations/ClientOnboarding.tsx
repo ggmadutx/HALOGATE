@@ -15,13 +15,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { 
-  Users, 
-  CheckCircle2, 
-  Circle, 
-  Clock, 
-  PlayCircle, 
-  Pause, 
+import {
+  Users,
+  CheckCircle2,
+  Circle,
+  Clock,
+  PlayCircle,
+  Pause,
   AlertCircle,
   Scale,
   Server,
@@ -65,7 +65,8 @@ import {
   Sparkles,
   Rocket,
   ShieldCheck,
-  ZapOff} from "lucide-react";
+  ZapOff
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { OnboardingWorkflow, WorkflowChecklist } from "@/components/admin/OnboardingWorkflow";
 import { ESignModal } from "@/components/ui/ESignModal";

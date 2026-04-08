@@ -9,22 +9,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { 
- ArrowLeftRight, 
- Shield, 
- AlertTriangle, 
- CheckCircle2, 
- XCircle,
- Activity,
- Globe,
- Lock,
- Zap,
- TrendingUp,
- Clock,
- FileSearch,
- RefreshCw,
- ExternalLink,
- Layers
+import {
+  ArrowLeftRight,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  Activity,
+  Globe,
+  Lock,
+  Zap,
+  TrendingUp,
+  Clock,
+  FileSearch,
+  RefreshCw,
+  ExternalLink,
+  Layers
 } from "lucide-react";
 
 interface BridgeStatus {

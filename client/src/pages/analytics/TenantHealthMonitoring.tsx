@@ -16,18 +16,19 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import {
- Activity,
- AlertTriangle,
- CheckCircle2,
- Copy,
- HeartPulse,
- Shield,
- ShieldAlert,
- Sunrise,
- TrendingUp,
- Users,
- Zap,
- ZapOff} from "lucide-react";
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  HeartPulse,
+  Shield,
+  ShieldAlert,
+  Sunrise,
+  TrendingUp,
+  Users,
+  Zap,
+  ZapOff
+} from "lucide-react";
 import { MorningPulseContent } from "../operations/PulseAutomation";
 
 interface TenantHealth {

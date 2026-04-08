@@ -16,7 +16,7 @@ import {
   ChevronDown,
   ChevronRight,
   BarChart3,
-  FileText,
+  FileText
 } from "lucide-react";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 

@@ -12,19 +12,20 @@ import {
  CollapsibleTrigger} from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Shield,
- CheckCircle2,
- AlertTriangle,
- XCircle,
- ChevronDown,
- ChevronRight,
- Target,
- TrendingUp,
- Users,
- Building2,
- Cpu,
- FileText,
- Wrench} from "lucide-react";
+  Shield,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  ChevronDown,
+  ChevronRight,
+  Target,
+  TrendingUp,
+  Users,
+  Building2,
+  Cpu,
+  FileText,
+  Wrench
+} from "lucide-react";
 
 interface SummaryData {
  total: number;

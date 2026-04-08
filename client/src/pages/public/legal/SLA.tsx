@@ -5,18 +5,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- Server,
- Clock,
- CheckCircle2,
- AlertTriangle,
- TrendingUp,
- MessageSquare,
- Shield,
- Activity,
- Zap,
- Mail,
- DollarSign} from "lucide-react";
+  ArrowLeft,
+  Server,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  TrendingUp,
+  MessageSquare,
+  Shield,
+  Activity,
+  Zap,
+  Mail,
+  DollarSign
+} from "lucide-react";
 
 export default function SLA() {
  const breadcrumbs = [

@@ -7,8 +7,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Sparkles, Tag, CheckCheck, ChevronDown, ChevronUp,
- Rocket, Wrench, Bug, Shield, Pin, Calendar
+  Sparkles,
+  Tag,
+  CheckCheck,
+  ChevronDown,
+  ChevronUp,
+  Rocket,
+  Wrench,
+  Bug,
+  Shield,
+  Pin,
+  Calendar
 } from "lucide-react";
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; icon: any }> = {

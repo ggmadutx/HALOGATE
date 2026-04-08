@@ -35,19 +35,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import {
- Plus,
- FileText,
- Cookie,
- Palette,
- ClipboardList,
- Search,
- Pencil,
- Eye,
- CheckCircle2,
- XCircle,
- AlertCircle,
- Clock,
- Shield} from "lucide-react";
+  Plus,
+  FileText,
+  Cookie,
+  Palette,
+  ClipboardList,
+  Search,
+  Pencil,
+  Eye,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Clock,
+  Shield
+} from "lucide-react";
 import type { CmsConsentPolicy, CmsCookieCategory, CmsBannerConfiguration, CmsConsentRecord } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";

@@ -5,28 +5,29 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- ArrowLeft,
- ArrowRight,
- FileText,
- Clock,
- Calendar,
- CheckCircle2,
- XCircle,
- Shield,
- AlertTriangle,
- Users,
- Building2,
- Layers,
- Globe,
- DollarSign,
- BarChart3,
- BookOpen,
- Scale,
- Network,
- Lock,
- Server,
- ShieldCheck,
- ExternalLink} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  FileText,
+  Clock,
+  Calendar,
+  CheckCircle2,
+  XCircle,
+  Shield,
+  AlertTriangle,
+  Users,
+  Building2,
+  Layers,
+  Globe,
+  DollarSign,
+  BarChart3,
+  BookOpen,
+  Scale,
+  Network,
+  Lock,
+  Server,
+  ShieldCheck,
+  ExternalLink
+} from "lucide-react";
 
 export default function DoraMicaWhitepaper() {
  return (

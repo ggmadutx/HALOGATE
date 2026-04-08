@@ -9,19 +9,20 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { format } from "date-fns";
 import {
- ClipboardCheck,
- History,
- AlertTriangle,
- CheckCircle,
- TrendingUp,
- FileText,
- FolderOpen,
- Plus,
- ArrowRight,
- Calendar,
- Shield,
- Target,
- Clock} from "lucide-react";
+  ClipboardCheck,
+  History,
+  AlertTriangle,
+  CheckCircle,
+  TrendingUp,
+  FileText,
+  FolderOpen,
+  Plus,
+  ArrowRight,
+  Calendar,
+  Shield,
+  Target,
+  Clock
+} from "lucide-react";
 
 import AuditLogPage from "./AuditLog";
 import { AuditActionHub } from "@/components/audit/AuditActionHub";

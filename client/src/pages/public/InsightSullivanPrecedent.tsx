@@ -25,10 +25,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   Users,
-  XCircle,
-} from "lucide-react"
-
-export default function InsightSullivanPrecedent() {
+  XCircle
+} from "lucide-react";export default function InsightSullivanPrecedent() {
   useEffect(() => {
     const title = "US v. Sullivan: The Legal Framework for Individual CISO Accountability";
     const description = "A detailed analysis of the Sullivan precedent, the 'willful blindness' doctrine, and the evolving landscape of individual liability for cybersecurity executives under federal law.";

@@ -10,26 +10,27 @@ import {
  TableHead,
  TableHeader,
  TableRow} from "@/components/ui/table";
-import { 
- Shield, 
- Zap, 
- Eye, 
- Key, 
- Trash2, 
- Clock, 
- CheckCircle2, 
- XCircle,
- Download,
- Copy,
- Target,
- TrendingUp,
- Users,
- Building2,
- AlertTriangle,
- Lock,
- Cpu,
- RefreshCw,
- ArrowLeft} from "lucide-react";
+import {
+  Shield,
+  Zap,
+  Eye,
+  Key,
+  Trash2,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Download,
+  Copy,
+  Target,
+  TrendingUp,
+  Users,
+  Building2,
+  AlertTriangle,
+  Lock,
+  Cpu,
+  RefreshCw,
+  ArrowLeft
+} from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 

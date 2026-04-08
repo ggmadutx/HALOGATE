@@ -42,24 +42,25 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- ShieldCheck,
- Plus,
- Pencil,
- Package,
- Activity,
- CheckCircle2,
- XCircle,
- RefreshCw,
- FileText,
- Lock,
- Eye,
- AlertTriangle,
- Server,
- Shield,
- Database,
- Search,
- X,
- Filter} from "lucide-react";
+  ShieldCheck,
+  Plus,
+  Pencil,
+  Package,
+  Activity,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  FileText,
+  Lock,
+  Eye,
+  AlertTriangle,
+  Server,
+  Shield,
+  Database,
+  Search,
+  X,
+  Filter
+} from "lucide-react";
 
 interface Dependency {
  id: string;

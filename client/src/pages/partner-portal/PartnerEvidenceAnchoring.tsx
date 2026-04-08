@@ -11,15 +11,16 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- Anchor,
- Shield,
- CheckCircle2,
- Clock,
- ExternalLink,
- Users,
- FileCheck,
- AlertCircle,
- RefreshCw} from "lucide-react";
+  Anchor,
+  Shield,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Users,
+  FileCheck,
+  AlertCircle,
+  RefreshCw
+} from "lucide-react";
 import { Link } from "wouter";
 
 interface ClientAnchorSummary {

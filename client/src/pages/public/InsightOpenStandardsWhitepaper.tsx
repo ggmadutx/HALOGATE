@@ -3,25 +3,26 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useEffect } from "react";
 import {
- AlertTriangle,
- Scale,
- Shield,
- FileText,
- CheckCircle2,
- XCircle,
- Users,
- Building2,
- TrendingUp,
- Globe,
- Layers,
- GitBranch,
- Lock,
- Unlock,
- BarChart3,
- Network,
- Handshake,
- Lightbulb,
- Target} from "lucide-react";
+  AlertTriangle,
+  Scale,
+  Shield,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Users,
+  Building2,
+  TrendingUp,
+  Globe,
+  Layers,
+  GitBranch,
+  Lock,
+  Unlock,
+  BarChart3,
+  Network,
+  Handshake,
+  Lightbulb,
+  Target
+} from "lucide-react";
 
 export default function InsightOpenStandardsWhitepaper() {
  useEffect(() => {

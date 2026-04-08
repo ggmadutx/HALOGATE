@@ -18,27 +18,28 @@ import {
 import { Link } from "wouter";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
- Check,
- ArrowRight,
- ArrowLeft,
- Building2,
- Shield,
- FileCheck,
- Users,
- Loader2,
- PartyPopper,
- AlertTriangle,
- XCircle,
- Scale,
- Plus,
- Trash2,
- Mail,
- HelpCircle,
- FileText,
- ChevronDown,
- BookOpen,
- Bot,
- Zap} from "lucide-react";
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  Building2,
+  Shield,
+  FileCheck,
+  Users,
+  Loader2,
+  PartyPopper,
+  AlertTriangle,
+  XCircle,
+  Scale,
+  Plus,
+  Trash2,
+  Mail,
+  HelpCircle,
+  FileText,
+  ChevronDown,
+  BookOpen,
+  Bot,
+  Zap
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";

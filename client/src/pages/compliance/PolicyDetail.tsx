@@ -11,22 +11,23 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- ArrowLeft,
- FileText,
- Calendar,
- User,
- Clock,
- ExternalLink,
- Copy,
- Check,
- Pencil,
- Save,
- X,
- Download,
- Loader2,
- GitBranch,
- AlertCircle,
- CheckCircle} from "lucide-react";
+  ArrowLeft,
+  FileText,
+  Calendar,
+  User,
+  Clock,
+  ExternalLink,
+  Copy,
+  Check,
+  Pencil,
+  Save,
+  X,
+  Download,
+  Loader2,
+  GitBranch,
+  AlertCircle,
+  CheckCircle
+} from "lucide-react";
 import { format } from "date-fns";
 import { useState, useMemo } from "react";
 import type { Policy } from "@shared/schema";

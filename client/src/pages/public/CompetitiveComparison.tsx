@@ -6,23 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- ArrowLeft,
- ArrowRight,
- Check,
- X,
- HelpCircle,
- Shield,
- Zap,
- DollarSign,
- Clock,
- Globe,
- Bot,
- Layers,
- Building2,
- TrendingUp,
- Users,
- AlertTriangle,
- Wallet} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  X,
+  HelpCircle,
+  Shield,
+  Zap,
+  DollarSign,
+  Clock,
+  Globe,
+  Bot,
+  Layers,
+  Building2,
+  TrendingUp,
+  Users,
+  AlertTriangle,
+  Wallet
+} from "lucide-react";
 import { SiBitcoin, SiEthereum } from "react-icons/si";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 // Note: halogateLogoUrl is used in comparison cards

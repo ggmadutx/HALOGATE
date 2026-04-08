@@ -8,25 +8,26 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- Network,
- Activity,
- Box,
- Layers,
- Globe,
- Search,
- RefreshCw,
- ExternalLink,
- Circle,
- Zap,
- Shield,
- Cpu,
- Hexagon,
- Wallet,
- BarChart3,
- Clock,
- CheckCircle2,
- AlertCircle,
- XCircle} from "lucide-react";
+  Network,
+  Activity,
+  Box,
+  Layers,
+  Globe,
+  Search,
+  RefreshCw,
+  ExternalLink,
+  Circle,
+  Zap,
+  Shield,
+  Cpu,
+  Hexagon,
+  Wallet,
+  BarChart3,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  XCircle
+} from "lucide-react";
 import { SiBitcoin, SiEthereum, SiPolkadot, SiSolana } from "react-icons/si";
 import { cn } from "@/lib/utils";
 

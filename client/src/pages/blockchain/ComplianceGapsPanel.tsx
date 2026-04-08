@@ -8,15 +8,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Shield,
- AlertTriangle,
- Clock,
- Wrench,
- AlertOctagon,
- FileWarning,
- Calendar,
- Loader2,
- ExternalLink} from "lucide-react";
+  Shield,
+  AlertTriangle,
+  Clock,
+  Wrench,
+  AlertOctagon,
+  FileWarning,
+  Calendar,
+  Loader2,
+  ExternalLink
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface ComplianceGap {

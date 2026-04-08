@@ -9,20 +9,21 @@ import {
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- Brain,
- Shield,
- Database,
- Settings,
- CheckCircle2,
- XCircle,
- Eye,
- Lock,
- Zap,
- FileText,
- ToggleRight,
- Server,
- AlertTriangle} from "lucide-react";
+  ArrowLeft,
+  Brain,
+  Shield,
+  Database,
+  Settings,
+  CheckCircle2,
+  XCircle,
+  Eye,
+  Lock,
+  Zap,
+  FileText,
+  ToggleRight,
+  Server,
+  AlertTriangle
+} from "lucide-react";
 
 const aiFeatures = [
  {

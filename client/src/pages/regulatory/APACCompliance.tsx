@@ -15,22 +15,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Globe,
- Shield,
- FileText,
- AlertTriangle,
- CheckCircle,
- Clock,
- Building2,
- Scale,
- Users,
- ArrowRight,
- ExternalLink,
- Flag,
- Landmark,
- BookOpen,
- ChevronRight,
- Send
+  Globe,
+  Shield,
+  FileText,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Building2,
+  Scale,
+  Users,
+  ArrowRight,
+  ExternalLink,
+  Flag,
+  Landmark,
+  BookOpen,
+  ChevronRight,
+  Send
 } from "lucide-react";
 
 type APACRegulation = 'pipl' | 'pdpa_sg' | 'appi' | 'privacy_act_au' | 'pdpa_th';

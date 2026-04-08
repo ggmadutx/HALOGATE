@@ -14,20 +14,21 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- Shield,
- ShieldCheck,
- AlertTriangle,
- Building2,
- FileText,
- CheckCircle2,
- XCircle,
- Users,
- TrendingUp,
- ClipboardCheck,
- GraduationCap,
- Lock,
- Stethoscope,
- RefreshCw} from "lucide-react";
+  Shield,
+  ShieldCheck,
+  AlertTriangle,
+  Building2,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Users,
+  TrendingUp,
+  ClipboardCheck,
+  GraduationCap,
+  Lock,
+  Stethoscope,
+  RefreshCw
+} from "lucide-react";
 import { Link } from "wouter";
 
 interface ClientHipaaReadiness {

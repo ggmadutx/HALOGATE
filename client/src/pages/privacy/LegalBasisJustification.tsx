@@ -41,24 +41,25 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { 
- Plus, 
- Search, 
- Eye, 
- Edit, 
- Trash2,
- Scale,
- FileCheck,
- Users,
- Heart,
- Building2,
- Handshake,
- AlertTriangle,
- CheckCircle,
- Clock,
- XCircle,
- ExternalLink,
- Calendar} from "lucide-react";
+import {
+  Plus,
+  Search,
+  Eye,
+  Edit,
+  Trash2,
+  Scale,
+  FileCheck,
+  Users,
+  Heart,
+  Building2,
+  Handshake,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  XCircle,
+  ExternalLink,
+  Calendar
+} from "lucide-react";
 import type { LegalBasisJustification, InsertLegalBasisJustification } from "@shared/schema";
 import { insertLegalBasisJustificationSchema } from "@shared/schema";
 import { z } from "zod";

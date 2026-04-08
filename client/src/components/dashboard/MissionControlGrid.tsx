@@ -7,7 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks, LifeBuoy } from "lucide-react";
+import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks, LifeBuoy, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { featureRegistry, type FeatureDomain } from "@/lib/featureRegistry";
 
@@ -158,6 +158,12 @@ const domainColors: Record<
     text: "text-slate-500",
     gradient: "from-slate-500/20 to-transparent",
   },
+  tprm_hub: {
+    bg: "bg-orange-500/5",
+    border: "border-orange-500/20",
+    text: "text-orange-500",
+    gradient: "from-orange-500/20 to-transparent",
+  },
 };
 
 const domainIcons: Record<FeatureDomain, any> = {
@@ -166,6 +172,7 @@ const domainIcons: Record<FeatureDomain, any> = {
   ops_intel: Brain,
   audit_workspace: Gavel,
   system_enterprise: Layers,
+  tprm_hub: Building2,
 };
 
 export function MissionControlGrid() {
@@ -194,6 +201,11 @@ export function MissionControlGrid() {
   // CONSOLIDATED TELEMETRY HOOK
   const { data: telemetry, isLoading: isTelemetryLoading } = useTodaysFocus();
   const { data: statsData } = useFeatureStats();
+  const { data: affirmationStatus } = useQuery<any>({
+    queryKey: ["/api/compliance-enforcement/affirmation-status"],
+  });
+
+  const isAffirmed = affirmationStatus?.status === "SEALED" && affirmationStatus?.clearance === "LEVEL_9_SOVEREIGN";
 
   const currentPresetConfig = DASHBOARD_PRESETS[selectedPreset];
   const score = telemetry?.summary?.overallHealth ?? 0;
@@ -290,14 +302,33 @@ export function MissionControlGrid() {
 
   return (
     <div className="p-4 sm:p-6 space-y-4">
+      {isAffirmed && (
+        <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-3 flex items-center justify-between mb-2 animate-in fade-in slide-in-from-top-4 duration-1000">
+           <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-500 text-black">
+                 <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                 <div className="text-sm font-black uppercase tracking-widest text-cyan-500 leading-none mb-1">SOVEREIGN ROOT AFFIRMED</div>
+                 <div className="text-[10px] font-mono text-cyan-500/70 font-semibold uppercase">
+                    Platform Integrity Verified — April 9th Affirmation :: {affirmationStatus.governanceHash}
+                 </div>
+              </div>
+           </div>
+           <Badge variant="outline" className="border-cyan-500 text-cyan-500 font-bold uppercase tracking-widest text-[10px] px-3 py-1 bg-cyan-500/5">
+              Structural Finality
+           </Badge>
+        </div>
+      )}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1
-              className="text-2xl font-bold"
+              className="text-2xl font-bold italic uppercase tracking-tighter flex items-center gap-3"
               data-testid="text-capabilities-hub-title"
             >
-              Capabilities Hub
+              <Zap className="h-6 w-6 text-cyan-500" />
+              {isAffirmed ? "Sovereign Root Console" : "Capabilities Hub"}
             </h1>
             <p className="text-muted-foreground">
               {featureRegistry.length} automated compliance tools available

@@ -4,21 +4,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
- ArrowLeft,
- Shield,
- Database,
- Server,
- Layers,
- Link2,
- Lock,
- Cpu,
- Globe,
- Zap,
- CheckCircle2,
- Network,
- FileKey,
- Building2,
- Target} from "lucide-react";
+  ArrowLeft,
+  Shield,
+  Database,
+  Server,
+  Layers,
+  Link2,
+  Lock,
+  Cpu,
+  Globe,
+  Zap,
+  CheckCircle2,
+  Network,
+  FileKey,
+  Building2,
+  Target
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const controlsBreakdown = [

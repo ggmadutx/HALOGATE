@@ -36,7 +36,7 @@ import {
   Fingerprint,
   Power,
   Timer,
-  Zap,
+  Zap
 } from "lucide-react";
 
 export default function InsightKillSwitches() {

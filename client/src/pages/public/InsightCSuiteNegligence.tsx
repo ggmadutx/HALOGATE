@@ -21,7 +21,6 @@ import {
   Briefcase,
   Layers,
   Activity,
-  Scale,
   ShieldCheck,
   Bell,
   BarChart3,

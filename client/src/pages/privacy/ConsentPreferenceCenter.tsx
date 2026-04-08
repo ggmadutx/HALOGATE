@@ -43,27 +43,28 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import {
- Plus,
- User,
- Shield,
- Bell,
- Mail,
- MessageSquare,
- Cookie,
- Globe,
- Search,
- Pencil,
- History,
- Users,
- CheckCircle2,
- XCircle,
- AlertCircle,
- ChevronRight,
- Smartphone,
- Send,
- Share2,
- Eye,
- TrendingUp} from "lucide-react";
+  Plus,
+  User,
+  Shield,
+  Bell,
+  Mail,
+  MessageSquare,
+  Cookie,
+  Globe,
+  Search,
+  Pencil,
+  History,
+  Users,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  ChevronRight,
+  Smartphone,
+  Send,
+  Share2,
+  Eye,
+  TrendingUp
+} from "lucide-react";
 import type { ConsentPreference } from "@shared/schema";
 import { insertConsentPreferenceSchema } from "@shared/schema";
 import { z } from "zod";

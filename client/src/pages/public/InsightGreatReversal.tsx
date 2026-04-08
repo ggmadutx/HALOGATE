@@ -28,9 +28,8 @@ import {
   TrendingDown,
   TrendingUp,
   XCircle,
-  Zap,
-} from "lucide-react"
-import { Button } from "@/components/ui/button";
+  Zap
+} from "lucide-react";import { Button } from "@/components/ui/button";
 
 export default function InsightGreatReversal() {
   useEffect(() => {

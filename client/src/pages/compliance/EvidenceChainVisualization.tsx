@@ -6,9 +6,21 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Shield, Target, FileCheck, Link2, Hash, ArrowDown,
- Search, RefreshCw, CheckCircle2, AlertTriangle, 
- FileText, Lock, ExternalLink, ChevronDown, ChevronRight
+  Shield,
+  Target,
+  FileCheck,
+  Link2,
+  Hash,
+  ArrowDown,
+  Search,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  Lock,
+  ExternalLink,
+  ChevronDown,
+  ChevronRight
 } from "lucide-react";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 

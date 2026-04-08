@@ -14,10 +14,22 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import {
- Bell, Search, CheckCheck, Trash2, Filter, 
- Calendar, FileText, AlertTriangle, BookOpen, 
- GraduationCap, Scale, Info, Clock, Archive,
- MailOpen, Mail
+  Bell,
+  Search,
+  CheckCheck,
+  Trash2,
+  Filter,
+  Calendar,
+  FileText,
+  AlertTriangle,
+  BookOpen,
+  GraduationCap,
+  Scale,
+  Info,
+  Clock,
+  Archive,
+  MailOpen,
+  Mail
 } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";

@@ -26,21 +26,22 @@ import {
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { apiRequest } from "@/lib/queryClient";
 import {
- ArrowLeft,
- ArrowRight,
- CheckCircle2,
- Shield,
- Users,
- Zap,
- Building2,
- Layers,
- Wallet,
- Coins,
- Database,
- Lock,
- Clock,
- CreditCard,
- Sparkles} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Shield,
+  Users,
+  Zap,
+  Building2,
+  Layers,
+  Wallet,
+  Coins,
+  Database,
+  Lock,
+  Clock,
+  CreditCard,
+  Sparkles
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const trialFormSchema = z.object({

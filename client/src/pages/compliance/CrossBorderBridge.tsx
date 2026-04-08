@@ -6,9 +6,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
-  Globe, ArrowRight, CheckCircle2, AlertTriangle, XCircle, HelpCircle,
-  ChevronDown, ChevronUp, Shield, FileCheck, Layers, Zap, Link2,
-  Workflow, Map, Copy, Check
+  Globe,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  Shield,
+  FileCheck,
+  Layers,
+  Zap,
+  Link2,
+  Workflow,
+  Map,
+  Copy,
+  Check
 } from "lucide-react";
 import {
   getCorridorMappings, getCorridorSummary,

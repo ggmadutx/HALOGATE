@@ -36,26 +36,27 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import {
- Plus,
- Cookie,
- Shield,
- Users,
- TrendingUp,
- Download,
- Search,
- Pencil,
- Trash2,
- BarChart3,
- Globe,
- CheckCircle2,
- XCircle,
- AlertCircle,
- MapPin,
- Play,
- Eye,
- Clock,
- Settings,
- RefreshCw} from "lucide-react";
+  Plus,
+  Cookie,
+  Shield,
+  Users,
+  TrendingUp,
+  Download,
+  Search,
+  Pencil,
+  Trash2,
+  BarChart3,
+  Globe,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  MapPin,
+  Play,
+  Eye,
+  Clock,
+  Settings,
+  RefreshCw
+} from "lucide-react";
 import type { CookieCategory, ConsentRecord, CookieScanner, GeoConsentRule } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";

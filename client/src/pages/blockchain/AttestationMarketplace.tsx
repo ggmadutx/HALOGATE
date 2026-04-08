@@ -7,15 +7,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- ShoppingCart,
- Award,
- Clock,
- DollarSign,
- Building2,
- Star,
- CheckCircle,
- Globe,
- Shield} from "lucide-react";
+  ShoppingCart,
+  Award,
+  Clock,
+  DollarSign,
+  Building2,
+  Star,
+  CheckCircle,
+  Globe,
+  Shield
+} from "lucide-react";
 
 interface AttestationService {
  id: string;

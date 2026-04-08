@@ -8,19 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 const trustCenterHeroImage = "/images/halogate-logo.jpg";
 import {
- Shield,
- CheckCircle2,
- FileText,
- Mail,
- AlertTriangle,
- ExternalLink,
- Calendar,
- Building2,
- Lock,
- FileCheck,
- HelpCircle,
- Scan,
- Clock} from "lucide-react";
+  Shield,
+  CheckCircle2,
+  FileText,
+  Mail,
+  AlertTriangle,
+  ExternalLink,
+  Calendar,
+  Building2,
+  Lock,
+  FileCheck,
+  HelpCircle,
+  Scan,
+  Clock
+} from "lucide-react";
 
 interface TrustCenterData {
  organization: {

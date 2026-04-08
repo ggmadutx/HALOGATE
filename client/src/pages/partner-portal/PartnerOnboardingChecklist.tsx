@@ -23,22 +23,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- CheckCircle2,
- Building2,
- Shield,
- AlertTriangle,
- FileCheck,
- Clock,
- Download,
- Save,
- Lightbulb,
- Users,
- Settings,
- FileText,
- Bell,
- BarChart3,
- ClipboardCheck,
- Loader2} from "lucide-react";
+  CheckCircle2,
+  Building2,
+  Shield,
+  AlertTriangle,
+  FileCheck,
+  Clock,
+  Download,
+  Save,
+  Lightbulb,
+  Users,
+  Settings,
+  FileText,
+  Bell,
+  BarChart3,
+  ClipboardCheck,
+  Loader2
+} from "lucide-react";
 
 interface ChecklistItem {
  id: string;

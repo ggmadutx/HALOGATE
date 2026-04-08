@@ -26,17 +26,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import {
- FileText,
- Shield,
- AlertTriangle,
- CheckCircle,
- Search,
- Plus,
- RefreshCw,
- Play,
- XCircle,
- Scale,
- Eye} from "lucide-react";
+  FileText,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Search,
+  Plus,
+  RefreshCw,
+  Play,
+  XCircle,
+  Scale,
+  Eye
+} from "lucide-react";
 import { format } from "date-fns";
 import type { RegulatoryDocument, PiiLeakScan } from "@shared/schema";
 import { z } from "zod";

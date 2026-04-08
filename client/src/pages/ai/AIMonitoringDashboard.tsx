@@ -6,19 +6,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 import { useState } from "react";
 import {
- Activity,
- AlertCircle,
- BarChart3,
- CheckCircle2,
- TrendingDown,
- TrendingUp,
- Minus,
- Bot,
- Zap,
- DollarSign,
- Clock,
- ShieldCheck,
- Globe} from "lucide-react";
+  Activity,
+  AlertCircle,
+  BarChart3,
+  CheckCircle2,
+  TrendingDown,
+  TrendingUp,
+  Minus,
+  Bot,
+  Zap,
+  DollarSign,
+  Clock,
+  ShieldCheck,
+  Globe
+} from "lucide-react";
 
 interface QualityMetrics {
  template_name: string;

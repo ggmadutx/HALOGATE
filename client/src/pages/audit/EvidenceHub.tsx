@@ -1,9 +1,20 @@
 import { useState, Suspense } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  FileText, Activity, Camera, Shield, Blocks, LayoutDashboard,
-  ClipboardCheck, AlertTriangle, FolderDown, TestTube, ClipboardList,
-  TrendingUp, Network, FileCheck,
+  FileText,
+  Activity,
+  Camera,
+  Shield,
+  Blocks,
+  LayoutDashboard,
+  ClipboardCheck,
+  AlertTriangle,
+  FolderDown,
+  TestTube,
+  ClipboardList,
+  TrendingUp,
+  Network,
+  FileCheck
 } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { TabLoadingFallback } from "@/components/ui/TabLoadingFallback";

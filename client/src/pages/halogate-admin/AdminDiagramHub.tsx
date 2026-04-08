@@ -24,18 +24,19 @@ import {
  SelectValue} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
- GitBranch,
- Workflow,
- AlertTriangle,
- Layers,
- ShieldAlert,
- Users,
- Server,
- Cog,
- Plus,
- Trash2,
- Loader2,
- FileText} from "lucide-react";
+  GitBranch,
+  Workflow,
+  AlertTriangle,
+  Layers,
+  ShieldAlert,
+  Users,
+  Server,
+  Cog,
+  Plus,
+  Trash2,
+  Loader2,
+  FileText
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface Diagram {

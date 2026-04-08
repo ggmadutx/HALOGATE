@@ -11,11 +11,12 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- ClipboardList,
- Download,
- BarChart3,
- CheckCircle2,
- Clock} from "lucide-react";
+  ClipboardList,
+  Download,
+  BarChart3,
+  CheckCircle2,
+  Clock
+} from "lucide-react";
 import type { SecurityQuestionnaire } from "@shared/schema";
 
 const statusVariant = (status: string | null) => {

@@ -13,16 +13,17 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
- Code2,
- Copy,
- Check,
- ExternalLink,
- Globe,
- Shield,
- Terminal,
- ArrowRight,
- Blocks,
- FileCheck} from "lucide-react";
+  Code2,
+  Copy,
+  Check,
+  ExternalLink,
+  Globe,
+  Shield,
+  Terminal,
+  ArrowRight,
+  Blocks,
+  FileCheck
+} from "lucide-react";
 
 const SNIPPET_DIV = (certId: string) => `<div id="halogate-verify"
  data-certificate-id="${certId}">

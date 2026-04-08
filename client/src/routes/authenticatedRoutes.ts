@@ -14,6 +14,7 @@ const NotFound = lazy(() => import("@/pages/not-found"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const FeatureHub = lazy(() => import("@/pages/navigation/FeatureHub"));
 const AuditorDashboard = lazy(() => import("@/pages/AuditorDashboard"));
+const AffirmationWarRoom = lazy(() => import("@/pages/AffirmationWarRoom"));
 const MissionControlGrid = lazy(() => import("@/components/dashboard/MissionControlGrid").then(mod => ({ default: mod.MissionControlGrid })));
 const ClientOnboardingWizard = lazy(() => import("@/pages/onboarding/ClientOnboarding"));
 
@@ -63,6 +64,9 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/features/:domainId", component: FeatureHub, category: "authenticated", requiresAuth: true },
   { path: "/onboarding", component: ClientOnboardingWizard, category: "authenticated", requiresAuth: true },
   { path: "/auditor", component: AuditorDashboard, category: "authenticated", requiresAuth: true },
+  { path: "/auditor-dashboard", component: AuditorDashboard, category: "authenticated", requiresAuth: true },
+  { path: "/auditor-verification", component: lazy(() => import("@/pages/AuditorVerificationPortal")), category: "authenticated", requiresAuth: true },
+  { path: "/war-room", component: AffirmationWarRoom, category: "authenticated", requiresAuth: true },
 
   // --- 3. THEMATIC CENTERS ---
   { path: "/policies", component: Policies, category: "authenticated", requiresAuth: true },

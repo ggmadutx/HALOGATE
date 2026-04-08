@@ -29,7 +29,7 @@ import {
   Fingerprint,
   Eye,
   FileSpreadsheet,
-  ShieldAlert,
+  ShieldAlert
 } from "lucide-react";
 
 interface PreviewSection {

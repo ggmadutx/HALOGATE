@@ -15,26 +15,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
- FileText,
- Send,
- Clock,
- CheckCircle,
- AlertCircle,
- Download,
- Plus,
- Bell,
- Ticket,
- TrendingUp,
- TrendingDown,
- Minus,
- Eye,
- MessageSquare,
- Calendar,
- BarChart3,
- ClipboardList,
- RefreshCw,
- Star,
- ArrowRight} from "lucide-react";
+  FileText,
+  Send,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Download,
+  Plus,
+  Bell,
+  Ticket,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Eye,
+  MessageSquare,
+  Calendar,
+  BarChart3,
+  ClipboardList,
+  RefreshCw,
+  Star,
+  ArrowRight
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
 interface QBRMetric {

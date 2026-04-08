@@ -19,7 +19,16 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, AlertTriangle, CheckCircle2, Clock, XCircle, Pencil, Trash2, Shield, Target} from "lucide-react";
+  Plus,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Pencil,
+  Trash2,
+  Shield,
+  Target
+} from "lucide-react";
 
 interface CAPA {
  id: number;

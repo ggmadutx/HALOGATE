@@ -6,15 +6,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- GitBranch,
- Clock,
- FileText,
- History,
- User,
- Calendar,
- CheckCircle,
- ArrowRight,
- Tag} from "lucide-react";
+  GitBranch,
+  Clock,
+  FileText,
+  History,
+  User,
+  Calendar,
+  CheckCircle,
+  ArrowRight,
+  Tag
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
 interface PolicyRecord {

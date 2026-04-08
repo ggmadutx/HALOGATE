@@ -40,18 +40,19 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- FlaskConical,
- Plus,
- CheckCircle,
- Clock,
- FileText,
- Calendar,
- Building2,
- Loader2,
- AlertCircle,
- GraduationCap,
- Send,
- Eye} from "lucide-react";
+  FlaskConical,
+  Plus,
+  CheckCircle,
+  Clock,
+  FileText,
+  Calendar,
+  Building2,
+  Loader2,
+  AlertCircle,
+  GraduationCap,
+  Send,
+  Eye
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 
 interface SandboxApplication {

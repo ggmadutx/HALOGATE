@@ -20,19 +20,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { z } from "zod";
 import {
- Rocket,
- CheckCircle2,
- Shield,
- Zap,
- Clock,
- Users,
- Building2,
- ArrowRight,
- Loader2,
- Gift,
- Star,
- Lock,
- Calendar} from "lucide-react";
+  Rocket,
+  CheckCircle2,
+  Shield,
+  Zap,
+  Clock,
+  Users,
+  Building2,
+  ArrowRight,
+  Loader2,
+  Gift,
+  Star,
+  Lock,
+  Calendar
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {

@@ -30,7 +30,7 @@ import {
   Route,
   Compass,
   Anchor,
-  GitBranch,
+  GitBranch
 } from "lucide-react";
 
 export default function InsightTransatlanticCartography() {

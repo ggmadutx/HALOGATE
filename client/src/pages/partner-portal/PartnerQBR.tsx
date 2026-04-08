@@ -31,21 +31,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
- Calendar,
- Clock,
- Users,
- Video,
- FileText,
- CheckCircle2,
- AlertTriangle,
- Plus,
- ExternalLink,
- ChevronRight,
- CalendarDays,
- ListChecks,
- Crown,
- ArrowUpRight,
- LayoutTemplate} from "lucide-react";
+  Calendar,
+  Clock,
+  Users,
+  Video,
+  FileText,
+  CheckCircle2,
+  AlertTriangle,
+  Plus,
+  ExternalLink,
+  ChevronRight,
+  CalendarDays,
+  ListChecks,
+  Crown,
+  ArrowUpRight,
+  LayoutTemplate
+} from "lucide-react";
 import QBRTemplateBuilder from "@/components/partner/QBRTemplateBuilder";
 import { format, isPast, isFuture, isToday } from "date-fns";
 import { useToast } from "@/hooks/use-toast";

@@ -18,9 +18,24 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, ClipboardList, Shield, AlertTriangle, CheckCircle2, XCircle,
- Calendar, Users, FileSearch, ArrowLeft, Eye, ChevronDown, ChevronUp,
- Target, Clock, BarChart3, Wrench} from "lucide-react";
+  Plus,
+  ClipboardList,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  Calendar,
+  Users,
+  FileSearch,
+  ArrowLeft,
+  Eye,
+  ChevronDown,
+  ChevronUp,
+  Target,
+  Clock,
+  BarChart3,
+  Wrench
+} from "lucide-react";
 
 interface AuditProgram {
  id: string;

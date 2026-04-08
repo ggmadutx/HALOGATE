@@ -33,6 +33,27 @@ class BurnInTelemetryService {
   }
 
   /**
+   * Log a taxonomy-driven reasoning trace during burn-in
+   */
+  public async logTaxonomyReasoning(params: {
+    orgProfileId: string;
+    jurisdictions: string[];
+    resolution: string;
+    metadata: Record<string, any>;
+  }): Promise<void> {
+    return this.logEvent({
+      orgProfileId: params.orgProfileId,
+      type: 'logic_trace',
+      event: `Jurisdictional Resolution: ${params.resolution}`,
+      metadata: {
+        ...params.metadata,
+        jurisdictions: params.jurisdictions,
+        engine: 'TaxonomyService_v1'
+      }
+    });
+  }
+
+  /**
    * Check if the 48-hour burn-in is currently active for a tenant
    */
   public async isBurnInActive(orgProfileId: string): Promise<boolean> {

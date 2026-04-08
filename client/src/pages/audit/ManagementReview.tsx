@@ -19,7 +19,20 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, Calendar, Users, ClipboardCheck, CheckCircle2, Clock, AlertTriangle, Pencil, Trash2, Link2, FileText, ListChecks, Shield} from "lucide-react";
+  Plus,
+  Calendar,
+  Users,
+  ClipboardCheck,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Pencil,
+  Trash2,
+  Link2,
+  FileText,
+  ListChecks,
+  Shield
+} from "lucide-react";
 
 interface ManagementReview {
  id: string;

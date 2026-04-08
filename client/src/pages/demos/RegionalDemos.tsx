@@ -6,28 +6,29 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SampleDataBanner } from "@/components/public/SampleDataBanner";
 import {
- Globe,
- ArrowLeft,
- Building2,
- Shield,
- Clock,
- TrendingDown,
- FileCheck,
- CheckCircle,
- AlertTriangle,
- Coins,
- Server,
- Users,
- Scale,
- Landmark,
- Heart,
- Database,
- Lock,
- ArrowRight,
- Play,
- Briefcase,
- Target,
- Zap} from "lucide-react";
+  Globe,
+  ArrowLeft,
+  Building2,
+  Shield,
+  Clock,
+  TrendingDown,
+  FileCheck,
+  CheckCircle,
+  AlertTriangle,
+  Coins,
+  Server,
+  Users,
+  Scale,
+  Landmark,
+  Heart,
+  Database,
+  Lock,
+  ArrowRight,
+  Play,
+  Briefcase,
+  Target,
+  Zap
+} from "lucide-react";
 
 interface RegionalScenario {
  id: string;

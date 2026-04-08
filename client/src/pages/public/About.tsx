@@ -6,22 +6,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { PLATFORM_STATS } from "@/lib/platform-constants";
-import { 
- ArrowLeft,
- Shield, 
- Zap, 
- Globe, 
- ArrowRight,
- Lock,
- Scale,
- Landmark,
- Building2,
- Fingerprint,
- FileCheck,
- Brain,
- CheckCircle2,
- Briefcase,
- Users
+import {
+  ArrowLeft,
+  Shield,
+  Zap,
+  Globe,
+  ArrowRight,
+  Lock,
+  Scale,
+  Landmark,
+  Building2,
+  Fingerprint,
+  FileCheck,
+  Brain,
+  CheckCircle2,
+  Briefcase,
+  Users
 } from "lucide-react";
 
 const values = [

@@ -17,24 +17,25 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import {
- Sparkles,
- TrendingUp,
- Target,
- Zap,
- AlertTriangle,
- CheckCircle2,
- Clock,
- ArrowRight,
- X,
- Filter,
- Search,
- BarChart3,
- Lightbulb,
- Shield,
- FileText,
- Users,
- Settings,
- AlertCircle} from "lucide-react";
+  Sparkles,
+  TrendingUp,
+  Target,
+  Zap,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  X,
+  Filter,
+  Search,
+  BarChart3,
+  Lightbulb,
+  Shield,
+  FileText,
+  Users,
+  Settings,
+  AlertCircle
+} from "lucide-react";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
 
 interface Recommendation {

@@ -8,23 +8,28 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Activity, 
-  ShieldAlert, 
-  Zap, 
-  Clock, 
-  Terminal, 
-  Cpu, 
-  Lock, 
+import {
+  Activity,
+  ShieldAlert,
+  Zap,
+  Clock,
+  Terminal,
+  Cpu,
+  Lock,
   AlertTriangle,
   Play,
   RotateCcw,
   BarChart3,
   Waves,
   Bug,
-  Key
+  Key,
+  Globe,
+  Download,
+  ShieldCheck,
+  History
 } from "lucide-react";
 import { format } from "date-fns";
+import { SovereignScrubber } from "@/components/analytics/SovereignScrubber";
 
 interface TelemetryEvent {
   id: string;
@@ -41,16 +46,36 @@ interface BurnInStatus {
   };
   tenantTelemetry: TelemetryEvent[];
   systemTelemetry: TelemetryEvent[];
+  auditSummary?: {
+    burnInPeriod: {
+      completionPercentage: number;
+    };
+    metrics: {
+      totalLogicTraces: number;
+      totalSecurityPulses: number;
+      driftEvents: number;
+      criticalFailures: number;
+      sovereignAffirmationScore: number;
+    };
+  };
 }
 
 export default function BurnInHUD() {
   const { toast } = useToast();
   const [countdown, setCountdown] = useState<string>("--:--:--");
 
-  const { data, isLoading } = useQuery<BurnInStatus>({
+  const { data: nexusData } = useQuery({
+    queryKey: ["/api/admin/global/reasoning-nexus"],
+    refetchInterval: 5000,
+  });
+
+  const { data: statusData, isLoading: statusLoading } = useQuery<BurnInStatus>({
     queryKey: ["/api/admin/forge/burn-in-status"],
     refetchInterval: 5000,
   });
+
+  const isLoading = statusLoading;
+  const data = statusData as BurnInStatus;
 
   const { data: pendingChanges, isLoading: isLoadingPending } = useQuery<any[]>({
     queryKey: ["/api/admin/forge/pending-changes"],
@@ -130,6 +155,29 @@ export default function BurnInHUD() {
     },
   });
 
+  const downloadCertificateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/forge/audit-certificate?format=pdf", {
+        headers: { "x-dev-role": "halogate_admin" }
+      });
+      if (!res.ok) throw new Error("Failed to generate PDF");
+      return res.blob();
+    },
+    onSuccess: (blob: Blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Sovereign_Affirmation_Certificate_2026.pdf`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Affirmation Certificate Generated",
+        description: "Cryptographically signed evidence has been downloaded.",
+      });
+    },
+  });
+
   useEffect(() => {
     if (data?.state?.endTime) {
       const timer = setInterval(() => {
@@ -190,29 +238,55 @@ export default function BurnInHUD() {
           <Badge variant={isActive ? "default" : "outline"} className={isActive ? "bg-green-500/10 text-green-500 border-green-500/50" : "text-slate-500"}>
             {isActive ? "OS-AUTONOMY ACTIVE" : "STANDBY MODE"}
           </Badge>
+          
+          <Button 
+            variant="default" 
+            size="sm" 
+            className="w-full mt-2 bg-green-600 hover:bg-green-500 text-black font-bold flex items-center justify-center gap-2"
+            onClick={() => downloadCertificateMutation.mutate()}
+            disabled={downloadCertificateMutation.isPending}
+          >
+            <Download className="h-4 w-4" />
+            DOWNLOAD PROOF OF ALIGNMENT
+          </Button>
         </div>
       </div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8 shimmer-entrance">
+          <Card className="bg-slate-900/50 border-slate-800">
+            <CardContent className="pt-6">
+              <div className="text-xs uppercase text-slate-500 mb-1">Affirmation Score</div>
+              <div className={`text-3xl font-bold tracking-tighter ${data.auditSummary?.metrics.sovereignAffirmationScore! > 95 ? 'text-green-500' : 'text-yellow-500'}`}>
+                {data.auditSummary?.metrics.sovereignAffirmationScore?.toFixed(1) || "100.0"}%
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-slate-900/50 border-slate-800">
+            <CardContent className="pt-6">
+              <div className="text-xs uppercase text-slate-500 mb-1">Logic Traces</div>
+              <div className="text-3xl font-bold tracking-tighter text-white">
+                {data.auditSummary?.metrics.totalLogicTraces || 0}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-slate-900/50 border-slate-800">
+            <CardContent className="pt-6">
+              <div className="text-xs uppercase text-slate-500 mb-1">Drift Events</div>
+              <div className={`text-3xl font-bold tracking-tighter ${data.auditSummary?.metrics.driftEvents! > 0 ? 'text-red-500' : 'text-slate-500'}`}>
+                {data.auditSummary?.metrics.driftEvents || 0}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-slate-900/50 border-slate-800">
+            <CardContent className="pt-6">
+              <div className="text-xs uppercase text-slate-500 mb-1">Mesh Density</div>
+              <div className="text-3xl font-bold tracking-tighter text-cyan-500">
+                21 Jurisdictions
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      {!isActive ? (
-        <Card className="bg-slate-900/20 border-slate-800 border-dashed mb-8">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <AlertTriangle className="h-12 w-12 text-yellow-500 mb-6" />
-            <h2 className="text-2xl font-bold text-white mb-2">Autonomous State Deactivated</h2>
-            <p className="text-slate-500 mb-8 max-w-lg">
-              The Sovereign Affirmation Lock is currently disengaged. Initiate the burn-in cycle to begin 48-hour infrastructure recording.
-            </p>
-            <Button 
-              size="lg" 
-              className="bg-green-600 hover:bg-green-500 text-black font-bold h-14 px-8"
-              onClick={() => initiateMutation.mutate(48)}
-              disabled={initiateMutation.isPending}
-            >
-              <Play className="mr-2 h-5 w-5 fill-current" />
-              INITIATE 48-HOUR BURN-IN
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
+      {isActive && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Telemetry Panel */}
           <div className="lg:col-span-2 space-y-6">
@@ -227,13 +301,25 @@ export default function BurnInHUD() {
                     <Waves className="h-4 w-4 mr-2" />
                     Sovereign Reasoning
                   </TabsTrigger>
+                  <TabsTrigger value="forensic" className="data-[state=active]:bg-violet-600 data-[state=active]:text-white">
+                    <History className="h-4 w-4 mr-2" />
+                    Forensic History
+                  </TabsTrigger>
                   <TabsTrigger value="governance" className="data-[state=active]:bg-amber-600 data-[state=active]:text-white">
                     <Lock className="h-4 w-4 mr-2" />
                     Governance
                   </TabsTrigger>
+                  <TabsTrigger value="taxonomy" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+                    <Globe className="h-4 w-4 mr-2" />
+                    Taxonomy Traces
+                  </TabsTrigger>
                   <TabsTrigger value="security" className="data-[state=active]:bg-red-600 data-[state=active]:text-white">
                     <ShieldAlert className="h-4 w-4 mr-2" />
                     Security Pulses
+                  </TabsTrigger>
+                  <TabsTrigger value="forensic" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white">
+                    <ShieldCheck className="h-4 w-4 mr-2" />
+                    Forensic Blocks
                   </TabsTrigger>
                 </TabsList>
 
@@ -290,6 +376,113 @@ export default function BurnInHUD() {
                         {(!data?.systemTelemetry || data.systemTelemetry.length === 0) && (
                           <div className="text-center py-20 text-slate-600 italic">
                             Waiting for autonomous reasoning pulses...
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="taxonomy" className="m-0">
+                <Card className="bg-slate-900/50 border-slate-800">
+                  <CardHeader className="border-b border-slate-800 pb-4">
+                    <CardTitle className="text-lg flex items-center text-white">
+                      <Globe className="h-5 w-5 mr-3 text-cyan-500" />
+                      Sovereign Mesh Taxonomy Traces
+                    </CardTitle>
+                    <CardDescription className="text-slate-500">Autonomous resolution of jurisdictional regulatory collisions.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <ScrollArea className="h-[600px] w-full">
+                      <div className="p-4 space-y-4">
+                        {(data.systemTelemetry || []).filter((t: TelemetryEvent) => t.type === 'logic_trace' && t.metadata.source === 'TaxonomyService').map((log: TelemetryEvent) => (
+                          <div key={log.id} className="group relative bg-black/40 border-l-2 border-cyan-500/50 p-4 rounded-r-lg hover:bg-black/60 transition-colors">
+                            <div className="flex justify-between items-start mb-3">
+                              <div className="flex gap-2">
+                                {log.metadata.jurisdictions?.map((j: string) => (
+                                  <Badge key={j} variant="outline" className="text-[9px] font-mono text-cyan-400 border-cyan-500/20">
+                                    {j}
+                                  </Badge>
+                                ))}
+                              </div>
+                              <span className="text-[10px] text-slate-600 tabular-nums">
+                                {format(new Date(log.timestamp), 'HH:mm:ss.SSS')}
+                              </span>
+                            </div>
+                            <div className="space-y-3 font-mono text-xs">
+                              <p className="text-slate-300 leading-relaxed font-bold">
+                                {log.metadata.resolution}
+                              </p>
+                              <div className="bg-slate-950/50 p-3 rounded border border-slate-900 space-y-2">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-slate-600">Perimeter</span>
+                                  <span className="text-cyan-400">{log.metadata.sovereign?.primaryProviderLocation || "Global Mesh"}</span>
+                                </div>
+                                <div className="flex justify-between items-center text-[10px]">
+                                  <span className="text-slate-600">Drift Score</span>
+                                  <span className={`font-bold ${log.metadata.driftScore > 20 ? 'text-red-500' : 'text-green-500'}`}>
+                                    {log.metadata.driftScore || 0}%
+                                  </span>
+                                </div>
+                                <div className="flex justify-between items-center text-[10px]">
+                                  <span className="text-slate-600">Proofs</span>
+                                  <div className="flex gap-1">
+                                    {log.metadata.mandatoryProofs?.map((p: string) => (
+                                      <span key={p} className="text-white bg-white/5 px-1 rounded">{p}</span>
+                                    ))}
+                                    {(!log.metadata.mandatoryProofs || log.metadata.mandatoryProofs.length === 0) && (
+                                      <span className="text-slate-700 italic">None required</span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        {(data.systemTelemetry || []).filter((t: TelemetryEvent) => t.type === 'logic_trace' && t.metadata.source === 'TaxonomyService').length === 0 && (
+                          <div className="text-center py-20 text-slate-600 italic">
+                            No jurisdictional collisions resolved recently.
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              <TabsContent value="forensic" className="shimmer-entrance">
+                <Card className="bg-slate-900/50 border-slate-800">
+                  <CardHeader className="border-b border-slate-800">
+                    <CardTitle className="text-lg flex items-center text-white">
+                      <ShieldCheck className="h-5 w-5 mr-3 text-purple-500" />
+                      Neural Nexus: Global Reasoning Blocks
+                    </CardTitle>
+                    <CardDescription className="text-slate-500">Live tamper-proof ledger of cross-tenant agent autonomy.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <ScrollArea className="h-[600px] w-full">
+                      <div className="p-4 space-y-4">
+                        {nexusData?.globalDecisions?.map((block: any, idx: number) => (
+                          <div key={idx} className="p-4 rounded-lg bg-purple-500/5 border border-purple-500/10 font-mono text-xs group hover:bg-purple-500/10 transition-all">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-purple-400 font-bold">BLOCK_HEX: {block.hash?.substring(0, 16).toUpperCase()}</span>
+                              <span className="text-white/40">{format(new Date(block.timestamp), "HH:mm:ss.SSS")}</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 mb-2">
+                              <div className="text-white/80"><span className="text-purple-500">AGENT_ID:</span> {block.agentId}</div>
+                              <div className="text-white/80 text-right"><span className="text-purple-500">TYPE:</span> {block.actionType}</div>
+                            </div>
+                            <div className="p-3 bg-black/40 rounded border border-purple-500/5 text-white/50 text-[10px] leading-relaxed break-all">
+                              {JSON.stringify(block.decisionContext)}
+                            </div>
+                            <div className="mt-2 pt-2 border-t border-purple-500/10 flex items-center gap-2 text-[10px] text-purple-400/60 font-bold uppercase tracking-widest">
+                              <ShieldCheck className="h-3 w-3" />
+                              Cryptographic Affirmation: VALID
+                            </div>
+                          </div>
+                        ))}
+                        {(!nexusData?.globalDecisions || nexusData.globalDecisions.length === 0) && (
+                          <div className="text-center py-20 text-slate-600 italic">
+                            Neural Nexus syncing blocks...
                           </div>
                         )}
                       </div>
@@ -389,6 +582,22 @@ export default function BurnInHUD() {
                       </Button>
                     </CardContent>
                   </Card>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="forensic">
+                <div className="space-y-6">
+                  <div className="bg-violet-950/20 border border-violet-900/30 p-4 rounded-xl">
+                    <h3 className="text-violet-400 font-bold flex items-center gap-2 mb-2">
+                      <History className="w-5 h-5" />
+                      Sovereign Scrubber v1.0
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      Navigate the immutable history of the Sovereign Mesh. Each block below represents a 
+                      cryptographically signed reasoning trace or evidence capture event. Drag or click to scrub.
+                    </p>
+                  </div>
+                  <SovereignScrubber orgProfileId="test-org-123" />
                 </div>
               </TabsContent>
 

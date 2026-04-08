@@ -7,21 +7,22 @@
 
 import { useState, useEffect } from "react";
 import {
- TrendingUp,
- TrendingDown,
- DollarSign,
- Zap,
- ThumbsUp,
- ThumbsDown,
- Activity,
- Clock,
- Database,
- GitBranch,
- AlertTriangle,
- CheckCircle,
- BarChart3,
- PieChart,
- Settings} from "lucide-react";
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  Zap,
+  ThumbsUp,
+  ThumbsDown,
+  Activity,
+  Clock,
+  Database,
+  GitBranch,
+  AlertTriangle,
+  CheckCircle,
+  BarChart3,
+  PieChart,
+  Settings
+} from "lucide-react";
 
 interface AiServiceMetrics {
  service: string;

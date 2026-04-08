@@ -6,17 +6,17 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
 import {
- Globe,
- ArrowRight,
- Shield,
- Scale,
- FileText,
- Building2,
- MapPin,
- Users,
- CheckCircle,
- Clock,
- AlertTriangle
+  Globe,
+  ArrowRight,
+  Shield,
+  Scale,
+  FileText,
+  Building2,
+  MapPin,
+  Users,
+  CheckCircle,
+  Clock,
+  AlertTriangle
 } from "lucide-react";
 
 interface RegionalFramework {

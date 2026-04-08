@@ -5,9 +5,21 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
- CheckCircle2, AlertTriangle, XCircle, Clock, Activity,
- ChevronDown, ChevronUp, Wrench, Shield, Zap, Server,
- Brain, Link2, Bell, Globe
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Clock,
+  Activity,
+  ChevronDown,
+  ChevronUp,
+  Wrench,
+  Shield,
+  Zap,
+  Server,
+  Brain,
+  Link2,
+  Bell,
+  Globe
 } from "lucide-react";
 
 const SERVICE_GROUP_CONFIG: Record<string, { label: string; icon: any; color: string }> = {

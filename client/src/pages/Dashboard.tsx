@@ -7,36 +7,36 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import {
- ArrowRight,
- CheckCircle2,
- AlertCircle,
- Clock,
- Rocket,
- TrendingUp,
- Users,
- AlertTriangle,
- GraduationCap,
- Shield,
- FileCheck,
- Database,
- Zap,
- ChevronRight,
- ChevronDown,
- PartyPopper,
- Target,
- Lock,
- Bot,
- Workflow,
- Brain,
- Crown,
- CalendarDays,
- Blocks,
- Flame,
- Trophy,
- Activity,
- Sparkles,
- Settings,
- Globe,
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  Rocket,
+  TrendingUp,
+  Users,
+  AlertTriangle,
+  GraduationCap,
+  Shield,
+  FileCheck,
+  Database,
+  Zap,
+  ChevronRight,
+  ChevronDown,
+  PartyPopper,
+  Target,
+  Lock,
+  Bot,
+  Workflow,
+  Brain,
+  Crown,
+  CalendarDays,
+  Blocks,
+  Flame,
+  Trophy,
+  Activity,
+  Sparkles,
+  Settings,
+  Globe
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
@@ -57,6 +57,7 @@ import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
 import { BridgePicker } from "@/components/bridge/BridgePicker";
 import { GriotOnboardingModal } from "@/components/dashboard/GriotOnboardingModal";
 import { IntegrityGapBanner } from "@/components/dashboard/IntegrityGapBanner";
+import { SovereignManifestWidget } from "@/components/dashboard/SovereignManifestWidget";
 import { AGENT_CAPABILITIES } from "@/components/analytics/AdminKillSwitch";
 import {
   Tooltip,
@@ -64,6 +65,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
+import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -347,19 +349,10 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
 
   if (items.length === 0) {
     return (
-      <Card data-testid="card-all-clear" className="border-emerald-500/20">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 shrink-0">
-              <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-emerald-600 dark:text-emerald-400">All Clear</h3>
-              <p className="text-sm text-muted-foreground">No items need immediate attention. Great work!</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <GriotEmptyState 
+        module="dashboard" 
+        className="border-none shadow-none bg-transparent py-4"
+      />
     );
   }
 
@@ -1143,7 +1136,7 @@ export default function Dashboard() {
         />
       )}
 
-      <div data-tour-step="dashboard-widgets">
+      <div data-tour-step="dashboard-widgets" className="shimmer-entrance">
         <KeyMetrics
           stats={stats}
           predictiveAlertCount={predictiveAlertCount}
@@ -1153,18 +1146,26 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-compliance">
-        <div className="lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "100ms" }}>
+        <div className="lg:col-span-2 space-y-6">
+          <SovereignManifestWidget />
           <MissionControlCard />
+          <AutomatedFeedCard />
         </div>
         <div className="lg:col-span-3">
           <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+          <div className="mt-6">
+            <HorizonScanner />
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "200ms" }}>
         <div className="lg:col-span-3" data-tour-step="dashboard-actions">
           <SmartRecommendations />
+          <div className="mt-6">
+             <AIInsightsSummary />
+          </div>
         </div>
         <div className="lg:col-span-2 space-y-6">
           <ProgressMilestone
@@ -1176,16 +1177,51 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <AIInsightsSummary />
-        </div>
-      </div>
-
       <GriotOnboardingModal 
         isOpen={isGriotOnboardingOpen} 
         onClose={() => setIsGriotOnboardingOpen(false)} 
       />
     </div>
+  );
+}
+
+function HorizonScanner() {
+  const shocks = [
+    { title: "EU AMLR Finalization", impact: "high", date: "July 2026", description: "Mandatory CASP source-of-wealth verification." },
+    { title: "UK AI Safety Bill", impact: "medium", date: "Q4 2026", description: "Automated bias liability enforcement." },
+    { title: "US Digital Asset AML Act", impact: "critical", date: "2027", description: "Privacy-tool ban & reporting requirements." }
+  ];
+
+  return (
+    <Card className="halo-glass border-emerald-500/10">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base font-semibold flex items-center gap-2">
+          <Globe className="w-4 h-4 text-emerald-500" />
+          Horizon Scanner
+        </CardTitle>
+        <CardDescription className="text-xs">Predictive regulatory shocks and upcoming structural shifts</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {shocks.map((s, idx) => (
+          <div key={idx} className="flex items-start gap-4 p-3 rounded-lg bg-white/5 border border-white/5 hover:border-emerald-500/20 transition-all">
+            <div className={cn(
+              "p-2 rounded-md",
+              s.impact === "high" ? "bg-amber-500/10 text-amber-500" : 
+              s.impact === "critical" ? "bg-red-500/10 text-red-500" : 
+              "bg-blue-500/10 text-blue-500"
+            )}>
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">{s.title}</p>
+                <Badge variant="outline" className="text-[10px] uppercase">{s.date}</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">{s.description}</p>
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
   );
 }

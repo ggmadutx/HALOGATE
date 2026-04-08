@@ -12,18 +12,18 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchWithCsrf } from "@/lib/queryClient";
 import {
- AlertCircle,
- Shield,
- TrendingUp,
- Users,
- Key,
- Building2,
- Activity,
- Download,
- RefreshCw,
- CheckCircle2,
- XCircle,
- Clock
+  AlertCircle,
+  Shield,
+  TrendingUp,
+  Users,
+  Key,
+  Building2,
+  Activity,
+  Download,
+  RefreshCw,
+  CheckCircle2,
+  XCircle,
+  Clock
 } from "lucide-react";
 
 interface AuthStats {

@@ -26,10 +26,8 @@ import {
   ShieldCheck,
   Target,
   TrendingUp,
-  Zap,
-} from "lucide-react"
-
-export default function InsightAuditorsLie() {
+  Zap
+} from "lucide-react";export default function InsightAuditorsLie() {
   useEffect(() => {
     const title = "Auditor Methodology: Documentation Standards vs. Operational Reality";
     const description = "An analytical evaluation of the gap between audit documentation standards and cryptographic evidence, and the legal implications for management accountability.";

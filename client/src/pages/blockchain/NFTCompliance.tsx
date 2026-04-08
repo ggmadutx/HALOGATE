@@ -29,21 +29,22 @@ import {
  DialogTitle} from "@/components/ui/dialog";
 import { WalletAddress } from "@/components/integrations/WalletAddress";
 import {
- Image,
- Search,
- AlertTriangle,
- CheckCircle,
- Shield,
- DollarSign,
- RefreshCw,
- Eye,
- AlertCircle,
- FileCheck,
- XCircle,
- ExternalLink,
- FileText,
- Rocket,
- Gift} from "lucide-react";
+  Image,
+  Search,
+  AlertTriangle,
+  CheckCircle,
+  Shield,
+  DollarSign,
+  RefreshCw,
+  Eye,
+  AlertCircle,
+  FileCheck,
+  XCircle,
+  ExternalLink,
+  FileText,
+  Rocket,
+  Gift
+} from "lucide-react";
 import { format } from "date-fns";
 import { TokenLaunchTab, BlockchainMaturityAssessment } from "./TokenLaunchCompliance";
 import { AirdropComplianceTab } from "./AirdropCompliance";

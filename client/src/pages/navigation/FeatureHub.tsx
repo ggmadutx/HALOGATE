@@ -29,7 +29,7 @@ import {
   Lightbulb,
   CheckCircle2,
   Circle,
-  Route,
+  Route
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 

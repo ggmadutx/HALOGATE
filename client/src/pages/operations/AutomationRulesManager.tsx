@@ -22,9 +22,20 @@ import {
  DialogTitle,
  DialogTrigger} from "@/components/ui/dialog";
 import {
- Zap, Plus, Trash2, Power, PowerOff, 
- AlertTriangle, FileSearch, Target, Shield, 
- Bell, Clock, CheckCircle2, Settings, ArrowRight
+  Zap,
+  Plus,
+  Trash2,
+  Power,
+  PowerOff,
+  AlertTriangle,
+  FileSearch,
+  Target,
+  Shield,
+  Bell,
+  Clock,
+  CheckCircle2,
+  Settings,
+  ArrowRight
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";

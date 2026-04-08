@@ -13,20 +13,21 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import {
- Brain,
- TrendingUp,
- TrendingDown,
- Minus,
- AlertTriangle,
- Calendar,
- Target,
- Activity,
- ChevronRight,
- Shield,
- Globe,
- Clock,
- CheckCircle,
- ArrowUpRight} from "lucide-react";
+  Brain,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  AlertTriangle,
+  Calendar,
+  Target,
+  Activity,
+  ChevronRight,
+  Shield,
+  Globe,
+  Clock,
+  CheckCircle,
+  ArrowUpRight
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface RegulatoryPrediction {

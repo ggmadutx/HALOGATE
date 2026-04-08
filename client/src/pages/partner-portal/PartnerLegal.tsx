@@ -14,20 +14,21 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import {
- FileText,
- Shield,
- Lock,
- Scale,
- FileCheck,
- Download,
- Eye,
- Clock,
- CheckCircle2,
- AlertCircle,
- Calendar,
- PenTool,
- History,
- ExternalLink} from "lucide-react";
+  FileText,
+  Shield,
+  Lock,
+  Scale,
+  FileCheck,
+  Download,
+  Eye,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  Calendar,
+  PenTool,
+  History,
+  ExternalLink
+} from "lucide-react";
 import { ESignModal } from "@/components/ui/ESignModal";
 import { format } from "date-fns";
 import {

@@ -16,19 +16,20 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Ticket,
- Clock,
- CheckCircle,
- AlertCircle,
- MessageSquare,
- Send,
- ArrowLeft,
- AlertTriangle,
- Timer,
- Inbox,
- Building2,
- Users,
- Filter} from "lucide-react";
+  Ticket,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  MessageSquare,
+  Send,
+  ArrowLeft,
+  AlertTriangle,
+  Timer,
+  Inbox,
+  Building2,
+  Users,
+  Filter
+} from "lucide-react";
 import { format, formatDistanceToNow, differenceInHours } from "date-fns";
 import type { SupportTicket, TicketComment, OrgProfile } from "@shared/schema";
 import {

@@ -14,21 +14,22 @@ import { DataCollectionDisclaimer } from "@/components/ui/data-collection-discla
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import {
- ArrowLeft,
- ArrowRight,
- Handshake,
- Building2,
- Users,
- Globe,
- CheckCircle2,
- Award,
- DollarSign,
- Briefcase,
- Shield,
- FileText,
- Mail,
- Phone,
- MapPin} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Handshake,
+  Building2,
+  Users,
+  Globe,
+  CheckCircle2,
+  Award,
+  DollarSign,
+  Briefcase,
+  Shield,
+  FileText,
+  Mail,
+  Phone,
+  MapPin
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface FormData {

@@ -45,15 +45,16 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import {
- Users,
- BookOpen,
- ClipboardList,
- TrendingUp,
- AlertTriangle,
- Plus,
- Trash2,
- CalendarIcon,
- Loader2} from "lucide-react";
+  Users,
+  BookOpen,
+  ClipboardList,
+  TrendingUp,
+  AlertTriangle,
+  Plus,
+  Trash2,
+  CalendarIcon,
+  Loader2
+} from "lucide-react";
 import type { TrainingModule, TrainingAssignment, User } from "@shared/schema";
 
 interface TrainingStats {

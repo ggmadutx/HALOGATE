@@ -36,7 +36,7 @@ import {
   Fingerprint,
   Bot,
   UserCheck,
-  Zap,
+  Zap
 } from "lucide-react";
 
 export default function InsightAutonomousLiability() {

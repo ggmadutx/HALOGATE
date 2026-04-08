@@ -13,10 +13,30 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Shield, Users, FileText, AlertTriangle, CheckCircle, Clock, XCircle,
-  Search, Eye, Globe, Send, Building2, Scale, ArrowRight, Plus,
-  Download, ShieldCheck, AlertOctagon, UserCheck, Ban, Landmark,
-  FileWarning, Pencil, Trash2
+  Shield,
+  Users,
+  FileText,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  XCircle,
+  Search,
+  Eye,
+  Globe,
+  Send,
+  Building2,
+  Scale,
+  ArrowRight,
+  Plus,
+  Download,
+  ShieldCheck,
+  AlertOctagon,
+  UserCheck,
+  Ban,
+  Landmark,
+  FileWarning,
+  Pencil,
+  Trash2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";

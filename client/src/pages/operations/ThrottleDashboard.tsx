@@ -14,24 +14,25 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import {
- Activity,
- AlertTriangle,
- Gauge,
- CheckCircle,
- Clock,
- RefreshCw,
- Server,
- Settings,
- TrendingUp,
- Users,
- Zap,
- XCircle,
- Shield,
- Timer,
- Ban,
- Cpu,
- MemoryStick,
- ArrowUpDown} from "lucide-react";
+  Activity,
+  AlertTriangle,
+  Gauge,
+  CheckCircle,
+  Clock,
+  RefreshCw,
+  Server,
+  Settings,
+  TrendingUp,
+  Users,
+  Zap,
+  XCircle,
+  Shield,
+  Timer,
+  Ban,
+  Cpu,
+  MemoryStick,
+  ArrowUpDown
+} from "lucide-react";
 
 interface TierLimits {
  requestsPerMinute: number;

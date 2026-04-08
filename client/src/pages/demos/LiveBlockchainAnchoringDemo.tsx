@@ -13,23 +13,23 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Link } from 'wouter';
-import { 
- ArrowLeft,
- Link2, 
- Shield, 
- CheckCircle, 
- ExternalLink, 
- Loader2, 
- Zap,
- FileCheck,
- Users,
- Coins,
- Lock,
- Globe,
- Activity,
- Clock,
- Hash
-} from 'lucide-react';
+import {
+  ArrowLeft,
+  Link2,
+  Shield,
+  CheckCircle,
+  ExternalLink,
+  Loader2,
+  Zap,
+  FileCheck,
+  Users,
+  Coins,
+  Lock,
+  Globe,
+  Activity,
+  Clock,
+  Hash
+} from "lucide-react";
 import { apiRequest } from '@/lib/queryClient';
 
 interface AnchorStatus {

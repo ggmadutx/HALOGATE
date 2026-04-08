@@ -34,21 +34,22 @@ import {
  SidebarInset,
  SidebarSeparator} from "@/components/ui/sidebar";
 import {
- FileText,
- Scale,
- Link2,
- Send,
- Plus,
- Trash2,
- User,
- MessageSquare,
- Search,
- Lightbulb,
- ArrowRight,
- MoreHorizontal,
- Pencil,
- Archive,
- ArchiveRestore} from "lucide-react";
+  FileText,
+  Scale,
+  Link2,
+  Send,
+  Plus,
+  Trash2,
+  User,
+  MessageSquare,
+  Search,
+  Lightbulb,
+  ArrowRight,
+  MoreHorizontal,
+  Pencil,
+  Archive,
+  ArchiveRestore
+} from "lucide-react";
 import { Link } from "wouter";
 import type { AiConversation, AiMessage } from "@shared/schema";
 import { PolicyGapAnalysis, type PolicyGap } from "@/components/ai/PolicyGapAnalysis";

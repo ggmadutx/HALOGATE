@@ -29,25 +29,26 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import {
- Rocket,
- CheckCircle,
- Clock,
- XCircle,
- Globe,
- Shield,
- Coins,
- Scale,
- Eye,
- FileText,
- ExternalLink,
- AlertTriangle,
- ArrowRight,
- ArrowLeftRight,
- Gavel,
- BookOpen,
- Download,
- CircleDot,
- Info} from "lucide-react";
+  Rocket,
+  CheckCircle,
+  Clock,
+  XCircle,
+  Globe,
+  Shield,
+  Coins,
+  Scale,
+  Eye,
+  FileText,
+  ExternalLink,
+  AlertTriangle,
+  ArrowRight,
+  ArrowLeftRight,
+  Gavel,
+  BookOpen,
+  Download,
+  CircleDot,
+  Info
+} from "lucide-react";
 
 type SECTaxonomy = "security" | "commodity" | "utility" | "payment" | "hybrid" | "under_review";
 type CFTCDesignation = "commodity" | "exempt" | "not_applicable" | "under_review";

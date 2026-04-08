@@ -8,14 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SignatureCapture } from "@/components/ui/SignatureCapture";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { 
- FileSignature, 
- Clock, 
- CheckCircle2, 
- AlertTriangle, 
- ShieldCheck,
- FileText,
- Calendar
+import {
+  FileSignature,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldCheck,
+  FileText,
+  Calendar
 } from "lucide-react";
 import { format, isPast, formatDistanceToNow } from "date-fns";
 

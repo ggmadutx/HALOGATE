@@ -27,7 +27,7 @@ import {
   Shield,
   Sparkles,
   TrendingUp,
-  Zap,
+  Zap
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";

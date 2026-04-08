@@ -11,14 +11,15 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
- Building2,
- Shield,
- Lock,
- CheckCircle2,
- Server,
- MapPin,
- AlertTriangle,
- Clock} from "lucide-react";
+  Building2,
+  Shield,
+  Lock,
+  CheckCircle2,
+  Server,
+  MapPin,
+  AlertTriangle,
+  Clock
+} from "lucide-react";
 
 interface PhysicalSecuritySummary {
  totalControls: number;

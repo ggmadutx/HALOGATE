@@ -26,27 +26,28 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
- ArrowLeft,
- User,
- Mail,
- Shield,
- Clock,
- Activity,
- Bell,
- BellOff,
- Crown,
- Wrench,
- Eye,
- RefreshCw,
- CheckCircle2,
- AlertCircle,
- FileText,
- Settings,
- LogIn,
- LogOut,
- Edit,
- Trash2,
- Plus} from "lucide-react";
+  ArrowLeft,
+  User,
+  Mail,
+  Shield,
+  Clock,
+  Activity,
+  Bell,
+  BellOff,
+  Crown,
+  Wrench,
+  Eye,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  FileText,
+  Settings,
+  LogIn,
+  LogOut,
+  Edit,
+  Trash2,
+  Plus
+} from "lucide-react";
 import type { PlatformStaff, PlatformStaffRole } from "@shared/schema";
 
 interface StaffWithPermissions extends PlatformStaff {

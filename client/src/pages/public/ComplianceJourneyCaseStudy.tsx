@@ -5,19 +5,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
- CheckCircle2,
- TrendingUp,
- Clock,
- DollarSign,
- FileText,
- Shield,
- Target,
- Calendar,
- Award,
- ExternalLink,
- BookOpen,
- Lightbulb,
- ArrowLeft} from "lucide-react";
+  CheckCircle2,
+  TrendingUp,
+  Clock,
+  DollarSign,
+  FileText,
+  Shield,
+  Target,
+  Calendar,
+  Award,
+  ExternalLink,
+  BookOpen,
+  Lightbulb,
+  ArrowLeft
+} from "lucide-react";
 
 export default function ComplianceJourneyCaseStudy() {
  const breadcrumbs = [

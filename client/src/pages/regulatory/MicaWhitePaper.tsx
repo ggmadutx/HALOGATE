@@ -37,21 +37,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertMicaWhitePaperSchema, type MicaWhitePaper, type MicaMarketingReview } from "@shared/schema";
-import { 
- Plus, 
- FileText, 
- CheckCircle2, 
- Clock, 
- ShieldCheck, 
- AlertCircle,
- BarChart3,
- ArrowRight,
- Download,
- Scale,
- Flag,
- Landmark,
- DollarSign,
- Send
+import {
+  Plus,
+  FileText,
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  AlertCircle,
+  BarChart3,
+  ArrowRight,
+  Download,
+  Scale,
+  Flag,
+  Landmark,
+  DollarSign,
+  Send
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 

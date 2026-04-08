@@ -9,22 +9,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
- Search,
- Shield,
- Globe,
- CheckCircle,
- Clock,
- AlertCircle,
- TrendingUp,
- TrendingDown,
- Target,
- AlertTriangle,
- ChevronDown,
- ChevronUp,
- Building2,
- Network,
- BarChart3,
- ShieldAlert} from "lucide-react";
+  Search,
+  Shield,
+  Globe,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  TrendingUp,
+  TrendingDown,
+  Target,
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+  Building2,
+  Network,
+  BarChart3,
+  ShieldAlert
+} from "lucide-react";
 
 interface VASPNetworkMember {
  id: string;

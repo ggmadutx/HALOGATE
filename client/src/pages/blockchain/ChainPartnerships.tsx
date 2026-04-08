@@ -4,16 +4,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { 
- ArrowRight, 
- Shield, 
- Link2, 
- Fingerprint, 
- FileCheck,
- Layers,
- Network,
- Box,
- Mail
+import {
+  ArrowRight,
+  Shield,
+  Link2,
+  Fingerprint,
+  FileCheck,
+  Layers,
+  Network,
+  Box,
+  Mail
 } from "lucide-react";
 
 export function ChainPartnershipsContent() {

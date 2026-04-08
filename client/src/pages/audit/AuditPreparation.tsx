@@ -16,26 +16,27 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
- ClipboardCheck,
- Shield,
- FileCheck,
- Calendar as CalendarIcon,
- CheckCircle,
- AlertCircle,
- ChevronLeft,
- ChevronRight,
- Building2,
- Lock,
- Heart,
- Globe,
- Settings,
- FolderOpen,
- GraduationCap,
- FileText,
- Users,
- ArrowRight,
- Check,
- Package} from "lucide-react";
+  ClipboardCheck,
+  Shield,
+  FileCheck,
+  Calendar as CalendarIcon,
+  CheckCircle,
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  Building2,
+  Lock,
+  Heart,
+  Globe,
+  Settings,
+  FolderOpen,
+  GraduationCap,
+  FileText,
+  Users,
+  ArrowRight,
+  Check,
+  Package
+} from "lucide-react";
 
 interface ReadinessCategory {
  name: string;

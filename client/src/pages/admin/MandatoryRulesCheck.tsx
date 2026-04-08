@@ -15,16 +15,17 @@ import { Progress } from "@/components/ui/progress";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
- Shield,
- CheckCircle,
- XCircle,
- AlertTriangle,
- Clock,
- RefreshCw,
- Activity,
- ChevronDown,
- ChevronUp,
- Loader2} from "lucide-react";
+  Shield,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  Clock,
+  RefreshCw,
+  Activity,
+  ChevronDown,
+  ChevronUp,
+  Loader2
+} from "lucide-react";
 import { format } from "date-fns";
 
 function safeFormatDate(dateValue: string | Date | undefined | null, formatStr: string): string {

@@ -19,19 +19,20 @@ import {
  DialogTitle,
  DialogTrigger} from "@/components/ui/dialog";
 import {
- CreditCard,
- FileText,
- Download,
- DollarSign,
- Clock,
- CheckCircle2,
- AlertCircle,
- Building2,
- Calendar,
- Receipt,
- Banknote,
- ArrowUpRight,
- Mail} from "lucide-react";
+  CreditCard,
+  FileText,
+  Download,
+  DollarSign,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  Building2,
+  Calendar,
+  Receipt,
+  Banknote,
+  ArrowUpRight,
+  Mail
+} from "lucide-react";
 import { format } from "date-fns";
 import {
  type InvoiceStatus,

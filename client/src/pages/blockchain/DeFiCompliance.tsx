@@ -41,20 +41,21 @@ import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Layers,
- Plus,
- AlertTriangle,
- CheckCircle,
- Shield,
- Activity,
- Zap,
- RefreshCw,
- Eye,
- AlertCircle,
- Ban,
- DollarSign,
- Loader2,
- Droplet} from "lucide-react";
+  Layers,
+  Plus,
+  AlertTriangle,
+  CheckCircle,
+  Shield,
+  Activity,
+  Zap,
+  RefreshCw,
+  Eye,
+  AlertCircle,
+  Ban,
+  DollarSign,
+  Loader2,
+  Droplet
+} from "lucide-react";
 import { format } from "date-fns";
 import { LiquidityPoolTab } from "./LiquidityPoolCompliance";
 import { FlashLoanTab } from "./FlashLoanRisk";

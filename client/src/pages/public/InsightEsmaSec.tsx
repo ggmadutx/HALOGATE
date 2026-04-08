@@ -5,28 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useEffect } from "react";
 import {
- AlertTriangle,
- Scale,
- Shield,
- FileText,
- CheckCircle2,
- XCircle,
- ArrowRight,
- Gavel,
- Globe,
- Building2,
- Landmark,
- BookOpen,
- Database,
- Lock,
- TrendingUp,
- Users,
- BarChart3,
- Coins,
- ShieldCheck,
- GitCompare,
- Map,
- Target} from "lucide-react";
+  AlertTriangle,
+  Scale,
+  Shield,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  ArrowRight,
+  Gavel,
+  Globe,
+  Building2,
+  Landmark,
+  BookOpen,
+  Database,
+  Lock,
+  TrendingUp,
+  Users,
+  BarChart3,
+  Coins,
+  ShieldCheck,
+  GitCompare,
+  Map,
+  Target
+} from "lucide-react";
 
 export default function InsightEsmaSec() {
  useEffect(() => {

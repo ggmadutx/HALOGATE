@@ -7,22 +7,22 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { 
- Star, 
- CheckCircle2, 
- Circle, 
- Clock, 
- Play, 
- SkipForward,
- Calendar,
- Target,
- Zap,
- Settings,
- Shield,
- Rocket,
- ExternalLink,
- ChevronDown,
- ChevronUp
+import {
+  Star,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Play,
+  SkipForward,
+  Calendar,
+  Target,
+  Zap,
+  Settings,
+  Shield,
+  Rocket,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {

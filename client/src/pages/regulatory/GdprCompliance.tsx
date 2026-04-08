@@ -8,25 +8,25 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "wouter";
 import {
- Scale,
- Shield,
- FileText,
- AlertTriangle,
- CheckCircle,
- Clock,
- Users,
- ArrowRight,
- ExternalLink,
- BookOpen,
- ChevronRight,
- Lock,
- Bell,
- Database,
- Globe,
- Building2,
- Gavel,
- FileCheck,
- ArrowLeft
+  Scale,
+  Shield,
+  FileText,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Users,
+  ArrowRight,
+  ExternalLink,
+  BookOpen,
+  ChevronRight,
+  Lock,
+  Bell,
+  Database,
+  Globe,
+  Building2,
+  Gavel,
+  FileCheck,
+  ArrowLeft
 } from "lucide-react";
 
 interface LegalBasis {

@@ -14,10 +14,25 @@ import {
   SmartRecommendations,
 } from "@/components/guidance";
 import {
-  CheckCircle, CheckCircle2, Clock, ArrowRight, FileText,
-  Shield, Globe, AlertTriangle, Target, Compass,
-  Gauge, Timer, Sparkles, Play, ChevronDown, ChevronUp,
-  Zap, FileWarning, RotateCcw,
+  CheckCircle,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  FileText,
+  Shield,
+  Globe,
+  AlertTriangle,
+  Target,
+  Compass,
+  Gauge,
+  Timer,
+  Sparkles,
+  Play,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  FileWarning,
+  RotateCcw
 } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState, useMemo } from "react";

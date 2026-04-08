@@ -23,26 +23,27 @@ import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Link2,
- Search,
- Shield,
- AlertTriangle,
- CheckCircle,
- Clock,
- Wifi,
- WifiOff,
- Loader2,
- Activity,
- Hexagon,
- Circle,
- Box,
- Layers,
- Zap,
- ArrowUpRight,
- AlertCircle,
- Ban,
- Eye,
- EyeOff} from "lucide-react";
+  Link2,
+  Search,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Wifi,
+  WifiOff,
+  Loader2,
+  Activity,
+  Hexagon,
+  Circle,
+  Box,
+  Layers,
+  Zap,
+  ArrowUpRight,
+  AlertCircle,
+  Ban,
+  Eye,
+  EyeOff
+} from "lucide-react";
 import { format } from "date-fns";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";

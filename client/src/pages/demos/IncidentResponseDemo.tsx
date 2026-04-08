@@ -19,27 +19,27 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
- AlertTriangle,
- Shield,
- Clock,
- CheckCircle2,
- XCircle,
- Users,
- Globe,
- FileText,
- Bell,
- Play,
- ArrowRight,
- AlertCircle,
- Timer,
- Send,
- User,
- Building,
- Scale,
- Zap,
- ArrowLeft,
- Calendar,
- RefreshCw
+  AlertTriangle,
+  Shield,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Users,
+  Globe,
+  FileText,
+  Bell,
+  Play,
+  ArrowRight,
+  AlertCircle,
+  Timer,
+  Send,
+  User,
+  Building,
+  Scale,
+  Zap,
+  ArrowLeft,
+  Calendar,
+  RefreshCw
 } from "lucide-react";
 
 type Phase = "detection" | "assessment" | "notification" | "resolution";

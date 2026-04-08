@@ -8,21 +8,22 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
- ArrowLeft,
- ArrowRight,
- Clock,
- Building2,
- ClipboardCheck,
- Link2,
- FileText,
- Shield,
- Database,
- BarChart3,
- Users,
- AlertTriangle,
- Sparkles,
- ChevronRight,
- Lock} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Building2,
+  ClipboardCheck,
+  Link2,
+  FileText,
+  Shield,
+  Database,
+  BarChart3,
+  Users,
+  AlertTriangle,
+  Sparkles,
+  ChevronRight,
+  Lock
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface ChecklistItem {

@@ -36,26 +36,27 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import {
- ArrowLeft,
- Settings,
- Shield,
- Bell,
- Gauge,
- Server,
- AlertTriangle,
- RefreshCw,
- Save,
- Zap,
- Clock,
- Database,
- Mail,
- Wrench,
- Lock,
- Globe,
- Activity,
- CheckCircle2,
- XCircle,
- AlertCircle} from "lucide-react";
+  ArrowLeft,
+  Settings,
+  Shield,
+  Bell,
+  Gauge,
+  Server,
+  AlertTriangle,
+  RefreshCw,
+  Save,
+  Zap,
+  Clock,
+  Database,
+  Mail,
+  Wrench,
+  Lock,
+  Globe,
+  Activity,
+  CheckCircle2,
+  XCircle,
+  AlertCircle
+} from "lucide-react";
 
 interface PlatformSettings {
  maintenanceMode: boolean;

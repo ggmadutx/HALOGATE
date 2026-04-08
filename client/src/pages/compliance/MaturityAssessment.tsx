@@ -13,26 +13,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import {
- Plus,
- FileCheck,
- ArrowLeft,
- Save,
- Send,
- Calendar,
- Target,
- TrendingUp,
- Shield,
- AlertTriangle,
- Database,
- FileText,
- GraduationCap,
- Users,
- Bell,
- Building,
- Lightbulb,
- BarChart3,
- ArrowRight,
- RefreshCw} from "lucide-react";
+  Plus,
+  FileCheck,
+  ArrowLeft,
+  Save,
+  Send,
+  Calendar,
+  Target,
+  TrendingUp,
+  Shield,
+  AlertTriangle,
+  Database,
+  FileText,
+  GraduationCap,
+  Users,
+  Bell,
+  Building,
+  Lightbulb,
+  BarChart3,
+  ArrowRight,
+  RefreshCw
+} from "lucide-react";
 import { Link } from "wouter";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 import { format } from "date-fns";

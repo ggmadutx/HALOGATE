@@ -7,14 +7,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Blocks,
- Network,
- CheckCircle,
- Shield,
- AlertTriangle,
- Clock,
- Activity,
- Database} from "lucide-react";
+  Blocks,
+  Network,
+  CheckCircle,
+  Shield,
+  AlertTriangle,
+  Clock,
+  Activity,
+  Database
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface L2Network {

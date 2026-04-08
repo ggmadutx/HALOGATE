@@ -9,24 +9,25 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- MessageSquare,
- Clock,
- CheckCircle2,
- XCircle,
- Calendar,
- Building2,
- Mail,
- Phone,
- Globe,
- Users,
- DollarSign,
- Send,
- ChevronDown,
- ChevronUp,
- History,
- PhoneCall,
- StickyNote,
- ArrowRightLeft} from "lucide-react";
+  MessageSquare,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Calendar,
+  Building2,
+  Mail,
+  Phone,
+  Globe,
+  Users,
+  DollarSign,
+  Send,
+  ChevronDown,
+  ChevronUp,
+  History,
+  PhoneCall,
+  StickyNote,
+  ArrowRightLeft
+} from "lucide-react";
 import type { DemoRequest, DemoRequestFollowUp } from "@shared/schema";
 import { format } from "date-fns";
 

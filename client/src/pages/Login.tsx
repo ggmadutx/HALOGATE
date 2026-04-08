@@ -8,19 +8,20 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
- Shield,
- Building2,
- ArrowRight,
- Loader2,
- CheckCircle2,
- Mail,
- Sparkles,
- Lock,
- Fingerprint,
- Zap,
- Globe,
- Key,
- Link2} from "lucide-react";
+  Shield,
+  Building2,
+  ArrowRight,
+  Loader2,
+  CheckCircle2,
+  Mail,
+  Sparkles,
+  Lock,
+  Fingerprint,
+  Zap,
+  Globe,
+  Key,
+  Link2
+} from "lucide-react";
 import { SiGoogle, SiGithub } from "react-icons/si";
 import { Building2 as MicrosoftIcon } from "lucide-react";
 

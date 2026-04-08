@@ -11,19 +11,20 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import {
- DollarSign,
- TrendingUp,
- Users,
- Building2,
- Calculator,
- ArrowLeft,
- ArrowRight,
- Gift,
- Award,
- Target,
- Percent,
- Crown,
- Zap} from "lucide-react";
+  DollarSign,
+  TrendingUp,
+  Users,
+  Building2,
+  Calculator,
+  ArrowLeft,
+  ArrowRight,
+  Gift,
+  Award,
+  Target,
+  Percent,
+  Crown,
+  Zap
+} from "lucide-react";
 import {
  BarChart,
  Bar,

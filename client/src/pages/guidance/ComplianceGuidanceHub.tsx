@@ -4,26 +4,27 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
- BookOpen,
- FileText,
- Shield,
- CheckCircle2,
- AlertTriangle,
- ExternalLink,
- Search,
- ArrowLeft,
- ArrowRight,
- Clock,
- Target,
- AlertCircle,
- Lock,
- Users,
- FileCheck,
- Database,
- Scale,
- Globe,
- Building2,
- Heart} from "lucide-react";
+  BookOpen,
+  FileText,
+  Shield,
+  CheckCircle2,
+  AlertTriangle,
+  ExternalLink,
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Target,
+  AlertCircle,
+  Lock,
+  Users,
+  FileCheck,
+  Database,
+  Scale,
+  Globe,
+  Building2,
+  Heart
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";

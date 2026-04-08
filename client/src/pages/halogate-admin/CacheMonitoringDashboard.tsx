@@ -7,17 +7,18 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Database,
- Trash2,
- RefreshCw,
- TrendingUp,
- TrendingDown,
- Clock,
- Activity,
- Layers,
- CheckCircle,
- XCircle,
- AlertCircle} from "lucide-react";
+  Database,
+  Trash2,
+  RefreshCw,
+  TrendingUp,
+  TrendingDown,
+  Clock,
+  Activity,
+  Layers,
+  CheckCircle,
+  XCircle,
+  AlertCircle
+} from "lucide-react";
 import {
  PieChart,
  Pie,

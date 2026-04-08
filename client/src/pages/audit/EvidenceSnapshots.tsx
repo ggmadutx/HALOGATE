@@ -17,7 +17,17 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, Search, Camera, Shield, Archive, CheckCircle2, Pencil, Trash2, Image, Link2} from "lucide-react";
+  Plus,
+  Search,
+  Camera,
+  Shield,
+  Archive,
+  CheckCircle2,
+  Pencil,
+  Trash2,
+  Image,
+  Link2
+} from "lucide-react";
 import { CertificationPageHeader, CertificationEmptyState } from "@/components/audit/CertificationPageHeader";
 import { getCertificationConfig } from "@/lib/certificationConfig";
 

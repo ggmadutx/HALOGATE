@@ -14,18 +14,19 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Key,
- Shield,
- ShieldCheck,
- AlertTriangle,
- RefreshCw,
- Plus,
- Lock,
- Unlock,
- PenTool,
- XCircle,
- Clock,
- CheckCircle} from "lucide-react";
+  Key,
+  Shield,
+  ShieldCheck,
+  AlertTriangle,
+  RefreshCw,
+  Plus,
+  Lock,
+  Unlock,
+  PenTool,
+  XCircle,
+  Clock,
+  CheckCircle
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import type { ByokClientKey, ByokHandshakeEvent } from "@shared/schema";
 

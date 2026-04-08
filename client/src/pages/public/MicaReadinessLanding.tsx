@@ -2,16 +2,16 @@ import { Link } from "wouter";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  ArrowRight, 
-  Check, 
-  Building2, 
-  FileText, 
-  Shield, 
-  ShieldCheck, 
-  Calculator, 
-  CheckCircle2, 
-  Globe, 
+import {
+  ArrowRight,
+  Check,
+  Building2,
+  FileText,
+  Shield,
+  ShieldCheck,
+  Calculator,
+  CheckCircle2,
+  Globe,
   Calendar,
   BarChart3,
   AlertTriangle,

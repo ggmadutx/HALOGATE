@@ -9,15 +9,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- FileCheck,
- Globe,
- Shield,
- Award,
- Calendar,
- CheckCircle,
- AlertCircle,
- Building2,
- Clock} from "lucide-react";
+  FileCheck,
+  Globe,
+  Shield,
+  Award,
+  Calendar,
+  CheckCircle,
+  AlertCircle,
+  Building2,
+  Clock
+} from "lucide-react";
 import { format } from "date-fns";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
 

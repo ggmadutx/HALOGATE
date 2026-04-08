@@ -35,32 +35,33 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { 
- Plus, 
- Search, 
- FileText, 
- FolderOpen, 
- Calendar,
- Link2,
- AlertTriangle,
- CheckCircle2,
- Clock,
- Archive,
- Trash2,
- Eye,
- Image,
- Shield,
- Award,
- ClipboardList,
- FileCheck,
- BookOpen,
- FileCode,
- File,
- ExternalLink as ExternalLinkIcon,
- ArrowRight,
- Hash,
- ShieldCheck,
- Fingerprint} from "lucide-react";
+import {
+  Plus,
+  Search,
+  FileText,
+  FolderOpen,
+  Calendar,
+  Link2,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Archive,
+  Trash2,
+  Eye,
+  Image,
+  Shield,
+  Award,
+  ClipboardList,
+  FileCheck,
+  BookOpen,
+  FileCode,
+  File,
+  ExternalLink as ExternalLinkIcon,
+  ArrowRight,
+  Hash,
+  ShieldCheck,
+  Fingerprint
+} from "lucide-react";
 import type { EvidenceItem, EvidenceControlLink, EvidenceRequirement, PrivacyControl } from "@shared/schema";
 import { insertEvidenceItemSchema, insertEvidenceControlLinkSchema, insertEvidenceRequirementSchema } from "@shared/schema";
 import { z } from "zod";

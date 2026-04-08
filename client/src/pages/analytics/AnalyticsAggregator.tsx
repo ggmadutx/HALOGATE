@@ -19,21 +19,22 @@ import { WalletAddress } from "@/components/integrations/WalletAddress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Search,
- Activity,
- Shield,
- AlertTriangle,
- CheckCircle,
- XCircle,
- Loader2,
- Wifi,
- WifiOff,
- Ban,
- AlertCircle,
- Skull,
- Shuffle,
- Lock,
- ArrowRight} from "lucide-react";
+  Search,
+  Activity,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  Wifi,
+  WifiOff,
+  Ban,
+  AlertCircle,
+  Skull,
+  Shuffle,
+  Lock,
+  ArrowRight
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface AnalyticsProvider {

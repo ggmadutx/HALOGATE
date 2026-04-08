@@ -7,23 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
- AlertTriangle, 
- CheckCircle2, 
- Clock,
- Target,
- TrendingUp,
- Calendar,
- User,
- FileText,
- RefreshCw,
- Filter,
- ArrowRight,
- Zap,
- Shield,
- XCircle,
- AlertCircle,
- ListChecks
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Target,
+  TrendingUp,
+  Calendar,
+  User,
+  FileText,
+  RefreshCw,
+  Filter,
+  ArrowRight,
+  Zap,
+  Shield,
+  XCircle,
+  AlertCircle,
+  ListChecks
 } from "lucide-react";
 
 interface RemediationItem {

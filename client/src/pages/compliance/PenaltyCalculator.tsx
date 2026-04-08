@@ -11,21 +11,22 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import {
- AlertTriangle,
- DollarSign,
- Shield,
- ArrowRight,
- TrendingUp,
- Building2,
- Globe,
- Scale,
- FileText,
- Users,
- Calculator,
- RotateCcw,
- Download,
- Share2,
- Printer} from "lucide-react";
+  AlertTriangle,
+  DollarSign,
+  Shield,
+  ArrowRight,
+  TrendingUp,
+  Building2,
+  Globe,
+  Scale,
+  FileText,
+  Users,
+  Calculator,
+  RotateCcw,
+  Download,
+  Share2,
+  Printer
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
  BarChart,

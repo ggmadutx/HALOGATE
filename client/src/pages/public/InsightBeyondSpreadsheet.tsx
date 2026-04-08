@@ -26,7 +26,7 @@ import {
   Lock,
   Eye,
   TrendingUp,
-  BarChart3,
+  BarChart3
 } from "lucide-react";
 
 export default function InsightBeyondSpreadsheet() {

@@ -13,14 +13,15 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Calendar,
- CheckCircle,
- Clock,
- AlertCircle,
- Rocket,
- Target,
- RefreshCw,
- Plus} from "lucide-react";
+  Calendar,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Rocket,
+  Target,
+  RefreshCw,
+  Plus
+} from "lucide-react";
 import { format } from "date-fns";
 import type { ImplementationMilestone } from "@shared/schema";
 import {

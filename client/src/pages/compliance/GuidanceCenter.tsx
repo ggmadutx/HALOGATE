@@ -10,24 +10,24 @@ import {
  SmartRecommendations,
  ContextualHelpPanel
 } from "@/components/guidance";
-import { 
- CheckSquare, 
- Layout, 
- Activity, 
- BookOpen, 
- FileText, 
- Lightbulb,
- HelpCircle,
- GraduationCap,
- ExternalLink,
- Shield,
- Globe,
- Lock,
- Search as SearchIcon,
- Flag,
- ShieldCheck,
- Target,
- TrendingUp
+import {
+  CheckSquare,
+  Layout,
+  Activity,
+  BookOpen,
+  FileText,
+  Lightbulb,
+  HelpCircle,
+  GraduationCap,
+  ExternalLink,
+  Shield,
+  Globe,
+  Lock,
+  Search as SearchIcon,
+  Flag,
+  ShieldCheck,
+  Target,
+  TrendingUp
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

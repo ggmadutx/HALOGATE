@@ -22,16 +22,17 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Layers,
- CheckCircle2,
- XCircle,
- Building2,
- Users,
- History,
- Loader2,
- AlertTriangle,
- RefreshCw,
- Server} from "lucide-react";
+  Layers,
+  CheckCircle2,
+  XCircle,
+  Building2,
+  Users,
+  History,
+  Loader2,
+  AlertTriangle,
+  RefreshCw,
+  Server
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";

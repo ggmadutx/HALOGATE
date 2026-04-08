@@ -11,8 +11,16 @@ import { EvidenceVirtualizationCard } from "@/components/analytics/EvidenceVirtu
 import { LegalHoldLifecycleCard } from "@/components/analytics/LegalHoldLifecycle";
 import { AdminKillSwitchCard } from "@/components/analytics/AdminKillSwitch";
 import {
-  Eye, ArrowLeftRight, Radar, Activity, FileCode, Bot,
-  GitCompare, Layers, Timer, Power
+  Eye,
+  ArrowLeftRight,
+  Radar,
+  Activity,
+  FileCode,
+  Bot,
+  GitCompare,
+  Layers,
+  Timer,
+  Power
 } from "lucide-react";
 
 const VALID_TABS = [

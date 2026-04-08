@@ -16,25 +16,26 @@ import {
  TableRow} from "@/components/ui/table";
 import { Link } from "wouter";
 import {
- ArrowLeft,
- FileText,
- Scale,
- Shield,
- Users,
- Server,
- Clock,
- CheckCircle2,
- Zap,
- Lock,
- FileCheck,
- HelpCircle,
- Building2,
- Bot,
- Download,
- Handshake,
- Settings,
- AlertTriangle,
- Mail} from "lucide-react";
+  ArrowLeft,
+  FileText,
+  Scale,
+  Shield,
+  Users,
+  Server,
+  Clock,
+  CheckCircle2,
+  Zap,
+  Lock,
+  FileCheck,
+  HelpCircle,
+  Building2,
+  Bot,
+  Download,
+  Handshake,
+  Settings,
+  AlertTriangle,
+  Mail
+} from "lucide-react";
 
 export default function LicensingFAQ() {
  const breadcrumbs = [

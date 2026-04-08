@@ -42,26 +42,27 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { 
- Plus, 
- Search, 
- Building2, 
- AlertTriangle, 
- FileCheck, 
- Clock, 
- ExternalLink,
- Globe,
- Mail,
- User,
- Shield,
- FileText,
- ClipboardList,
- Calendar,
- ChevronRight,
- CheckCircle2,
- XCircle,
- AlertCircle,
- Loader2} from "lucide-react";
+import {
+  Plus,
+  Search,
+  Building2,
+  AlertTriangle,
+  FileCheck,
+  Clock,
+  ExternalLink,
+  Globe,
+  Mail,
+  User,
+  Shield,
+  FileText,
+  ClipboardList,
+  Calendar,
+  ChevronRight,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Loader2
+} from "lucide-react";
 import type { ModuleVendor, ModuleVendorAssessment, ModuleDataProcessingAgreement } from "@shared/schema";
 import { insertModuleVendorSchema, insertModuleVendorAssessmentSchema, insertModuleDataProcessingAgreementSchema } from "@shared/schema";
 import { z } from "zod";

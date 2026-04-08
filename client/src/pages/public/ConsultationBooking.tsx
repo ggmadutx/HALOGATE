@@ -24,21 +24,22 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import {
- ArrowLeft,
- ArrowRight,
- Building2,
- Calendar,
- CheckCircle2,
- Clock,
- Mail,
- Phone,
- Shield,
- User,
- Users,
- Layers,
- Crown,
- Zap,
- Rocket} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Mail,
+  Phone,
+  Shield,
+  User,
+  Users,
+  Layers,
+  Crown,
+  Zap,
+  Rocket
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {

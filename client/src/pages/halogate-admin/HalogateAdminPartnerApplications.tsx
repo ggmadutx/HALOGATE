@@ -30,20 +30,21 @@ import {
  SelectValue} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
- ClipboardList,
- Clock,
- CheckCircle2,
- XCircle,
- Building2,
- User,
- Mail,
- Phone,
- Globe,
- Handshake,
- Calendar,
- FileText,
- Eye,
- AlertCircle} from "lucide-react";
+  ClipboardList,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Building2,
+  User,
+  Mail,
+  Phone,
+  Globe,
+  Handshake,
+  Calendar,
+  FileText,
+  Eye,
+  AlertCircle
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { ResellerPartner } from "@shared/schema";

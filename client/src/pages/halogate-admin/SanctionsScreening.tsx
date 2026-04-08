@@ -14,14 +14,15 @@ import {
  TableRow} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Shield,
- Search,
- AlertTriangle,
- CheckCircle,
- XCircle,
- RefreshCw,
- Globe,
- Users} from "lucide-react";
+  Shield,
+  Search,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  Globe,
+  Users
+} from "lucide-react";
 
 interface SanctionsEntry {
  id: number;

@@ -10,19 +10,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
- Users,
- Shield,
- AlertTriangle,
- CheckCircle,
- Flag,
- Trophy,
- Network,
- Globe,
- Activity,
- TrendingUp,
- Star,
- Award,
- Eye} from "lucide-react";
+  Users,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Flag,
+  Trophy,
+  Network,
+  Globe,
+  Activity,
+  TrendingUp,
+  Star,
+  Award,
+  Eye
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface ConsortiumMembership {

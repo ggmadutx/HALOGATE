@@ -8,16 +8,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- AlertTriangle,
- Users,
- Shield,
- Bell,
- Clock,
- CheckCircle,
- Eye,
- Share2,
- TrendingUp,
- Award} from "lucide-react";
+  AlertTriangle,
+  Users,
+  Shield,
+  Bell,
+  Clock,
+  CheckCircle,
+  Eye,
+  Share2,
+  TrendingUp,
+  Award
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface ConsortiumAlert {

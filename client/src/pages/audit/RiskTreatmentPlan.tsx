@@ -19,7 +19,16 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Plus, Shield, CheckCircle2, Clock, AlertTriangle, Pencil, Trash2, Target, ShieldAlert} from "lucide-react";
+  Plus,
+  Shield,
+  CheckCircle2,
+  Clock,
+  AlertTriangle,
+  Pencil,
+  Trash2,
+  Target,
+  ShieldAlert
+} from "lucide-react";
 
 interface RiskTreatmentPlan {
  id: string;

@@ -13,25 +13,26 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- DollarSign,
- TrendingUp,
- Target,
- Award,
- Calculator,
- ArrowRight,
- CheckCircle2,
- Clock,
- Users,
- Zap,
- BarChart3,
- PiggyBank,
- Calendar,
- Star,
- Gift,
- ArrowLeft,
- Sparkles,
- Shield,
- Percent} from "lucide-react";
+  DollarSign,
+  TrendingUp,
+  Target,
+  Award,
+  Calculator,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Users,
+  Zap,
+  BarChart3,
+  PiggyBank,
+  Calendar,
+  Star,
+  Gift,
+  ArrowLeft,
+  Sparkles,
+  Shield,
+  Percent
+} from "lucide-react";
 import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useLocation } from "wouter";

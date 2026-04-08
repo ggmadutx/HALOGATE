@@ -16,18 +16,19 @@ import {
  DialogHeader,
  DialogTitle} from "@/components/ui/dialog";
 import {
- Gift,
- CheckCircle,
- Clock,
- Layout,
- Coins,
- ShieldCheck,
- Globe,
- DollarSign,
- Eye,
- FileText,
- Users,
- ArrowRight} from "lucide-react";
+  Gift,
+  CheckCircle,
+  Clock,
+  Layout,
+  Coins,
+  ShieldCheck,
+  Globe,
+  DollarSign,
+  Eye,
+  FileText,
+  Users,
+  ArrowRight
+} from "lucide-react";
 
 interface Airdrop {
  id: number;

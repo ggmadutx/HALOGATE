@@ -28,14 +28,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
- DollarSign,
- Plus,
- CheckCircle2,
- Clock,
- XCircle,
- CreditCard,
- TrendingUp,
- Calendar} from "lucide-react";
+  DollarSign,
+  Plus,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  CreditCard,
+  TrendingUp,
+  Calendar
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { PartnerCommission, ResellerPartner } from "@shared/schema";

@@ -7,19 +7,20 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- GraduationCap,
- BookOpen,
- Award,
- Clock,
- CheckCircle2,
- Play,
- Star,
- Trophy,
- Target,
- Briefcase,
- Cpu,
- Settings,
- ArrowRight} from "lucide-react";
+  GraduationCap,
+  BookOpen,
+  Award,
+  Clock,
+  CheckCircle2,
+  Play,
+  Star,
+  Trophy,
+  Target,
+  Briefcase,
+  Cpu,
+  Settings,
+  ArrowRight
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface Course {

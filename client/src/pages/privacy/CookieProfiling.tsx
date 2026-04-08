@@ -14,16 +14,17 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Cookie,
- Shield,
- AlertTriangle,
- CheckCircle,
- BarChart3,
- Fingerprint,
- Globe,
- Target,
- Settings,
- Eye} from "lucide-react";
+  Cookie,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  BarChart3,
+  Fingerprint,
+  Globe,
+  Target,
+  Settings,
+  Eye
+} from "lucide-react";
 import { format } from "date-fns";
 import type { CookieConsent } from "@shared/schema";
 

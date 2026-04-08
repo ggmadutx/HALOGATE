@@ -41,15 +41,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
- GitBranch,
- AlertTriangle,
- CheckCircle2,
- Clock,
- Calendar,
- TrendingUp,
- Users,
- FileText,
- ArrowRight} from "lucide-react";
+  GitBranch,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Calendar,
+  TrendingUp,
+  Users,
+  FileText,
+  ArrowRight
+} from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";

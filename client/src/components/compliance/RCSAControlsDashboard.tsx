@@ -59,6 +59,7 @@ import {
 import RCSAControlEditDialog from "./RCSAControlEditDialog";
 import RCSAControlExportDialog from "./RCSAControlExportDialog";
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
+import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 
 interface RCSARiskScoring {
   inherentLikelihood: number;
@@ -832,11 +833,11 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                 <TableBody>
                   {controlsData?.controls?.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={10} className="text-center py-8">
-                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                          <Eye className="h-8 w-8" />
-                          <p>No controls found matching your filters</p>
-                        </div>
+                      <TableCell colSpan={11} className="p-0 border-none">
+                        <GriotEmptyState 
+                           module="risk" 
+                           className="border-none shadow-none bg-transparent"
+                        />
                       </TableCell>
                     </TableRow>
                   ) : (

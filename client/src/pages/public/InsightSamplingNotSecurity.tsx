@@ -25,10 +25,8 @@ import {
   TrendingUp,
   History,
   ShieldCheck,
-  Binary,
-} from "lucide-react"
-
-export default function InsightSamplingNotSecurity() {
+  Binary
+} from "lucide-react";export default function InsightSamplingNotSecurity() {
   useEffect(() => {
     const title = "Statistical Methodology in Audit: The Efficacy Gap of Control Sampling";
     const description = "An empirical analysis of why traditional 25-item sampling methodologies fail to detect material risks in hyper-scaled automated environments, and the shift toward 100% population verification.";

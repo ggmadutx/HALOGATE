@@ -24,7 +24,7 @@ import {
   Activity,
   Archive,
   FileCheck,
-  AlertTriangle,
+  AlertTriangle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

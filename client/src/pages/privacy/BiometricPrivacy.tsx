@@ -31,17 +31,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import {
- ScanFace,
- Shield,
- AlertTriangle,
- CheckCircle,
- XCircle,
- Clock,
- Fingerprint,
- Eye,
- FileText,
- Scale,
- Trash2} from "lucide-react";
+  ScanFace,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Fingerprint,
+  Eye,
+  FileText,
+  Scale,
+  Trash2
+} from "lucide-react";
 import { format } from "date-fns";
 import type { BiometricConsent } from "@shared/schema";
 import { z } from "zod";

@@ -40,24 +40,25 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { 
- Plus, 
- Search, 
- Building2, 
- AlertTriangle, 
- FileCheck, 
- Clock, 
- ExternalLink,
- Globe,
- Mail,
- Shield,
- CheckCircle2,
- XCircle,
- AlertCircle,
- ClipboardList,
- Trash2,
- Edit,
- Eye} from "lucide-react";
+import {
+  Plus,
+  Search,
+  Building2,
+  AlertTriangle,
+  FileCheck,
+  Clock,
+  ExternalLink,
+  Globe,
+  Mail,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  ClipboardList,
+  Trash2,
+  Edit,
+  Eye
+} from "lucide-react";
 import type { ThirdPartyVendor, InsertThirdPartyVendor, VendorAssessment, VendorQuestionnaire } from "@shared/schema";
 import { insertThirdPartyVendorSchema, insertVendorAssessmentSchema, insertVendorQuestionnaireSchema } from "@shared/schema";
 import { z } from "zod";

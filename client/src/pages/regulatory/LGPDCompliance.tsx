@@ -22,11 +22,31 @@ import {
  TableHead,
  TableHeader,
  TableRow} from "@/components/ui/table";
-import { 
- Shield, FileText, AlertTriangle, CheckCircle, Clock, Globe, Loader2, 
- User, Mail, Phone, MapPin, Scale, ArrowRightLeft, FileWarning, 
- ClipboardList, Building2, Gavel, Eye, Trash2, Download, RefreshCw,
- ExternalLink, AlertCircle, ListChecks
+import {
+  Shield,
+  FileText,
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Globe,
+  Loader2,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Scale,
+  ArrowRightLeft,
+  FileWarning,
+  ClipboardList,
+  Building2,
+  Gavel,
+  Eye,
+  Trash2,
+  Download,
+  RefreshCw,
+  ExternalLink,
+  AlertCircle,
+  ListChecks
 } from "lucide-react";
 
 interface LGPDComplianceStatus {

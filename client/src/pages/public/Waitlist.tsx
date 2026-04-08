@@ -25,20 +25,21 @@ import {
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { apiRequest } from "@/lib/queryClient";
 import {
- ArrowLeft,
- ArrowRight,
- CheckCircle2,
- Clock,
- Shield,
- Users,
- Zap,
- Mail,
- Building2,
- Layers,
- Wallet,
- Coins,
- Database,
- Lock} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Shield,
+  Users,
+  Zap,
+  Mail,
+  Building2,
+  Layers,
+  Wallet,
+  Coins,
+  Database,
+  Lock
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const waitlistFormSchema = z.object({

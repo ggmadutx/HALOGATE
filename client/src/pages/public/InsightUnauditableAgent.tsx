@@ -36,7 +36,7 @@ import {
   Fingerprint,
   Terminal,
   EyeOff,
-  History,
+  History
 } from "lucide-react";
 
 export default function InsightUnauditableAgent() {

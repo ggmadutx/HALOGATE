@@ -27,9 +27,8 @@ import {
   Target,
   UserCheck,
   XCircle,
-  Zap,
-} from "lucide-react"
-import { Link } from "wouter";
+  Zap
+} from "lucide-react";import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 
 export default function InsightCorporateShield() {

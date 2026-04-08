@@ -20,26 +20,27 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import {
- Building2,
- Shield,
- FileText,
- Save,
- Download,
- Rocket,
- Plus,
- Trash2,
- Wallet,
- Users,
- FileCode,
- CheckCircle2,
- AlertCircle,
- ArrowRight,
- Upload,
- Link as LinkIcon,
- Globe,
- Scale,
- Briefcase,
- Loader2} from "lucide-react";
+  Building2,
+  Shield,
+  FileText,
+  Save,
+  Download,
+  Rocket,
+  Plus,
+  Trash2,
+  Wallet,
+  Users,
+  FileCode,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  Upload,
+  Link as LinkIcon,
+  Globe,
+  Scale,
+  Briefcase,
+  Loader2
+} from "lucide-react";
 
 interface ResellerManagedClient {
  id: string;

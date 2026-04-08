@@ -28,23 +28,24 @@ import {
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { apiRequest } from "@/lib/queryClient";
 import {
- ArrowLeft,
- ArrowRight,
- Building2,
- CheckCircle2,
- Shield,
- Users,
- User,
- Briefcase,
- Mail,
- Phone,
- Globe,
- FileText,
- Handshake,
- Loader2,
- AlertCircle,
- Copy,
- Check} from "lucide-react";
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Shield,
+  Users,
+  User,
+  Briefcase,
+  Mail,
+  Phone,
+  Globe,
+  FileText,
+  Handshake,
+  Loader2,
+  AlertCircle,
+  Copy,
+  Check
+} from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 function GradientBackground() {

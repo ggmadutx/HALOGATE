@@ -23,7 +23,7 @@ import {
   Building2,
   Users,
   Briefcase,
-  Activity,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

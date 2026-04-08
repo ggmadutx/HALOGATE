@@ -31,19 +31,20 @@ import {
  DialogTrigger} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {
- Handshake,
- Plus,
- Building2,
- Globe,
- Calendar,
- MessageSquare,
- CheckCircle,
- Clock,
- AlertTriangle,
- Users,
- FileText,
- ArrowUpRight,
- Loader2} from "lucide-react";
+  Handshake,
+  Plus,
+  Building2,
+  Globe,
+  Calendar,
+  MessageSquare,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  Users,
+  FileText,
+  ArrowUpRight,
+  Loader2
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface Regulator {

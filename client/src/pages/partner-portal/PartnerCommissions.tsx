@@ -18,17 +18,18 @@ import {
  SelectValue} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- DollarSign,
- Clock,
- CheckCircle2,
- Download,
- Calendar,
- TrendingUp,
- ArrowUpRight,
- Wallet,
- FileText,
- CreditCard,
- AlertTriangle} from "lucide-react";
+  DollarSign,
+  Clock,
+  CheckCircle2,
+  Download,
+  Calendar,
+  TrendingUp,
+  ArrowUpRight,
+  Wallet,
+  FileText,
+  CreditCard,
+  AlertTriangle
+} from "lucide-react";
 import { format, addDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 

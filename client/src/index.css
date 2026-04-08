@@ -60,6 +60,14 @@
     @apply bg-white/[0.03] backdrop-blur-[20px] border border-white/[0.08] shadow-2xl;
   }
 
+  .halo-glass {
+    @apply bg-black/40 backdrop-blur-xl border border-white/5 shadow-[0_0_20px_rgba(0,0,0,0.5)] transition-all duration-500;
+  }
+
+  .halo-glass:hover {
+    @apply border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.1)];
+  }
+
   .tactical-border {
     @apply border border-emerald-500/10 transition-colors duration-300;
   }
@@ -88,6 +96,36 @@
   .text-hud {
     @apply text-[10px] uppercase tracking-[0.1em] font-mono opacity-50;
   }
+
+  .hud-label {
+    @apply text-[9px] font-bold text-emerald-500/70 tracking-widest uppercase font-mono mb-1 block;
+  }
+
+  .shimmer-entrance {
+    animation: shimmer-fade 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes shimmer-fade {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+
+  .handshake-glow {
+    animation: glow-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.1); }
+  }
 }
 
 @layer utilities {
@@ -98,17 +136,8 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
 
-/* Material Design 3 Navigation Rail Logic */
-.nav-rail {
-  @apply w-16 hover:w-64 transition-all duration-300 ease-in-out border-r bg-card/50 backdrop-blur-xl z-50;
-}
-
-.nav-rail-item {
-  @apply flex items-center justify-center h-12 w-12 mx-auto my-2 rounded-xl transition-all duration-200 hover:bg-emerald-500/10 text-muted-foreground hover:text-emerald-400;
-}
-
-.nav-rail-item.active {
-  @apply bg-emerald-500/15 text-emerald-400;
+  .elevate-3d-1 {
+    transform: perspective(1000px) translateZ(10px);
+  }
 }

@@ -12,10 +12,11 @@ import {
  TableHeader,
  TableRow} from "@/components/ui/table";
 import {
- Shield,
- Building2,
- AlertTriangle,
- Clock} from "lucide-react";
+  Shield,
+  Building2,
+  AlertTriangle,
+  Clock
+} from "lucide-react";
 
 interface CustodyOverviewData {
  arrangements: {

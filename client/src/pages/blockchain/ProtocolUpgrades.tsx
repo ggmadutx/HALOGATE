@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
- Activity,
- Shield,
- CheckCircle,
- Clock,
- ArrowUpCircle,
- FileCheck,
- AlertCircle,
- Layers
+  Activity,
+  Shield,
+  CheckCircle,
+  Clock,
+  ArrowUpCircle,
+  FileCheck,
+  AlertCircle,
+  Layers
 } from "lucide-react";
 
 const approvalStatusColors: Record<string, string> = {

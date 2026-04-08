@@ -23,7 +23,7 @@ import {
   Landmark,
   Gavel,
   ShieldMinus,
-  Link2,
+  Link2
 } from "lucide-react";
 
 export default function InsightIdentityVsRole() {

@@ -6,13 +6,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
- Link2,
- Shield,
- AlertTriangle,
- TrendingUp,
- CheckCircle,
- Clock,
- ExternalLink} from "lucide-react";
+  Link2,
+  Shield,
+  AlertTriangle,
+  TrendingUp,
+  CheckCircle,
+  Clock,
+  ExternalLink
+} from "lucide-react";
 import { format } from "date-fns";
 
 interface BridgeProtocol {

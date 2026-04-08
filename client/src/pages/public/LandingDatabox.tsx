@@ -8,13 +8,27 @@ import chainEvidenceMeshImg from "@/assets/images/chain-evidence-mesh.png";
 import controlsLibraryImg from "@/assets/images/controls-library.png";
 import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
 import {
-  ArrowRight, Check, ChevronRight,
-  Fingerprint, Network, Lock, ClipboardCheck,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Fingerprint,
+  Network,
+  Lock,
+  ClipboardCheck,
   Target,
-  Briefcase, Gavel, ShieldCheck,
+  Briefcase,
+  Gavel,
+  ShieldCheck,
   Building2,
-  Trash2, Zap, Shield, Globe, Workflow,
-  Search, BadgeCheck, MapPin, Map
+  Trash2,
+  Zap,
+  Shield,
+  Globe,
+  Workflow,
+  Search,
+  BadgeCheck,
+  MapPin,
+  Map
 } from "lucide-react";
 import { BridgePicker } from "@/components/bridge/BridgePicker";
 

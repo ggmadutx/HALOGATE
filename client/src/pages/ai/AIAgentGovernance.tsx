@@ -40,24 +40,25 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import {
- Bot,
- Shield,
- AlertTriangle,
- CheckCircle2,
- Search,
- Plus,
- Brain,
- Database,
- Activity,
- Eye,
- Settings,
- Users,
- FileText,
- Clock,
- BarChart3,
- Lock,
- Unlock,
- RefreshCw} from "lucide-react";
+  Bot,
+  Shield,
+  AlertTriangle,
+  CheckCircle2,
+  Search,
+  Plus,
+  Brain,
+  Database,
+  Activity,
+  Eye,
+  Settings,
+  Users,
+  FileText,
+  Clock,
+  BarChart3,
+  Lock,
+  Unlock,
+  RefreshCw
+} from "lucide-react";
 import type { AiAgent, AiAgentControlMapping, AiAgentAuditEvent } from "@shared/schema";
 import { format } from "date-fns";
 
