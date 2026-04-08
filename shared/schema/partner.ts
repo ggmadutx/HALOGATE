@@ -23,7 +23,7 @@ import { nanoid } from "nanoid";
 
 
 import { alertImpactLevelEnum, commissionStatusEnum, commissionTypeEnum, dataFlowDestinationTypeEnum, dataFlowTypeEnum, escalationIssueTypeEnum, escalationSeverityEnum, escalationStatusEnum, findingCategoryEnum, findingSeverityEnum, ixbrlValidationRunStatusEnum, ixbrlValidationStatusEnum, ixbrlValidatorTypeEnum, ixbrlWhitePaperStatusEnum, journeyStepStatusEnum, mdfRequestStatusEnum, mdfRequestTypeEnum, onboardingModeEnum, partnerCoachSessionTypeEnum, partnerDealStatusEnum, privacyNoticeStatusEnum, privacyNoticeTypeEnum, qbrStatusEnum, regulationTypeEnum, resellerClientStatusEnum, resellerTierEnum, specializationStatusEnum, specializationTypeEnum, subscriptionTierEnum, syncStatusEnum, users } from './core';
-import { workflowInstances, workflowStepExecutions } from './enterprise';
+import { workflowInstances, workflowStepExecutions, orgProfiles } from './enterprise';
 import { resellerManagedClients } from './privacy';
 
 
@@ -926,6 +926,7 @@ export const connectorJobs = pgTable("connector_jobs", {
 // Workflow Escalations - Escalation tracking
 export const workflowEscalations = pgTable("workflow_escalations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   instanceId: integer("instance_id").references(() => workflowInstances.id, { onDelete: "cascade" }),
   stepExecutionId: integer("step_execution_id").references(() => workflowStepExecutions.id),
   reason: varchar("reason", { length: 255 }).notNull(),
@@ -939,6 +940,7 @@ export const workflowEscalations = pgTable("workflow_escalations", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("workflow_escalation_org_idx").on(table.orgProfileId),
   instanceIdx: index("workflow_escalation_instance_idx").on(table.instanceId),
   statusIdx: index("workflow_escalation_status_idx").on(table.status),
 }));

@@ -1,5 +1,6 @@
-import { pgTable, varchar, text, timestamp, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, timestamp, jsonb, integer, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { orgProfiles } from "./schema/enterprise";
 
 // Marketing leads table
 export const leads = pgTable("leads", {
@@ -54,6 +55,7 @@ export const contentDownloads = pgTable("content_downloads", {
 // Webinar registrations
 export const webinarRegistrations = pgTable("webinar_registrations", {
   id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id", { length: 255 }), // Multi-tenant isolation
   leadId: varchar("lead_id", { length: 255 }).references(() => leads.id, { onDelete: "set null" }),
   email: varchar("email", { length: 255 }).notNull(),
   name: varchar("name", { length: 255 }).notNull(),
@@ -65,4 +67,6 @@ export const webinarRegistrations = pgTable("webinar_registrations", {
   registeredAt: timestamp("registered_at").notNull().defaultNow(),
   attended: timestamp("attended_at"),
   questions: text("questions"), // submitted questions during registration
-});
+}, (table) => ({
+  orgProfileIdIdx: index("webinar_registration_org_idx").on(table.orgProfileId),
+}));

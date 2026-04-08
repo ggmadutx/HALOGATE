@@ -10,6 +10,8 @@ import { analyzeRegulatoryContent } from "../services/agentLLMService";
 import { reserveMonitoringService } from "../services/reserveMonitoringService";
 import { sovereignAuditService } from "../services/SovereignAuditService";
 import { sovereignReportPdfService } from "../services/SovereignReportPdfService";
+import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { testnetAnchorService } from "../services/testnetAnchor";
 
 const router = Router();
 
@@ -48,7 +50,15 @@ router.get("/burn-in-status", isAuthenticated, requireRole("admin", "halogate_ad
     .orderBy(desc(burnInTelemetry.timestamp))
     .limit(50);
 
-  res.json({ state, telemetry });
+  const affirmationStatus = await sovereignAffirmationService.getAffirmationStatus();
+  const recentAnchors = await testnetAnchorService.getAllAnchoredEvidenceFromDb();
+  
+  res.json({ 
+    state, 
+    telemetry, 
+    affirmationStatus,
+    finalAnchor: recentAnchors.find(a => a.dataHash.includes(affirmationStatus.governanceHash) || a.evidenceType === 'audit_trail')
+  });
 }));
 
 // POST /api/admin/forge/telemetry

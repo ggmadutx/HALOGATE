@@ -417,6 +417,7 @@ export type ChainNetworkStatus = typeof chainNetworkStatus.$inferSelect;
  */
 export const zkCircuits = pgTable("zk_circuits", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   circuitType: zkCircuitTypeEnum("circuit_type").notNull(),
@@ -427,6 +428,7 @@ export const zkCircuits = pgTable("zk_circuits", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("zk_circuits_org_idx").on(table.orgProfileId),
   circuitTypeIdx: index("idx_zk_circuits_circuit_type").on(table.circuitType),
   isActiveIdx: index("idx_zk_circuits_is_active").on(table.isActive),
   nameVersionUnique: unique("unique_zk_circuit_name_version").on(table.name, table.version),

@@ -468,6 +468,7 @@ export const workflowInstances = pgTable("workflow_instances", {
 // Workflow Step Executions - Individual step execution records
 export const workflowStepExecutions = pgTable("workflow_step_executions", {
   id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   workflowInstanceId: integer("workflow_instance_id").references(() => workflowInstances.id, { onDelete: "cascade" }).notNull(), // HIGH FIX #14: Cascade delete step executions when workflow instance deleted
   stepId: varchar("step_id").notNull(),
   stepType: workflowStepTypeEnum("step_type").notNull(),
@@ -478,6 +479,7 @@ export const workflowStepExecutions = pgTable("workflow_step_executions", {
   result: jsonb("result"),
   notes: text("notes"),
 }, (table) => ({
+  orgProfileIdIdx: index("workflow_step_execution_org_idx").on(table.orgProfileId),
   workflowInstanceIdx: index("workflow_step_executions_instance_idx").on(table.workflowInstanceId),
   statusIdx: index("workflow_step_executions_status_idx").on(table.status),
   stepIdIdx: index("workflow_step_executions_step_id_idx").on(table.stepId),

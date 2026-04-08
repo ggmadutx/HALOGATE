@@ -900,6 +900,7 @@ export type InsertIntegrationHealthCheck = z.infer<typeof insertIntegrationHealt
 
 export const workflowOrchestrations = pgTable("workflow_orchestrations", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => nanoid()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   triggerType: varchar("trigger_type", { length: 255 }),
@@ -915,6 +916,7 @@ export const workflowOrchestrations = pgTable("workflow_orchestrations", {
 }, (table) => ({
   activeIdx: index("idx_orchestration_active").on(table.isActive),
   templateIdx: index("idx_orchestration_template").on(table.isTemplate),
+  orgIdx: index("idx_orchestration_org").on(table.orgProfileId),
 }));
 
 export const insertWorkflowOrchestrationSchema = createInsertSchema(workflowOrchestrations).omit({
@@ -929,6 +931,7 @@ export type InsertWorkflowOrchestration = z.infer<typeof insertWorkflowOrchestra
 
 export const workflowOrchestrationSteps = pgTable("workflow_orchestration_steps", {
   id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => nanoid()),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   orchestrationId: varchar("orchestration_id", { length: 255 }).notNull(),
   stepOrder: integer("step_order").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
