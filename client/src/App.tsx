@@ -26,7 +26,7 @@ import { publicAuthenticatedPaths } from "@/routes";
 import {
   PublicRouter,
   AuthenticatedRouter,
-  GriotAdminRouter,
+  PlatformAdminRouter,
   PartnerRouter,
 } from "@/routes/registry";
 
@@ -185,7 +185,7 @@ function AppContent() {
 
     if (isAdminRoute) {
       if (canAccessPlatformAdmin(user)) {
-        return <GriotAdminRouter />;
+        return <PlatformAdminRouter />;
       }
       return <Redirect to="/" />;
     }

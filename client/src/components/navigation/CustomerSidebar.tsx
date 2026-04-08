@@ -12,7 +12,10 @@ import {
   Settings,
   Star,
   Plus,
-  ArrowLeftRight,
+import { PortalSwitcher } from "./PortalSwitcher";
+import {
+  Command,
+  ChevronLeft,
   Bot,
   Zap,
   BarChart3,
@@ -66,7 +69,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { OrgProfile } from "@shared/schema";
 import { useBridge } from "@/hooks/useBridge";
 
-const halogateLogoUrl = "https://raw.githubusercontent.com/ggmadu/HALOGATE/main/halogate_ico.png";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const DOMESTIC_12_MODULES = new Set([
   'evidence-vault', 'policy-manager', 'gap-analyzer', 'auditor-portal',
@@ -189,17 +192,11 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
     <>
       <Sidebar 
         collapsible="none" 
-        className="w-16 border-r border-white/5 bg-[#09090b] z-40 transition-all duration-300"
+        className="w-16 border-r border-white/5 bg-[hsl(var(--obsidian-deep))] z-40 transition-all duration-300"
         data-testid="customer-sidebar"
       >
-        <SidebarHeader className="h-14 flex items-center justify-center border-b border-white/5">
-          <Link href="/dashboard" className="p-2 transition-transform hover:scale-105">
-            <img
-              src={halogateLogoUrl}
-              alt="Halogate"
-              className="h-8 w-8 rounded-lg object-cover"
-            />
-          </Link>
+        <SidebarHeader className="p-0 border-b border-white/5 overflow-hidden">
+          <PortalSwitcher />
         </SidebarHeader>
 
         <SidebarContent className="hide-scrollbar">
@@ -282,7 +279,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="h-8 w-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center text-[10px] font-bold text-primary transition-transform hover:scale-110">
+              <button className="h-9 w-9 rounded-xl obsidian-surface bg-emerald-500/10 border-emerald-500/20 flex items-center justify-center text-[10px] font-bold text-emerald-400 transition-all hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
                 {userInitials}
               </button>
             </DropdownMenuTrigger>

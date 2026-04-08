@@ -62,9 +62,10 @@ import {
   LayoutGrid
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
 
-const halogateLogoUrl = "/images/griot-logo.png";
+const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 interface PartnerProfile {
   id: string;
@@ -138,16 +139,10 @@ export function PartnerSidebar() {
     <>
       <Sidebar 
         collapsible="none" 
-        className="w-16 border-r border-white/5 bg-[#09090b]/80 backdrop-blur-xl z-50 transition-all duration-500"
+        className="w-16 border-r border-white/5 bg-[hsl(var(--obsidian-deep))] z-50 transition-all duration-500"
       >
-        <SidebarHeader className="h-14 flex items-center justify-center border-b border-white/5">
-          <Link href="/partners/portal" className="p-2 transition-transform hover:scale-105">
-            <img
-              src={halogateLogoUrl}
-              alt="Halogate"
-              className="h-8 w-8 rounded-lg object-cover"
-            />
-          </Link>
+        <SidebarHeader className="p-0 border-b border-white/5 overflow-hidden">
+          <PortalSwitcher />
         </SidebarHeader>
 
         <SidebarContent className="hide-scrollbar">
@@ -166,9 +161,9 @@ export function PartnerSidebar() {
                           <SidebarMenuButton
                             asChild
                             className={cn(
-                              "h-10 w-10 p-0 flex items-center justify-center rounded-xl transition-all duration-300",
+                              "h-10 w-10 p-0 flex items-center justify-center rounded-xl transition-all duration-300 obsidian-surface",
                               active 
-                                ? "bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]" 
+                                ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.1)]" 
                                 : "text-white/30 hover:text-white/60 hover:bg-white/5",
                               isGated && "opacity-20 cursor-not-allowed grayscale"
                             )}
@@ -225,7 +220,7 @@ export function PartnerSidebar() {
         <SidebarFooter className="p-3 space-y-4 border-t border-white/5 flex flex-col items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="h-8 w-8 rounded-full bg-[#10b981]/20 border border-[#10b981]/30 flex items-center justify-center text-[10px] font-bold text-[#10b981] transition-transform hover:scale-110">
+              <button className="h-9 w-9 rounded-xl obsidian-surface bg-indigo-500/10 border-indigo-500/20 flex items-center justify-center text-[10px] font-bold text-indigo-300 transition-all hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(99,102,241,0.1)]">
                 {userInitials}
               </button>
             </DropdownMenuTrigger>

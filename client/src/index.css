@@ -4,140 +4,88 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    /* Halogate Obsidian Theme */
-    --obsidian: 240 10% 3.9%;
-    --emerald: 160 84% 39%;
-    --emerald-glow: 160 84% 39% / 0.1;
-    
-    --card: 240 10% 4.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 160 84% 39%;
+    /* Light Mode Base - Keeping it clean and professional */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
     --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
+
+    /* Custom Halogate Branding (Emerald/Cyan/Indigo) */
+    --emerald-primary: 160 84% 39%;
+    --indigo-primary: 239 84% 67%;
+    --cyan-primary: 188 86% 53%;
+    
+    /* Obsidian Precision Tokens (For Dark Mode) */
+    --obsidian-deep: 240 10% 2%;
+    --obsidian-surface: 240 10% 4%;
+    --obsidian-border: 240 5% 10%;
+  }
+
+  .dark {
+    /* Obsidian Precision - Pro High-Density Dark Theme */
+    --background: 240 10% 2%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.1%;
+    --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 160 84% 39%;
-    --radius: 0.25rem;
+    --border: 240 5% 12%;
+    --input: 240 5.7% 14.1%;
+    --ring: 240 4.9% 83.9%;
   }
 
   * {
     @apply border-border;
-    outline-color: hsl(var(--ring) / 0.5);
   }
-
-  html {
-    scroll-behavior: smooth;
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: 'Inter', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', sans-serif;
-    @apply tracking-tight font-semibold;
-  }
-
-  code, pre, .font-mono {
-    font-family: 'Roboto Mono', monospace;
+  body {
+    @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer components {
-  .glass-spatial {
-    @apply bg-white/[0.03] backdrop-blur-[20px] border border-white/[0.08] shadow-2xl;
+
+  /* Data-Grid Density Utilities */
+  .grid-telemetry {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-px bg-[hsl(var(--slate-border))] border border-[hsl(var(--slate-border))] rounded-lg overflow-hidden;
   }
 
-  .halo-glass {
-    @apply bg-black/40 backdrop-blur-xl border border-white/5 shadow-[0_0_20px_rgba(0,0,0,0.5)] transition-all duration-500;
-  }
-
-  .halo-glass:hover {
-    @apply border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.1)];
-  }
-
-  .tactical-border {
-    @apply border border-emerald-500/10 transition-colors duration-300;
-  }
-
-  .tactical-border:hover {
-    @apply border-emerald-500/30;
-  }
-
-  /* The Pulse - Heartbeat Animation */
-  .pulse-heartbeat {
-    animation: heartbeat 3s ease-in-out infinite;
-  }
-
-  @keyframes heartbeat {
-    0%, 100% {
-      border-color: rgba(16, 185, 129, 0.1);
-      box-shadow: 0 0 0 rgba(16, 185, 129, 0);
-    }
-    50% {
-      border-color: rgba(16, 185, 129, 0.4);
-      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
-    }
-  }
-
-  /* High-Density Typography */
-  .text-hud {
-    @apply text-[10px] uppercase tracking-[0.1em] font-mono opacity-50;
-  }
-
-  .hud-label {
-    @apply text-[9px] font-bold text-emerald-500/70 tracking-widest uppercase font-mono mb-1 block;
-  }
-
-  .shimmer-entrance {
-    animation: shimmer-fade 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  @keyframes shimmer-fade {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-      filter: blur(10px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-
-  .handshake-glow {
-    animation: glow-pulse 4s ease-in-out infinite;
-  }
-
-  @keyframes glow-pulse {
-    0%, 100% { opacity: 0.3; transform: scale(1); }
-    50% { opacity: 0.6; transform: scale(1.1); }
+  .grid-telemetry-item {
+    @apply bg-[hsl(var(--background))] p-4 flex flex-col justify-between;
   }
 }
 
 @layer utilities {
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  .elevate-3d-1 {
-    transform: perspective(1000px) translateZ(10px);
+  .text-gradient-emerald {
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-emerald-500/50;
   }
 }

@@ -1144,22 +1144,53 @@ export default function Dashboard() {
           frameworksMapped={frameworksMapped}
           micaReadiness={micaReadiness}
         />
+    <div className="flex-1 space-y-8 p-0 animate-in fade-in duration-700">
+      <div className="flex items-center justify-between px-2">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-black tracking-tighter text-white uppercase italic">Mission Control</h2>
+          <p className="text-xs font-mono text-muted-foreground opacity-60 uppercase tracking-[0.2em]">Deployment Logic: {orgProfile?.name || "Global Node"}</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <StreakCounter days={7} />
+          <RestartTourButton />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "100ms" }}>
-        <div className="lg:col-span-2 space-y-6">
-          <SovereignManifestWidget />
-          <MissionControlCard />
-          <AutomatedFeedCard />
+      <div className="grid-telemetry">
+        <div className="lg:col-span-8 grid-telemetry-item bg-[hsl(var(--obsidian))] p-6 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Globe className="h-32 w-32" />
+          </div>
+          <div className="relative z-10 flex flex-col h-full justify-between">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">Active Node</Badge>
+                <ConfidenceBadge lastUpdated={new Date()} />
+              </div>
+              <h3 className="text-3xl font-black tracking-tight text-white max-w-lg">
+                Your sovereign compliance footprint is <span className="text-emerald-400">84% Hardened</span>.
+              </h3>
+            </div>
+            <div className="flex items-center gap-2 mt-8">
+              <Button asChild className="bg-emerald-500 hover:bg-emerald-600 text-black font-bold h-10 px-6">
+                <Link href="/sovereign/data-discovery">Initiate Data Scan <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+            </div>
+          </div>
         </div>
-        <div className="lg:col-span-3">
-          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
-          <div className="mt-6">
-            <HorizonScanner />
+
+        <div className="lg:col-span-4 grid-telemetry-item bg-[hsl(var(--obsidian))] border-l border-white/5 p-6 flex flex-col justify-center items-center">
+          <HealthScoreRing score={84} size={160} />
+          <div className="mt-4 text-center space-y-1">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Aggregated Posture</p>
+            <p className="text-sm font-bold text-white">Sovereignty Integrity</p>
           </div>
         </div>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-4 space-y-6">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
       <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "200ms" }}>
         <div className="lg:col-span-3" data-tour-step="dashboard-actions">
           <SmartRecommendations />

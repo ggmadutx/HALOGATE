@@ -1,6 +1,9 @@
 import { logger } from "../logger";
 import { forensicLedgerService } from "./forensicLedgerService";
 import { tenantGuardService } from "./TenantGuardService";
+import { db } from "../db";
+import { governanceState } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 /**
  * Sovereign Affirmation Service
@@ -17,11 +20,19 @@ class SovereignAffirmationService {
     this.initAffirmationLoop();
   }
 
-  private initAffirmationLoop() {
-    logger.info("[SovereignAffirmation] Sovereign Shield sentinel active. State: SEALED.");
-    
-    // Periodically verify sovereignty and update the master affirmation hash
-    // In production, this would be a high-clearance background job
+  private async initAffirmationLoop() {
+    try {
+      // Sync state from database on startup
+      const [state] = await db.select().from(governanceState).orderBy(desc(governanceState.updatedAt)).limit(1);
+      if (state) {
+        this.isShieldActive = state.isSealed;
+        logger.info(`[SovereignAffirmation] Sovereign Shield restored from persistence. State: ${this.isShieldActive ? 'SEALED' : 'UNLOCKED'}.`);
+      } else {
+        logger.info("[SovereignAffirmation] Sovereign Shield sentinel active. State: SEALED (Default).");
+      }
+    } catch (error) {
+      logger.error("[SovereignAffirmation] Failed to sync state from database. Falling back to in-memory sentinel.");
+    }
   }
 
   /**
@@ -63,8 +74,21 @@ class SovereignAffirmationService {
       { confidence: 1.0, logicBranch: "governance-lock" }
     );
 
-    this.isShieldActive = true;
-    return true;
+    try {
+      // Persist the seal to database
+      await db.insert(governanceState).values({
+        isSealed: true,
+        epoch: "April 9th Affirmation",
+        sealedAt: new Date(),
+        rootHash: this.getRootHash()
+      });
+      this.isShieldActive = true;
+      return true;
+    } catch (error) {
+      logger.error("[SovereignAffirmation] Failed to persist Master Seal to database:", error);
+      this.isShieldActive = true; // Still activate in-memory for safety
+      return true;
+    }
   }
 
   /**
@@ -122,10 +146,6 @@ class SovereignAffirmationService {
     return Math.min(100, chaosScore + isoScore + coherenceScore + 20); // Add base 20 for structural finality
   }
 
-  /**
-   * THE FINAL ACT: Execute the Sovereign Root Affirmation.
-   * This permanently seals the platform's governance layer.
-   */
   public async executeRootAffirmation(): Promise<{ 
     success: boolean; 
     score: number; 
@@ -146,7 +166,20 @@ class SovereignAffirmationService {
       { confidence: 1.0, logicBranch: "governance-lock" }
     );
 
-    this.isShieldActive = true;
+    try {
+      // Persist the Root Affirmation to database
+      await db.insert(governanceState).values({
+        isSealed: true,
+        rootHash: hash,
+        epoch: "2026-ROOT",
+        sealedAt: new Date()
+      });
+      this.isShieldActive = true;
+    } catch (error) {
+      logger.error("[SovereignAffirmation] Failed to persist Root Affirmation to database:", error);
+      this.isShieldActive = true;
+    }
+
     logger.info(`[SovereignAffirmation] ROOT AFFIRMED. Platform Integrity Score: ${score.toFixed(2)}%. Hash: ${hash}`);
 
     return {

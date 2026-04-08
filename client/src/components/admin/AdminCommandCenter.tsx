@@ -82,6 +82,7 @@ import { AdminJourneyCompact } from "@/components/admin/AdminArchetypeSelector";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 
@@ -356,28 +357,62 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
                   key={item.title}
                   href={item.url}
                   className={cn(
-                    "flex items-center gap-2 group transition-all",
-                    isActive ? "text-emerald-400" : "text-white/30 hover:text-white/50"
-                  )}
-                >
-                  <item.icon className={cn("h-3.5 w-3.5", isActive ? "text-emerald-400" : "text-white/20 group-hover:text-white/40")} />
-                  <span className="text-[11px] font-medium whitespace-nowrap uppercase tracking-tight">{item.title}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
+          </SidebarFooter>
+        </Sidebar>
 
-        <main id="main-content" className="flex-1 overflow-auto relative z-10 p-6 lg:p-8">
-          <AdminPageTracker />
-          <PageNavigation className="mb-6 opacity-60 hover:opacity-100 transition-opacity" />
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-            {children}
-          </div>
-        </main>
-      </div>
+        <div className="flex flex-col flex-1 overflow-hidden relative">
+          <header className="sticky top-0 z-40 bg-[hsl(var(--obsidian-deep))]/80 backdrop-blur-md border-b border-white/5 px-6 h-14 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-8 w-8 rounded-lg bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20 shadow-[0_0_8px_rgba(6,182,212,0.2)]">
+                <Command className="h-4 w-4 text-cyan-400" />
+              </div>
+              <div>
+                <h1 className="text-sm font-black tracking-tighter text-white uppercase italic">The Forge</h1>
+                <p className="text-[9px] font-mono opacity-40 uppercase tracking-[0.2em]">Sovereign Platform v2.6</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-white/[0.02] rounded-lg border border-white/5 mr-4">
+                 <div className="h-1.5 w-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.5)] animate-pulse" />
+                 <span className="text-[10px] font-mono opacity-60 uppercase tracking-widest">Logic Active</span>
+              </div>
+              <AdminContextualHelpButton />
+              <NotificationBell />
+            </div>
+          </header>
 
-      <ShareAccessDialog open={shareOpen} onOpenChange={setShareOpen} />
+          {/* Sub-item HUD (Refined Density) */}
+          {activeGroup && activeItems.length > 0 && (
+            <div className="flex items-center px-6 py-2.5 bg-black/10 border-b border-white/5 overflow-x-auto hide-scrollbar gap-8">
+              {activeItems.map((item) => {
+                const isActive = isItemActive(item.url);
+                return (
+                  <Link
+                    key={item.title}
+                    href={item.url}
+                    className={cn(
+                      "flex items-center gap-2.5 group transition-all",
+                      isActive ? "text-cyan-400" : "text-white/30 hover:text-white/50"
+                    )}
+                  >
+                    <item.icon className={cn("h-4 w-4 transition-colors", isActive ? "text-cyan-400" : "text-white/20 group-hover:text-white/40")} />
+                    <span className="text-[10px] font-black whitespace-nowrap uppercase tracking-[0.1em]">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
+          <main id="main-content" className="flex-1 overflow-auto relative z-10 p-6 lg:p-8">
+            <AdminPageTracker />
+            <PageNavigation className="mb-6 opacity-40 hover:opacity-100 transition-opacity" />
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
+              {children}
+            </div>
+          </main>
+        </div>
+      </SidebarProvider>
     </div>
   );
 }

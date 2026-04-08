@@ -3148,6 +3148,15 @@ export const platformStaff = pgTable("platform_staff", {
   createdById: varchar("created_by_id"), // Staff member who created this account
 });
 
+export const governanceState = pgTable("governance_state", {
+  id: serial("id").primaryKey(),
+  isSealed: boolean("is_sealed").notNull().default(false),
+  rootHash: text("root_hash"),
+  epoch: text("epoch").notNull(),
+  sealedAt: timestamp("sealed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 
 export const insertPlatformStaffSchema = createInsertSchema(platformStaff).omit({
   id: true,

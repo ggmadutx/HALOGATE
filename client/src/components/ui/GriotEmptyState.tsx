@@ -35,9 +35,13 @@ export function GriotEmptyState({
         
         {/* Reasoning Pulse Animation */}
         <div className="relative mb-6">
-          <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-2xl animate-pulse" />
-          <div className="relative w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.1)]">
-            <Bot className="w-8 h-8 text-emerald-500" />
+          <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl animate-pulse" />
+          <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.3)] group-hover:scale-110 transition-transform duration-500">
+            <img 
+              src="/images/griot-mascot.png" 
+              alt="Griot AI" 
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
 

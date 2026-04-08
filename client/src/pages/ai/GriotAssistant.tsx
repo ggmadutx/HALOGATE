@@ -315,11 +315,16 @@ export default function GriotAssistant() {
  <div className="flex-1 flex flex-col min-h-0"> <ScrollArea className="flex-1"> {isLoadingMessages && selectedConversationId ? (
  <div className="p-6 space-y-4"> <Skeleton className="h-16 w-3/4" /> <Skeleton className="h-16 w-2/3 ml-auto" /> <Skeleton className="h-16 w-3/4" /> </div> ) : showWelcome ? (
  <div className="flex flex-col items-center justify-center px-6 py-12" data-testid="welcome-screen"> <div
- className="rounded-full p-6 mb-6"
- style={{
- boxShadow: "0 0 40px hsl(166 100% 70% / 0.15), 0 0 80px hsl(166 100% 70% / 0.08)",
- background: "hsl(var(--primary) / 0.08)"}}
- > <GriotIcon className="w-12 h-12 text-primary" data-testid="icon-welcome-griot" /> </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Griot
+            className="rounded-2xl overflow-hidden mb-6 border border-emerald-500/20 shadow-[0_0_40px_rgba(16,185,129,0.3)] animate-in zoom-in duration-1000"
+            style={{ width: 100, height: 100 }}
+          >
+            <img 
+              src="/images/griot-mascot.png" 
+              alt="Griot AI" 
+              className="w-full h-full object-cover"
+              data-testid="icon-welcome-griot" 
+            />
+          </div> <h1 className="text-2xl font-bold mb-2" data-testid="text-welcome-title"> Griot
  </h1> <p className="text-muted-foreground text-center max-w-md mb-8" data-testid="text-welcome-subtitle">Your AI compliance guide for privacy and regulatory intelligence</p> <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full mb-8"> {COMPLIANCE_DOMAINS.map((domain, index) => (
  <div
  key={index}
@@ -342,7 +347,10 @@ export default function GriotAssistant() {
  }`}
  data-testid={`message-${message.id}`}
  > {message.role === "assistant" && (
- <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <GriotIcon className="h-4 w-4 text-primary" /> </div> )}
+                <div className="h-8 w-8 rounded-lg overflow-hidden border border-emerald-500/20 shadow-[0_0_8px_rgba(16,185,129,0.2)] shrink-0"> 
+                  <img src="/images/griot-mascot.png" alt="Griot" className="h-full w-full object-cover" /> 
+                </div> 
+              )}
  <div
  className={`max-w-[70%] rounded-md p-3 ${
  message.role === "user"
