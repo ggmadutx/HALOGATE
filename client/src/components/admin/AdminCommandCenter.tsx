@@ -283,43 +283,88 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   const activeItems = filteredIntentGroups.find((g) => g.id === activeGroup)?.items || [];
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-sans overflow-hidden">
+    <div className="flex min-h-screen bg-[#09090b] text-foreground font-sans overflow-hidden">
       <KeyboardShortcuts />
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
       <div className="flex flex-col flex-1 overflow-hidden relative">
-        <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-          <div className="flex h-14 items-center justify-between px-6">
-            <div className="flex items-center gap-3">
-              <Command className="h-4 w-4" />
-              <span className="font-semibold">Admin</span>
+        <header className="sticky top-0 z-50 bg-[#09090b]/80 backdrop-blur-md border-b border-white/5 px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-8 w-8 rounded bg-primary/20 flex items-center justify-center border border-primary/30">
+              <Command className="h-4 w-4 text-primary" />
             </div>
-            <div className="flex items-center gap-2">
-              <AdminContextualHelpButton />
-              <ThemeToggle />
-              <NotificationBell />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-8 w-8 p-0 rounded-full">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback>ADM</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>Admin</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild><Link href="/dashboard">Mission Control</Link></DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div>
+              <h1 className="text-sm font-semibold tracking-tight font-display">The Forge</h1>
+              <p className="text-[10px] font-mono opacity-40 uppercase tracking-widest">Sovereign Logic v2.6</p>
             </div>
           </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-white/5 rounded-md border border-white/5 mr-4">
+              <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+              <span className="text-[10px] font-mono opacity-60 uppercase">System Ready</span>
+            </div>
+            <AdminContextualHelpButton />
+            <ThemeToggle />
+            <NotificationBell />
+            <div className="h-8 w-px bg-white/10 mx-2" />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-white/5">
+                  <Avatar className="h-8 w-8 border border-white/10">
+                    <AvatarFallback className="text-[10px] bg-primary/20 text-primary">ADM</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 glass-spatial border-white/10">
+                <DropdownMenuLabel>Admin Control</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-white/10" />
+                <DropdownMenuItem asChild><Link href="/dashboard">Mission Control</Link></DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive">Term. Session</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
-        <main id="main-content" className="flex-1 overflow-auto p-6 lg:p-8">
+        <nav className="flex items-center px-6 py-2 border-b border-white/5 bg-[#09090b] gap-2 overflow-x-auto hide-scrollbar">
+          {filteredIntentGroups.map((group) => (
+            <button
+              key={group.id}
+              onClick={() => toggleGroup(group.id)}
+              className={cn(
+                "px-4 py-1.5 rounded-md text-[11px] font-medium uppercase tracking-wider transition-all whitespace-nowrap",
+                activeGroup === group.id ? "bg-primary/10 text-primary border border-primary/20" : "text-white/40 hover:text-white/60 hover:bg-white/5"
+              )}
+            >
+              {group.label}
+            </button>
+          ))}
+        </nav>
+        {activeGroup && activeItems.length > 0 && (
+          <div className="flex items-center px-6 py-2.5 bg-black/10 border-b border-white/5 overflow-x-auto hide-scrollbar gap-8">
+            {activeItems.map((item) => {
+              const isActive = isItemActive(item.url);
+              return (
+                <Link
+                  key={item.title}
+                  href={item.url}
+                  className={cn(
+                    "flex items-center gap-2.5 group transition-all",
+                    isActive ? "text-cyan-400" : "text-white/30 hover:text-white/50"
+                  )}
+                >
+                  <item.icon className={cn("h-4 w-4 transition-colors", isActive ? "text-cyan-400" : "text-white/20 group-hover:text-white/40")} />
+                  <span className="text-[10px] font-black whitespace-nowrap uppercase tracking-[0.1em]">{item.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+        <main id="main-content" className="flex-1 overflow-auto relative z-10 p-6 lg:p-8">
           <AdminPageTracker />
-          <PageNavigation className="mb-6" />
-          {children}
+          <PageNavigation className="mb-6 opacity-40 hover:opacity-100 transition-opacity" />
+          <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
+            {children}
+          </div>
         </main>
       </div>
     </div>
