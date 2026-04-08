@@ -298,7 +298,7 @@ export function PageNavigation({
               if (isFirst && showHome) return null;
               
               return (
-                <Fragment key={crumb.path}>
+                <div key={crumb.path} className="contents">
                   {index > 0 && !isFirst && <BreadcrumbSeparator />}
                   <BreadcrumbItem>
                     {isLast ? (
@@ -314,7 +314,7 @@ export function PageNavigation({
                         </Link></BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
-                </Fragment>
+                </div>
               );
             })}
           </BreadcrumbList>
