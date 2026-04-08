@@ -12,6 +12,7 @@ import {
   Settings,
   Star,
   Plus,
+} from "lucide-react";
 import { PortalSwitcher } from "./PortalSwitcher";
 import {
   Command,

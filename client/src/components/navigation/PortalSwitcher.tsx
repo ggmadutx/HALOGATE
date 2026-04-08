@@ -85,6 +85,9 @@ export function PortalSwitcher() {
               </div>
             </div>
             <ChevronRight className="h-4 w-4 text-white/20 group-hover:text-white/40 group-hover:translate-x-0.5 transition-all" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="right" align="start" className="w-64 glass-spatial border-white/10 ml-2">
           {roles.reseller && (
             <DropdownMenuItem asChild>
               <Link href="/partners/portal" className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 cursor-pointer">
