@@ -7,7 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks, LifeBuoy, Zap } from "lucide-react";
+import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { featureRegistry, type FeatureDomain } from "@/lib/featureRegistry";
 
@@ -142,10 +142,10 @@ const domainColors: Record<
     gradient: "from-blue-500/20 to-transparent",
   },
   ops_intel: {
-    bg: "bg-purple-500/5",
-    border: "border-purple-500/20",
-    text: "text-purple-500",
-    gradient: "from-purple-500/20 to-transparent",
+    bg: "bg-indigo-500/5",
+    border: "border-indigo-500/20",
+    text: "text-indigo-500",
+    gradient: "from-indigo-500/20 to-transparent",
   },
   audit_workspace: {
     bg: "bg-emerald-500/5",
@@ -302,7 +302,7 @@ export function MissionControlGrid() {
   const hasPriorityActions = priorityActions.length > 0;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-6">
       {isAffirmed && (
         <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-3 flex items-center justify-between mb-2 animate-in fade-in slide-in-from-top-4 duration-1000">
            <div className="flex items-center gap-3">
@@ -321,61 +321,39 @@ export function MissionControlGrid() {
            </Badge>
         </div>
       )}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1
-              className="text-2xl font-bold italic uppercase tracking-tighter flex items-center gap-3"
-              data-testid="text-capabilities-hub-title"
-            >
-              <Zap className="h-6 w-6 text-cyan-500" />
-              {isAffirmed ? "Sovereign Root Console" : "Capabilities Hub"}
-            </h1>
-            <p className="text-muted-foreground">
-              {featureRegistry.length} automated compliance tools available
-            </p>
-          </div>
+      {/* ── Page header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <h1
+            className="text-xl sm:text-2xl font-semibold tracking-tight"
+            data-testid="text-capabilities-hub-title"
+          >
+            {isAffirmed ? "Sovereign Root Console" : "Operations Hub"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {featureRegistry.length} compliance capabilities at your command
+          </p>
+        </div>
 
-          <div className="flex items-center gap-2" data-tour-step="view-toggle">
-            <ArchetypeSelectorDialog />
-            <ContextualHelpButton />
-            <DashboardPresetSelector />
-            <Tabs
-              value={viewMode}
-              onValueChange={(v) => setViewMode(v as "grid" | "expanded")}
-            >
-              <TabsList className="h-9">
-                <TabsTrigger
-                  value="grid"
-                  className="gap-1.5"
-                  data-testid="button-view-grid"
-                >
-                  <Grid3X3 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Grid</span></TabsTrigger>
-                <TabsTrigger
-                  value="expanded"
-                  className="gap-1.5"
-                  data-testid="button-view-expanded"
-                >
-                  <Layers className="h-4 w-4" />
-                  <span className="hidden sm:inline">Expanded</span></TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Tooltip>
-              <TooltipTrigger asChild><Button
-                  variant="outline"
-                  size="icon"
-                  className="h-9 w-9"
-                  onClick={() => setLocation("/support")}
-                  data-testid="button-header-help"
-                >
-                  <LifeBuoy className="h-4 w-4" />
-                  <span className="sr-only">Help & Support</span></Button></TooltipTrigger>
-              <TooltipContent>
-                <p>Help & Support</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
+        <div className="flex items-center gap-2" data-tour-step="view-toggle">
+          <ArchetypeSelectorDialog />
+          <DashboardPresetSelector />
+          <Tabs
+            value={viewMode}
+            onValueChange={(v) => setViewMode(v as "grid" | "expanded")}
+          >
+            <TabsList className="h-9">
+              <TabsTrigger value="grid" className="gap-1.5" data-testid="button-view-grid">
+                <Grid3X3 className="h-4 w-4" />
+                <span className="hidden sm:inline">Grid</span>
+              </TabsTrigger>
+              <TabsTrigger value="expanded" className="gap-1.5" data-testid="button-view-expanded">
+                <Layers className="h-4 w-4" />
+                <span className="hidden sm:inline">Expanded</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <ContextualHelpButton />
         </div>
       </div>
 
@@ -407,23 +385,38 @@ export function MissionControlGrid() {
         </>
       )}
 
-      <TodaysFocusWidget />
+      {/* ── Section: Today's Focus ── */}
+      <div>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Today's Focus
+        </p>
+        <TodaysFocusWidget />
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card data-testid="card-mission-control">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2 font-bold tracking-tight">
-              <Globe2 className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-              Mission Control — Bridge Picker
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <BridgePicker mode="portal" />
-          </CardContent>
-        </Card>
-
-        <ComplianceCalendar />
-        <MeshHealthWidget />
+      {/* ── Section: Corridor & Calendar ── */}
+      <div>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Corridor &amp; Calendar
+        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <Card data-testid="card-mission-control">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2 font-semibold">
+                <Globe2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                Bridge Picker
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BridgePicker mode="portal" />
+            </CardContent>
+          </Card>
+          <div className="lg:col-span-2">
+            <ComplianceCalendar />
+          </div>
+        </div>
+        <div className="mt-4">
+          <MeshHealthWidget />
+        </div>
       </div>
 
       {/* View-specific widgets — consolidated to 6 actionable views */}
@@ -489,82 +482,102 @@ export function MissionControlGrid() {
         )
       )}
 
-      <div data-tour-step="program-status">
-        <ProgramStatusWidget />
+      {/* ── Section: Program Status ── */}
+      <div>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Program Status
+        </p>
+        <div data-tour-step="program-status" className="space-y-4">
+          <ProgramStatusWidget />
+          {selectedArchetype && <JourneyProgressWidget />}
+        </div>
       </div>
 
-      {selectedArchetype && (
-        <JourneyProgressWidget />
-      )}
-
-      <div data-tour-step="favorites-section">
-        <RecentAndFavorites
-          favorites={favoriteFeatures}
-          recent={recentFeatures}
-          onToggleFavorite={toggleFavorite}
-        />
+      {/* ── Section: Your Features ── */}
+      <div>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Your Features
+        </p>
+        <div data-tour-step="favorites-section">
+          <RecentAndFavorites
+            favorites={favoriteFeatures}
+            recent={recentFeatures}
+            onToggleFavorite={toggleFavorite}
+          />
+        </div>
       </div>
 
-      <Collapsible open={showCoreCapabilities} onOpenChange={setShowCoreCapabilities}>
-        <CollapsibleTrigger asChild><Button
-            variant="outline"
-            className="w-full justify-between h-auto py-3 px-5"
-            data-testid="button-core-capabilities"
-          >
-            <span className="flex items-center gap-2 font-medium">
-              <Layers className="h-4 w-4" />
-              Core GRC Capabilities
-              <span className="text-xs text-muted-foreground font-normal">18 tools across 5 pillars</span>
-            </span>
-            <ChevronDown className={cn("h-4 w-4 transition-transform", showCoreCapabilities && "rotate-180")} />
-          </Button></CollapsibleTrigger>
-        <CollapsibleContent className="mt-3">
-          <div data-tour-step="core-capabilities">
-            <CoreCapabilities />
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+      {/* ── Section: Capabilities (collapsible) ── */}
+      <div className="space-y-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Capabilities
+        </p>
 
-      <Collapsible open={showDomainZones} onOpenChange={setShowDomainZones}>
-        <CollapsibleTrigger asChild><Button
-            variant="outline"
-            className="w-full justify-between h-auto py-3 px-5"
-            data-testid="button-browse-features"
-          >
-            <span className="flex items-center gap-2 font-medium">
-              <Grid3X3 className="h-4 w-4" />
-              Browse All Features
-              <span className="text-xs text-muted-foreground font-normal">
-                ({featureRegistry.length} capabilities across {domains.length} domains)
+        <Collapsible open={showCoreCapabilities} onOpenChange={setShowCoreCapabilities}>
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-between h-10 px-4 text-sm font-medium"
+              data-testid="button-core-capabilities"
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-muted-foreground" />
+                Core GRC Capabilities
+                <span className="text-xs text-muted-foreground font-normal">18 tools across 5 pillars</span>
               </span>
-            </span>
-            <ChevronDown className={cn("h-4 w-4 transition-transform", showDomainZones && "rotate-180")} />
-          </Button></CollapsibleTrigger>
-        <CollapsibleContent className="mt-3">
-          <div
-            className={cn(
-              "grid gap-4",
-              viewMode === "grid" ? "md:grid-cols-2" : "grid-cols-1"
-            )}
-          >
-            {domains.map((domain) => (
-              <DomainZoneItem
-                key={domain}
-                domain={domain}
-                viewMode={viewMode}
-                defaultExpandedDomain={defaultExpandedDomain}
-                expandedDomains={preferences.expandedDomains}
-                favorites={preferences.favorites}
-                pinnedFeatures={preferences.pinnedFeatures}
-                featureStats={featureStats}
-                onToggleExpand={toggleDomainExpansion}
-                onToggleFavorite={toggleFavorite}
-                onTogglePin={togglePin}
-              />
-            ))}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showCoreCapabilities && "rotate-180")} />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3">
+            <div data-tour-step="core-capabilities">
+              <CoreCapabilities />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+
+        <Collapsible open={showDomainZones} onOpenChange={setShowDomainZones}>
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="outline"
+              className="w-full justify-between h-10 px-4 text-sm font-medium"
+              data-testid="button-browse-features"
+            >
+              <span className="flex items-center gap-2">
+                <Grid3X3 className="h-4 w-4 text-muted-foreground" />
+                Browse All Features
+                <span className="text-xs text-muted-foreground font-normal">
+                  {featureRegistry.length} capabilities across {domains.length} domains
+                </span>
+              </span>
+              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showDomainZones && "rotate-180")} />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-3">
+            <div
+              className={cn(
+                "grid gap-4",
+                viewMode === "grid" ? "md:grid-cols-2" : "grid-cols-1"
+              )}
+            >
+              {domains.map((domain) => (
+                <DomainZoneItem
+                  key={domain}
+                  domain={domain}
+                  viewMode={viewMode}
+                  defaultExpandedDomain={defaultExpandedDomain}
+                  expandedDomains={preferences.expandedDomains}
+                  favorites={preferences.favorites}
+                  pinnedFeatures={preferences.pinnedFeatures}
+                  featureStats={featureStats}
+                  onToggleExpand={toggleDomainExpansion}
+                  onToggleFavorite={toggleFavorite}
+                  onTogglePin={togglePin}
+                />
+              ))}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      </div>
 
       <GuidedTour
         isActive={isTourActive}
