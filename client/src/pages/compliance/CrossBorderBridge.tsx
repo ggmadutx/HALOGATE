@@ -34,6 +34,7 @@ import { CrossBorderLifecycleCard } from "@/components/compliance/CrossBorderLif
 import { GapAnalysisDashboard } from "@/components/compliance/GapAnalysisDashboard";
 import { AuditorProofEngine } from "@/components/compliance/AuditorProofEngine";
 import { useBridge } from "@/hooks/useBridge";
+import { GriotContextPanel } from "@/components/compliance/GriotContextPanel";
 
 const VALID_TABS = ["control-mappings", "gap-analysis", "bridge-lifecycle", "audit-package"] as const;
 
@@ -129,7 +130,9 @@ export default function CrossBorderBridge() {
   }, [source, target, summary]);
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-cross-border-bridge">
+    <div className="p-6" data-testid="page-cross-border-bridge">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        <div className="lg:col-span-3 space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight" data-testid="title-cross-border-bridge">
@@ -430,7 +433,27 @@ export default function CrossBorderBridge() {
         <TabsContent value="audit-package" className="mt-4">
           <AuditorProofEngine />
         </TabsContent>
-      </Tabs>
+        </div>
+
+        {/* Contextual Griot Sidebar */}
+        <div className="lg:col-span-1 space-y-4 lg:sticky lg:top-6">
+          <GriotContextPanel source={source} target={target} />
+          
+          <Card className="bg-muted/30 border-dashed">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground">Corridor Resources</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="link" className="h-auto p-0 text-xs text-indigo-500 justify-start" asChild>
+                <a href="#">Official {target} Regulatory Portal</a>
+              </Button>
+              <Button variant="link" className="h-auto p-0 text-xs text-indigo-500 justify-start" asChild>
+                <a href="#">Legal Counsel Template: {source}→{target}</a>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

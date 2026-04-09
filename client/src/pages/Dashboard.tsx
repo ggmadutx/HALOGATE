@@ -66,6 +66,7 @@ import {
 } from "@/components/ui/tooltip";
 import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
+import { NeuralBriefingWidget } from "@/components/dashboard/NeuralBriefingWidget";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1120,6 +1121,15 @@ export default function Dashboard() {
       </div>
 
       <MicaDeadlineBanner />
+
+      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "100ms" }}>
+        <div className="lg:col-span-3">
+          <NeuralBriefingWidget />
+        </div>
+        <div className="lg:col-span-2">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+        </div>
+      </div>
 
       {shouldShowMilestoneNudge && (
         <MilestoneNudge

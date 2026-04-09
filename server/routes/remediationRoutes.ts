@@ -86,6 +86,49 @@ export function registerRemediationRoutes(app: Express): void {
   );
 
   /**
+   * POST /api/remediation-plans/:id/complete
+   * Mark a plan as completed
+   */
+  app.post(
+    "/api/remediation-plans/:id/complete",
+    isAuthenticated,
+    requireRole(...WRITE_ROLES),
+    async (req: Request, res: Response) => {
+      try {
+        const orgProfileId = (req as any).user?.orgProfileId;
+        const planId = req.params.id;
+
+        const [plan] = await db.select()
+          .from(remediationPlans)
+          .where(and(
+            eq(remediationPlans.id, planId),
+            eq(remediationPlans.orgProfileId, orgProfileId)
+          ))
+          .limit(1);
+
+        if (!plan) return res.status(404).json({ error: "Plan not found" });
+
+        await db.update(remediationPlans)
+          .set({ status: "completed", updatedAt: new Date() })
+          .where(eq(remediationPlans.id, planId));
+
+        // Emit Completion Event
+        await crossPortalEventService.publishEvent("agent.remediation.completed", {
+          orgProfileId,
+          planId: plan.id,
+          title: plan.title,
+          sourceControl: plan.sourceControlId
+        }, { sourceUserId: (req as any).user.id });
+
+        res.json({ success: true, status: "completed" });
+      } catch (error) {
+        logger.error("[RemediationRoutes] Complete plan failed:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  );
+
+  /**
    * GET /api/remediation-tasks
    * Fetch tactical tasks for active plans
    */

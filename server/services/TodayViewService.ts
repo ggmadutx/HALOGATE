@@ -208,7 +208,7 @@ export class TodayViewService {
           description: e.actionTaken,
           capturedAt: e.executedAt
         })),
-        briefing: await neuralBriefingService.getLatestBriefing(Number(orgProfileId))
+        briefing: await neuralBriefingService.getLatestBriefing(orgProfileId)
       };
     } catch (error: any) {
       logger.error(`[TodayViewService] Telemetry aggregation failed: ${error.message}`);

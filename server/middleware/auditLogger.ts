@@ -85,7 +85,7 @@ export function auditLoggerMiddleware() {
             : undefined;
 
         AuditLogService.log({
-          orgProfileId: orgProfileId != null ? Number(orgProfileId) : undefined,
+          orgProfileId: orgProfileId != null ? String(orgProfileId) : undefined,
           userId,
           userName,
           action,

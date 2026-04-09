@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { auditLogs } from "@shared/schema";
+import crypto from "node:crypto";
 import { logger } from "../logger";
 
 export type AgentRole = "METADATA_ONLY" | "READ_WRITE" | "AUDIT_ONLY" | "SECURITY_ADMIN";
@@ -105,7 +106,7 @@ class SecOpsAgent {
    * Signs a security approval artifact
    */
   public async signApproval(action: string, metadata: any): Promise<string> {
-    const signature = `SIG_SECOPS_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const signature = `SIG_SECOPS_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
     
     await db.insert(auditLogs).values({
       action: "SECOPS_APPROVAL",

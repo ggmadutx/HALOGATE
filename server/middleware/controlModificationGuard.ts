@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import { pendingControlChanges } from "@shared/schema/enterprise-compliance";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
+import { logger } from "../logger";
 
 /**
  * ControlModificationGuard (CMG)
@@ -69,8 +70,8 @@ export const controlModificationGuard = async (req: Request, res: Response, next
       stagedChangeId: pendingChange.id,
       releaseTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     });
-  } catch (error) {
-    console.error("[ControlModificationGuard] Failed to stage change:", error);
+  } catch (error: any) {
+    logger.error(`[ControlModificationGuard] Failed to stage change: ${error.message}`);
     // Fail closed: If we can't stage it, we can't allow it during burn-in
     return res.status(500).json({ 
       error: "Governance System Error", 

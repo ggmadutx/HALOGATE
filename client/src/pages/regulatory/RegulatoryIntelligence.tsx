@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { format, formatDistanceToNow } from "date-fns";
+import { VaultQuerySection } from "@/components/regulatory/VaultQuerySection";
 
 // ── Types for the curated regulatory change feed ──────────────────────────────
 

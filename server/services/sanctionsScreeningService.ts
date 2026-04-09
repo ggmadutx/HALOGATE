@@ -63,7 +63,7 @@ export class SanctionsScreeningService {
     try {
       await db.execute(sql`
         INSERT INTO audit_logs (id, org_profile_id, action, resource_type, resource_id, details, created_at)
-        VALUES (${id}, ${parseInt(orgProfileId)}, 'sanctions_screening', 'wallet_address', ${address.substring(0, 20)}, 
+        VALUES (${id}, ${orgProfileId}, 'sanctions_screening', 'wallet_address', ${address.substring(0, 20)}, 
         ${JSON.stringify({provider, result: result.actionTaken, riskScore: result.riskScore, entityIdentifier: address, matchFound: false})}::jsonb, NOW())
         ON CONFLICT DO NOTHING
       `);
@@ -91,7 +91,7 @@ export class SanctionsScreeningService {
     try {
       await db.execute(sql`
         INSERT INTO audit_logs (id, org_profile_id, action, resource_type, resource_id, details, created_at)
-        VALUES (${id}, ${parseInt(orgProfileId)}, 'sanctions_screening', ${entityType}, ${name.substring(0, 20)}, 
+        VALUES (${id}, ${orgProfileId}, 'sanctions_screening', ${entityType}, ${name.substring(0, 20)}, 
         ${JSON.stringify({provider: 'internal', result: result.actionTaken, riskScore: result.riskScore, entityIdentifier: name, matchFound: false})}::jsonb, NOW())
         ON CONFLICT DO NOTHING
       `);
@@ -107,7 +107,7 @@ export class SanctionsScreeningService {
       const rows = await db.execute(sql`
         SELECT id, resource_type, resource_id, details, created_at
         FROM audit_logs
-        WHERE action = 'sanctions_screening' AND org_profile_id = ${parseInt(orgProfileId)}
+        WHERE action = 'sanctions_screening' AND org_profile_id = ${orgProfileId}
         ORDER BY created_at DESC
         LIMIT 100
       `);
@@ -147,7 +147,7 @@ export class SanctionsScreeningService {
           COUNT(*) FILTER (WHERE (details->>'matchFound')::boolean = false OR details->>'matchFound' IS NULL) as cleared,
           MAX(created_at) as last_screening
         FROM audit_logs
-        WHERE action = 'sanctions_screening' AND org_profile_id = ${parseInt(orgProfileId)}
+        WHERE action = 'sanctions_screening' AND org_profile_id = ${orgProfileId}
       `);
       const row = (countResult.rows || [])[0] as any;
       return {

@@ -23,7 +23,7 @@ export const evidenceCollectionRegistry: Record<string, CollectionLogic> = {
       .from(auditLogs)
       .where(
         and(
-          eq(auditLogs.orgProfileId, parseInt(orgProfileId)),
+          eq(auditLogs.orgProfileId, orgProfileId),
           eq(auditLogs.action, "CONSENT_WITHDRAWN")
         )
       )

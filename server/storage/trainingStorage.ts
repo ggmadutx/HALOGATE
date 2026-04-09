@@ -196,7 +196,7 @@ export async function createQuizAttempt(attempt: InsertTrainingQuizAttempt): Pro
 export async function getPhishingSimulations(orgProfileId?: string): Promise<PhishingSimulation[]> {
   if (orgProfileId) {
     return db.select().from(phishingSimulations)
-      .where(eq(phishingSimulations.orgProfileId, parseInt(orgProfileId)))
+      .where(eq(phishingSimulations.orgProfileId, orgProfileId))
       .orderBy(desc(phishingSimulations.createdAt));
   }
 

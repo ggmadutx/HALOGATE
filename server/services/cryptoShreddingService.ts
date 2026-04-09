@@ -133,15 +133,15 @@ class CryptoShreddingService {
     const id = nanoid(12);
     const firstNames = ["Alice", "Bob", "Charlie", "Diana", "Edward", "Fiona", "George", "Hannah"];
     const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis"];
-    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
-    const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+    const firstName = firstNames[crypto.randomInt(0, firstNames.length)];
+    const lastName = lastNames[crypto.randomInt(0, lastNames.length)];
     
     return {
       id,
       name: `${firstName} ${lastName}`,
       email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
-      ssn: `***-**-${Math.floor(1000 + Math.random() * 9000)}`,
-      dateOfBirth: `${1970 + Math.floor(Math.random() * 30)}-${String(1 + Math.floor(Math.random() * 12)).padStart(2, "0")}-${String(1 + Math.floor(Math.random() * 28)).padStart(2, "0")}`,
+      ssn: `***-**-${crypto.randomInt(1000, 10000)}`,
+      dateOfBirth: `${1970 + crypto.randomInt(0, 31)}-${String(crypto.randomInt(1, 13)).padStart(2, "0")}-${String(crypto.randomInt(1, 29)).padStart(2, "0")}`,
       walletAddress: this.generateWalletAddress(),
     };
   }

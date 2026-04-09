@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { logger } from "../logger";
 
 /**
@@ -70,7 +71,7 @@ class ModelArmorService {
       return this.tokenMap.get(value)!;
     }
 
-    const token = `[${type}_${Math.random().toString(36).substr(2, 6)}]`;
+    const token = `[${type}_${crypto.randomBytes(3).toString('hex')}]`;
     this.tokenMap.set(value, token);
     this.reverseTokenMap.set(token, value);
     return token;
