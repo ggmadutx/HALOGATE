@@ -75,7 +75,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3" data-testid="header-logo-home">
             <GriotLogo className="w-9 h-9" />
-            <span className="text-xl font-semibold tracking-tight">Griot</span>
+            <span className="text-xl font-semibold tracking-tight">Halogate</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-8">
@@ -222,7 +222,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
               <div className="col-span-2 md:col-span-1">
                 <div className="flex items-center gap-3 mb-4">
                   <GriotLogo className="w-8 h-8" />
-                  <span className="text-lg font-semibold">Griot</span>
+                  <span className="text-lg font-semibold">Halogate</span>
                 </div>
                 <p className="text-gray-600 dark:text-gray-500 text-sm">
                   Enterprise blockchain compliance infrastructure.
