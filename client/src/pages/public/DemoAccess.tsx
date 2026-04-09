@@ -77,7 +77,7 @@ export default function DemoAccess() {
  localStorage.removeItem("halogate_demo_welcomed");
  localStorage.setItem("halogate_demo_token", token);
  queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
- window.location.href = "/mission-control";
+ window.location.href = "/dashboard";
  } catch (err: any) {
  setErrorMessage(err.message);
  setStatus("error");

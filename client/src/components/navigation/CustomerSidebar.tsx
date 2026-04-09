@@ -29,7 +29,6 @@ import {
   Scale,
   ArrowLeftRight,
   ListTodo,
-  Compass,
 } from "lucide-react";
 import {
   Sidebar,
@@ -78,9 +77,7 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Today", href: "/dashboard", icon: LayoutDashboard },
-  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/action-items", icon: Shield },
   { id: "action-items", title: "Action Items", href: "/action-items", icon: ListTodo },
-  { id: "operations-center", title: "Operations Center", href: "/mission-control", icon: Compass },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
@@ -101,9 +98,9 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "data-discovery", title: "Data Discovery", href: "/sovereign/data-discovery", icon: Database },
       { id: "dsar-management", title: "DSAR Management", href: "/sovereign/dsar", icon: Zap, description: "Data Subject Access Requests — handle in 30d" },
-      { id: "consent-hub", title: "Consent Hub", href: "/consent-hub", icon: CheckCircle },
+      { id: "consent-hub", title: "Consent Hub", href: "/sovereign/consent", icon: CheckCircle },
       { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new data processing" },
-      { id: "ropa-generator", title: "RoPA Generator", href: "/ropa-generator", icon: BookOpen, description: "Records of Processing Activities (Art. 30 GDPR)" },
+      { id: "ropa-generator", title: "RoPA Generator", href: "/sovereign/inventory", icon: BookOpen, description: "Records of Processing Activities (Art. 30 GDPR)" },
       { id: "complaint-tracking", title: "Complaint Tracking", href: "/complaint-tracking", icon: Scale },
     ],
   },
@@ -156,7 +153,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const orgName = orgProfile?.company_name || "Organization";
 
   const isActive = (href: string) => {
-    if (href === "/dashboard") return location === "/dashboard" || location === "/" || location === "/mission-control";
+    if (href === "/dashboard") return location === "/dashboard" || location === "/";
     return location === href || location.startsWith(href.split("?")[0]);
   };
 

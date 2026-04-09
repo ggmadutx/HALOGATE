@@ -14,8 +14,11 @@ const NotFound = lazy(() => import("@/pages/not-found"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const FeatureHub = lazy(() => import("@/pages/navigation/FeatureHub"));
 const AuditorDashboard = lazy(() => import("@/pages/AuditorDashboard"));
-const MissionControlGrid = lazy(() => import("@/components/dashboard/MissionControlGrid").then(mod => ({ default: mod.MissionControlGrid })));
 const ClientOnboardingWizard = lazy(() => import("@/pages/onboarding/ClientOnboarding"));
+
+// --- PRIVACY STANDALONE PAGES ---
+const PrivacyAssessmentSuite = lazy(() => import("@/pages/privacy/PrivacyAssessmentSuite"));
+const PrivacyComplaintTracking = lazy(() => import("@/pages/privacy/PrivacyComplaintTracking"));
 
 // --- HIGH-IMPACT STANDALONE MODULES ---
 const Policies = lazy(() => import("@/pages/compliance/Policies"));
@@ -58,7 +61,7 @@ export const authenticatedRoutes: RouteConfig[] = [
 
   // --- 2. GLOBAL NAVIGATION & CONTROL ---
   { path: "/dashboard", component: Dashboard, category: "authenticated", requiresAuth: true },
-  { path: "/mission-control", component: MissionControlGrid, category: "authenticated", requiresAuth: true },
+  { path: "/mission-control", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/dashboard" },
   { path: "/features", component: FeatureHub, category: "authenticated", requiresAuth: true },
   { path: "/features/:domainId", component: FeatureHub, category: "authenticated", requiresAuth: true },
   { path: "/onboarding", component: ClientOnboardingWizard, category: "authenticated", requiresAuth: true },
@@ -79,6 +82,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
   { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
   { path: "/rcsa", component: RCSAPage, category: "authenticated", requiresAuth: true },
+  { path: "/privacy-assessments", component: PrivacyAssessmentSuite, category: "authenticated", requiresAuth: true },
+  { path: "/complaint-tracking", component: PrivacyComplaintTracking, category: "authenticated", requiresAuth: true },
 
   // --- 4. STANDALONE WEB3 PAGES ---
   { path: "/travel-rule", component: TravelRuleGateway, category: "authenticated", requiresAuth: true },

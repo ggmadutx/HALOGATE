@@ -522,7 +522,7 @@ export default function ClientOnboarding() {
 
  if (showCelebration) {
  return (
- <div className="flex items-center justify-center h-full p-8"> <Card className="max-w-lg w-full"> <CardHeader className="text-center"> <div className="flex justify-center mb-4"> <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-bounce"> <PartyPopper className="w-10 h-10 text-emerald-600 dark:text-emerald-400" /> </div> </div> <CardTitle className="text-2xl">Onboarding Complete!</CardTitle> <CardDescription className="text-base mt-2">Congratulations! Your organization is fully set</CardDescription> </CardHeader> <CardContent className="flex justify-center gap-3 flex-wrap"> <Link href="/mission-control"> <Button data-testid="link-go-to-dashboard"> Go to Dashboard
+ <div className="flex items-center justify-center h-full p-8"> <Card className="max-w-lg w-full"> <CardHeader className="text-center"> <div className="flex justify-center mb-4"> <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-bounce"> <PartyPopper className="w-10 h-10 text-emerald-600 dark:text-emerald-400" /> </div> </div> <CardTitle className="text-2xl">Onboarding Complete!</CardTitle> <CardDescription className="text-base mt-2">Congratulations! Your organization is fully set</CardDescription> </CardHeader> <CardContent className="flex justify-center gap-3 flex-wrap"> <Link href="/dashboard"> <Button data-testid="link-go-to-dashboard"> Go to Dashboard
  <ArrowRight className="w-4 h-4 ml-2" /> </Button> </Link> </CardContent> </Card> </div> );
  }
 
