@@ -139,6 +139,26 @@ class BurnInTelemetryService {
       }
     };
   }
+  /**
+   * Get recent logic traces for the Burn-In HUD
+   */
+  public async getLogicTraces(limit: number = 10) {
+    return await db.select()
+      .from(burnInTelemetry)
+      .where(eq(burnInTelemetry.type, 'logic_trace'))
+      .orderBy(sql`${burnInTelemetry.timestamp} DESC`)
+      .limit(limit);
+  }
+
+  /**
+   * Get all recent telemetry events
+   */
+  public async getRecentEvents(limit: number = 50) {
+    return await db.select()
+      .from(burnInTelemetry)
+      .orderBy(sql`${burnInTelemetry.timestamp} DESC`)
+      .limit(limit);
+  }
 }
 
 export const burnInTelemetryService = new BurnInTelemetryService();

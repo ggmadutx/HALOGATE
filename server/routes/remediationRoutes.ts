@@ -3,8 +3,7 @@ import { Request, Response, Express } from "express";
 import { db } from "../db";
 import { 
   remediationPlans, 
-  remediationTasks, 
-  complianceControls 
+  remediationTasks 
 } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { isAuthenticated, requireRole } from "./shared/middleware";

@@ -11,8 +11,8 @@ import { orgProfiles } from "./enterprise-org";
  */
 export const agentEvents = pgTable("agent_events", {
   id: serial("id").primaryKey(),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  agentId: text("agent_id").notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
+  agentId: text("agent_id").notNull(), // e.g., "horizon_scanner", "risk_engine"
   topic: text("topic").notNull(),
   payload: jsonb("payload").notNull(),
   correlationId: text("correlation_id"),
@@ -28,8 +28,8 @@ export const agentEvents = pgTable("agent_events", {
  */
 export const neuralBriefings = pgTable("neural_briefings", {
   id: serial("id").primaryKey(),
-  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  briefingType: text("briefing_type").notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
+  briefingType: text("briefing_type").notNull(), // "daily", "alert_synthesis"
   headline: text("headline").notNull(),
   narrative: text("narrative").notNull(),
   priority: text("priority").notNull().default("medium"),

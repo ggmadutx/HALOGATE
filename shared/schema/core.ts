@@ -1294,6 +1294,7 @@ export const aiServiceTypeEnum = pgEnum("ai_service_type", [
   "gap_analysis",           // Policy gap detection and remediation
   "evidence_generation",    // Auto-generated evidence content
   "risk_prediction",        // Predictive risk analysis
+  "policy_suggestion",       // New: AI-powered policy improvement suggestions
 ]);
 
 export const aiContentTypeEnum = pgEnum("ai_content_type", [
@@ -2029,39 +2030,37 @@ export const isolationCheckTypeEnum = pgEnum("isolation_check_type", [
 
 export const eventTopicEnum = pgEnum("event_topic", [
   // Organization lifecycle events
-  "org.created",
-  "org.updated",
-  "org.provisioned",
-  "org.suspended",
-  "org.deleted",
+  "org.created", "org.updated", "org.provisioned", "org.suspended", "org.deleted",
   // Partner/reseller events
-  "partner.registered",
-  "partner.tier_changed",
-  "partner.suspended",
-  "submission.created",
-  "submission.approved",
-  "submission.rejected",
-  "submission.provisioned",
+  "partner.registered", "partner.tier_changed", "partner.suspended",
+  "submission.created", "submission.approved", "submission.rejected", "submission.provisioned",
   // Escalation events
-  "escalation.created",
-  "escalation.assigned",
-  "escalation.escalated",
-  "escalation.resolved",
+  "escalation.created", "escalation.assigned", "escalation.escalated", "escalation.resolved",
+  // Ticketing and Customer Support
+  "ticket.created", "ticket.updated", "ticket.escalated", "ticket.resolved", "ticket.comment_added",
+  // Customer activity and risk
+  "customer.activity", "customer.churn_risk_changed", "customer.alert_triggered",
   // Lifecycle stage events
-  "lifecycle.stage_changed",
-  "lifecycle.task_completed",
-  "lifecycle.checkpoint_reached",
+  "lifecycle.stage_changed", "lifecycle.task_completed", "lifecycle.checkpoint_reached",
   // Trust center events
-  "trustcenter.published",
-  "trustcenter.updated",
+  "trustcenter.published", "trustcenter.updated",
   // Notification events
-  "notification.created",
-  "notification.read",
-  // Agent and Compliance events
-  "agent.risk.gap_detected",
-  "agent.remediation.plan_ready",
-  "agent.remediation.activated",
-  "agent.remediation.completed",
+  "notification.created", "notification.read",
+  // Compliance & Data Privacy
+  "compliance.cross_border_signal", "compliance.global_state_reflected",
+  "pii.breach_detected", "dsar.report_generated",
+  // Remediation lifecycle
+  "remediation.plan_activated", "remediation.task_completed",
+  // Evidence harvesting
+  "evidence.harvested", "evidence.collected", "evidence.uploaded",
+  // Monitoring & Intelligence
+  "regulatory.alert_published", "sentinel.impact_detected", "predictive.impact_calculation",
+  "security.penetration_audit_result", "prospect.compliance_forecast",
+  "incident.security_alert", "reseller.tenant_status_red", "governance.incident_escalated",
+  // Agent-driven events
+  "agent.horizon.regulation_detected", "agent.risk.gap_detected",
+  "agent.remediation.plan_ready", "agent.remediation.activated", "agent.remediation.completed",
+  "agent.briefing.generated", "agent.sentinel.drift_detected"
 ]);
 
 export const eventStatusEnum = pgEnum("event_status", [

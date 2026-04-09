@@ -43,7 +43,7 @@ class ForensicLedgerService {
 
     const enrichedDecision = {
       ...decision,
-      _forensic: {
+      forensics: {
         confidence: metadata.confidence ?? 1.0,
         logicBranch: metadata.logicBranch ?? "main",
         recovered: false
@@ -203,7 +203,7 @@ class ForensicLedgerService {
       .from(auditLogs)
       .where(
         and(
-          eq(auditLogs.action, "AGENT_DECISION"),
+          sql`${auditLogs.action} LIKE 'AGENT_DECISION:%'`,
           sql`${auditLogs.createdAt} > NOW() - INTERVAL '24 hours'`
         )
       )

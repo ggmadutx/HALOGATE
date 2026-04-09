@@ -103,7 +103,6 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "data-discovery", title: "Data Discovery", href: "/sovereign/data-discovery", icon: Database },
       { id: "dsar-management", title: "DSAR Management", href: "/sovereign/dsar", icon: Zap, description: "Data Subject Access Requests — handle in 30d" },
       { id: "consent-hub", title: "Consent Hub", href: "/consent-hub", icon: CheckCircle },
-      { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
       { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new data processing" },
       { id: "ropa-generator", title: "RoPA Generator", href: "/ropa-generator", icon: BookOpen, description: "Records of Processing Activities (Art. 30 GDPR)" },
       { id: "complaint-tracking", title: "Complaint Tracking", href: "/complaint-tracking", icon: Scale },

@@ -110,6 +110,22 @@ router.get("/verify-manifest/:hash", isAuthenticated, async (req, res) => {
 });
 
 /**
+ * GET /api/compliance/generate-certificate
+ * Returns the PDF certificate for the Sovereign Root Affirmation.
+ */
+router.get("/generate-certificate", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+  try {
+    const pdfBuffer = await sovereignAffirmationService.generateSovereignCertificate();
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", "attachment; filename=Sovereign_Root_Affirmation.pdf");
+    res.send(pdfBuffer);
+  } catch (error: any) {
+    logger.error("[ComplianceRoute] Failed to generate certificate", { error: error.message });
+    res.status(500).json({ error: "Certificate generation failed" });
+  }
+});
+
+/**
  * GET /api/compliance/ledger-integrity
  * Performs a full-chain integrity check on the Forensic Ledger.
  */

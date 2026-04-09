@@ -49,12 +49,12 @@ async function cleanupTestData() {
   // 1. Delete access review certifications first (depends on users)
   await db.delete(accessReviewCertifications).where(eq(accessReviewCertifications.userId, TEST_USER_ID));
   // 2. Delete generation history (depends on feedback, templates, and users)
-  await db.delete(aiGenerationHistory).where(eq(aiGenerationHistory.userId, TEST_USER_ID));
+  await db.delete(aiGenerationHistory).where(eq(aiGenerationHistory.orgProfileId, TEST_ORG_ID));
   // 3. Delete feedback (depends on users)
-  await db.delete(aiContentFeedback).where(eq(aiContentFeedback.userId, TEST_USER_ID));
+  await db.delete(aiContentFeedback).where(eq(aiContentFeedback.orgProfileId, TEST_ORG_ID));
   // 4. Delete test templates (cascade deletes prompt variables automatically)
-  await db.delete(aiPromptTemplates).where(eq(aiPromptTemplates.templateName, "policy_suggestion"));
-  // 5. Clean up test data (users and orgs) - now safe
+  await db.delete(aiPromptTemplates).where(sql`${aiPromptTemplates.version} IN ('1.0.0', '1.1.0', '2.0.0')`);
+  // 5. Clean up test data (users and orgs)
   await db.delete(users).where(eq(users.id, TEST_USER_ID));
   await db.delete(orgProfiles).where(eq(orgProfiles.id, TEST_ORG_ID));
 }

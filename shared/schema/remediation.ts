@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, jsonb, decimal, integer, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, jsonb, decimal, integer, uuid, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -10,7 +10,7 @@ import { z } from "zod";
  */
 export const remediationPlans = pgTable("remediation_plans", {
   id: uuid("id").primaryKey().defaultRandom(),
-  orgProfileId: text("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   sourceFramework: text("source_framework").notNull(),
   sourceControlId: text("source_control_id").notNull(),
   
@@ -51,7 +51,7 @@ export type RemediationPlan = z.infer<typeof selectRemediationPlanSchema>;
 export const remediationTasks = pgTable("remediation_tasks", {
   id: uuid("id").primaryKey().defaultRandom(),
   remediationPlanId: uuid("remediation_plan_id").notNull().references(() => remediationPlans.id),
-  orgProfileId: text("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   
   stepNumber: text("step_number").notNull(), // e.g. "1.1"
   action: text("action").notNull(),

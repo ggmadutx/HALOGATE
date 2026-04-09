@@ -1,6 +1,6 @@
 import { db } from "../db";
-import { orgProfiles } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { orgProfiles, remediationPlans } from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
 import { agentLLMService } from "./agentLLMService";
 import { logger } from "../logger";
 
@@ -22,21 +22,43 @@ export interface GriotAdvice {
  */
 class GriotAdvisorService {
   /**
-   * Generates module-specific advice based on org context
+   * Generates module-specific advice based on org context and active remediation plans
    */
   public async getModuleAdvice(orgProfileId: string, module: string): Promise<GriotAdvice> {
     try {
-      const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, Number(orgProfileId)));
+      const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId));
       const region = profile?.regionScope || "GLOBAL";
       
-      // Default advice map based on module and region
+      // Attempt to pull from real remediation gaps first
+      const [remediation] = await db.select()
+        .from(remediationPlans)
+        .where(and(
+          eq(remediationPlans.orgProfileId, orgProfileId),
+          eq(remediationPlans.status, "draft")
+        ))
+        .orderBy(desc(remediationPlans.priorityScore))
+        .limit(1);
+
+      if (remediation) {
+        return {
+          id: `GAV-${remediation.id.substring(0, 8)}`,
+          module,
+          title: `Griot's Action Item: ${remediation.title}`,
+          advice: `The Griot identifies a critical ${remediation.riskRating} gap in ${remediation.sourceFramework}. ${remediation.description}`,
+          priority: (remediation.riskRating as any) || "medium",
+          steps: (remediation.implementationSteps as string[]) || [],
+          ctaHref: "/audit/remediation"
+        };
+      }
+
+      // Default contextual advice map
       const adviceMap: Record<string, any> = {
         "dashboard": {
-          title: "Griot's Morning Brief: Sovereign Readiness",
+          title: "Sovereign Readiness: Global Corridor Hub",
           advice: `Based on your ${region} footprint, the Griot recommends activating the US-Africa-EU Corridor bridge to harmonize DPA/NDPA requirements.`,
           priority: "high",
           steps: ["Complete Data Inventory", "Link Regional DPA", "Verify Anchor Blocks"],
-          ctaHref: "/cross-border-bridge"
+          ctaHref: "/sovereign/inventory"
         },
         "risk": {
           title: "Predictive Risk Intelligence",
@@ -46,7 +68,7 @@ class GriotAdvisorService {
           ctaHref: "/rcsa"
         },
         "audit": {
-          title: "Audit Drill: Forensic Hardening",
+          title: "Forensic Hardening: Evidence Anchoring",
           advice: "MiCA compliance requires quarterly evidence anchoring. No active audit blocks detected for current period.",
           priority: "critical",
           steps: ["Initiate Evidence Collection", "Run Model Armor Drill", "Sign Affirmation Log"],
@@ -55,15 +77,15 @@ class GriotAdvisorService {
       };
 
       const base = adviceMap[module] || adviceMap["dashboard"];
+      const stableId = Buffer.from(`${orgProfileId}-${module}`).toString('hex').substring(0, 8);
       
       return {
-        id: `GAV-${Math.random().toString(36).substring(7)}`,
+        id: `GAV-${stableId}`,
         module,
         ...base
       };
     } catch (err) {
       logger.error(`[GriotAdvisor] Failed to fetch advice for ${module}`, err);
-      // Clean fallback
       return {
         id: "GAV-FALLBACK",
         module,

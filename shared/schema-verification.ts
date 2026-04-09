@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const merkleTrees = pgTable("merkle_trees", {
   id: serial("id").primaryKey(),
-  orgId: varchar("org_id", { length: 255 }),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   anchorId: integer("anchor_id"),
   treeType: varchar("tree_type", { length: 64 }).notNull(),
   merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
@@ -44,7 +44,7 @@ export const anchoringCertificates = pgTable("anchoring_certificates", {
   certificateId: varchar("certificate_id", { length: 128 }).notNull().unique(),
   treeId: integer("tree_id").notNull(),
   proofId: integer("proof_id").notNull(),
-  orgId: varchar("org_id", { length: 255 }),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   documentHash: varchar("document_hash", { length: 128 }).notNull(),
   documentTitle: varchar("document_title", { length: 512 }),
   merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
@@ -71,7 +71,7 @@ export type AnchoringCertificate = typeof anchoringCertificates.$inferSelect;
 
 export const bitcoinAnchors = pgTable("bitcoin_anchors", {
   id: serial("id").primaryKey(),
-  orgId: varchar("org_id", { length: 255 }),
+  orgProfileId: varchar("org_profile_id", { length: 255 }),
   anchorType: varchar("anchor_type", { length: 32 }).notNull().default("meta_root"),
   merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
   metaMerkleRoot: varchar("meta_merkle_root", { length: 128 }),
@@ -98,7 +98,7 @@ export type BitcoinAnchor = typeof bitcoinAnchors.$inferSelect;
 
 export const evidenceVerificationPackages = pgTable("evidence_verification_packages", {
   id: serial("id").primaryKey(),
-  orgId: varchar("org_id", { length: 255 }).notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   certificateId: varchar("certificate_id", { length: 128 }).notNull().unique(),
   documentHash: varchar("document_hash", { length: 128 }).notNull(),
   documentTitle: varchar("document_title", { length: 512 }),

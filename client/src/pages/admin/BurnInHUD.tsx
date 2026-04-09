@@ -84,11 +84,7 @@ export default function BurnInHUD() {
 
   const downloadCertificateMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/compliance-enforcement/generate-certificate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ format: "pdf" })
-      });
+      const res = await fetch("/api/compliance-enforcement/generate-certificate");
       if (!res.ok) throw new Error("Certificate generation failed");
       return res.blob();
     },
@@ -266,8 +262,16 @@ export default function BurnInHUD() {
                                      <span className="text-[10px] text-muted-foreground font-mono">{block.timestamp ? format(new Date(block.timestamp), "HH:mm:ss") : "00:00:00"}</span>
                                   </div>
                                   <p className="text-[11px] text-muted-foreground mb-2 line-clamp-2 leading-relaxed">
-                                     {block.action || "Verification Pulse"}: Verified structural integrity of {block.details?.probes || "system"} logic gates.
+                                     {block.action || "Verification Pulse"}: {block.details?.description || "Verified structural integrity of system logic gates."}
                                   </p>
+                                  <div className="flex items-center gap-2 mb-2">
+                                     <Badge variant="outline" className="text-[8px] border-cyan-500/20 text-cyan-500 bg-cyan-500/5">
+                                        Confidence: {(block.confidence * 100).toFixed(2)}%
+                                     </Badge>
+                                     <Badge variant="outline" className="text-[8px] border-emerald-500/20 text-emerald-500 bg-emerald-500/5">
+                                        AFFIRMED
+                                     </Badge>
+                                  </div>
                                   <div className="text-[9px] font-mono text-cyan-500/70 truncate bg-muted/30 p-1.5 rounded border border-transparent group-hover:border-cyan-500/20 group-hover:bg-cyan-500/5 transition-all">
                                     {block.hash || "0xHASH_STUB_DATA"}
                                   </div>
@@ -439,6 +443,11 @@ export default function BurnInHUD() {
                         <CardTitle className="text-sm font-bold flex items-center gap-2 uppercase">
                            <Terminal className="h-4 w-4 text-cyan-500" />
                            Autonomous Logic Trace
+                           <motion.div 
+                             animate={{ opacity: [0.3, 1, 0.3], scale: [0.95, 1.05, 0.95] }}
+                             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                             className="h-1.5 w-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)] ml-2"
+                           />
                         </CardTitle>
                         <Badge variant="outline" className="text-[9px] font-mono border-cyan-500/30 text-cyan-500 bg-cyan-500/5 uppercase">Level 4 Oversight</Badge>
                      </div>
@@ -446,18 +455,34 @@ export default function BurnInHUD() {
                   <CardContent className="p-0">
                      <ScrollArea className="h-[500px]">
                         <div className="font-mono text-[11px] leading-relaxed">
-                          {status?.logicTraces?.map((trace: string, idx: number) => (
-                            <div key={idx} className="px-6 py-2 border-b border-border/10 hover:bg-muted/30 transition-colors flex gap-4">
-                               <span className="text-muted-foreground/30 w-8 select-none">{(idx + 1).toString().padStart(4, '0')}</span>
-                               <span className={cn(
-                                 "flex-1",
-                                 trace.includes("REJECT") ? "text-red-400 font-bold" : 
-                                 trace.includes("GRANT") ? "text-emerald-400 font-bold" :
-                                 trace.includes("SOVEREIGN") ? "text-cyan-400 font-black italic" :
-                                 "text-slate-400"
-                               )}>
-                                 {trace}
-                               </span>
+                          {status?.logicTraces?.map((trace: any, idx: number) => (
+                            <div key={idx} className="px-6 py-3 border-b border-border/10 hover:bg-muted/30 transition-colors">
+                               <div className="flex items-center gap-4 mb-1">
+                                  <span className="text-muted-foreground/30 w-8 select-none">{(idx + 1).toString().padStart(4, '0')}</span>
+                                  <span className="text-[10px] text-muted-foreground">{format(new Date(trace.timestamp), "HH:mm:ss.SSS")}</span>
+                                  <Badge variant="outline" className={cn(
+                                    "text-[9px] uppercase font-bold tracking-widest px-1.5 py-0",
+                                    trace.type === 'logic_trace' ? "border-cyan-500/30 text-cyan-500" : "border-yellow-500/30 text-yellow-500"
+                                  )}>
+                                    {trace.type}
+                                  </Badge>
+                               </div>
+                               <div className="pl-12">
+                                  <span className={cn(
+                                    "font-bold",
+                                    trace.event.includes("REJECT") ? "text-red-400" : 
+                                    trace.event.includes("GRANT") ? "text-emerald-400" :
+                                    trace.event.includes("SOVEREIGN") ? "text-cyan-400 italic" :
+                                    "text-slate-300"
+                                  )}>
+                                    {trace.event}
+                                  </span>
+                                  {trace.metadata && (
+                                    <div className="mt-1 text-[10px] text-muted-foreground/60 overflow-hidden text-ellipsis italic">
+                                      {JSON.stringify(trace.metadata)}
+                                    </div>
+                                  )}
+                               </div>
                             </div>
                           )) || (
                             <div className="p-20 flex flex-col items-center justify-center text-muted-foreground/30 italic">
