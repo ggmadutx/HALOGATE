@@ -136,11 +136,24 @@ function PathwayCard({ pathway, onClick }: {
   pathway: PathwaySummary;
   onClick: () => void;
 }) {
+  const [, navigate] = useLocation();
   const originFlags: Record<string, string> = { us: "🇺🇸", eu: "🇪🇺", africa: "🌍" };
   const complexityColors = {
     low: "text-emerald-600 bg-emerald-50 border-emerald-200",
     medium: "text-amber-600 bg-amber-50 border-amber-200",
     high: "text-red-600 bg-red-50 border-red-200",
+  };
+
+  const regionMap: Record<string, string> = { us: "US", eu: "EU", africa: "Africa" };
+  const sourceRegion = regionMap[pathway.originRegion] || "Africa";
+  const targetRegion = pathway.targetMarket.includes("EU") ? "EU"
+    : pathway.targetMarket.includes("US") ? "US"
+    : pathway.targetMarket.includes("Africa") ? "Africa"
+    : "International";
+
+  const handleBridgeAnalysis = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    navigate(`/cross-border-bridge?source=${sourceRegion}&target=${targetRegion}`);
   };
 
   return (
@@ -185,6 +198,16 @@ function PathwayCard({ pathway, onClick }: {
             </div>
           )}
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          className="w-full mt-3 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+          onClick={handleBridgeAnalysis}
+          data-testid={`button-bridge-${pathway.originRegion}-${targetRegion.toLowerCase()}`}
+        >
+          <ArrowLeftRight className="h-3 w-3" />
+          Start Bridge Analysis
+        </Button>
       </CardContent>
     </Card>
   );

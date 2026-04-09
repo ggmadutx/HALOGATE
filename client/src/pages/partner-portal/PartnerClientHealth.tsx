@@ -50,8 +50,11 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Sparkles
+  Sparkles,
+  Network,
+  ArrowRight,
 } from "lucide-react";
+import { BRIDGE_CORRIDORS } from "@/lib/crossBorderEngine";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
@@ -568,6 +571,64 @@ export default function PartnerClientHealth() {
               </PremiumCard>
             </div>
             
+            <PremiumCard variant="glass" data-testid="card-corridor-health">
+              <PremiumCardHeader>
+                <PremiumCardTitle className="flex items-center gap-2">
+                  <Network className="h-5 w-5 text-[#4D7CFF]" /> Cross-Border Corridor Health
+                </PremiumCardTitle>
+                <PremiumCardDescription>Regulatory corridor status across Africa-EU-US mesh for this client</PremiumCardDescription>
+              </PremiumCardHeader>
+              <PremiumCardContent>
+                <div className="grid grid-cols-3 gap-4 mb-4">
+                  {[
+                    { label: "Active Corridors", value: BRIDGE_CORRIDORS.length, color: "text-[#4D7CFF]" },
+                    { label: "Avg. Overlap", value: `${Math.round(BRIDGE_CORRIDORS.reduce((s, c) => s + c.overlapPercent, 0) / BRIDGE_CORRIDORS.length)}%`, color: "text-green-400" },
+                    { label: "Critical Gaps", value: BRIDGE_CORRIDORS.reduce((s, c) => s + c.criticalGaps.filter(g => g.severity === "critical").length, 0), color: "text-red-400" },
+                  ].map((stat) => (
+                    <div key={stat.label} className="p-4 rounded-xl bg-white/5 border border-white/5 text-center">
+                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-1">{stat.label}</p>
+                      <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                  {BRIDGE_CORRIDORS.map((corridor) => {
+                    const criticalCount = corridor.criticalGaps.filter(g => g.severity === "critical").length;
+                    const statusColor = criticalCount >= 3 ? "bg-red-500" : criticalCount >= 1 ? "bg-amber-500" : "bg-emerald-500";
+                    const statusLabel = criticalCount >= 3 ? "Action Required" : criticalCount >= 1 ? "Attention" : "On Track";
+                    const regionFlags: Record<string, string> = { Africa: "\u{1F30D}", EU: "\u{1F1EA}\u{1F1FA}", US: "\u{1F1FA}\u{1F1F8}", International: "\u{1F310}" };
+                    return (
+                      <div
+                        key={corridor.id}
+                        className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors"
+                        data-testid={`partner-corridor-${corridor.id}`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-[60px]">
+                          <span className="text-sm">{regionFlags[corridor.sourceRegion]}</span>
+                          <ArrowRight className="h-3 w-3 text-slate-500" />
+                          <span className="text-sm">{regionFlags[corridor.targetRegion]}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium text-slate-200 truncate">{corridor.label}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <div className="h-1 flex-1 max-w-[100px] bg-white/10 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#4D7CFF] rounded-full" style={{ width: `${corridor.overlapPercent}%` }} />
+                            </div>
+                            <span className="text-[10px] text-slate-500">{corridor.overlapPercent}% overlap</span>
+                          </div>
+                        </div>
+                        <Badge variant="outline" className={`text-[9px] gap-1 border-none ${criticalCount >= 3 ? "bg-red-500/20 text-red-400" : criticalCount >= 1 ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"}`}>
+                          <div className={`h-1.5 w-1.5 rounded-full ${statusColor}`} />
+                          {statusLabel}
+                        </Badge>
+                        <span className="text-[10px] text-slate-500 font-mono">{corridor.estimatedWeeks}w</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </PremiumCardContent>
+            </PremiumCard>
+
             <Alert className="bg-[#4D7CFF]/5 border-[#4D7CFF]/10 text-[#4D7CFF] p-6 rounded-2xl">
               <div className="flex gap-4">
                 <Lightbulb className="h-6 w-6 shrink-0" />

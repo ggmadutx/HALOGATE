@@ -65,6 +65,7 @@ import {
   useTodaysFocus,
 } from "@/hooks/useMissionControlData";
 import { ComplianceCalendar } from "@/components/dashboard/ComplianceCalendar";
+import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 
 interface DomainZoneItemProps {
@@ -422,6 +423,7 @@ export function MissionControlGrid() {
         </Card>
 
         <ComplianceCalendar />
+        <MeshHealthWidget />
       </div>
 
       {/* View-specific widgets — consolidated to 6 actionable views */}

@@ -7,6 +7,7 @@ import { PublicLayout } from "@/components/public/PublicLayout";
 import chainEvidenceMeshImg from "@/assets/images/chain-evidence-mesh.png";
 import controlsLibraryImg from "@/assets/images/controls-library.png";
 import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
+import { BRIDGE_CORRIDORS } from "@/lib/crossBorderEngine";
 import {
   ArrowRight,
   Check,
@@ -144,7 +145,7 @@ export default function LandingDatabox() {
   }, [activeFeature]);
 
   useEffect(() => {
-    document.title = "Halogate | Cross-Border Compliance Intelligence for Regulated Companies";
+    document.title = "Halogate | Africa-EU-US Compliance Mesh for Regulated Companies";
 
     const setMetaTag = (property: string, content: string, isProperty = true) => {
       const attr = isProperty ? "property" : "name";
@@ -157,9 +158,9 @@ export default function LandingDatabox() {
       meta.setAttribute("content", content);
     };
 
-    setMetaTag("description", "Cross-border compliance intelligence for regulated companies expanding across Africa, EU, and US. Map applicable frameworks — NDPA, GDPR, MiCA, DORA, POPIA — the moment you enter a new market.", false);
-    setMetaTag("og:title", "Halogate | Cross-Border Compliance Intelligence");
-    setMetaTag("og:description", "See exactly which frameworks apply when you expand across borders. NDPA, GDPR, MiCA, DORA, POPIA — mapped across 40+ jurisdictions with auditor-ready evidence.");
+    setMetaTag("description", `The Africa-EU-US compliance mesh. ${BRIDGE_CORRIDORS.length} regulatory corridors mapping what transfers, what conflicts, and what's missing across NDPA, GDPR, MiCA, DORA, POPIA, and more.`, false);
+    setMetaTag("og:title", "Halogate | Africa-EU-US Compliance Mesh");
+    setMetaTag("og:description", `${BRIDGE_CORRIDORS.length} regulatory corridors across 3 continents. See exactly which controls transfer between Africa, EU, and US — and close the gaps in weeks, not months.`);
     setMetaTag("og:type", "website");
     setMetaTag("og:url", "https://halogate.io");
     setMetaTag("og:site_name", "Halogate");
@@ -191,15 +192,40 @@ export default function LandingDatabox() {
           }}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
-            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">FOR REGULATED COMPANIES EXPANDING ACROSS BORDERS</span>
+            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">THE AFRICA–EU–US COMPLIANCE MESH</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"Enter the EU Market in "}
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Weeks, Not Months.</span>
+            {"One Mesh. Three Continents. "}
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Zero Duplication.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            Your NDPA, POPIA, and Kenya DPA compliance doesn't start from scratch at the EU border. Halogate maps exactly what transfers — and closes what doesn't. {PLATFORM_STATS.frameworks} frameworks across {PLATFORM_STATS.jurisdictions} jurisdictions.
+            A Lagos exchange expanding to Frankfurt. A Nairobi fintech entering New York. A Johannesburg fund bridging to Luxembourg. Halogate maps what transfers, flags what conflicts, and closes what's missing — across {BRIDGE_CORRIDORS.length} corridors, {PLATFORM_STATS.frameworks} frameworks, and {PLATFORM_STATS.jurisdictions} jurisdictions.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+            {[
+              { flag: "🇳🇬", label: "Nigeria", arrow: true },
+              { flag: "🇿🇦", label: "S. Africa", arrow: true },
+              { flag: "🇰🇪", label: "Kenya", arrow: true },
+              { flag: "🇲🇺", label: "Mauritius", arrow: false },
+            ].map((j, i) => (
+              <div key={i} className="flex items-center gap-1.5">
+                <span className="text-lg">{j.flag}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{j.label}</span>
+                {j.arrow && <ArrowRight className="h-3 w-3 text-teal-500/50 ml-1" />}
+              </div>
+            ))}
+            <span className="text-xs text-gray-400 mx-1">↔</span>
+            {[
+              { flag: "🇪🇺", label: "EU" },
+              { flag: "🇺🇸", label: "US" },
+            ].map((j, i) => (
+              <div key={i} className="flex items-center gap-1.5">
+                <span className="text-lg">{j.flag}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{j.label}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">{BRIDGE_CORRIDORS.length} regulatory corridors mapped. See what transfers and what doesn't.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
               size="lg"
@@ -207,7 +233,7 @@ export default function LandingDatabox() {
               data-testid="button-hero-request-demo"
               asChild
             >
-              <Link href="/market/mesh">Map Your Jurisdictions<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              <Link href="/market/mesh">Map Your Corridors<ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
             <Button
               size="lg"
@@ -235,28 +261,27 @@ export default function LandingDatabox() {
             <div className="p-6 md:p-8 space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
-                  <div className="text-xs text-gray-500 mb-1 font-mono">Active Jurisdictions</div>
-                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">6</div>
+                  <div className="text-xs text-gray-500 mb-1 font-mono">Active Corridors</div>
+                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">10</div>
                   <div className="flex gap-1 mt-2 flex-wrap">
-                    {["NG", "EU", "ZA", "KE"].map((j) => (
+                    {["NG→EU", "ZA→EU", "KE→US"].map((j) => (
                       <span key={j} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{j}</span>
                     ))}
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+2</span>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+7</span>
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
+                  <div className="text-xs text-gray-500 mb-1 font-mono">Avg. Control Overlap</div>
+                  <div className="text-2xl font-bold text-foreground">58%</div>
+                  <div className="flex gap-1 mt-2 flex-wrap">
+                    {["Shared", "Transfer", "Build"].map((f) => (
+                      <span key={f} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{f}</span>
+                    ))}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
                   <div className="text-xs text-gray-500 mb-1 font-mono">Frameworks Mapped</div>
-                  <div className="text-2xl font-bold text-foreground">14</div>
-                  <div className="flex gap-1 mt-2 flex-wrap">
-                    {["NDPA", "GDPR", "MiCA"].map((f) => (
-                      <span key={f} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{f}</span>
-                    ))}
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">+11</span>
-                  </div>
-                </div>
-                <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
-                  <div className="text-xs text-gray-500 mb-1 font-mono">Overall Compliance</div>
-                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">87%</div>
+                  <div className="text-2xl font-bold text-teal-600 dark:text-teal-400">{PLATFORM_STATS.frameworks}</div>
                   <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                     <div className="bg-teal-500 h-1.5 rounded-full" style={{ width: "87%" }} />
                   </div>
@@ -264,14 +289,14 @@ export default function LandingDatabox() {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: "Nigeria (NDPA)", value: "92%", pct: 92 },
-                  { label: "EU (GDPR/MiCA)", value: "88%", pct: 88 },
-                  { label: "South Africa (POPIA)", value: "85%", pct: 85 },
-                  { label: "Kenya (DPA)", value: "78%", pct: 78 },
+                  { label: "🇳🇬 Nigeria → 🇪🇺 EU", value: "70%", pct: 70 },
+                  { label: "🇿🇦 S. Africa → 🇪🇺 EU", value: "75%", pct: 75 },
+                  { label: "🇲🇺 Mauritius → 🇪🇺 EU", value: "82%", pct: 82 },
+                  { label: "🇺🇸 US → 🇪🇺 EU", value: "60%", pct: 60 },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-3">
                     <div className="text-[10px] text-gray-500 font-mono mb-1">{item.label}</div>
-                    <div className="text-sm font-semibold text-foreground">{item.value}</div>
+                    <div className="text-sm font-semibold text-foreground">{item.value} overlap</div>
                     <div className="mt-1.5 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1">
                       <div className="bg-teal-500 h-1 rounded-full" style={{ width: `${item.pct}%` }} />
                     </div>

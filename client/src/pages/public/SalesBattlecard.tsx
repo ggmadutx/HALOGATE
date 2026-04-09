@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { BRIDGE_CORRIDORS } from "@/lib/crossBorderEngine";
 
 const competitiveFeatures = [
  {
@@ -106,6 +107,46 @@ const objectionHandlers = [
  objection: '"We need SOC 2 / ISO 27001 certification."',
  response: "Our platform is architected to meet SOC 2 Type II and ISO 27001 requirements. We can provide auditors with detailed architecture documentation showing HOW your data is protected at the infrastructure level, with evidence packages that demonstrate control effectiveness.",
  icon: CheckCircle2},
+];
+
+const meshSellingPoints = [
+  {
+    title: "The Africa-EU-US Mesh",
+    hook: "The Market Wedge",
+    pitch: `No one else maps compliance across Africa, Europe, and the US simultaneously. A Lagos exchange expanding to Frankfurt? We show exactly which controls transfer (70% for Nigeria-EU) and close the gaps in weeks, not months. ${BRIDGE_CORRIDORS.length} corridors, 3 continents, one platform.`,
+    icon: Target,
+    color: "text-primary",
+  },
+  {
+    title: "Corridor Intelligence",
+    hook: "Replace $50K Consulting",
+    pitch: "Each corridor comes pre-mapped: shared controls, critical gaps, regulatory citations, estimated timelines. A Mauritius VAITOS-licensed firm entering the EU? 82% of their controls already transfer. We quantify the delta so prospects see exact value on day one.",
+    icon: TrendingUp,
+    color: "text-emerald-500",
+  },
+  {
+    title: "Bridge, Don't Rebuild",
+    hook: "Speed to Market",
+    pitch: "Your prospect already has compliance work from their home jurisdiction. Show them how much transfers: POPIA to GDPR is 75% reusable. NDPA to GDPR is 70%. They're not starting from scratch — they're bridging. That's the pitch.",
+    icon: Zap,
+    color: "text-amber-500",
+  },
+  {
+    title: "Daily Mesh Health",
+    hook: "Sticky Retention",
+    pitch: "Customers don't just set up corridors — they monitor them daily. Regulation changes, evidence expires, controls drift. The Mesh Health dashboard catches it before auditors do. That's why they don't churn.",
+    icon: Shield,
+    color: "text-blue-500",
+  },
+];
+
+const corridorDemoPoints = [
+  { corridor: "Nigeria → EU", overlap: "70%", timeline: "10 weeks", hook: "NDPA transfers 70% to GDPR. AI Act classification is the critical build. Show the gap chart — it sells itself." },
+  { corridor: "South Africa → EU", overlap: "75%", timeline: "12 weeks", hook: "POPIA was modeled on GDPR. Show prospects their existing Information Officer role maps directly to EU DPO. MiCA CASP licensing is the delta." },
+  { corridor: "Mauritius → EU", overlap: "82%", timeline: "8 weeks", hook: "Highest overlap corridor. GDPR adequacy + VAITOS alignment = fastest path to EU. Ideal for regulated funds and exchanges." },
+  { corridor: "US → EU (MiCA)", overlap: "60%", timeline: "16 weeks", hook: "Security/encryption transfers fully (NIST exceeds EU minimums). The gap: DORA resilience testing and data minimization philosophy." },
+  { corridor: "Nigeria → US", overlap: "45%", timeline: "20 weeks", hook: "Hardest corridor. FinCEN MSB + state MTLs + SEC/CFTC classification. This is where consulting firms charge $200K. We do it for $649/mo." },
+  { corridor: "EU → US", overlap: "55%", timeline: "18 weeks", hook: "MiCA passport doesn't transfer. Show the federal/state licensing split — it's eye-opening for EU firms expecting reciprocity." },
 ];
 
 const keyDifferentiators = [
@@ -191,15 +232,155 @@ export default function SalesBattlecard() {
  data-testid="button-download-pdf"
  > <Download className="h-4 w-4 mr-2" /> {isExporting ? "Exporting..." : "Export as PDF"}
  </Button> </div> <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Target className="h-5 w-5 text-primary" /> Value Proposition Summary
- </CardTitle> </CardHeader> <CardContent> <p className="text-lg"> <span className="font-semibold">Halogate</span> delivers enterprise-grade privacy compliance 
- with <span className="text-primary font-semibold">per-tenant cryptographic isolation</span> at 
- <span className="text-green-500 font-semibold"> significantly lower cost</span> than legacy enterprise platforms. 
- Our lean architecture means faster response times, not slower.
- </p> </CardContent> </Card> <Tabs defaultValue="differentiators" className="space-y-4"> <TabsList> <TabsTrigger value="differentiators" data-testid="tab-differentiators"> Key Differentiators
+ </CardTitle> </CardHeader> <CardContent> <p className="text-lg"> <span className="font-semibold">Halogate</span> is the only platform that maps compliance across 
+ <span className="text-primary font-semibold"> Africa, the EU, and the US simultaneously</span>. 
+ {BRIDGE_CORRIDORS.length} regulatory corridors, pre-mapped shared controls, and critical gaps quantified. 
+ Your prospects see <span className="text-green-500 font-semibold">exactly what transfers and what needs to be built</span> — 
+ replacing $50-200K consulting engagements with a $649/mo platform.
+ </p> </CardContent> </Card> <Tabs defaultValue="mesh-story" className="space-y-4"> <TabsList className="flex-wrap"> <TabsTrigger value="mesh-story" data-testid="tab-mesh-story"> Mesh Story
+ </TabsTrigger> <TabsTrigger value="corridor-demos" data-testid="tab-corridor-demos"> Corridor Demos
+ </TabsTrigger> <TabsTrigger value="differentiators" data-testid="tab-differentiators"> Key Differentiators
  </TabsTrigger> <TabsTrigger value="comparison" data-testid="tab-comparison"> Feature Comparison
  </TabsTrigger> <TabsTrigger value="objections" data-testid="tab-objections"> Objection Handling
  </TabsTrigger> <TabsTrigger value="roi" data-testid="tab-roi"> ROI Calculator
- </TabsTrigger> </TabsList> <TabsContent value="differentiators" className="space-y-4"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {keyDifferentiators.map((diff, index) => {
+ </TabsTrigger> </TabsList>
+
+ <TabsContent value="mesh-story" className="space-y-4">
+ <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2 text-lg">
+ <Target className="h-5 w-5 text-primary" /> The Mesh Pitch (30-Second Version)
+ </CardTitle>
+ </CardHeader>
+ <CardContent>
+ <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground text-base">
+ "Your prospect operates in Lagos and wants to expand to the EU. Today, they'd hire a consulting firm for $50-200K to figure out what applies. We show them in 30 seconds: 70% of their Nigeria compliance transfers directly. Here are the 3 critical gaps, here's the 10-week timeline. No other platform does this."
+ </blockquote>
+ <Button
+ variant="outline"
+ size="sm"
+ className="mt-4"
+ onClick={() => copyToClipboard("Your prospect operates in Lagos and wants to expand to the EU. Today, they'd hire a consulting firm for $50-200K to figure out what applies. We show them in 30 seconds: 70% of their Nigeria compliance transfers directly. Here are the 3 critical gaps, here's the 10-week timeline. No other platform does this.")}
+ > <Copy className="h-4 w-4 mr-2" /> Copy 30-Second Pitch
+ </Button>
+ </CardContent>
+ </Card>
+ <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+ {meshSellingPoints.map((point, index) => {
+ const Icon = point.icon;
+ return (
+ <Card key={index} className="group hover-elevate">
+ <CardHeader>
+ <div className="flex items-center justify-between gap-2">
+ <Badge variant="outline" className="mb-2">{point.hook}</Badge>
+ <Button
+ variant="ghost"
+ size="icon"
+ onClick={() => copyToClipboard(point.pitch)}
+ className="opacity-0 group-hover:opacity-100 transition-opacity"
+ > <Copy className="h-4 w-4" /> </Button>
+ </div>
+ <CardTitle className="flex items-center gap-2">
+ <Icon className={`h-5 w-5 ${point.color}`} /> {point.title}
+ </CardTitle>
+ </CardHeader>
+ <CardContent>
+ <p className="text-sm text-muted-foreground italic">"{point.pitch}"</p>
+ </CardContent>
+ </Card>
+ );
+ })}
+ </div>
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Users className="h-5 w-5 text-blue-500" /> Demo Flow: The Corridor Walk-Through
+ </CardTitle>
+ <CardDescription>Walk the prospect through their specific corridor. This is the "aha moment."</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-3">
+ <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+ <p className="text-sm font-medium">Step 1: "Where do you operate today?"</p>
+ <p className="text-xs text-muted-foreground">Let them pick Nigeria, Kenya, South Africa, etc. Show their frameworks.</p>
+ </div>
+ <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+ <p className="text-sm font-medium">Step 2: "Where are you expanding?"</p>
+ <p className="text-xs text-muted-foreground">Select EU, US, or both. Watch the corridor map light up.</p>
+ </div>
+ <div className="rounded-lg bg-muted/50 p-4 space-y-2">
+ <p className="text-sm font-medium">Step 3: "Here's what transfers. Here's what doesn't."</p>
+ <p className="text-xs text-muted-foreground">Show the overlap percentage, shared controls, and critical gaps. This is the money slide.</p>
+ </div>
+ <div className="rounded-lg bg-primary/5 border-primary/20 border p-4 space-y-2">
+ <p className="text-sm font-medium text-primary">Step 4: "Here's your timeline and cost."</p>
+ <p className="text-xs text-muted-foreground">Show estimated weeks and compare to consulting engagement timeline (6-12 months vs. 8-20 weeks).</p>
+ </div>
+ </CardContent>
+ </Card>
+ </TabsContent>
+
+ <TabsContent value="corridor-demos" className="space-y-4">
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Target className="h-5 w-5 text-primary" /> Corridor-Specific Talking Points
+ </CardTitle>
+ <CardDescription>Tailor your demo to the prospect's specific expansion corridor</CardDescription>
+ </CardHeader>
+ <CardContent>
+ <Table>
+ <TableHeader>
+ <TableRow>
+ <TableHead>Corridor</TableHead>
+ <TableHead>Overlap</TableHead>
+ <TableHead>Timeline</TableHead>
+ <TableHead>Talking Point</TableHead>
+ </TableRow>
+ </TableHeader>
+ <TableBody>
+ {corridorDemoPoints.map((point, index) => (
+ <TableRow key={index}>
+ <TableCell className="font-medium whitespace-nowrap">{point.corridor}</TableCell>
+ <TableCell>
+ <Badge variant="outline" className={`${parseInt(point.overlap) >= 70 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30" : parseInt(point.overlap) >= 55 ? "bg-amber-500/10 text-amber-600 border-amber-500/30" : "bg-red-500/10 text-red-600 border-red-500/30"}`}>
+ {point.overlap}
+ </Badge>
+ </TableCell>
+ <TableCell className="text-sm text-muted-foreground">{point.timeline}</TableCell>
+ <TableCell>
+ <div className="flex items-center gap-2">
+ <p className="text-sm text-muted-foreground flex-1">{point.hook}</p>
+ <Button variant="ghost" size="icon" onClick={() => copyToClipboard(point.hook)} className="shrink-0">
+ <Copy className="h-3.5 w-3.5" />
+ </Button>
+ </div>
+ </TableCell>
+ </TableRow>
+ ))}
+ </TableBody>
+ </Table>
+ </CardContent>
+ </Card>
+ <Card className="border-amber-500/30 bg-amber-500/5">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <AlertTriangle className="h-5 w-5 text-amber-500" /> Competitive Kill Shot
+ </CardTitle>
+ </CardHeader>
+ <CardContent>
+ <blockquote className="border-l-4 border-amber-500 pl-4 italic text-muted-foreground">
+ "Ask your prospect: 'How long would it take your current vendor to tell you which of your Nigerian NDPA controls transfer to the EU?' If the answer is 'we'd need a consulting engagement,' you've won. We do it in 30 seconds."
+ </blockquote>
+ <Button
+ variant="outline"
+ size="sm"
+ className="mt-4"
+ onClick={() => copyToClipboard("Ask your prospect: 'How long would it take your current vendor to tell you which of your Nigerian NDPA controls transfer to the EU?' If the answer is 'we'd need a consulting engagement,' you've won. We do it in 30 seconds.")}
+ > <Copy className="h-4 w-4 mr-2" /> Copy Kill Shot
+ </Button>
+ </CardContent>
+ </Card>
+ </TabsContent> <TabsContent value="differentiators" className="space-y-4"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {keyDifferentiators.map((diff, index) => {
  const Icon = diff.icon;
  return (
  <Card key={index} className="group hover-elevate"> <CardHeader> <div className="flex items-center justify-between gap-2"> <Badge variant="outline" className="mb-2"> {diff.hook}

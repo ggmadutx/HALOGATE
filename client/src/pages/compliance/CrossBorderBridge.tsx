@@ -44,6 +44,16 @@ const REGIONS: { id: Region; label: string; flag: string; desc: string }[] = [
   { id: "International", label: "International", flag: "🌐", desc: "ISO 27001" },
 ];
 
+function getUrlParam(name: string): string | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  return params.get(name);
+}
+
+function isValidRegion(value: string | null): value is Region {
+  return value === "EU" || value === "Africa" || value === "US" || value === "International";
+}
+
 const relationshipConfig = (r: ControlMapping["relationship"]) => {
   const m: Record<string, { label: string; cls: string; icon: typeof CheckCircle2 }> = {
     equivalent: { label: "Equivalent", cls: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30", icon: CheckCircle2 },
@@ -59,8 +69,16 @@ export default function CrossBorderBridge() {
     "/cross-border-bridge", "control-mappings", VALID_TABS
   );
   const { state: bridgeState } = useBridge();
-  const [source, setSource] = useState<Region>(() => bridgeState.sourceCountry?.region ?? "Africa");
-  const [target, setTarget] = useState<Region>(() => bridgeState.targetCountry?.region ?? "EU");
+  const [source, setSource] = useState<Region>(() => {
+    const urlSource = getUrlParam("source");
+    if (isValidRegion(urlSource)) return urlSource;
+    return bridgeState.sourceCountry?.region ?? "Africa";
+  });
+  const [target, setTarget] = useState<Region>(() => {
+    const urlTarget = getUrlParam("target");
+    if (isValidRegion(urlTarget)) return urlTarget;
+    return bridgeState.targetCountry?.region ?? "EU";
+  });
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "equivalent" | "overlapping" | "conflicting" | "gap">("all");
   const [reportCopied, setReportCopied] = useState(false);
