@@ -12,7 +12,7 @@ function GriotLogo({ className }: { className?: string }) {
   return (
     <img 
       src={halogateLogoUrl} 
-      alt="Griot logo" 
+      alt="Halogate logo" 
       className={`${className} rounded-md object-cover`}
     />
   );
@@ -71,7 +71,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
       </div>
       
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-[#0a0a0f]/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/5">
+      <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-[#0a0a0f]/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3" data-testid="header-logo-home">
             <GriotLogo className="w-9 h-9" />
@@ -128,18 +128,21 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
             
             {/* Mobile menu button */}
             <button
-              className="md:hidden p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              className="md:hidden p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               data-testid="button-mobile-menu"
             >
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {mobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
             </button>
           </div>
         </div>
         
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white dark:bg-[#0a0a0f] border-t border-gray-200 dark:border-white/5 animate-in slide-in-from-top-2">
+          <div id="mobile-menu" className="md:hidden bg-white dark:bg-[#0a0a0f] border-t border-gray-200 dark:border-white/5 animate-in slide-in-from-top-2">
             <div className="px-4 py-4 space-y-2">
               {navLinks.map((link) => (
                 link.href.startsWith("/#") ? (
@@ -187,9 +190,9 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
       {breadcrumbs && breadcrumbs.length > 0 && (
         <div className="pt-16 relative z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 bg-gray-50/50 dark:bg-white/[0.02] border-b border-gray-200 dark:border-white/5">
-            <nav className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 overflow-x-auto" data-testid="breadcrumb-nav">
-              <Link href="/" className="flex items-center hover:text-gray-900 dark:hover:text-white transition-colors shrink-0">
-                <Home className="h-4 w-4" />
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 overflow-x-auto" data-testid="breadcrumb-nav">
+              <Link href="/" aria-label="Home" className="flex items-center hover:text-gray-900 dark:hover:text-white transition-colors shrink-0">
+                <Home className="h-4 w-4" aria-hidden="true" />
               </Link>
               {breadcrumbs.map((crumb, index) => (
                 <span key={index} className="flex items-center gap-2 shrink-0">
@@ -282,8 +285,8 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
               </div>
             </div>
             
-            <div className="pt-8 border-t border-gray-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-600">
-              <span>&copy; {new Date().getFullYear()} Griot. All rights reserved.</span>
+            <div className="pt-8 border-t border-gray-200 dark:border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+              <span>&copy; {new Date().getFullYear()} Halogate. All rights reserved.</span>
               <div className="flex items-center gap-6">
                 <Link href="/security-posture" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-security">Security</Link>
                 <Link href="/privacy-policy" className="hover:text-gray-900 dark:hover:text-white transition-colors" data-testid="footer-bottom-privacy">Privacy</Link>

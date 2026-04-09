@@ -62,22 +62,26 @@ function CrossBorderVisual() {
     { from: "🇿🇦", fromLabel: "Cape Town", to: "🇪🇺", toLabel: "EU", tags: ["POPIA", "DORA"] },
   ];
   return (
-    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-6 space-y-3">
+    <div
+      className="rounded-xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-950 dark:to-gray-900 border border-gray-200 dark:border-white/10 p-6 space-y-3"
+      role="img"
+      aria-label="Live corridor mesh showing regulatory corridors between Africa, EU, and US"
+    >
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-        <span className="text-xs font-mono text-teal-400 uppercase tracking-widest">Live corridor mesh</span>
+        <div className="w-2 h-2 rounded-full bg-teal-500 dark:bg-teal-400 animate-pulse" aria-hidden="true" />
+        <span className="text-xs font-mono text-teal-700 dark:text-teal-400 uppercase tracking-widest">Live corridor mesh</span>
       </div>
       {corridors.map((c, i) => (
         <div key={i} className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 w-28 flex-shrink-0">
-            <span className="text-lg leading-none">{c.from}</span>
-            <span className="text-xs text-gray-400 truncate">{c.fromLabel}</span>
+            <span className="text-lg leading-none" aria-hidden="true">{c.from}</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 truncate">{c.fromLabel}</span>
           </div>
           <div className="flex-1 flex items-center gap-1 min-w-0">
             <div className="h-px flex-1 bg-gradient-to-r from-teal-500/50 to-teal-400/10" />
             <div className="flex gap-1 flex-shrink-0">
               {c.tags.map((t) => (
-                <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-400 border border-teal-500/20 whitespace-nowrap">
+                <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-500/20 whitespace-nowrap">
                   {t}
                 </span>
               ))}
@@ -85,14 +89,14 @@ function CrossBorderVisual() {
             <div className="h-px flex-1 bg-gradient-to-l from-teal-500/50 to-teal-400/10" />
           </div>
           <div className="flex items-center gap-1.5 w-28 flex-shrink-0 justify-end">
-            <span className="text-xs text-gray-400 truncate">{c.toLabel}</span>
-            <span className="text-lg leading-none">{c.to}</span>
+            <span className="text-xs text-gray-600 dark:text-gray-400 truncate">{c.toLabel}</span>
+            <span className="text-lg leading-none" aria-hidden="true">{c.to}</span>
           </div>
         </div>
       ))}
-      <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-gray-500">
+      <div className="pt-3 border-t border-gray-200 dark:border-white/5 flex items-center justify-between text-[10px] font-mono text-gray-500 dark:text-gray-500">
         <span>11 corridors mapped</span>
-        <span className="text-teal-500">75+ frameworks ·  40+ jurisdictions</span>
+        <span className="text-teal-600 dark:text-teal-500">75+ frameworks · 40+ jurisdictions</span>
       </div>
     </div>
   );
@@ -107,29 +111,33 @@ function UnifiedControlsVisual() {
     { name: "Incident Response", hits: [false, true, false, true, true] },
   ];
   return (
-    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-5 overflow-x-auto">
+    <div
+      className="rounded-xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-950 dark:to-gray-900 border border-gray-200 dark:border-white/10 p-5 overflow-x-auto"
+      role="img"
+      aria-label="Control matrix showing how one control satisfies multiple regulatory frameworks"
+    >
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-indigo-400" />
-        <span className="text-xs font-mono text-indigo-400 uppercase tracking-widest">Control matrix</span>
+        <div className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-indigo-400" aria-hidden="true" />
+        <span className="text-xs font-mono text-indigo-700 dark:text-indigo-400 uppercase tracking-widest">Control matrix</span>
       </div>
       <table className="w-full text-xs min-w-[320px]">
         <thead>
           <tr>
-            <th className="text-left pb-2 text-gray-500 font-normal w-36">Control</th>
+            <th scope="col" className="text-left pb-2 text-gray-500 dark:text-gray-500 font-normal w-36">Control</th>
             {frameworks.map((f) => (
-              <th key={f} className="pb-2 text-center text-gray-400 font-mono font-semibold px-1">{f}</th>
+              <th scope="col" key={f} className="pb-2 text-center text-gray-600 dark:text-gray-400 font-mono font-semibold px-1">{f}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/5">
+        <tbody className="divide-y divide-gray-100 dark:divide-white/5">
           {controls.map((row) => (
-            <tr key={row.name} className="hover:bg-white/[0.03] transition-colors">
-              <td className="py-2.5 pr-3 text-gray-300 font-medium">{row.name}</td>
+            <tr key={row.name} className="hover:bg-gray-50 dark:hover:bg-white/[0.03] transition-colors">
+              <td className="py-2.5 pr-3 text-gray-700 dark:text-gray-300 font-medium">{row.name}</td>
               {row.hits.map((hit, j) => (
                 <td key={j} className="py-2.5 text-center">
                   {hit
-                    ? <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-[10px]">✓</span>
-                    : <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/5 text-gray-600 text-[10px]">—</span>
+                    ? <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-100 dark:bg-teal-500/20 text-teal-700 dark:text-teal-400 text-[10px]" aria-label="Satisfies">✓</span>
+                    : <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 dark:bg-white/5 text-gray-400 dark:text-gray-600 text-[10px]" aria-label="Not applicable">—</span>
                   }
                 </td>
               ))}
@@ -137,8 +145,8 @@ function UnifiedControlsVisual() {
           ))}
         </tbody>
       </table>
-      <div className="pt-3 border-t border-white/5 text-[10px] font-mono text-gray-500 mt-1">
-        <span className="text-indigo-400">{PLATFORM_STATS.controls} controls</span> · one action satisfies multiple frameworks
+      <div className="pt-3 border-t border-gray-200 dark:border-white/5 text-[10px] font-mono text-gray-500 dark:text-gray-500 mt-1">
+        <span className="text-indigo-600 dark:text-indigo-400">{PLATFORM_STATS.controls} controls</span> · one action satisfies multiple frameworks
       </div>
     </div>
   );
@@ -151,35 +159,39 @@ function ChainEvidenceVisual() {
     { label: "Audit Request", hash: "9c3d…a881", ts: "2026-04-09 08:05", status: "pending" },
   ];
   return (
-    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-6 space-y-3">
+    <div
+      className="rounded-xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-950 dark:to-gray-900 border border-gray-200 dark:border-white/10 p-6 space-y-3"
+      role="img"
+      aria-label="Blockchain audit trail showing tamper-evident evidence blocks anchored to Bitcoin"
+    >
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-        <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">Blockchain audit trail</span>
+        <div className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" aria-hidden="true" />
+        <span className="text-xs font-mono text-amber-700 dark:text-amber-400 uppercase tracking-widest">Blockchain audit trail</span>
       </div>
       {blocks.map((b, i) => (
         <div key={i} className="relative">
-          <div className="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[0.03] px-4 py-3">
+          <div className="flex items-start gap-3 rounded-lg border border-gray-200 dark:border-white/8 bg-gray-50 dark:bg-white/[0.03] px-4 py-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-sm font-medium text-gray-200 truncate">{b.label}</span>
-                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${b.status === "anchored" ? "bg-amber-500/15 text-amber-400 border border-amber-500/20" : "bg-blue-500/15 text-blue-400 border border-blue-500/20"}`}>
+                <span className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{b.label}</span>
+                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${b.status === "anchored" ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/20" : "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/20"}`}>
                   {b.status === "anchored" ? "⛓ Anchored" : "⏳ Pending"}
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-[10px] font-mono text-gray-500">
+              <div className="flex items-center gap-3 text-[10px] font-mono text-gray-500 dark:text-gray-500">
                 <span>{b.hash}</span>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <span>{b.ts}</span>
               </div>
             </div>
           </div>
           {i < blocks.length - 1 && (
-            <div className="absolute left-6 -bottom-3 w-px h-3 bg-amber-500/30" />
+            <div className="absolute left-6 -bottom-3 w-px h-3 bg-amber-300 dark:bg-amber-500/30" aria-hidden="true" />
           )}
         </div>
       ))}
-      <div className="pt-3 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-gray-500">
-        <span className="text-amber-500">₿ Bitcoin-anchored</span>
+      <div className="pt-3 border-t border-gray-200 dark:border-white/5 flex items-center gap-2 text-[10px] font-mono text-gray-500 dark:text-gray-500">
+        <span className="text-amber-600 dark:text-amber-500">₿ Bitcoin-anchored</span>
         <span>· Tamper-evident · Verifiable by any regulator</span>
       </div>
     </div>
@@ -374,7 +386,7 @@ export default function LandingDatabox() {
               <div className="w-3 h-3 rounded-full bg-red-400/70" />
               <div className="w-3 h-3 rounded-full bg-yellow-400/70" />
               <div className="w-3 h-3 rounded-full bg-green-400/70" />
-              <span className="text-xs text-gray-400 ml-2 font-mono">halogate — cross-border compliance</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400 ml-2 font-mono">halogate — cross-border compliance</span>
             </div>
             <div className="p-6 md:p-8 space-y-4">
               <div className="grid grid-cols-3 gap-4">
@@ -556,29 +568,53 @@ export default function LandingDatabox() {
           </div>
 
           <div className="grid lg:grid-cols-[280px_1fr] gap-8">
-            <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
-              {features.map((feature) => {
+            <div
+              role="tablist"
+              aria-label="Platform features"
+              className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0"
+            >
+              {features.map((feature, index) => {
                 const Icon = feature.icon;
                 const isActive = activeFeature === feature.id;
                 return (
                   <button
                     key={feature.id}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`feature-panel-${feature.id}`}
+                    id={`feature-tab-${feature.id}`}
+                    tabIndex={isActive ? 0 : -1}
                     onClick={() => setActiveFeature(feature.id)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left whitespace-nowrap lg:whitespace-normal transition-all flex-shrink-0 ${
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setActiveFeature(features[(index + 1) % features.length].id);
+                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setActiveFeature(features[(index - 1 + features.length) % features.length].id);
+                      }
+                    }}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left whitespace-nowrap lg:whitespace-normal transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
                       isActive
                         ? "bg-teal-500/10 border border-teal-500/30 text-gray-900 dark:text-white"
-                        : "bg-transparent border border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
+                        : "bg-transparent border border-transparent text-gray-600 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
                     }`}
                     data-testid={`feature-tab-${feature.id}`}
                   >
-                    <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-teal-500" : "text-gray-400"}`} />
+                    <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-teal-500" : "text-gray-400 dark:text-gray-500"}`} aria-hidden="true" />
                     <span className="text-sm font-medium">{feature.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] overflow-hidden">
+            <div
+              role="tabpanel"
+              id={`feature-panel-${activeFeature}`}
+              aria-labelledby={`feature-tab-${activeFeature}`}
+              tabIndex={0}
+              className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
               <div className="p-8 md:p-10">
                 <div className="flex items-start gap-4 mb-6">
                   <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
