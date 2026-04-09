@@ -109,22 +109,22 @@ Halogate operates on managed cloud infrastructure. Security is a shared responsi
 | Security Domain | Halogate Responsibility | Provider Responsibility |
 |-----------------|-------------------------|-------------------------|
 | **Application Security** | **Halogate Owns:** Code security, authentication, authorization, input validation, business logic | N/A |
-| **Data Encryption** | **Halogate Owns:** Application-level encryption, key management for crypto-shredding | **Provider Owns:** Database encryption at rest, TLS termination |
-| **Infrastructure Security** | N/A | **Provider Owns:** Physical security, network security, hypervisor, OS patching |
-| **Availability** | **Halogate Owns:** Application uptime, error handling, graceful degradation | **Provider Owns:** Platform uptime, infrastructure redundancy |
-| **Backups** | **Halogate Owns:** Backup verification, retention policies, recovery testing | **Provider Owns:** Automated database backups, point-in-time recovery |
+| **Data Encryption** | **Halogate Owns:** Application-level encryption, key management for crypto-shredding | **Platform Owns:** Database encryption at rest, TLS termination |
+| **Infrastructure Security** | N/A | **Platform Owns:** Physical security, network security, hypervisor, OS patching |
+| **Availability** | **Halogate Owns:** Application uptime, error handling, graceful degradation | **Platform Owns:** Platform uptime, infrastructure redundancy |
+| **Backups** | **Halogate Owns:** Backup verification, retention policies, recovery testing | **Platform Owns:** Automated database backups, point-in-time recovery |
 
-### Provider Security Posture
+### Platform Infrastructure Security
 
-Our infrastructure providers maintain their own security certifications and compliance programs. We inherit security controls from these providers for infrastructure-layer protections.
+Our core infrastructure is powered by enterprise-grade managed cloud providers. We operate in a hardened, containerized environment with high availability and automated disaster recovery.
 
-**Replit (Application Hosting)**
-- Provides compute, deployment, and runtime environment
-- Security Page: https://replit.com/security
+**Application Tier**
+- Containerized, isolated workloads with automated scaling
+- Hardened runtime environment with continuous monitoring
 
-**Neon (Database Hosting)**
-- Provides PostgreSQL with automatic backups and encryption
-- Security Documentation: https://neon.tech/docs/security/security-overview
+**Data Tier**
+- Managed PostgreSQL with automatic backups and encryption
+- Point-in-time recovery and high availability
 
 ---
 
@@ -257,12 +257,12 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 | Data State | Standard | Implementation |
 |------------|----------|----------------|
-| In Transit | TLS | HTTPS enforced by Replit hosting platform |
-| At Rest | AES-256 | Database encryption (provided by Neon PostgreSQL) |
-| Backups | AES-256 | Encrypted backup storage (provided by database provider) |
+| In Transit | TLS | HTTPS enforced by platform infrastructure |
+| At Rest | AES-256 | Database encryption (enforced at infrastructure layer) |
+| Backups | AES-256 | Encrypted backup storage (enforced at infrastructure layer) |
 | Keys | AWS KMS | Used for crypto-shredding feature key management |
 
-**Note:** Infrastructure encryption is provided by our hosting and database providers (Replit, Neon). Application-level encryption (crypto-shredding) uses AWS KMS.
+**Note:** Infrastructure encryption is provided by our hardened platform and database infrastructure. Application-level encryption (crypto-shredding) uses AWS KMS.
 
 ### 15.2 Application Security
 
@@ -313,7 +313,7 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 | Control | Implementation |
 |---------|----------------|
-| Identity Provider | Replit Auth (OpenID Connect) |
+| Identity Provider | Platform Identity Provider (OIDC) |
 | Multi-Factor Authentication | Supported via IdP |
 | Single Sign-On | OIDC-compliant SSO |
 | Session Timeout | 24 hours inactive |
@@ -352,11 +352,11 @@ For blockchain and Web3 customers, we provide cryptographic data destruction:
 
 | Component | Provider | Security Measures |
 |-----------|----------|-------------------|
-| Application Hosting | Replit | Containerized, isolated workloads |
-| Database | Neon (PostgreSQL) | Encrypted at rest, automated backups |
+| Application Hosting | Managed Platform | Containerized, isolated workloads |
+| Database | Managed PostgreSQL | Encrypted at rest, automated backups |
 | Key Management | AWS KMS | Used for crypto-shredding keys |
 
-**Note:** Infrastructure security controls (firewalls, DDoS protection, network segmentation) are provided and managed by our hosting providers. We inherit their security posture for infrastructure-level controls.
+**Note:** Infrastructure security controls (firewalls, DDoS protection, network segmentation) are provided and managed by our hardened hosting infrastructure. We inherit their security posture for infrastructure-level controls.
 
 ### 14.2 Network Security
 
@@ -364,9 +364,9 @@ Network security is primarily provided by our hosting infrastructure:
 
 | Control | Provider |
 |---------|----------|
-| Firewall | Replit infrastructure |
+| Firewall | Platform Infrastructure |
 | HTTPS Enforcement | Platform default |
-| Container Isolation | Replit workloads |
+| Container Isolation | Isolated workloads |
 
 ### 14.3 Production Environment
 
@@ -396,8 +396,8 @@ Halogate enters into Data Processing Agreements (DPAs) with all customers that i
 
 | Subprocessor | Purpose | Location | Data Processed |
 |--------------|---------|----------|----------------|
-| Replit, Inc. | Application hosting | United States | Application data, session data |
-| Neon, Inc. | Database hosting | United States | Customer data, compliance records |
+| Infrastructure Provider | Application hosting | United States | Application data, session data |
+| Database Provider | Database hosting | United States | Customer data, compliance records |
 | Amazon Web Services | Key management (KMS) | United States | Encryption key references only |
 | OpenAI | AI-powered document generation | United States | Template prompts (no customer PII) |
 

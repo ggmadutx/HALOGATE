@@ -29,7 +29,19 @@ function capitalizeStatus(status: string): string {
   return map[status.toLowerCase()] || status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-function mapRtpToFrontend(r: any) {
+interface RiskTreatmentPlan {
+  id: string;
+  planNumber: string;
+  treatmentJustification: string;
+  ownerId: string | null;
+  nextReviewDate: Date | string | null;
+  acceptanceDate: Date | string | null;
+  acceptanceConditions: string | null;
+  status: string;
+  [key: string]: any;
+}
+
+function mapRtpToFrontend(r: RiskTreatmentPlan) {
   return {
     ...r,
     planId: r.planNumber,

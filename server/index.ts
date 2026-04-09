@@ -138,11 +138,11 @@ const httpServer = createServer(app);
 
 // SYNC-HANDSHAKE: Listen immediately to bind the port before heavy init
 const PORT_FOR_BOOT = parseInt(process.env.PORT || "5050", 10);
-console.log(`[BOOT] Attempting to bind port ${PORT_FOR_BOOT}...`);
+logger.info(`[BOOT] Attempting to bind port ${PORT_FOR_BOOT}...`);
 httpServer.listen(PORT_FOR_BOOT, "0.0.0.0", () => {
-  console.log(`[BOOT] HALOGATE CORE: Bound and listening on port ${PORT_FOR_BOOT}`);
+  logger.info(`[BOOT] HALOGATE CORE: Bound and listening on port ${PORT_FOR_BOOT}`);
 }).on('error', (err: any) => {
-  console.error(`[BOOT] FATAL: Failed to bind port ${PORT_FOR_BOOT}`, err);
+  logger.error(`[BOOT] FATAL: Failed to bind port ${PORT_FOR_BOOT}`, { error: err.message });
   process.exit(1);
 });
 
