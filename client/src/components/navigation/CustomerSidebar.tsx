@@ -1,33 +1,24 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard,
-  LayoutGrid,
   Shield,
   ShieldCheck,
   Database,
-  FileText,
-  Users,
   Search,
-  Settings,
   Star,
-  Plus,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import { PortalSwitcher } from "./PortalSwitcher";
 import {
-  Command,
-  ChevronLeft,
   Bot,
   Zap,
   BarChart3,
   Globe2,
-  Workflow,
   ClipboardList,
-  AlertTriangle,
   FileCheck,
-  UserCheck,
   BookOpen,
-  Building2,
   MapIcon,
   Activity,
   Globe,
@@ -36,13 +27,16 @@ import {
   CheckCircle,
   BadgeCheck,
   Scale,
-  ArrowLeftRight
+  ArrowLeftRight,
+  ListTodo,
+  Compass,
 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -50,11 +44,6 @@ import {
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,15 +58,9 @@ import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
 import { isSidebarGroupRelevant } from "@/lib/customerArchetypes";
 import { useQuery } from "@tanstack/react-query";
 import type { OrgProfile } from "@shared/schema";
-import { useBridge } from "@/hooks/useBridge";
+import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
-
-const DOMESTIC_12_MODULES = new Set([
-  'evidence-vault', 'policy-manager', 'gap-analyzer', 'auditor-portal',
-  'vendor-assessor', 'vulnerability-scanner', 'risk-register', 'supply-chain-map',
-  'sovereignty-pulse', 'ai-governance', 'identity-access', 'automation-logs'
-]);
 
 interface NavItem {
   id: string;
@@ -85,78 +68,60 @@ interface NavItem {
   href: string;
   icon: any;
   description?: string;
-  advanced?: boolean;
 }
 
 interface NavGroup {
   id: string;
   label: string;
-  icon: any;
-  defaultOpen: boolean;
-  color?: string;
   items: NavItem[];
 }
 
 const quickAccessItems: NavItem[] = [
-  { id: "dashboard", title: "Mission Control", href: "/dashboard", icon: LayoutDashboard },
-  { id: "sovereign-data", title: "Sovereign Data Forge", href: "/sovereign/data-discovery", icon: Database },
-  { id: "mica", title: "Regulatory Hub", href: "/market/mica-dora", icon: Globe },
-  { id: "evidence-hub", title: "Audit Verification", href: "/evidence-hub", icon: ShieldCheck },
-  { id: "risk-rcsa", title: "Enterprise Risk (RCSA)", href: "/rcsa", icon: ClipboardList },
+  { id: "today", title: "Today", href: "/dashboard", icon: LayoutDashboard },
+  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-processes", icon: Shield },
+  { id: "action-items", title: "Action Items", href: "/action-items", icon: ListTodo },
+  { id: "operations-center", title: "Operations Center", href: "/mission-control", icon: Compass },
+  { id: "ai-assistant", title: "AI Assistant", href: "#griot", icon: Bot },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
   {
-    id: "sovereign-privacy",
-    label: "Sovereign Privacy",
-    icon: Database,
-    defaultOpen: true,
-    color: "text-emerald-500",
+    id: "market-access",
+    label: "MARKET ACCESS",
     items: [
-      { id: "data-discovery", title: "Data Discovery", href: "/sovereign/data-discovery", icon: Search, description: "Automated PII/SPI inventory & classification" },
-      { id: "isolation-control", title: "Isolation Control", href: "/sovereign/isolation", icon: Lock, description: "Tenant residency & encryption guardrails" },
-      { id: "dsar-automator", title: "DSAR Automator", href: "/sovereign/dsar", icon: Zap, description: "Zero-touch subject access requests" },
+      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/market/mesh", icon: MapIcon },
+      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
+      { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/market/mica-dora", icon: Activity },
+      { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck },
+      { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network },
     ],
   },
   {
-    id: "audit-ready-hub",
-    label: "Audit-Ready Hub",
-    icon: ShieldCheck,
-    defaultOpen: true,
-    color: "text-emerald-500",
+    id: "identity-privacy",
+    label: "IDENTITY & PRIVACY",
     items: [
-      { id: "evidence-vault", title: "Evidence & Audit Hub", href: "/evidence-hub", icon: FileCheck, description: "Blockchain-anchored audit evidence & workspace" },
-      { id: "control-frameworks", title: "Control Frameworks", href: "/audit/iso", icon: Scale, description: "SOC 2, ISO 27001, & NDPA mapping" },
-      { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen, description: "Legally signed governance artifacts" },
-      { id: "gap-analyzer", title: "Gap Analyzer", href: "/audit/manager", icon: BarChart3, description: "Real-time remediation tracking" },
-      { id: "auditor-portal", title: "Auditor Verification", href: "/auditor-verification", icon: ShieldCheck, description: "Advanced cryptographic verification gateway" },
+      { id: "data-discovery", title: "Data Discovery", href: "/sovereign/data-discovery", icon: Database },
+      { id: "dsar-management", title: "DSAR Management", href: "/sovereign/dsar", icon: Zap, description: "Data Subject Access Requests — handle in 30d" },
+      { id: "consent-hub", title: "Consent Hub", href: "/consent-hub", icon: CheckCircle },
+      { id: "data-inventory", title: "Data Inventory", href: "/data-inventory", icon: Database },
+      { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new data processing" },
+      { id: "ropa-generator", title: "RoPA Generator", href: "/ropa-generator", icon: BookOpen, description: "Records of Processing Activities (Art. 30 GDPR)" },
+      { id: "complaint-tracking", title: "Complaint Tracking", href: "/complaint-tracking", icon: Scale },
     ],
   },
   {
-    id: "market-intelligence",
-    label: "Market Intelligence",
-    icon: Globe2,
-    defaultOpen: false,
-    color: "text-blue-400",
+    id: "risk-security",
+    label: "RISK & SECURITY",
     items: [
-      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/market/mesh", icon: MapIcon, description: "Live regulatory status by region" },
-      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight, description: "Map NDPA to MiCA/GDPR instantly" },
-      { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/market/mica-dora", icon: Activity, description: "EU Digital Finance compliance status" },
-      { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck, description: "VASP / CASP authorization pathways" },
-      { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network, description: "Travel Rule, DeFi, DAO, ZK Attestation & Proof of Reserves" },
-    ],
-  },
-  {
-    id: "platform-ops",
-    label: "Platform Ops",
-    icon: Activity,
-    defaultOpen: false,
-    color: "text-amber-400",
-    items: [
-      { id: "sovereignty-pulse", title: "Sovereignty Pulse", href: "/system", icon: Zap, description: "Real-time policy enforcement telemetry" },
-      { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot, description: "Algorithmic audit and bias tracking" },
-      { id: "trust-center", title: "Transparency Hub", href: "/ai-verification-hub", icon: BadgeCheck, description: "Public-facing compliance proof" },
-      { id: "automation-logs", title: "Automation Logs", href: "/system/logs", icon: Activity, description: "Tamper-proof audit trails" },
+      { id: "evidence-vault", title: "Evidence & Audit Hub", href: "/evidence-hub", icon: FileCheck },
+      { id: "control-frameworks", title: "Control Frameworks", href: "/audit/iso", icon: Scale },
+      { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
+      { id: "gap-analyzer", title: "Gap Analyzer", href: "/audit/manager", icon: BarChart3 },
+      { id: "auditor-portal", title: "Auditor Verification", href: "/auditor-verification", icon: ShieldCheck },
+      { id: "isolation-control", title: "Isolation Control", href: "/sovereign/isolation", icon: Lock },
+      { id: "sovereignty-pulse", title: "Sovereignty Pulse", href: "/system", icon: Zap },
+      { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
+      { id: "trust-center", title: "Transparency Hub", href: "/ai-verification-hub", icon: BadgeCheck },
     ],
   },
 ];
@@ -167,135 +132,278 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
   const [griotOpen, setGriotOpen] = useState(false);
+  const [filterText, setFilterText] = useState("");
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    "market-access": true,
+    "identity-privacy": true,
+    "risk-security": false,
+  });
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem(FAVORITES_KEY);
+      return stored ? JSON.parse(stored) : ["dsar-management", "evidence-vault"];
+    } catch { return ["dsar-management", "evidence-vault"]; }
+  });
+  const [showAllFavorites, setShowAllFavorites] = useState(false);
 
   const userInitials = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
+  const userName = user?.firstName || user?.email?.split("@")[0] || "User";
   const showAdminLink = isPlatformStaff(user);
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
   });
 
-  const { data: nexusData } = useQuery<{ 
-    agents: { id: string; status: string; focus: string }[] 
-  }>({
-    queryKey: ["/api/admin/global/reasoning-nexus"],
-    refetchInterval: 10000, 
-    enabled: !!user && showAdminLink
-  });
+  const orgName = orgProfile?.company_name || "Organization";
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return location === "/dashboard" || location === "/" || location === "/mission-control";
     return location === href || location.startsWith(href.split("?")[0]);
   };
 
+  const toggleGroup = (groupId: string) => {
+    setExpandedGroups(prev => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const toggleFavorite = (itemId: string) => {
+    setFavorites(prev => {
+      const next = prev.includes(itemId) ? prev.filter(f => f !== itemId) : [...prev, itemId];
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const allItems = useMemo(() => sidebarNavGroups.flatMap(g => g.items), []);
+  const favoriteItems = useMemo(() => allItems.filter(i => favorites.includes(i.id)), [favorites, allItems]);
+  const displayedFavorites = showAllFavorites ? favoriteItems : favoriteItems.slice(0, 3);
+
+  const filteredGroups = useMemo(() => {
+    if (!filterText.trim()) return sidebarNavGroups;
+    const lower = filterText.toLowerCase();
+    return sidebarNavGroups.map(group => ({
+      ...group,
+      items: group.items.filter(item =>
+        item.title.toLowerCase().includes(lower) ||
+        item.description?.toLowerCase().includes(lower)
+      ),
+    })).filter(group => group.items.length > 0);
+  }, [filterText]);
+
   return (
     <>
-      <Sidebar 
-        collapsible="none" 
-        className="w-16 border-r border-white/5 bg-[hsl(var(--obsidian-deep))] z-40 transition-all duration-300"
+      <Sidebar
+        collapsible="none"
+        className="w-60 border-r border-border bg-background z-40 transition-all duration-300 flex flex-col"
         data-testid="customer-sidebar"
       >
-        <SidebarHeader className="p-0 border-b border-white/5 overflow-hidden">
-          <PortalSwitcher />
+        <SidebarHeader className="p-0">
+          <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
+            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate" data-testid="text-org-name">Halogate</p>
+              <p className="text-xs text-muted-foreground truncate">{orgName}</p>
+            </div>
+          </div>
+          <div className="px-3 pt-3 pb-2">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <label htmlFor="sidebar-filter" className="sr-only">Filter navigation</label>
+              <input
+                id="sidebar-filter"
+                type="text"
+                value={filterText}
+                onChange={(e) => setFilterText(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 text-xs rounded-md border border-border bg-muted/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
+                placeholder="Filter..."
+                data-testid="input-sidebar-filter"
+              />
+            </div>
+          </div>
         </SidebarHeader>
 
-        <SidebarContent className="hide-scrollbar">
-          <SidebarGroup className="px-0">
+        <SidebarContent className="flex-1 overflow-y-auto">
+          <SidebarGroup className="py-1">
             <SidebarGroupContent>
-              <SidebarMenu className="items-center py-4 space-y-4">
+              <SidebarMenu>
                 {quickAccessItems.map((item) => {
                   const Icon = item.icon;
-                  const active = isActive(item.href);
-                  const group = sidebarNavGroups.find(g => g.items.find(i => i.id === item.id));
-                  const iconColor = group?.color || "text-white/30";
+                  const active = item.href === "#griot" ? false : isActive(item.href);
+                  const isGriot = item.href === "#griot";
 
                   return (
                     <SidebarMenuItem key={item.id}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <SidebarMenuButton
-                            asChild
-                            className={cn(
-                              "h-10 w-10 p-0 flex items-center justify-center rounded-xl transition-all duration-300",
-                              active 
-                                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]" 
-                                : "text-white/30 hover:text-white/60 hover:bg-white/5"
-                            )}
-                            data-testid={`nav-${item.id}`}
-                          >
-                            <Link href={item.href}>
-                              <Icon className={cn("h-5 w-5", active ? "text-primary" : iconColor)} />
-                            </Link>
-                          </SidebarMenuButton>
-                        </TooltipTrigger>
-                        <TooltipContent side="right" className="halo-glass border-white/10 uppercase text-[10px] tracking-widest font-mono">
-                          {item.title}
-                        </TooltipContent>
-                      </Tooltip>
+                      <SidebarMenuButton
+                        asChild={!isGriot}
+                        className={cn(
+                          "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
+                          active
+                            ? "bg-primary/10 text-primary font-semibold"
+                            : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                        )}
+                        data-testid={`nav-${item.id}`}
+                        onClick={isGriot ? () => setGriotOpen(true) : undefined}
+                      >
+                        {isGriot ? (
+                          <span className="flex items-center gap-3 w-full cursor-pointer">
+                            <Icon className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{item.title}</span>
+                          </span>
+                        ) : (
+                          <Link href={item.href}>
+                            <Icon className="h-4 w-4 shrink-0" />
+                            <span className="truncate">{item.title}</span>
+                          </Link>
+                        )}
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
                 })}
-
-                <div className="h-px w-8 bg-white/5 mx-auto my-2" />
-
-                {/* Tactical Griot Button & Reasoning Pulse */}
-                <SidebarMenuItem className="relative">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button 
-                        onClick={() => setGriotOpen(true)}
-                        className="h-10 w-10 flex items-center justify-center rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:bg-emerald-500/10 hover:border-emerald-500/30 transition-all group relative"
-                      >
-                        <Bot className="h-5 w-5 text-emerald-500/60 group-hover:text-emerald-500 transition-colors" />
-                        {nexusData?.agents?.some(a => a.status === "active") && (
-                          <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)] animate-pulse" />
-                        )}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" className="halo-glass border-emerald-500/20 text-emerald-500 uppercase text-[10px] tracking-[0.2em] font-mono">
-                       {nexusData?.agents?.some(a => a.status === "active") ? "Nexus Active" : "Summon Griot"}
-                    </TooltipContent>
-                  </Tooltip>
-                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+
+          {favoriteItems.length > 0 && (
+            <SidebarGroup className="py-1">
+              <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Favorites
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {displayedFavorites.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton
+                          asChild
+                          className={cn(
+                            "h-auto px-3 py-1.5 gap-3 rounded-md text-sm transition-colors",
+                            active
+                              ? "bg-primary/10 text-primary font-semibold"
+                              : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                          )}
+                          data-testid={`nav-fav-${item.id}`}
+                        >
+                          <Link href={item.href}>
+                            <Star className="h-3.5 w-3.5 shrink-0 text-amber-500 fill-amber-500" />
+                            <div className="min-w-0">
+                              <span className="truncate text-sm">{item.title}</span>
+                              {item.description && (
+                                <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.description}</p>
+                              )}
+                            </div>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                  {favoriteItems.length > 3 && (
+                    <button
+                      onClick={() => setShowAllFavorites(!showAllFavorites)}
+                      className="px-3 py-1 text-xs text-primary hover:underline"
+                      data-testid="button-show-all-favorites"
+                    >
+                      {showAllFavorites ? "Show less" : "Show all"}
+                    </button>
+                  )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
+          {filteredGroups.map((group) => {
+            const expanded = expandedGroups[group.id] !== false;
+            return (
+              <SidebarGroup key={group.id} className="py-1">
+                <button
+                  onClick={() => toggleGroup(group.id)}
+                  className="flex items-center justify-between w-full px-3 py-1.5 group"
+                  data-testid={`button-toggle-${group.id}`}
+                  aria-expanded={expandedGroups[group.id] !== false}
+                >
+                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    {group.label}
+                  </span>
+                  {expanded ? (
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                  ) : (
+                    <ChevronUp className="h-3 w-3 text-muted-foreground" />
+                  )}
+                </button>
+                {expanded && (
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = isActive(item.href);
+                        const isFav = favorites.includes(item.id);
+                        return (
+                          <SidebarMenuItem key={item.id}>
+                            <SidebarMenuButton
+                              asChild
+                              className={cn(
+                                "h-auto px-3 py-1.5 gap-3 rounded-md text-sm transition-colors group/item",
+                                active
+                                  ? "bg-primary/10 text-primary font-semibold"
+                                  : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                              )}
+                              data-testid={`nav-${item.id}`}
+                            >
+                              <Link href={item.href}>
+                                <Icon className="h-4 w-4 shrink-0" />
+                                <div className="min-w-0 flex-1">
+                                  <span className="truncate">{item.title}</span>
+                                  {item.description && (
+                                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.description}</p>
+                                  )}
+                                </div>
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                )}
+              </SidebarGroup>
+            );
+          })}
         </SidebarContent>
 
-        <SidebarFooter className="p-3 space-y-4 border-t border-white/5 flex flex-col items-center">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button 
-                onClick={onOpenMegaDrawer}
-                className="h-10 w-10 flex items-center justify-center rounded-xl text-white/20 hover:text-white/60 hover:bg-white/5 transition-all"
-              >
-                <LayoutGrid className="h-5 w-5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" className="halo-glass border-white/10 uppercase text-[10px] tracking-widest font-mono">
-              Systems Index
-            </TooltipContent>
-          </Tooltip>
-
+        <SidebarFooter className="p-3 border-t border-border">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="h-9 w-9 rounded-xl obsidian-surface bg-emerald-500/10 border-emerald-500/20 flex items-center justify-center text-[10px] font-bold text-emerald-400 transition-all hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(16,185,129,0.1)]">
-                {userInitials}
+              <button
+                className="flex items-center gap-3 w-full px-2 py-2 rounded-md hover:bg-accent transition-colors"
+                data-testid="button-user-menu"
+              >
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
+                  {userInitials}
+                </div>
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="text-sm font-medium text-foreground truncate">{userName}</p>
+                  <p className="text-[11px] text-muted-foreground truncate">halogate admin</p>
+                </div>
+                <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="right" align="end" className="w-56 halo-glass border-white/10 p-2">
-               <DropdownMenuLabel className="font-display hud-label">Platform Instance</DropdownMenuLabel>
-               <DropdownMenuSeparator className="bg-white/5" />
-               <DropdownMenuItem asChild className="focus:bg-white/5 focus:text-primary"><Link href="/settings">Identity Forge</Link></DropdownMenuItem>
-               {showAdminLink && <DropdownMenuItem asChild className="focus:bg-white/5 focus:text-primary"><Link href="/halogate-admin">The Forge (Admin)</Link></DropdownMenuItem>}
-               <DropdownMenuSeparator className="bg-white/5" />
-               <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Disconnect</DropdownMenuItem>
+            <DropdownMenuContent side="top" align="start" className="w-56">
+              <DropdownMenuLabel>Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
+              {showAdminLink && <DropdownMenuItem asChild><Link href="/halogate-admin">Admin Portal</Link></DropdownMenuItem>}
+              {(isReseller(user) || isPlatformStaff(user)) && (
+                <DropdownMenuItem asChild><Link href="/partners/portal">Partner Portal</Link></DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => logout()} className="text-destructive">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
+
+      <GriotSideSheet open={griotOpen} onClose={() => setGriotOpen(false)} />
     </>
   );
 }

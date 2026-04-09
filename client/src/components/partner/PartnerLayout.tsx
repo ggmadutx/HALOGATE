@@ -1,5 +1,3 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
@@ -8,42 +6,59 @@ import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { FocusModeBanner } from "@/components/ui/FocusModeToggle";
 import { PartnerPageTracker } from "./PartnerPageTracker";
-import { useAuth } from "@/hooks/use-auth";
+import { NotificationBell } from "@/components/dashboard/NotificationBell";
+import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { openCommandPalette } from "@/components/ui/CommandInterface";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface PartnerLayoutProps {
   children: React.ReactNode;
 }
 
-function PartnerJurisdictionGlow() {
-  const { user } = useAuth();
-  return <div className="fixed inset-0 pointer-events-none z-0 ambient-glow-partner opacity-10 transition-all duration-1000" />;
-}
-
 export function PartnerLayout({ children }: PartnerLayoutProps) {
-  const [location] = useLocation();
-
   return (
-    <div className="partner-theme min-h-screen bg-[#09090b] text-foreground selection:bg-primary/30">
-      <PartnerJurisdictionGlow />
-      <SidebarProvider defaultOpen={true}>
-        <div className="flex h-screen w-full overflow-hidden bg-transparent relative z-10">
-          <PartnerSidebar />
-          <div className="flex flex-col flex-1 overflow-hidden relative">
-            <FocusModeBanner />
-            <main id="main-content" className="flex-1 overflow-auto bg-transparent relative z-10" role="main">
-              <RecentPagesBar portal="partner" />
-              <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
-                <div className="flex-1 p-6 lg:p-8">
-                  <PartnerPageTracker />
-                  <PageNavigation className="mb-6 opacity-60 hover:opacity-100 transition-opacity" />
-                  <ErrorBoundary>{children}</ErrorBoundary>
-                </div>
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex h-screen w-full overflow-hidden bg-background relative">
+        <PartnerSidebar />
+        <div className="flex flex-col flex-1 overflow-hidden relative">
+          <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 lg:px-6 h-12 flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <PageNavigation className="text-sm" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border"
+                onClick={openCommandPalette}
+                data-testid="button-partner-search"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>Search...</span>
+                <kbd className="ml-2 pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                  ⌘K
+                </kbd>
+              </Button>
+              <PortalSwitcher variant="header" />
+              <ThemeToggle />
+              <NotificationBell />
+            </div>
+          </header>
+          <FocusModeBanner />
+          <main id="main-content" className="flex-1 overflow-auto bg-background relative z-10" role="main">
+            <RecentPagesBar portal="partner" />
+            <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
+              <div className="flex-1 p-4 lg:p-6">
+                <PartnerPageTracker />
+                <ErrorBoundary>{children}</ErrorBoundary>
               </div>
-            </main>
-          </div>
-          <KeyboardShortcuts />
+            </div>
+          </main>
         </div>
-      </SidebarProvider>
-    </div>
+        <KeyboardShortcuts />
+      </div>
+    </SidebarProvider>
   );
 }

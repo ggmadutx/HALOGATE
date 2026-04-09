@@ -1,24 +1,75 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
+import { NotificationBell } from "@/components/dashboard/NotificationBell";
+import { PageNavigation } from "@/components/navigation/PageNavigation";
+import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
+import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { FocusModeBanner } from "@/components/ui/FocusModeToggle";
+import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { openCommandPalette } from "@/components/ui/CommandInterface";
+import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
+import { Search, Settings } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface MissionControlLayoutProps {
   children: React.ReactNode;
 }
 
 export function MissionControlLayout({ children }: MissionControlLayoutProps) {
+  const [location] = useLocation();
+  const { user } = useAuth();
+  const showAdminLink = isPlatformStaff(user);
+
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex h-screen w-full overflow-hidden bg-transparent relative z-10">
+      <div className="flex h-screen w-full overflow-hidden bg-background relative">
         <CustomerSidebar onOpenMegaDrawer={() => {}} />
         <div className="flex flex-col flex-1 overflow-hidden relative">
-          <main id="main-content" className="flex-1 overflow-auto bg-transparent relative z-10" role="main">
+          <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 lg:px-6 h-12 flex items-center justify-between">
+            <div className="flex items-center gap-2 min-w-0">
+              <PageNavigation className="text-sm" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border"
+                onClick={openCommandPalette}
+                data-testid="button-search"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>Search...</span>
+                <kbd className="ml-2 pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                  ⌘K
+                </kbd>
+              </Button>
+              {showAdminLink && (
+                <Button variant="ghost" size="sm" asChild className="h-8 text-xs gap-1.5" data-testid="link-admin">
+                  <Link href="/halogate-admin">
+                    <Settings className="h-3.5 w-3.5" />
+                    Admin
+                  </Link>
+                </Button>
+              )}
+              <PortalSwitcher variant="header" />
+              <ThemeToggle />
+              <NotificationBell />
+            </div>
+          </header>
+          <FocusModeBanner />
+          <main id="main-content" className="flex-1 overflow-auto bg-background relative z-10" role="main">
+            <RecentPagesBar portal="customer" />
             <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
-              <div className="flex-1 p-6 lg:p-8">
+              <div className="flex-1 p-4 lg:p-6">
                 {children}
               </div>
             </div>
           </main>
         </div>
+        <KeyboardShortcuts />
       </div>
     </SidebarProvider>
   );
