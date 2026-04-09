@@ -78,10 +78,9 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Today", href: "/dashboard", icon: LayoutDashboard },
-  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/compliance-processes", icon: Shield },
+  { id: "compliance-autopilot", title: "Compliance Autopilot", href: "/action-items", icon: Shield },
   { id: "action-items", title: "Action Items", href: "/action-items", icon: ListTodo },
   { id: "operations-center", title: "Operations Center", href: "/mission-control", icon: Compass },
-  { id: "ai-assistant", title: "AI Assistant", href: "#griot", icon: Bot },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
