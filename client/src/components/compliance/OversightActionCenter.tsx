@@ -123,8 +123,8 @@ export function OversightActionCenter({
       });
       const signature = await sigRes.json();
 
-      // 2. Link signature to remediation (simulated update)
-      // In real app: apiRequest("PATCH", `/api/remediation-plans/${remediationId}`, { status: 'signed', signatureId: signature.id })
+      // 2. Link signature to remediation
+      await apiRequest("POST", `/api/remediation-plans/${remediationId}/approve`);
       return signature;
     },
     onSuccess: () => {
@@ -134,7 +134,8 @@ export function OversightActionCenter({
       });
       setIsSignOpen(false);
       if (onActionComplete) onActionComplete();
-      queryClient.invalidateQueries({ queryKey: ["/api/sentinel/remediations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/remediation-plans"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/remediation-tasks"] });
     }
   });
 

@@ -38,6 +38,7 @@ class SecOpsAgent {
     this.assignRole("nexus", "READ_WRITE");
     this.assignRole("esg_sentinel", "AUDIT_ONLY");
     this.assignRole("triage_supervisor", "SECURITY_ADMIN");
+    this.assignRole("remediation_agent", "READ_WRITE");
   }
 
   /**

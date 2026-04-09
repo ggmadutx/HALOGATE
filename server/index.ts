@@ -82,6 +82,9 @@ import { sovereignPulseService } from "./services/sovereignPulseService";
 import { governanceWorker } from "./services/governanceWorker";
 import { burnInTelemetryService } from "./services/burnInTelemetryService";
 import { forensicLedgerService } from "./services/forensicLedgerService";
+import { neuralBriefingService } from "./services/NeuralBriefingService";
+import { resolutionHistoryService } from "./services/ResolutionHistoryService";
+import { anonymizationSentinelService } from "./services/AnonymizationSentinelService";
 
 // Initialize Sentry first (before creating app)
 if (process.env.LIGHT_MODE !== 'true') {
@@ -274,6 +277,11 @@ app.use((req, res, next) => {
     esgSentinelAgent;
     forensicLedgerService;
     sovereignPulseService; // Orchestrator Heartbeat
+    
+    // Neural Network Proactive Layer
+    neuralBriefingService;
+    resolutionHistoryService;
+    anonymizationSentinelService;
 
     await registerRoutes(httpServer, app);
 
@@ -483,6 +491,22 @@ app.use((req, res, next) => {
               category: 'maintenance',
               timeoutMs: 120000,
               retryOnFailure: false,
+            }
+          );
+
+          registerScheduledJob(
+            'morning-briefing',
+            '0 8 * * *', // Every day at 8:00 AM
+            async () => {
+              await neuralBriefingService.generateAllBriefings();
+            },
+            {
+              id: 'morning-briefing',
+              description: 'Synthesize overnight agent activity into narrative CISO briefings',
+              priority: 'medium',
+              category: 'intelligence',
+              timeoutMs: 600000, // 10 minutes for batch synthesis
+              retryOnFailure: true,
             }
           );
 

@@ -2055,8 +2055,11 @@ export const eventTopicEnum = pgEnum("event_topic", [
   "trustcenter.published",
   "trustcenter.updated",
   // Notification events
-  "notification.created",
-  "notification.read",
+  // Agent and Compliance events
+  "agent.risk.gap_detected",
+  "agent.remediation.plan_ready",
+  "agent.remediation.activated",
+  "agent.remediation.completed",
 ]);
 
 export const eventStatusEnum = pgEnum("event_status", [

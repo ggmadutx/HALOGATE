@@ -29,6 +29,7 @@ export const remediationPlans = pgTable("remediation_plans", {
   
   status: text("status", { enum: ["draft", "active", "completed", "stalled"] }).notNull().default("draft"),
   isAutonomouslyProposed: boolean("is_autonomously_proposed").notNull().default(true),
+  regulatoryCitations: jsonb("regulatory_citations"), // Grounding from RegulatoryVault
   tenantAdminSignature: text("tenant_admin_signature"),
   
   targetCompletionDate: timestamp("target_completion_date"),

@@ -45,6 +45,15 @@ class HorizonScannerAgent {
         automated: true
       }, { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" });
     }
+
+    // [Gap 1: Nerve Sync] Notify the Neural Network of the completed scan
+    await crossPortalEventService.publishEvent("agent.horizon.regulation_detected", {
+      title,
+      country,
+      taskCount: draftTasks.length,
+      impactedFrameworks,
+      confidence: 0.98
+    }, { sourceUserId: "AGENT:horizon_scanner", sourcePortal: "regulatory-intelligence" });
   }
 
   private draftTechnicalControls(description: string, frameworks: string[]): any[] {

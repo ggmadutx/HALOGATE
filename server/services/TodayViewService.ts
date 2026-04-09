@@ -16,6 +16,7 @@ import {
   thirdPartyVendors,
   privacyImpactAssessments
 } from "@shared/schema";
+import { neuralBriefingService } from "./NeuralBriefingService";
 import { logger } from "../logger";
 import { generateNextActions } from "../automation/smartAutomation";
 
@@ -33,6 +34,7 @@ export interface TodayViewTelemetry {
   pathsProgress: any[];
   nextActions: any[];
   recentEvidence: any[];
+  briefing?: any;
 }
 
 export class TodayViewService {
@@ -205,7 +207,8 @@ export class TodayViewService {
           framework: e.triggerEvent,
           description: e.actionTaken,
           capturedAt: e.executedAt
-        }))
+        })),
+        briefing: await neuralBriefingService.getLatestBriefing(Number(orgProfileId))
       };
     } catch (error: any) {
       logger.error(`[TodayViewService] Telemetry aggregation failed: ${error.message}`);

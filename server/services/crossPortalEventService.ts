@@ -45,7 +45,12 @@ type EventTopic =
   | "compliance.global_state_reflected"
   | "reseller.tenant_status_red"
   | "governance.incident_escalated"
-  | "dsar.report_generated";
+  | "dsar.report_generated"
+  | "agent.horizon.regulation_detected"
+  | "agent.risk.gap_detected"
+  | "agent.remediation.plan_ready"
+  | "agent.briefing.generated"
+  | "agent.sentinel.drift_detected";
 
 interface SSEClient {
   id: string;

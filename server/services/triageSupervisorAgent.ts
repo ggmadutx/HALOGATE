@@ -69,6 +69,25 @@ class TriageSupervisorAgent {
         routedTo = ["nexus"];
         break;
 
+      case "agent.risk.gap_detected":
+        priority = "P1";
+        actionRequired = true;
+        routedTo = ["remediation_agent", "horizon_scanner"];
+        break;
+
+      case "agent.remediation.plan_ready":
+        priority = "P2" as any;
+        actionRequired = true;
+        routedTo = ["triage_supervisor", "nexus"];
+        break;
+
+      case "agent.remediation.activated":
+      case "agent.remediation.completed":
+        priority = "P3";
+        actionRequired = false;
+        routedTo = ["sentinel", "ghost_auditor"];
+        break;
+
       default:
         // Default noise suppression for unrecognized low-level signals
         isNoise = true;

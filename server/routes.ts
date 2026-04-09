@@ -101,6 +101,7 @@ import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
 import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
 import { registerRegulatoryIngestionRoutes } from "./routes/regulatoryIngestion";
+import { registerRemediationRoutes } from "./routes/remediationRoutes";
 import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
   isRequestBlocked,
@@ -2167,6 +2168,7 @@ export async function registerRoutes(
   registerIncidentResponseRoutes(app);
   registerBcdrRoutes(app);
   registerPredictiveRoutes(app);
+  registerRemediationRoutes(app);
   registerCustomerExperienceRoutes(app);
   registerRiskAssessmentRoutes(app);
   registerInternalAuditRoutes(app);

@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { logger } from "../logger";
 import { modelArmorService } from "./modelArmorService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
+import { regulatoryVectorService } from "./RegulatoryVectorService";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
@@ -86,7 +87,8 @@ export type AgentAnalysisType =
   | "control_drift"
   | "policy_monitor"
   | "vendor_risk"
-  | "regulatory_griot";
+  | "regulatory_griot"
+  | "agent_briefing";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
@@ -113,6 +115,16 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   3. Identify immediate 'High-Risk' deactivations if modules are not updated.
   
   Format your response as valid JSON with fields: summary, affected_modules[], drift_score, probability, target_segment, and griot_advice.`,
+  
+  agent_briefing: `You are the Virtual CISO Advisor for an enterprise compliance platform. Your task is to synthesize raw overnight activity from multiple autonomous agents into a concise, authoritative "Daily Briefing" narrative.
+
+  Your briefing should:
+  1. Have a narrative, conversational tone (e.g., "Good morning. Overnight, I identified...").
+  2. Group findings by urgency (Immediate Actions vs. Monitoring).
+  3. Explain the relationship between events (e.g., "The Horizon Scanner detected a new regulation which triggered a gap analysis...").
+  4. Provide specific estimates for resolution time or audit impact.
+  
+  Do NOT just list the events. Synthesize them into a professional advice summary.`,
 };
 
 export interface AnalysisRequest {
@@ -177,12 +189,20 @@ export async function analyzeRegulatoryContent(
   if (!apiKey) return null;
 
   try {
+    // 1. [Gap 4: Verifiable RAG] Retrieve Article-level context from the Vault
+    const relevantArticles = await regulatoryVectorService.findRelevantArticles(rawData, undefined, 5);
+    const contextString = relevantArticles.length > 0 
+      ? `REGULATORY VAULT CONTEXT (Source of Truth):\n${relevantArticles.map(a => `[${a.regulationCode} ${a.reference}] ${a.content}`).join("\n\n")}`
+      : "No precise vault context found. Use internal knowledge but prioritize accuracy.";
+
     const userPrompt = `Analyze the following ${isDraft ? 'DRAFT' : 'FINAL'} regulation from ${sourceName}.
     
-    RAW CONTENT:
+    ${contextString}
+    
+    RAW CONTENT FOR ANALYSIS:
     ${rawData.slice(0, 10000)} // Truncate to safety limits
     
-    Remember to format precisely as JSON according to your system instructions.`;
+    Remember to format precisely as JSON according to your system instructions. In your griot_advice, you MUST cite the provided context articles (e.g., [Article 4]) whenever possible.`;
 
     const armoredPrompt = await modelArmorService.redactPrompt(userPrompt);
 
@@ -402,3 +422,10 @@ export function getUsageStats(): UsageStats & { cacheSize: number; bucketCapacit
     tokensRemaining: Math.floor(tokenBucket.tokens),
   };
 }
+
+export const agentLLMService = {
+  analyzeFindings,
+  analyzeRegulatoryContent,
+  getUsageStats,
+  clearCache
+};
