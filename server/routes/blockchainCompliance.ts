@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { eq, desc, and, sql } from "drizzle-orm";
 import { logger } from "../logger";
-import { isAuthenticated, requireRole } from "./shared/middleware";
+import { isAuthenticated, requireRole, type AuthenticatedRequest } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
 import {
@@ -32,9 +32,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   // ---------------------------------------------------------------------------
 
   // GET /api/defi/protocols - List protocols
-  app.get("/api/defi/protocols", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/defi/protocols", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub;
       const dbUser = await storage.getUser(userId);
       const orgProfileId = dbUser?.orgProfileId;
@@ -53,9 +53,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // POST /api/defi/protocols - Create protocol
-  app.post("/api/defi/protocols", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/defi/protocols", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub;
       const dbUser = await storage.getUser(userId);
       const orgProfileId = dbUser?.orgProfileId;
@@ -74,9 +74,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // GET /api/defi/transactions - List transactions
-  app.get("/api/defi/transactions", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/defi/transactions", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub;
       const dbUser = await storage.getUser(userId);
       const orgProfileId = dbUser?.orgProfileId;
@@ -98,7 +98,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   // Restaking Compliance
   // ---------------------------------------------------------------------------
 
-  app.get("/api/restaking/protocols", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/restaking/protocols", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const protocols = await db.select().from(restakingProtocols).orderBy(desc(restakingProtocols.tvlUsd)).limit(200);
       res.json({ protocols, total: protocols.length });
@@ -108,7 +108,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/restaking/validators", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/restaking/validators", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const validators = await db.select({ 
         ...restakingValidators,
@@ -121,7 +121,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/restaking/events", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/restaking/events", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const events = await db.select({ 
         ...stakingComplianceEvents,
@@ -139,7 +139,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   // ============================================
 
   // MEV Protection Compliance
-  app.get("/api/mev-protection", isAuthenticated, async (req, res) => {
+  app.get("/api/mev-protection", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const events = [
       { id: 1, event_type: "sandwich_attack", chain: "Ethereum", mev_type: "Sandwich", extracted_value: "$12,450", victim_address: "0x742d...3a91", protection_status: "blocked", risk_score: 85, detected_at: new Date().toISOString() },
       { id: 2, event_type: "frontrunning", chain: "Arbitrum", mev_type: "Frontrun", extracted_value: "$3,200", victim_address: "0x8f3c...2b44", protection_status: "detected", risk_score: 72, detected_at: new Date().toISOString() },
@@ -152,7 +152,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Oracle Security Monitoring
-  app.get("/api/oracle-security", isAuthenticated, async (req, res) => {
+  app.get("/api/oracle-security", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const events = [
       { id: 1, oracle_provider: "Chainlink", feed_name: "ETH/USD", chain: "Ethereum", event_type: "deviation_alert", deviation_percentage: 2.3, manipulation_confidence: 15, risk_level: "low", status: "resolved" },
       { id: 2, oracle_provider: "Pyth Network", feed_name: "BTC/USD", chain: "Solana", event_type: "stale_price", deviation_percentage: 0.1, manipulation_confidence: 5, risk_level: "low", status: "monitoring" },
@@ -165,7 +165,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Flash Loan Risk Assessment
-  app.get("/api/flash-loan-risk", isAuthenticated, async (req, res) => {
+  app.get("/api/flash-loan-risk", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const assessments = [
       { id: 1, protocol_name: "Aave V3", chain: "Ethereum", vulnerability_score: 25, exposure_amount: "$1.2B", mitigation_status: "protected", attack_vectors: ["Price manipulation", "Reentrancy"], last_assessment_at: new Date().toISOString() },
       { id: 2, protocol_name: "Compound III", chain: "Ethereum", vulnerability_score: 18, exposure_amount: "$890M", mitigation_status: "protected", attack_vectors: ["Oracle manipulation"], last_assessment_at: new Date().toISOString() },
@@ -178,7 +178,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Governance Attack Prevention
-  app.get("/api/governance-attacks", isAuthenticated, async (req, res) => {
+  app.get("/api/governance-attacks", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const events = [
       { id: 1, dao_name: "Compound DAO", chain: "Ethereum", attack_type: "flash_loan_voting", proposal_id: "127", voting_power_concentrated: 51.2, prevention_status: "blocked", detected_at: new Date().toISOString() },
       { id: 2, dao_name: "Uniswap Governance", chain: "Ethereum", attack_type: "vote_buying", proposal_id: "42", voting_power_concentrated: 23.5, prevention_status: "monitoring", detected_at: new Date().toISOString() },
@@ -191,7 +191,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Token Launch Compliance
-  app.get("/api/token-launch", isAuthenticated, async (req, res) => {
+  app.get("/api/token-launch", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const launches = [
       { id: 1, token_name: "DeFi Protocol Token", token_symbol: "DPT", chain: "Ethereum", launch_type: "ICO", jurisdiction: "Switzerland", regulatory_status: "approved", securities_classification: "Utility Token", kyc_required: true, sec_taxonomy: "utility" as const, cftc_designation: "exempt" as const, howey_test_result: "fail" as const, sec_registration_status: "not_required" as const, mica_category: "utility_token" as const, cross_framework_notes: "Swiss FINMA utility classification accepted. No SEC registration required under current guidance. MiCA utility token regime applies for EU distribution." },
       { id: 2, token_name: "GameFi Rewards", token_symbol: "GFR", chain: "Polygon", launch_type: "IDO", jurisdiction: "Singapore", regulatory_status: "pending_review", securities_classification: "Under Review", kyc_required: true, sec_taxonomy: "under_review" as const, cftc_designation: "under_review" as const, howey_test_result: "inconclusive" as const, sec_registration_status: "pending" as const, mica_category: "utility_token" as const, cross_framework_notes: "Pending MAS classification. SEC Staff reviewing under expanded digital asset framework per Release 33-11412. Potential CFTC commodity interest if staking yields exceed threshold." },
@@ -246,7 +246,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Protocol Upgrade Tracking
-  app.get("/api/protocol-upgrades", isAuthenticated, async (req, res) => {
+  app.get("/api/protocol-upgrades", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const upgrades = [
       { id: 1, protocol_name: "Uniswap V4", chain: "Ethereum", upgrade_type: "Major Version", current_version: "3.0", proposed_version: "4.0", approval_status: "approved", security_audit_status: "completed", auditor_name: "Trail of Bits" },
       { id: 2, protocol_name: "Aave V3.1", chain: "Ethereum", upgrade_type: "Minor Update", current_version: "3.0.2", proposed_version: "3.1.0", approval_status: "voting", security_audit_status: "completed", auditor_name: "OpenZeppelin" },
@@ -259,7 +259,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Liquidity Pool Compliance
-  app.get("/api/liquidity-pools", isAuthenticated, async (req, res) => {
+  app.get("/api/liquidity-pools", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const pools = [
       { id: 1, pool_name: "ETH/USDC", dex_protocol: "Uniswap V3", chain: "Ethereum", tvl: "$245M", compliance_status: "compliant", aml_risk_score: 12, sanctioned_exposure: 0.01 },
       { id: 2, pool_name: "WBTC/ETH", dex_protocol: "Curve", chain: "Ethereum", tvl: "$189M", compliance_status: "compliant", aml_risk_score: 8, sanctioned_exposure: 0 },
@@ -272,7 +272,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // Airdrop Compliance
-  app.get("/api/airdrop-compliance", isAuthenticated, async (req, res) => {
+  app.get("/api/airdrop-compliance", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     const airdrops = [
       { id: 1, airdrop_name: "Protocol Governance", token_name: "GOV Token", token_symbol: "GOV", chain: "Ethereum", distribution_type: "Retroactive", total_recipients: 125000, total_value: "$45M", compliance_status: "completed", kyc_verification: "optional" },
       { id: 2, airdrop_name: "Early Adopter Rewards", token_name: "Reward Token", token_symbol: "RWD", chain: "Arbitrum", distribution_type: "Snapshot", total_recipients: 45000, total_value: "$12M", compliance_status: "in_progress", kyc_verification: "required" },
@@ -290,9 +290,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   // ============================================
 
   // Readiness Paths - Track progress through compliance frameworks
-  app.get("/api/blockchain-readiness/paths", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain-readiness/paths", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
 
@@ -324,10 +324,10 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/paths/:pathId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/paths/:pathId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { pathId } = req.params;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -360,11 +360,11 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/blockchain-readiness/paths/:pathId/milestones/:milestoneId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/paths/:pathId/milestones/:milestoneId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { pathId, milestoneId } = req.params;
       const { milestoneName, progressPercent } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -392,9 +392,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   }));
 
   // Compliance Playbooks - Tactical guides with step tracking
-  app.get("/api/blockchain-readiness/playbooks", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain-readiness/playbooks", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
 
@@ -422,10 +422,10 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/playbooks/:playbookId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/playbooks/:playbookId/start", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { playbookId } = req.params;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -458,11 +458,11 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/blockchain-readiness/playbooks/:playbookId/steps/:stepId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/playbooks/:playbookId/steps/:stepId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { playbookId, stepId } = req.params;
       const { stepName, completedSteps, totalSteps } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -497,9 +497,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   }));
 
   // Compliance Processes - Recurring workflows with frequency tracking
-  app.get("/api/blockchain-readiness/processes", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain-readiness/processes", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
 
@@ -532,11 +532,11 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/processes/:processId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/processes/:processId/complete", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { processId } = req.params;
       const { processName, frequency, owner } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -564,9 +564,9 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   }));
 
   // Audit Readiness Dashboard - Real-time scoring across frameworks
-  app.get("/api/blockchain-readiness/audit-scores", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain-readiness/audit-scores", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.json({ scores: [], overallReadiness: 0, totalGaps: 0 });
@@ -585,11 +585,11 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/blockchain-readiness/audit-scores/:framework/update", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/audit-scores/:framework/update", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { framework } = req.params;
       const { newScore, previousScore, frameworkId } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -619,10 +619,10 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/blockchain-readiness/gaps", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/gaps", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { framework, gapTitle, gapSeverity, frameworkId } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -646,11 +646,11 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/blockchain-readiness/gaps/:gapId/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/blockchain-readiness/gaps/:gapId/resolve", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer"), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { gapId } = req.params;
       const { framework, gapTitle } = req.body;
-      const user = req.user as any;
+      const user = req.user;
       const dbUser = await storage.getUser(user?.claims?.sub);
       const orgId = dbUser?.orgProfileId;
       if (!orgId) return res.status(403).json({ error: "Organization context required" });
@@ -675,7 +675,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   // ==========================================
 
   // GET /api/blockchain-analytics - Returns blockchain analytics data
-  app.get("/api/blockchain-analytics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/blockchain-analytics", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const chains = [
         { id: 1, name: "Ethereum", status: "active", transactions_monitored: 145000, compliance_score: 94, risk_alerts: 3 },
@@ -698,7 +698,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // GET /api/defi-compliance - Returns DeFi compliance data
-  app.get("/api/defi-compliance", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/defi-compliance", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const protocols = [
         { id: 1, protocol_name: "Uniswap V3", chain: "Ethereum", tvl: "$3.2B", compliance_score: 85, risk_level: "medium", aml_status: "monitored" },
@@ -722,7 +722,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // GET /api/nft-compliance - Returns NFT compliance data
-  app.get("/api/nft-compliance", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/nft-compliance", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const collections = [
         { id: 1, collection_name: "CryptoPunks", chain: "Ethereum", floor_price: "45 ETH", royalty_compliance: "compliant", wash_trading_risk: "low", sanctioned_wallets: 0 },
@@ -746,7 +746,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // GET /api/bridge-risk - Returns bridge risk data
-  app.get("/api/bridge-risk", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/bridge-risk", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const bridges = [
         { id: 1, bridge_name: "Wormhole", supported_chains: ["Ethereum", "Solana", "Polygon", "Avalanche"], tvl: "$890M", security_score: 78, recent_incidents: 1, audit_status: "completed" },
@@ -770,7 +770,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   });
 
   // GET /api/blockchain/l2-bridge-monitoring - Returns L2 bridge monitoring data
-  app.get("/api/blockchain/l2-bridge-monitoring", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/blockchain/l2-bridge-monitoring", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const bridges = [
       {
         id: "bridge-1",
@@ -876,7 +876,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   }));
 
   // GET /api/blockchain/carf-reporting - Returns CARF tax reporting data
-  app.get("/api/blockchain/carf-reporting", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/blockchain/carf-reporting", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const transactions = [
       { id: "1", userId: "USR-001", userCountry: "DE", userTIN: "DE123456789", totalProceeds: 125000, totalCostBasis: 98000, transactionCount: 45, assetTypes: ["BTC", "ETH"], reportingYear: 2026, status: "ready" },
       { id: "2", userId: "USR-002", userCountry: "FR", userTIN: "FR987654321", totalProceeds: 89000, totalCostBasis: 72000, transactionCount: 32, assetTypes: ["BTC", "SOL"], reportingYear: 2026, status: "ready" },
@@ -922,7 +922,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
   }));
 
   // GET /api/l2-controls - Returns L2 controls data
-  app.get("/api/l2-controls", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/l2-controls", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const l2_networks = [
         { id: 1, network_name: "Arbitrum One", type: "Optimistic Rollup", tvl: "$2.8B", sequencer_status: "healthy", fraud_proof_window: "7 days", compliance_status: "compliant" },

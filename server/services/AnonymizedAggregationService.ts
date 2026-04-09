@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { anonymizedPatterns, type InsertAnonymizedPattern } from "@shared/schema/neural";
 import { anonymizationSentinelService } from "./AnonymizationSentinelService";
@@ -37,7 +38,7 @@ class AnonymizedAggregationService {
    * Retrieves global benchmarks for the UI
    */
   public async getBenchmarks(category: string) {
-    return db.select().from(anonymizedPatterns).where((p) => (p.category as any) === category);
+    return db.select().from(anonymizedPatterns).where(eq(anonymizedPatterns.category, category));
   }
 }
 

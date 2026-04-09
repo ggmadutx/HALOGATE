@@ -49,7 +49,7 @@ export class AuditLogService {
       const now = new Date();
       const retentionExpiresAt = await AuditLogService.getRetentionExpiry();
 
-      const orgProfileId = entry.orgProfileId != null ? Number(entry.orgProfileId) : null;
+      const orgProfileId = entry.orgProfileId != null ? String(entry.orgProfileId) : null;
 
       let previousHash: string | null = null;
       if (orgProfileId != null) {
@@ -163,7 +163,7 @@ export class AuditLogService {
     limit: number = 100
   ): Promise<{ valid: boolean; entriesChecked: number; brokenAt?: string; details?: string }> {
     try {
-      const orgId = Number(orgProfileId);
+      const orgId = orgProfileId;
       const entries = await db
         .select()
         .from(auditLogs)

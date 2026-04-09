@@ -61,6 +61,8 @@ class SovereignAffirmationService {
       burnInTelemetryService.getLogicTraces(10)
     ]);
     
+    const coherence = await forensicLedgerService.getCoherenceStats();
+
     return {
       locked: this.isShieldActive,
       status: shieldStatus,
@@ -72,8 +74,8 @@ class SovereignAffirmationService {
       metrics: {
         sovereignAffirmationScore: score,
         chaosEfficiency: chaosStatus.efficiency,
-        reasoningCoherence: coherenceStats.coherenceScore,
-        globalConfidence: coherenceStats.globalConfidence
+        reasoningCoherence: coherence.coherenceScore,
+        globalConfidence: coherence.globalConfidence
       },
       forensicTimeline: forensicTimeline.map(log => ({
         id: log.id,

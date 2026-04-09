@@ -6,6 +6,7 @@ import {
   JitAccessRequest, 
   DualAuthRequest 
 } from "@shared/schema";
+import { logger } from "../logger";
 
 export class JitAccessService {
   /**
@@ -27,8 +28,8 @@ export class JitAccessService {
       userAgent: params.userAgent,
     }).returning();
 
-    // Log security-critical event (Integration with AuditLog planned)
-    console.log(`[SECURITY] JIT Elevation Requested: ${params.accessType} by ${params.requesterId}`);
+    // Log security-critical event
+    logger.info(`[SECURITY] JIT Elevation Requested: ${params.accessType} by ${params.requesterId}`);
     
     return request;
   }

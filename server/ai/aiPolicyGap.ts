@@ -11,6 +11,7 @@
  * - Compliance auto-assessment capabilities
  */
 
+import crypto from "crypto";
 import { storage } from "../storage";
 import OpenAI from "openai";
 import {
@@ -821,7 +822,7 @@ export async function generateEvidenceFromIntegration(
     collectedAt?: Date;
   }
 ): Promise<EvidenceItem> {
-  const evidenceId = `ev-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const evidenceId = `ev-${crypto.randomUUID()}`;
 
   const hasAnyAI = awsBedrockService.hasCredentials() ||
                    process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||

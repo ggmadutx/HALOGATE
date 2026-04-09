@@ -1,5 +1,5 @@
-import type { Express, Request, Response } from "express";
-import { isAuthenticated } from "./shared/middleware";
+import type { Express, Response } from "express";
+import { isAuthenticated, type AuthenticatedRequest } from "./shared/middleware";
 import { storage } from "../storage";
 import { generatePrivacyProgram } from "../documents/programGenerator";
 import { logger } from "../logger";
@@ -10,9 +10,9 @@ export function registerUserProfileRoutes(app: Express): void {
 
   // ==================== CURRENT USER ORG PROFILE ====================
   
-  app.get("/api/org-profile", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/org-profile", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -27,9 +27,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/org-profile/increment-export", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/org-profile/increment-export", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -58,9 +58,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/org-profile/increment-ai", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/org-profile/increment-ai", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -89,9 +89,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/org-profile/nudge-shown", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/org-profile/nudge-shown", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -108,9 +108,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/user/complete-griot-onboarding", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/user/complete-griot-onboarding", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -122,7 +122,7 @@ export function registerUserProfileRoutes(app: Express): void {
       
       // Update session user to reflect the change immediately
       if (req.user) {
-        (req.user as any).hasSeenGriotOnboarding = true;
+        req.user.hasSeenGriotOnboarding = true;
       }
       
       res.json({ success: true, hasSeenGriotOnboarding: true });
@@ -132,9 +132,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/org-profile/dismiss-nudge-permanently", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
@@ -166,9 +166,9 @@ export function registerUserProfileRoutes(app: Express): void {
 
   // ==================== DATA RESIDENCY ====================
 
-  app.patch("/api/org-profile/data-region", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/org-profile/data-region", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       const { dataRegion } = req.body;
       
       if (!userId) {
@@ -198,9 +198,9 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/org-profile/timezone", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/org-profile/timezone", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       const { timezone } = req.body;
       
       if (!userId) {
@@ -241,9 +241,9 @@ export function registerUserProfileRoutes(app: Express): void {
 
   // ==================== TOUR COMPLETION ====================
 
-  app.post("/api/user/tour-complete", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/user/tour-complete", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const userId = (req.user as any)?.claims?.sub;
+      const userId = req.user?.claims?.sub;
       const { tourId } = req.body;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
@@ -271,7 +271,7 @@ export function registerUserProfileRoutes(app: Express): void {
 
   // ==================== LEGAL COLLISION RESOLVER ====================
 
-  app.post("/api/collisions/analyze", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/collisions/analyze", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { collisionResolver } = await import("../smart/collisionResolver");
 
@@ -301,7 +301,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/collisions/analyze-regulations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/collisions/analyze-regulations", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { collisionResolver } = await import("../smart/collisionResolver");
       const { regulations } = req.body;
@@ -368,7 +368,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/regulations/compliance-path", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/regulations/compliance-path", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { regulations } = req.body;
       if (!Array.isArray(regulations)) {
@@ -383,7 +383,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/lifecycle/org-profiles/:id/generate-program", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/org-profiles/:id/generate-program", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const profile = await storage.getOrgProfile(req.params.id);
       if (!profile) {
@@ -417,7 +417,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/lifecycle/org-profiles/:id/program-blueprint", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles/:id/program-blueprint", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const profile = await storage.getOrgProfile(req.params.id);
       if (!profile) {
@@ -472,7 +472,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/lifecycle/one-click-provision", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/lifecycle/one-click-provision", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { provisionOneClick } = await import("../operations/oneClickProvisioning");
 
@@ -511,7 +511,7 @@ export function registerUserProfileRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/lifecycle/org-profiles/:id/provisioning-status", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/lifecycle/org-profiles/:id/provisioning-status", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { getProvisioningStatus } = await import("../operations/oneClickProvisioning");
       const status = await getProvisioningStatus(req.params.id);

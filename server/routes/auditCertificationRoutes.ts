@@ -1,9 +1,9 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Response } from "express";
 import { db } from "../db";
-import { eq, and, desc, sql, count, isNull } from "drizzle-orm";
+import { eq, and, desc, sql, count } from "drizzle-orm";
 import { asyncHandler } from "../asyncHandler";
 import { logger } from "../logger";
-import { isAuthenticated } from "./shared/middleware";
+import { isAuthenticated, type AuthenticatedRequest } from "./shared/middleware";
 import crypto from "crypto";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { onFindingRemediated } from "../services/operationalEvidenceCaptureService";
@@ -60,12 +60,12 @@ function mapRtpFromFrontend(body: any) {
   return mapped;
 }
 
-function getOrgProfileId(req: Request): string | null {
-  const user = req.user as any;
+function getOrgProfileId(req: AuthenticatedRequest): string | null {
+  const user = req.user;
   return user?.orgProfileId || user?.claims?.metadata?.orgProfileId || null;
 }
 
-function requireAuth(req: Request, res: Response): boolean {
+function requireAuth(req: AuthenticatedRequest, res: Response): boolean {
   if (!req.isAuthenticated()) {
     res.status(401).json({ error: "Unauthorized" });
     return false;
@@ -73,7 +73,7 @@ function requireAuth(req: Request, res: Response): boolean {
   return true;
 }
 
-async function getOrgId(req: Request, res: Response): Promise<string | null> {
+async function getOrgId(req: AuthenticatedRequest, res: Response): Promise<string | null> {
   if (!requireAuth(req, res)) return null;
   const orgProfileId = getOrgProfileId(req);
   if (!orgProfileId) {
@@ -89,7 +89,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Statement of Applicability (SoA)
   // ============================================================================
 
-  app.get("/api/soa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/soa", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -130,7 +130,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/soa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -143,7 +143,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/soa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/soa", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -154,7 +154,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/soa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -169,7 +169,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/soa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/soa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -185,7 +185,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
 
   // SoA Control Entries
 
-  app.get("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -215,7 +215,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -228,7 +228,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/soa/:soaId/controls", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -247,7 +247,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -270,7 +270,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/soa/:soaId/controls/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -288,7 +288,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Management Reviews
   // ============================================================================
 
-  app.get("/api/management-reviews", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/management-reviews", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -306,7 +306,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -319,7 +319,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/management-reviews", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/management-reviews", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -330,7 +330,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -345,7 +345,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/management-reviews/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -363,7 +363,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // CAPA Register
   // ============================================================================
 
-  app.get("/api/capa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/capa", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -376,7 +376,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/capa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -389,7 +389,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/capa", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/capa", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -400,7 +400,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/capa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -442,7 +442,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/capa/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/capa/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -460,7 +460,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Risk Treatment Plans
   // ============================================================================
 
-  app.get("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -473,7 +473,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -486,7 +486,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/risk-treatment-plans", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -498,7 +498,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -514,7 +514,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/risk-treatment-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -532,7 +532,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Asset Register
   // ============================================================================
 
-  app.get("/api/asset-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/asset-register", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -545,7 +545,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -558,7 +558,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/asset-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/asset-register", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -569,7 +569,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -584,7 +584,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/asset-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -602,7 +602,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // ISO Clause Mapping (reference data - no orgProfileId filter)
   // ============================================================================
 
-  app.get("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const results = await db.select().from(isoClauseMapping)
@@ -613,7 +613,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [record] = await db.select().from(isoClauseMapping)
@@ -625,7 +625,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/iso-clauses", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [created] = await db.insert(isoClauseMapping).values(req.body).returning();
@@ -635,7 +635,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [updated] = await db.update(isoClauseMapping)
@@ -649,7 +649,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/iso-clauses/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     if (!requireAuth(req, res)) return;
     try {
       const [deleted] = await db.delete(isoClauseMapping)
@@ -664,7 +664,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
 
   // Control Clause Links
 
-  app.get("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -677,7 +677,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -690,7 +690,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/control-clause-links", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -701,7 +701,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -716,7 +716,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/control-clause-links/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -734,7 +734,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Continual Improvement Register
   // ============================================================================
 
-  app.get("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -747,7 +747,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -760,7 +760,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/continual-improvement", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -771,7 +771,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -786,7 +786,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/continual-improvement/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -804,7 +804,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Control Effectiveness Tests
   // ============================================================================
 
-  app.get("/api/control-tests", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/control-tests", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -817,7 +817,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -830,7 +830,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/control-tests", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/control-tests", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -841,7 +841,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -856,7 +856,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/control-tests/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -874,7 +874,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Evidence Snapshots
   // ============================================================================
 
-  app.get("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -887,7 +887,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -900,7 +900,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/evidence-snapshots", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -911,7 +911,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -926,7 +926,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/evidence-snapshots/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -944,7 +944,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Competence Matrix
   // ============================================================================
 
-  app.get("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -957,7 +957,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -970,7 +970,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/competence-matrix", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -981,7 +981,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -996,7 +996,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/competence-matrix/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1014,7 +1014,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Communication Register
   // ============================================================================
 
-  app.get("/api/communication-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/communication-register", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1027,7 +1027,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1040,7 +1040,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/communication-register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/communication-register", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1051,7 +1051,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1066,7 +1066,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/communication-register/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1084,7 +1084,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Internal Audit Plans
   // ============================================================================
 
-  app.get("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1097,7 +1097,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.get("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1110,7 +1110,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.post("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/internal-audit-plans", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1121,7 +1121,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1136,7 +1136,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
     }
   }));
 
-  app.delete("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.delete("/api/internal-audit-plans/:id", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1154,7 +1154,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Audit Certification Dashboard Stats
   // ============================================================================
 
-  app.get("/api/audit-certification/stats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/audit-certification/stats", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1636,7 +1636,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/audit-certification/seed (Master seed - all modules)
   // ============================================================================
 
-  app.post("/api/audit-certification/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/audit-certification/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1669,7 +1669,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/soa/seed
   // ============================================================================
 
-  app.post("/api/soa/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/soa/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1686,7 +1686,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/management-reviews/seed
   // ============================================================================
 
-  app.post("/api/management-reviews/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/management-reviews/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1702,7 +1702,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/capa/seed
   // ============================================================================
 
-  app.post("/api/capa/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/capa/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1718,7 +1718,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/risk-treatment-plans/seed
   // ============================================================================
 
-  app.post("/api/risk-treatment-plans/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/risk-treatment-plans/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {
@@ -1734,7 +1734,7 @@ export function registerAuditCertificationRoutes(app: Express): void {
   // Seed Endpoint: /api/asset-register/seed
   // ============================================================================
 
-  app.post("/api/asset-register/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/asset-register/seed", isAuthenticated, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const orgProfileId = await getOrgId(req, res);
     if (!orgProfileId) return;
     try {

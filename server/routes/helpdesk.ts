@@ -1,8 +1,8 @@
 import crypto from "crypto";
-import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { nanoid } from "nanoid";
-import { isAuthenticated, requirePlatformRole, validateBody } from "./shared/middleware";
+import type { Express, Response } from "express";
+import { isAuthenticated, requirePlatformRole, validateBody, type AuthenticatedRequest } from "./shared/middleware";
 import { crossPortalEventService } from "../services/crossPortalEventService";
 import { insertSlaPolicySchema, insertCannedResponseSchema, insertClientInvitationSchema, insertSupportTicketSchema, insertTicketCommentSchema, TIER_SEAT_CONFIG, ROLE_METADATA, isRoleAvailableForTier } from "@shared/schema";
 import type { SubscriptionTier, UserRole } from "@shared/schema";
@@ -23,7 +23,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/support/tickets - List tickets (filtered by user role/org)
   app.get("/api/support/tickets", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const { status, priority, category } = req.query;
       
       const filters: any = {};
@@ -61,7 +61,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/support/tickets/stats - Get ticket statistics
   app.get("/api/support/tickets/stats", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       const filters: any = {};
       const isHalogateAdmin = user.role === 'halogate_admin' || user.role === 'halogate_support';
@@ -86,7 +86,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/support/tickets/:id - Get single ticket
   app.get("/api/support/tickets/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const ticket = await storage.getSupportTicket(req.params.id);
       
       if (!ticket) {
@@ -116,9 +116,9 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/tickets - Create new ticket
-  app.post("/api/support/tickets", isAuthenticated, validateBody(insertSupportTicketSchema.partial({ orgProfileId: true })), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/support/tickets", isAuthenticated, validateBody(insertSupportTicketSchema.partial({ orgProfileId: true })), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const ticketData = req.body;
       
       // Set org profile from user if not provided
@@ -209,7 +209,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // PATCH /api/support/tickets/:id - Update ticket (status, priority, assignment)
   app.patch("/api/support/tickets/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const ticket = await storage.getSupportTicket(req.params.id);
       
       if (!ticket) {
@@ -317,7 +317,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // Sprint 3.3: Optimized to eliminate N+1 query pattern (was 1+N queries, now 1 query with JOIN)
   app.get("/api/support/tickets/:id/history", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const ticket = await storage.getSupportTicket(req.params.id);
 
       if (!ticket) {
@@ -346,9 +346,9 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/tickets/:id/comments - Add comment to ticket
-  app.post("/api/support/tickets/:id/comments", isAuthenticated, validateBody(insertTicketCommentSchema.partial({ ticketId: true, authorUserId: true })), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/support/tickets/:id/comments", isAuthenticated, validateBody(insertTicketCommentSchema.partial({ ticketId: true, authorUserId: true })), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const ticket = await storage.getSupportTicket(req.params.id);
       
       if (!ticket) {
@@ -412,7 +412,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   }));
   
   // GET /api/support/sla-policies - List SLA policies (admin only)
-  app.get("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const policies = await storage.getSlaPolicies();
       res.json(policies);
@@ -423,7 +423,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   }));
   
   // POST /api/support/sla-policies - Create SLA policy (admin only)
-  app.post("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), validateBody(insertSlaPolicySchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/support/sla-policies", isAuthenticated, requirePlatformRole(), validateBody(insertSlaPolicySchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const policy = await storage.createSlaPolicy(req.body);
       res.status(201).json(policy);
@@ -436,7 +436,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/support/canned-responses - List canned responses
   app.get("/api/support/canned-responses", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       // Only admins and operators can see canned responses
       if (user.platformRole !== 'platform_admin' && user.platformRole !== 'platform_operator') {
@@ -453,9 +453,9 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   
   // POST /api/support/canned-responses - Create canned response (admin only)
-  app.post("/api/support/canned-responses", isAuthenticated, requirePlatformRole(), validateBody(insertCannedResponseSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/support/canned-responses", isAuthenticated, requirePlatformRole(), validateBody(insertCannedResponseSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const responseData = { ...req.body, createdByUserId: user.id };
       const response = await storage.createCannedResponse(responseData);
       res.status(201).json(response);
@@ -466,7 +466,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   }));
   
   // PATCH /api/support/canned-responses/:id - Update canned response (admin only)
-  app.patch("/api/support/canned-responses/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/support/canned-responses/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const response = await storage.updateCannedResponse(req.params.id, req.body);
       if (!response) {
@@ -504,7 +504,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/invitations - List all invitations (admin only)
   app.get("/api/invitations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       // Only Halogate admins can see all invitations
       if (user.role !== 'halogate_admin' && user.role !== 'halogate_support') {
@@ -527,7 +527,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/invitations/:id - Get single invitation
   app.get("/api/invitations/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (user.role !== 'halogate_admin' && user.role !== 'halogate_support') {
         return res.status(403).json({ error: "Access denied" });
@@ -548,7 +548,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/invitations - Create new invitation (admin only)
   app.post("/api/invitations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (user.role !== 'halogate_admin' && user.role !== 'halogate_support') {
         return res.status(403).json({ error: "Access denied" });
@@ -601,7 +601,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
 
   // GET /api/invitations/validate/:token - Validate invitation token (public)
-  app.get("/api/invitations/validate/:token", asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/invitations/validate/:token", asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     try {
       const invitation = await storage.getClientInvitationByToken(req.params.token);
       
@@ -647,7 +647,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/invitations/accept/:token - Accept invitation (authenticated user)
   app.post("/api/invitations/accept/:token", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const invitation = await storage.getClientInvitationByToken(req.params.token);
       
       if (!invitation) {
@@ -704,7 +704,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/invitations/:id/revoke - Revoke invitation (admin only)
   app.post("/api/invitations/:id/revoke", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (user.role !== 'halogate_admin' && user.role !== 'halogate_support') {
         return res.status(403).json({ error: "Access denied" });
@@ -736,7 +736,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/invitations/:id/resend - Resend invitation with new token (admin only)
   app.post("/api/invitations/:id/resend", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (user.role !== 'halogate_admin' && user.role !== 'halogate_support') {
         return res.status(403).json({ error: "Access denied" });
@@ -784,7 +784,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/team - List all team members in the user's organization
   app.get("/api/team", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (!user.orgProfileId) {
         return res.status(400).json({ error: "You are not associated with any organization" });
@@ -801,7 +801,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/team/seat-usage - Get seat usage and tier info for the user's organization
   app.get("/api/team/seat-usage", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (!user.orgProfileId) {
         return res.status(400).json({ error: "You are not associated with any organization" });
@@ -898,7 +898,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // GET /api/team/invitations - List all pending invitations for the user's organization
   app.get("/api/team/invitations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (!user.orgProfileId) {
         return res.status(400).json({ error: "You are not associated with any organization" });
@@ -920,7 +920,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/team/invitations - Create a new team invitation (admin only)
   app.post("/api/team/invitations", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (!user.orgProfileId) {
         return res.status(400).json({ error: "You are not associated with any organization" });
@@ -1074,7 +1074,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/team/invitations/:id/revoke - Revoke a pending invitation (admin only)
   app.post("/api/team/invitations/:id/revoke", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       
       if (!user.orgProfileId) {
         return res.status(400).json({ error: "You are not associated with any organization" });
@@ -1112,7 +1112,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // PATCH /api/team/members/:id - Update team member role (admin only)
   app.patch("/api/team/members/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub || user?.id;
       const targetMemberId = req.params.id;
       
@@ -1178,7 +1178,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   });
   app.delete("/api/team/members/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub || user?.id;
       const targetMemberId = req.params.id;
 
@@ -1227,7 +1227,7 @@ export function registerHelpdeskRoutes(app: Express): void {
   // POST /api/team/members/:id/reactivate - Reactivate deactivated member (admin only)
   app.post("/api/team/members/:id/reactivate", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user;
       const userId = user?.claims?.sub || user?.id;
       const targetMemberId = req.params.id;
 

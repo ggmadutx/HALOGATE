@@ -173,8 +173,7 @@ export type TrainingQuizAttempt = typeof trainingQuizAttempts.$inferSelect;
 
 // Phishing Simulations - Security awareness testing
 export const phishingSimulations = pgTable("phishing_simulations", {
-  id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id").notNull().references(() => orgProfiles.id),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull().references(() => orgProfiles.id),
   campaignName: varchar("campaign_name", { length: 255 }).notNull(),
   description: text("description"),
   targetEmails: text("target_emails").notNull(), // JSON array of email addresses

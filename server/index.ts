@@ -416,6 +416,7 @@ app.use((req, res, next) => {
           registerComplianceJobs();
           registerPredictiveAnalyticsJobs();
           registerMonthlyGovernanceJobs();
+          governanceWorker.start();
 
           await loadAnchoringSecrets();
           registerBitcoinAnchoringJobs();

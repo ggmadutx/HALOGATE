@@ -1,5 +1,28 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { hasPermissionSection, PlatformPermissionSection, PlatformStaffRole, platformStaff } from "@shared/schema";
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  role?: string;
+  orgProfileId?: string;
+  platformStaffRole?: string;
+  claims?: {
+    sub: string;
+    email: string;
+    firstName?: string;
+    lastName?: string;
+    orgProfileId?: string;
+    metadata?: Record<string, any>;
+  };
+  hasSeenGriotOnboarding?: boolean;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user: AuthenticatedUser;
+  isAuthenticated(): this is AuthenticatedRequest;
+}
+
 import { db } from "../../db";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../../logger";
@@ -11,7 +34,7 @@ export function requireRole(...roles: string[]): RequestHandler {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required" });
     }
-    const user = req.user as any;
+    const user = req.user;
     if (!user?.role || !roles.includes(user.role)) {
       return res.status(403).json({ message: "Insufficient permissions" });
     }
@@ -24,7 +47,7 @@ export function requirePlatformRole(requiredRole?: string): RequestHandler {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Authentication required" });
     }
-    const user = req.user as any;
+    const user = req.user;
     const platformRoles = ["halogate_admin", "halogate_staff", "halogate_support"];
     
     if (!user?.role || !platformRoles.includes(user.role)) {
@@ -49,7 +72,7 @@ export function requirePlatformPermission(
         return res.status(401).json({ message: "Authentication required" });
       }
 
-      const user = req.user as any;
+      const user = req.user;
 
       // Get the user's platform staff role
       let role = user?.platformStaffRole as PlatformStaffRole | undefined;
@@ -139,7 +162,7 @@ export function requirePlatformPermissions(
         return res.status(401).json({ message: "Authentication required" });
       }
 
-      const user = req.user as any;
+      const user = req.user;
 
       // Get the user's platform staff role
       let role = user?.platformStaffRole as PlatformStaffRole | undefined;

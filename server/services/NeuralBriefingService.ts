@@ -43,7 +43,7 @@ class NeuralBriefingService {
       if (!orgProfileId) return;
 
       const eventData: InsertAgentEvent = {
-        orgProfileId: Number(orgProfileId),
+        orgProfileId: orgProfileId,
         agentId: payload.sourceUserId?.replace("AGENT:", "") || "unknown",
         topic,
         payload,
@@ -61,7 +61,7 @@ class NeuralBriefingService {
         topic === "agent.remediation.plan_ready"
       ) {
         logger.info(`[NeuralBriefing] High-impact event detected [${topic}]. Triggering dynamic briefing.`);
-        await this.generateBriefing(Number(orgProfileId), "alert_synthesis");
+        await this.generateBriefing(orgProfileId, "alert_synthesis");
       }
     } catch (err) {
       logger.error("[NeuralBriefing] Failed to buffer agent event", err);
@@ -71,7 +71,7 @@ class NeuralBriefingService {
   /**
    * Synthesizes a narrative briefing for an organization
    */
-  public async generateBriefing(orgProfileId: number, type: "daily" | "alert_synthesis" = "daily"): Promise<void> {
+  public async generateBriefing(orgProfileId: string, type: "daily" | "alert_synthesis" = "daily"): Promise<void> {
     try {
       logger.info(`[NeuralBriefing] Generating ${type} briefing for Org [${orgProfileId}]`);
 
@@ -156,7 +156,7 @@ class NeuralBriefingService {
   /**
    * Retrieves the latest briefing for the UI
    */
-  public async getLatestBriefing(orgProfileId: number) {
+  public async getLatestBriefing(orgProfileId: string) {
     const [briefing] = await db.select().from(neuralBriefings)
       .where(eq(neuralBriefings.orgProfileId, orgProfileId))
       .orderBy(desc(neuralBriefings.createdAt))

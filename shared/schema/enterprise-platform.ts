@@ -1683,7 +1683,7 @@ export type ControlRecommendation = typeof controlRecommendations.$inferSelect;
 // TIER 1: MiCA White Paper Generator
 export const micaWhitePapers = pgTable("mica_white_papers", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   title: varchar("title", { length: 500 }).notNull(),
   tokenType: varchar("token_type", { length: 50 }).notNull(),
   tokenSymbol: varchar("token_symbol", { length: 20 }),
@@ -1709,7 +1709,7 @@ export type MicaWhitePaper = typeof micaWhitePapers.$inferSelect;
 
 export const micaMarketingReviews = pgTable("mica_marketing_reviews", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   whitePaperId: integer("white_paper_id"),
   communicationType: varchar("communication_type", { length: 100 }),
   contentSummary: text("content_summary"),
@@ -1733,7 +1733,7 @@ export type MicaMarketingReview = typeof micaMarketingReviews.$inferSelect;
 // TIER 1: Travel Rule Gateway
 export const travelRuleTransfers = pgTable("travel_rule_transfers", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   transferId: varchar("transfer_id", { length: 100 }).unique(),
   direction: varchar("direction", { length: 20 }).notNull(),
   amount: numeric("amount"),
@@ -1770,7 +1770,7 @@ export type TravelRuleTransfer = typeof travelRuleTransfers.$inferSelect;
 
 export const travelRuleVaspConnections = pgTable("travel_rule_vasp_connections", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   vaspName: varchar("vasp_name", { length: 255 }).notNull(),
   vaspLei: varchar("vasp_lei", { length: 50 }),
   vaspDid: varchar("vasp_did", { length: 255 }),
@@ -1797,7 +1797,7 @@ export type TravelRuleVaspConnection = typeof travelRuleVaspConnections.$inferSe
 // Travel Rule Protocol Statistics
 export const travelRuleProtocolStats = pgTable("travel_rule_protocol_stats", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   protocol: varchar("protocol", { length: 50 }).notNull(),
   messagesOut: integer("messages_out").default(0),
   messagesIn: integer("messages_in").default(0),
@@ -1819,7 +1819,7 @@ export type TravelRuleProtocolStats = typeof travelRuleProtocolStats.$inferSelec
 // TIER 1: CASP Licensing
 export const caspLicenses = pgTable("casp_licenses", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   jurisdiction: varchar("jurisdiction", { length: 100 }).notNull(),
   memberState: varchar("member_state", { length: 10 }),
   licenseType: varchar("license_type", { length: 100 }),
@@ -1851,7 +1851,7 @@ export type CaspLicense = typeof caspLicenses.$inferSelect;
 
 export const caspFitProper = pgTable("casp_fit_proper", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   licenseId: integer("license_id"),
   personName: varchar("person_name", { length: 255 }).notNull(),
   role: varchar("role", { length: 100 }),
@@ -1877,7 +1877,7 @@ export type CaspFitProper = typeof caspFitProper.$inferSelect;
 // TIER 1: Market Abuse Surveillance
 export const marketAbuseAlerts = pgTable("market_abuse_alerts", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   alertType: varchar("alert_type", { length: 100 }).notNull(),
   severity: varchar("severity", { length: 20 }).default("medium"),
   assetSymbol: varchar("asset_symbol", { length: 50 }),
@@ -1906,7 +1906,7 @@ export type MarketAbuseAlert = typeof marketAbuseAlerts.$inferSelect;
 
 export const insiderLists = pgTable("insider_lists", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   personName: varchar("person_name", { length: 255 }).notNull(),
   personRole: varchar("person_role", { length: 100 }),
   personEmail: varchar("person_email", { length: 255 }),
@@ -1928,7 +1928,7 @@ export type InsiderList = typeof insiderLists.$inferSelect;
 
 export const sarFilings = pgTable("sar_filings", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   referenceNumber: varchar("reference_number", { length: 100 }),
   alertId: integer("alert_id"),
   filingType: varchar("filing_type", { length: 50 }),
@@ -1998,7 +1998,7 @@ export type MarketAbuseInvestigation = typeof marketAbuseInvestigations.$inferSe
 // TIER 2: Blockchain Analytics Aggregator
 export const analyticsProviders = pgTable("analytics_providers", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   providerName: varchar("provider_name", { length: 200 }).notNull(),
   providerType: varchar("provider_type", { length: 100 }),
   apiKeyConfigured: boolean("api_key_configured").default(false),
@@ -2020,7 +2020,7 @@ export type AnalyticsProvider = typeof analyticsProviders.$inferSelect;
 
 export const aggregatedWalletScores = pgTable("aggregated_wallet_scores", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   walletAddress: varchar("wallet_address", { length: 255 }).notNull(),
   chain: varchar("chain", { length: 50 }),
   aggregatedRiskScore: numeric("aggregated_risk_score"),
@@ -2045,7 +2045,7 @@ export type AggregatedWalletScore = typeof aggregatedWalletScores.$inferSelect;
 // TIER 2: DeFi Protocol Suite
 export const defiProtocolsMonitored = pgTable("defi_protocols_monitored", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   protocolName: varchar("protocol_name", { length: 200 }).notNull(),
   protocolType: varchar("protocol_type", { length: 100 }),
   chain: varchar("chain", { length: 50 }),
@@ -2067,7 +2067,7 @@ export type DefiProtocolMonitored = typeof defiProtocolsMonitored.$inferSelect;
 
 export const defiTransactions = pgTable("defi_transactions", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   protocolId: integer("protocol_id"),
   transactionHash: varchar("transaction_hash", { length: 255 }).notNull(),
   transactionType: varchar("transaction_type", { length: 100 }),
@@ -2094,7 +2094,7 @@ export type DefiTransaction = typeof defiTransactions.$inferSelect;
 // TIER 2: NFT Compliance Toolkit
 export const nftCollectionsMonitored = pgTable("nft_collections_monitored", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   collectionName: varchar("collection_name", { length: 255 }).notNull(),
   contractAddress: varchar("contract_address", { length: 255 }),
   chain: varchar("chain", { length: 50 }),
@@ -2116,7 +2116,7 @@ export type NftCollectionMonitored = typeof nftCollectionsMonitored.$inferSelect
 
 export const nftHighValueTransactions = pgTable("nft_high_value_transactions", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   collectionId: integer("collection_id"),
   tokenId: varchar("token_id", { length: 255 }),
   transactionHash: varchar("transaction_hash", { length: 255 }).notNull(),
@@ -2143,7 +2143,7 @@ export type NftHighValueTransaction = typeof nftHighValueTransactions.$inferSele
 // TIER 2: Stablecoin Reserve Transparency
 export const stablecoinReserves = pgTable("stablecoin_reserves", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   stablecoinName: varchar("stablecoin_name", { length: 200 }).notNull(),
   tokenSymbol: varchar("token_symbol", { length: 20 }).notNull(),
   tokenType: varchar("token_type", { length: 50 }),
@@ -2187,7 +2187,7 @@ export type StablecoinReserveAsset = typeof stablecoinReserveAssets.$inferSelect
 
 export const stablecoinAlerts = pgTable("stablecoin_alerts", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   tokenSymbol: varchar("token_symbol", { length: 20 }).notNull(),
   type: varchar("type", { length: 100 }).notNull(),
   severity: varchar("severity", { length: 20 }).notNull().default("medium"),
@@ -2207,7 +2207,7 @@ export type StablecoinAlert = typeof stablecoinAlerts.$inferSelect;
 // TIER 2: Multi-Chain Network
 export const multiChainNetworks = pgTable("multi_chain_networks", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   networkName: varchar("network_name", { length: 200 }).notNull(),
   chainId: integer("chain_id"),
   networkType: varchar("network_type", { length: 50 }),
@@ -2232,7 +2232,7 @@ export type MultiChainNetwork = typeof multiChainNetworks.$inferSelect;
 // TIER 3: Regulatory Sandbox
 export const sandboxApplications = pgTable("sandbox_applications", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   sandboxName: varchar("sandbox_name", { length: 200 }).notNull(),
   regulator: varchar("regulator", { length: 200 }),
   jurisdiction: varchar("jurisdiction", { length: 100 }),
@@ -2280,7 +2280,7 @@ export type SandboxEngagement = typeof sandboxEngagements.$inferSelect;
 // TIER 3: DAO Governance Tracker
 export const daoGovernanceTracked = pgTable("dao_governance_tracked", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   daoName: varchar("dao_name", { length: 200 }).notNull(),
   governanceToken: varchar("governance_token", { length: 50 }),
   chain: varchar("chain", { length: 50 }),
@@ -2329,7 +2329,7 @@ export type DaoProposal = typeof daoProposals.$inferSelect;
 // TIER 3: Crypto Tax Reporting
 export const cryptoTaxReports = pgTable("crypto_tax_reports", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   reportYear: integer("report_year").notNull(),
   jurisdiction: varchar("jurisdiction", { length: 100 }),
   reportType: varchar("report_type", { length: 100 }),
@@ -2354,7 +2354,7 @@ export type CryptoTaxReport = typeof cryptoTaxReports.$inferSelect;
 
 export const userTaxRecords = pgTable("user_tax_records", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   userId: varchar("user_id", { length: 255 }),
   taxYear: integer("tax_year").notNull(),
   walletAddresses: text("wallet_addresses").array(),
@@ -2379,7 +2379,7 @@ export type UserTaxRecord = typeof userTaxRecords.$inferSelect;
 // TIER 3: Halo (Compliance Copilot)
 export const copilotConversations = pgTable("copilot_conversations", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   userId: varchar("user_id", { length: 255 }),
   sessionId: varchar("session_id", { length: 255 }),
   conversationTitle: varchar("conversation_title", { length: 300 }),
@@ -2401,7 +2401,7 @@ export type CopilotConversation = typeof copilotConversations.$inferSelect;
 export const copilotRecommendations = pgTable("copilot_recommendations", {
   id: serial("id").primaryKey(),
   conversationId: integer("conversation_id"),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   recommendationType: varchar("recommendation_type", { length: 100 }).notNull(),
   title: varchar("title", { length: 300 }).notNull(),
   description: text("description"),
@@ -2424,7 +2424,7 @@ export type CopilotRecommendation = typeof copilotRecommendations.$inferSelect;
 // TIER 3: Regulatory Predictions
 export const regulatoryPredictions = pgTable("regulatory_predictions", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   predictionTitle: varchar("prediction_title", { length: 300 }).notNull(),
   jurisdiction: varchar("jurisdiction", { length: 100 }),
   regulatoryArea: varchar("regulatory_area", { length: 100 }),
@@ -2469,7 +2469,7 @@ export type LegislativeTrend = typeof legislativeTrends.$inferSelect;
 // TIER 4: Automated Evidence
 export const evidenceCollectors = pgTable("evidence_collectors", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   collectorName: varchar("collector_name", { length: 200 }).notNull(),
   collectorType: varchar("collector_type", { length: 100 }),
   sourceSystem: varchar("source_system", { length: 200 }),
@@ -2492,7 +2492,7 @@ export type EvidenceCollector = typeof evidenceCollectors.$inferSelect;
 export const automatedEvidence = pgTable("automated_evidence", {
   id: serial("id").primaryKey(),
   collectorId: integer("collector_id"),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   evidenceType: varchar("evidence_type", { length: 100 }),
   controlId: varchar("control_id", { length: 100 }),
   title: varchar("title", { length: 300 }).notNull(),
@@ -2515,7 +2515,7 @@ export type AutomatedEvidence = typeof automatedEvidence.$inferSelect;
 // TIER 5: VASP Consortium
 export const consortiumMembership = pgTable("consortium_membership", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   consortiumName: varchar("consortium_name", { length: 200 }).notNull(),
   membershipType: varchar("membership_type", { length: 100 }),
   status: varchar("status", { length: 50 }).default("pending"),
@@ -2598,7 +2598,7 @@ export type AuditorTrainingModule = typeof auditorTrainingModules.$inferSelect;
 // TIER 5: Regulatory Liaison
 export const regulatoryLiaisons = pgTable("regulatory_liaisons", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   regulatorName: varchar("regulator_name", { length: 200 }).notNull(),
   jurisdiction: varchar("jurisdiction", { length: 100 }),
   contactName: varchar("contact_name", { length: 200 }),
@@ -2621,7 +2621,7 @@ export type RegulatoryLiaison = typeof regulatoryLiaisons.$inferSelect;
 export const regulatoryEngagements = pgTable("regulatory_engagements", {
   id: serial("id").primaryKey(),
   liaisonId: integer("liaison_id"),
-  orgProfileId: integer("org_profile_id"),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
   engagementType: varchar("engagement_type", { length: 100 }).notNull(),
   subject: varchar("subject", { length: 300 }),
   description: text("description"),
