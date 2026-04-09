@@ -4,8 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { PublicLayout } from "@/components/public/PublicLayout";
-import chainEvidenceMeshImg from "@/assets/images/chain-evidence-mesh.png";
-import controlsLibraryImg from "@/assets/images/controls-library.png";
 import { PLATFORM_STATS, PLATFORM_STATS_DISPLAY } from "@/lib/platform-constants";
 import { BRIDGE_CORRIDORS } from "@/lib/crossBorderEngine";
 import {
@@ -40,7 +38,6 @@ const features = [
     icon: Globe,
     description: `Tell us where you operate and where you're expanding. Halogate maps every applicable framework — NDPA, GDPR, MiCA, DORA, POPIA, Kenya Data Protection — and shows exactly where you stand in each jurisdiction.`,
     bullets: ["Instant framework mapping by jurisdiction", "Africa → EU coverage in one view", "See gaps the moment you enter a new market"],
-    image: controlsLibraryImg,
   },
   {
     id: "controls",
@@ -48,7 +45,6 @@ const features = [
     icon: ClipboardCheck,
     description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, NDPA, and GDPR simultaneously. Your existing compliance work transfers — no starting from scratch.`,
     bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "NDPA + POPIA + GDPR + MiCA — mapped together"],
-    image: controlsLibraryImg,
   },
   {
     id: "chain-evidence",
@@ -56,9 +52,139 @@ const features = [
     icon: Network,
     description: "Every compliance action generates a tamper-evident audit trail anchored to the blockchain. Auditors in Lagos, Frankfurt, or Nairobi get the same verifiable proof.",
     bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence", "Immutable proof for any regulator, any jurisdiction"],
-    image: chainEvidenceMeshImg,
   },
 ];
+
+function CrossBorderVisual() {
+  const corridors = [
+    { from: "🇳🇬", fromLabel: "Lagos", to: "🇩🇪", toLabel: "Frankfurt", tags: ["NDPA", "MiCA", "GDPR"] },
+    { from: "🇰🇪", fromLabel: "Nairobi", to: "🇺🇸", toLabel: "New York", tags: ["Kenya DPA", "SEC"] },
+    { from: "🇿🇦", fromLabel: "Cape Town", to: "🇪🇺", toLabel: "EU", tags: ["POPIA", "DORA"] },
+  ];
+  return (
+    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-6 space-y-3">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+        <span className="text-xs font-mono text-teal-400 uppercase tracking-widest">Live corridor mesh</span>
+      </div>
+      {corridors.map((c, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 w-28 flex-shrink-0">
+            <span className="text-lg leading-none">{c.from}</span>
+            <span className="text-xs text-gray-400 truncate">{c.fromLabel}</span>
+          </div>
+          <div className="flex-1 flex items-center gap-1 min-w-0">
+            <div className="h-px flex-1 bg-gradient-to-r from-teal-500/50 to-teal-400/10" />
+            <div className="flex gap-1 flex-shrink-0">
+              {c.tags.map((t) => (
+                <span key={t} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-400 border border-teal-500/20 whitespace-nowrap">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="h-px flex-1 bg-gradient-to-l from-teal-500/50 to-teal-400/10" />
+          </div>
+          <div className="flex items-center gap-1.5 w-28 flex-shrink-0 justify-end">
+            <span className="text-xs text-gray-400 truncate">{c.toLabel}</span>
+            <span className="text-lg leading-none">{c.to}</span>
+          </div>
+        </div>
+      ))}
+      <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-gray-500">
+        <span>11 corridors mapped</span>
+        <span className="text-teal-500">75+ frameworks ·  40+ jurisdictions</span>
+      </div>
+    </div>
+  );
+}
+
+function UnifiedControlsVisual() {
+  const frameworks = ["GDPR", "MiCA", "NDPA", "POPIA", "DORA"];
+  const controls = [
+    { name: "Access Management", hits: [true, true, true, true, false] },
+    { name: "Data Encryption", hits: [true, false, true, true, true] },
+    { name: "Audit Logging", hits: [true, true, true, false, true] },
+    { name: "Incident Response", hits: [false, true, false, true, true] },
+  ];
+  return (
+    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-5 overflow-x-auto">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-2 h-2 rounded-full bg-indigo-400" />
+        <span className="text-xs font-mono text-indigo-400 uppercase tracking-widest">Control matrix</span>
+      </div>
+      <table className="w-full text-xs min-w-[320px]">
+        <thead>
+          <tr>
+            <th className="text-left pb-2 text-gray-500 font-normal w-36">Control</th>
+            {frameworks.map((f) => (
+              <th key={f} className="pb-2 text-center text-gray-400 font-mono font-semibold px-1">{f}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/5">
+          {controls.map((row) => (
+            <tr key={row.name} className="hover:bg-white/[0.03] transition-colors">
+              <td className="py-2.5 pr-3 text-gray-300 font-medium">{row.name}</td>
+              {row.hits.map((hit, j) => (
+                <td key={j} className="py-2.5 text-center">
+                  {hit
+                    ? <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-[10px]">✓</span>
+                    : <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/5 text-gray-600 text-[10px]">—</span>
+                  }
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="pt-3 border-t border-white/5 text-[10px] font-mono text-gray-500 mt-1">
+        <span className="text-indigo-400">{PLATFORM_STATS.controls} controls</span> · one action satisfies multiple frameworks
+      </div>
+    </div>
+  );
+}
+
+function ChainEvidenceVisual() {
+  const blocks = [
+    { label: "Policy Updated", hash: "3fa8…c12d", ts: "2026-04-07 09:12", status: "anchored" },
+    { label: "Evidence Collected", hash: "b2e1…7f4a", ts: "2026-04-08 14:33", status: "anchored" },
+    { label: "Audit Request", hash: "9c3d…a881", ts: "2026-04-09 08:05", status: "pending" },
+  ];
+  return (
+    <div className="rounded-xl bg-gradient-to-br from-gray-950 to-gray-900 border border-white/10 p-6 space-y-3">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+        <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">Blockchain audit trail</span>
+      </div>
+      {blocks.map((b, i) => (
+        <div key={i} className="relative">
+          <div className="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[0.03] px-4 py-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-sm font-medium text-gray-200 truncate">{b.label}</span>
+                <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${b.status === "anchored" ? "bg-amber-500/15 text-amber-400 border border-amber-500/20" : "bg-blue-500/15 text-blue-400 border border-blue-500/20"}`}>
+                  {b.status === "anchored" ? "⛓ Anchored" : "⏳ Pending"}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-[10px] font-mono text-gray-500">
+                <span>{b.hash}</span>
+                <span>·</span>
+                <span>{b.ts}</span>
+              </div>
+            </div>
+          </div>
+          {i < blocks.length - 1 && (
+            <div className="absolute left-6 -bottom-3 w-px h-3 bg-amber-500/30" />
+          )}
+        </div>
+      ))}
+      <div className="pt-3 border-t border-white/5 flex items-center gap-2 text-[10px] font-mono text-gray-500">
+        <span className="text-amber-500">₿ Bitcoin-anchored</span>
+        <span>· Tamper-evident · Verifiable by any regulator</span>
+      </div>
+    </div>
+  );
+}
 
 const personas = [
   {
@@ -131,18 +257,10 @@ const frameworkSignals: Record<string, { short: string; flag: string }> = {
 export default function LandingDatabox() {
   const [activeFeature, setActiveFeature] = useState("cross-border");
   const [heroVisible, setHeroVisible] = useState(false);
-  const [featureImgLoaded, setFeatureImgLoaded] = useState(false);
-  const [featureImgError, setFeatureImgError] = useState(false);
-
   useEffect(() => {
     const timer = setTimeout(() => setHeroVisible(true), 50);
     return () => clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    setFeatureImgLoaded(false);
-    setFeatureImgError(false);
-  }, [activeFeature]);
 
   useEffect(() => {
     document.title = "Halogate | Africa-EU-US Compliance Mesh for Regulated Companies";
@@ -481,22 +599,11 @@ export default function LandingDatabox() {
                     </li>
                   ))}
                 </ul>
-                {currentFeature.image && (
-                  <div className="rounded-lg border border-gray-200 dark:border-white/10 overflow-hidden bg-gray-50 dark:bg-gray-900/50">
-                    <img
-                      src={currentFeature.image}
-                      alt={currentFeature.label}
-                      className={`w-full h-auto max-h-[320px] object-cover transition-opacity duration-300 ${featureImgLoaded ? "opacity-100" : "opacity-0"}`}
-                      onLoad={() => setFeatureImgLoaded(true)}
-                      onError={() => setFeatureImgError(true)}
-                    />
-                    {!featureImgLoaded && !featureImgError && (
-                      <div className="h-[200px] flex items-center justify-center">
-                        <div className="w-8 h-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div className="mt-2">
+                  {activeFeature === "cross-border" && <CrossBorderVisual />}
+                  {activeFeature === "controls" && <UnifiedControlsVisual />}
+                  {activeFeature === "chain-evidence" && <ChainEvidenceVisual />}
+                </div>
               </div>
             </div>
           </div>
