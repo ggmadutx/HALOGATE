@@ -66,6 +66,7 @@ import {
 } from "@/components/ui/tooltip";
 import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
+import { GriotMorningBrief } from "@/components/dashboard/GriotMorningBrief";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1120,6 +1121,8 @@ export default function Dashboard() {
       </div>
 
       <MicaDeadlineBanner />
+
+      <GriotMorningBrief />
 
       {shouldShowMilestoneNudge && (
         <MilestoneNudge

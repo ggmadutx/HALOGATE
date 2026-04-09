@@ -102,6 +102,7 @@ import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
 import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
 import { registerRegulatoryIngestionRoutes } from "./routes/regulatoryIngestion";
 import { registerRemediationRoutes } from "./routes/remediationRoutes";
+import { registerNeuralBriefingRoutes } from "./routes/neuralBriefingRoutes";
 import { triggerAutomation, AUTOMATION_EVENTS } from "./automation/automation";
 import {
   isRequestBlocked,
@@ -2169,6 +2170,7 @@ export async function registerRoutes(
   registerBcdrRoutes(app);
   registerPredictiveRoutes(app);
   registerRemediationRoutes(app);
+  registerNeuralBriefingRoutes(app);
   registerCustomerExperienceRoutes(app);
   registerRiskAssessmentRoutes(app);
   registerInternalAuditRoutes(app);
