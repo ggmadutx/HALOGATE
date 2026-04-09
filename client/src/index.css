@@ -69,6 +69,14 @@
     @apply outline-none ring-2 ring-teal-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-950;
   }
 
+  /* Skip-to-content link — hidden by default, shown only on keyboard focus */
+  .skip-to-content {
+    @apply sr-only;
+  }
+  .skip-to-content:focus-visible {
+    @apply not-sr-only fixed top-4 left-4 z-[9999] px-4 py-2 bg-primary text-primary-foreground rounded-md shadow-lg ring-2 ring-teal-500 ring-offset-2;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
