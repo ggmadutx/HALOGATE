@@ -76,6 +76,23 @@ class RegulatoryVectorService {
    */
   public async upsertVaultChunk(entry: Omit<InsertRegulatoryVaultEntry, "embedding">) {
     try {
+      // Check for existing chunk to ensure idempotency
+      const existing = await db
+        .select({ id: regulatoryVault.id })
+        .from(regulatoryVault)
+        .where(
+          and(
+            eq(regulatoryVault.regulationCode, entry.regulationCode),
+            eq(regulatoryVault.reference, entry.reference)
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        logger.info(`[RegulatoryVector] Chunk ${entry.regulationCode} ${entry.reference} already exists, skipping.`);
+        return;
+      }
+
       const embedding = await this.generateEmbedding(entry.content);
       
       await db.insert(regulatoryVault).values({

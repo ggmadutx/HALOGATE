@@ -14,6 +14,7 @@
  *                 (effortScore * 0.20) + (roleRelevance * 0.15)
  */
 
+import crypto from "crypto";
 import { db } from "../db";
 import { complianceScoringService } from "./complianceScoringService";
 import type { User } from "@shared/schema";
@@ -99,7 +100,7 @@ class PriorityActionService {
     const actions: PriorityAction[] = scoredActions
       .slice(0, 10)
       .map(({ candidate, priority }) => ({
-        id: `${candidate.type}-${Date.now()}-${Math.random()}`,
+        id: `${candidate.type}-${Date.now()}-${crypto.randomUUID()}`,
         title: candidate.title,
         description: candidate.description,
         priority: priority.level,

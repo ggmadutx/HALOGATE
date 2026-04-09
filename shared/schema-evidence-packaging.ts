@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const auditEvidencePackages = pgTable("audit_evidence_packages", {
   id: varchar("id", { length: 255 }).primaryKey(),
-  orgProfileId: integer("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
   packageType: text("package_type").notNull().default("full_audit"),
   frameworkScope: text("framework_scope").array().notNull(),
   status: text("status").notNull().default("generating"),

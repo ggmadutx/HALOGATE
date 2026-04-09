@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { db } from "../db";
 import { logger } from "../logger";
 import { auditLogs, controlEvidence } from "@shared/schema";
@@ -12,7 +13,7 @@ export class ExtractionAgent {
   /**
    * Scans a cloud environment and extracts evidence for a specific control
    */
-  async extractEvidence(orgProfileId: number, controlId: string, provider: "aws" | "azure" | "neon" = "neon") {
+  async extractEvidence(orgProfileId: string, controlId: string, provider: "aws" | "azure" | "neon" = "neon") {
     logger.info(`[ExtractionAgent] Harvesting evidence for control ${controlId} from ${provider} for org ${orgProfileId}`);
 
     // Simulation of cloud-native evidence harvesting
@@ -20,7 +21,7 @@ export class ExtractionAgent {
       id: `EVID-${Date.now()}`,
       source: provider,
       description: `Cloud Config Snapshot: ${controlId} compliance proof`,
-      integrityHash: `SHA-256-${Math.random().toString(16).slice(2)}`,
+      integrityHash: `SHA-256-${crypto.randomBytes(8).toString("hex")}`,
       collectedBy: "ExtractionAgent",
       timestamp: new Date().toISOString()
     };
@@ -64,7 +65,7 @@ export class ExtractionAgent {
   /**
    * Auto-seeds sovereign evidence for a demo organization (Business Logic: Consistency)
    */
-  async seedSovereignEvidence(orgProfileId: number) {
+  async seedSovereignEvidence(orgProfileId: string) {
     logger.info(`[ExtractionAgent] Seeding autonomous evidence for demo org ${orgProfileId}`);
     
     const sampleControls = ["AC-1", "IA-2", "SC-7"]; // NIST 800-53 controls

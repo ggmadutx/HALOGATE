@@ -32,6 +32,11 @@ import {
 import { getMeshFrameworks, getAfricanBridgeFrameworks } from "../../shared/regulatoryData";
 import { TaxonomyService, type Jurisdiction } from "../services/TaxonomyService";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
+import { logger } from "../logger";
+import { isAuthenticated } from "./shared/middleware";
+import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
+import { jurisdictionReadinessStorage } from "../storage/jurisdictionReadinessStorage";
+import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
@@ -232,9 +237,9 @@ router.post("/taxonomy/resolve", async (req, res) => {
           timestamp: new Date().toISOString()
         }
       });
-    } catch (e) {
+    } catch (e: any) {
       // Non-blocking log failure
-      console.error("[TAXONOMY API] Telemetry logging failed:", e);
+      logger.error(`[TAXONOMY API] Telemetry logging failed: ${e.message}`);
     }
   }
 
@@ -281,5 +286,42 @@ router.post("/assess", (req, res) => {
     allPathways: MARKET_ACCESS_PATHWAYS,
   });
 });
+
+/**
+ * GET /api/jurisdiction-mesh/readiness
+ * Returns the organization's dynamic readiness state for all mesh entities
+ */
+router.get("/readiness", isAuthenticated, asyncHandler(async (req, res) => {
+  const orgProfileId = await getSecureOrgProfileId(req);
+  if (!orgProfileId) {
+    return res.status(401).json({ error: "Organization profile required" });
+  }
+
+  const readiness = await jurisdictionReadinessStorage.getReadiness(orgProfileId);
+  res.json(readiness);
+}));
+
+/**
+ * POST /api/jurisdiction-mesh/readiness
+ * Updates readiness state for mesh entities
+ */
+router.post("/readiness", isAuthenticated, asyncHandler(async (req, res) => {
+  const orgProfileId = await getSecureOrgProfileId(req);
+  if (!orgProfileId) {
+    return res.status(401).json({ error: "Organization profile required" });
+  }
+
+  const { items } = req.body;
+  if (!items || !Array.isArray(items)) {
+    return res.status(400).json({ error: "Invalid items array" });
+  }
+
+  const results = await jurisdictionReadinessStorage.bulkUpdateReadiness(orgProfileId, items);
+  res.json({
+    success: true,
+    count: results.length,
+    items: results
+  });
+}));
 
 export default router;

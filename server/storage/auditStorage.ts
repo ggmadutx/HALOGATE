@@ -38,7 +38,7 @@ import {
 export async function getAuditLogs(orgProfileId?: string, limit = 50): Promise<AuditLog[]> {
   if (orgProfileId) {
     return db.select().from(auditLogs)
-      .where(eq(auditLogs.orgProfileId, parseInt(orgProfileId)))
+      .where(eq(auditLogs.orgProfileId, orgProfileId))
       .orderBy(desc(auditLogs.createdAt))
       .limit(limit);
   }

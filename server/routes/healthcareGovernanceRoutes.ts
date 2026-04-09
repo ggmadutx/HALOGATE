@@ -9,6 +9,7 @@ import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { z } from "zod";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated, requireRole } from "./shared/middleware";
+import { logger } from "../logger";
 
 const router = Router();
 
@@ -529,7 +530,7 @@ router.post("/ocr-audit-simulate", isAuthenticated, requireHealthcareRole, async
       controlCoverage,
     });
   } catch (error: any) {
-    console.error("[OCR Audit Sim] Error:", error);
+    logger.error(`[OCR Audit Sim] Error: ${error.message}`);
     res.status(500).json({ error: "Failed to run OCR audit simulation" });
   }
 }));

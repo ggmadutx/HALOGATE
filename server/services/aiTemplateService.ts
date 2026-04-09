@@ -18,7 +18,7 @@ import {
   type TemplatePerformanceComparison,
 } from "@shared/schema";
 import { eq, and, desc, sql, gte, inArray } from "drizzle-orm";
-import { createHash } from "crypto";
+import { createHash, randomInt } from "crypto";
 import OpenAI from "openai";
 import { cache, CacheKeys, CacheTTL, hashContent } from "../lib/cache";
 import { logger } from "../logger";
@@ -126,12 +126,12 @@ export class AiTemplateService {
    * Select template for A/B testing based on traffic percentage
    */
   private selectTemplateForABTest(templates: AiPromptTemplate[]): AiPromptTemplate {
-    const random = Math.random() * 100;
+    const randomValue = randomInt(0, 100);
     let cumulative = 0;
 
     for (const template of templates) {
       cumulative += template.trafficPercentage || 0;
-      if (random < cumulative) {
+      if (randomValue < cumulative) {
         return template;
       }
     }

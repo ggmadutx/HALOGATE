@@ -1122,7 +1122,14 @@ export default function Dashboard() {
 
       <MicaDeadlineBanner />
 
-      <GriotMorningBrief />
+      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "100ms" }}>
+        <div className="lg:col-span-3">
+          <GriotMorningBrief />
+        </div>
+        <div className="lg:col-span-2">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+        </div>
+      </div>
 
       {shouldShowMilestoneNudge && (
         <MilestoneNudge

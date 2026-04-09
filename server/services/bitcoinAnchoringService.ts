@@ -195,9 +195,9 @@ class BitcoinAnchoringService {
     } else {
       // ── Simulation path ────────────────────────────────────────────────────
       txId = crypto.createHash('sha256').update(`sim:${metaRoot}:${Date.now()}`).digest('hex');
-      blockHeight = 890000 + Math.floor(Math.random() * 10000);
+      blockHeight = 890000 + crypto.randomInt(0, 10000);
       blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
-      feeSpent = 1500 + Math.floor(Math.random() * 3000);
+      feeSpent = 1500 + crypto.randomInt(0, 3000);
       status = 'confirmed'; // simulated anchors are "instantly confirmed"
       signingMode = 'simulation';
       logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_KMS_KEY_ID or BTC_WALLET_WIF to enable)`);

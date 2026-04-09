@@ -15,6 +15,7 @@ import { logger } from "../logger";
 import {
   runPredictiveAnalyticsForOrg,
 } from "../services/predictiveAnalyticsService";
+import { predictiveComplianceAgent } from "../services/predictiveComplianceAgent";
 import { asyncHandler } from "../asyncHandler";
 
 const READ_ROLES = [
@@ -28,11 +29,36 @@ const READ_ROLES = [
 const RUN_ROLES = ["admin", "halogate_admin"] as const;
 
 function getOrgProfileId(req: Request): string | null {
-  return (req as any).user?.claims?.metadata?.orgProfileId || null;
+  const user = (req as any).user;
+  return user?.orgProfileId || user?.claims?.metadata?.orgProfileId || null;
 }
 
 export function registerPredictiveRoutes(app: Express): void {
   logger.info("[Routes] Registering Predictive Analytics routes");
+
+  /**
+   * GET /api/predictive/alerts
+   * Returns live predictive alerts for the organization.
+   */
+  app.get(
+    "/api/predictive/alerts",
+    isAuthenticated,
+    requireRole(...READ_ROLES),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const orgProfileId = getOrgProfileId(req);
+        if (!orgProfileId) {
+          return sendBadRequest(res, "Organization profile ID required");
+        }
+
+        const alerts = await predictiveComplianceAgent.getAlerts(orgProfileId);
+        return sendSuccess(res, alerts);
+      } catch (error: any) {
+        logger.error("[PredictiveRoutes] Failed to fetch alerts:", error);
+        return sendError(res, "Failed to retrieve predictive alerts");
+      }
+    })
+  );
 
   /**
    * GET /api/predictive/insights

@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { z } from "zod";
+import crypto from "node:crypto";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { createRateLimit, RateLimitPresets } from "../middleware/rateLimit";
@@ -185,7 +186,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       } = parsed.data;
 
       const timestamp = Date.now().toString(36).toUpperCase();
-      const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const random = crypto.randomBytes(3).toString('hex').toUpperCase();
       const requestId = `DEMO-${timestamp}-${random}`;
 
       logger.info("[Demo Request]", {
@@ -227,7 +228,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       } = parsed.data;
 
       const timestamp = Date.now().toString(36).toUpperCase();
-      const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const random = crypto.randomBytes(3).toString('hex').toUpperCase();
       const requestId = `CONSULT-${timestamp}-${random}`;
 
       logger.info("[Consultation Request]", {
@@ -265,7 +266,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       const { email, companyName, segment } = parsed.data;
 
       const timestamp = Date.now().toString(36).toUpperCase();
-      const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const random = crypto.randomBytes(3).toString('hex').toUpperCase();
       const waitlistId = `WL-${timestamp}-${random}`;
 
       logger.info("[Waitlist Signup]", {
@@ -566,7 +567,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       const { companyName, website, contactName, contactEmail, contactPhone, companyType, whyPartner } = parsed.data;
 
       const timestamp = Date.now().toString(36).toUpperCase();
-      const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const random = crypto.randomBytes(3).toString('hex').toUpperCase();
       const partnerCode = `HP-${timestamp}-${random}`;
 
       const partner = await storage.createResellerPartner({
