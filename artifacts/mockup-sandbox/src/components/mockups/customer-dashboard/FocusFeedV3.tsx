@@ -1,9 +1,10 @@
 const CheckCircle = ({ done }: { done?: boolean }) => (
   <div
-    className={`w-5 h-5 rounded-full flex-shrink-0 border flex items-center justify-center ${
+    style={done ? { boxShadow: "0 0 6px rgba(52, 211, 153, 0.4)" } : undefined}
+    className={`w-5 h-5 rounded-full flex-shrink-0 border-2 flex items-center justify-center mt-0.5 transition-all ${
       done
-        ? "border-emerald-500/60 bg-emerald-500/15"
-        : "border-white/10 bg-transparent"
+        ? "border-emerald-400/70 bg-emerald-500/10"
+        : "border-white/[0.12] bg-transparent"
     }`}
   >
     {done && (
@@ -14,119 +15,273 @@ const CheckCircle = ({ done }: { done?: boolean }) => (
   </div>
 );
 
-const FrameworkPill = ({ name }: { name: string }) => (
-  <span className="text-[10px] px-1.5 py-px rounded bg-slate-700/60 text-slate-400 border border-white/[0.06] font-medium">
+const FrameworkChip = ({ name }: { name: string }) => (
+  <span
+    style={{ fontFamily: "'SF Mono', 'Fira Code', 'Cascadia Code', monospace" }}
+    className="text-[9px] px-1.5 py-px rounded border border-violet-500/25 bg-violet-500/8 text-violet-400/80 font-medium tracking-widest uppercase"
+  >
     {name}
   </span>
 );
 
+const GlowBar = ({
+  pct,
+  color,
+  glowColor,
+}: {
+  pct: number;
+  color: string;
+  glowColor: string;
+}) => (
+  <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)" }}>
+    <div
+      className={`h-full rounded-full ${color}`}
+      style={{ width: `${pct}%`, boxShadow: `0 0 6px ${glowColor}` }}
+    />
+  </div>
+);
+
 export function FocusFeedV3() {
   return (
-    <div className="flex h-screen bg-[#07091530] text-white font-sans overflow-hidden"
-      style={{ backgroundColor: "#07091f" }}>
-      {/* Sidebar nav */}
-      <aside className="w-52 flex-shrink-0 border-r border-white/[0.06] flex flex-col"
-        style={{ backgroundColor: "#0a0e1e" }}>
-        <div className="px-4 py-4 border-b border-white/[0.06]">
+    <div
+      className="flex h-screen text-white font-sans overflow-hidden"
+      style={{
+        backgroundColor: "#040812",
+        backgroundImage:
+          "radial-gradient(rgba(139,92,246,0.035) 1px, transparent 1px)",
+        backgroundSize: "28px 28px",
+      }}
+    >
+      {/* ── Sidebar ─────────────────────────────── */}
+      <aside
+        className="w-52 flex-shrink-0 flex flex-col"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(15,12,35,0.98) 0%, rgba(8,10,22,0.98) 100%)",
+          borderRight: "1px solid rgba(139,92,246,0.12)",
+          backdropFilter: "blur(16px)",
+        }}
+      >
+        {/* Logo */}
+        <div className="px-4 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
           <div className="flex items-center gap-2.5">
-            <div className="relative w-7 h-7">
-              <div className="absolute inset-0 rounded-lg bg-violet-600/30 blur-sm" />
-              <div className="relative w-7 h-7 rounded-lg bg-violet-600/20 border border-violet-500/40 flex items-center justify-center">
-                <div className="w-2.5 h-2.5 rounded-sm bg-violet-400" />
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center relative"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgba(139,92,246,0.35) 0%, rgba(99,60,220,0.2) 100%)",
+                border: "1px solid rgba(139,92,246,0.4)",
+                boxShadow: "0 0 12px rgba(139,92,246,0.25), inset 0 1px 0 rgba(255,255,255,0.08)",
+              }}
+            >
+              <svg viewBox="0 0 14 14" fill="none" className="w-3.5 h-3.5">
+                <path d="M7 1L13 4.5V9.5L7 13L1 9.5V4.5L7 1Z" stroke="rgba(167,139,250,0.9)" strokeWidth={1.2} />
+                <path d="M7 1L7 13M1 4.5L13 9.5M13 4.5L1 9.5" stroke="rgba(167,139,250,0.4)" strokeWidth={0.8} />
+              </svg>
+            </div>
+            <div>
+              <span
+                className="font-bold text-sm text-white tracking-tight"
+                style={{ letterSpacing: "-0.02em" }}
+              >
+                Halogate
+              </span>
+              <div className="flex items-center gap-1 mt-px">
+                <span className="w-1 h-1 rounded-full bg-emerald-400" style={{ boxShadow: "0 0 4px #34d399" }} />
+                <span className="text-[9px] text-emerald-400/70 tracking-widest uppercase" style={{ fontFamily: "monospace" }}>
+                  live
+                </span>
               </div>
             </div>
-            <span className="font-bold text-sm text-white tracking-tight">Halogate</span>
           </div>
         </div>
 
+        {/* Nav */}
         <nav className="flex-1 py-3 px-2 space-y-px">
           {[
-            { label: "Dashboard", active: true },
-            { label: "Evidence Hub" },
-            { label: "Risk & Controls" },
-            { label: "Corridors" },
-            { label: "Reports" },
-            { label: "Settings" },
-          ].map(({ label, active }) => (
+            { label: "Dashboard", active: true, badge: null },
+            { label: "Evidence Hub", badge: "5" },
+            { label: "Risk & Controls", badge: "12" },
+            { label: "Corridors", badge: null },
+            { label: "Reports", badge: null },
+            { label: "Settings", badge: null },
+          ].map(({ label, active, badge }) => (
             <div
               key={label}
-              className={`px-3 py-2 rounded-lg text-sm cursor-pointer flex items-center justify-between ${
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-sm cursor-pointer"
+              style={
                 active
-                  ? "bg-violet-500/15 text-violet-200 font-medium"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
-              }`}
+                  ? {
+                      background:
+                        "linear-gradient(90deg, rgba(139,92,246,0.18) 0%, rgba(139,92,246,0.04) 100%)",
+                      borderLeft: "2px solid rgba(139,92,246,0.7)",
+                      boxShadow: "inset 0 0 12px rgba(139,92,246,0.06)",
+                      paddingLeft: "10px",
+                    }
+                  : { borderLeft: "2px solid transparent", paddingLeft: "10px" }
+              }
             >
-              <span>{label}</span>
-              {label === "Evidence Hub" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              )}
-              {label === "Risk & Controls" && (
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+              <span className={active ? "text-violet-200 font-medium" : "text-slate-400"}>
+                {label}
+              </span>
+              {badge && (
+                <span
+                  className="text-[9px] px-1.5 py-0.5 rounded-full font-bold tabular-nums"
+                  style={{
+                    background: label === "Evidence Hub"
+                      ? "rgba(245,158,11,0.12)"
+                      : "rgba(244,63,94,0.12)",
+                    color: label === "Evidence Hub" ? "#f59e0b" : "#fb7185",
+                    border: `1px solid ${label === "Evidence Hub" ? "rgba(245,158,11,0.25)" : "rgba(244,63,94,0.25)"}`,
+                  }}
+                >
+                  {badge}
+                </span>
               )}
             </div>
           ))}
         </nav>
 
-        <div className="p-3 border-t border-white/[0.06]">
-          <div className="rounded-lg bg-white/[0.03] border border-white/[0.05] p-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-[10px] font-bold text-emerald-300 flex-shrink-0">
-                AC
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs text-slate-300 font-medium truncate">Acme Corp</div>
-                <div className="text-[10px] text-slate-500">Admin · Free trial</div>
-              </div>
+        {/* User */}
+        <div className="p-3" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+          <div
+            className="flex items-center gap-2 p-2.5 rounded-lg cursor-pointer"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            <div
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-emerald-300 flex-shrink-0"
+              style={{
+                background: "rgba(52,211,153,0.15)",
+                border: "1px solid rgba(52,211,153,0.3)",
+                boxShadow: "0 0 6px rgba(52,211,153,0.15)",
+              }}
+            >
+              AC
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs text-slate-300 font-medium truncate">Acme Corp</div>
+              <div className="text-[10px] text-slate-500">Admin · Enterprise</div>
             </div>
           </div>
         </div>
       </aside>
 
-      {/* Main content */}
+      {/* ── Main ─────────────────────────────────── */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Top header */}
-        <div className="flex-shrink-0 border-b border-white/[0.06] px-6 py-3.5 flex items-center justify-between">
+        <div
+          className="flex-shrink-0 px-6 py-3.5 flex items-center justify-between"
+          style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+        >
           <div className="flex items-baseline gap-3">
-            <h1 className="text-base font-semibold text-white/95">Good morning, Acme</h1>
-            <span className="text-xs text-slate-500">Apr 9, 2026</span>
+            <h1
+              className="text-base font-semibold text-white/95"
+              style={{ letterSpacing: "-0.02em" }}
+            >
+              Good morning, Acme
+            </h1>
+            <span
+              className="text-[10px] text-slate-600 tracking-widest uppercase"
+              style={{ fontFamily: "monospace" }}
+            >
+              Apr 09 · 09:41 UTC
+            </span>
           </div>
           <div className="flex items-center gap-2">
-            {/* Active frameworks */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-              <span className="text-[10px] text-slate-500">Frameworks:</span>
-              {["SOC 2", "MICA", "GDPR"].map((f) => (
+            {/* Framework chips */}
+            <div
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg"
+              style={{
+                background: "rgba(255,255,255,0.02)",
+                border: "1px solid rgba(255,255,255,0.06)",
+              }}
+            >
+              <span className="text-[9px] text-slate-600 uppercase tracking-widest font-medium" style={{ fontFamily: "monospace" }}>
+                active
+              </span>
+              {["SOC2", "MICA", "GDPR"].map((f, i) => (
                 <span
                   key={f}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/20"
+                  className="text-[9px] px-1.5 py-0.5 rounded font-medium tracking-widest uppercase"
+                  style={{
+                    fontFamily: "monospace",
+                    background: [
+                      "rgba(139,92,246,0.12)",
+                      "rgba(244,63,94,0.10)",
+                      "rgba(59,130,246,0.10)",
+                    ][i],
+                    color: ["#a78bfa", "#fb7185", "#60a5fa"][i],
+                    border: `1px solid ${["rgba(139,92,246,0.25)", "rgba(244,63,94,0.2)", "rgba(59,130,246,0.2)"][i]}`,
+                  }}
                 >
                   {f}
                 </span>
               ))}
             </div>
-            <button className="px-3 py-1.5 text-xs bg-violet-600 text-white rounded-lg hover:bg-violet-500 font-medium">
+            <button
+              className="px-3 py-1.5 text-xs text-white rounded-lg font-medium"
+              style={{
+                background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
+                boxShadow: "0 0 12px rgba(124,58,237,0.35), 0 1px 0 rgba(255,255,255,0.08) inset",
+              }}
+            >
               + New Task
             </button>
           </div>
         </div>
 
-        {/* Griot morning brief strip */}
-        <div className="flex-shrink-0 mx-6 my-3 rounded-xl border border-violet-500/20 bg-gradient-to-r from-violet-950/60 via-violet-900/20 to-transparent">
+        {/* ── Griot morning brief strip ── */}
+        <div
+          className="flex-shrink-0 mx-6 my-3 rounded-xl overflow-hidden"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(109,40,217,0.18) 0%, rgba(139,92,246,0.06) 60%, transparent 100%)",
+            border: "1px solid rgba(139,92,246,0.2)",
+            boxShadow: "0 0 20px rgba(139,92,246,0.08), inset 0 1px 0 rgba(255,255,255,0.04)",
+          }}
+        >
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-base leading-none">
-              🦁
+            {/* Griot avatar with glow */}
+            <div className="flex-shrink-0 relative">
+              <div
+                className="absolute inset-0 rounded-full"
+                style={{ background: "rgba(139,92,246,0.3)", filter: "blur(6px)" }}
+              />
+              <div
+                className="relative w-8 h-8 rounded-full flex items-center justify-center text-base leading-none"
+                style={{
+                  background: "rgba(109,40,217,0.25)",
+                  border: "1px solid rgba(139,92,246,0.4)",
+                  boxShadow: "0 0 10px rgba(139,92,246,0.3)",
+                }}
+              >
+                🦁
+              </div>
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="text-[10px] font-bold text-violet-400 uppercase tracking-wider">
-                  Griot · Morning Brief
+                <span
+                  className="text-[9px] font-bold text-violet-400 uppercase tracking-widest"
+                  style={{ fontFamily: "monospace" }}
+                >
+                  GRIOT · MORNING BRIEF
                 </span>
-                <span className="text-[10px] text-slate-600">just now</span>
+                <span
+                  className="flex items-center gap-1 text-[9px] text-violet-500/50 rounded px-1.5 py-0.5"
+                  style={{ background: "rgba(139,92,246,0.08)", fontFamily: "monospace" }}
+                >
+                  <span className="w-1 h-1 rounded-full bg-violet-500" style={{ boxShadow: "0 0 4px #8b5cf6" }} />
+                  AI · RAG
+                </span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed truncate">
-                FATF Travel Rule update (May 15) requires US–EU corridor changes. MICA deadline in 47 days — 3 sub-tasks open. Your SOC 2 window opens July 1.
+                FATF Travel Rule update (May 15) requires US–EU corridor data flow changes. MICA deadline in 47 days — 3 sub-tasks open. SOC 2 window opens July 1.
               </p>
             </div>
-            <button className="flex-shrink-0 flex items-center gap-1 text-[11px] text-violet-400 hover:text-violet-300 pl-4">
+            <button className="flex-shrink-0 flex items-center gap-1.5 text-[11px] text-violet-400 hover:text-violet-300 pl-4">
               <span>Read more</span>
               <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="w-3 h-3">
                 <path d="M2 6h8M6 2l4 4-4 4" />
@@ -135,244 +290,437 @@ export function FocusFeedV3() {
           </div>
         </div>
 
-        {/* Two-column content area */}
+        {/* ── Two-column content ── */}
         <div className="flex-1 flex overflow-hidden">
-          {/* Feed — left 65% */}
-          <div className="flex-1 flex flex-col overflow-hidden border-r border-white/[0.06]">
-            <div className="flex items-center justify-between px-6 py-2.5 border-b border-white/[0.04]">
+
+          {/* Feed — left */}
+          <div
+            className="flex-1 flex flex-col overflow-hidden"
+            style={{ borderRight: "1px solid rgba(255,255,255,0.05)" }}
+          >
+            <div
+              className="flex items-center justify-between px-6 py-2.5"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
+            >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
+                <span
+                  className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest"
+                  style={{ fontFamily: "monospace" }}
+                >
                   Priority Queue
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">
-                  3 active
+                <span
+                  className="text-[9px] px-2 py-0.5 rounded-full font-bold"
+                  style={{
+                    background: "rgba(245,158,11,0.10)",
+                    color: "#f59e0b",
+                    border: "1px solid rgba(245,158,11,0.2)",
+                    fontFamily: "monospace",
+                  }}
+                >
+                  3 ACTIVE
                 </span>
               </div>
-              <button className="text-[11px] text-slate-500 hover:text-slate-300 flex items-center gap-1">
+              <button className="text-[11px] text-slate-600 hover:text-slate-400 flex items-center gap-1">
                 Sort by due date
-                <svg viewBox="0 0 12 12" fill="currentColor" className="w-2.5 h-2.5">
-                  <path d="M6 8L2 4h8L6 8z" />
+                <svg viewBox="0 0 10 10" fill="currentColor" className="w-2 h-2">
+                  <path d="M5 7L1 3h8L5 7z" />
                 </svg>
               </button>
             </div>
 
-            <div className="flex-1 overflow-auto px-6 py-4 space-y-2">
-              {/* Urgent row */}
-              <div className="group flex items-start gap-3 p-3.5 rounded-xl border border-rose-500/25 bg-rose-500/[0.05] hover:bg-rose-500/[0.08] cursor-pointer">
+            <div className="flex-1 overflow-auto px-6 py-4 space-y-2.5">
+              {/* ── URGENT card ── */}
+              <div
+                className="group flex items-start gap-3 p-4 rounded-xl cursor-pointer"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(244,63,94,0.08) 0%, rgba(244,63,94,0.03) 100%)",
+                  border: "1px solid rgba(244,63,94,0.2)",
+                  boxShadow: "0 0 16px rgba(244,63,94,0.06)",
+                }}
+              >
                 <CheckCircle />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">
-                      Urgent
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span
+                      className="text-[9px] font-bold text-rose-400 uppercase tracking-widest"
+                      style={{ fontFamily: "monospace" }}
+                    >
+                      URGENT
                     </span>
-                    <FrameworkPill name="MICA" />
-                    <span className="text-[10px] text-rose-400/60 ml-auto flex-shrink-0">
-                      Due in 2 days
+                    <FrameworkChip name="MICA" />
+                    <span
+                      className="text-[9px] text-rose-400/60 ml-auto flex-shrink-0"
+                      style={{ fontFamily: "monospace" }}
+                    >
+                      T–2D
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-white/90 leading-snug">
+                  <p className="text-sm font-semibold text-white/95 leading-snug" style={{ letterSpacing: "-0.01em" }}>
                     Complete MICA risk assessment — 47 days to regulatory deadline
                   </p>
                   <p className="text-[11px] text-slate-500 mt-1">
                     3 sub-tasks open · AML report needs review first
                   </p>
-                  <div className="flex gap-2 mt-2.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button className="px-3 py-1 text-[11px] bg-rose-600 rounded-lg text-white hover:bg-rose-500">
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      className="px-3 py-1.5 text-[11px] rounded-lg text-white font-medium"
+                      style={{
+                        background: "linear-gradient(135deg, #e11d48 0%, #be123c 100%)",
+                        boxShadow: "0 0 10px rgba(225,29,72,0.3)",
+                      }}
+                    >
                       Open Assessment
                     </button>
-                    <button className="px-3 py-1 text-[11px] border border-white/[0.08] rounded-lg text-violet-400">
+                    <button
+                      className="px-3 py-1.5 text-[11px] rounded-lg text-violet-400 font-medium"
+                      style={{
+                        background: "rgba(139,92,246,0.08)",
+                        border: "1px solid rgba(139,92,246,0.2)",
+                      }}
+                    >
                       Ask Griot
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Standard tasks */}
+              {/* ── Standard task cards ── */}
               {[
                 {
-                  tag: "Evidence",
-                  tagColor: "text-amber-400",
-                  borderColor: "border-amber-500/20",
-                  framework: "SOC 2",
+                  tag: "EVIDENCE",
+                  tagColor: "#f59e0b",
+                  tagBg: "rgba(245,158,11,0.10)",
+                  tagBorder: "rgba(245,158,11,0.2)",
+                  glowBorder: "rgba(245,158,11,0.12)",
+                  framework: "SOC2",
                   title: "Upload Q1 evidence pack for SOC 2 audit window",
                   detail: "5 documents pending · Audit window opens July 1",
-                  due: "5 days",
+                  due: "T–5D",
                   done: false,
                 },
                 {
-                  tag: "Policy",
-                  tagColor: "text-blue-400",
-                  borderColor: "border-blue-500/20",
+                  tag: "POLICY",
+                  tagColor: "#60a5fa",
+                  tagBg: "rgba(59,130,246,0.08)",
+                  tagBorder: "rgba(59,130,246,0.18)",
+                  glowBorder: "rgba(59,130,246,0.10)",
                   framework: "AML",
                   title: "Sign off on AML policy v3.1",
-                  detail: "Compliance team approved · Waiting for signature",
-                  due: "5 days",
+                  detail: "Compliance team approved · Awaiting signature",
+                  due: "T–5D",
                   done: false,
                 },
                 {
-                  tag: "Corridors",
-                  tagColor: "text-emerald-400",
-                  borderColor: "border-emerald-500/20",
+                  tag: "CORRIDORS",
+                  tagColor: "#34d399",
+                  tagBg: "rgba(52,211,153,0.08)",
+                  tagBorder: "rgba(52,211,153,0.18)",
+                  glowBorder: "rgba(52,211,153,0.08)",
                   framework: "FATF",
-                  title: "Submit Travel Rule attestation for US–EU corridor",
-                  detail: "Required quarterly · Previous attestation expires Apr 30",
-                  due: "12 days",
+                  title: "Submit Travel Rule attestation — US–EU corridor",
+                  detail: "Required quarterly · Expires Apr 30",
+                  due: "T–12D",
                   done: false,
                 },
                 {
-                  tag: "Policy",
-                  tagColor: "text-slate-400",
-                  borderColor: "border-white/[0.06]",
+                  tag: "POLICY",
+                  tagColor: "#64748b",
+                  tagBg: "rgba(100,116,139,0.06)",
+                  tagBorder: "rgba(255,255,255,0.06)",
+                  glowBorder: "transparent",
                   framework: "GDPR",
                   title: "Review GDPR article 30 processing records",
-                  detail: "Annual review due · Last updated Mar 2025",
-                  due: "18 days",
+                  detail: "Annual review · Last updated Mar 2025",
+                  due: "T–18D",
                   done: true,
                 },
-              ].map(({ tag, tagColor, borderColor, framework, title, detail, due, done }) => (
+              ].map(({ tag, tagColor, tagBg, tagBorder, glowBorder, framework, title, detail, due, done }) => (
                 <div
                   key={title}
-                  className={`group flex items-start gap-3 p-3.5 rounded-xl border ${borderColor} bg-white/[0.02] hover:bg-white/[0.04] cursor-pointer ${done ? "opacity-40" : ""}`}
+                  className={`group flex items-start gap-3 p-4 rounded-xl cursor-pointer ${done ? "opacity-35" : ""}`}
+                  style={{
+                    background: done ? "rgba(255,255,255,0.015)" : `linear-gradient(90deg, ${tagBg} 0%, rgba(255,255,255,0.01) 100%)`,
+                    border: `1px solid ${glowBorder || "rgba(255,255,255,0.06)"}`,
+                  }}
                 >
                   <CheckCircle done={done} />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className={`text-[10px] font-semibold ${tagColor} uppercase tracking-wider`}>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span
+                        className="text-[9px] font-bold uppercase tracking-widest"
+                        style={{ color: tagColor, fontFamily: "monospace" }}
+                      >
                         {tag}
                       </span>
-                      <FrameworkPill name={framework} />
-                      <span className="text-[10px] text-slate-600 ml-auto flex-shrink-0">
-                        Due in {due}
+                      <FrameworkChip name={framework} />
+                      <span
+                        className="text-[9px] ml-auto flex-shrink-0"
+                        style={{ color: done ? "#475569" : tagColor, opacity: 0.7, fontFamily: "monospace" }}
+                      >
+                        {due}
                       </span>
                     </div>
-                    <p className={`text-sm leading-snug ${done ? "line-through text-slate-400" : "text-slate-200 font-medium"}`}>
+                    <p
+                      className={`text-sm leading-snug ${done ? "line-through text-slate-500" : "text-slate-200 font-medium"}`}
+                      style={{ letterSpacing: "-0.01em" }}
+                    >
                       {title}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{detail}</p>
+                    <p className="text-[11px] text-slate-600 mt-0.5">{detail}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right sidebar — 35% */}
-          <div className="w-60 flex-shrink-0 flex flex-col" style={{ backgroundColor: "#0a0e1e" }}>
-            {/* Health hero */}
-            <div className="flex-shrink-0 px-5 pt-4 pb-4 border-b border-white/[0.06]">
-              <div className="text-[10px] text-slate-500 uppercase tracking-widest mb-3">Health</div>
-              <div className="flex items-center gap-4">
-                {/* Arc ring */}
-                <div className="relative w-16 h-16 flex-shrink-0">
-                  <svg viewBox="0 0 64 64" className="w-full h-full -rotate-90">
-                    <circle cx={32} cy={32} r={26} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={6} />
+          {/* ── Right sidebar ── */}
+          <div
+            className="w-60 flex-shrink-0 flex flex-col"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(12,9,28,0.98) 0%, rgba(6,8,18,0.98) 100%)",
+            }}
+          >
+            {/* Health ring hero */}
+            <div
+              className="flex-shrink-0 px-5 pt-5 pb-4"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+            >
+              <span
+                className="text-[9px] text-slate-600 uppercase tracking-widest"
+                style={{ fontFamily: "monospace" }}
+              >
+                Compliance Score
+              </span>
+              <div className="flex items-center gap-4 mt-3">
+                {/* Glowing arc ring */}
+                <div className="relative w-[68px] h-[68px] flex-shrink-0">
+                  <div
+                    className="absolute inset-0 rounded-full"
+                    style={{ background: "rgba(52,211,153,0.08)", filter: "blur(8px)" }}
+                  />
+                  <svg viewBox="0 0 68 68" className="w-full h-full -rotate-90">
+                    <circle cx={34} cy={34} r={28} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={6} />
                     <circle
-                      cx={32}
-                      cy={32}
-                      r={26}
+                      cx={34}
+                      cy={34}
+                      r={28}
                       fill="none"
-                      stroke="#34d399"
                       strokeWidth={6}
                       strokeLinecap="round"
-                      strokeDasharray={`${2 * Math.PI * 26 * 0.84} ${2 * Math.PI * 26}`}
+                      strokeDasharray={`${2 * Math.PI * 28 * 0.84} ${2 * Math.PI * 28}`}
+                      style={{
+                        stroke: "url(#healthGrad)",
+                        filter: "drop-shadow(0 0 4px rgba(52,211,153,0.5))",
+                      }}
                     />
+                    <defs>
+                      <linearGradient id="healthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#34d399" />
+                        <stop offset="100%" stopColor="#06b6d4" />
+                      </linearGradient>
+                    </defs>
                   </svg>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-lg font-bold text-emerald-400 tabular-nums">84%</span>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span
+                      className="text-xl font-bold text-emerald-400 tabular-nums leading-none"
+                      style={{ fontFamily: "'SF Mono', monospace", textShadow: "0 0 12px rgba(52,211,153,0.4)" }}
+                    >
+                      84
+                    </span>
+                    <span className="text-[9px] text-emerald-500/60 leading-none mt-0.5">%</span>
                   </div>
                 </div>
-                <div>
-                  <div className="text-[10px] text-emerald-500 flex items-center gap-1 mb-1">
-                    <span>↑ +2% this week</span>
+                <div className="space-y-1.5">
+                  <div
+                    className="text-[10px] text-emerald-400 flex items-center gap-1"
+                    style={{ textShadow: "0 0 8px rgba(52,211,153,0.3)" }}
+                  >
+                    <span>↑</span>
+                    <span>+2% this week</span>
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    Target: <span className="text-slate-400">90%</span>
+                    Target:{" "}
+                    <span className="text-slate-400" style={{ fontFamily: "monospace" }}>
+                      90%
+                    </span>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
-                    SOC 2: <span className="text-emerald-400">ready</span>
+                  <div
+                    className="text-[9px] px-1.5 py-0.5 rounded font-medium tracking-widest uppercase inline-block"
+                    style={{
+                      fontFamily: "monospace",
+                      background: "rgba(52,211,153,0.10)",
+                      color: "#34d399",
+                      border: "1px solid rgba(52,211,153,0.2)",
+                    }}
+                  >
+                    SOC 2 ready
                   </div>
                 </div>
               </div>
 
-              {/* Compact metric strip */}
-              <div className="mt-3 grid grid-cols-2 gap-1.5">
+              {/* Metrics grid */}
+              <div className="mt-4 grid grid-cols-2 gap-1.5">
                 {[
-                  { label: "Risks", value: "12", color: "text-amber-400" },
-                  { label: "Gaps", value: "7", color: "text-rose-400" },
-                  { label: "Corridors", value: "3/4", color: "text-violet-400" },
-                  { label: "Controls", value: "94%", color: "text-emerald-400" },
-                ].map(({ label, value, color }) => (
-                  <div key={label} className="flex items-center justify-between rounded-lg bg-white/[0.03] border border-white/[0.04] px-2.5 py-1.5">
-                    <span className="text-[10px] text-slate-500">{label}</span>
-                    <span className={`text-xs font-bold tabular-nums ${color}`}>{value}</span>
+                  { label: "Open Risks", value: "12", color: "#f59e0b", glow: "rgba(245,158,11,0.2)" },
+                  { label: "Evidence Gaps", value: "7", color: "#fb7185", glow: "rgba(251,113,133,0.2)" },
+                  { label: "Corridors", value: "3/4", color: "#a78bfa", glow: "rgba(167,139,250,0.2)" },
+                  { label: "Controls", value: "94%", color: "#34d399", glow: "rgba(52,211,153,0.2)" },
+                ].map(({ label, value, color, glow }) => (
+                  <div
+                    key={label}
+                    className="rounded-lg px-2.5 py-2"
+                    style={{
+                      background: "rgba(255,255,255,0.025)",
+                      border: `1px solid ${glow}`,
+                    }}
+                  >
+                    <div className="text-[9px] text-slate-600 mb-1 uppercase tracking-wide" style={{ fontFamily: "monospace" }}>
+                      {label}
+                    </div>
+                    <div
+                      className="text-lg font-bold tabular-nums leading-none"
+                      style={{ color, fontFamily: "'SF Mono', monospace", textShadow: `0 0 8px ${glow}` }}
+                    >
+                      {value}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Corridors */}
-            <div className="flex-shrink-0 px-5 py-4 border-b border-white/[0.06]">
-              <div className="text-[10px] text-slate-500 uppercase tracking-widest mb-3">Corridors</div>
-              <div className="space-y-2.5">
+            <div
+              className="flex-shrink-0 px-5 py-4"
+              style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+            >
+              <span
+                className="text-[9px] text-slate-600 uppercase tracking-widest"
+                style={{ fontFamily: "monospace" }}
+              >
+                Corridor Health
+              </span>
+              <div className="mt-3 space-y-3">
                 {[
-                  { name: "EU–Africa", pct: 96, color: "bg-emerald-500", tc: "text-emerald-400" },
-                  { name: "US–EU", pct: 71, color: "bg-amber-500", tc: "text-amber-400" },
-                  { name: "Africa–US", pct: 88, color: "bg-emerald-500", tc: "text-emerald-400" },
-                ].map(({ name, pct, color, tc }) => (
+                  { name: "EU–Africa", pct: 96, color: "bg-emerald-400", glow: "rgba(52,211,153,0.5)", tc: "#34d399" },
+                  { name: "US–EU", pct: 71, color: "bg-amber-400", glow: "rgba(251,191,36,0.5)", tc: "#fbbf24" },
+                  { name: "Africa–US", pct: 88, color: "bg-emerald-400", glow: "rgba(52,211,153,0.5)", tc: "#34d399" },
+                ].map(({ name, pct, color, glow, tc }) => (
                   <div key={name} className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400 w-20 flex-shrink-0">{name}</span>
-                    <div className="flex-1 h-1 bg-white/[0.06] rounded-full">
-                      <div className={`h-full ${color} rounded-full`} style={{ width: `${pct}%` }} />
-                    </div>
-                    <span className={`text-[10px] font-medium tabular-nums ${tc} w-7 text-right flex-shrink-0`}>{pct}%</span>
+                    <span className="text-[10px] text-slate-500 w-[72px] flex-shrink-0">{name}</span>
+                    <GlowBar pct={pct} color={color} glowColor={glow} />
+                    <span
+                      className="text-[10px] font-bold tabular-nums w-8 text-right flex-shrink-0"
+                      style={{ color: tc, fontFamily: "monospace" }}
+                    >
+                      {pct}%
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Ask Griot — expanded to fill remaining space */}
+            {/* Ask Griot chat panel */}
             <div className="flex-1 flex flex-col px-5 py-4">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-base leading-none">🦁</span>
-                <span className="text-xs font-semibold text-violet-300">Ask the Vault</span>
-                <span className="ml-auto text-[10px] text-violet-500/60 bg-violet-500/10 px-1.5 py-0.5 rounded">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm leading-none">🦁</span>
+                  <span className="text-xs font-semibold text-violet-300" style={{ letterSpacing: "-0.01em" }}>
+                    Ask the Vault
+                  </span>
+                </div>
+                <span
+                  className="text-[9px] px-1.5 py-0.5 rounded font-medium tracking-widest uppercase"
+                  style={{
+                    fontFamily: "monospace",
+                    background: "rgba(139,92,246,0.10)",
+                    color: "rgba(139,92,246,0.6)",
+                    border: "1px solid rgba(139,92,246,0.15)",
+                  }}
+                >
                   RAG
                 </span>
               </div>
 
-              {/* Chat history area */}
-              <div className="flex-1 rounded-xl bg-white/[0.02] border border-white/[0.05] p-3 mb-3 flex flex-col gap-2 overflow-hidden">
+              {/* Chat messages */}
+              <div
+                className="flex-1 rounded-xl p-3 mb-3 flex flex-col gap-3 overflow-hidden"
+                style={{
+                  background: "rgba(255,255,255,0.018)",
+                  border: "1px solid rgba(139,92,246,0.1)",
+                }}
+              >
                 <div className="flex gap-2">
-                  <div className="w-5 h-5 rounded-full bg-violet-500/20 flex items-center justify-center flex-shrink-0 text-[10px]">
+                  <div
+                    className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px]"
+                    style={{
+                      background: "rgba(109,40,217,0.2)",
+                      border: "1px solid rgba(139,92,246,0.3)",
+                      boxShadow: "0 0 6px rgba(139,92,246,0.2)",
+                    }}
+                  >
                     🦁
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    Your fastest path to 90% is resolving the 7 evidence gaps. I can generate an upload checklist.
-                  </p>
+                  <div
+                    className="text-[11px] text-slate-300 leading-relaxed rounded-lg rounded-tl-none px-2.5 py-2"
+                    style={{ background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.1)" }}
+                  >
+                    Your fastest path to 90% is closing the 7 evidence gaps. I can generate an upload checklist.
+                  </div>
                 </div>
                 <div className="flex gap-2 justify-end">
-                  <p className="text-[11px] text-slate-400 bg-white/[0.04] rounded-lg px-2.5 py-1.5">
+                  <div
+                    className="text-[11px] text-slate-300 leading-relaxed rounded-lg rounded-tr-none px-2.5 py-2"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}
+                  >
                     What's the MICA deadline status?
-                  </p>
+                  </div>
                 </div>
                 <div className="flex gap-2">
-                  <div className="w-5 h-5 rounded-full bg-violet-500/20 flex items-center justify-center flex-shrink-0 text-[10px]">
+                  <div
+                    className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 text-[10px]"
+                    style={{
+                      background: "rgba(109,40,217,0.2)",
+                      border: "1px solid rgba(139,92,246,0.3)",
+                      boxShadow: "0 0 6px rgba(139,92,246,0.2)",
+                    }}
+                  >
                     🦁
                   </div>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    MICA assessment due in 47 days (Jun 8). 3 sub-tasks remain — I've prioritised AML report first.
-                  </p>
+                  <div
+                    className="text-[11px] text-slate-300 leading-relaxed rounded-lg rounded-tl-none px-2.5 py-2"
+                    style={{ background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.1)" }}
+                  >
+                    MICA due in 47 days (Jun 8). 3 sub-tasks remain — AML report prioritised first.
+                  </div>
                 </div>
               </div>
 
-              <div className="flex gap-1.5">
+              {/* Input */}
+              <div
+                className="flex gap-1.5 rounded-lg overflow-hidden"
+                style={{
+                  border: "1px solid rgba(139,92,246,0.2)",
+                  boxShadow: "0 0 10px rgba(139,92,246,0.08)",
+                }}
+              >
                 <input
-                  className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-slate-300 placeholder-slate-600 outline-none"
+                  className="flex-1 bg-transparent px-3 py-2 text-xs text-slate-300 placeholder-slate-700 outline-none"
+                  style={{ fontFamily: "monospace" }}
                   placeholder="Ask anything..."
                   readOnly
                 />
-                <button className="px-2.5 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg flex-shrink-0">
+                <button
+                  className="px-3 py-2 flex-shrink-0 flex items-center justify-center"
+                  style={{
+                    background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
+                    boxShadow: "0 0 8px rgba(124,58,237,0.3)",
+                  }}
+                >
                   <svg viewBox="0 0 14 14" fill="none" className="w-3.5 h-3.5">
-                    <path d="M7 12V2M7 2L3 6M7 2L11 6" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M7 11V3M7 3L3.5 6.5M7 3L10.5 6.5" stroke="white" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
               </div>
