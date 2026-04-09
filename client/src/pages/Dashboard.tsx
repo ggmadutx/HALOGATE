@@ -596,8 +596,7 @@ function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, framewor
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Key Metrics</h2>
+      <div className="flex items-center justify-end">
         <Button
           variant="ghost"
           size="sm"
@@ -760,7 +759,7 @@ function AIInsightsSummary() {
     <Card data-testid="card-ai-insights">
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-violet-500" />
+          <Sparkles className="w-4 h-4 text-primary" />
           AI Insights
         </CardTitle>
       </CardHeader>
@@ -1096,9 +1095,18 @@ export default function Dashboard() {
         onEnd={dashboardTour.endTour}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-tour-step="dashboard-overview">
+      {/* ── Page header ── */}
+      <div
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border"
+        data-tour-step="dashboard-overview"
+      >
         <div className="space-y-1 min-w-0">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight truncate" data-testid="text-welcome-greeting">{greeting}</h1>
+          <h1
+            className="text-xl sm:text-2xl font-semibold tracking-tight truncate"
+            data-testid="text-welcome-greeting"
+          >
+            {greeting}
+          </h1>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <CalendarDays className="w-3.5 h-3.5 shrink-0" />
@@ -1106,11 +1114,13 @@ export default function Dashboard() {
             </div>
             <StreakCounter days={streakDays} />
           </div>
-          <p className="text-sm text-teal-600 dark:text-teal-400 font-medium" data-testid="text-corridor-status">{corridorStatus}</p>
+          <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium" data-testid="text-corridor-status">
+            {corridorStatus}
+          </p>
         </div>
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="flex flex-col items-end gap-1.5">
-            <HealthScoreRing score={healthScore} />
+            <HealthScoreRing score={healthScore} size={88} />
             <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
           </div>
           <RestartTourButton
@@ -1120,16 +1130,8 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* ── Alerts ── */}
       <MicaDeadlineBanner />
-
-      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "100ms" }}>
-        <div className="lg:col-span-3">
-          <GriotMorningBrief />
-        </div>
-        <div className="lg:col-span-2">
-          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
-        </div>
-      </div>
 
       {shouldShowMilestoneNudge && (
         <MilestoneNudge
@@ -1146,7 +1148,26 @@ export default function Dashboard() {
         />
       )}
 
-      <div data-tour-step="dashboard-widgets" className="shimmer-entrance">
+      {/* ── Section: AI Intelligence ── */}
+      <div className="shimmer-entrance" style={{ animationDelay: "100ms" }}>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          AI Intelligence
+        </p>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <GriotMorningBrief />
+          </div>
+          <div className="lg:col-span-2">
+            <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Section: Key Metrics ── */}
+      <div data-tour-step="dashboard-widgets" className="shimmer-entrance" style={{ animationDelay: "150ms" }}>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Key Metrics
+        </p>
         <KeyMetrics
           stats={stats}
           predictiveAlertCount={predictiveAlertCount}
@@ -1156,68 +1177,32 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5 shimmer-entrance" style={{ animationDelay: "200ms" }}>
-        <div className="lg:col-span-3" data-tour-step="dashboard-actions">
-          <SmartRecommendations />
-          <div className="mt-6">
-             <AIInsightsSummary />
+      {/* ── Section: Recommendations & Progress ── */}
+      <div className="shimmer-entrance" style={{ animationDelay: "200ms" }}>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+          Recommendations &amp; Progress
+        </p>
+        <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-actions">
+          <div className="lg:col-span-3 space-y-6">
+            <SmartRecommendations />
+            <AIInsightsSummary />
           </div>
-        </div>
-        <div className="lg:col-span-2 space-y-6">
-          <ProgressMilestone
-            progress={overallProgress}
-            phases={journeyPhases}
-            getPhaseProgress={getPhaseProgress}
-          />
-          <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
+          <div className="lg:col-span-2 space-y-6">
+            <ProgressMilestone
+              progress={overallProgress}
+              phases={journeyPhases}
+              getPhaseProgress={getPhaseProgress}
+            />
+            <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
+          </div>
         </div>
       </div>
 
-      <GriotOnboardingModal 
-        isOpen={isGriotOnboardingOpen} 
-        onClose={() => setIsGriotOnboardingOpen(false)} 
+      <GriotOnboardingModal
+        isOpen={isGriotOnboardingOpen}
+        onClose={() => setIsGriotOnboardingOpen(false)}
       />
     </div>
   );
 }
 
-function HorizonScanner() {
-  const shocks = [
-    { title: "EU AMLR Finalization", impact: "high", date: "July 2026", description: "Mandatory CASP source-of-wealth verification." },
-    { title: "UK AI Safety Bill", impact: "medium", date: "Q4 2026", description: "Automated bias liability enforcement." },
-    { title: "US Digital Asset AML Act", impact: "critical", date: "2027", description: "Privacy-tool ban & reporting requirements." }
-  ];
-
-  return (
-    <Card className="halo-glass border-emerald-500/10">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold flex items-center gap-2">
-          <Globe className="w-4 h-4 text-emerald-500" />
-          Horizon Scanner
-        </CardTitle>
-        <CardDescription className="text-xs">Predictive regulatory shocks and upcoming structural shifts</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {shocks.map((s, idx) => (
-          <div key={idx} className="flex items-start gap-4 p-3 rounded-lg bg-white/5 border border-white/5 hover:border-emerald-500/20 transition-all">
-            <div className={cn(
-              "p-2 rounded-md",
-              s.impact === "high" ? "bg-amber-500/10 text-amber-500" : 
-              s.impact === "critical" ? "bg-red-500/10 text-red-500" : 
-              "bg-blue-500/10 text-blue-500"
-            )}>
-              <AlertTriangle className="w-4 h-4" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">{s.title}</p>
-                <Badge variant="outline" className="text-[10px] uppercase">{s.date}</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">{s.description}</p>
-            </div>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
