@@ -84,6 +84,7 @@ const intentGroups: IntentGroup[] = [
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },
       { title: "Findings", url: "/halogate-admin/findings", icon: AlertTriangle },
+      { title: "Corridor Health", url: "/cross-border-bridge", icon: Globe },
     ],
   },
   {
