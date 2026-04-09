@@ -49,6 +49,8 @@ type EventTopic =
   | "agent.horizon.regulation_detected"
   | "agent.risk.gap_detected"
   | "agent.remediation.plan_ready"
+  | "agent.remediation.activated"
+  | "agent.remediation.completed"
   | "agent.briefing.generated"
   | "agent.sentinel.drift_detected";
 

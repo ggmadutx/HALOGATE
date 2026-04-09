@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, boolean, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, boolean, jsonb, integer, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { orgProfiles } from "./enterprise-org";
@@ -11,13 +11,13 @@ import { orgProfiles } from "./enterprise-org";
  */
 export const agentEvents = pgTable("agent_events", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id").references(() => orgProfiles.id),
-  agentId: text("agent_id").notNull(), // e.g., "horizon_scanner", "risk_engine"
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  agentId: text("agent_id").notNull(),
   topic: text("topic").notNull(),
   payload: jsonb("payload").notNull(),
   correlationId: text("correlation_id"),
   causationId: text("causation_id"),
-  severity: text("severity").notNull().default("info"), // info, warning, critical
+  severity: text("severity").notNull().default("info"),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
@@ -28,27 +28,27 @@ export const agentEvents = pgTable("agent_events", {
  */
 export const neuralBriefings = pgTable("neural_briefings", {
   id: serial("id").primaryKey(),
-  orgProfileId: integer("org_profile_id").references(() => orgProfiles.id),
-  briefingType: text("briefing_type").notNull(), // "daily", "alert_synthesis"
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  briefingType: text("briefing_type").notNull(),
   headline: text("headline").notNull(),
   narrative: text("narrative").notNull(),
   priority: text("priority").notNull().default("medium"),
-  actionItems: jsonb("action_items").notNull().default([]), // Array of specific steps
+  actionItems: jsonb("action_items").notNull().default([]),
   eventCount: integer("event_count").notNull().default(0),
   isRead: boolean("is_read").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 /**
- * An anonymized Patterns (Gap 5 Benchmarking)
+ * Anonymized Patterns (Benchmarking)
  * 
  * Stores scrubbed aggregate compliance data for cross-tenant intelligence.
  * Strictly no PII allowed.
  */
 export const anonymizedPatterns = pgTable("anonymized_patterns", {
   id: serial("id").primaryKey(),
-  category: text("category").notNull(), // e.g., "mttr", "control_failure_rate"
-  patternKey: text("pattern_key").notNull(), // e.g., "iso27001:a.9.1.1"
+  category: text("category").notNull(),
+  patternKey: text("pattern_key").notNull(),
   patternValue: jsonb("pattern_value").notNull(),
   sampleSize: integer("sample_size").notNull().default(1),
   industry: text("industry"),

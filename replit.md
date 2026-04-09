@@ -66,6 +66,9 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 -   **Auditor Workspace**: Evidence packages, audit control mappings, and audit export requests persisted in PostgreSQL.
 -   **Validation & Scoring Engine**: Enhanced compliance scoring with a 6-factor formula, maturity level classification, trend delta analysis, and industry benchmarks.
 -   **AI Autonomous Agents**: Five compliance agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) utilize LLM-powered analysis.
+-   **Neural Compliance Network**: Agent event tracing (`agent_events` table), neural briefings (`neural_briefings` table), and anonymized cross-tenant benchmarking (`anonymized_patterns` table). Services: `NeuralBriefingService`, `AnonymizationSentinelService`, `AnonymizedAggregationService`, `ResolutionHistoryService`. Morning briefing cron job registered.
+-   **Regulatory Vault & RAG**: `regulatory_vault` table with pgvector embeddings for semantic search over primary legal text (MiCA, DORA, GDPR). Services: `RegulatoryVectorService`, `RegulatoryRAGService`, `RegulatoryVaultSeeder`. Remediation plans now include `regulatoryCitations` from vault grounding.
+-   **Remediation Lifecycle API**: Full CRUD routes at `/api/remediation-plans` and `/api/remediation-tasks` with approve workflow and cross-portal event publishing. Schema: `remediation_plans`, `remediation_tasks` tables. Frontend: enhanced `RemediationDashboard.tsx`.
 -   **Compliance Autopilot** (`/compliance-autopilot`): Unified cockpit showing framework readiness, automation impact stats, and health overview.
 -   **Operations Command Center** (`/operations-center`): Unified AI and automation dashboard with status cards, AI Action Queue, workflow progress, and quick actions panel.
 -   **Cache Warming**: Lazy mode by default; startup warms global caches + top 5 most-active orgs. Other orgs warmed on first access.
