@@ -9,23 +9,15 @@ const ResellerClientForm = lazy(() => import("@/pages/partner-portal/ResellerCli
 const PartnerTraining = lazy(() => import("@/pages/partner-portal/PartnerTraining"));
 const PartnerClients = lazy(() => import("@/pages/partner-portal/PartnerClients"));
 const PartnerGovernanceBuilder = lazy(() => import("@/pages/partner-portal/PartnerGovernanceBuilder"));
-const PartnerClientHealth = lazy(() => import("@/pages/partner-portal/PartnerClientHealth"));
-const PartnerOnboardingChecklist = lazy(() => import("@/pages/partner-portal/PartnerOnboardingChecklist"));
-const PartnerAuditorAccess = lazy(() => import("@/pages/partner-portal/PartnerAuditorAccess"));
+const PartnerClientHealthHub = lazy(() => import("@/pages/partner-portal/PartnerClientHealthHub"));
 const PartnerLegal = lazy(() => import("@/pages/partner-portal/PartnerLegal"));
 const PartnerDemoAccess = lazy(() => import("@/pages/partner-portal/PartnerDemoAccess"));
-const PartnerHipaaReadiness = lazy(() => import("@/pages/partner-portal/PartnerHipaaReadiness"));
-const PartnerEvidenceAnchoring = lazy(() => import("@/pages/partner-portal/PartnerEvidenceAnchoring"));
 const PartnerRevenue = lazy(() => import("@/pages/partner-portal/PartnerRevenue"));
 
 export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/portal", component: PartnerPortal, category: "partner", requiresAuth: true },
   { path: "/partners/clients", component: PartnerClients, category: "partner", requiresAuth: true },
-  { path: "/partners/client-health", component: PartnerClientHealth, category: "partner", requiresAuth: true },
-  { path: "/partners/onboarding", component: PartnerOnboardingChecklist, category: "partner", requiresAuth: true },
-  { path: "/partners/auditor-access", component: PartnerAuditorAccess, category: "partner", requiresAuth: true },
-  { path: "/partners/hipaa-readiness", component: PartnerHipaaReadiness, category: "partner", requiresAuth: true },
-  { path: "/partners/evidence-anchoring", component: PartnerEvidenceAnchoring, category: "partner", requiresAuth: true },
+  { path: "/partners/client-health", component: PartnerClientHealthHub, category: "partner", requiresAuth: true },
   { path: "/partners/governance-builder", component: PartnerGovernanceBuilder, category: "partner", requiresAuth: true },
   { path: "/partners/submit-client", component: ResellerClientForm, category: "partner", requiresAuth: true },
   { path: "/partners/deals", component: PartnerDealsHub, category: "partner", requiresAuth: true },
@@ -36,6 +28,11 @@ export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/legal", component: PartnerLegal, category: "partner", requiresAuth: true },
   { path: "/partners/support", component: PartnerSupportHub, category: "partner", requiresAuth: true },
 
+  // Redirects — sub-pages now live as tabs within their hub
+  { path: "/partners/onboarding", redirectTo: "/partners/client-health", category: "partner", requiresAuth: true },
+  { path: "/partners/auditor-access", redirectTo: "/partners/client-health", category: "partner", requiresAuth: true },
+  { path: "/partners/hipaa-readiness", redirectTo: "/partners/client-health", category: "partner", requiresAuth: true },
+  { path: "/partners/evidence-anchoring", redirectTo: "/partners/client-health", category: "partner", requiresAuth: true },
   // Redirects — consolidated routes
   { path: "/partners/command-center", redirectTo: "/partners/portal", category: "partner", requiresAuth: true },
   { path: "/partners/commissions", redirectTo: "/partners/revenue", category: "partner", requiresAuth: true },

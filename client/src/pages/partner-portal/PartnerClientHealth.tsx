@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ClientHubTabs } from "@/components/partner/ClientHubTabs";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -268,7 +267,6 @@ export default function PartnerClientHealth() {
 
  return (
     <div className="flex-1 overflow-auto bg-background relative">
-      <ClientHubTabs />
       <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
 
       <div className="relative z-10 p-6 space-y-6">

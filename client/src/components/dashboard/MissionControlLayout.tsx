@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -29,7 +29,6 @@ interface MissionControlLayoutProps {
 }
 
 export function MissionControlLayout({ children }: MissionControlLayoutProps) {
-  const [location] = useLocation();
   const { user } = useAuth();
   const { focusMode } = useFocusMode();
   const showAdminLink = isPlatformStaff(user);
