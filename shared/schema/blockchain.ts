@@ -276,12 +276,12 @@ export const chainEvidence = pgTable("chain_evidence", {
   network: chainNetworkEnum("network").notNull(),
   evidenceType: chainEvidenceTypeEnum("evidence_type").notNull(),
   subjectAddress: varchar("subject_address", { length: 255 }),
-  txHash: varchar("tx_hash", { length: 128 }),
+  txHash: varchar("tx_hash", { length: 255 }),
   blockNumber: integer("block_number"),
-  blockHash: varchar("block_hash", { length: 128 }),
+  blockHash: varchar("block_hash", { length: 255 }),
   blockTimestamp: timestamp("block_timestamp"),
-  dataHash: varchar("data_hash", { length: 64 }).notNull(), // SHA-256 hash for verification
-  merkleRoot: varchar("merkle_root", { length: 64 }),
+  dataHash: varchar("data_hash", { length: 128 }).notNull(), // SHA-256 hash for verification
+  merkleRoot: varchar("merkle_root", { length: 128 }),
   rawPayload: jsonb("raw_payload").$type<Record<string, unknown>>(),
   normalizedData: jsonb("normalized_data").$type<Record<string, unknown>>(),
   capturedAt: timestamp("captured_at").defaultNow().notNull(),
@@ -290,7 +290,7 @@ export const chainEvidence = pgTable("chain_evidence", {
   isVerified: boolean("is_verified").default(false),
   verifiedAt: timestamp("verified_at"),
   complianceUse: text("compliance_use").array(), // travel_rule, reserve_proof, audit_trail, etc.
-  previousHash: varchar("previous_hash", { length: 128 }),
+  previousHash: varchar("previous_hash", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   orgProfileIdIdx: index("idx_chain_evidence_org_profile_id").on(table.orgProfileId),

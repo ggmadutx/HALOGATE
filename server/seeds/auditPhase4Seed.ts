@@ -101,7 +101,7 @@ export async function seedPhase4Data() {
           chainHash,
           signedBy: "ISMS Compliance Engine",
           anchoredToBlockchain: isAnchored,
-          blockchainTxHash: isAnchored ? "0x" + crypto.randomBytes(32).toString("hex") : null,
+          blockchainTxHash: isAnchored ? "0x" + crypto.createHash("sha256").update(`seed-anchor:${chainHash}:${chain.chainId}:${sequenceNumber}`).digest("hex") : null,
           anchoredAt: isAnchored ? new Date() : null,
           metadata: { seeded: true, source: "phase4-seed" },
         });

@@ -65,15 +65,15 @@ class AutoAnchoringService {
       return;
     }
 
-    if (!testnetAnchorService.isReady()) {
-      logger.warn('[AutoAnchoring] Testnet anchor service not ready - auto-anchoring disabled');
-      return;
+    const walletAvailable = testnetAnchorService.isReady();
+    if (!walletAvailable) {
+      logger.info('[AutoAnchoring] Testnet wallet not configured - operating in Simulation/Bridge-only mode');
     }
 
     logger.info('[AutoAnchoring] Initializing event listeners...');
     this.registerEventListeners();
     this.isListening = true;
-    logger.info('[AutoAnchoring] Event listeners registered - auto-anchoring enabled');
+    logger.info('[AutoAnchoring] Event listeners registered - auto-anchoring active');
   }
 
   private registerEventListeners(): void {
@@ -593,15 +593,20 @@ class AutoAnchoringService {
       } else {
         logger.info(`[AutoAnchoring] Genesis record for org ${record.orgId} (no previous hash)`);
       }
-
-      // ── Bridge to Bitcoin anchoring pipeline ────────────────────────────
-      // Write an evidenceChainEntry so this compliance event is included in
-      // the next monthly Bitcoin meta-Merkle tree cycle.
-      if (record.orgId) {
-        await this.bridgeToEvidenceChain(record);
-      }
     } catch (error: any) {
-      logger.warn(`[AutoAnchoring] Failed to persist to database: ${error.message}`);
+      logger.warn(`[AutoAnchoring] Failed to persist to chain_evidence table: ${error.message}`);
+    }
+
+    // ── Bridge to Bitcoin anchoring pipeline ────────────────────────────
+    // Write an evidenceChainEntry so this compliance event is included in
+    // the next monthly Bitcoin meta-Merkle tree cycle.
+    // This is decoupled from chain_evidence persistence for resilience (Audit Integrity).
+    if (record.orgId) {
+      try {
+        await this.bridgeToEvidenceChain(record);
+      } catch (bridgeError: any) {
+        logger.error(`[AutoAnchoring] Bridge to evidenceChainEntries failed: ${bridgeError.message}`);
+      }
     }
   }
 
@@ -651,8 +656,8 @@ class AutoAnchoringService {
         contentHash,
         previousHash: previousChainHash,
         chainHash,
-        anchoredToBlockchain: record.status === 'confirmed',
-        blockchainTxHash: record.txHash || null,
+        anchoredToBlockchain: false, // Must be false to be picked up by the monthly Bitcoin anchoring cycle
+        blockchainTxHash: record.txHash || null, // Stores the EVM/Testnet tx hash for reference
         anchoredAt: record.timestamp,
       });
 

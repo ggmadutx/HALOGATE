@@ -255,7 +255,7 @@ class BitcoinAnchoringService {
       byOrg.get(entry.orgProfileId)!.push(entry);
     }
 
-    for (const [orgId, entries] of byOrg.entries()) {
+    for (const [orgProfileId, entries] of byOrg.entries()) {
       if (entries.length === 0) continue;
 
       const leaves = entries.map(e => ({
@@ -263,10 +263,10 @@ class BitcoinAnchoringService {
         title: e.sourceTitle || e.evidenceType,
         type: e.evidenceType,
       }));
-      const treeResult = merkleTreeService.buildTree(leaves);
+      const treeResult = merkleTreeService.buildTree(leaves.map(l => l.hash));
 
       const treeId = await merkleTreeService.persistTree({
-        orgId,
+        orgId: orgProfileId,
         treeType: 'compliance_events',
         merkleRoot: treeResult.root,
         leafCount: leaves.length,
@@ -282,7 +282,7 @@ class BitcoinAnchoringService {
 
       logger.info(
         `[BitcoinAnchoring] Compiled ${leaves.length} evidenceChainEntries → ` +
-        `merkleTree ${treeId} (root=${treeResult.root.slice(0, 16)}...) for org ${orgId}`,
+        `merkleTree ${treeId} (root=${treeResult.root.slice(0, 16)}...) for org ${orgProfileId}`,
       );
     }
   }
@@ -303,10 +303,10 @@ class BitcoinAnchoringService {
     const orgRoots = new Map<string, string>();
     const orgTreeIds = new Map<string, number>();
     for (const tree of trees) {
-      const orgId = tree.orgId || 'platform';
-      if (!orgRoots.has(orgId)) {
-        orgRoots.set(orgId, tree.merkleRoot);
-        orgTreeIds.set(orgId, tree.id);
+      const orgProfileId = tree.orgProfileId || 'platform';
+      if (!orgRoots.has(orgProfileId)) {
+        orgRoots.set(orgProfileId, tree.merkleRoot);
+        orgTreeIds.set(orgProfileId, tree.id);
       }
     }
 
@@ -334,11 +334,11 @@ class BitcoinAnchoringService {
     // Fetch the inserted meta anchor to copy its txId/block data into per-tenant records
     const [metaAnchor] = await db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.id, anchorId));
 
-    for (const [orgId, root] of orgRoots.entries()) {
+    for (const [orgProfileId, root] of orgRoots.entries()) {
       const metaProof = metaTree.tenantProofs.get(root);
       if (metaProof) {
         await db.insert(bitcoinAnchors).values({
-          orgId: orgId === 'platform' ? null : orgId,
+          orgProfileId: orgProfileId === 'platform' ? null : orgProfileId,
           anchorType: 'tenant_root',
           merkleRoot: root,
           metaMerkleRoot: metaTree.root,
@@ -454,19 +454,19 @@ class BitcoinAnchoringService {
 
           // Per-tenant events: look up tenant_root anchors sharing this txId
           try {
-            const tenantRoots = await db.select({ orgId: bitcoinAnchors.orgId })
+            const tenantRoots = await db.select({ orgProfileId: bitcoinAnchors.orgProfileId })
               .from(bitcoinAnchors)
               .where(and(
                 eq(bitcoinAnchors.bitcoinTxId, anchor.bitcoinTxId!),
                 eq(bitcoinAnchors.anchorType, 'tenant_root'),
               ));
             for (const t of tenantRoots) {
-              if (t.orgId) {
-                emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, t.orgId, eventPayload);
+              if (t.orgProfileId) {
+                emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_CONFIRMED, t.orgProfileId, eventPayload);
 
                 // [Neural Bridge] Immutability confirmation trigger
                 crossPortalEventService.emitCrossBorderSignal({
-                  orgProfileId: t.orgId,
+                  orgProfileId: t.orgProfileId,
                   sourceControlId: "ISO-27001-A.12.4", // Immutability Bridge
                   sourceJurisdiction: "Global",
                   payload: {
@@ -499,7 +499,7 @@ class BitcoinAnchoringService {
 
   // ─── Verification packages ───────────────────────────────────────────────────
 
-  async generateVerificationPackage(orgId: string, documentHash: string): Promise<VerificationPackageJson | null> {
+  async generateVerificationPackage(orgProfileId: string, documentHash: string): Promise<VerificationPackageJson | null> {
     const proofs = await db.select().from(merkleProofs).where(eq(merkleProofs.documentHash, documentHash));
     if (proofs.length === 0) {
       logger.warn(`[BitcoinAnchoring] No proof for doc hash ${documentHash.slice(0, 16)}...`);
@@ -510,8 +510,8 @@ class BitcoinAnchoringService {
     const [tree] = await db.select().from(merkleTrees).where(eq(merkleTrees.id, proof.treeId));
     if (!tree) return null;
 
-    if (tree.orgId && tree.orgId !== orgId) {
-      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgId=${orgId} vs tree.orgId=${tree.orgId}`);
+    if (tree.orgProfileId && tree.orgProfileId !== orgProfileId) {
+      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgProfileId=${orgProfileId} vs tree.orgProfileId=${tree.orgProfileId}`);
       return null;
     }
 
@@ -583,7 +583,7 @@ class BitcoinAnchoringService {
     };
 
     await db.insert(evidenceVerificationPackages).values({
-      orgId,
+      orgProfileId,
       certificateId: certId,
       documentHash,
       documentTitle: proof.documentTitle,
@@ -726,9 +726,9 @@ class BitcoinAnchoringService {
   /** @deprecated Use getAnchorStatus() */
   getDailyAnchorStatus = this.getAnchorStatus.bind(this);
 
-  async getAnchorHistory(orgId?: string, limit: number = 50): Promise<any[]> {
-    const query = orgId
-      ? db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.orgId, orgId)).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit)
+  async getAnchorHistory(orgProfileId?: string, limit: number = 50): Promise<any[]> {
+    const query = orgProfileId
+      ? db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.orgProfileId, orgProfileId)).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit)
       : db.select().from(bitcoinAnchors).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit);
 
     const anchors = await query;
@@ -761,9 +761,9 @@ class BitcoinAnchoringService {
     return stalled.filter(a => !!a.bitcoinTxId) as Array<{ id: number; bitcoinTxId: string; createdAt: Date; confirmations: number }>;
   }
 
-  async getPackagesForOrg(orgId: string): Promise<any[]> {
+  async getPackagesForOrg(orgProfileId: string): Promise<any[]> {
     return db.select().from(evidenceVerificationPackages)
-      .where(eq(evidenceVerificationPackages.orgId, orgId))
+      .where(eq(evidenceVerificationPackages.orgProfileId, orgProfileId))
       .orderBy(desc(evidenceVerificationPackages.createdAt));
   }
 
@@ -797,7 +797,7 @@ class BitcoinAnchoringService {
     const [feeResult] = await db.select({ total: sql<number>`COALESCE(SUM(fee_spent_sats), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
     const [avgConfResult] = await db.select({ avg: sql<number>`COALESCE(AVG(confirmations), 0)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
 
-    const orgResult = await db.execute(sql`SELECT COUNT(DISTINCT org_id) as count FROM bitcoin_anchors WHERE org_id IS NOT NULL`);
+    const orgResult = await db.execute(sql`SELECT COUNT(DISTINCT org_profile_id) as count FROM bitcoin_anchors WHERE org_profile_id IS NOT NULL`);
     const orgRows = (orgResult.rows || orgResult) as any[];
 
     const [latestAnchor] = await db.select().from(bitcoinAnchors).orderBy(desc(bitcoinAnchors.createdAt)).limit(1);
@@ -843,24 +843,24 @@ class BitcoinAnchoringService {
 
     // Batched evidence count per org
     const evidenceCounts = await db.execute(sql`
-      SELECT org_id, COUNT(*)::int AS cnt
+      SELECT org_profile_id, COUNT(*)::int AS cnt
       FROM evidence_verification_packages
-      WHERE org_id = ANY(${clientOrgIds})
-      GROUP BY org_id
+      WHERE org_profile_id = ANY(${clientOrgIds})
+      GROUP BY org_profile_id
     `);
     const countMap = new Map<string, number>(
-      ((evidenceCounts.rows || evidenceCounts) as any[]).map((r: any) => [r.org_id, Number(r.cnt)])
+      ((evidenceCounts.rows || evidenceCounts) as any[]).map((r: any) => [r.org_profile_id, Number(r.cnt)])
     );
 
     // Batched latest anchor per org
     const latestAnchors = await db.execute(sql`
-      SELECT DISTINCT ON (org_id) org_id, created_at
+      SELECT DISTINCT ON (org_profile_id) org_profile_id, created_at
       FROM bitcoin_anchors
-      WHERE org_id = ANY(${clientOrgIds})
-      ORDER BY org_id, created_at DESC
+      WHERE org_profile_id = ANY(${clientOrgIds})
+      ORDER BY org_profile_id, created_at DESC
     `);
     const latestMap = new Map<string, string>(
-      ((latestAnchors.rows || latestAnchors) as any[]).map((r: any) => [r.org_id, r.created_at?.toISOString() ?? null])
+      ((latestAnchors.rows || latestAnchors) as any[]).map((r: any) => [r.org_profile_id, r.created_at?.toISOString() ?? null])
     );
 
     const breakdown = clientOrgIds.map(orgId => ({

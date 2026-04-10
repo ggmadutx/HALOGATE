@@ -41,6 +41,8 @@ import {
 import { Link } from "wouter";
 import { format, formatDistanceToNow } from "date-fns";
 import { VaultQuerySection } from "@/components/regulatory/VaultQuerySection";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
 
 // ── Types for the curated regulatory change feed ──────────────────────────────
 
@@ -81,8 +83,213 @@ const statusColors: Record<string, string> = {
  consultation: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
  draft: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"};
 
-function RegulatoryChangeFeed() {
- const [expandedId, setExpandedId] = useState<string | null>(null);
+// Types for the viewer
+interface RegulatoryViewerData {
+  id: string | number;
+  title: string;
+  summary: string;
+  sourceUrl?: string;
+  effectiveDate?: string | null;
+  regulation?: string;
+  actionRequired?: string;
+}
+
+// Types for regulation analyses from the backend
+interface RegulationAnalysis {
+  id: string;
+  sourceId: string;
+  regulatorySource: string;
+  rawText: string;
+  obligationSummary: string;
+  impactLevel: string;
+  pillar: string | null;
+  detectedLanguage: string | null;
+  wasTranslated: boolean | null;
+  status: string | null;
+  createdAt: string;
+}
+
+const pillarLabels: Record<string, { label: string; color: string }> = {
+  isolation: { label: "Data Isolation", color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" },
+  erasure: { label: "Right to Erasure", color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" },
+  transparency: { label: "Transparency", color: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" },
+  sovereignty: { label: "Data Sovereignty", color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300" },
+};
+
+function RegulatoryViewerSheet({ 
+  open, 
+  onOpenChange, 
+  data 
+}: { 
+  open: boolean; 
+  onOpenChange: (open: boolean) => void; 
+  data: RegulatoryViewerData | null;
+}) {
+  // Fetch regulation analyses from the backend when the sheet is open
+  const { data: analyses, isLoading: analysesLoading } = useQuery<RegulationAnalysis[]>({
+    queryKey: ["/api/regulation-analyses"],
+    enabled: open && !!data,
+  });
+
+  // Find the best matching analysis for this regulatory item
+  const matchedAnalysis = useMemo(() => {
+    if (!analyses || !data?.regulation) return null;
+    const regulationLower = data.regulation.toLowerCase();
+    // Try exact source match first, then partial match
+    return analyses.find(a => 
+      a.regulatorySource.toLowerCase() === regulationLower
+    ) || analyses.find(a => 
+      a.regulatorySource.toLowerCase().includes(regulationLower) ||
+      regulationLower.includes(a.regulatorySource.toLowerCase())
+    ) || (analyses.length > 0 ? analyses[0] : null);
+  }, [analyses, data?.regulation]);
+
+  if (!data) return null;
+  
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
+        <SheetHeader className="mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <BookOpen className="h-5 w-5 text-primary" />
+            <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+              Regulatory Deep Dive
+            </span>
+          </div>
+          <SheetTitle className="text-2xl leading-tight">{data.title}</SheetTitle>
+          <SheetDescription className="text-base text-foreground/80 mt-2">
+            {data.summary}
+          </SheetDescription>
+        </SheetHeader>
+
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+            {data.regulation && (
+              <div className="p-4 rounded-lg bg-muted/50 border">
+                <p className="text-xs text-muted-foreground mb-1">Applicable Framework</p>
+                <Badge variant="outline" className="font-medium">{data.regulation}</Badge>
+              </div>
+            )}
+            {data.effectiveDate && (
+              <div className="p-4 rounded-lg bg-muted/50 border">
+                <p className="text-xs text-muted-foreground mb-1">Effective Date</p>
+                <div className="flex items-center gap-2 font-medium text-sm">
+                  <Calendar className="h-4 w-4" />
+                  {format(new Date(data.effectiveDate), "MMM d, yyyy")}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {data.actionRequired && (
+            <div className="p-4 rounded-lg border-l-4 border-l-orange-500 bg-orange-500/5">
+              <h4 className="flex items-center gap-2 font-medium text-orange-700 dark:text-orange-400 mb-2">
+                <AlertTriangle className="h-4 w-4" />
+                Action Required
+              </h4>
+              <p className="text-sm text-foreground/90 leading-relaxed">
+                {data.actionRequired}
+              </p>
+            </div>
+          )}
+
+          {/* RAG Context Section — Backend-Connected */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b pb-2">
+              <h4 className="font-semibold flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Ingested Regulatory Text
+              </h4>
+              <Badge variant="secondary" className="text-[10px]">RAG CONTEXT</Badge>
+            </div>
+            
+            {analysesLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <Skeleton className="h-4 w-4/6" />
+                <Skeleton className="h-20 w-full mt-2" />
+              </div>
+            ) : matchedAnalysis ? (
+              <div className="space-y-4" data-testid="rag-context-live">
+                {/* Obligation Summary */}
+                <div className="p-4 rounded-lg border bg-primary/5">
+                  <p className="text-xs font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">AI Obligation Summary</p>
+                  <p className="text-sm leading-relaxed text-foreground">{matchedAnalysis.obligationSummary}</p>
+                </div>
+
+                {/* Pillar + Impact Badges */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {matchedAnalysis.pillar && pillarLabels[matchedAnalysis.pillar] && (
+                    <Badge className={`text-xs ${pillarLabels[matchedAnalysis.pillar].color}`}>
+                      <Shield className="h-3 w-3 mr-1" />
+                      {pillarLabels[matchedAnalysis.pillar].label}
+                    </Badge>
+                  )}
+                  <Badge className={`text-xs ${
+                    matchedAnalysis.impactLevel === "critical" ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" :
+                    matchedAnalysis.impactLevel === "high" ? "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300" :
+                    matchedAnalysis.impactLevel === "medium" ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300" :
+                    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                  }`}>
+                    {matchedAnalysis.impactLevel.charAt(0).toUpperCase() + matchedAnalysis.impactLevel.slice(1)} Impact
+                  </Badge>
+                  {matchedAnalysis.wasTranslated && matchedAnalysis.detectedLanguage && (
+                    <Badge variant="outline" className="text-xs">
+                      <Globe className="h-3 w-3 mr-1" />
+                      Translated from {matchedAnalysis.detectedLanguage}
+                    </Badge>
+                  )}
+                </div>
+
+                {/* Raw Text Excerpt */}
+                <div className="p-4 rounded-md bg-muted/30 border border-border/50 text-sm leading-relaxed text-muted-foreground relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-1 h-full bg-primary/40" />
+                  <p className="pl-3">
+                    {matchedAnalysis.rawText.length > 800
+                      ? matchedAnalysis.rawText.substring(0, 800) + "…"
+                      : matchedAnalysis.rawText}
+                  </p>
+                </div>
+
+                <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="h-3 w-3" />
+                  Ingested {formatDistanceToNow(new Date(matchedAnalysis.createdAt), { addSuffix: true })} · Source: {matchedAnalysis.regulatorySource}
+                </p>
+              </div>
+            ) : (
+              <div className="p-4 rounded-md bg-muted/30 border border-border/50 text-sm leading-relaxed text-muted-foreground relative overflow-hidden" data-testid="rag-context-empty">
+                <div className="absolute top-0 left-0 w-1 h-full bg-muted-foreground/20" />
+                <p className="pl-3">
+                  No ingested regulatory text available for <strong>{data.regulation || "this regulation"}</strong>. 
+                  Use the <strong>Regulatory Intelligence Engine</strong> to analyze and ingest regulatory text via URL, PDF upload, or direct paste. 
+                  Once ingested, HALOGATE will auto-correlate extracted clauses with your active control framework to generate gap analyses and compliance tasks.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="pt-4 flex gap-3">
+            {data.sourceUrl && (
+              <Button asChild className="flex-1">
+                <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  View Original Filing
+                </a>
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
+              Close Viewer
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function RegulatoryChangeFeed({ onViewDetails }: { onViewDetails: (data: RegulatoryViewerData) => void }) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
  const { data: summary, isLoading: summaryLoading } = useQuery<ChangeSummary>({
  queryKey: ["/api/compliance/regulatory-changes/summary"]});
@@ -124,15 +331,31 @@ function RegulatoryChangeFeed() {
  </div></CollapsibleTrigger> <CollapsibleContent> <div className="mt-1 p-4 rounded-lg bg-muted/30 border space-y-3 text-sm"> <p className="text-muted-foreground">{change.summary}</p> <div> <p className="font-medium mb-1">Action Required</p> <p className="text-muted-foreground">{change.actionRequired}</p> </div> <div className="flex flex-wrap gap-1"> {change.affectedControlAreas.map((area) => (
  <Badge key={area} variant="outline" className="text-xs"> {area.replace(/_/g, " ")}
  </Badge> ))}
- </div> {change.sourceUrl && (
+ </div> <div className="flex items-center gap-3 pt-2"> <Button 
+   variant="secondary" 
+   size="sm" 
+   className="text-xs"
+   onClick={() => onViewDetails({
+     id: change.id,
+     title: change.title,
+     summary: change.summary,
+     effectiveDate: change.effectiveDate,
+     sourceUrl: change.sourceUrl,
+     actionRequired: change.actionRequired,
+     regulation: change.frameworks.join(", ")
+   })}
+   data-testid={`button-view-deep-${change.id}`}
+ >
+   <BookOpen className="h-3 w-3 mr-2" /> Deep Dive
+ </Button> {change.sourceUrl && (
  <a
  href={change.sourceUrl}
  target="_blank"
  rel="noopener noreferrer"
  className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
- > <ExternalLink className="h-3 w-3" /> Official source
+ > <ExternalLink className="h-3 w-3" /> External
  </a> )}
- </div> </CollapsibleContent> </Collapsible> ))
+ </div> </div> </CollapsibleContent> </Collapsible> ))
  )}
  </CardContent> </Card> );
 }
@@ -212,6 +435,7 @@ export default function RegulatoryIntelligence() {
  const [searchQuery, setSearchQuery] = useState("");
  const [regulationFilter, setRegulationFilter] = useState<string>("all");
  const [impactFilter, setImpactFilter] = useState<string>("all");
+ const [viewerData, setViewerData] = useState<RegulatoryViewerData | null>(null);
 
  const { data: monitoringStatus, isLoading: isLoadingStatus } = useQuery<MonitoringStatus>({
  queryKey: ["/api/regulatory-intelligence/status"],
@@ -430,15 +654,27 @@ export default function RegulatoryIntelligence() {
  </div> </div> </button></CollapsibleTrigger> <CollapsibleContent className="mt-4 pt-4 border-t"> <div className="space-y-4"> <div> <p className="text-xs font-medium text-muted-foreground mb-1">Summary</p> <p className="text-sm">{alert.summary}</p> </div> <div className="flex flex-wrap items-center gap-3"> {alert.effectiveDate && (
  <div className="text-xs text-muted-foreground flex items-center gap-1"> <Calendar className="h-3 w-3" /> Compliance Deadline: {format(new Date(alert.effectiveDate), "MMMM d, yyyy")}
  </div> )}
- </div> {alert.sourceUrl && (
+ </div> <div className="flex items-center gap-2"> <Button 
+   size="sm"
+   onClick={() => setViewerData({
+     id: alert.id,
+     title: alert.title,
+     summary: alert.summary,
+     effectiveDate: alert.effectiveDate,
+     sourceUrl: alert.sourceUrl || undefined,
+     regulation: regulationLabels[alert.regulation] || alert.regulation
+   })}
+   data-testid={`button-alert-deepdive-${alert.id}`}
+ > <BookOpen className="h-4 w-4 mr-2" /> View Deep Analysis
+ </Button> {alert.sourceUrl && (
  <Button variant="outline" size="sm" asChild><a 
  href={alert.sourceUrl} 
  target="_blank" 
  rel="noopener noreferrer"
  data-testid={`link-alert-source-${alert.id}`}
- > <ExternalLink className="h-4 w-4 mr-2" /> View Source
+ > <ExternalLink className="h-4 w-4 mr-2" /> External Source
  </a></Button> )}
- </div> </CollapsibleContent> </div> </Collapsible> );
+ </div> </div> </CollapsibleContent> </div> </Collapsible> );
  })}
  </div> </ScrollArea> )}
  </CardContent> </Card> <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> <Card> <CardHeader className="pb-3"> <CardTitle className="text-lg flex items-center gap-2"> <Building2 className="h-5 w-5" /> Monitored Sources by Region
@@ -463,7 +699,7 @@ export default function RegulatoryIntelligence() {
  </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.aicpa.org/resources/article/soc-2" target="_blank" rel="noopener noreferrer" data-testid="link-soc2-info"> <FileText className="h-4 w-4 mr-2" /> SOC 2 Standards (AICPA)
  </a></Button> <Button variant="outline" className="w-full justify-start" asChild><a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer" data-testid="link-iso27001-info"> <FileText className="h-4 w-4 mr-2" /> ISO 27001 Information
  </a></Button> </CardContent> </Card> </div> {/* Curated Regulatory Change Feed */}
- <RegulatoryChangeFeed />
+ <RegulatoryChangeFeed onViewDetails={setViewerData} />
 
  <Card data-testid="card-rulemaking-milestones">
    <CardHeader>
@@ -526,5 +762,5 @@ export default function RegulatoryIntelligence() {
  </Card>
 
  {/* Related Tools */}
- <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Navigate to related regulatory monitoring tools</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/maturity-assessment"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-maturity-assessment"> <div><p className="font-medium">Compliance Analytics</p><p className="text-sm text-muted-foreground">Measure and track compliance maturity</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regional-compliance"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regional-compliance"> <div><p className="font-medium">Regional Compliance</p><p className="text-sm text-muted-foreground">Jurisdiction-specific requirements</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/policy-workspace"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-policy-workspace"> <div><p className="font-medium">Policy Workspace</p><p className="text-sm text-muted-foreground">Draft and manage compliance policies</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU crypto and resilience regulations</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> </div> );
+ <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg">Related Tools</CardTitle> <CardDescription>Navigate to related regulatory monitoring tools</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Link href="/maturity-assessment"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-maturity-assessment"> <div><p className="font-medium">Compliance Analytics</p><p className="text-sm text-muted-foreground">Measure and track compliance maturity</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/regional-compliance"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-regional-compliance"> <div><p className="font-medium">Regional Compliance</p><p className="text-sm text-muted-foreground">Jurisdiction-specific requirements</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/policy-workspace"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-policy-workspace"> <div><p className="font-medium">Policy Workspace</p><p className="text-sm text-muted-foreground">Draft and manage compliance policies</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> <Link href="/mica-dora"> <div className="flex items-center justify-between p-4 rounded-lg border hover-elevate cursor-pointer" data-testid="link-related-mica-dora"> <div><p className="font-medium">MiCA & DORA</p><p className="text-sm text-muted-foreground">EU crypto and resilience regulations</p></div> <ArrowRight className="h-4 w-4 text-muted-foreground" /> </div> </Link> </div> </CardContent> </Card> <RegulatoryViewerSheet open={!!viewerData} onOpenChange={(open) => !open && setViewerData(null)} data={viewerData} /> </div> );
 }

@@ -4,9 +4,102 @@ import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { insertCertificationSchema, insertCertificationEvidenceSchema } from "@shared/schema";
+import { certificationService } from "../services/certificationService";
 import { asyncHandler } from "../asyncHandler";
+import { db } from "../db";
+import { soc2ReadinessTimeline, hipaaSecurityAssessment } from "@shared/schema/soc2-readiness";
+import { eq } from "drizzle-orm";
 
 export function registerCertificationRoutes(app: Express) {
+
+  /**
+   * GET /api/certifications/readiness/mappings
+   * Returns control mappings (NIST -> Target)
+   */
+  app.get("/api/certifications/readiness/mappings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const framework = (req.query.target as any) || 'SOC2';
+    const mappings = await certificationService.getControlMappings(framework);
+    res.json(mappings);
+  }));
+
+  /**
+   * GET /api/certifications/readiness/soc2-timeline
+   */
+  app.get("/api/certifications/readiness/soc2-timeline", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+    if (!orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+    const timeline = await db.select().from(soc2ReadinessTimeline).where(eq(soc2ReadinessTimeline.orgProfileId, orgProfileId));
+    res.json(timeline);
+  }));
+
+  /**
+   * PATCH /api/certifications/readiness/soc2-timeline
+   */
+  app.patch("/api/certifications/readiness/soc2-timeline", isAuthenticated, requireRole("admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+    const { phase, status, progress } = req.body;
+
+    await certificationService.updateSoc2Timeline(orgProfileId, phase, status, progress);
+    res.json({ success: true });
+  }));
+
+  /**
+   * POST /api/certifications/readiness/hipaa-assess
+   */
+  app.post("/api/certifications/readiness/hipaa-assess", isAuthenticated, requireRole("admin", "compliance_officer"), asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+
+    await certificationService.performHipaaAssessment(orgProfileId);
+    res.json({ success: true });
+  }));
+
+  /**
+   * POST /api/certifications/readiness/sync
+   * Triggers automated progress calculation based on latest telemetry
+   */
+  app.post("/api/certifications/readiness/sync", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+    if (!orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+    const result = await certificationService.calculateAutomatedProgress(orgProfileId);
+    res.json(result);
+  }));
+
+  /**
+   * GET /api/certifications/readiness/audit-integrity
+   * Returns the cryptographic integrity report for the org's audit logs
+   */
+  app.get("/api/certifications/readiness/audit-integrity", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+    if (!orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+    const report = await AuditLogService.getChainVerificationReport(orgProfileId);
+    res.json(report);
+  }));
+
+  /**
+   * GET /api/certifications/readiness/hipaa-assessment
+   */
+  app.get("/api/certifications/readiness/hipaa-assessment", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+    if (!orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+    const assessment = await db.select().from(hipaaSecurityAssessment).where(eq(hipaaSecurityAssessment.orgProfileId, orgProfileId));
+    res.json(assessment);
+  }));
 
 // GET /api/certifications/expiring - Get expiring certifications (must be before :id route)
 app.get("/api/certifications/expiring", isAuthenticated, async (req: Request, res: Response) => {

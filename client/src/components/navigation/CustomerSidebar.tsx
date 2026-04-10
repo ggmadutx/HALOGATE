@@ -80,10 +80,17 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Today", href: "/dashboard", icon: LayoutDashboard },
-  { id: "action-items", title: "Action Items", href: "/action-items", icon: ListTodo },
+  { id: "action-items", title: "Compliance Calendar", href: "/action-items", icon: ListTodo },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
+  {
+    id: "audit-integrity",
+    label: "AUDIT INTEGRITY",
+    items: [
+      { id: "evidence-vault", title: "Evidence Vault", href: "/evidence-hub", icon: FileCheck, description: "Bitcoin-anchored, tamper-evident" },
+    ],
+  },
   {
     id: "us-compliance",
     label: "US COMPLIANCE",
@@ -96,10 +103,6 @@ const sidebarNavGroups: NavGroup[] = [
     id: "market-access",
     label: "MARKET ACCESS",
     items: [
-      { id: "jurisdiction-mesh", title: "Jurisdiction Mesh", href: "/market/mesh", icon: MapIcon },
-      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
-      { id: "regulatory-tracker", title: "MiCA/DORA Tracker", href: "/market/mica-dora", icon: Activity },
-      { id: "licensing-navigator", title: "Licensing Navigator", href: "/casp-licensing", icon: FileCheck },
       { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network },
     ],
   },
@@ -116,10 +119,17 @@ const sidebarNavGroups: NavGroup[] = [
     ],
   },
   {
+    id: "us-compliance",
+    label: "US COMPLIANCE",
+    items: [
+      { id: "us-hub", title: "US Compliance Hub", href: "/compliance/us-hub", icon: Zap, description: "SEC/CFTC, FinCEN, & 50-State MTL" },
+      { id: "cert-readiness", title: "Certification Hub", href: "/compliance/certification-hub", icon: BadgeCheck, description: "SOC 2, ISO 27001, & HIPAA Pathways" },
+    ],
+  },
+  {
     id: "risk-security",
     label: "RISK & SECURITY",
     items: [
-      { id: "evidence-vault", title: "Evidence & Audit Hub", href: "/evidence-hub", icon: FileCheck },
       { id: "control-frameworks", title: "Control Frameworks", href: "/audit/iso", icon: Scale },
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
       { id: "gap-analyzer", title: "Gap Analyzer", href: "/audit/manager", icon: BarChart3 },
@@ -138,6 +148,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [griotOpen, setGriotOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    "audit-integrity": true,
     "us-compliance": true,
     "market-access": true,
     "identity-privacy": true,

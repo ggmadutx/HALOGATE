@@ -298,6 +298,7 @@ router.get('/trees', asyncHandler(async (req: Request, res: Response) => {
     let query = db
       .select({
         id: merkleTrees.id,
+        orgProfileId: merkleTrees.orgProfileId,
         treeType: merkleTrees.treeType,
         merkleRoot: merkleTrees.merkleRoot,
         leafCount: merkleTrees.leafCount,
@@ -408,7 +409,7 @@ router.post('/certificates/generate', asyncHandler(async (req: Request, res: Res
     const [certificate] = await db
       .select()
       .from(anchoringCertificates)
-      .where(eq(anchoringCertificates.id, certificateId));
+      .where(eq(anchoringCertificates.certificateId, certificateId));
 
     res.json(certificate);
   } catch (error: any) {
@@ -419,17 +420,14 @@ router.post('/certificates/generate', asyncHandler(async (req: Request, res: Res
 
 router.get('/anchors', asyncHandler(async (_req: Request, res: Response) => {
   try {
-    const result = await db.execute(sql`SELECT * FROM audit_trail_anchors ORDER BY id`);
-    const rows = (result.rows || result) as any[];
+    const anchors = await db.select().from(bitcoinAnchors).orderBy(desc(bitcoinAnchors.createdAt)).limit(50);
 
-    const anchors = (rows || []).map((anchor: any) => {
-      const chain = anchor.chain || 'ethereum-sepolia';
-      const explorerBase = EXPLORER_URLS[chain] || EXPLORER_URLS['ethereum-sepolia'];
-      const explorerUrl = anchor.transaction_hash ? explorerBase + anchor.transaction_hash : null;
+    const results = anchors.map((anchor) => {
+      const explorerUrl = anchor.bitcoinTxId ? `https://mempool.space/tx/${anchor.bitcoinTxId}` : null;
       return { ...anchor, explorer_url: explorerUrl };
     });
 
-    res.json(anchors);
+    res.json(results);
   } catch (error: any) {
     logger.error('[VerificationAPI] Error fetching anchors:', error.message);
     res.status(500).json({ error: 'Failed to fetch anchors' });
@@ -441,21 +439,13 @@ router.get('/stats', asyncHandler(async (_req: Request, res: Response) => {
     const [treeCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleTrees);
     const [proofCount] = await db.select({ count: sql<number>`count(*)` }).from(merkleProofs);
     const [certCount] = await db.select({ count: sql<number>`count(*)` }).from(anchoringCertificates);
-
-    let anchorCount = 0;
-    try {
-      const anchorResult = await db.execute(sql`SELECT count(*) as count FROM audit_trail_anchors`);
-      const anchorRows = (anchorResult.rows || anchorResult) as any[];
-      anchorCount = Number(anchorRows[0]?.count || 0);
-    } catch {
-      anchorCount = 0;
-    }
+    const [anchorCount] = await db.select({ count: sql<number>`count(*)` }).from(bitcoinAnchors).where(eq(bitcoinAnchors.status, 'confirmed'));
 
     res.json({
       totalTrees: Number(treeCount?.count || 0),
       totalProofs: Number(proofCount?.count || 0),
       totalCertificates: Number(certCount?.count || 0),
-      totalAnchors: anchorCount,
+      totalAnchors: Number(anchorCount?.count || 0),
     });
   } catch (error: any) {
     logger.error('[VerificationAPI] Error fetching stats:', error.message);
@@ -521,7 +511,7 @@ router.post('/verify/recompute', verifyRateLimit, async (req: Request, res: Resp
         merkleRootRecomputed,
         merkleRootIntegrity: merkleRootMatches ? 'verified' : 'mismatch',
         sourceDataAvailable: false,
-        isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain',
+        isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain' || certificate.status === 'pending',
         message: merkleRootMatches
           ? 'Merkle root integrity verified - hash correctly derives to stored merkle root'
           : 'Merkle root mismatch - stored hash does not derive to expected merkle root',
@@ -542,7 +532,7 @@ router.post('/verify/recompute', verifyRateLimit, async (req: Request, res: Resp
       merkleRootRecomputed,
       merkleRootIntegrity: merkleRootMatches ? 'verified' : 'mismatch',
       sourceDataAvailable: true,
-      isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain',
+      isSimulated: certificate.verificationUrl === 'SIMULATION_MODE:not_anchored_on_chain' || certificate.status === 'pending',
       message: hashMatches
         ? 'Integrity verified - recomputed hash matches stored hash'
         : 'INTEGRITY FAILURE - recomputed hash does not match stored hash, evidence may be tampered',
@@ -593,7 +583,7 @@ router.get('/chain/integrity/:orgId', asyncHandler(async (req: Request, res: Res
     }
 
     res.json({
-      orgId,
+      orgProfileId: orgId,
       totalRecords: records.length,
       chainIntegrity: chainValid ? 'valid' : 'broken',
       chainLinks,
@@ -739,22 +729,22 @@ router.get('/vc/:certificateId', verifyRateLimit, async (req: Request, res: Resp
       type: ['VerifiableCredential', 'ComplianceEvidenceCredential'],
       id: `urn:halogate:certificate:${certificateId}`,
       issuer: 'did:web:halogate.io',
-      issuanceDate: packageJson.generatedAt || new Date().toISOString(),
+      issuanceDate: packageJson?.generatedAt || new Date().toISOString(),
       credentialSubject: {
-        id: `urn:halogate:org:${pkg.orgId}`,
+        id: `urn:halogate:org:${pkg.orgProfileId}`,
         type: 'ComplianceEvidenceRecord',
         certificateId,
         documentHash: pkg.documentHash,
         documentTitle: pkg.documentTitle || null,
         documentType: pkg.documentType || null,
         platform: 'Halogate',
-        signingMode: packageJson.signingMode || 'simulation',
+        signingMode: packageJson?.signingMode || 'simulation',
         isSimulated: pkg.isSimulated,
         merkleProof: {
           tenantMerkleRoot: pkg.tenantMerkleRoot,
           metaMerkleRoot: pkg.metaMerkleRoot || null,
         },
-        bitcoinAnchor: packageJson.bitcoinAnchor
+        bitcoinAnchor: packageJson?.bitcoinAnchor
           ? {
               txId: packageJson.bitcoinAnchor.txId,
               blockHeight: packageJson.bitcoinAnchor.blockHeight,
@@ -765,11 +755,19 @@ router.get('/vc/:certificateId', verifyRateLimit, async (req: Request, res: Resp
             }
           : null,
         verificationStatus: pkg.verificationStatus,
-        verificationInstructions: packageJson.verificationInstructions || null,
+        verificationInstructions: packageJson?.verificationInstructions || null,
       },
       // proof section is intentionally omitted — add a linked-data proof
       // (e.g. Ed25519Signature2020) in production via a DID + KMS signing step
     };
+
+    res.setHeader('Content-Type', 'application/ld+json');
+    res.json(vc);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error generating VC:', error.message);
+    res.status(500).json({ error: 'Failed to generate Verifiable Credential' });
+  }
+});
 
     res.setHeader('Content-Type', 'application/ld+json');
     res.json(vc);

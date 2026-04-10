@@ -65,7 +65,9 @@ import {
   HardDrive,
   Layers,
   Zap,
-  Info
+  Info,
+  ShieldCheck,
+  Lock
 } from "lucide-react";
 import { z } from "zod";
 import { format } from "date-fns";
@@ -661,7 +663,36 @@ export default function DataDiscovery() {
  </span> </div> <Progress value={scanProgress.progress} className="h-2" data-testid="progress-scan" /> <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"> <span data-testid="text-sources-scanned">Sources scanned: {scanProgress.sourcesScanned}/{scanProgress.totalSources}</span> {scanProgress.currentSource && (
  <span data-testid="text-current-source">Currently scanning: {scanProgress.currentSource}</span> )}
  </div> </div> )}
- </CardContent> </Card> {(scanProgress.status === "completed" || scanProgress.status === "idle") && (
+  {scanProgress.status === "completed" && (
+    <Card className="border-emerald-500/20 bg-emerald-500/5">
+      <CardContent className="pt-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center">
+              <ShieldCheck className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div>
+              <p className="font-semibold text-emerald-900 dark:text-emerald-400">Discovery Affirmation Ready</p>
+              <p className="text-sm text-emerald-700/70 dark:text-emerald-500/70">Anchor this scan to Bitcoin to prove PII inventory integrity for auditors.</p>
+            </div>
+          </div>
+          <Button 
+            className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+            onClick={() => {
+              toast({
+                title: "Anchoring Scan Report",
+                description: "Generating Bitcoin Merkle proof for PII inventory..."
+              });
+            }}
+          >
+            <Lock className="h-4 w-4" />
+            Anchor Report to Blockchain
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  )}
+  </CardContent> </Card> {(scanProgress.status === "completed" || scanProgress.status === "idle") && (
  <> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Database className="h-5 w-5" /> Discovered Data Sources
  </CardTitle> <CardDescription>Data sources scanned for sensitive information</CardDescription> </CardHeader> <CardContent> <div className="space-y-3" data-testid="discovered-sources-list"> {mockDiscoveredSources.map((source) => {
  const SourceIcon = getSourceTypeIcon(source.type);

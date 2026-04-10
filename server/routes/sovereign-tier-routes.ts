@@ -148,7 +148,7 @@ router.get("/reserves/monitors", isAuthenticated, async (req, res) => {
  * Sovereign Tier: Sync Reserves
  * POST /api/sovereign/reserves/sync
  */
-router.post("/reserves/sync", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+router.post("/reserves/sync", isAuthenticated, requireRole("admin", "halogate_admin"), burnInTelemetryService.sovereignLockMiddleware("Reserve Sync"), async (req, res) => {
   const orgProfileId = getSecureOrgProfileId(req);
   const { monitorId } = req.body;
 
@@ -167,7 +167,7 @@ router.post("/reserves/sync", isAuthenticated, requireRole("admin", "halogate_ad
  * Sovereign Tier: Perform Attestation (Merkle Tree Generation)
  * POST /api/sovereign/reserves/attest
  */
-router.post("/reserves/attest", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
+router.post("/reserves/attest", isAuthenticated, requireRole("admin", "halogate_admin"), burnInTelemetryService.sovereignLockMiddleware("Solvency Attestation"), async (req, res) => {
   const orgProfileId = getSecureOrgProfileId(req);
   const { monitorId } = req.body;
 

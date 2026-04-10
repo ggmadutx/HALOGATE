@@ -55,7 +55,9 @@ import {
   Eye,
   Clock,
   Settings,
-  RefreshCw
+  RefreshCw,
+  ShieldCheck,
+  Lock
 } from "lucide-react";
 import type { CookieCategory, ConsentRecord, CookieScanner, GeoConsentRule } from "@shared/schema";
 import { z } from "zod";
@@ -223,6 +225,7 @@ export default function ConsentManagement() {
  const [isGeoRuleDialogOpen, setIsGeoRuleDialogOpen] = useState(false);
  const [editingGeoRule, setEditingGeoRule] = useState<GeoConsentRule | null>(null);
  const [previewConsent, setPreviewConsent] = useState<string | null>(null);
+ const [localAnchoredRecords, setLocalAnchoredRecords] = useState<Record<string, string>>({});
  
  const { toast } = useToast();
 
@@ -448,6 +451,28 @@ export default function ConsentManagement() {
  description: "Failed to delete geo consent rule.",
  variant: "destructive"});
  }});
+
+ const anchorRecordMutation = useMutation({
+ mutationFn: async (id: string) => {
+ return apiRequest("POST", `/api/consent-records/${id}/anchor`, {});
+ },
+ onSuccess: async (data, id) => {
+ queryClient.invalidateQueries({ queryKey: ["/api/consent-records"] });
+ const res = await data.json();
+ setLocalAnchoredRecords((prev) => ({ ...prev, [id]: `${res.algorithm || 'sha256'}:${res.hash}` }));
+ toast({
+ title: "Record Anchored",
+ description: `${res.message} Root: ${res.merkleRoot?.slice(0, 12) || 'N/A'}…`
+ });
+ },
+ onError: () => {
+ toast({
+ title: "Error",
+ description: "Failed to anchor consent record.",
+ variant: "destructive"
+ });
+ }
+ });
 
  const resetForm = () => {
  form.reset({
@@ -810,13 +835,36 @@ export default function ConsentManagement() {
  onChange={(e) => setSearchQuery(e.target.value)}
  data-testid="input-search-records"
  /> </div> <Select value={consentTypeFilter} onValueChange={setConsentTypeFilter}> <SelectTrigger className="w-[140px]" data-testid="select-consent-type-filter"> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="granted">Granted</SelectItem> <SelectItem value="denied">Denied</SelectItem> <SelectItem value="withdrawn">Withdrawn</SelectItem> <SelectItem value="expired">Expired</SelectItem> <SelectItem value="pending">Pending</SelectItem> </SelectContent> </Select> <Select value={dateRangeFilter} onValueChange={setDateRangeFilter}> <SelectTrigger className="w-[140px]" data-testid="select-date-range-filter"> <SelectValue placeholder="Date Range" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Time</SelectItem> <SelectItem value="today">Today</SelectItem> <SelectItem value="week">Last 7 Days</SelectItem> <SelectItem value="month">Last 30 Days</SelectItem> </SelectContent> </Select> </div> <Button variant="outline" onClick={handleExport} data-testid="button-export-records"> <Download className="h-4 w-4 mr-2" /> Export
- </Button> </div> <Card> <CardContent className="p-0"> <Table data-testid="table-consent-records"> <TableHeader> <TableRow> <TableHead>User ID</TableHead> <TableHead>Consent Date</TableHead> <TableHead>Purpose</TableHead> <TableHead>Status</TableHead> <TableHead>IP Address</TableHead> <TableHead>Method</TableHead> </TableRow> </TableHeader> <TableBody> {filteredRecords.length > 0 ? (
+ </Button> </div> <Card> <CardContent className="p-0"> <Table data-testid="table-consent-records"> <TableHeader> <TableRow> <TableHead>User ID</TableHead> <TableHead>Consent Date</TableHead> <TableHead>Purpose</TableHead> <TableHead>Status</TableHead> <TableHead>Integrity Hash</TableHead> <TableHead>Method</TableHead> </TableRow> </TableHeader> <TableBody> {filteredRecords.length > 0 ? (
  filteredRecords.map((record) => (
  <TableRow key={record.id} data-testid={`row-consent-${record.id}`}> <TableCell className="font-mono text-sm">{record.dataSubjectId}</TableCell> <TableCell> {record.grantedAt 
  ? format(new Date(record.grantedAt), "MMM d, yyyy HH:mm")
  : "N/A"}
- </TableCell> <TableCell className="capitalize">{record.purpose.replace(/_/g, " ")}</TableCell> <TableCell> <StatusBadge status={record.status || "pending"} /> </TableCell> <TableCell className="font-mono text-sm text-muted-foreground"> {record.ipAddress || "N/A"}
- </TableCell> <TableCell className="capitalize">{record.collectionMethod?.replace(/_/g, " ") || "N/A"}</TableCell> </TableRow> ))
+ </TableCell> <TableCell className="capitalize">{record.purpose.replace(/_/g, " ")}</TableCell> <TableCell> <StatusBadge status={record.status || "pending"} /> </TableCell> <TableCell> <div className="flex flex-col gap-1"> {localAnchoredRecords[record.id] ? (
+  <>
+    <span className="font-mono text-[10px] text-muted-foreground opacity-70">
+      {localAnchoredRecords[record.id]}
+    </span>
+    <div className="flex items-center gap-1">
+      <ShieldCheck className="h-3 w-3 text-emerald-500" />
+      <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">Anchored</span>
+    </div>
+  </>
+ ) : record.status === 'granted' ? (
+  <Button 
+    variant="outline" 
+    size="sm" 
+    className="h-6 text-[10px] w-fit" 
+    onClick={() => anchorRecordMutation.mutate(record.id)}
+    disabled={anchorRecordMutation.isPending}
+  >
+    <ShieldCheck className="h-3 w-3 mr-1" />
+    Anchor Record
+  </Button>
+ ) : (
+  <span className="font-mono text-[10px] text-muted-foreground opacity-70">-</span>
+ )}
+ </div> </TableCell> <TableCell className="capitalize">{record.collectionMethod?.replace(/_/g, " ") || "N/A"}</TableCell> </TableRow> ))
  ) : (
  <TableRow> <TableCell colSpan={6} className="text-center py-8 text-muted-foreground"> No consent records found.
  </TableCell> </TableRow> )}

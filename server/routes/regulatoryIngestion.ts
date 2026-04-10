@@ -5,6 +5,8 @@ import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { insertRawRegulatoryIngestionSchema } from "@shared/schema";
 
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
+
 export function registerRegulatoryIngestionRoutes(app: Express): void {
   logger.info("[Routes] Registering regulatory ingestion pipeline (RIP) routes");
 
@@ -58,6 +60,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     "/api/regulatory-ingestion/approve/:id",
     isAuthenticated,
     requireRole("admin", "griot_admin"),
+    burnInTelemetryService.sovereignLockMiddleware("Regulatory Approval"),
     asyncHandler(async (req: Request, res: Response) => {
       const user = req.user as any;
       const result = await regulatoryIngestionService.approveRegulation(
@@ -95,6 +98,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     "/api/regulatory-ingestion/re-analyze/:id",
     isAuthenticated,
     requireRole("admin", "griot_admin"),
+    burnInTelemetryService.sovereignLockMiddleware("Regulatory Re-analysis"),
     asyncHandler(async (req: Request, res: Response) => {
       const result = await regulatoryIngestionService.processWithGriot(req.params.id);
       if (!result) {

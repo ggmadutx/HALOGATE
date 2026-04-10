@@ -44,16 +44,15 @@ export default function BurnInHUD() {
   const [activeTab, setActiveTab] = useState("compliance");
   const [chaosLog, setChaosLog] = useState<any[]>([]);
 
-  // 1. Fetch Affirmation Status (Real-time Compliance Telemetry)
-  const { data: status, isLoading: statusLoading } = useQuery<any>({
-    queryKey: ["/api/compliance-enforcement/affirmation-status"],
+  // 1. Fetch Forge Status (Centralized Burn-In & Affirmation Telemetry)
+  const { data: forgeData, isLoading: statusLoading } = useQuery<any>({
+    queryKey: ["/api/admin/forge/burn-in-status"],
     refetchInterval: 5000,
   });
 
-  // 2. Fetch Manifest (Blockchain Anchoring Data)
-  const { data: manifest, refetch: refetchManifest } = useQuery<any>({
-    queryKey: ["/api/compliance-enforcement/final-manifest"],
-  });
+  const status = forgeData?.affirmationStatus;
+  const burnInState = forgeData?.state;
+  const telemetry = forgeData?.telemetry || [];
 
   // 3. Stress Test (Chaos Sentinel) Mutation
   const chaosMutation = useMutation({
@@ -100,7 +99,7 @@ export default function BurnInHUD() {
   });
 
   const complianceScore = status?.metrics?.sovereignAffirmationScore || 100;
-  const isSealed = status?.isSealed || false;
+  const isSealed = status?.locked || burnInState?.isActive || false;
 
   if (statusLoading) {
     return (
@@ -145,7 +144,7 @@ export default function BurnInHUD() {
              variant="outline" 
              size="sm" 
              className="gap-2 border-cyan-500/20 hover:bg-cyan-500/5"
-             onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/compliance-enforcement/affirmation-status"] })}
+             onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/admin/forge/burn-in-status"] })}
            >
              <RefreshCw className="h-4 w-4" />
              Resynchronize
@@ -248,7 +247,7 @@ export default function BurnInHUD() {
                     <CardContent className="p-0">
                       <ScrollArea className="h-[432px]">
                         <div className="p-4 space-y-4">
-                          {status?.forensicTimeline?.map((block: any, idx: number) => (
+                          {telemetry?.filter((t: any) => t.type === 'security_pulse').map((block: any, idx: number) => (
                             <div key={idx} className="flex gap-4 group">
                                <div className="flex flex-col items-center">
                                   <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center border group-hover:border-cyan-500/50 group-hover:bg-cyan-500/10 transition-colors">
@@ -455,7 +454,7 @@ export default function BurnInHUD() {
                   <CardContent className="p-0">
                      <ScrollArea className="h-[500px]">
                         <div className="font-mono text-[11px] leading-relaxed">
-                          {status?.logicTraces?.map((trace: any, idx: number) => (
+                          {telemetry?.filter((t: any) => t.type === 'logic_trace').map((trace: any, idx: number) => (
                             <div key={idx} className="px-6 py-3 border-b border-border/10 hover:bg-muted/30 transition-colors">
                                <div className="flex items-center gap-4 mb-1">
                                   <span className="text-muted-foreground/30 w-8 select-none">{(idx + 1).toString().padStart(4, '0')}</span>

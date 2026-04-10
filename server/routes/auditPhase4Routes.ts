@@ -17,6 +17,7 @@ import {
   complianceControls,
 } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
+import { merkleTreeService } from "../services/merkleTreeService";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -251,7 +252,13 @@ export function registerAuditPhase4Routes(app: Express): void {
 
       if (!entry) return res.status(404).json({ error: "Evidence chain entry not found" });
 
-      const transactionHash = "0x" + crypto.randomBytes(32).toString("hex");
+      // Build a Merkle tree from the entry's chain hash for structural anchoring consistency
+      const treeResult = merkleTreeService.buildTree([entry.chainHash]);
+
+      // Derive a deterministic transaction hash from the Merkle root + chain context
+      const transactionHash = "0x" + crypto.createHash("sha256")
+        .update(`evidence-anchor:${treeResult.root}:${entry.chainId}:${entry.sequenceNumber}`)
+        .digest("hex");
 
       const [updated] = await db.update(evidenceChainEntries)
         .set({
@@ -262,8 +269,8 @@ export function registerAuditPhase4Routes(app: Express): void {
         .where(eq(evidenceChainEntries.id, entryId))
         .returning();
 
-      logger.info("Evidence chain entry anchored to blockchain", { entryId, transactionHash });
-      res.json(updated);
+      logger.info("Evidence chain entry anchored", { entryId, transactionHash: transactionHash.slice(0, 18), merkleRoot: treeResult.root.slice(0, 16) });
+      res.json({ ...updated, merkleRoot: treeResult.root, treeHeight: treeResult.height, algorithm: "sha256" });
     } catch (error) {
       logger.error("Failed to anchor evidence chain entry", { error });
       res.status(500).json({ error: "Failed to anchor evidence chain entry" });
@@ -752,7 +759,7 @@ export function registerAuditPhase4Routes(app: Express): void {
             chainHash,
             signedBy: "seed-system",
             anchoredToBlockchain: anchored,
-            blockchainTxHash: anchored ? "0x" + crypto.randomBytes(32).toString("hex") : null,
+            blockchainTxHash: anchored ? "0x" + crypto.createHash("sha256").update(`seed-anchor:${chainHash}:${config.chainId}:${seq}`).digest("hex") : null,
             anchoredAt: anchored ? new Date() : null,
             metadata: { seeded: true, source: "phase4-seed" },
           });

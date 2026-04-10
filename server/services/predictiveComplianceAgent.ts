@@ -948,6 +948,7 @@ class PredictiveComplianceAgentService {
         status: "new",
       });
 
+
       // [Muscle Memory] Trigger automated justification for high-severity predictive impacts
       if (prediction.severity === 'critical' || prediction.severity === 'high') {
         logger.info(`[ShadowAudit] Triggering predictive justification for ${mapping.targetControlId}`);

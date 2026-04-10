@@ -46,6 +46,7 @@ import {
   Download,
   Search,
   Pencil,
+  ShieldCheck,
   Eye,
   Wand2,
   ChevronRight,
@@ -145,6 +146,27 @@ export default function RopaGenerator() {
 
  const { data: ropaRecords, isLoading: ropaLoading } = useQuery<RopaRecord[]>({
  queryKey: ["/api/ropa"]});
+
+  const anchorMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("POST", `/api/audit/ropa/${id}/anchor`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Audit Verification Initiated",
+        description: "RoPA record anchored to Bitcoin blockchain for immutability.",
+      });
+      // Optionally invalidate audit timelines or specific Ropa queries
+    },
+    onError: () => {
+      toast({
+        title: "Anchoring Failed",
+        description: "Failed to anchor RoPA record to the blockchain.",
+        variant: "destructive",
+      });
+    }
+  });
 
  const { data: inventoryItems, isLoading: inventoryLoading } = useQuery<DataInventoryItem[]>({
  queryKey: ["/api/data-inventory"]});
@@ -598,7 +620,16 @@ export default function RopaGenerator() {
  </DialogFooter> </DialogContent> </Dialog> <Sheet open={isDetailSheetOpen} onOpenChange={setIsDetailSheetOpen}> <SheetContent className="w-full sm:max-w-2xl overflow-y-auto"> <SheetHeader> <SheetTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> RoPA Record Details
  </SheetTitle> <SheetDescription> GDPR Article 30 Record of Processing Activity
  </SheetDescription> </SheetHeader> {selectedRecord && (
- <div className="mt-6 space-y-6"> <div className="flex items-center justify-between"> <StatusBadge status={selectedRecord.status || "draft"} /> <Button
+ <div className="mt-6 space-y-6"> <div className="flex items-center justify-between"> <StatusBadge status={selectedRecord.status || "draft"} /> <div className="flex items-center gap-2"> <Button
+ variant="outline"
+ size="sm"
+ className="border-primary/20 hover:bg-primary/5 text-primary"
+ onClick={() => anchorMutation.mutate(selectedRecord.id)}
+ disabled={anchorMutation.isPending}
+ > 
+ {anchorMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2" />} 
+ Anchor Record
+ </Button> <Button
  variant="outline"
  size="sm"
  onClick={() => {
@@ -606,7 +637,7 @@ export default function RopaGenerator() {
  handleEdit(selectedRecord);
  }}
  > <Pencil className="h-4 w-4 mr-2" /> Edit
- </Button> </div> <div className="space-y-4"> <div> <h3 className="text-lg font-semibold">{selectedRecord.processingActivityName}</h3> <p className="text-muted-foreground">{selectedRecord.description}</p> </div> <div className="grid gap-4 md:grid-cols-2"> <div className="flex items-start gap-3"> <Building className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Department</Label> <p className="font-medium">{selectedRecord.department}</p> </div> </div> <div className="flex items-start gap-3"> <Shield className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Role</Label> <p className="font-medium capitalize">{selectedRecord.role?.replace(/_/g, " ")}</p> </div> </div> </div> <div className="border-t pt-4"> <h4 className="font-semibold mb-3">Controller Information</h4> <div className="grid gap-3 md:grid-cols-2"> <div> <Label className="text-muted-foreground">Controller Name</Label> <p>{selectedRecord.controllerName || "-"}</p> </div> <div> <Label className="text-muted-foreground">Controller Contact</Label> <p>{selectedRecord.controllerContact || "-"}</p> </div> <div> <Label className="text-muted-foreground">DPO Contact</Label> <p>{selectedRecord.dpoContact || "-"}</p> </div> <div> <Label className="text-muted-foreground">EU Representative</Label> <p>{selectedRecord.representativeContact || "-"}</p> </div> </div> </div> <div className="border-t pt-4"> <h4 className="font-semibold mb-3">Processing Details</h4> <div className="space-y-3"> <div className="flex items-start gap-3"> <Shield className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Legal Basis</Label> <p><LegalBasisBadge basis={selectedRecord.legalBasis} /></p> {selectedRecord.legalBasisDescription && (
+ </Button> </div> </div> <div className="space-y-4"> <div> <h3 className="text-lg font-semibold">{selectedRecord.processingActivityName}</h3> <p className="text-muted-foreground">{selectedRecord.description}</p> </div> <div className="grid gap-4 md:grid-cols-2"> <div className="flex items-start gap-3"> <Building className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Department</Label> <p className="font-medium">{selectedRecord.department}</p> </div> </div> <div className="flex items-start gap-3"> <Shield className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Role</Label> <p className="font-medium capitalize">{selectedRecord.role?.replace(/_/g, " ")}</p> </div> </div> </div> <div className="border-t pt-4"> <h4 className="font-semibold mb-3">Controller Information</h4> <div className="grid gap-3 md:grid-cols-2"> <div> <Label className="text-muted-foreground">Controller Name</Label> <p>{selectedRecord.controllerName || "-"}</p> </div> <div> <Label className="text-muted-foreground">Controller Contact</Label> <p>{selectedRecord.controllerContact || "-"}</p> </div> <div> <Label className="text-muted-foreground">DPO Contact</Label> <p>{selectedRecord.dpoContact || "-"}</p> </div> <div> <Label className="text-muted-foreground">EU Representative</Label> <p>{selectedRecord.representativeContact || "-"}</p> </div> </div> </div> <div className="border-t pt-4"> <h4 className="font-semibold mb-3">Processing Details</h4> <div className="space-y-3"> <div className="flex items-start gap-3"> <Shield className="h-5 w-5 text-muted-foreground mt-0.5" /> <div> <Label className="text-muted-foreground">Legal Basis</Label> <p><LegalBasisBadge basis={selectedRecord.legalBasis} /></p> {selectedRecord.legalBasisDescription && (
  <p className="text-sm text-muted-foreground mt-1">{selectedRecord.legalBasisDescription}</p> )}
  </div> </div> <div> <Label className="text-muted-foreground">Processing Purposes</Label> <div className="flex flex-wrap gap-1 mt-1"> {selectedRecord.processingPurposes?.map((purpose, i) => (
  <Badge key={i} variant="outline">{purpose}</Badge> ))}
