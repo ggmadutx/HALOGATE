@@ -29,6 +29,8 @@ import {
   Scale,
   ArrowLeftRight,
   ListTodo,
+  Flag,
+  Award,
 } from "lucide-react";
 import {
   Sidebar,
@@ -83,6 +85,14 @@ const quickAccessItems: NavItem[] = [
 
 const sidebarNavGroups: NavGroup[] = [
   {
+    id: "us-compliance",
+    label: "US COMPLIANCE",
+    items: [
+      { id: "us-compliance-hub", title: "US Compliance Hub", href: "/us-compliance", icon: Flag, description: "MTL tracker, BSA/AML, IRS 1099-DA, asset classification" },
+      { id: "certification-readiness", title: "Certification Readiness", href: "/certifications", icon: Award, description: "SOC 2, ISO 27001, HIPAA readiness pathways" },
+    ],
+  },
+  {
     id: "market-access",
     label: "MARKET ACCESS",
     items: [
@@ -128,6 +138,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [griotOpen, setGriotOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
+    "us-compliance": true,
     "market-access": true,
     "identity-privacy": true,
     "risk-security": false,

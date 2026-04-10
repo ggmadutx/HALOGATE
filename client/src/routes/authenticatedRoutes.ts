@@ -32,6 +32,8 @@ const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const IntegrationHub = lazy(() => import("@/pages/integrations/IntegrationHub"));
 const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
 const CrossBorderBridge = lazy(() => import("@/pages/compliance/CrossBorderBridge"));
+const UsComplianceHub = lazy(() => import("@/pages/compliance/UsComplianceHub"));
+const CertificationHub = lazy(() => import("@/pages/compliance/CertificationHub"));
 const ComplianceCalendarPage = lazy(() => import("@/pages/compliance/ComplianceCalendar"));
 const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
@@ -83,6 +85,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/settings", component: Settings, category: "authenticated", requiresAuth: true },
   { path: "/billing", component: Billing, category: "authenticated", requiresAuth: true },
   { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
+  { path: "/us-compliance", component: UsComplianceHub, category: "authenticated", requiresAuth: true },
+  { path: "/certifications", component: CertificationHub, category: "authenticated", requiresAuth: true },
   { path: "/compliance-calendar", component: ComplianceCalendarPage, category: "authenticated", requiresAuth: true },
   { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
   { path: "/rcsa", component: RCSAPage, category: "authenticated", requiresAuth: true },
