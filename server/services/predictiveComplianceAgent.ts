@@ -36,6 +36,7 @@ import { type CrossBorderSignal } from "@shared/schema/interconnect";
 import { eq, desc, and, gte, lte, lt, sql, count, ne, inArray } from "drizzle-orm";
 import { logger } from "../logger";
 import { crossPortalEventService } from "./crossPortalEventService";
+import { griotAuditEvidenceService } from "./griotAuditEvidenceService";
 
 // ==================== TYPES ====================
 
@@ -946,6 +947,18 @@ class PredictiveComplianceAgentService {
         predictedImpactDate: prediction.predictedImpactDate,
         status: "new",
       });
+      });
+
+      // [Muscle Memory] Trigger automated justification for high-severity predictive impacts
+      if (prediction.severity === 'critical' || prediction.severity === 'high') {
+        logger.info(`[ShadowAudit] Triggering predictive justification for ${mapping.targetControlId}`);
+        await griotAuditEvidenceService.generateJustificationForCollectedEvidence({
+          orgProfileId: signal.orgProfileId,
+          controlId: mapping.targetControlId,
+          entryId: `predictive-${sql`gen_random_uuid()`}`, // Placeholder for virtual evidence
+          evidenceType: "predictive_impact"
+        });
+      }
     }
 
     return predictions;

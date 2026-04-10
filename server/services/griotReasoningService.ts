@@ -30,6 +30,7 @@ export interface ReasoningResult {
   reasoning: string;
   impactMap: JurisdictionalImpact;
   recommendedAction: string;
+  auditJustification?: string;
 }
 
 class GriotReasoningService {

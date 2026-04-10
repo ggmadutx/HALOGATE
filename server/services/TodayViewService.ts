@@ -52,7 +52,9 @@ export class TodayViewService {
       const safeCount = async (queryFn: () => any): Promise<number> => {
         try {
           const result = await queryFn();
-          return result[0]?.count ?? 0;
+          const rawCount = result[0]?.count;
+          // Coercion: Drizzle/Postgres may return count as a string (BigInt)
+          return typeof rawCount === "number" ? rawCount : Number(rawCount ?? 0);
         } catch (e) {
           logger.error(`[TodayViewService] Count failed: ${e}`);
           return 0;
@@ -142,7 +144,11 @@ export class TodayViewService {
       // 3. Calculate aggregate telemetry
       const overallPathProgress = paths.length > 0
         ? Math.round(
-            paths.reduce((acc, p) => acc + (p.completedControls / (p.requiredControls || 1)) * 100, 0) / paths.length
+            paths.reduce((acc, p) => {
+              const comp = Number(p.completedControls || 0);
+              const total = Number(p.requiredControls || 1);
+              return acc + (comp / total) * 100;
+            }, 0) / paths.length
           )
         : 0;
 
@@ -158,18 +164,22 @@ export class TodayViewService {
         .orderBy(desc(dashboardMetrics.calculatedAt))
         .limit(1);
 
-      const overallAuditReadiness = readinessMetric?.value || 0;
+      const overallAuditReadiness = Number(readinessMetric?.value || 0);
       const overallHealth = Math.round((overallPathProgress + overallAuditReadiness) / 2);
 
       // 4. Generate Intelligent Next Actions
       const nextActions = generateNextActions(
         orgProfileId,
-        paths.map(p => ({
-          pathId: p.id,
-          pathName: p.name,
-          currentMilestone: p.stage || "assessment",
-          percentComplete: Math.round((p.completedControls / (p.requiredControls || 1)) * 100)
-        })),
+        paths.map(p => {
+          const comp = Number(p.completedControls || 0);
+          const total = Number(p.requiredControls || 0) || 1;
+          return {
+            pathId: p.id,
+            pathName: p.name,
+            currentMilestone: p.stage || "assessment",
+            percentComplete: Math.round((comp / total) * 100)
+          };
+        }),
         criticalGaps.map(g => ({
           id: g.id,
           title: g.controlName,
@@ -191,16 +201,20 @@ export class TodayViewService {
           autoEvidenceCount: recentEvidenceLogs.length
         },
         metrics,
-        pathsProgress: paths.map(p => ({
-          pathId: p.id,
-          pathName: p.name,
-          framework: p.frameworkId,
-          percentComplete: Math.round((p.completedControls / (p.requiredControls || 1)) * 100),
-          currentMilestone: p.stage,
-          milestonesCompleted: p.completedControls,
-          totalMilestones: p.requiredControls,
-          estimatedWeeksRemaining: p.estimatedWeeks || 0
-        })),
+        pathsProgress: paths.map(p => {
+          const comp = Number(p.completedControls || 0);
+          const total = Number(p.requiredControls || 0) || 1;
+          return {
+            pathId: p.id,
+            pathName: p.name,
+            framework: p.frameworkId,
+            percentComplete: Math.round((comp / total) * 100),
+            currentMilestone: p.stage,
+            milestonesCompleted: comp,
+            totalMilestones: total,
+            estimatedWeeksRemaining: Number(p.estimatedWeeks || 0)
+          };
+        }),
         nextActions: nextActions.slice(0, 5),
         recentEvidence: recentEvidenceLogs.map(e => ({
           id: e.id,

@@ -1,8 +1,9 @@
 import { griotReasoningService } from "./server/services/griotReasoningService";
 import { narrativeGeneratorService } from "./server/services/narrativeGeneratorService";
+import { logger } from "./server/logger";
 
 async function testReasoningAndNarrative() {
-  console.log("Testing Griot Reasoning with 2-Hop Jurisdictional Traversal...");
+  logger.info("Testing Griot Reasoning with 2-Hop Jurisdictional Traversal...");
   
   const mockAlert = {
     id: 1,
@@ -13,11 +14,13 @@ async function testReasoningAndNarrative() {
   };
 
   const reasoning = await griotReasoningService.processAutonomousReasoning("F4R5_VnJ6rP3JqF97g8_k", mockAlert);
-  console.log("Reasoning Output:", JSON.stringify(reasoning, null, 2));
+  logger.info(`Reasoning Output: ${JSON.stringify(reasoning, null, 2)}`);
 
-  console.log("\nTesting Narrative Generation (Chain of Proof)...");
+  logger.info("\nTesting Narrative Generation (Chain of Proof)...");
   const narrative = await narrativeGeneratorService.generateAuditorNarrative("F4R5_VnJ6rP3JqF97g8_k", "CC6.1", ["HASH_ALPHA_123", "HASH_BETA_456"]);
-  console.log("Narrative Output:", narrative);
+  logger.info(`Narrative Output: ${narrative}`);
 }
 
-testReasoningAndNarrative().catch(console.error);
+testReasoningAndNarrative().catch(err => {
+  logger.error(`Governance test failed: ${err instanceof Error ? err.message : String(err)}`);
+});

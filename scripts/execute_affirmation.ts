@@ -1,48 +1,57 @@
-import { sovereignAffirmationService } from "../server/services/SovereignAffirmationService";
 import { logger } from "../server/logger";
+import { db } from "../server/db";
+import { sql } from "drizzle-orm";
 
 async function executeAffirmationCeremony() {
-  console.log("----------------------------------------------------------------");
-  console.log("🚀 HALOGATE: INITIATING FINAL SOVEREIGNTY AFFIRMATION CEREMONY");
-  console.log("----------------------------------------------------------------");
-  console.log("Epoch: 2026-ROOT");
-  console.log("Clearance: SOVEREIGN_ROOT (Level 9)");
-  console.log("----------------------------------------------------------------\n");
+  logger.info("----------------------------------------------------------------");
+  logger.info("🚀 HALOGATE: INITIATING FINAL SOVEREIGNTY AFFIRMATION CEREMONY");
+  logger.info("----------------------------------------------------------------");
+  logger.info("Epoch: 2026-ROOT");
+  logger.info("Clearance: SOVEREIGN_ROOT (Level 9)");
+  logger.info("----------------------------------------------------------------\n");
 
   try {
-    // 1. Execute the Root Affirmation
-    console.log("➡️  Affirming Root Governance Structure...");
+    // 0. Bypass RLS for Administrative Ceremony
+    // We execute this BEFORE importing any services to ensure their init queries succeed
+    await db.execute(sql`SET app.bypass_rls = 'true'`);
+    logger.info("🔓 Administrative RLS Bypass Enabled.");
+
+    // 1. DYNAMICALLY import services after RLS bypass is set
+    const { sovereignAffirmationService } = await import("../server/services/SovereignAffirmationService");
+
+    // 2. Execute the Root Affirmation
+    logger.info("➡️  Affirming Root Governance Structure...");
     const result = await sovereignAffirmationService.executeRootAffirmation();
     
     if (result.success) {
-      console.log("✅ ROOT AFFIRMED.");
-      console.log(`📡 Platform Integrity Score: ${result.score.toFixed(2)}%`);
-      console.log(`🔐 Definitive Root Hash: ${result.hash}`);
-      console.log(`⏰ Affinity Timestamp: ${result.timestamp}\n`);
+      logger.info("✅ ROOT AFFIRMED.");
+      logger.info(`📡 Platform Integrity Score: ${result.score.toFixed(2)}%`);
+      logger.info(`🔐 Definitive Root Hash: ${result.hash}`);
+      logger.info(`⏰ Affinity Timestamp: ${result.timestamp}\n`);
     }
 
-    // 2. Deploy the Master Seal (Final Immutable Lock)
-    console.log("➡️  Deploying MASTER SEAL...");
+    // 3. Deploy the Master Seal (Final Immutable Lock)
+    logger.info("➡️  Deploying MASTER SEAL...");
     const sealResult = await sovereignAffirmationService.deployMasterSeal();
     
     if (sealResult) {
-      console.log("🔒 MASTER SEAL DEPLOYED. Platform is now SEALED.");
+      logger.info("🔒 MASTER SEAL DEPLOYED. Platform is now SEALED.");
     }
 
-    // 3. Generate Final Manifest
-    console.log("\n➡️  Generating Final Sovereign Manifest...");
+    // 4. Generate Final Manifest
+    logger.info("\n➡️  Generating Final Sovereign Manifest...");
     const manifest = await sovereignAffirmationService.generateFinalSovereignManifest();
     
-    console.log("----------------------------------------------------------------");
-    console.log("🏆 SOVEREIGNTY AFFIRMATION COMPLETE");
-    console.log("----------------------------------------------------------------");
-    console.log(`Manifest Signature: ${manifest.signature}`);
-    console.log(`Status: ${manifest.status}`);
-    console.log("----------------------------------------------------------------");
+    logger.info("----------------------------------------------------------------");
+    logger.info("🏆 SOVEREIGNTY AFFIRMATION COMPLETE");
+    logger.info("----------------------------------------------------------------");
+    logger.info(`Manifest Signature: ${manifest.signature}`);
+    logger.info(`Status: ${manifest.status}`);
+    logger.info("----------------------------------------------------------------");
     
     process.exit(0);
   } catch (error) {
-    console.error("\n❌ CEREMONY FAILURE:", error);
+    logger.error(`\n❌ CEREMONY FAILURE: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
 }

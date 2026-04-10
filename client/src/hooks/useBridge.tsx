@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   type Region,
   type JurisdictionCountry,
@@ -15,6 +16,15 @@ import {
 } from "@/lib/crossBorderEngine";
 
 const BRIDGE_STORAGE_KEY = "halogate_active_bridge";
+
+interface ReadinessItem {
+  id: string;
+  entityType: string;
+  entityCode: string;
+  status: string;
+  score: number;
+  completionPercentage: number;
+}
 
 interface BridgeState {
   sourceCountry: JurisdictionCountry | null;
@@ -36,6 +46,8 @@ interface BridgeContextValue {
   corridorLabel: string;
   countries: JurisdictionCountry[];
   primaryFocusAreas: string[];
+  readiness: ReadinessItem | null;
+  isLoadingReadiness: boolean;
 }
 
 function loadStoredBridge(): BridgeState {
@@ -55,6 +67,11 @@ const BridgeContext = createContext<BridgeContextValue | null>(null);
 
 export function BridgeProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<BridgeState>(loadStoredBridge);
+
+  // Fetch live readiness data (Hybrid Join)
+  const { data: readinessData, isLoading: isLoadingReadiness } = useQuery<ReadinessItem[]>({
+    queryKey: ["/api/jurisdiction-mesh/readiness"],
+  });
 
   const persist = useCallback((src: JurisdictionCountry | null, tgt: JurisdictionCountry | null) => {
     try {
@@ -86,10 +103,30 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(BRIDGE_STORAGE_KEY);
   }, []);
 
+  const corridorId = useMemo(() => {
+    if (!state.sourceCountry || !state.targetCountry) return null;
+    return `${state.sourceCountry.code.toLowerCase()}-${state.targetCountry.code.toLowerCase()}`;
+  }, [state.sourceCountry, state.targetCountry]);
+
+  const readiness = useMemo(() => {
+    if (!corridorId || !readinessData) return null;
+    return readinessData.find(r => r.entityCode === corridorId) || null;
+  }, [corridorId, readinessData]);
+
   const corridorSummary = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return null;
-    return getCorridorSummary(state.sourceCountry.region, state.targetCountry.region, state.sourceCountry.code, state.targetCountry.code);
-  }, [state.sourceCountry, state.targetCountry]);
+    const summary = getCorridorSummary(state.sourceCountry.region, state.targetCountry.region, state.sourceCountry.code, state.targetCountry.code);
+    
+    // Joint logic: overlay readiness if available
+    if (readiness) {
+      return {
+        ...summary,
+        readinessScore: readiness.score,
+        status: readiness.status,
+      };
+    }
+    return summary;
+  }, [state.sourceCountry, state.targetCountry, readiness]);
 
   const commonality = useMemo(() => {
     if (!state.sourceCountry || !state.targetCountry) return 0;
@@ -139,6 +176,8 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
     corridorLabel,
     countries: JURISDICTION_COUNTRIES,
     primaryFocusAreas,
+    readiness,
+    isLoadingReadiness,
   };
 
   return <BridgeContext.Provider value={value}>{children}</BridgeContext.Provider>;

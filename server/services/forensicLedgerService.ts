@@ -64,19 +64,31 @@ class ForensicLedgerService {
 
     const currentHash = crypto.createHash("sha256").update(dataToHash).digest("hex");
 
-    await db.insert(auditLogs).values({
-      orgProfileId: orgProfileId,
-      userId: `AGENT:${agentId}`,
-      action: `AGENT_DECISION:${action}`,
-      resourceType: "AGENTIC_AUTONOMY",
-      resourceId: agentId,
-      details: enrichedDecision,
-      beforeState,
-      afterState,
-      integrityHash: currentHash,
-      previousHash: this.lastHash,
-      severity: metadata.confidence && metadata.confidence < 0.7 ? "warning" : "info",
-    });
+    try {
+      await db.insert(auditLogs).values({
+        orgProfileId: orgProfileId,
+        userId: `AGENT:${agentId}`,
+        action: `AGENT_DECISION:${action}`,
+        resourceType: "AGENTIC_AUTONOMY",
+        resourceId: agentId,
+        details: enrichedDecision,
+        beforeState,
+        afterState,
+        integrityHash: currentHash,
+        previousHash: this.lastHash,
+        severity: metadata.confidence && metadata.confidence < 0.7 ? "warning" : "info",
+      });
+    } catch (dbError: any) {
+      logger.error("[ForensicLedger] Database insertion failed", {
+        error: dbError.message,
+        detail: dbError.detail,
+        constraint: dbError.constraint,
+        code: dbError.code,
+        agentId,
+        action
+      });
+      throw dbError;
+    }
 
     this.lastHash = currentHash;
     return currentHash;

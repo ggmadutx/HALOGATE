@@ -1,4 +1,6 @@
 import { logger } from "../logger";
+import { crossPortalEventService } from "./crossPortalEventService";
+
 
 export type Jurisdiction = "US" | "EU" | "NG" | "ZA";
 
@@ -25,8 +27,8 @@ class SovereigntyPulseAgent {
   /**
    * Verifies if the data being processed is compliant with the jurisdictional routing policy
    */
-  public async verifySovereignty(orgId: string, dataOrigin: Jurisdiction, currentNode: string): Promise<boolean> {
-    logger.info(`[SovereigntyPulse] Verifying residency for org [${orgId}] from Origin [${dataOrigin}] on Node [${currentNode}]`);
+  public async verifySovereignty(orgId: string, dataOrigin: Jurisdiction, currentNode: string, isDrill: boolean = false): Promise<boolean> {
+    logger.info(`[SovereigntyPulse] Verifying residency for org [${orgId}] from Origin [${dataOrigin}] on Node [${currentNode}]${isDrill ? " (DRILL MODE)" : ""}`);
 
     // NDPA Section 24: Nigerian data residency enforcement
     if (dataOrigin === "NG") {
@@ -35,13 +37,18 @@ class SovereigntyPulseAgent {
         const message = `BLOCKED: Nigerian citizen data routed to NON-COMPLIANT node [${currentNode}]`;
         logger.error(`[SovereigntyPulse] ${message}`);
         
-        emitPlatformEvent(PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION, orgId, {
+        crossPortalEventService.publishEvent("compliance.cross_border_signal", {
           origin: "NG",
           node: currentNode,
           message,
           severity: "critical",
-          timestamp: new Date().toISOString()
-        });
+          timestamp: new Date().toISOString(),
+          isDrill // Maintain drill context to avoid recursion block
+        }, {
+          sourceOrgId: orgId,
+          sourceUserId: "AGENT:sovereignty_pulse",
+          sourcePortal: "compliance-engine"
+        }).catch(err => logger.error("[SovereigntyPulse] Failed to emit violation event:", err));
         
         return false;
       }
@@ -54,13 +61,18 @@ class SovereigntyPulseAgent {
         const message = `EU data crossing borders. Verifying SCCs and TIA compliance for node [${currentNode}].`;
         logger.warn(`[SovereigntyPulse] ${message}`);
         
-        emitPlatformEvent(PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION, orgId, {
+        crossPortalEventService.publishEvent("compliance.cross_border_signal", {
           origin: "EU",
           node: currentNode,
           message,
           severity: "warning",
-          timestamp: new Date().toISOString()
-        });
+          timestamp: new Date().toISOString(),
+          isDrill // Maintain drill context to avoid recursion block
+        }, {
+          sourceOrgId: orgId,
+          sourceUserId: "AGENT:sovereignty_pulse",
+          sourcePortal: "compliance-engine"
+        }).catch(err => logger.error("[SovereigntyPulse] Failed to emit violation event:", err));
       }
     }
 

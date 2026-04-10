@@ -1,10 +1,11 @@
 import { sovereignReportPdfService } from "../server/services/SovereignReportPdfService";
 import { forensicLedgerService } from "../server/services/forensicLedgerService";
+import { logger } from "../server/logger";
 import fs from "fs";
 import path from "path";
 
 async function main() {
-  console.log("📄 GENERATING SOVEREIGN AFFIRMATION CERTIFICATE...");
+  logger.info("📄 GENERATING SOVEREIGN AFFIRMATION CERTIFICATE...");
   
   // 1. Aggregate Data
   const stats = await forensicLedgerService.getCoherenceStats();
@@ -35,15 +36,15 @@ async function main() {
   const artifactPath = path.join(artifactsDir, "sovereign_affirmation_certificate_apr9.pdf");
   fs.writeFileSync(artifactPath, pdfBuffer);
 
-  console.log("\n✅ CERTIFICATE GENERATED.");
-  console.log(`   * Saved to: ${artifactPath}`);
-  console.log(`   * Integrity: ${certificateData.forensicVerification.chainIntegrity}`);
-  console.log(`   * Total Verified Blocks: ${certificateData.forensicVerification.verifiedBlocks}`);
+  logger.info("\n✅ CERTIFICATE GENERATED.");
+  logger.info(`   * Saved to: ${artifactPath}`);
+  logger.info(`   * Integrity: ${certificateData.forensicVerification.chainIntegrity}`);
+  logger.info(`   * Total Verified Blocks: ${certificateData.forensicVerification.verifiedBlocks}`);
 
   process.exit(0);
 }
 
 main().catch(err => {
-  console.error("Certificate generation failed:", err);
+  logger.error(`Certificate generation failed: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

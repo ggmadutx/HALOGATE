@@ -1,9 +1,10 @@
 import { db } from "../db";
 import { sql } from "drizzle-orm";
 import { v4 as uuidv4 } from "uuid";
+import { logger } from "../logger";
 
 async function run() {
-  console.log("Starting Mandatory Data Seeding (MR-004, MR-005, MR-009, MR-016)...");
+  logger.info("Starting Mandatory Data Seeding (MR-004, MR-005, MR-009, MR-016)...");
 
   // Get an existing org profile id for seeding
   let activeOrgId: string;
@@ -11,10 +12,10 @@ async function run() {
     const result = await db.execute(sql`SELECT id FROM org_profiles LIMIT 1;`);
     const rows = (result as any).rows || result;
     activeOrgId = rows.length > 0 ? rows[0].id : uuidv4();
-    console.log(`Using OrgProfileId: ${activeOrgId}`);
+    logger.info(`Using OrgProfileId: ${activeOrgId}`);
   } catch (e: any) {
     activeOrgId = uuidv4();
-    console.log(`Could not query org_profiles (${e.message}), using fallback: ${activeOrgId}`);
+    logger.error(`Could not query org_profiles (${e.message}), using fallback: ${activeOrgId}`);
   }
 
   // -----------------------------------------------------------------------
@@ -27,7 +28,7 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding data_inventory...");
+      logger.info("Seeding data_inventory...");
       await db.execute(sql`
         INSERT INTO data_inventory (id, org_profile_id, category, data_type, examples,
           storage_location, classification, retention_period, legal_basis, data_controller, processing_purpose)
@@ -39,11 +40,11 @@ async function run() {
           (${uuidv4()}, ${activeOrgId}, 'Contact', 'user_profiles', 'Name, email, phone',
            'off_chain', 'confidential', '3 years', 'Consent', 'Halogate Ltd', 'Account management')
       `);
-      console.log("  ✅ data_inventory seeded.");
+      logger.info("  ✅ data_inventory seeded.");
     } else {
-      console.log(`  ℹ️  data_inventory already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  data_inventory already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ data_inventory:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ data_inventory: ${e.message}`); }
 
   // -----------------------------------------------------------------------
   // MR-005: Encryption Keys table must have at least one active key record
@@ -54,18 +55,18 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding encryption_keys...");
+      logger.info("Seeding encryption_keys...");
       await db.execute(sql`
         INSERT INTO encryption_keys (id, org_profile_id, wallet_address, key_hash, is_active, status)
         VALUES
           (${uuidv4()}, ${activeOrgId}, '0x0000000000000000000000000000000000000001',
            'sha256:system:baseline:2026:' || md5(gen_random_uuid()::text), true, 'active')
       `);
-      console.log("  ✅ encryption_keys seeded.");
+      logger.info("  ✅ encryption_keys seeded.");
     } else {
-      console.log(`  ℹ️  encryption_keys already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  encryption_keys already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ encryption_keys:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ encryption_keys: ${e.message}`); }
 
   // -----------------------------------------------------------------------
   // MR-009: Vendor Assessments must have at least one record
@@ -77,7 +78,7 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding vendor_assessments (creating baseline vendor first)...");
+      logger.info("Seeding vendor_assessments (creating baseline vendor first)...");
       const vendorId = uuidv4();
       await db.execute(sql`
         INSERT INTO third_party_vendors (id, org_profile_id, vendor_name, category, risk_level, status)
@@ -90,11 +91,11 @@ async function run() {
           data_security_score, privacy_compliance_score, contractual_score, status)
         VALUES (${uuidv4()}, ${vendorId}, 'initial', 92, 95, 90, 88, 'approved')
       `);
-      console.log("  ✅ vendor_assessments seeded.");
+      logger.info("  ✅ vendor_assessments seeded.");
     } else {
-      console.log(`  ℹ️  vendor_assessments already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  vendor_assessments already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ vendor_assessments:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ vendor_assessments: ${e.message}`); }
 
   // -----------------------------------------------------------------------
   // MR-016: CASP / ESMA tables must have baseline records
@@ -105,16 +106,16 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding casp_authorization_requirements...");
+      logger.info("Seeding casp_authorization_requirements...");
       await db.execute(sql`
         INSERT INTO casp_authorization_requirements (id, org_profile_id, status)
         VALUES (${uuidv4()}, ${activeOrgId}, 'active')
       `);
-      console.log("  ✅ casp_authorization_requirements seeded.");
+      logger.info("  ✅ casp_authorization_requirements seeded.");
     } else {
-      console.log(`  ℹ️  casp_authorization_requirements already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  casp_authorization_requirements already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ casp_authorization_requirements:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ casp_authorization_requirements: ${e.message}`); }
 
   // esma_register_entries
   try {
@@ -122,16 +123,16 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding esma_register_entries...");
+      logger.info("Seeding esma_register_entries...");
       await db.execute(sql`
         INSERT INTO esma_register_entries (id, org_profile_id, status)
         VALUES (${uuidv4()}, ${activeOrgId}, 'active')
       `);
-      console.log("  ✅ esma_register_entries seeded.");
+      logger.info("  ✅ esma_register_entries seeded.");
     } else {
-      console.log(`  ℹ️  esma_register_entries already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  esma_register_entries already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ esma_register_entries:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ esma_register_entries: ${e.message}`); }
 
   // travel_rule_compliance_records
   try {
@@ -139,16 +140,16 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding travel_rule_compliance_records...");
+      logger.info("Seeding travel_rule_compliance_records...");
       await db.execute(sql`
         INSERT INTO travel_rule_compliance_records (id, org_profile_id, status)
         VALUES (${uuidv4()}, ${activeOrgId}, 'compliant')
       `);
-      console.log("  ✅ travel_rule_compliance_records seeded.");
+      logger.info("  ✅ travel_rule_compliance_records seeded.");
     } else {
-      console.log(`  ℹ️  travel_rule_compliance_records already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  travel_rule_compliance_records already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ travel_rule_compliance_records:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ travel_rule_compliance_records: ${e.message}`); }
 
   // casp_transitional_deadlines
   try {
@@ -156,16 +157,16 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding casp_transitional_deadlines...");
+      logger.info("Seeding casp_transitional_deadlines...");
       await db.execute(sql`
         INSERT INTO casp_transitional_deadlines (id, org_profile_id, status)
         VALUES (${uuidv4()}, ${activeOrgId}, 'pending')
       `);
-      console.log("  ✅ casp_transitional_deadlines seeded.");
+      logger.info("  ✅ casp_transitional_deadlines seeded.");
     } else {
-      console.log(`  ℹ️  casp_transitional_deadlines already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  casp_transitional_deadlines already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ casp_transitional_deadlines:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ casp_transitional_deadlines: ${e.message}`); }
 
   // -----------------------------------------------------------------------
   // MR-015: AI Impact Assessments must have baseline records
@@ -175,7 +176,7 @@ async function run() {
     const rows = (res as any).rows || res;
     const count = parseInt(rows[0]?.c || '0');
     if (count === 0) {
-      console.log("Seeding ai_impact_assessments...");
+      logger.info("Seeding ai_impact_assessments...");
       await db.execute(sql`
         INSERT INTO ai_impact_assessments (id, org_profile_id, name, risk_level, status, intended_purpose, system_description)
         VALUES 
@@ -184,18 +185,18 @@ async function run() {
           (${uuidv4()}, ${activeOrgId}, 'Internal Compliance Monitoring AI', 'high', 'in_review', 
            'Automated auditing of transaction logs for privacy anomalies', 'Supervised learning model trained on historical compliance data.')
       `);
-      console.log("  ✅ ai_impact_assessments seeded.");
+      logger.info("  ✅ ai_impact_assessments seeded.");
     } else {
-      console.log(`  ℹ️  ai_impact_assessments already has ${count} record(s), skipping.`);
+      logger.info(`  ℹ️  ai_impact_assessments already has ${count} record(s), skipping.`);
     }
-  } catch (e: any) { console.error("  ❌ ai_impact_assessments:", e.message); }
+  } catch (e: any) { logger.error(`  ❌ ai_impact_assessments: ${e.message}`); }
   
   // -----------------------------------------------------------------------
   // Neural Compliance Network: Cross-Framework Mappings (Batch 2)
   // Schema: source_framework, source_control_id, target_framework, target_control_id, mapping_strength
   // -----------------------------------------------------------------------
   try {
-    console.log("Seeding cross_framework_mappings (Batch 2 & 3)...");
+    logger.info("Seeding cross_framework_mappings (Batch 2 & 3)...");
     await db.execute(sql`
       INSERT INTO cross_framework_mappings (id, source_framework, source_control_id, target_framework, target_control_id, mapping_strength, is_active)
       VALUES 
@@ -225,14 +226,14 @@ async function run() {
         (${uuidv4()}, 'GDPR', 'GDPR-ART-15', 'NDPA', 'NDPA-ART-34', 'strong', true)
       ON CONFLICT DO NOTHING
     `);
-    console.log("  ✅ cross_framework_mappings seeded.");
-  } catch (e: any) { console.error("  ❌ cross_framework_mappings:", e.message); }
+    logger.info("  ✅ cross_framework_mappings seeded.");
+  } catch (e: any) { logger.error(`  ❌ cross_framework_mappings: ${e.message}`); }
 
-  console.log("\n✅ Mandatory Data Seeding Complete.");
+  logger.info("\n✅ Mandatory Data Seeding Complete.");
   process.exit(0);
 }
 
 run().catch((e) => {
-  console.error("Fatal error:", e);
+  logger.error(`Fatal error: ${e.message}`);
   process.exit(1);
 });

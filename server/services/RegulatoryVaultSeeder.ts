@@ -1,5 +1,8 @@
 import { regulatoryRAGService } from "./RegulatoryRAGService";
 import { logger } from "../logger";
+import { db } from "../db";
+import { seedsStatus } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 /**
  * Regulatory Vault Seeder
@@ -8,13 +11,42 @@ import { logger } from "../logger";
  * Ensures the platform has 'Authority' immediately upon deployment.
  */
 class RegulatoryVaultSeeder {
+  private readonly SEED_NAME = "regulatory-vault-sovereign-bridge";
+
   /**
    * Seeds key regulations for the EU-US-Africa Bridge
    */
   public async seedVault() {
-    logger.info("[RegulatoryVaultSeeder] Starting Sovereign Bridge seeding cycle...");
-
+    // 0. Check if already seeded
     try {
+      const existing = await db
+        .select()
+        .from(seedsStatus)
+        .where(eq(seedsStatus.seedName, this.SEED_NAME))
+        .limit(1);
+
+      if (existing.length > 0 && existing[0].status === "completed") {
+        logger.info(`[RegulatoryVaultSeeder] Vault already seeded (${existing[0].completedAt}). Skipping.`);
+        return;
+      }
+
+      logger.info("[RegulatoryVaultSeeder] Starting Sovereign Bridge seeding cycle...");
+
+      // Record start
+      const startTime = Date.now();
+      await db
+        .insert(seedsStatus)
+        .values({
+          seedName: this.SEED_NAME,
+          status: "pending",
+          startedAt: new Date(),
+          batchName: "sovereign-finality-2026"
+        })
+        .onConflictDoUpdate({
+          target: [seedsStatus.seedName],
+          set: { status: "pending", startedAt: new Date() }
+        });
+
       // 1. EU Pillar (MiCA, GDPR)
       await regulatoryRAGService.ingestRegulationFile("EU-MiCA", `
         Article 59 - Authorisation of CASPs
@@ -168,9 +200,32 @@ class RegulatoryVaultSeeder {
         Crypto assets are hereby declared as financial products for the purposes of the FAIS Act, requiring providers to obtain an FSP licence.
       `);
 
+      // Record completion
+      const duration = Date.now() - startTime;
+      await db
+        .update(seedsStatus)
+        .set({
+          status: "completed",
+          completedAt: new Date(),
+          duration: duration
+        })
+        .where(eq(seedsStatus.seedName, this.SEED_NAME));
+
       logger.info("[RegulatoryVaultSeeder] Sovereign Bridge seeding cycle complete.");
     } catch (err) {
       logger.error("[RegulatoryVaultSeeder] Seeding failed", err);
+      // Record failure if possible
+      try {
+        await db
+          .update(seedsStatus)
+          .set({
+            status: "failed",
+            errorMessage: err instanceof Error ? err.message : String(err)
+          })
+          .where(eq(seedsStatus.seedName, this.SEED_NAME));
+      } catch (dbErr) {
+        logger.error("[RegulatoryVaultSeeder] Failed to record failure in seedsStatus", dbErr);
+      }
     }
   }
 }

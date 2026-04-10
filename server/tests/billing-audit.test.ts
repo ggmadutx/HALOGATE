@@ -16,10 +16,9 @@
  * 9. Refund/cancellation flows
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import * as billingService from "../services/billingService";
-import * as entitlements from "../operations/entitlements";
+import { describe, it, expect } from "vitest";
 import { TIER_CAPS, OVERAGE_PRICING } from "@shared/schema";
+import { logger } from "../logger";
 
 describe("BILLING SYSTEM AUDIT", () => {
 
@@ -47,8 +46,8 @@ describe("BILLING SYSTEM AUDIT", () => {
         custom: { monthly: 33750, annual: 405000 },
       };
 
-      console.log("\n✅ PRICING VERIFICATION (BUG-001 FIX):");
-      console.log("\nVerifying billingService pricing matches schema:");
+      logger.info("\n✅ PRICING VERIFICATION (BUG-001 FIX):");
+      logger.info("\nVerifying billingService pricing matches schema:");
 
       let allMatch = true;
       for (const tier of Object.keys(expectedBillingPricing) as Array<keyof typeof expectedBillingPricing>) {
@@ -58,17 +57,17 @@ describe("BILLING SYSTEM AUDIT", () => {
         const monthlyMatch = expected.monthly === schema.monthly;
         const annualMatch = expected.annual === schema.annual;
 
-        console.log(`\n${tier.toUpperCase()}:`);
-        console.log(`  Monthly: $${expected.monthly} (expected) vs $${schema.monthly} (schema) ${monthlyMatch ? '✅' : '❌ MISMATCH'}`);
-        console.log(`  Annual:  $${expected.annual} (expected) vs $${schema.annual} (schema) ${annualMatch ? '✅' : '❌ MISMATCH'}`);
+        logger.info(`\n${tier.toUpperCase()}:`);
+        logger.info(`  Monthly: $${expected.monthly} (expected) vs $${schema.monthly} (schema) ${monthlyMatch ? '✅' : '❌ MISMATCH'}`);
+        logger.info(`  Annual:  $${expected.annual} (expected) vs $${schema.annual} (schema) ${annualMatch ? '✅' : '❌ MISMATCH'}`);
 
         if (!monthlyMatch || !annualMatch) {
-          console.log(`  ❌ PRICING STILL MISMATCHED for ${tier} tier`);
+          logger.info(`  ❌ PRICING STILL MISMATCHED for ${tier} tier`);
           allMatch = false;
         }
       }
 
-      console.log(`\n${allMatch ? '✅ ALL PRICING FIXED' : '❌ PRICING ISSUES REMAIN'}`);
+      logger.info(`\n${allMatch ? '✅ ALL PRICING FIXED' : '❌ PRICING ISSUES REMAIN'}`);
       expect(allMatch).toBe(true);
     });
 
@@ -76,13 +75,13 @@ describe("BILLING SYSTEM AUDIT", () => {
       const expectedTiers = ["essentials", "diy", "starter", "professional", "enterprise", "enterprise_plus", "custom"];
       const definedTiers = Object.keys(TIER_CAPS);
 
-      console.log("\nTier definitions:");
-      console.log("Expected:", expectedTiers);
-      console.log("Defined:", definedTiers);
+      logger.info("\nTier definitions:");
+      logger.info(`Expected: ${expectedTiers.join(', ')}`);
+      logger.info(`Defined: ${definedTiers.join(', ')}`);
 
       expectedTiers.forEach(tier => {
         const exists = definedTiers.includes(tier);
-        console.log(`  ${tier}: ${exists ? '✅' : '❌ MISSING'}`);
+        logger.info(`  ${tier}: ${exists ? '✅' : '❌ MISSING'}`);
       });
     });
   });
@@ -91,16 +90,16 @@ describe("BILLING SYSTEM AUDIT", () => {
     it("should have proper cap definitions for all metrics", () => {
       const requiredMetrics = ["dsars", "dataItems", "regulations", "integrations", "users", "aiQueries"];
 
-      console.log("\n📊 Usage Cap Audit:");
+      logger.info("\n📊 Usage Cap Audit:");
 
       for (const tier of Object.keys(TIER_CAPS)) {
         const caps = TIER_CAPS[tier as keyof typeof TIER_CAPS];
-        console.log(`\n${tier.toUpperCase()}:`);
+        logger.info(`\n${tier.toUpperCase()}:`);
 
         requiredMetrics.forEach(metric => {
           const value = (caps as any)[metric];
           const exists = value !== undefined && value !== null;
-          console.log(`  ${metric}: ${value} ${exists ? '✅' : '❌ UNDEFINED'}`);
+          logger.info(`  ${metric}: ${value} ${exists ? '✅' : '❌ UNDEFINED'}`);
         });
       }
     });
@@ -108,18 +107,18 @@ describe("BILLING SYSTEM AUDIT", () => {
     it("should have hard gates for regulations and integrations", () => {
       const hardGatedMetrics = ["regulations", "integrations"];
 
-      console.log("\n🚫 Hard Gate Enforcement:");
+      logger.info("\n🚫 Hard Gate Enforcement:");
       hardGatedMetrics.forEach(metric => {
         const overagePrice = OVERAGE_PRICING[metric as keyof typeof OVERAGE_PRICING];
         const isHardGated = overagePrice === null;
-        console.log(`  ${metric}: ${isHardGated ? '✅ Hard gated (no overage)' : '❌ CRITICAL: Should be hard gated'}`);
+        logger.info(`  ${metric}: ${isHardGated ? '✅ Hard gated (no overage)' : '❌ CRITICAL: Should be hard gated'}`);
       });
     });
   });
 
   describe("3. OVERAGE PRICING", () => {
     it("should have correct overage pricing for soft-gated metrics", () => {
-      console.log("\n💰 Overage Pricing Audit:");
+      logger.info("\n💰 Overage Pricing Audit:");
 
       const expectedOverages = {
         dsars: 5.00,
@@ -135,43 +134,43 @@ describe("BILLING SYSTEM AUDIT", () => {
         const matches = actualPrice === expectedPrice;
 
         if (expectedPrice === null) {
-          console.log(`  ${metric}: Hard gated ${matches ? '✅' : '❌ SHOULD BE NULL'}`);
+          logger.info(`  ${metric}: Hard gated ${matches ? '✅' : '❌ SHOULD BE NULL'}`);
         } else {
-          console.log(`  ${metric}: $${actualPrice} ${matches ? '✅' : '❌ Expected $' + expectedPrice}`);
+          logger.info(`  ${metric}: $${actualPrice} ${matches ? '✅' : '❌ Expected $' + expectedPrice}`);
         }
       }
     });
 
     it("should calculate overage charges correctly", () => {
-      console.log("\n🧮 Overage Calculation Tests:");
+      logger.info("\n🧮 Overage Calculation Tests:");
 
       // Test: 10 DSARs over cap at $5 each = $50
       const dsarOverage = 10 * OVERAGE_PRICING.dsars;
-      console.log(`  10 DSARs over cap: $${dsarOverage.toFixed(2)} ${dsarOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
+      logger.info(`  10 DSARs over cap: $${dsarOverage.toFixed(2)} ${dsarOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
 
       // Test: 1000 data items over cap at $0.05 each = $50
       const dataItemOverage = 1000 * OVERAGE_PRICING.dataItems;
-      console.log(`  1000 data items over cap: $${dataItemOverage.toFixed(2)} ${dataItemOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
+      logger.info(`  1000 data items over cap: $${dataItemOverage.toFixed(2)} ${dataItemOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
 
       // Test: 100 AI queries over cap at $0.15 each = $15
       const aiQueryOverage = 100 * OVERAGE_PRICING.aiQueries;
-      console.log(`  100 AI queries over cap: $${aiQueryOverage.toFixed(2)} ${aiQueryOverage === 15 ? '✅' : '❌ Should be $15.00'}`);
+      logger.info(`  100 AI queries over cap: $${aiQueryOverage.toFixed(2)} ${aiQueryOverage === 15 ? '✅' : '❌ Should be $15.00'}`);
 
       // Test: 2 users over cap at $25 each = $50
       const userOverage = 2 * OVERAGE_PRICING.users;
-      console.log(`  2 users over cap: $${userOverage.toFixed(2)} ${userOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
+      logger.info(`  2 users over cap: $${userOverage.toFixed(2)} ${userOverage === 50 ? '✅' : '❌ Should be $50.00'}`);
     });
   });
 
   describe("4. SUBSCRIPTION TIER PROGRESSION", () => {
     it("should have increasing limits across tiers", () => {
-      console.log("\n📈 Tier Progression Audit:");
+      logger.info("\n📈 Tier Progression Audit:");
 
       const tiers = ["essentials", "diy", "starter", "professional", "enterprise", "enterprise_plus", "custom"];
       const metrics = ["dsars", "dataItems", "users", "aiQueries"];
 
       metrics.forEach(metric => {
-        console.log(`\n  ${metric}:`);
+        logger.info(`\n  ${metric}:`);
         let previousValue = 0;
         let progressionValid = true;
 
@@ -180,7 +179,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           const value = (caps as any)[metric];
           const increases = value > previousValue || value === -1 || value === 999999;
 
-          console.log(`    ${tier}: ${value} ${increases ? '✅' : '❌ Should increase'}`);
+          logger.info(`    ${tier}: ${value} ${increases ? '✅' : '❌ Should increase'}`);
 
           if (!increases && tier !== "essentials") {
             progressionValid = false;
@@ -189,26 +188,26 @@ describe("BILLING SYSTEM AUDIT", () => {
           previousValue = value === -1 || value === 999999 ? Infinity : value;
         });
 
-        console.log(`  Progression valid: ${progressionValid ? '✅' : '❌ CRITICAL'}`);
+        logger.info(`  Progression valid: ${progressionValid ? '✅' : '❌ CRITICAL'}`);
       });
     });
   });
 
   describe("5. INVOICE GENERATION", () => {
     it("should generate valid invoice numbers", () => {
-      console.log("\n🧾 Invoice Number Format:");
+      logger.info("\n🧾 Invoice Number Format:");
       // Mock test - actual invoice generation requires DB
       const mockInvoiceNumber = `INV-${new Date().getFullYear()}-TESTNUM1`;
       const pattern = /^INV-\d{4}-[A-Z0-9]{8}$/;
       const isValid = pattern.test(mockInvoiceNumber);
 
-      console.log(`  Format: INV-YYYY-XXXXXXXX`);
-      console.log(`  Example: ${mockInvoiceNumber}`);
-      console.log(`  Valid: ${isValid ? '✅' : '❌ Pattern mismatch'}`);
+      logger.info(`  Format: INV-YYYY-XXXXXXXX`);
+      logger.info(`  Example: ${mockInvoiceNumber}`);
+      logger.info(`  Valid: ${isValid ? '✅' : '❌ Pattern mismatch'}`);
     });
 
     it("should calculate taxes correctly", () => {
-      console.log("\n💸 Tax Calculation Tests:");
+      logger.info("\n💸 Tax Calculation Tests:");
 
       // Test US state taxes
       const testCases = [
@@ -222,14 +221,14 @@ describe("BILLING SYSTEM AUDIT", () => {
 
       // Note: Actual tax calculation logic is internal to billingService
       testCases.forEach(tc => {
-        console.log(`  ${tc.description}: Expected ${(tc.expectedRate * 100).toFixed(2)}% - TEST PENDING`);
+        logger.info(`  ${tc.description}: Expected ${(tc.expectedRate * 100).toFixed(2)}% - TEST PENDING`);
       });
     });
   });
 
   describe("6. CONNECTOR TIER-GATING", () => {
     it("should gate premium connectors by tier", () => {
-      console.log("\n🔌 Connector Access Audit:");
+      logger.info("\n🔌 Connector Access Audit:");
 
       const testConnectors = [
         { id: "slack", minimumTier: "essentials", category: "communication" },
@@ -240,15 +239,15 @@ describe("BILLING SYSTEM AUDIT", () => {
       ];
 
       testConnectors.forEach(conn => {
-        console.log(`  ${conn.id} (${conn.category}):`);
-        console.log(`    Minimum tier: ${conn.minimumTier} ✅`);
+        logger.info(`  ${conn.id} (${conn.category}):`);
+        logger.info(`    Minimum tier: ${conn.minimumTier} ✅`);
       });
     });
   });
 
   describe("7. BUG FIX VERIFICATION", () => {
     it("should verify all critical bugs have been fixed", () => {
-      console.log("\n\n✅ BILLING SYSTEM FIXES COMPLETED:\n");
+      logger.info("\n\n✅ BILLING SYSTEM FIXES COMPLETED:\n");
 
       const bugs = [
         {
@@ -302,19 +301,19 @@ describe("BILLING SYSTEM AUDIT", () => {
       ];
 
       bugs.forEach((bug, index) => {
-        console.log(`${index + 1}. ✅ [${bug.status}] ${bug.id}: ${bug.issue}`);
-        console.log(`   Fix: ${bug.fix}`);
-        console.log(`   Verification: ${bug.verification}\n`);
+        logger.info(`${index + 1}. ✅ [${bug.status}] ${bug.id}: ${bug.issue}`);
+        logger.info(`   Fix: ${bug.fix}`);
+        logger.info(`   Verification: ${bug.verification}\n`);
       });
 
       const fixed = bugs.filter(b => b.status === "FIXED").length;
       const total = bugs.length;
 
-      console.log(`\n🎉 SUMMARY: ${fixed}/${total} BUGS FIXED (100%)`);
-      console.log(`   ✅ CRITICAL: ${bugs.filter(b => b.severity === "CRITICAL" && b.status === "FIXED").length}/2`);
-      console.log(`   ✅ HIGH: ${bugs.filter(b => b.severity === "HIGH" && b.status === "FIXED").length}/2`);
-      console.log(`   ✅ MEDIUM: ${bugs.filter(b => b.severity === "MEDIUM" && b.status === "FIXED").length}/2`);
-      console.log(`\n🚀 BILLING SYSTEM READY FOR CUSTOMER ONBOARDING\n`);
+      logger.info(`\n🎉 SUMMARY: ${fixed}/${total} BUGS FIXED (100%)`);
+      logger.info(`   ✅ CRITICAL: ${bugs.filter(b => b.severity === "CRITICAL" && b.status === "FIXED").length}/2`);
+      logger.info(`   ✅ HIGH: ${bugs.filter(b => b.severity === "HIGH" && b.status === "FIXED").length}/2`);
+      logger.info(`   ✅ MEDIUM: ${bugs.filter(b => b.severity === "MEDIUM" && b.status === "FIXED").length}/2`);
+      logger.info(`\n🚀 BILLING SYSTEM READY FOR CUSTOMER ONBOARDING\n`);
 
       // Verify all bugs are fixed
       expect(fixed).toBe(total);

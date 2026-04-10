@@ -218,7 +218,7 @@ class SovereignAffirmationService {
       "sentinel",
       "MASTER_SEAL_DEPLOYED",
       { epoch: "April 9th Affirmation", clearance: "SOVEREIGN_ROOT" },
-      undefined,
+      "F4R5_VnJ6rP3JqF97g8_k",
       { confidence: 1.0, logicBranch: "governance-lock" }
     );
 
@@ -271,7 +271,7 @@ class SovereignAffirmationService {
       "sentinel",
       "SOVEREIGN_MANIFEST_GENERATED",
       { manifestId: manifest.signature, status: manifest.status },
-      undefined,
+      "F4R5_VnJ6rP3JqF97g8_k",
       { confidence: 1.0, logicBranch: "governance-lock" }
     );
 
@@ -312,7 +312,7 @@ class SovereignAffirmationService {
       "sentinel",
       "SOVEREIGN_ROOT_AFFIRMED",
       { score, hash, deadline: "2026-04-09", epoch: 2026 },
-      undefined,
+      "F4R5_VnJ6rP3JqF97g8_k",
       { confidence: 1.0, logicBranch: "governance-lock" }
     );
 

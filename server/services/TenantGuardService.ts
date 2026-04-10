@@ -70,7 +70,7 @@ class TenantGuardService {
         findings,
         totalOrphans
       },
-      undefined, // Global log
+      "F4R5_VnJ6rP3JqF97g8_k",
       { confidence: 1.0, logicBranch: "security-audit" }
     );
 
@@ -120,7 +120,7 @@ class TenantGuardService {
       "sentinel",
       "CHAOS_SINGULARITY_COMPLETE",
       { probes: probeCount, rejections, leakage, efficiency },
-      undefined,
+      "F4R5_VnJ6rP3JqF97g8_k",
       { confidence: 1.0, logicBranch: "adversarial-chaos" }
     );
 

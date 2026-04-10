@@ -36,6 +36,7 @@ const ComplianceCalendarPage = lazy(() => import("@/pages/compliance/ComplianceC
 const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
+const ValidationHub = lazy(() => import("@/pages/compliance/ValidationHub"));
 
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));
@@ -69,6 +70,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/auditor", component: AuditorDashboard, category: "authenticated", requiresAuth: true },
   { path: "/auditor-dashboard", component: AuditorDashboard, category: "authenticated", requiresAuth: true },
   { path: "/auditor-verification", component: lazy(() => import("@/pages/AuditorVerificationPortal")), category: "authenticated", requiresAuth: true },
+  { path: "/compliance/validation-hub", component: ValidationHub, category: "authenticated", requiresAuth: true },
   { path: "/war-room", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/halogate-admin/burn-in" },
 
   // --- 3. THEMATIC CENTERS ---

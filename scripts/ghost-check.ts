@@ -1,5 +1,6 @@
 import { auditorVerificationMiddleware } from "../server/middleware/auditorMiddleware";
 import { Request, Response } from "express";
+import { logger } from "../server/logger";
 
 /**
  * HALOGATE GHOST CHECK
@@ -10,8 +11,8 @@ import { Request, Response } from "express";
  */
 
 async function runGhostCheck() {
-  console.log("👻 Starting HALOGATE Ghost Check...");
-  console.log("====================================\n");
+  logger.info("👻 Starting HALOGATE Ghost Check...");
+  logger.info("====================================\n");
 
   const testCases = [
     {
@@ -65,7 +66,7 @@ async function runGhostCheck() {
   let failed = 0;
 
   for (const tc of testCases) {
-    process.stdout.write(`Testing: ${tc.name}... `);
+    logger.info(`Testing: ${tc.name}... `);
 
     const req = {
       method: tc.method,
@@ -99,30 +100,30 @@ async function runGhostCheck() {
 
     if (resStatus === tc.expectedStatus) {
       if (tc.expectedCode && resJson?.code !== tc.expectedCode) {
-        console.log("❌ FAILED (Wrong error code)");
+        logger.info("❌ FAILED (Wrong error code)");
         failed++;
       } else {
-        console.log("✅ PASSED");
+        logger.info("✅ PASSED");
         passed++;
       }
     } else {
-      console.log(`❌ FAILED (Status ${resStatus}, expected ${tc.expectedStatus})`);
+      logger.info(`❌ FAILED (Status ${resStatus}, expected ${tc.expectedStatus})`);
       failed++;
     }
   }
 
-  console.log("\n====================================");
-  console.log(`Ghost Check Results: ${passed} Passed, ${failed} Failed`);
+  logger.info("\n====================================");
+  logger.info(`Ghost Check Results: ${passed} Passed, ${failed} Failed`);
   
   if (failed > 0) {
-    console.log("🚨 SECURITY ALERT: Verification failed. Fix leaks immediately.");
+    logger.error("🚨 SECURITY ALERT: Verification failed. Fix leaks immediately.");
     process.exit(1);
   } else {
-    console.log("🛡️ SECURITY VERIFIED: Auditor mode is unbypassable.");
+    logger.info("🛡️ SECURITY VERIFIED: Auditor mode is unbypassable.");
   }
 }
 
 runGhostCheck().catch(err => {
-  console.error("Ghost check errored:", err);
+  logger.error(`Ghost check errored: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

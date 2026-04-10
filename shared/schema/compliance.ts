@@ -36,6 +36,7 @@ import { dataProtectionImpactAssessments } from './privacy';
 
 
 // Privacy Lifecycle Orchestrator Enums
+export const justificationStatusEnum = pgEnum("justification_status", ["draft", "accepted", "rejected"]);
 
 
 
@@ -115,6 +116,27 @@ export const auditLogs = pgTable("audit_logs", {
   index("audit_logs_org_created_idx").on(table.orgProfileId, table.createdAt),
 ]);
 
+// Compliance Justifications - Auditor-ready narratives for evidence
+export const complianceJustifications = pgTable("compliance_justifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  evidenceId: varchar("evidence_id").notNull(), // Links to evidenceVault or specific evidence item
+  controlId: varchar("control_id").references(() => complianceControls.id).notNull(),
+  justificationText: text("justification_text").notNull(),
+  score: integer("score").default(0), // 0-100 adequacy score
+  status: justificationStatusEnum("status").default("draft").notNull(),
+  feedbackNotes: text("feedback_notes"),
+  verifiableCitations: jsonb("verifiable_citations"), // Array of { article, regulation, content }
+  reasoningTraceId: varchar("reasoning_trace_id"),    // Link to Griot reasoning trail
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("justification_org_idx").on(table.orgProfileId),
+  evidenceIdIdx: index("justification_evidence_idx").on(table.evidenceId),
+  controlIdIdx: index("justification_control_idx").on(table.controlId),
+  statusIdx: index("justification_status_idx").on(table.status),
+}));
+
 
 export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   id: true,
@@ -122,6 +144,14 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
 });
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
+
+export const insertComplianceJustificationSchema = createInsertSchema(complianceJustifications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type ComplianceJustification = typeof complianceJustifications.$inferSelect;
+export type InsertComplianceJustification = z.infer<typeof insertComplianceJustificationSchema>;
 
 // Security Scan Results - Automated vulnerability scanning
 

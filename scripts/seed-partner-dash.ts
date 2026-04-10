@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../shared/schema";
-import { nanoid } from "nanoid";
+import { logger } from "../server/logger";
 import { addDays, subMonths, startOfMonth } from "date-fns";
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -14,7 +14,7 @@ const client = postgres(DATABASE_URL);
 const db = drizzle(client, { schema });
 
 async function seedPartnerDash() {
-  console.log("🚀 Starting 'The Cockpit' (Partner Portal) data seeding...");
+  logger.info("🚀 Starting 'The Cockpit' (Partner Portal) data seeding...");
 
   try {
     // 1. Create a Reseller User
@@ -30,7 +30,7 @@ async function seedPartnerDash() {
     const userId = partnerUser?.id || (await db.query.users.findFirst({ where: (u, { eq }) => eq(u.email, "alpha@halogate.partners") }))?.id;
 
     if (!userId) {
-      console.error("❌ Failed to create or find partner user.");
+      logger.error("❌ Failed to create or find partner user.");
       return;
     }
 
@@ -55,11 +55,11 @@ async function seedPartnerDash() {
     const partnerId = partner?.id || (await db.query.resellerPartners.findFirst({ where: (p, { eq }) => eq(p.partnerCode, partnerCode) }))?.id;
 
     if (!partnerId) {
-       console.error("❌ Failed to create or find partner profile.");
+       logger.error("❌ Failed to create or find partner profile.");
        return;
     }
 
-    console.log(`✅ Partner Profile: ${partnerCode} (ID: ${partnerId})`);
+    logger.info(`✅ Partner Profile: ${partnerCode} (ID: ${partnerId})`);
 
     // 3. Seed Partner Deals
     const dealData = [
@@ -84,7 +84,7 @@ async function seedPartnerDash() {
         registeredAt: addDays(new Date(), -d.daysAgo),
       });
     }
-    console.log("✅ Seeded 5 tactical partner deals.");
+    logger.info("✅ Seeded 5 tactical partner deals.");
 
     // 4. Seed Commissions
     const commissionData = [
@@ -106,7 +106,7 @@ async function seedPartnerDash() {
         paidAt: addDays(new Date(), -5),
       });
     }
-    console.log("✅ Seeded commissions history.");
+    logger.info("✅ Seeded commissions history.");
 
     // 5. Seed Performance Snapshots (6 Months)
     for (let i = 0; i < 6; i++) {
@@ -123,7 +123,7 @@ async function seedPartnerDash() {
          tier: "platinum",
        });
     }
-    console.log("✅ Generated 6-month performance audit trail.");
+    logger.info("✅ Generated 6-month performance audit trail.");
 
     // 6. Seed Client Health Snapshots
     const clients = [
@@ -134,8 +134,6 @@ async function seedPartnerDash() {
 
     for (const c of clients) {
         // Need to find or create managed clients first to link health
-        // For simplicity in this tactical seed, we'll assume they exist or skip linking
-        // But for high-fidelity seeding, we'll create the managed client entries
         const [managedClient] = await db.insert(schema.resellerManagedClients).values({
             resellerId: partnerId,
             companyName: c.name,
@@ -158,11 +156,11 @@ async function seedPartnerDash() {
             });
         }
     }
-    console.log("✅ Established managed client health telemetry.");
+    logger.info("✅ Established managed client health telemetry.");
 
-    console.log("✨ 'The Cockpit' operationalization data seeded successfully.");
+    logger.info("✨ 'The Cockpit' operationalization data seeded successfully.");
   } catch (error) {
-    console.error("❌ Seed failed:", error);
+    logger.error(`❌ Seed failed: ${error instanceof Error ? error.message : String(error)}`);
   } finally {
     process.exit(0);
   }

@@ -85,6 +85,7 @@ import { forensicLedgerService } from "./services/forensicLedgerService";
 import { neuralBriefingService } from "./services/NeuralBriefingService";
 import { resolutionHistoryService } from "./services/ResolutionHistoryService";
 import { anonymizationSentinelService } from "./services/AnonymizationSentinelService";
+import { griotAuditEvidenceService } from "./services/griotAuditEvidenceService";
 
 // Initialize Sentry first (before creating app)
 if (process.env.LIGHT_MODE !== 'true') {
@@ -282,6 +283,7 @@ app.use((req, res, next) => {
     neuralBriefingService;
     resolutionHistoryService;
     anonymizationSentinelService;
+    griotAuditEvidenceService.initialize();
 
     await registerRoutes(httpServer, app);
 

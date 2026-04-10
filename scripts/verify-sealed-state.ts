@@ -3,31 +3,31 @@ import { logger } from "../server/logger";
 
 async function verifySealedState() {
   const checker = new MandatoryRulesChecker();
-  console.log("Starting Mandatory Rules Compliance Check...");
+  logger.info("Starting Mandatory Rules Compliance Check...");
   const report = await checker.runAllChecks();
   
-  console.log("\n" + "=".repeat(50));
-  console.log("FINAL COMPLIANCE REPORT");
-  console.log("=".repeat(50));
-  console.log(`Overall Compliance: ${report.overallCompliance}%`);
-  console.log(`Passed: ${report.passed}/${report.totalRules}`);
-  console.log(`Failed: ${report.failed}`);
-  console.log(`Warnings: ${report.warnings}`);
-  console.log("=".repeat(50));
+  logger.info("\n" + "=".repeat(50));
+  logger.info("FINAL COMPLIANCE REPORT");
+  logger.info("=".repeat(50));
+  logger.info(`Overall Compliance: ${report.overallCompliance}%`);
+  logger.info(`Passed: ${report.passed}/${report.totalRules}`);
+  logger.info(`Failed: ${report.failed}`);
+  logger.info(`Warnings: ${report.warnings}`);
+  logger.info("=".repeat(50));
 
   if (report.failed > 0) {
-    console.log("\nFAILED CHECKS:");
+    logger.info("\nFAILED CHECKS:");
     report.allChecks.filter(c => c.status === 'fail').forEach(c => {
-      console.log(`- [${c.ruleId}] ${c.ruleName} (${c.severity.toUpperCase()})`);
-      console.log(`  Details: ${c.details}`);
+      logger.info(`- [${c.ruleId}] ${c.ruleName} (${c.severity.toUpperCase()})`);
+      logger.info(`  Details: ${c.details}`);
     });
   }
 
   if (report.warnings > 0) {
-    console.log("\nWARNINGS:");
+    logger.info("\nWARNINGS:");
     report.allChecks.filter(c => c.status === 'warning').forEach(c => {
-      console.log(`- [${c.ruleId}] ${c.ruleName}`);
-      console.log(`  Details: ${c.details}`);
+      logger.info(`- [${c.ruleId}] ${c.ruleName}`);
+      logger.info(`  Details: ${c.details}`);
     });
   }
 
@@ -35,6 +35,6 @@ async function verifySealedState() {
 }
 
 verifySealedState().catch(err => {
-  console.error("Verification failed:", err);
+  logger.error(`Verification failed: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

@@ -2,23 +2,24 @@ import { db } from "../server/db";
 import { users, userPreferences } from "../shared/schema/core";
 import { orgProfiles } from "../shared/schema/enterprise-org";
 import { eq, sql } from "drizzle-orm";
+import { logger } from "../server/logger";
 
 async function seedHandshake() {
-  console.log("🧹 Purging old user data...");
+  logger.info("🧹 Purging old user data...");
   
   // Truncate users and related tables
   await db.execute(sql`TRUNCATE TABLE users RESTART IDENTITY CASCADE`);
   await db.execute(sql`TRUNCATE TABLE user_preferences RESTART IDENTITY CASCADE`);
   await db.execute(sql`TRUNCATE TABLE user_sessions RESTART IDENTITY CASCADE`);
 
-  console.log("🏢 Ensuring organization profile exists...");
+  logger.info("🏢 Ensuring organization profile exists...");
   
   // Ensure we have a default org
   const defaultOrgId = "F4R5_VnJ6rP3JqF97g8_k";
   let [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, defaultOrgId));
   
   if (!org) {
-    console.log("✨ Creating Halogate Inc org...");
+    logger.info("✨ Creating Halogate Inc org...");
     [org] = await db.insert(orgProfiles).values({
       id: defaultOrgId,
       name: "Halogate Inc",
@@ -30,7 +31,7 @@ async function seedHandshake() {
     }).returning();
   }
 
-  console.log("👤 Seeding Primary Admin...");
+  logger.info("👤 Seeding Primary Admin...");
   const [adminUser] = await db.insert(users).values({
     id: "dev-admin-1",
     email: "admin@halogate.io",
@@ -41,7 +42,7 @@ async function seedHandshake() {
     status: "active",
   }).returning();
 
-  console.log("👤 Seeding Test Auditor...");
+  logger.info("👤 Seeding Test Auditor...");
   const [auditorUser] = await db.insert(users).values({
     id: "dev-auditor-1",
     email: "test-auditor@halogate.io",
@@ -52,19 +53,19 @@ async function seedHandshake() {
     status: "active",
   }).returning();
 
-  console.log("🎨 Initializing preferences...");
+  logger.info("🎨 Initializing preferences...");
   await db.insert(userPreferences).values([
     { userId: adminUser.id, theme: "dark" },
     { userId: auditorUser.id, theme: "light" },
   ]);
 
-  console.log("\n✅ Handshake data seeded successfully!");
-  console.log(`Admin User ID: ${adminUser.id} (admin@halogate.io)`);
-  console.log(`Auditor User ID: ${auditorUser.id} (test-auditor@halogate.io)`);
-  console.log(`Organization ID: ${org.id}`);
+  logger.info("\n✅ Handshake data seeded successfully!");
+  logger.info(`Admin User ID: ${adminUser.id} (admin@halogate.io)`);
+  logger.info(`Auditor User ID: ${auditorUser.id} (test-auditor@halogate.io)`);
+  logger.info(`Organization ID: ${org.id}`);
 }
 
 seedHandshake().catch(err => {
-  console.error("❌ Seeding failed:", err);
+  logger.error(`❌ Seeding failed: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

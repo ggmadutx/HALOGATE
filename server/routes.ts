@@ -296,6 +296,7 @@ import whitepaperCommentsRouter from "./routes/whitepaperComments";
 import securityScanRouter from "./routes/securityScan";
 import zkProofRoutes from "./routes/zkProofRoutes";
 import predictiveAgentRoutes from "./routes/predictiveAgentRoutes";
+import complianceJustificationRoutes from "./routes/complianceJustificationRoutes";
 import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
 import { calendarSyncService } from "./services/calendarSyncService";
 import { initializeChainConnector } from "./services/chainConnector";
@@ -1628,6 +1629,7 @@ export async function registerRoutes(
   app.use("/api/admin/forge", burnInRouter);
   app.use("/api/admin/global", reasoningNexusRouter);
   app.use("/api/compliance-enforcement", complianceEnforcementRouter);
+  app.use("/api/compliance-justifications", isAuthenticated, complianceJustificationRoutes);
   registerAdminQuickActionsRoutes(app);
   
   logger.info("[Routes] Registering Public API routes (async)");

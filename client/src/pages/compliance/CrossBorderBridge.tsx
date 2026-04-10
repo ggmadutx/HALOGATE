@@ -69,7 +69,7 @@ export default function CrossBorderBridge() {
   const [activeTab, handleTabChange] = useTabUrl(
     "/cross-border-bridge", "control-mappings", VALID_TABS
   );
-  const { state: bridgeState } = useBridge();
+  const { state: bridgeState, corridorSummary: liveSummary, isLoadingReadiness } = useBridge();
   const [source, setSource] = useState<Region>(() => {
     const urlSource = getUrlParam("source");
     if (isValidRegion(urlSource)) return urlSource;
@@ -84,7 +84,15 @@ export default function CrossBorderBridge() {
   const [filter, setFilter] = useState<"all" | "equivalent" | "overlapping" | "conflicting" | "gap">("all");
   const [reportCopied, setReportCopied] = useState(false);
 
-  const summary = useMemo(() => getCorridorSummary(source, target), [source, target]);
+  const summary = useMemo(() => {
+    const staticSummary = getCorridorSummary(source, target);
+    // Overlay live readiness if the selection matches the active bridge
+    if (liveSummary && bridgeState.sourceCountry?.region === source && bridgeState.targetCountry?.region === target) {
+      return { ...staticSummary, ...liveSummary };
+    }
+    return staticSummary;
+  }, [source, target, liveSummary, bridgeState]);
+
   const mappings = useMemo(() => {
     const all = getCorridorMappings(source, target);
     return filter === "all" ? all : all.filter(m => m.relationship === filter);
@@ -327,6 +335,13 @@ export default function CrossBorderBridge() {
               <Badge variant="outline" className="text-[10px]">
                 Est. {summary.estimatedWeeks} weeks
               </Badge>
+              {(summary as any).readinessScore !== undefined && (
+                <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/30 gap-1.5" data-testid="badge-live-readiness">
+                  <Activity className="h-3 w-3" />
+                  Live Readiness: {(summary as any).readinessScore}% 
+                  <span className="opacity-70 text-[8px] uppercase">({(summary as any).status})</span>
+                </Badge>
+              )}
               {filter !== "all" && (
                 <Badge variant="outline" className="text-[10px] gap-1 cursor-pointer" onClick={() => setFilter("all")}>
                   Filtered: {filter} <XCircle className="h-3 w-3" />
