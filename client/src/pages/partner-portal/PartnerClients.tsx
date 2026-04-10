@@ -204,7 +204,7 @@ export default function PartnerClients() {
 
   if (isError) {
     return (
-      <div className="space-y-6 p-8"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight text-white"> My Clients
+      <div className="space-y-6 p-8"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight text-foreground"> My Clients
       </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card className="bg-popover border-border"> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
   }
 
@@ -232,7 +232,7 @@ export default function PartnerClients() {
               </p>
             </div>
           </div>
-          <Button asChild className="bg-primary hover:bg-primary/90 text-white shadow-sm" data-testid="button-add-client">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-foreground shadow-sm" data-testid="button-add-client">
             <Link href="/partners/submit-client">
               <Users className="h-4 w-4 mr-2" /> Submit New Client
             </Link>
@@ -387,14 +387,14 @@ export default function PartnerClients() {
                           <DropdownMenuContent align="end" className="bg-slate-900/95 border-border text-slate-200 backdrop-blur-xl">
                             <DropdownMenuItem
                               onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
-                              className="focus:bg-white/10 focus:text-white cursor-pointer"
+                              className="focus:bg-muted/40 focus:text-foreground cursor-pointer"
                               data-testid={`menu-view-${client.id}`}
                             >
                               <Eye className="h-4 w-4 mr-2 text-primary" /> View Details
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => navigate("/partners/support")}
-                              className="focus:bg-white/10 focus:text-white cursor-pointer"
+                              className="focus:bg-muted/40 focus:text-foreground cursor-pointer"
                               data-testid={`menu-support-${client.id}`}
                             >
                               <Headphones className="h-4 w-4 mr-2 text-[#FFD700]" /> Support Request
@@ -449,7 +449,7 @@ export default function PartnerClients() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <Badge className={`${daysLeft <= 30 ? "bg-[#FFD700]/20 text-[#FFD700]" : "bg-white/10 text-muted-foreground"} border-none`}>
+                        <Badge className={`${daysLeft <= 30 ? "bg-[#FFD700]/20 text-[#FFD700]" : "bg-muted/40 text-muted-foreground"} border-none`}>
                           {daysLeft} days remaining
                         </Badge>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -475,7 +475,7 @@ export default function PartnerClients() {
           <SheetContent className="w-full sm:max-w-md bg-popover border-border text-foreground backdrop-blur-2xl overflow-y-auto">
             <SheetHeader className="pb-6 border-b border-border">
               <div className="flex items-center justify-between mb-2">
-                <SheetTitle className="text-2xl font-bold text-white">{selectedClient?.companyName}</SheetTitle>
+                <SheetTitle className="text-2xl font-bold text-foreground">{selectedClient?.companyName}</SheetTitle>
                 <ConfidenceBadge lastUpdated={selectedClient?.infrastructure?.lastUpdated} />
               </div>
               <SheetDescription className="text-muted-foreground italic">Client Portfolio Intelligence Summary</SheetDescription>

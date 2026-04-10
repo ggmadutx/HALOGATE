@@ -166,7 +166,7 @@ export default function OrganizationsManagement() {
       {/* Header & Stats Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Organization <span className="text-primary">Ecosystem</span></h1>
+          <h1 className="text-3xl font-black text-foreground tracking-tight">Organization <span className="text-primary">Ecosystem</span></h1>
           <p className="text-muted-foreground mt-1">Holistic multi-tenant management and risk oversight.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -183,18 +183,18 @@ export default function OrganizationsManagement() {
       </div>
 
       {/* Advanced Filter Bar */}
-      <div className="glass-panel p-4 rounded-2xl flex flex-wrap items-center gap-4 border-white/5">
+      <div className="glass-panel p-4 rounded-2xl flex flex-wrap items-center gap-4 border-border/50">
         <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/50" />
           <Input
             placeholder="Search clusters, industries, or identifiers..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white/5 border-white/10 rounded-xl focus-visible:ring-primary/50"
+            className="pl-10 bg-muted/20 border-border rounded-xl focus-visible:ring-primary/50"
           />
         </div>
         <Select value={tierFilter} onValueChange={setTierFilter}>
-          <SelectTrigger className="w-44 bg-white/5 border-white/10 rounded-xl">
+          <SelectTrigger className="w-44 bg-muted/20 border-border rounded-xl">
             <SelectValue placeholder="All Tiers" />
           </SelectTrigger>
           <SelectContent className="glass-panel">
@@ -203,7 +203,7 @@ export default function OrganizationsManagement() {
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40 bg-white/5 border-white/10 rounded-xl">
+          <SelectTrigger className="w-40 bg-muted/20 border-border rounded-xl">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent className="glass-panel">
@@ -212,7 +212,7 @@ export default function OrganizationsManagement() {
             <SelectItem value="onboarding">In Onboarding</SelectItem>
           </SelectContent>
         </Select>
-        <Badge variant="outline" className="ml-auto border-white/10 text-white/40 font-mono tracking-tighter">
+        <Badge variant="outline" className="ml-auto border-border text-muted-foreground/50 font-mono tracking-tighter">
           TOTAL_NODES: {organizations.length}
         </Badge>
       </div>
@@ -220,12 +220,12 @@ export default function OrganizationsManagement() {
       {/* Main Grid View */}
       {isLoading ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-2xl bg-white/5" />)}
+          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-64 w-full rounded-2xl bg-muted/20" />)}
         </div>
       ) : filteredOrgs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center glass-panel rounded-3xl">
-          <Building2 className="h-16 w-16 text-white/10 mb-4" />
-          <h3 className="text-xl font-bold text-white/60">No Tenants Found</h3>
+          <Building2 className="h-16 w-16 text-muted-foreground/20 mb-4" />
+          <h3 className="text-xl font-bold text-muted-foreground">No Tenants Found</h3>
           <p className="text-muted-foreground max-w-sm mt-2">No organizations match your current ecosystem filters.</p>
           <Button variant="ghost" onClick={() => { setSearchQuery(""); setTierFilter("all"); setStatusFilter("all"); }} className="mt-4 text-primary">Reset Filters</Button>
         </div>
@@ -245,7 +245,7 @@ export default function OrganizationsManagement() {
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:text-white">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/50 hover:text-foreground">
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -264,7 +264,7 @@ export default function OrganizationsManagement() {
                           </div>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator className="bg-white/5" />
+                      <DropdownMenuSeparator className="bg-muted/20" />
                       <DropdownMenuItem asChild>
                         <Link href={`/halogate-admin/onboarding?org=${org.id}`}>
                           <div className="flex items-center gap-2 cursor-pointer w-full">
@@ -279,13 +279,13 @@ export default function OrganizationsManagement() {
               <PremiumCardContent className="pt-4 space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Subscription</p>
+                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Subscription</p>
                     <Badge variant="outline" className="capitalize border-primary/20 bg-primary/5 text-primary text-[10px]">
                       {org.subscriptionTier || "Essentials"}
                     </Badge>
                   </div>
                   <div className="space-y-1 text-right">
-                    <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Operational Status</p>
+                    <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">Operational Status</p>
                     <div className="flex items-center justify-end gap-2">
                        <span className={cn("text-[10px] font-bold uppercase tracking-widest", org.onboardingCompleted ? "text-emerald-400" : "text-amber-400")}>
                         {org.onboardingCompleted ? "Synchronized" : "Initializing"}
@@ -295,17 +295,17 @@ export default function OrganizationsManagement() {
                   </div>
                 </div>
 
-                <div className="space-y-3 p-3 rounded-xl bg-black/20 border border-white/5">
+                <div className="space-y-3 p-3 rounded-xl bg-black/20 border border-border/50">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest flex items-center gap-1.5">
                       <ShieldAlert className="h-3 w-3" /> Risk Exposure
                     </span>
-                    <span className="text-xs font-mono font-bold text-white">42%</span>
+                    <span className="text-xs font-mono font-bold text-foreground">42%</span>
                   </div>
                   <GlassyProgress value={42} size="sm" color={42 > 50 ? "hsl(var(--destructive))" : undefined} />
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] text-white/40 font-medium">
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground/50 font-medium">
                   <div className="flex items-center gap-1">
                     <Globe className="h-3 w-3" /> {org.headquarters || "Global/Remote"}
                   </div>
@@ -320,10 +320,10 @@ export default function OrganizationsManagement() {
 
       {/* Create Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="glass-panel border-white/10 max-w-xl text-white">
+        <DialogContent className="glass-panel border-border max-w-xl text-foreground">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black">Provision New <span className="text-primary">Tenant</span></DialogTitle>
-            <DialogDescription className="text-white/60">
+            <DialogDescription className="text-muted-foreground">
               Initialize a new organization cluster. Governance and billing profiles will be generated automatically.
             </DialogDescription>
           </DialogHeader>
@@ -333,26 +333,26 @@ export default function OrganizationsManagement() {
                 <Label className="text-[10px] font-bold uppercase tracking-widest text-primary">Identity</Label>
                 <Input 
                   placeholder="Organization Legal Name" 
-                  className="bg-white/5 border-white/10 rounded-xl h-12 text-lg"
+                  className="bg-muted/20 border-border rounded-xl h-12 text-lg"
                   value={formData.name}
                   onChange={e => setFormData({...formData, name: e.target.value})}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-white/40">Market Sector</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Market Sector</Label>
                   <Select value={formData.industry} onValueChange={v => setFormData({...formData, industry: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 rounded-xl h-12"><SelectValue placeholder="Select" /></SelectTrigger>
-                    <SelectContent className="glass-panel text-white">
+                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectContent className="glass-panel text-foreground">
                       {INDUSTRIES.map(i => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-white/40">Service tier</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Service tier</Label>
                   <Select value={formData.subscriptionTier} onValueChange={v => setFormData({...formData, subscriptionTier: v})}>
-                    <SelectTrigger className="bg-white/5 border-white/10 rounded-xl h-12"><SelectValue placeholder="Essentials" /></SelectTrigger>
-                    <SelectContent className="glass-panel text-white">
+                    <SelectTrigger className="bg-muted/20 border-border rounded-xl h-12"><SelectValue placeholder="Essentials" /></SelectTrigger>
+                    <SelectContent className="glass-panel text-foreground">
                       {SUBSCRIPTION_TIERS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -360,7 +360,7 @@ export default function OrganizationsManagement() {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setCreateDialogOpen(false)} className="text-white/40">Abort</Button>
+              <Button type="button" variant="ghost" onClick={() => setCreateDialogOpen(false)} className="text-muted-foreground/50">Abort</Button>
               <Button type="submit" disabled={createOrgMutation.isPending} className="rounded-xl px-8 font-bold">
                 {createOrgMutation.isPending ? "Provisioning System..." : "Initialize Cluster"}
               </Button>

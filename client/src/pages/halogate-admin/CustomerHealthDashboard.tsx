@@ -104,24 +104,24 @@ export default function CustomerHealthDashboard() {
   return (
     <div className="space-y-8 pb-12 animate-premium-in">
       {/* Neural Hero Section */}
-      <div className="relative rounded-3xl overflow-hidden p-8 border border-white/10 mesh-gradient shadow-2xl">
+      <div className="relative rounded-3xl overflow-hidden p-8 border border-border mesh-gradient shadow-2xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-widest uppercase mb-2">
               <HeartPulse className="h-3 w-3" /> Predictive Vitals Active
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground leading-tight">
               Ecosystem <span className="text-primary">Vitals</span>
             </h1>
-            <p className="text-white/60 max-w-xl text-lg">
+            <p className="text-muted-foreground max-w-xl text-lg">
               Advanced neural forecasting and real-time behavioral health monitoring for the entire Halogate node network.
             </p>
           </div>
 
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Platform Integrity</p>
-              <p className="text-4xl font-black text-white">{healthData?.averageHealth || 0}%</p>
+              <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">Platform Integrity</p>
+              <p className="text-4xl font-black text-foreground">{healthData?.averageHealth || 0}%</p>
               <div className="flex items-center justify-end gap-1.5 mt-1 text-emerald-400 text-xs font-bold">
                 <TrendingUp className="h-3 w-3" /> +2.4%
               </div>
@@ -143,7 +143,7 @@ export default function CustomerHealthDashboard() {
         >
           <div className="grid sm:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <p className="text-sm text-white/70 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 "Systemic analysis indicates a <span className="text-emerald-400 font-bold">12% decrease</span> in anticipated risk vectors for the next 30 days. Onboarding velocity remains high, with 4 critical clusters stabilized."
               </p>
               <div className="flex gap-2">
@@ -173,22 +173,22 @@ export default function CustomerHealthDashboard() {
               <MonitorRow label="Entropy Level" status="Low" />
             </PremiumCardContent>
           </PremiumCard>
-          <Button variant="outline" className="w-full h-12 rounded-2xl glass-panel border-white/10 text-white/60 hover:text-white" onClick={() => refetchHealth()}>
+          <Button variant="outline" className="w-full h-12 rounded-2xl glass-panel border-border text-muted-foreground hover:text-foreground" onClick={() => refetchHealth()}>
             <RefreshCw className={cn("h-4 w-4 mr-2", healthLoading && "animate-spin")} /> Re-Sync Ecosystem
           </Button>
         </div>
       </div>
 
       {/* Main Observability Grid */}
-      <PremiumCard className="overflow-hidden border-white/5 shadow-2xl">
-        <PremiumCardHeader className="flex flex-row items-center justify-between gap-4 border-b border-white/5 bg-white/[0.02]">
+      <PremiumCard className="overflow-hidden border-border/50 shadow-2xl">
+        <PremiumCardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border/50 bg-white/[0.02]">
           <div>
             <PremiumCardTitle>Ecosystem Pulse Registry</PremiumCardTitle>
             <PremiumCardDescription>Deep-dive vital metrics across all tenant clusters.</PremiumCardDescription>
           </div>
           <div className="flex items-center gap-3">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40 bg-white/5 border-white/10 rounded-xl">
+              <SelectTrigger className="w-40 bg-muted/20 border-border rounded-xl">
                 <SelectValue placeholder="All Health" />
               </SelectTrigger>
               <SelectContent className="glass-panel">
@@ -203,32 +203,32 @@ export default function CustomerHealthDashboard() {
         <PremiumCardContent className="p-0">
           {healthLoading ? (
             <div className="p-8 space-y-4">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full bg-white/5 rounded-lg" />)}
+              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full bg-muted/20 rounded-lg" />)}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-white/5">
-                  <TableRow className="border-white/5 hover:bg-transparent">
-                    <TableHead className="font-bold text-white/40 uppercase tracking-widest text-[10px]">Tenant Node</TableHead>
-                    <TableHead className="font-bold text-white/40 uppercase tracking-widest text-[10px]">Neural Posture</TableHead>
-                    <TableHead className="font-bold text-white/40 uppercase tracking-widest text-[10px]">Compliance</TableHead>
-                    <TableHead className="font-bold text-white/40 uppercase tracking-widest text-[10px]">Governance</TableHead>
-                    <TableHead className="font-bold text-white/40 uppercase tracking-widest text-[10px]">Sync State</TableHead>
-                    <TableHead className="text-right font-bold text-white/40 uppercase tracking-widest text-[10px]">Command</TableHead>
+                <TableHeader className="bg-muted/20">
+                  <TableRow className="border-border/50 hover:bg-transparent">
+                    <TableHead className="font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Tenant Node</TableHead>
+                    <TableHead className="font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Neural Posture</TableHead>
+                    <TableHead className="font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Compliance</TableHead>
+                    <TableHead className="font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Governance</TableHead>
+                    <TableHead className="font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Sync State</TableHead>
+                    <TableHead className="text-right font-bold text-muted-foreground/50 uppercase tracking-widest text-[10px]">Command</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredCustomers.map((customer) => (
-                    <TableRow key={customer.orgId} className="border-white/5 hover:bg-white/5 transition-colors group">
+                    <TableRow key={customer.orgId} className="border-border/50 hover:bg-muted/20 transition-colors group">
                       <TableCell className="py-4">
-                        <div className="font-bold text-white">{customer.orgName}</div>
-                        <div className="text-[10px] text-white/30 font-mono">NODE_{customer.orgId.split('-')[0]}</div>
+                        <div className="font-bold text-foreground">{customer.orgName}</div>
+                        <div className="text-[10px] text-muted-foreground/40 font-mono">NODE_{customer.orgId.split('-')[0]}</div>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-3 min-w-[120px]">
                           <GlassyProgress value={customer.overallScore} size="sm" className="flex-1" />
-                          <span className="text-sm font-mono font-bold text-white leading-none">{customer.overallScore}%</span>
+                          <span className="text-sm font-mono font-bold text-foreground leading-none">{customer.overallScore}%</span>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -249,10 +249,10 @@ export default function CustomerHealthDashboard() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-white/20 hover:text-white" onClick={() => setSelectedCustomer(customer)}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-foreground" onClick={() => setSelectedCustomer(customer)}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-white/20 hover:text-primary" onClick={() => recalculateMutation.mutate(customer.orgId)}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary" onClick={() => recalculateMutation.mutate(customer.orgId)}>
                             <RefreshCw className={cn("h-4 w-4", recalculateMutation.isPending && "animate-spin")} />
                           </Button>
                         </div>
@@ -268,17 +268,17 @@ export default function CustomerHealthDashboard() {
 
       {/* Details Dialog */}
       <Dialog open={!!selectedCustomer} onOpenChange={(open) => !open && setSelectedCustomer(null)}>
-        <DialogContent className="glass-panel border-white/10 max-w-2xl text-white">
+        <DialogContent className="glass-panel border-border max-w-2xl text-foreground">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black">Neural Vector <span className="text-primary">Details</span></DialogTitle>
-            <DialogDescription className="text-white/60">Cluster intelligence breakdown for {selectedCustomer?.orgName}</DialogDescription>
+            <DialogDescription className="text-muted-foreground">Cluster intelligence breakdown for {selectedCustomer?.orgName}</DialogDescription>
           </DialogHeader>
           {selectedCustomer && (
             <div className="space-y-8 py-6">
               <div className="space-y-4">
                 <div className="flex justify-between items-end">
                   <div>
-                    <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Vector Integrity</p>
+                    <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-1">Vector Integrity</p>
                     <h3 className="text-4xl font-black">{selectedCustomer.overallScore}%</h3>
                   </div>
                   <div className="text-right">
@@ -315,10 +315,10 @@ function VitalsBadge({ value }: { value: number }) {
 
 function MonitorRow({ label, status }: { label: string; status: string }) {
   return (
-    <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-      <span className="text-xs font-medium text-white/60">{label}</span>
+    <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/50">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-bold text-white uppercase tracking-widest">{status}</span>
+        <span className="text-[10px] font-bold text-foreground uppercase tracking-widest">{status}</span>
         <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
       </div>
     </div>
@@ -327,10 +327,10 @@ function MonitorRow({ label, status }: { label: string; status: string }) {
 
 function DetailStat({ label, value, icon: Icon, color }: any) {
   return (
-    <div className="p-4 rounded-2xl bg-white/5 border border-white/5">
+    <div className="p-4 rounded-2xl bg-muted/20 border border-border/50">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={cn("h-4 w-4", color)} />
-        <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">{label}</span>
+        <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">{label}</span>
       </div>
       <p className="text-2xl font-black">{value}%</p>
       <div className="mt-3">

@@ -25,7 +25,7 @@ export function PulseModule({
   return (
     <div
       className={cn(
-        "relative rounded-lg border border-white/5 bg-white/[0.02] p-1 pr-3 flex items-center gap-2.5 transition-all duration-500",
+        "relative rounded-lg border border-border/50 bg-white/[0.02] p-1 pr-3 flex items-center gap-2.5 transition-all duration-500",
         status === "active" && "animate-heartbeat",
         className
       )}
@@ -44,12 +44,12 @@ export function PulseModule({
       {(showLabel || label) && (
         <div className="flex flex-col">
           {label && (
-            <span className="text-[10px] font-mono uppercase tracking-[0.15em] leading-none text-white/40">
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] leading-none text-muted-foreground/50">
               {label}
             </span>
           )}
           {children && (
-            <div className="text-[11px] font-semibold tracking-tight text-white/90 leading-tight">
+            <div className="text-[11px] font-semibold tracking-tight text-foreground leading-tight">
               {children}
             </div>
           )}

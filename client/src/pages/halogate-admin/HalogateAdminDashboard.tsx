@@ -204,26 +204,26 @@ export default function HalogateAdminDashboard() {
 
   return (
     <div className="space-y-8 pb-12" data-testid="halogate-admin-dashboard">
-      <div className="relative rounded-3xl overflow-hidden p-8 border border-white/10 mesh-gradient animate-premium-in shadow-2xl">
+      <div className="relative rounded-3xl overflow-hidden p-8 border border-border mesh-gradient animate-premium-in shadow-2xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold tracking-widest uppercase mb-2">
               <Shield className="h-3 w-3" /> Systemic Oversight Active
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-4xl font-extrabold tracking-tight text-foreground leading-tight">
               Platform Command <span className="text-primary">Center</span>
             </h1>
-            <p className="text-white/60 max-w-xl text-lg">
+            <p className="text-muted-foreground max-w-xl text-lg">
               SOC 2 Type I audit readiness and cross-border mesh oversight for the Halogate platform.
             </p>
           </div>
 
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest">SOC 2 Readiness</p>
-              <p className="text-3xl font-black text-white">{weightedTscScore}%</p>
+              <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">SOC 2 Readiness</p>
+              <p className="text-3xl font-black text-foreground">{weightedTscScore}%</p>
             </div>
-            <div className="h-16 w-16 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl flex items-center justify-center">
+            <div className="h-16 w-16 rounded-2xl bg-muted/20 border border-border backdrop-blur-xl flex items-center justify-center">
               <Target className={cn(
                 "h-8 w-8",
                 weightedTscScore >= 80 ? "text-emerald-400" : weightedTscScore >= 50 ? "text-amber-400" : "text-rose-400"
@@ -253,7 +253,7 @@ export default function HalogateAdminDashboard() {
         >
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-4">
-              <p className="text-sm text-white/70 leading-relaxed italic">
+              <p className="text-sm text-muted-foreground leading-relaxed italic">
                 "SOC 2 Type I audit targeted for September 2026. Platform maintaining stable compliance trajectory across {BRIDGE_CORRIDORS.length} cross-border corridors. Focus: evidence hardening and trust service criteria coverage."
               </p>
               <div className="flex flex-wrap gap-2">
@@ -311,13 +311,13 @@ export default function HalogateAdminDashboard() {
                   {auditCountdown.daysRemaining}
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-white/70">days remaining</p>
+                  <p className="text-xs font-medium text-muted-foreground">days remaining</p>
                   <p className="text-[10px] text-muted-foreground">
                     Evidence window opens in {auditCountdown.evidenceDaysRemaining} days
                   </p>
                 </div>
               </div>
-              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-muted/40 overflow-hidden">
                 <div
                   className={cn(
                     "h-full rounded-full transition-all",
@@ -396,7 +396,7 @@ export default function HalogateAdminDashboard() {
               <div key={tsc.id} className="space-y-1" data-testid={`tsc-${tsc.id}`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-white/80">{tsc.label}</span>
+                    <span className="text-xs font-medium text-foreground/80">{tsc.label}</span>
                     <span className="text-[10px] text-muted-foreground">({tsc.description})</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -421,7 +421,7 @@ export default function HalogateAdminDashboard() {
                 />
               </div>
             ))}
-            <div className="pt-3 border-t border-white/5 flex items-center justify-between">
+            <div className="pt-3 border-t border-border/50 flex items-center justify-between">
               <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Weighted TSC Score</span>
               <span className={cn(
                 "text-lg font-black",
@@ -453,7 +453,7 @@ export default function HalogateAdminDashboard() {
               <div className="space-y-2">
                 {allBlockers.map((blocker, i) => (
                   <Link key={i} href={blocker.href}>
-                    <div className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-white/10 transition-colors cursor-pointer group" data-testid={`blocker-${i}`}>
+                    <div className="flex items-start gap-3 p-3 rounded-xl bg-muted/20 border border-border/50 hover:bg-muted/40 hover:border-border transition-colors cursor-pointer group" data-testid={`blocker-${i}`}>
                       <div className={cn(
                         "p-1.5 rounded-lg mt-0.5 shrink-0",
                         blocker.severity === "critical" ? "bg-rose-500/20" : "bg-amber-500/20"
@@ -465,7 +465,7 @@ export default function HalogateAdminDashboard() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-white/80 truncate">{blocker.name}</p>
+                        <p className="text-xs font-medium text-foreground/80 truncate">{blocker.name}</p>
                         <p className="text-[10px] text-muted-foreground">{blocker.category}</p>
                       </div>
                       <Badge variant="outline" className={cn(
@@ -474,7 +474,7 @@ export default function HalogateAdminDashboard() {
                       )}>
                         {blocker.severity}
                       </Badge>
-                      <ArrowRight className="h-3.5 w-3.5 text-white/20 group-hover:text-primary shrink-0 mt-1 transition-colors" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-primary shrink-0 mt-1 transition-colors" />
                     </div>
                   </Link>
                 ))}
@@ -517,8 +517,8 @@ export default function HalogateAdminDashboard() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
-              <span className="text-xs text-white/60">Avg. Regulatory Overlap</span>
+            <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/50">
+              <span className="text-xs text-muted-foreground">Avg. Regulatory Overlap</span>
               <span className="text-sm font-bold text-primary">{corridorStats.avgOverlap}%</span>
             </div>
 
@@ -529,7 +529,7 @@ export default function HalogateAdminDashboard() {
                 return (
                   <div key={corridor.id} className="flex items-center gap-2 py-1" data-testid={`admin-corridor-${corridor.id}`}>
                     <div className={cn("h-2 w-2 rounded-full shrink-0", statusColor)} />
-                    <span className="text-[11px] text-white/70 flex-1 truncate">{corridor.label}</span>
+                    <span className="text-[11px] text-muted-foreground flex-1 truncate">{corridor.label}</span>
                     <span className="text-[10px] text-muted-foreground font-mono">{corridor.overlapPercent}%</span>
                   </div>
                 );
@@ -589,7 +589,7 @@ export default function HalogateAdminDashboard() {
                 const isApproaching = daysUntilReview > 0 && daysUntilReview <= 30;
                 return (
                   <Link key={policy.label} href={policy.href}>
-                    <div className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group" data-testid={`governance-${policy.label.substring(0, 20).replace(/\s/g, "-").toLowerCase()}`}>
+                    <div className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-muted/20 transition-colors cursor-pointer group" data-testid={`governance-${policy.label.substring(0, 20).replace(/\s/g, "-").toLowerCase()}`}>
                       {isOverdue || policy.status === "pending_review" ? (
                         <AlertCircle className="h-3.5 w-3.5 text-rose-400 shrink-0" />
                       ) : isApproaching ? (
@@ -598,7 +598,7 @@ export default function HalogateAdminDashboard() {
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-medium text-white/70 group-hover:text-white truncate transition-colors">{policy.label}</p>
+                        <p className="text-[11px] font-medium text-muted-foreground group-hover:text-foreground truncate transition-colors">{policy.label}</p>
                         <p className="text-[9px] text-muted-foreground">
                           {isOverdue || policy.status === "pending_review"
                             ? "Review overdue"
@@ -634,15 +634,15 @@ function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant
         <PremiumCardContent className="p-6">
           <div className="flex justify-between items-start mb-4">
             <div className={cn(
-              "p-2 rounded-xl border bg-white/5",
-              variant === "destructive" ? "border-rose-500/30 text-rose-400" : "border-white/10 text-white/40"
+              "p-2 rounded-xl border bg-muted/20",
+              variant === "destructive" ? "border-rose-500/30 text-rose-400" : "border-border text-muted-foreground/50"
             )}>
               <Icon className="h-5 w-5" />
             </div>
             {isLoading ? (
               <Skeleton className="h-4 w-12" />
             ) : (
-              <Badge variant="outline" className="border-white/10 bg-white/5 text-[10px]">
+              <Badge variant="outline" className="border-border bg-muted/20 text-[10px]">
                 {isCount ? "COUNT" : "READINESS"}
               </Badge>
             )}
@@ -651,11 +651,11 @@ function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant
             {isLoading ? (
               <Skeleton className="h-8 w-24" />
             ) : (
-              <h3 className="text-3xl font-black tracking-tight text-white">
+              <h3 className="text-3xl font-black tracking-tight text-foreground">
                 {isCount ? value : `${Math.round(value)}%`}
               </h3>
             )}
-            <p className="text-xs font-bold text-white/50 uppercase tracking-widest leading-none">{title}</p>
+            <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-widest leading-none">{title}</p>
             <p className="text-[10px] text-muted-foreground mt-1">{subtitle}</p>
           </div>
         </PremiumCardContent>
@@ -667,9 +667,9 @@ function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant
 function QuickActionRow({ label, count, icon: Icon, href }: any) {
   return (
     <Link href={href}>
-      <div className="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+      <div className="flex items-center justify-between p-3 rounded-xl hover:bg-muted/20 transition-colors cursor-pointer group">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-white/5 border border-white/5 group-hover:border-primary/30 group-hover:text-primary transition-all">
+          <div className="p-2 rounded-lg bg-muted/20 border border-border/50 group-hover:border-primary/30 group-hover:text-primary transition-all">
             <Icon className="h-4 w-4" />
           </div>
           <span className="text-sm font-medium">{label}</span>

@@ -300,10 +300,10 @@ Each party shall maintain confidentiality of the other party's proprietary infor
 By signing below, Customer agrees to the terms of this Agreement.`;
 
 const tierColors: Record<string, string> = {
- platinum: "bg-gradient-to-r from-slate-400 to-slate-600 text-white",
- gold: "bg-gradient-to-r from-amber-400 to-amber-600 text-white",
- silver: "bg-gradient-to-r from-gray-300 to-gray-500 text-white",
- bronze: "bg-gradient-to-r from-orange-400 to-orange-600 text-white",
+ platinum: "bg-gradient-to-r from-slate-400 to-slate-600 text-foreground",
+ gold: "bg-gradient-to-r from-amber-400 to-amber-600 text-foreground",
+ silver: "bg-gradient-to-r from-gray-300 to-gray-500 text-foreground",
+ bronze: "bg-gradient-to-r from-orange-400 to-orange-600 text-foreground",
  free: "bg-muted text-muted-foreground"};
 
 const statusColors: Record<string, string> = {
@@ -756,7 +756,7 @@ export default function ClientOnboarding() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="bg-white/5 p-1 rounded-xl border border-white/10 backdrop-blur-sm">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="bg-muted/20 p-1 rounded-xl border border-border backdrop-blur-sm">
               <TabsList className="bg-transparent h-10 gap-1 border-0">
                 <TabsTrigger value="workflow" className="rounded-lg data-[state=active]:bg-primary/20 data-[state=active]:text-primary" data-testid="tab-workflow">
                   <PlayCircle className="w-4 h-4 mr-2" /> Workflow
@@ -780,7 +780,7 @@ export default function ClientOnboarding() {
                     <Plus className="h-4 w-4 mr-2" /> Generate QBR
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                <DialogContent className="max-w-md bg-slate-950/90 border-border backdrop-blur-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-xl font-bold flex items-center gap-2">
                        <FileText className="h-5 w-5 text-primary" /> Generate Quarterly Business Review
@@ -888,7 +888,7 @@ export default function ClientOnboarding() {
                     <Plus className="w-5 h-5" /> New Invitation
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                <DialogContent className="max-w-md bg-slate-950/90 border-border backdrop-blur-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-xl font-bold flex items-center gap-2">
                        <Mail className="h-5 w-5 text-primary" /> Dispatch Invitation
@@ -912,7 +912,7 @@ export default function ClientOnboarding() {
                         <SelectTrigger data-testid="select-invite-role">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-slate-900 border-white/10">
+                        <SelectContent className="bg-slate-900 border-border">
                           <SelectItem value="admin">Tenant Admin</SelectItem>
                           <SelectItem value="manager">Operations Manager</SelectItem>
                           <SelectItem value="viewer">Audit Viewer</SelectItem>
@@ -946,12 +946,12 @@ export default function ClientOnboarding() {
                   <PremiumCard key={invite.id} className="group hover:border-primary/20 transition-all duration-500">
                     <PremiumCardContent className="flex items-center justify-between p-6">
                       <div className="flex items-center gap-6">
-                        <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:border-primary/20 group-hover:bg-primary/5 transition-all">
+                        <div className="w-12 h-12 rounded-2xl bg-muted/20 flex items-center justify-center border border-border group-hover:border-primary/20 group-hover:bg-primary/5 transition-all">
                           <Mail className="w-6 h-6 text-muted-foreground group-hover:text-primary" />
                         </div>
                         <div>
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-lg text-white/90" data-testid={`text-invite-email-${invite.id}`}>
+                            <span className="font-bold text-lg text-foreground" data-testid={`text-invite-email-${invite.id}`}>
                               {invite.email}
                             </span>
                             <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary font-bold">
@@ -962,7 +962,7 @@ export default function ClientOnboarding() {
                             <span className="flex items-center gap-1.5">
                               <Clock className="h-3 w-3" /> EXPIRES {format(new Date(invite.expiresAt), "MMM d, HH:mm")}
                             </span>
-                            <span className="w-1 h-1 rounded-full bg-white/10" />
+                            <span className="w-1 h-1 rounded-full bg-muted/40" />
                             <span className={invite.status === "pending" ? "text-orange-400" : "text-emerald-400"}>
                               {invite.status.toUpperCase()}
                             </span>
@@ -974,7 +974,7 @@ export default function ClientOnboarding() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-9 font-bold bg-white/5 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 border border-white/10 hover:border-red-500/20"
+                            className="h-9 font-bold bg-muted/20 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 border border-border hover:border-red-500/20"
                             onClick={() => deleteInviteMutation.mutate(invite.id)}
                             disabled={deleteInviteMutation.isPending}
                             data-testid={`button-revoke-${invite.id}`}
@@ -1019,7 +1019,7 @@ export default function ClientOnboarding() {
               ) : (qbrs || []).length === 0 ? (
                 <PremiumCard variant="dim" className="p-12 text-center">
                   <FileQuestion className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
-                  <h3 className="text-xl font-bold text-white/50">Zero Intelligence Assets</h3>
+                  <h3 className="text-xl font-bold text-muted-foreground/70">Zero Intelligence Assets</h3>
                   <p className="text-muted-foreground mt-2">Initialize a neural QBR sequence to begin analysis.</p>
                 </PremiumCard>
               ) : (
@@ -1032,7 +1032,7 @@ export default function ClientOnboarding() {
                             <FileText className="h-4 w-4 text-primary" />
                           </div>
                           <div>
-                            <h3 className="font-bold text-white/90 truncate max-w-[200px]" data-testid={`text-qbr-name-${qbr.id}`}>
+                            <h3 className="font-bold text-foreground truncate max-w-[200px]" data-testid={`text-qbr-name-${qbr.id}`}>
                               {qbr.clientName}
                             </h3>
                             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-0.5">
@@ -1056,7 +1056,7 @@ export default function ClientOnboarding() {
                           <Button 
                             variant="outline" 
                             size="icon" 
-                            className="h-9 w-9 bg-white/5 border-white/10 hover:bg-white/10"
+                            className="h-9 w-9 bg-muted/20 border-border hover:bg-muted/40"
                             onClick={() => deleteQBRMutation.mutate(qbr.id)}
                             disabled={deleteQBRMutation.isPending}
                             data-testid={`button-delete-qbr-${qbr.id}`}
@@ -1104,13 +1104,13 @@ export default function ClientOnboarding() {
                    <PremiumCardContent className="p-4 space-y-4">
                       <div className="flex items-center justify-between">
                          <div className="p-2 rounded-lg bg-primary/20 border border-primary/30">
-                            <Star className="h-4 w-4 text-white" />
+                            <Star className="h-4 w-4 text-foreground" />
                          </div>
-                         <Badge className="bg-white/20 text-white border-white/20">Stable</Badge>
+                         <Badge className="bg-white/20 text-foreground border-border">Stable</Badge>
                       </div>
                       <div>
-                         <p className="text-2xl font-black text-white">88</p>
-                         <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-1">Net Promoter Volatility</p>
+                         <p className="text-2xl font-black text-foreground">88</p>
+                         <p className="text-xs font-bold text-muted-foreground/70 uppercase tracking-widest mt-1">Net Promoter Volatility</p>
                       </div>
                    </PremiumCardContent>
                 </PremiumCard>
@@ -1130,9 +1130,9 @@ export default function ClientOnboarding() {
                 </PremiumCard>
              </div>
 
-             <PremiumCard variant="dim" className="p-16 text-center border-dashed border-white/5">
+             <PremiumCard variant="dim" className="p-16 text-center border-dashed border-border/50">
                 <Zap className="h-12 w-12 text-primary/20 mx-auto mb-4 animate-pulse" />
-                <h3 className="text-xl font-bold text-white/30">Sentiment Stream Initializing</h3>
+                <h3 className="text-xl font-bold text-muted-foreground/40">Sentiment Stream Initializing</h3>
                 <p className="text-muted-foreground mt-2 max-w-sm mx-auto font-medium">Neural survey engine is mapping ecosystem sentiment. Deployment protocols pending Phase 4 stabilization.</p>
              </PremiumCard>
           </div>
@@ -1149,7 +1149,7 @@ export default function ClientOnboarding() {
                   <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/20 px-3 py-1 font-bold">
                     {(ticketsQuery.data || []).filter(t => t.status === "open").length} OPEN
                   </Badge>
-                  <Button variant="outline" className="font-bold border-white/10 bg-white/5 hover:bg-white/10" onClick={() => ticketsQuery.refetch()}>
+                  <Button variant="outline" className="font-bold border-border bg-muted/20 hover:bg-muted/40" onClick={() => ticketsQuery.refetch()}>
                     <RefreshCw className="h-4 w-4 mr-2" /> Sync Nodes
                   </Button>
                </div>
@@ -1169,12 +1169,12 @@ export default function ClientOnboarding() {
                     <div className="py-12 text-center text-muted-foreground font-medium">All stability vectors nominal.</div>
                   ) : (
                     (ticketsQuery.data || []).filter(t => t.status !== "resolved").map(ticket => (
-                      <div key={ticket.id} className="p-4 rounded-xl bg-white/5 border border-white/5 group hover:border-primary/20 transition-all">
+                      <div key={ticket.id} className="p-4 rounded-xl bg-muted/20 border border-border/50 group hover:border-primary/20 transition-all">
                         <div className="flex items-start justify-between gap-4">
                           <div className="space-y-1">
-                             <div className="font-bold text-white/90">{ticket.title}</div>
+                             <div className="font-bold text-foreground">{ticket.title}</div>
                              <p className="text-xs text-muted-foreground line-clamp-1">{ticket.description}</p>
-                             <div className="flex items-center gap-3 mt-2 text-[9px] font-bold text-white/30 uppercase tracking-tighter">
+                             <div className="flex items-center gap-3 mt-2 text-[9px] font-bold text-muted-foreground/40 uppercase tracking-tighter">
                                <span className="flex items-center gap-1"><User className="h-2.5 w-2.5" /> {ticket.reporterName || "SYSTEM"}</span>
                                <span>•</span>
                                <span>{formatDistanceToNow(new Date(ticket.createdAt))} ago</span>
@@ -1185,7 +1185,7 @@ export default function ClientOnboarding() {
                               <Button 
                                 size="sm" 
                                 variant="secondary" 
-                                className="h-8 text-xs font-bold bg-white/5 border-white/10 hover:bg-white/10"
+                                className="h-8 text-xs font-bold bg-muted/20 border-border hover:bg-muted/40"
                                 onClick={() => updateTicketMutation.mutate({ id: ticket.id, status: "in_progress" })}
                                 disabled={updateTicketMutation.isPending}
                                 data-testid={`button-start-${ticket.id}`}
@@ -1212,7 +1212,7 @@ export default function ClientOnboarding() {
                </PremiumCardContent>
             </PremiumCard>
             
-            <PremiumCard className="p-2 border-white/5 bg-white/[0.01]">
+            <PremiumCard className="p-2 border-border/50 bg-white/[0.01]">
                <PremiumCardHeader>
                   <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Resolution Log
@@ -1245,8 +1245,8 @@ export default function ClientOnboarding() {
 
         {activeTab === "onboarding" && (
           <div className="flex-1 flex overflow-hidden animate-in fade-in duration-700">
-            <div className="w-96 border-r border-white/5 bg-white/[0.02] backdrop-blur-xl overflow-hidden flex flex-col">
-              <div className="p-6 border-b border-white/5 bg-white/[0.02]">
+            <div className="w-96 border-r border-border/50 bg-white/[0.02] backdrop-blur-xl overflow-hidden flex flex-col">
+              <div className="p-6 border-b border-border/50 bg-white/[0.02]">
                  <div className="flex items-center justify-between mb-4">
                     <h3 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Neural Registry</h3>
                     <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">{onboardings?.length ?? 0} Nodes</Badge>
@@ -1257,7 +1257,7 @@ export default function ClientOnboarding() {
                         <Plus className="w-4 h-4" /> New Provisioning
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-md bg-slate-950/90 border-white/10 backdrop-blur-2xl">
+                    <DialogContent className="max-w-md bg-slate-950/90 border-border backdrop-blur-2xl">
                       <DialogHeader>
                         <DialogTitle className="text-xl font-bold flex items-center gap-2">
                            <Zap className="h-5 w-5 text-primary" /> Initialize Blueprint
@@ -1294,7 +1294,7 @@ export default function ClientOnboarding() {
                               <SelectTrigger data-testid="select-sla-tier">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-slate-900 border-white/10">
+                              <SelectContent className="bg-slate-900 border-border">
                                 <SelectItem value="platinum">Platinum</SelectItem>
                                 <SelectItem value="gold">Gold</SelectItem>
                                 <SelectItem value="silver">Silver</SelectItem>
@@ -1312,7 +1312,7 @@ export default function ClientOnboarding() {
                               <SelectTrigger data-testid="select-region">
                                 <SelectValue />
                               </SelectTrigger>
-                              <SelectContent className="bg-slate-900 border-white/10">
+                              <SelectContent className="bg-slate-900 border-border">
                                 {Object.entries(regions || {}).map(([key, config]: [string, any]) => (
                                   <SelectItem key={key} value={key}>{config.datacenter}</SelectItem>
                                 ))}
@@ -1358,7 +1358,7 @@ export default function ClientOnboarding() {
                             "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden",
                             selectedOnboarding?.id === onboarding.id 
                               ? "bg-primary/10 border-primary shadow-lg shadow-primary/10" 
-                              : "bg-white/5 border-white/10 hover:bg-white/10"
+                              : "bg-muted/20 border-border hover:bg-muted/40"
                           )}
                           onClick={() => {
                             setSelectedOnboarding(onboarding);
@@ -1369,17 +1369,17 @@ export default function ClientOnboarding() {
                         >
                           <div className="flex items-start justify-between gap-3 relative z-10">
                             <div className="min-w-0 flex-1">
-                               <div className="font-bold text-white/90 group-hover:text-primary transition-colors truncate">{onboarding.clientName}</div>
+                               <div className="font-bold text-foreground group-hover:text-primary transition-colors truncate">{onboarding.clientName}</div>
                                <div className="flex items-center gap-2 mt-2">
                                  <Badge className={cn("text-[9px] font-black tracking-tighter h-4", tierColors[onboarding.slaTier])}>
                                    {onboarding.slaTier.toUpperCase()}
                                  </Badge>
-                                 <Badge variant="outline" className={cn("text-[9px] font-bold h-4 bg-white/5 border-white/10", statusColors[onboarding.status])}>
+                                 <Badge variant="outline" className={cn("text-[9px] font-bold h-4 bg-muted/20 border-border", statusColors[onboarding.status])}>
                                    {(onboarding.status || "unknown").replace("_", " ").toUpperCase()}
                                  </Badge>
                                </div>
                             </div>
-                            <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
+                            <div className="p-1.5 rounded-lg bg-muted/20 border border-border">
                               {onboarding.source === "partner" ? <Users className="h-3 w-3 text-accent-glow" /> : <Building2 className="h-3 w-3 text-primary" />}
                             </div>
                           </div>
@@ -1409,7 +1409,7 @@ export default function ClientOnboarding() {
                               <Building2 className="h-6 w-6 text-primary" />
                            </div>
                            <div>
-                              <h2 className="text-3xl font-extrabold tracking-tight text-white/95" data-testid="text-selected-client">
+                              <h2 className="text-3xl font-extrabold tracking-tight text-foreground" data-testid="text-selected-client">
                                 {selectedOnboarding.clientName}
                               </h2>
                               <div className="flex items-center gap-3 mt-1">
@@ -1423,7 +1423,7 @@ export default function ClientOnboarding() {
                            </div>
                         </div>
                         
-                        <div className="flex items-center gap-6 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] bg-white/5 w-fit px-4 py-2 rounded-full border border-white/5">
+                        <div className="flex items-center gap-6 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] bg-muted/20 w-fit px-4 py-2 rounded-full border border-border/50">
                            <span className="flex items-center gap-2">
                              <Globe className="h-3.5 w-3.5 text-primary/60" /> {regions?.[selectedOnboarding.region]?.datacenter || selectedOnboarding.region}
                            </span>
@@ -1438,13 +1438,13 @@ export default function ClientOnboarding() {
                      </div>
 
                       <div className="flex items-center gap-3">
-                        <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => setEsignModalOpen(true)}>
+                        <Button variant="ghost" className="h-10 text-xs font-bold border-border/50 bg-muted/20 hover:bg-muted/40" onClick={() => setEsignModalOpen(true)}>
                           <FileText className="h-4 w-4 mr-2 text-primary" /> E-Sign MSA
                         </Button>
-                        <Button variant="ghost" className="h-10 text-xs font-bold border-white/5 bg-white/5 hover:bg-white/10" onClick={() => downloadScript(selectedOnboarding.id)}>
+                        <Button variant="ghost" className="h-10 text-xs font-bold border-border/50 bg-muted/20 hover:bg-muted/40" onClick={() => downloadScript(selectedOnboarding.id)}>
                           <FileCode className="h-4 w-4 mr-2 text-primary" /> Dev Payload
                         </Button>
-                        <Separator orientation="vertical" className="h-8 mx-2 bg-white/10" />
+                        <Separator orientation="vertical" className="h-8 mx-2 bg-muted/40" />
                         {selectedOnboarding.status === "in_progress" ? (
                           <Button variant="outline" className="h-10 text-xs font-bold border-orange-500/20 text-orange-400 bg-orange-500/5 hover:bg-orange-500/10" onClick={() => updateStatusMutation.mutate({ onboardingId: selectedOnboarding.id, status: "on_hold" })}>
                             <Pause className="h-4 w-4 mr-2" /> Suspension
@@ -1478,20 +1478,20 @@ export default function ClientOnboarding() {
                                       ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
                                       : isInProgress
                                         ? "bg-primary/10 border-primary/20 text-primary"
-                                        : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
+                                        : "bg-muted/20 border-border/50 text-muted-foreground hover:bg-muted/40"
                                 )}
                                 data-testid={`button-phase-${phase.id}`}
                               >
                                 <div className={cn(
                                   "w-6 h-6 rounded-lg flex items-center justify-center",
-                                  isActive ? "bg-white/20" : "bg-white/5"
+                                  isActive ? "bg-white/20" : "bg-muted/20"
                                 )}>
                                   {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isInProgress ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Circle className="w-3.5 h-3.5" />}
                                 </div>
                                 <span className="text-xs font-black tracking-wider uppercase">{phase.shortName}</span>
                                 {isActive && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/30" />}
                               </button>
-                              {idx < (phases?.length || 0) - 1 && <ChevronRight className="w-4 h-4 text-white/10 mx-1" />}
+                              {idx < (phases?.length || 0) - 1 && <ChevronRight className="w-4 h-4 text-muted-foreground/20 mx-1" />}
                             </div>
                           );
                         })}
@@ -1505,11 +1505,11 @@ export default function ClientOnboarding() {
                           <div key={phase.id} className="space-y-6">
                              <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                  <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
+                                  <div className="p-3 bg-muted/20 border border-border rounded-2xl">
                                     <Icon className="h-5 w-5 text-primary" />
                                   </div>
                                   <div className="min-w-0">
-                                    <h3 className="text-lg font-extrabold text-white/90 truncate">{phase.name}</h3>
+                                    <h3 className="text-lg font-extrabold text-foreground truncate">{phase.name}</h3>
                                     <p className="text-xs font-medium text-muted-foreground truncate">{phase.description}</p>
                                   </div>
                                 </div>
@@ -1531,14 +1531,14 @@ export default function ClientOnboarding() {
                                         "p-5 rounded-2xl border transition-all group",
                                         isCompleted 
                                           ? "bg-emerald-500/5 border-emerald-500/20 opacity-80" 
-                                          : "bg-white/5 border-white/5 hover:border-white/10"
+                                          : "bg-muted/20 border-border/50 hover:border-border"
                                       )}
                                     >
                                       <div className="flex items-start gap-4">
                                         <div className="pt-1">
                                            <Checkbox
                                             checked={isCompleted}
-                                            className="border-white/20 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                                            className="border-border data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
                                             onCheckedChange={checked => {
                                               updateTaskMutation.mutate({
                                                 onboardingId: selectedOnboarding.id,
@@ -1554,7 +1554,7 @@ export default function ClientOnboarding() {
                                            <div className="flex items-center gap-3 flex-wrap">
                                               <span className={cn(
                                                 "font-bold text-sm",
-                                                isCompleted ? "line-through text-muted-foreground font-medium" : "text-white/90"
+                                                isCompleted ? "line-through text-muted-foreground font-medium" : "text-foreground"
                                               )}>
                                                 {task.title}
                                               </span>
@@ -1619,35 +1619,35 @@ export default function ClientOnboarding() {
                       <AiSynthesisPanel 
                         title="Oversight Synthesis" 
                         subtitle="Predictive Provisioning Analysis"
-                        className="border-white/10"
+                        className="border-border"
                       >
                         <div className="space-y-6">
                           <div className="space-y-2">
-                             <div className="flex justify-between text-[10px] font-black text-white/50 uppercase tracking-widest">
+                             <div className="flex justify-between text-[10px] font-black text-muted-foreground/70 uppercase tracking-widest">
                                <span>Stability Vector</span>
                                <span>88%</span>
                              </div>
-                             <GlassyProgress value={88} className="h-1 bg-white/5" />
+                             <GlassyProgress value={88} className="h-1 bg-muted/20" />
                           </div>
                           <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
                              <p className="text-[11px] leading-relaxed text-primary/90 font-medium">
-                               Infrastructure nodes for <span className="text-white font-bold">{selectedOnboarding.clientName}</span> are showing nominal latency. Predictive synthesis suggests 99.9% go-live readiness upon completion of Phase 4.
+                               Infrastructure nodes for <span className="text-foreground font-bold">{selectedOnboarding.clientName}</span> are showing nominal latency. Predictive synthesis suggests 99.9% go-live readiness upon completion of Phase 4.
                              </p>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
-                             <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                             <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
                                 <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Risk Buffer</p>
                                 <p className="text-lg font-black text-emerald-400">NOMINAL</p>
                              </div>
-                             <div className="p-3 rounded-xl bg-white/5 border border-white/5">
+                             <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
                                 <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Bottlenecks</p>
-                                <p className="text-lg font-black text-white/90">ZERO</p>
+                                <p className="text-lg font-black text-foreground">ZERO</p>
                              </div>
                           </div>
                         </div>
                       </AiSynthesisPanel>
 
-                      <PremiumCard variant="glass" className="border-white/10">
+                      <PremiumCard variant="glass" className="border-border">
                         <PremiumCardHeader className="pb-4">
                            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                               <ClipboardCheck className="h-3.5 w-3.5" /> High-Density Audit Log
@@ -1655,10 +1655,10 @@ export default function ClientOnboarding() {
                         </PremiumCardHeader>
                         <PremiumCardContent className="space-y-4">
                            {[1, 2, 3].map(i => (
-                             <div key={i} className="flex gap-3 pb-3 border-b border-white/5 last:border-0 last:pb-0">
+                             <div key={i} className="flex gap-3 pb-3 border-b border-border/50 last:border-0 last:pb-0">
                                 <div className="w-1 h-1 rounded-full bg-primary mt-1.5 shrink-0" />
                                 <div>
-                                   <p className="text-[11px] font-bold text-white/80">Capability Node Resolved</p>
+                                   <p className="text-[11px] font-bold text-foreground/80">Capability Node Resolved</p>
                                    <p className="text-[9px] text-muted-foreground mt-0.5">2.4m ago • SEC-OP-SYNC</p>
                                 </div>
                              </div>
@@ -1673,14 +1673,14 @@ export default function ClientOnboarding() {
                    <div className="w-24 h-24 bg-primary/5 rounded-3xl border border-primary/10 flex items-center justify-center mb-8 animate-pulse">
                       <Shield className="h-10 w-10 text-primary/40" />
                    </div>
-                   <h2 className="text-2xl font-black text-white/90 mb-2">Awaiting Selection</h2>
+                   <h2 className="text-2xl font-black text-foreground mb-2">Awaiting Selection</h2>
                    <p className="text-sm font-medium text-muted-foreground max-w-sm">Choose a provisioning node from the registry to initialize Oversight AI predictive analysis.</p>
                 </div>
               )}
             </div>
             
-            <div className="w-96 border-l border-white/5 bg-white/[0.01] backdrop-blur-xl flex flex-col overflow-hidden">
-               <div className="p-6 border-b border-white/5">
+            <div className="w-96 border-l border-border/50 bg-white/[0.01] backdrop-blur-xl flex flex-col overflow-hidden">
+               <div className="p-6 border-b border-border/50">
                   <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Blueprint Integrity</h3>
                </div>
                <ScrollArea className="flex-1">

@@ -171,7 +171,7 @@ function EarningsCalculator() {
           <div className="flex flex-wrap gap-3">
             <Button
               variant="ghost"
-              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-border ${earningsModel === "referral" ? "bg-primary text-white border-transparent" : "text-muted-foreground hover:text-white hover:bg-muted/30"}`}
+              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-border ${earningsModel === "referral" ? "bg-primary text-foreground border-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
               onClick={() => setEarningsModel("referral")}
               data-testid="button-model-referral"
             >
@@ -179,7 +179,7 @@ function EarningsCalculator() {
             </Button>
             <Button
               variant="ghost"
-              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-border ${earningsModel === "reseller" ? "bg-primary text-white border-transparent" : "text-muted-foreground hover:text-white hover:bg-muted/30"}`}
+              className={`h-11 px-6 font-bold uppercase text-[10px] tracking-widest border border-border ${earningsModel === "reseller" ? "bg-primary text-foreground border-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
               onClick={() => setEarningsModel("reseller")}
               data-testid="button-model-reseller"
             >
@@ -202,7 +202,7 @@ function EarningsCalculator() {
                   key={t.name}
                   variant="ghost"
                   size="sm"
-                  className={`px-3 font-bold uppercase text-[10px] tracking-tighter border border-border ${partnerTier === t.name ? "bg-[#FFD700] text-slate-900 border-transparent" : "text-muted-foreground hover:text-white hover:bg-muted/30"}`}
+                  className={`px-3 font-bold uppercase text-[10px] tracking-tighter border border-border ${partnerTier === t.name ? "bg-[#FFD700] text-slate-900 border-transparent" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}
                   onClick={() => setPartnerTier(t.name)}
                   data-testid={`button-tier-${t.name.toLowerCase()}`}
                 >
@@ -214,7 +214,7 @@ function EarningsCalculator() {
 
           <div className="space-y-4">
             <label className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground flex justify-between">
-              Active Clients <span className="text-white font-mono">{totalClients[0]}</span>
+              Active Clients <span className="text-foreground font-mono">{totalClients[0]}</span>
             </label>
             <Slider
               value={totalClients}
@@ -230,7 +230,7 @@ function EarningsCalculator() {
 
           <div className="space-y-4">
             <label className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground flex justify-between">
-              Avg Deal Value <span className="text-white font-mono">{formatCurrency(avgDealValue[0])}/mo</span>
+              Avg Deal Value <span className="text-foreground font-mono">{formatCurrency(avgDealValue[0])}/mo</span>
             </label>
             <Slider
               value={avgDealValue}
@@ -252,7 +252,7 @@ function EarningsCalculator() {
                 <div className="flex items-center gap-2 text-primary text-[10px] uppercase font-bold tracking-widest mb-2">
                   <TrendingUp className="h-4 w-4" /> Monthly Residuals
                 </div>
-                <div className="text-2xl font-bold text-white font-mono" data-testid="text-monthly-residual">
+                <div className="text-2xl font-bold text-foreground font-mono" data-testid="text-monthly-residual">
                   {formatCurrency(monthlyResidualEarnings)}
                 </div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold mt-1 tracking-tighter">
@@ -276,7 +276,7 @@ function EarningsCalculator() {
                 <div className="flex items-center gap-2 text-[#FFD700] text-[10px] uppercase font-bold tracking-widest mb-2">
                   <Gift className="h-4 w-4" /> Bounty Genesis
                 </div>
-                <div className="text-2xl font-bold text-white font-mono" data-testid="text-bounty-per-client">
+                <div className="text-2xl font-bold text-foreground font-mono" data-testid="text-bounty-per-client">
                   {formatCurrency(bountyPerNewClient)}
                 </div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold mt-1 tracking-tighter">
@@ -292,7 +292,7 @@ function EarningsCalculator() {
                 <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase font-bold tracking-widest mb-2">
                   <DollarSign className="h-4 w-4" /> Portfolio Value
                 </div>
-                <div className="text-2xl font-bold text-white font-mono" data-testid="text-list-price">
+                <div className="text-2xl font-bold text-foreground font-mono" data-testid="text-list-price">
                   {formatCurrency(portfolioAnnualRevenue)}
                 </div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold mt-1 tracking-tighter">
@@ -304,7 +304,7 @@ function EarningsCalculator() {
                 <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase font-bold tracking-widest mb-2">
                   <Percent className="h-4 w-4" /> Margin Yield ({tier.discount}%)
                 </div>
-                <div className="text-2xl font-bold text-white font-mono" data-testid="text-partner-cost">
+                <div className="text-2xl font-bold text-foreground font-mono" data-testid="text-partner-cost">
                   {formatCurrency(portfolioAnnualRevenue * (tier.discount / 100))}
                 </div>
                 <div className="text-[10px] text-muted-foreground uppercase font-bold mt-1 tracking-tighter">
@@ -486,7 +486,7 @@ function TimeToProfit() {
     Registered: "bg-slate-500",
     Silver: "bg-slate-400",
     Gold: "bg-[#FFD700] text-slate-900",
-    Platinum: "bg-primary text-white"
+    Platinum: "bg-primary text-foreground"
   };
 
   return (
@@ -515,7 +515,7 @@ function TimeToProfit() {
               </div>
               <div className="flex-1 pb-10">
                 <div className="flex items-center gap-3 flex-wrap mb-2">
-                  <h4 className="font-bold text-white text-lg tracking-tight">{milestone.event}</h4>
+                  <h4 className="font-bold text-foreground text-lg tracking-tight">{milestone.event}</h4>
                   <Badge variant="outline" className="border-border text-muted-foreground text-[10px] uppercase tracking-widest font-bold">MONTH {milestone.month}</Badge>
                   <Badge className={`${tierColors[milestone.tier]} text-[10px] uppercase tracking-widest font-bold border-none`}>
                     {milestone.tier}
@@ -527,11 +527,11 @@ function TimeToProfit() {
                 <div className="flex gap-6 mt-4 flex-wrap">
                   <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-muted/30 border border-border text-[10px] uppercase font-bold tracking-widest">
                     <span className="text-[#FFD700]">Referral:</span>
-                    <span className="text-white font-mono">{milestone.referralEarnings}</span>
+                    <span className="text-foreground font-mono">{milestone.referralEarnings}</span>
                   </div>
                   <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-muted/30 border border-border text-[10px] uppercase font-bold tracking-widest">
                     <span className="text-[#22c55e]">Reseller:</span>
-                    <span className="text-white font-mono">{milestone.resellerEarnings}</span>
+                    <span className="text-foreground font-mono">{milestone.resellerEarnings}</span>
                   </div>
                 </div>
               </div>
@@ -566,7 +566,7 @@ function DealValueBreakdown() {
               key={tier.name}
               variant="ghost"
               size="sm"
-              className={`px-4 font-bold uppercase text-[10px] tracking-widest ${viewTier === tier.name ? "bg-primary text-white" : "text-muted-foreground hover:text-white"}`}
+              className={`px-4 font-bold uppercase text-[10px] tracking-widest ${viewTier === tier.name ? "bg-primary text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               onClick={() => setViewTier(tier.name)}
               data-testid={`button-deal-tier-${tier.name.toLowerCase()}`}
             >
@@ -578,7 +578,7 @@ function DealValueBreakdown() {
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest flex items-center gap-2">
+              <h4 className="font-bold text-foreground uppercase text-[10px] tracking-widest flex items-center gap-2">
                 <Badge variant="outline" className="border-primary/50 text-primary bg-primary/5 font-bold">REFERRAL MODEL</Badge>
               </h4>
               <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">Bounty + Residual</p>
@@ -617,7 +617,7 @@ function DealValueBreakdown() {
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-bold text-white uppercase text-[10px] tracking-widest flex items-center gap-2">
+              <h4 className="font-bold text-foreground uppercase text-[10px] tracking-widest flex items-center gap-2">
                 <Badge variant="outline" className="border-[#22c55e]/50 text-[#22c55e] bg-[#22c55e]/5 font-bold">RESELLER MODEL</Badge>
               </h4>
               <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">Margin Profit</p>
@@ -707,7 +707,7 @@ function QuickWins() {
                 <div className="p-3 rounded-xl bg-muted/30 border border-border text-primary">
                   <win.icon className="h-5 w-5" />
                 </div>
-                <h4 className="font-bold text-white tracking-tight leading-tight">{win.title}</h4>
+                <h4 className="font-bold text-foreground tracking-tight leading-tight">{win.title}</h4>
               </div>
               <p className="text-xs text-muted-foreground font-medium leading-relaxed">{win.desc}</p>
               <Badge
@@ -750,7 +750,7 @@ export default function PartnerProfitability() {
           <Button 
             variant="ghost" 
             onClick={() => setLocation("/partners/portal")}
-            className="text-muted-foreground hover:text-white hover:bg-muted/30 gap-2"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted/30 gap-2"
           >
             <ArrowLeft className="h-4 w-4" /> BACK TO COMMAND CENTER
           </Button>
@@ -763,7 +763,7 @@ export default function PartnerProfitability() {
               <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase tracking-widest font-bold mb-1">
                 <DollarSign className="h-4 w-4 text-[#22c55e]" /> Year 1 Potential
               </div>
-              <div className="text-3xl font-bold text-white tracking-tighter group-hover:scale-110 transition-transform origin-left duration-500">$130K+</div>
+              <div className="text-3xl font-bold text-foreground tracking-tighter group-hover:scale-110 transition-transform origin-left duration-500">$130K+</div>
               <div className="text-[10px] text-muted-foreground uppercase tracking-tighter mt-1 font-bold">8 CLIENTS @ GOLD (30% MARGIN)</div>
             </PremiumCardContent>
           </PremiumCard>
@@ -773,7 +773,7 @@ export default function PartnerProfitability() {
               <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase tracking-widest font-bold mb-1">
                 <Clock className="h-4 w-4 text-primary" /> Time to Silver
               </div>
-              <div className="text-3xl font-bold text-white tracking-tighter">3 Clients</div>
+              <div className="text-3xl font-bold text-foreground tracking-tighter">3 Clients</div>
               <div className="text-[10px] text-muted-foreground uppercase tracking-tighter mt-1 font-bold">UNLOCK 25% DISCOUNT</div>
             </PremiumCardContent>
           </PremiumCard>
@@ -783,7 +783,7 @@ export default function PartnerProfitability() {
               <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase tracking-widest font-bold mb-1">
                 <BarChart3 className="h-4 w-4 text-[#FFD700]" /> Avg Deal Value
               </div>
-              <div className="text-3xl font-bold text-white tracking-tighter">$4,500/mo</div>
+              <div className="text-3xl font-bold text-foreground tracking-tighter">$4,500/mo</div>
               <div className="text-[10px] text-muted-foreground uppercase tracking-tighter mt-1 font-bold">PROFESSIONAL TIER</div>
             </PremiumCardContent>
           </PremiumCard>
@@ -793,7 +793,7 @@ export default function PartnerProfitability() {
               <div className="flex items-center gap-2 text-muted-foreground text-[10px] uppercase tracking-widest font-bold mb-1">
                 <CheckCircle2 className="h-4 w-4 text-primary" /> Break-Even
               </div>
-              <div className="text-3xl font-bold text-white tracking-tighter">1 Client</div>
+              <div className="text-3xl font-bold text-foreground tracking-tighter">1 Client</div>
               <div className="text-[10px] text-muted-foreground uppercase tracking-tighter mt-1 font-bold">PROFITABLE FROM DAY ONE</div>
             </PremiumCardContent>
           </PremiumCard>
@@ -811,7 +811,7 @@ export default function PartnerProfitability() {
               <TabsTrigger 
                 key={tab.v}
                 value={tab.v} 
-                className="data-[state=active]:bg-primary data-[state=active]:text-white text-muted-foreground h-full rounded-lg px-6 font-bold uppercase text-[10px] tracking-widest transition-all"
+                className="data-[state=active]:bg-primary data-[state=active]:text-foreground text-muted-foreground h-full rounded-lg px-6 font-bold uppercase text-[10px] tracking-widest transition-all"
                 data-testid={`tab-${tab.v}`}
               >
                 <tab.i className="h-4 w-4 mr-2" /> {tab.l}
@@ -840,14 +840,14 @@ export default function PartnerProfitability() {
           <PremiumCardContent className="py-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
-                <h3 className="text-2xl font-bold text-white mb-2">Ready to Start Earning?</h3>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Ready to Start Earning?</h3>
                 <p className="text-muted-foreground uppercase text-xs tracking-widest font-bold">Apply now and close your first enterprise mandate.</p>
               </div>
               <div className="flex gap-4">
-                <Button variant="ghost" className="text-foreground/80 hover:text-white hover:bg-muted/30 font-bold uppercase tracking-widest px-8" asChild>
+                <Button variant="ghost" className="text-foreground/80 hover:text-foreground hover:bg-muted/30 font-bold uppercase tracking-widest px-8" asChild>
                   <a href="/partners/portal" data-testid="link-partner-program">Documentation</a>
                 </Button>
-                <Button className="bg-primary hover:bg-primary/80 text-white border-none font-bold uppercase tracking-widest px-8 h-12 shadow-lg shadow-primary/20" asChild data-testid="button-apply-now">
+                <Button className="bg-primary hover:bg-primary/80 text-foreground border-none font-bold uppercase tracking-widest px-8 h-12 shadow-lg shadow-primary/20" asChild data-testid="button-apply-now">
                   <a href="/partners/apply">
                     Apply Now <ArrowRight className="h-4 w-4 ml-2" />
                   </a>

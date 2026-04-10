@@ -388,7 +388,7 @@ export default function PartnerClientHealth() {
                             <span className="text-foreground/80 font-medium">{framework.name}</span>
                             <span className="font-mono text-primary">{framework.score}%</span>
                           </div>
-                          <Progress value={framework.score} className="h-1.5 bg-white/10" />
+                          <Progress value={framework.score} className="h-1.5 bg-muted/40" />
                         </div>
                       ))}
                     </div>
@@ -477,11 +477,11 @@ export default function PartnerClientHealth() {
                     SIGNAL { (currentPage - 1) * itemsPerPage + 1 } - { Math.min(currentPage * itemsPerPage, filteredEvents.length) } OF { filteredEvents.length }
                   </p>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="text-muted-foreground hover:text-white hover:bg-muted/30">
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="text-muted-foreground hover:text-foreground hover:bg-muted/30">
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
                     <span className="text-xs font-mono text-foreground">PAGE {currentPage} / {totalPages}</span>
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="text-muted-foreground hover:text-white hover:bg-muted/30">
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="text-muted-foreground hover:text-foreground hover:bg-muted/30">
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -524,7 +524,7 @@ export default function PartnerClientHealth() {
                   </div>
                   <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}>
                     <DialogTrigger asChild>
-                      <Button className="bg-primary hover:bg-primary/80 text-white border-none h-10 px-6 font-bold shadow-lg shadow-primary/20">
+                      <Button className="bg-primary hover:bg-primary/80 text-foreground border-none h-10 px-6 font-bold shadow-lg shadow-primary/20">
                         GENERATE AUDIT REPORT
                       </Button>
                     </DialogTrigger>
@@ -543,7 +543,7 @@ export default function PartnerClientHealth() {
                                   id={key}
                                   checked={exportSections[key as keyof typeof exportSections]}
                                   onCheckedChange={(checked) => setExportSections((prev) => ({ ...prev, [key]: !!checked }))}
-                                  className="border-white/20 data-[state=checked]:bg-primary"
+                                  className="border-border data-[state=checked]:bg-primary"
                                 />
                                 <Label htmlFor={key} className="text-xs text-foreground/80 font-medium capitalize cursor-pointer">{key}</Label>
                               </div>
@@ -613,7 +613,7 @@ export default function PartnerClientHealth() {
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-slate-200 truncate">{corridor.label}</p>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <div className="h-1 flex-1 max-w-[100px] bg-white/10 rounded-full overflow-hidden">
+                            <div className="h-1 flex-1 max-w-[100px] bg-muted/40 rounded-full overflow-hidden">
                               <div className="h-full bg-primary rounded-full" style={{ width: `${corridor.overlapPercent}%` }} />
                             </div>
                             <span className="text-[10px] text-muted-foreground">{corridor.overlapPercent}% overlap</span>

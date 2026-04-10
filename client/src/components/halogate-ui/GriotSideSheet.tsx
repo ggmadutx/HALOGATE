@@ -28,10 +28,10 @@ export function GriotSideSheet({ open, onClose, children }: GriotSideSheetProps)
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-[420px] bg-[#09090b] border-l border-white/5 z-[101] shadow-2xl flex flex-col"
+            className="fixed right-0 top-0 bottom-0 w-full max-w-[420px] bg-[#09090b] border-l border-border/50 z-[101] shadow-2xl flex flex-col"
           >
             {/* HUD Header */}
-            <div className="p-6 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+            <div className="p-6 border-b border-border/50 flex items-center justify-between bg-white/[0.02]">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 relative">
                   <Bot className="h-5 w-5 text-emerald-500" />
@@ -42,7 +42,7 @@ export function GriotSideSheet({ open, onClose, children }: GriotSideSheetProps)
                   <p className="text-[10px] font-mono text-emerald-500/60 uppercase tracking-[0.2em]">Active Intelligence</p>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full hover:bg-white/5">
+              <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full hover:bg-muted/20">
                 <X className="h-4 w-4 opacity-40 hover:opacity-100 transition-opacity" />
               </Button>
             </div>
@@ -70,24 +70,24 @@ export function GriotSideSheet({ open, onClose, children }: GriotSideSheetProps)
                   </div>
                   
                   <div className="pt-8">
-                     <p className="text-[10px] font-mono text-white/20 uppercase tracking-widest text-center">Awaiting command input...</p>
+                     <p className="text-[10px] font-mono text-muted-foreground/30 uppercase tracking-widest text-center">Awaiting command input...</p>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Tactical Input Area */}
-            <div className="p-6 border-t border-white/5 bg-white/[0.01]">
+            <div className="p-6 border-t border-border/50 bg-white/[0.01]">
               <div className="relative group">
                 <textarea 
                   placeholder="Execute command..."
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-emerald-500/40 transition-all font-mono resize-none min-h-[80px]"
+                  className="w-full bg-white/[0.03] border border-border rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-emerald-500/40 transition-all font-mono resize-none min-h-[80px]"
                 />
                 <button className="absolute bottom-3 right-3 p-1.5 rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 transition-colors">
                   <Send className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mt-4 flex items-center justify-between text-[10px] font-mono text-white/20 uppercase tracking-tighter">
+              <div className="mt-4 flex items-center justify-between text-[10px] font-mono text-muted-foreground/30 uppercase tracking-tighter">
                  <span>Halogate Infrastructure v2.6.0</span>
                  <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-emerald-500/40" />
@@ -104,9 +104,9 @@ export function GriotSideSheet({ open, onClose, children }: GriotSideSheetProps)
 
 function AssistantTool({ icon: Icon, label }: { icon: any, label: string }) {
   return (
-    <button className="flex items-center gap-2.5 p-3 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/10 transition-all group">
-      <Icon className="h-4 w-4 text-white/30 group-hover:text-emerald-500 transition-colors" />
-      <span className="text-[11px] font-medium text-white/50 group-hover:text-white/80">{label}</span>
+    <button className="flex items-center gap-2.5 p-3 rounded-lg border border-border/50 bg-white/[0.02] hover:bg-white/[0.05] hover:border-border transition-all group">
+      <Icon className="h-4 w-4 text-muted-foreground/40 group-hover:text-emerald-500 transition-colors" />
+      <span className="text-[11px] font-medium text-muted-foreground/70 group-hover:text-foreground/80">{label}</span>
     </button>
   )
 }

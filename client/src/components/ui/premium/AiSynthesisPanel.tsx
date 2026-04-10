@@ -15,7 +15,7 @@ const AiSynthesisPanel = React.forwardRef<HTMLDivElement, AiSynthesisPanelProps>
       <div
         ref={ref}
         className={cn(
-          "relative group rounded-2xl border border-white/10 overflow-hidden transition-all duration-500",
+          "relative group rounded-2xl border border-border overflow-hidden transition-all duration-500",
           "bg-slate-950/40 backdrop-blur-3xl shadow-2xl animate-premium-in",
           className
         )}
@@ -31,13 +31,13 @@ const AiSynthesisPanel = React.forwardRef<HTMLDivElement, AiSynthesisPanelProps>
         />
         
         {/* Header Area */}
-        <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/5">
+        <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-border/50 bg-muted/20">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 text-primary animate-pulse">
               {icon || <BrainCircuit className="h-5 w-5" />}
             </div>
             <div>
-              <h4 className="text-sm font-semibold tracking-wide uppercase text-white/90">
+              <h4 className="text-sm font-semibold tracking-wide uppercase text-foreground">
                 {title}
               </h4>
               <div className="flex items-center gap-1.5 mt-0.5">
@@ -73,13 +73,13 @@ interface InsightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const InsightCard = ({ label, value, trend, icon: Icon, className }: InsightCardProps) => (
-  <div className={cn("p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors", className)}>
+  <div className={cn("p-4 rounded-xl bg-muted/20 border border-border/50 hover:border-border transition-colors", className)}>
     <div className="flex items-center justify-between mb-2">
       <span className="text-xs font-medium text-muted-foreground uppercase tracking-tight">{label}</span>
-      {Icon && <Icon className="h-4 w-4 text-white/40" />}
+      {Icon && <Icon className="h-4 w-4 text-muted-foreground/50" />}
     </div>
     <div className="flex items-baseline gap-2">
-      <span className="text-2xl font-bold text-white">{value}</span>
+      <span className="text-2xl font-bold text-foreground">{value}</span>
       {trend && (
         <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", trend.isPositive ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
           {trend.isPositive ? "+" : ""}{trend.value}

@@ -1143,7 +1143,7 @@ function TierProgressionPanel({ currentTier, currentArr, currentClients }: {
  isCurrentTier
  ? "border-primary bg-primary text-primary-foreground"
  : isCompletedTier
- ? "border-green-500 bg-green-500 text-white"
+ ? "border-green-500 bg-green-500 text-foreground"
  : "border-muted-foreground/30 text-muted-foreground/50"
  }`}
  > {isCompletedTier ? (
@@ -1675,7 +1675,7 @@ export default function PartnerPortal() {
                                 </SelectTrigger>
                                 <SelectContent className="glass-atlas border-border text-slate-200">
                                   {partnersList.map((p: ResellerPartner) => (
-                                    <SelectItem key={p.id} value={String(p.id)} data-testid={`select-partner-${p.id}`} className="hover:bg-muted/30 focus:bg-white/10">
+                                    <SelectItem key={p.id} value={String(p.id)} data-testid={`select-partner-${p.id}`} className="hover:bg-muted/30 focus:bg-muted/40">
                                       <div className="flex items-center gap-3">
                                         <Building2 className="h-4 w-4 text-primary" />
                                         <span className="font-medium">{p.companyName}</span>
@@ -1876,21 +1876,21 @@ export default function PartnerPortal() {
           <TabsList className="bg-transparent border-b border-border rounded-none h-auto p-0 w-full justify-start gap-8 px-6 pt-2 pb-0" data-testid="tabs-partner-portal">
             <TabsTrigger 
               value="dashboard" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-dashboard"
             >
               <BarChart3 className="h-4 w-4 mr-2" /> Operations
             </TabsTrigger>
             <TabsTrigger 
               value="adoption" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-adoption-analytics"
             >
               <Activity className="h-4 w-4 mr-2" /> Intelligence
             </TabsTrigger>
             <TabsTrigger 
               value="coach" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-coach-mode"
             >
               <Eye className="h-4 w-4 mr-2" /> Coach Space
@@ -1898,7 +1898,7 @@ export default function PartnerPortal() {
             {partner?.tier === "platinum" && (
               <TabsTrigger 
                 value="branding" 
-                className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+                className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
                 data-testid="tab-branding"
               >
                 <Palette className="h-4 w-4 mr-2" /> Identity
