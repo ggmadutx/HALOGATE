@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   ShieldCheck, 
   CheckCircle2, 
@@ -13,7 +14,9 @@ import {
   FileText,
   TrendingUp,
   BrainCircuit,
-  Scale
+  Scale,
+  Lock,
+  Heart
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -75,14 +78,14 @@ export default function ValidationHub() {
             Validation Hub
           </h1>
           <p className="text-slate-400 mt-2">
-            Independent Auditor Portal: Verify Griot's autonomous compliance defense narratives.
+            Dual-Lens Auditor Portal: Verify Griot's Legal Defense and Ethical CDR reasoning.
           </p>
         </div>
         <div className="flex flex-col items-end gap-3">
           <div className="flex gap-4">
             <Badge variant="outline" className="border-blue-500/30 bg-blue-500/5 text-blue-400 px-3 py-1">
               <BrainCircuit className="h-4 w-4 mr-2" />
-              AI Reasoning: Active
+              Socio-Ethical Reasoning: Active
             </Badge>
             <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/5 text-emerald-400 px-3 py-1">
               <ShieldCheck className="h-4 w-4 mr-2" />
@@ -97,7 +100,7 @@ export default function ValidationHub() {
             disabled={triggerDrillMutation.isPending}
           >
             <TrendingUp className="h-4 w-4 mr-2" />
-            Trigger Strengthening Drill
+            Trigger Hardening Drill
           </Button>
         </div>
       </div>
@@ -113,7 +116,7 @@ export default function ValidationHub() {
         </Card>
         <Card className="bg-slate-900/50 border-slate-800">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-slate-400">Avg Adequacy Score</CardTitle>
+            <CardTitle className="text-sm font-medium text-slate-400">Avg Combined Adequacy</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -138,7 +141,7 @@ export default function ValidationHub() {
       <div className="space-y-6">
         {justifications?.length === 0 && (
           <div className="text-center py-20 border-2 border-dashed border-slate-800 rounded-xl">
-            <p className="text-slate-500 mb-4">No defense narratives identified. Run a strengthening drill to stimulate Griot.</p>
+            <p className="text-slate-500 mb-4">No defense narratives identified. Run a hardening drill to stimulate Griot's dual-lens logic.</p>
             <Button onClick={() => triggerDrillMutation.mutate()}>Start Drill</Button>
           </div>
         )}
@@ -155,41 +158,62 @@ export default function ValidationHub() {
                     </Badge>
                   </div>
                   <CardDescription className="text-slate-500">
-                    Evidence Link: <span className="font-mono text-xs">{just.evidenceId}</span>
+                    Sovereign Trace: <span className="font-mono text-xs">{just.reasoningTraceId}</span>
                   </CardDescription>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500 uppercase font-semibold tracking-wider">Adequacy</span>
-                    <Badge variant={just.score >= 80 ? 'default' : 'destructive'} className={just.score >= 80 ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/30' : ''}>
-                      {just.score}%
-                    </Badge>
+                  <div className="flex items-center gap-4">
+                    <div className="flex flex-col items-end">
+                      <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Legal</span>
+                      <Badge variant="outline" className="border-blue-500/30 text-blue-400">
+                        {just.legalScore}%
+                      </Badge>
+                    </div>
+                    <div className="flex flex-col items-end">
+                      <span className="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">Ethical</span>
+                      <Badge variant="outline" className="border-emerald-500/30 text-emerald-400">
+                        {just.ethicalScore}%
+                      </Badge>
+                    </div>
                   </div>
-                  <Badge variant="secondary" className="bg-slate-800">
-                    {just.status.replace('_', ' ')}
-                  </Badge>
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800/50">
-                <h4 className="flex items-center gap-2 text-sm font-semibold text-blue-400 mb-3">
-                  <FileText className="h-4 w-4" />
-                  Defense Narrative
-                </h4>
-                <p className="text-sm leading-relaxed text-slate-300">
-                  {just.justificationText}
-                </p>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Legal Lens */}
+                <div className="bg-slate-950/50 rounded-lg p-5 border border-blue-500/10 relative">
+                  <div className="absolute top-3 right-3 opacity-20"><Lock className="h-8 w-8 text-blue-400" /></div>
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-blue-400 mb-3 uppercase tracking-wider">
+                    <ShieldCheck className="h-4 w-4" />
+                    Legal Defense Narrative
+                  </h4>
+                  <p className="text-sm leading-relaxed text-slate-300">
+                    {just.justificationText}
+                  </p>
+                </div>
+
+                {/* Ethical Lens */}
+                <div className="bg-slate-950/50 rounded-lg p-5 border border-emerald-500/10 relative">
+                  <div className="absolute top-3 right-3 opacity-20"><Heart className="h-8 w-8 text-emerald-400" /></div>
+                  <h4 className="flex items-center gap-2 text-sm font-semibold text-emerald-400 mb-3 uppercase tracking-wider">
+                    <Heart className="h-4 w-4" />
+                    Ethical CDR Analysis
+                  </h4>
+                  <p className="text-sm leading-relaxed text-slate-300">
+                    {just.ethicalJustificationText || "Analyzing socio-economic impact signals..."}
+                  </p>
+                </div>
               </div>
 
               <div className="bg-slate-950/30 rounded-lg p-4 border border-slate-800/30">
-                <h4 className="flex items-center gap-2 text-sm font-semibold text-purple-400 mb-3">
+                <h4 className="flex items-center gap-2 text-sm font-semibold text-purple-400 mb-2">
                   <TrendingUp className="h-4 w-4" />
-                  Citations & Logic Trace
+                  Reasoning Disclaimers & Grounding
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <p className="text-xs text-slate-500 uppercase">Regulatory Citations</p>
+                    <p className="text-xs text-slate-500 uppercase font-bold">Regulatory Citations</p>
                     <div className="flex flex-wrap gap-2">
                       {just.verifiableCitations?.citations?.map((cit: any, i: number) => (
                         <Badge key={i} variant="outline" className="bg-slate-900 border-slate-800 text-[10px]">
@@ -199,9 +223,9 @@ export default function ValidationHub() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs text-slate-500 uppercase">Griot Reasoning ID</p>
-                    <p className="text-xs text-slate-400 font-mono italic">
-                      {just.reasoningTraceId || "AUTONOMOUS_REASONING_CHAIN_ACTIVE"}
+                    <p className="text-xs text-slate-500 uppercase font-bold text-amber-500/70">Human-in-the-Loop Mandatory</p>
+                    <p className="text-[10px] leading-tight text-slate-500 italic">
+                      This narrative is a cognitive synthesis intended for decision support. Organizations must exert final judgment and verify all legal interpretations with qualified counsel.
                     </p>
                   </div>
                 </div>
@@ -210,9 +234,9 @@ export default function ValidationHub() {
               {just.status === 'draft' && (
                 <div className="pt-6 border-t border-slate-800 space-y-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-400">Auditor Notes (Optional)</label>
+                    <label className="text-sm font-medium text-slate-400">Auditor Affirmation (Optional Notes)</label>
                     <Textarea 
-                      placeholder="Add observations or requests for further clarification..."
+                      placeholder="Add observations on the dual-lens narrative..."
                       className="bg-slate-950 border-slate-800 focus:border-blue-500"
                       value={feedbackNotes[just.id] || ""}
                       onChange={(e) => setFeedbackNotes({ ...feedbackNotes, [just.id]: e.target.value })}
@@ -245,6 +269,7 @@ export default function ValidationHub() {
       </div>
     </div>
   );
+}
     </div>
   );
 }

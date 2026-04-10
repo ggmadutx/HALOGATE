@@ -123,7 +123,10 @@ export const complianceJustifications = pgTable("compliance_justifications", {
   evidenceId: varchar("evidence_id").notNull(), // Links to evidenceVault or specific evidence item
   controlId: varchar("control_id").references(() => complianceControls.id).notNull(),
   justificationText: text("justification_text").notNull(),
-  score: integer("score").default(0), // 0-100 adequacy score
+  ethicalJustificationText: text("ethical_justification_text"), 
+  score: integer("score").default(0), 
+  legalScore: integer("legal_score").default(0),
+  ethicalScore: integer("ethical_score").default(0),
   status: justificationStatusEnum("status").default("draft").notNull(),
   feedbackNotes: text("feedback_notes"),
   verifiableCitations: jsonb("verifiable_citations"), // Array of { article, regulation, content }
