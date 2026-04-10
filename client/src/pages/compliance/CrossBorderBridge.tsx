@@ -433,6 +433,7 @@ export default function CrossBorderBridge() {
         <TabsContent value="audit-package" className="mt-4">
           <AuditorProofEngine />
         </TabsContent>
+      </Tabs>
         </div>
 
         {/* Contextual Griot Sidebar */}
