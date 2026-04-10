@@ -33,25 +33,25 @@ import { BridgePicker } from "@/components/bridge/BridgePicker";
 
 const features = [
   {
+    id: "certification",
+    label: "SOC 2 · ISO 27001 · HIPAA",
+    icon: ShieldCheck,
+    description: `Get SOC 2 Type II, ISO 27001, or HIPAA-ready in weeks — at half the cost of Vanta or Drata. Evidence collection runs automatically. When your auditor arrives, the package is ready. Bitcoin-anchored so no one can dispute it.`,
+    bullets: ["SOC 2 Type II ready in 12–16 weeks", "ISO 27001 + HIPAA on the same evidence trail", "50% lower cost than Vanta or Drata"],
+  },
+  {
     id: "cross-border",
     label: "Cross-Border Mapping",
     icon: Globe,
-    description: `Tell us where you operate and where you're expanding. Halogate maps every applicable framework — NDPA, GDPR, MiCA, DORA, POPIA, Kenya Data Protection — and shows exactly where you stand in each jurisdiction.`,
-    bullets: ["Instant framework mapping by jurisdiction", "Africa → EU coverage in one view", "See gaps the moment you enter a new market"],
-  },
-  {
-    id: "controls",
-    label: "Unified Controls",
-    icon: ClipboardCheck,
-    description: `${PLATFORM_STATS.controls} controls mapped across ${PLATFORM_STATS.frameworks} frameworks. One control satisfies MiCA, DORA, NDPA, and GDPR simultaneously. Your existing compliance work transfers — no starting from scratch.`,
-    bullets: ["One control = multiple regulations", `${PLATFORM_STATS.frameworks} frameworks, one dashboard`, "NDPA + POPIA + GDPR + MiCA — mapped together"],
+    description: `Tell us where you operate and where you're expanding. Halogate maps every applicable framework — NDPA, GDPR, MiCA, DORA, POPIA, FinCEN, state MTLs — and shows exactly where you stand in each jurisdiction.`,
+    bullets: ["Instant framework mapping by jurisdiction", "Africa → EU → US coverage in one view", "See gaps the moment you enter a new market"],
   },
   {
     id: "chain-evidence",
     label: "Auditor-Ready Evidence",
     icon: Network,
-    description: "Every compliance action generates a tamper-evident audit trail anchored to the blockchain. Auditors in Lagos, Frankfurt, or Nairobi get the same verifiable proof.",
-    bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence", "Immutable proof for any regulator, any jurisdiction"],
+    description: "Every compliance action generates a tamper-evident audit trail anchored to the Bitcoin blockchain. SOC 2 auditors, ISO certification bodies, HIPAA reviewers — all get the same verifiable, immutable proof.",
+    bullets: ["Tamper-evident audit trails", "Bitcoin-anchored evidence — mutable evidence is a liability", "Immutable proof for any regulator, any jurisdiction"],
   },
 ];
 
@@ -200,28 +200,28 @@ function ChainEvidenceVisual() {
 
 const personas = [
   {
-    title: "Digital Asset Companies",
-    subtitle: "Navigate MiCA, DORA, and NDPA with one platform",
-    pain: "Crypto-specific regulations mapped across every market you're in",
+    title: "US Fintechs & Crypto Companies",
+    subtitle: "SOC 2 / ISO 27001 / HIPAA at half the Vanta price",
+    pain: "Close enterprise deals. Satisfy security questionnaires. Pay $649/mo, not $3,000.",
     icon: Building2,
   },
   {
-    title: "Cross-Border Fintechs",
-    subtitle: "Expand into the EU without compliance chaos",
-    pain: "NDPA + POPIA + GDPR + MiCA — one dashboard, no duplication",
-    icon: Globe,
+    title: "CISOs & Security Teams",
+    subtitle: "One platform for certification + evidence + monitoring",
+    pain: "SOC 2, ISO 27001, and HIPAA on the same Bitcoin-anchored evidence trail.",
+    icon: ShieldCheck,
   },
   {
-    title: "Compliance Officers",
-    subtitle: "Multi-jurisdiction mapping, finally done right",
-    pain: "One control satisfies five frameworks. Stop doing the same work twice.",
+    title: "Compliance & CCO",
+    subtitle: "Multi-framework mapping, finally done right",
+    pain: "One control satisfies SOC 2, ISO 27001, HIPAA, and MiCA. Stop duplicating effort.",
     icon: Gavel,
   },
   {
-    title: "Legal & Counsel",
-    subtitle: "Audit trails that hold up anywhere",
-    pain: "Bitcoin-anchored evidence. Frankfurt, Lagos, or Nairobi — same proof.",
-    icon: Briefcase,
+    title: "Cross-Border Expansion",
+    subtitle: "Africa → EU → US when you're ready to scale",
+    pain: "Built-in corridor intelligence. 70% of your compliance transfers — see what doesn't.",
+    icon: Globe,
   },
 ];
 
@@ -230,28 +230,28 @@ const stats = PLATFORM_STATS_DISPLAY;
 const howItWorks = [
   {
     step: "01",
-    title: "Tell us where you operate",
-    description: "Select your jurisdictions — Nigeria, Kenya, EU, US, South Africa — and Halogate instantly maps every applicable framework to your business.",
+    title: "Choose your certification target",
+    description: "SOC 2 Type II, ISO 27001, or HIPAA — or all three. Tell us your jurisdictions and Halogate instantly maps every applicable control framework. US-first, globally ready.",
     icon: MapPin,
   },
   {
     step: "02",
-    title: "See what applies",
-    description: `${PLATFORM_STATS.frameworks} frameworks, ${PLATFORM_STATS.jurisdictions} jurisdictions. One control satisfies NDPA, GDPR, MiCA, POPIA, and DORA simultaneously. No duplication.`,
+    title: "See your gaps — automatically",
+    description: `${PLATFORM_STATS.controls} controls monitored continuously. One control satisfies SOC 2, ISO 27001, HIPAA, and cross-border frameworks simultaneously. No duplication, no starting over.`,
     icon: Map,
   },
   {
     step: "03",
-    title: "Close the gaps",
-    description: "Evidence collection runs automatically across your systems. When regulators in Lagos or auditors in Frankfurt ask for proof, you have it.",
+    title: "Generate your auditor package",
+    description: "Evidence collection runs automatically. Bitcoin-anchored so it's tamper-evident and immutable. When your SOC 2 auditor or ISO certification body arrives, the package is ready in minutes.",
     icon: BadgeCheck,
   },
 ];
 
 const trustSignals = [
-  { label: "CSA STAR Level 1", status: "Listed" },
-  { label: "SOC 2 Type II", status: "Architected" },
+  { label: "SOC 2 Type II", status: "Pathway Ready" },
   { label: "ISO 27001", status: "Self-Assessment" },
+  { label: "HIPAA", status: "Architected" },
   { label: "GDPR by Design", status: "Privacy-First" },
 ];
 
@@ -267,7 +267,7 @@ const frameworkSignals: Record<string, { short: string; flag: string }> = {
 };
 
 export default function LandingDatabox() {
-  const [activeFeature, setActiveFeature] = useState("cross-border");
+  const [activeFeature, setActiveFeature] = useState("certification");
   const [heroVisible, setHeroVisible] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setHeroVisible(true), 50);
@@ -275,7 +275,7 @@ export default function LandingDatabox() {
   }, []);
 
   useEffect(() => {
-    document.title = "Halogate | Africa-EU-US Compliance Mesh for Regulated Companies";
+    document.title = "Halogate | SOC 2, ISO 27001 & HIPAA Compliance — Half the Price of Vanta";
 
     const setMetaTag = (property: string, content: string, isProperty = true) => {
       const attr = isProperty ? "property" : "name";
@@ -288,9 +288,9 @@ export default function LandingDatabox() {
       meta.setAttribute("content", content);
     };
 
-    setMetaTag("description", `The Africa-EU-US compliance mesh. ${BRIDGE_CORRIDORS.length} regulatory corridors mapping what transfers, what conflicts, and what's missing across NDPA, GDPR, MiCA, DORA, POPIA, and more.`, false);
-    setMetaTag("og:title", "Halogate | Africa-EU-US Compliance Mesh");
-    setMetaTag("og:description", `${BRIDGE_CORRIDORS.length} regulatory corridors across 3 continents. See exactly which controls transfer between Africa, EU, and US — and close the gaps in weeks, not months.`);
+    setMetaTag("description", "Get SOC 2 Type II, ISO 27001, or HIPAA certified at half the cost of Vanta or Drata. Bitcoin-anchored evidence, automated control monitoring, and built-in cross-border intelligence for Africa, EU, and US.", false);
+    setMetaTag("og:title", "Halogate | SOC 2, ISO 27001 & HIPAA Compliance Platform");
+    setMetaTag("og:description", "SOC 2 Type II, ISO 27001, and HIPAA at half the Vanta price. Bitcoin-anchored evidence no auditor can dispute. Cross-border corridors built in for when you expand globally.");
     setMetaTag("og:type", "website");
     setMetaTag("og:url", "https://halogate.io");
     setMetaTag("og:site_name", "Halogate");
@@ -322,21 +322,20 @@ export default function LandingDatabox() {
           }}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
-            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">THE AFRICA–EU–US COMPLIANCE MESH</span>
+            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">SOC 2 · ISO 27001 · HIPAA · AFRICA–EU–US</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"One Mesh. Three Continents. "}
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Zero Duplication.</span>
+            {"Get certified. "}
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Then go global.</span>
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            A Lagos exchange expanding to Frankfurt. A Nairobi fintech entering New York. A Johannesburg fund bridging to Luxembourg. Halogate maps what transfers, flags what conflicts, and closes what's missing — across {BRIDGE_CORRIDORS.length} corridors, {PLATFORM_STATS.frameworks} frameworks, and {PLATFORM_STATS.jurisdictions} jurisdictions.
+            SOC 2 Type II, ISO 27001, and HIPAA at half the cost of Vanta or Drata — with Bitcoin-anchored evidence no auditor can dispute. When you're ready to expand to the EU or Africa, the cross-border infrastructure is already built in.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
             {[
-              { flag: "🇳🇬", label: "Nigeria", arrow: true },
-              { flag: "🇿🇦", label: "S. Africa", arrow: true },
-              { flag: "🇰🇪", label: "Kenya", arrow: true },
-              { flag: "🇲🇺", label: "Mauritius", arrow: false },
+              { flag: "🇺🇸", label: "US", arrow: true },
+              { flag: "🇬🇧", label: "UK", arrow: true },
+              { flag: "🇪🇺", label: "EU", arrow: false },
             ].map((j, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <span className="text-lg">{j.flag}</span>
@@ -344,10 +343,11 @@ export default function LandingDatabox() {
                 {j.arrow && <ArrowRight className="h-3 w-3 text-teal-500/50 ml-1" />}
               </div>
             ))}
-            <span className="text-xs text-gray-400 mx-1">↔</span>
+            <span className="text-xs text-gray-400 mx-1">→</span>
             {[
-              { flag: "🇪🇺", label: "EU" },
-              { flag: "🇺🇸", label: "US" },
+              { flag: "🇳🇬", label: "Nigeria" },
+              { flag: "🇿🇦", label: "S. Africa" },
+              { flag: "🇰🇪", label: "Kenya" },
             ].map((j, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <span className="text-lg">{j.flag}</span>
@@ -355,7 +355,7 @@ export default function LandingDatabox() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">{BRIDGE_CORRIDORS.length} regulatory corridors mapped. See what transfers and what doesn't.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">SOC 2 · ISO 27001 · HIPAA · FinCEN · MiCA — and {BRIDGE_CORRIDORS.length} cross-border corridors when you expand.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
               size="lg"
@@ -363,7 +363,7 @@ export default function LandingDatabox() {
               data-testid="button-hero-request-demo"
               asChild
             >
-              <Link href="/market/mesh">Map Your Corridors<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              <Link href="/certifications">Start Your SOC 2 Pathway<ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
             <Button
               size="lg"
@@ -483,10 +483,10 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Built For</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Built for companies crossing the Africa–EU divide
+              Built for regulated companies — US-first, globally ready
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              If you're regulated in Nigeria, Kenya, or South Africa and expanding into the EU, Halogate maps the gap — and closes it.
+              Whether you need SOC 2 to close enterprise deals, HIPAA for health data, or cross-border intelligence for global expansion — one platform, one evidence trail.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -560,10 +560,10 @@ export default function LandingDatabox() {
               <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Platform</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Three things that make the Africa–EU crossing work.
+              Certification. Evidence. Cross-border intelligence.
             </h2>
             <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
-              Cross-border mapping, unified controls, and auditor-ready evidence — built specifically for the regulatory gap between African markets and the EU.
+              SOC 2, ISO 27001, and HIPAA on the same Bitcoin-anchored evidence trail — with cross-border corridor intelligence built in for when you expand globally.
             </p>
           </div>
 
@@ -636,8 +636,8 @@ export default function LandingDatabox() {
                   ))}
                 </ul>
                 <div className="mt-2">
+                  {activeFeature === "certification" && <UnifiedControlsVisual />}
                   {activeFeature === "cross-border" && <CrossBorderVisual />}
-                  {activeFeature === "controls" && <UnifiedControlsVisual />}
                   {activeFeature === "chain-evidence" && <ChainEvidenceVisual />}
                 </div>
               </div>

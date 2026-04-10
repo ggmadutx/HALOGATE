@@ -259,6 +259,7 @@ export default function SalesBattlecard() {
  </p> </CardContent> </Card>
 
  <Tabs defaultValue="mesh-story" className="space-y-4"> <TabsList className="flex-wrap"> <TabsTrigger value="mesh-story" data-testid="tab-mesh-story"> Mesh Story
+ </TabsTrigger> <TabsTrigger value="us-market" data-testid="tab-us-market"> US Market
  </TabsTrigger> <TabsTrigger value="casp-market" data-testid="tab-casp-market"> CASP Market
  </TabsTrigger> <TabsTrigger value="corridor-demos" data-testid="tab-corridor-demos"> Corridor Demos
  </TabsTrigger> <TabsTrigger value="differentiators" data-testid="tab-differentiators"> Key Differentiators
@@ -266,6 +267,136 @@ export default function SalesBattlecard() {
  </TabsTrigger> <TabsTrigger value="objections" data-testid="tab-objections"> Objection Handling
  </TabsTrigger> <TabsTrigger value="roi" data-testid="tab-roi"> ROI Calculator
  </TabsTrigger> </TabsList>
+
+ <TabsContent value="us-market" className="space-y-4">
+ <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Target className="h-5 w-5 text-primary" /> Primary ICP: The US Fintech or Crypto Company
+ </CardTitle>
+ <CardDescription>SOC 2 / ISO 27001 / HIPAA certification is the door-opener — cross-border expansion is the long-term upsell</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-4">
+ <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground text-base">
+ "A US fintech or crypto company that can't close enterprise deals without SOC 2 Type II. Today: spreadsheets, a part-time compliance hire, and a $30K consultant quote for a readiness assessment. Halogate replaces all of it for $649/mo — and when they're ready to expand to the EU, the cross-border infrastructure is already built."
+ </blockquote>
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="p-4 rounded-lg border bg-red-500/5 border-red-500/20">
+ <p className="font-semibold text-sm text-red-600 dark:text-red-400 mb-2">Their Status Quo</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• Losing enterprise deals without SOC 2</li>
+ <li>• Manual spreadsheet control tracking</li>
+ <li>• $1,500–3,000/mo for Vanta or Drata</li>
+ <li>• No cross-border plan when they scale</li>
+ <li>• Zero blockchain-anchored evidence</li>
+ </ul>
+ </div>
+ <div className="p-4 rounded-lg border bg-amber-500/5 border-amber-500/20">
+ <p className="font-semibold text-sm text-amber-600 dark:text-amber-400 mb-2">Their Urgent Problem</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• Enterprise customer security questionnaires</li>
+ <li>• FinCEN MSB registration + state MTLs</li>
+ <li>• SEC/CFTC classification uncertainty</li>
+ <li>• FATF Travel Rule if they're a VASP</li>
+ <li>• HIPAA if any health data is processed</li>
+ </ul>
+ </div>
+ <div className="p-4 rounded-lg border bg-green-500/5 border-green-500/20">
+ <p className="font-semibold text-sm text-green-600 dark:text-green-400 mb-2">What Halogate Provides</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• SOC 2 / ISO 27001 / HIPAA readiness path</li>
+ <li>• 50-state MTL tracker, auto-seeded</li>
+ <li>• Bitcoin-anchored, auditor-ready evidence</li>
+ <li>• SEC/CFTC self-assessment (Howey analysis)</li>
+ <li>• Cross-border corridors when they expand</li>
+ </ul>
+ </div>
+ </div>
+ </CardContent>
+ </Card>
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <TrendingUp className="h-5 w-5 text-green-500" /> Halogate vs Vanta / Drata — The US Pitch
+ </CardTitle>
+ <CardDescription>Why US companies choose Halogate over the established incumbents</CardDescription>
+ </CardHeader>
+ <CardContent>
+ <Table>
+ <TableHeader>
+ <TableRow>
+ <TableHead>Dimension</TableHead>
+ <TableHead>Vanta / Drata</TableHead>
+ <TableHead>Halogate</TableHead>
+ </TableRow>
+ </TableHeader>
+ <TableBody>
+ {[
+ { dim: "Price", them: "$1,500–3,000/mo (+ onboarding fees)", us: "$649/mo, no setup fee" },
+ { dim: "Evidence Integrity", them: "Mutable — can be edited post-collection", us: "Bitcoin-anchored, tamper-evident, immutable" },
+ { dim: "Cross-Border", them: "US/EU only — no Africa corridor intelligence", us: "11 corridors: Africa → EU → US, pre-mapped" },
+ { dim: "Crypto / Digital Asset", them: "Generic IT security controls", us: "FinCEN, FATF Travel Rule, SEC/CFTC, MTL tracker built-in" },
+ { dim: "SOC 2 Pathway", them: "Automated control monitoring", us: "Automated monitoring + blockchain proof + gap remediation" },
+ { dim: "ISO 27001", them: "Supported", us: "Supported + Africa-EU corridor alignment included" },
+ { dim: "HIPAA", them: "Supported", us: "Supported + encryption-at-rest audit evidence" },
+ ].map((row, i) => (
+ <TableRow key={i}>
+ <TableCell className="font-medium">{row.dim}</TableCell>
+ <TableCell className="text-muted-foreground"><div className="flex items-center gap-2"><XCircle className="h-4 w-4 text-red-500 shrink-0" />{row.them}</div></TableCell>
+ <TableCell><div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" /><span className="font-medium">{row.us}</span></div></TableCell>
+ </TableRow>
+ ))}
+ </TableBody>
+ </Table>
+ </CardContent>
+ </Card>
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <AlertTriangle className="h-5 w-5 text-red-500" /> US Prospect Objection Handlers
+ </CardTitle>
+ </CardHeader>
+ <CardContent className="space-y-4">
+ {[
+ { objection: '"We already looked at Vanta — it does what we need."', response: "Vanta automates control monitoring. Halogate does that and anchors every piece of evidence to the Bitcoin blockchain — it's mathematically impossible to alter retroactively. When your SOC 2 auditor asks about evidence integrity, show them the blockchain proof. Also: we're 50–70% cheaper, and when you expand to the EU or Africa, the cross-border infrastructure is already built into your subscription." },
+ { objection: '"Our enterprise customer just needs SOC 2 — that\'s it."', response: "SOC 2 is the door opener. It's also the first of three certifications most growing companies need in 24 months: SOC 2, then ISO 27001 when they get European customers, then HIPAA if they touch health data. Halogate is the only platform where all three run on the same evidence trail — so you're not starting over for each certification." },
+ { objection: '"We\'re a crypto company — does compliance really apply to us?"', response: "Yes, and the window to prepare is shorter than most founders think. FinCEN MSB registration applies to any US VASP transmitting value. State MTLs are required in most states for digital asset businesses. SEC/CFTC is actively pursuing enforcement. FATF Travel Rule applies if you process crypto transfers over $3,000. And if you ever want to serve EU customers, MiCA authorization is now mandatory. Halogate maps all of it." },
+ { objection: '"Can\'t we just hire a consultant for our SOC 2?"', response: "A consultant tells you what to fix. They don't collect the evidence, monitor your controls daily, or generate the auditor package. After the engagement ends, you're back to spreadsheets. Halogate is the compliance program that runs continuously — evidence collects automatically, controls are monitored in real-time, and when your auditor arrives, the package is ready." },
+ ].map((handler, index) => (
+ <div key={index} className="group rounded-lg border p-4 space-y-2">
+ <div className="flex items-start gap-3">
+ <div className="p-2 rounded-md bg-red-500/10 shrink-0"><AlertTriangle className="h-4 w-4 text-red-500" /></div>
+ <p className="text-sm font-medium text-red-600 dark:text-red-400">{handler.objection}</p>
+ </div>
+ <div className="flex items-start gap-3 pl-2">
+ <div className="p-2 rounded-md bg-green-500/10 shrink-0"><CheckCircle2 className="h-4 w-4 text-green-500" /></div>
+ <div className="flex-1">
+ <p className="text-sm text-muted-foreground">{handler.response}</p>
+ <Button variant="ghost" size="sm" className="mt-2 h-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => copyToClipboard(handler.response)}>
+ <Copy className="h-3 w-3 mr-1" /> Copy
+ </Button>
+ </div>
+ </div>
+ </div>
+ ))}
+ </CardContent>
+ </Card>
+ <Card className="border-green-500/30 bg-green-500/5">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <TrendingUp className="h-5 w-5 text-green-500" /> The US Closing Question
+ </CardTitle>
+ </CardHeader>
+ <CardContent>
+ <blockquote className="border-l-4 border-green-500 pl-4 italic text-muted-foreground">
+ "Ask your prospect: 'The next time a Fortune 500 procurement team asks for your SOC 2 evidence package — how long does it take you to generate it right now?' If they say 'days' or 'we'd need to pull it together,' you've found the gap. Halogate generates that package in minutes, with Bitcoin-anchored proof no auditor can challenge."
+ </blockquote>
+ <Button variant="outline" size="sm" className="mt-4" onClick={() => copyToClipboard("Ask your prospect: 'The next time a Fortune 500 procurement team asks for your SOC 2 evidence package — how long does it take you to generate it right now?' If they say days or we need to pull it together, you have found the gap. Halogate generates that package in minutes, with Bitcoin-anchored proof no auditor can challenge.")}>
+ <Copy className="h-4 w-4 mr-2" /> Copy US Closing Move
+ </Button>
+ </CardContent>
+ </Card>
+ </TabsContent>
 
  <TabsContent value="mesh-story" className="space-y-4">
  <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
