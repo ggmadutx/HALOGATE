@@ -113,10 +113,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
       { id: "gap-analyzer", title: "Gap Analyzer", href: "/audit/manager", icon: BarChart3 },
       { id: "auditor-portal", title: "Auditor Verification", href: "/auditor-verification", icon: ShieldCheck },
-      { id: "isolation-control", title: "Isolation Control", href: "/sovereign/isolation", icon: Lock },
-      { id: "sovereignty-pulse", title: "Sovereignty Pulse", href: "/system", icon: Zap },
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
-      { id: "trust-center", title: "Transparency Hub", href: "/ai-verification-hub", icon: BadgeCheck },
     ],
   },
 ];

@@ -53,7 +53,6 @@ import {
  Collapsible,
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
-import AIRecommendationsWidget from "@/components/ai/AIRecommendationsWidget";
 import { BridgePicker } from "@/components/bridge/BridgePicker";
 import { GriotOnboardingModal } from "@/components/dashboard/GriotOnboardingModal";
 import { IntegrityGapBanner } from "@/components/dashboard/IntegrityGapBanner";
@@ -754,22 +753,6 @@ function AutomatedFeedCard() {
   );
 }
 
-function AIInsightsSummary() {
-  return (
-    <Card data-testid="card-ai-insights">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary" />
-          AI Insights
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <AIRecommendationsWidget />
-      </CardContent>
-    </Card>
-  );
-}
-
 function MicaDeadlineBanner() {
   const micaDeadline = new Date("2026-07-01T00:00:00Z");
   const now = new Date();
@@ -1185,7 +1168,6 @@ export default function Dashboard() {
         <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-actions">
           <div className="lg:col-span-3 space-y-6">
             <SmartRecommendations />
-            <AIInsightsSummary />
           </div>
           <div className="lg:col-span-2 space-y-6">
             <ProgressMilestone

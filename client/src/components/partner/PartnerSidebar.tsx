@@ -26,26 +26,17 @@ import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { usePartnerArchetype } from "@/hooks/usePartnerArchetype";
 import {
   LayoutDashboard,
-  Activity,
   Users,
-  ClipboardCheck,
   Building2,
   ShieldCheck,
-  UserCheck,
-  Bot,
-  Anchor,
   UserPlus,
   TrendingUp,
-  Swords,
   Link2,
   GraduationCap,
-  Award,
-  Target,
   DollarSign,
-  Megaphone,
-  Calendar,
   Headphones,
   Scale,
+  Bot,
   LogOut,
   ChevronUp,
 } from "lucide-react";
@@ -72,32 +63,22 @@ interface NavItem {
 
 const partnerNavItems: NavItem[] = [
   { id: "dashboard", title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard, category: "Overview" },
-  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Activity, category: "Overview" },
-  { id: "clients", title: "My Clients", href: "/partners/clients", icon: Users, category: "Overview" },
-  { id: "onboarding", title: "Onboarding Checklist", href: "/partners/onboarding", icon: ClipboardCheck, category: "Client Management" },
-  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Client Management" },
-  { id: "client-health", title: "Client Health", href: "/partners/client-health", icon: ShieldCheck, category: "Client Management" },
-  { id: "hipaa", title: "HIPAA Readiness", href: "/partners/hipaa-readiness", icon: ShieldCheck, category: "Client Management" },
-  { id: "auditor", title: "Auditor Access", href: "/partners/auditor-access", icon: UserCheck, category: "Client Management" },
-  { id: "ai-trust", title: "AI Trust Overview", href: "/partners/ai-overview", icon: Bot, category: "Client Management" },
-  { id: "anchoring", title: "Evidence Anchoring", href: "/partners/evidence-anchoring", icon: Anchor, category: "Client Management" },
-  { id: "submit-client", title: "Submit Client", href: "/partners/submit-client", icon: UserPlus, category: "Sales" },
-  { id: "deals", title: "Deal Registration", href: "/partners/deals", icon: TrendingUp, category: "Sales" },
-  { id: "battlecard", title: "Sales Battlecard", href: "/partners/battlecard", icon: Swords, category: "Sales" },
-  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Link2, category: "Sales" },
-  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Building2, category: "Sales" },
-  { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
-  { id: "certification", title: "Certification", href: "/partners/certification", icon: Award, category: "Enablement" },
-  { id: "profitability", title: "Profitability", href: "/partners/profitability", icon: Target, category: "Earnings" },
-  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Earnings" },
-  { id: "mdf", title: "MDF Requests", href: "/partners/mdf", icon: Megaphone, category: "Earnings", tierRequired: "Gold" },
-  { id: "qbr", title: "QBR Sessions", href: "/partners/qbr", icon: Calendar, category: "Earnings", tierRequired: "Gold" },
-  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: Headphones, category: "Support" },
-  { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "Support" },
-  { id: "resources", title: "Resources", href: "/partners/resources", icon: Link2, category: "Resources" },
-  { id: "docs", title: "Documentation", href: "/partners/docs", icon: Scale, category: "Resources" },
-  { id: "tier", title: "Tier Progress", href: "/partners/tier", icon: Award, category: "Resources" },
-  { id: "legal", title: "Legal & Agreements", href: "/partners/legal", icon: Scale, category: "Legal" },
+
+  { id: "clients", title: "My Clients", href: "/partners/clients", icon: Users, category: "Clients" },
+  { id: "client-health", title: "Client Hub", href: "/partners/client-health", icon: ShieldCheck, category: "Clients" },
+  { id: "submit-client", title: "Submit Client", href: "/partners/submit-client", icon: UserPlus, category: "Clients" },
+
+  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Pipeline" },
+  { id: "deals", title: "Deal Pipeline", href: "/partners/deals", icon: TrendingUp, category: "Pipeline" },
+  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Link2, category: "Pipeline" },
+
+  { id: "revenue", title: "Revenue", href: "/partners/revenue", icon: DollarSign, category: "Earnings" },
+
+  { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
+
+  { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: Link2, category: "Resources" },
+  { id: "legal", title: "Legal & Agreements", href: "/partners/legal", icon: Scale, category: "Resources" },
+  { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "Resources" },
 ];
 
 export function PartnerSidebar() {
