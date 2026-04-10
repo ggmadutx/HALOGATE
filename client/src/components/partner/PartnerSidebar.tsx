@@ -35,9 +35,7 @@ import {
   GraduationCap,
   DollarSign,
   Headphones,
-  Scale,
   Bot,
-  LogOut,
   ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -77,7 +75,6 @@ const partnerNavItems: NavItem[] = [
   { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
 
   { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: Link2, category: "Resources" },
-  { id: "legal", title: "Legal & Agreements", href: "/partners/legal", icon: Scale, category: "Resources" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "Resources" },
 ];
 

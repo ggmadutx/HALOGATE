@@ -1,17 +1,26 @@
+import { useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
-import { FocusModeBanner } from "@/components/ui/FocusModeToggle";
+import { FocusModeBanner, FocusModeToggle } from "@/components/ui/FocusModeToggle";
 import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
+import { useFocusMode } from "@/hooks/useFocusMode";
 import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+function SidebarFocusCollapser() {
+  const { focusMode } = useFocusMode();
+  const { setOpen } = useSidebar();
+  useEffect(() => { setOpen(!focusMode); }, [focusMode, setOpen]);
+  return null;
+}
 
 interface MissionControlLayoutProps {
   children: React.ReactNode;
@@ -20,18 +29,22 @@ interface MissionControlLayoutProps {
 export function MissionControlLayout({ children }: MissionControlLayoutProps) {
   const [location] = useLocation();
   const { user } = useAuth();
+  const { focusMode } = useFocusMode();
   const showAdminLink = isPlatformStaff(user);
 
   return (
     <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
+      <SidebarFocusCollapser />
       <CustomerSidebar onOpenMegaDrawer={() => {}} />
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
         <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-3 lg:px-6 h-12 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5 min-w-0">
-            <SidebarTrigger
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
-              data-testid="button-sidebar-toggle"
-            />
+            {!focusMode && (
+              <SidebarTrigger
+                className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+                data-testid="button-sidebar-toggle"
+              />
+            )}
             <PageNavigation className="text-sm" />
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -48,7 +61,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
                 ⌘K
               </kbd>
             </Button>
-            {showAdminLink && (
+            {showAdminLink && !focusMode && (
               <Button variant="ghost" size="sm" asChild className="h-8 text-xs gap-1.5" data-testid="link-admin">
                 <Link href="/halogate-admin">
                   <Settings className="h-3.5 w-3.5" />
@@ -56,7 +69,8 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
                 </Link>
               </Button>
             )}
-            <PortalSwitcher variant="header" />
+            {!focusMode && <PortalSwitcher variant="header" />}
+            <FocusModeToggle />
             <ThemeToggle />
             <NotificationBell />
           </div>
@@ -67,7 +81,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           className="flex-1 overflow-auto bg-background relative z-10"
           role="main"
         >
-          <RecentPagesBar portal="customer" />
+          {!focusMode && <RecentPagesBar portal="customer" />}
           <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
             <div className="flex-1 p-4 lg:p-6">
               {children}
