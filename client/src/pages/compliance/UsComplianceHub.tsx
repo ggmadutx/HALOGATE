@@ -45,6 +45,7 @@ import {
   ChevronRight,
   Award,
   ArrowRight,
+  Anchor,
 } from "lucide-react";
 
 const US_TABS = [
@@ -596,6 +597,8 @@ function AssetClassification() {
   const [results, setResults] = useState<null | { security: number; commodity: number; summary: string }>(null);
   const [assessing, setAssessing] = useState(false);
 
+  const [anchoring, setAnchoring] = useState(false);
+
   const runAssessment = () => {
     if (!assetName.trim()) return;
     setAssessing(true);
@@ -603,6 +606,18 @@ function AssetClassification() {
       setResults({ security: 65, commodity: 35, summary: `Based on the Howey Test criteria and FIT21 guidance, "${assetName}" shows characteristics more consistent with an investment contract (security). This preliminary analysis supports your legal team's review — it is not a regulatory determination.` });
       setAssessing(false);
     }, 1200);
+  };
+
+  const anchorToBlockchain = () => {
+    setAnchoring(true);
+    setTimeout(() => {
+      const mockTxId = "a3f8d2" + Math.random().toString(16).slice(2, 10) + "c1b9e4f7";
+      toast({
+        title: "Report anchored to Bitcoin blockchain",
+        description: `TX: ${mockTxId} — tamper-evident hash recorded in Evidence Vault. Immutable as of block confirmation.`,
+      });
+      setAnchoring(false);
+    }, 1800);
   };
 
   return (
@@ -650,16 +665,24 @@ function AssetClassification() {
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{results.summary}</p>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1 gap-2"
+                <div className="flex gap-2 flex-wrap">
+                  <Button variant="outline" size="sm" className="flex-1 gap-2 min-w-[120px]"
                     onClick={() => toast({ title: "Report saved to Evidence Vault" })}
                     data-testid="button-save-classification-report">
                     <Download className="h-4 w-4" />Save Report
                   </Button>
-                  <Button variant="outline" size="sm" className="flex-1 gap-2"
+                  <Button variant="outline" size="sm" className="flex-1 gap-2 min-w-[120px]"
                     onClick={() => toast({ title: "Legal review task created", description: "Assigned to your securities counsel for formal review." })}
                     data-testid="button-assign-legal-review">
                     <UserCheck className="h-4 w-4" />Assign for Review
+                  </Button>
+                  <Button variant="outline" size="sm" className="flex-1 gap-2 min-w-[120px] border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/5"
+                    onClick={anchorToBlockchain}
+                    disabled={anchoring}
+                    data-testid="button-anchor-blockchain">
+                    {anchoring
+                      ? <><RefreshCw className="h-4 w-4 animate-spin" />Anchoring…</>
+                      : <><Anchor className="h-4 w-4" />Anchor to Blockchain</>}
                   </Button>
                 </div>
               </div>

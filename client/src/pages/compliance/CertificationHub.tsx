@@ -29,6 +29,13 @@ import {
   Info,
   ArrowRight,
   Milestone,
+  Plug,
+  Cloud,
+  DollarSign,
+  Anchor,
+  Cpu,
+  RefreshCw,
+  X,
 } from "lucide-react";
 
 const CERT_TABS = [
@@ -306,6 +313,258 @@ function DomainAccordion({ domains, frameworkLabel }: { domains: ControlDomain[]
   );
 }
 
+const SERVICE_DEFINITION_TEXT = `HALOGATE PLATFORM — SERVICE DEFINITION
+Version 1.0 | Effective: April 2026
+======================================
+
+WHAT HALOGATE DOES
+------------------
+Halogate is a compliance operating system. It helps your organisation:
+• Organise, track, and manage evidence for SOC 2 Type II, ISO 27001:2022, and HIPAA readiness programs
+• Track state Money Transmission License (MTL) status and renewal dates across all 50 US states
+• Structure and document your BSA/AML program including SAR logging (not filing), CDD records, and examination preparation packages
+• Run Howey Test self-assessments to prepare materials for discussion with securities counsel
+• Manage OFAC screening workflows (manual trigger only; your compliance team reviews and acts)
+• Track cross-border regulatory obligations under MiCA, DORA, FSCA, NDPA, and FATF frameworks
+• Anchor audit evidence to the Bitcoin blockchain for tamper-evident, time-stamped records
+
+WHAT HALOGATE DOES NOT DO
+--------------------------
+• Halogate does not issue SOC 2 reports. Reports are issued by licensed CPA firms after independent examination.
+• Halogate does not certify your organisation under ISO 27001. Certification is awarded by accredited certification bodies (BSI, Bureau Veritas, etc.).
+• Halogate does not determine HIPAA compliance. HIPAA compliance is self-attested; HHS OCR enforces through audits and complaints.
+• Halogate does not make SEC or CFTC jurisdictional determinations on digital assets. Output of the asset classification tool is a Self-Assessment Report for use by qualified legal counsel only.
+• Halogate does not file SARs. FinCEN regulations require that a human compliance officer make the filing determination. Halogate supports your logging workflow only.
+• Halogate does not conduct OFAC screening on your behalf. All screening actions are manually triggered and reviewed by your compliance team.
+• Halogate does not provide legal advice, regulatory counsel, or compliance certifications of any kind.
+
+REGULATORY RESPONSIBILITY
+--------------------------
+Your organisation remains solely responsible for its compliance posture, regulatory filings, and relationships with regulators, auditors, and certification bodies. Halogate provides tools and organisation support — your qualified compliance officer, legal counsel, and appointed auditors make all determinations of adequacy.
+
+DATA SCOPE
+----------
+Halogate processes the data your organisation uploads or enters into the platform. Your data is isolated to your organisation's tenant. Halogate does not access, retrieve, or submit data to any regulator, auditor, or third party without your explicit instruction.
+
+SERVICE SCOPE DISPUTES
+----------------------
+If there is any ambiguity about whether a Halogate feature constitutes regulatory advice, compliance certification, or regulatory filing, the answer is: it does not. Please contact support@halogate.io with questions about specific workflows.
+
+© 2026 Halogate Inc. All rights reserved.
+`;
+
+function downloadServiceDefinition() {
+  const blob = new Blob([SERVICE_DEFINITION_TEXT], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Halogate-Service-Definition-v1.0.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+const AWS_MOCK_EVIDENCE = [
+  {
+    id: "iam",
+    control: "CC6.1",
+    label: "IAM Role Policy — Least Privilege",
+    detail: "Verified: 14 IAM roles audited, no wildcard permissions found on production resources",
+    icon: Lock,
+  },
+  {
+    id: "encrypt",
+    control: "CC6.7",
+    label: "S3 Encryption at Rest — AES-256",
+    detail: "Verified: All 8 S3 buckets have SSE-S3 or SSE-KMS encryption enabled",
+    icon: Server,
+  },
+  {
+    id: "cloudtrail",
+    control: "CC7.2",
+    label: "CloudTrail — API Audit Logging",
+    detail: "Verified: CloudTrail enabled in all 3 active regions; log file validation on",
+    icon: Activity,
+  },
+];
+
+function AwsIntegrationCard() {
+  const { toast } = useToast();
+  const [status, setStatus] = useState<"idle" | "scanning" | "connected">("idle");
+
+  const handleConnect = () => {
+    setStatus("scanning");
+    setTimeout(() => {
+      setStatus("connected");
+    }, 2200);
+  };
+
+  const handleSaveToVault = () => {
+    toast({
+      title: "3 evidence items saved to Evidence Vault",
+      description: "IAM Policy, S3 Encryption, CloudTrail records — Bitcoin-anchored on next sync.",
+    });
+  };
+
+  return (
+    <Card className="border-primary/20" data-testid="card-aws-integration">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Cloud className="h-4 w-4 text-primary" />
+            AWS Evidence Collection
+          </CardTitle>
+          <Badge variant="outline" className="text-xs border-amber-500/50 text-amber-600 dark:text-amber-400 gap-1">
+            <Cpu className="h-3 w-3" />
+            DEMO MODE
+          </Badge>
+        </div>
+        <CardDescription>
+          Connect your AWS account to auto-collect SOC 2 control evidence — IAM policies, encryption configuration, and audit logs mapped directly to Trust Services Criteria.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {status === "idle" && (
+          <Button
+            className="w-full gap-2"
+            variant="outline"
+            onClick={handleConnect}
+            data-testid="button-connect-aws"
+          >
+            <Plug className="h-4 w-4" />
+            Connect AWS Account
+          </Button>
+        )}
+
+        {status === "scanning" && (
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20">
+            <RefreshCw className="h-4 w-4 text-primary animate-spin shrink-0" />
+            <div>
+              <p className="text-sm font-medium">Scanning AWS environment…</p>
+              <p className="text-xs text-muted-foreground">Checking IAM, S3 encryption, CloudTrail configuration</p>
+            </div>
+          </div>
+        )}
+
+        {status === "connected" && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 mb-3">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">3 evidence items auto-collected</span>
+            </div>
+            {AWS_MOCK_EVIDENCE.map((item) => (
+              <div key={item.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/40 border border-border" data-testid={`row-aws-evidence-${item.id}`}>
+                <item.icon className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium">{item.label}</span>
+                    <Badge variant="secondary" className="text-xs">{item.control}</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
+                </div>
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+              </div>
+            ))}
+            <Button className="w-full gap-2 mt-2" size="sm" onClick={handleSaveToVault} data-testid="button-save-aws-to-vault">
+              <Anchor className="h-4 w-4" />
+              Save All to Evidence Vault
+            </Button>
+          </div>
+        )}
+
+        <p className="text-xs text-muted-foreground pt-1">
+          This simulation demonstrates the evidence collection flow. In your live environment, Halogate connects via an IAM Role (read-only) — no credentials stored on the platform.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CommercialComparisonCard() {
+  const rows = [
+    {
+      tool: "Vanta",
+      coverage: "SOC 2 only",
+      approxCost: "~$20K/yr",
+      blockchain: false,
+      crossBorder: false,
+      highlight: false,
+    },
+    {
+      tool: "Drata",
+      coverage: "SOC 2 + ISO 27001",
+      approxCost: "~$30K+/yr",
+      blockchain: false,
+      crossBorder: false,
+      highlight: false,
+    },
+    {
+      tool: "Secureframe",
+      coverage: "SOC 2 + ISO 27001 + HIPAA",
+      approxCost: "~$35K+/yr",
+      blockchain: false,
+      crossBorder: false,
+      highlight: false,
+    },
+    {
+      tool: "Halogate",
+      coverage: "SOC 2 + ISO 27001 + HIPAA + MiCA + DORA + FSCA + NDPA + BSA/AML",
+      approxCost: "Bundled",
+      blockchain: true,
+      crossBorder: true,
+      highlight: true,
+    },
+  ];
+
+  return (
+    <Card className="border-emerald-500/20 bg-emerald-500/5" data-testid="card-commercial-comparison">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          Why Halogate vs. Point Solutions
+        </CardTitle>
+        <CardDescription>
+          Running separate tools for SOC 2, ISO 27001, and HIPAA costs $45K–$65K/year before cross-border coverage. Halogate bundles all frameworks — including the only blockchain-anchored evidence trail in the market.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        <div className="rounded-lg overflow-hidden border border-border">
+          <div className="grid grid-cols-4 gap-0 bg-muted/60 px-3 py-2 text-xs font-semibold text-muted-foreground">
+            <span>Platform</span>
+            <span>Framework Coverage</span>
+            <span className="text-center">Blockchain-Anchored</span>
+            <span className="text-center">Cross-Border</span>
+          </div>
+          {rows.map((row) => (
+            <div
+              key={row.tool}
+              className={`grid grid-cols-4 gap-0 px-3 py-2.5 text-sm border-t border-border ${row.highlight ? "bg-emerald-500/10 font-medium" : ""}`}
+              data-testid={`row-comparison-${row.tool.toLowerCase()}`}
+            >
+              <span className={row.highlight ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-foreground"}>
+                {row.tool}
+              </span>
+              <span className="text-xs text-muted-foreground pr-2">{row.coverage}</span>
+              <span className="text-center">
+                {row.blockchain
+                  ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
+                  : <X className="h-4 w-4 text-muted-foreground/50 mx-auto" />}
+              </span>
+              <span className="text-center">
+                {row.crossBorder
+                  ? <CheckCircle2 className="h-4 w-4 text-emerald-500 mx-auto" />
+                  : <X className="h-4 w-4 text-muted-foreground/50 mx-auto" />}
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground pt-1">
+          Pricing shown is approximate market rate. Halogate pricing varies by tier — contact your account team for a bundled quote. SOC 2 + ISO 27001 + HIPAA is included in your current plan.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 function Soc2Tab() {
   const { toast } = useToast();
   const monitoringStart = new Date("2025-09-01");
@@ -322,16 +581,28 @@ function Soc2Tab() {
           <h2 className="text-xl font-semibold">SOC 2 Type II Readiness</h2>
           <p className="text-sm text-muted-foreground mt-0.5">Track your path from gap assessment through Type II audit. Your auditor assesses and issues the report — this hub keeps your evidence collection on schedule.</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2 shrink-0"
-          onClick={() => toast({ title: "SOC 2 Status Report", description: "Your readiness summary is being compiled for auditor review." })}
-          data-testid="button-export-soc2"
-        >
-          <Download className="h-4 w-4" />
-          Export for Auditor
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            onClick={() => toast({ title: "SOC 2 Status Report", description: "Your readiness summary is being compiled for auditor review." })}
+            data-testid="button-export-soc2"
+          >
+            <Download className="h-4 w-4" />
+            Export for Auditor
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2 border-primary/30 text-primary hover:bg-primary/5"
+            onClick={downloadServiceDefinition}
+            data-testid="button-service-definition"
+          >
+            <FileText className="h-4 w-4" />
+            Service Definition
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -390,6 +661,8 @@ function Soc2Tab() {
         </Card>
       </div>
 
+      <AwsIntegrationCard />
+
       <div>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold">Trust Services Criteria — Evidence Coverage</h3>
@@ -397,6 +670,8 @@ function Soc2Tab() {
         </div>
         <DomainAccordion domains={tscDomains} frameworkLabel="soc2" />
       </div>
+
+      <CommercialComparisonCard />
 
       <Card className="border-blue-500/20 bg-blue-500/5">
         <CardContent className="p-4 flex items-start gap-3">
