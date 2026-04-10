@@ -39,7 +39,11 @@ import {
   Lock,
   FileCheck,
   Link2,
-  Database
+  Database,
+  Flag,
+  BadgeCheck,
+  Scale,
+  FileText
 } from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 
@@ -51,7 +55,7 @@ interface PricingTier {
   annualDisplay: string;
   icon: typeof Rocket;
   popular: boolean;
-  track: "traditional" | "blockchain";
+  track: "traditional" | "blockchain" | "us-digital-asset";
   target: string;
   supportLevel: string;
   cta: string;
@@ -386,6 +390,115 @@ const blockchainTiers: PricingTier[] = [
   }
 ];
 
+const usDigitalAssetTiers: PricingTier[] = [
+  {
+    id: "us-starter",
+    name: "US Starter",
+    description: "Get your US compliance house in order before your first regulator shows up",
+    annualPrice: 49000,
+    annualDisplay: "$49,000",
+    icon: Flag,
+    popular: false,
+    track: "us-digital-asset",
+    target: "US digital asset startups, seed to Series A",
+    supportLevel: "Guided onboarding + email · 2 business days · Mon–Fri 9am–6pm CST",
+    cta: "Book Demo",
+    ctaLink: "/consultation?tier=us-starter",
+    caps: {
+      users: "Up to 15",
+      regulations: "3 US frameworks",
+      dsars: "100/year",
+      integrations: "10",
+      aiQueries: "750/month",
+    },
+    features: [
+      "SOC 2 Type II readiness pathway — the certification institutional clients require",
+      "FinCEN BSA AML program — policies, risk assessments, and control evidence",
+      "SEC/CFTC token classification engine — Howey Test analysis per token",
+      "50-state MTL tracker — know exactly where you need a money transmitter license",
+      "NYDFS BitLicense readiness pathway with document checklist",
+      "IRS 1099-DA and CARF reporting readiness module",
+      "OFAC sanctions screening integration and blocked-address logging",
+      "Blockchain-anchored audit trail — Bitcoin-backed evidence for any examiner",
+      "Policy template library — AML, KYC, data retention, incident response",
+      "Compliance readiness score with gap visibility",
+      "Guided onboarding — 3 setup calls (kickoff, config review, go-live)",
+      "Email and chat support — 2 business day response, Mon–Fri 9am–6pm CST",
+    ]
+  },
+  {
+    id: "us-professional",
+    name: "US Professional",
+    description: "The complete US compliance stack — from FinCEN to SOC 2 to state licensing",
+    annualPrice: 108000,
+    annualDisplay: "$108,000",
+    icon: Scale,
+    popular: true,
+    track: "us-digital-asset",
+    target: "US exchanges, broker-dealers, digital asset RIAs",
+    supportLevel: "Named account manager · Same-day response · Mon–Fri 9am–6pm CST",
+    cta: "Book Demo",
+    ctaLink: "/consultation?tier=us-professional",
+    caps: {
+      users: "Up to 50",
+      regulations: "All US frameworks",
+      dsars: "Unlimited",
+      integrations: "30",
+      aiQueries: "5,000/month",
+    },
+    features: [
+      "Everything in US Starter, plus:",
+      "Full SOC 2 Type II + ISO 27001 + HIPAA bundle — all three certifications, one platform",
+      "SEC RIA digital asset compliance — Form ADV, custody rules, cybersecurity policies",
+      "OCC Fintech Charter readiness module with application guidance",
+      "GENIUS Act stablecoin compliance readiness pathway",
+      "Full DSAR workflow — multi-jurisdiction SLA, automated notifications, redaction",
+      "Cross-border gap analysis — see what transfers when you're ready to expand to EU or Africa",
+      "Vendor risk management — onboarding, questionnaires, DPA management (50 vendors)",
+      "AI compliance recommendations — gap remediation and control implementation guidance",
+      "Automated evidence collection — continuous, not manual uploads",
+      "Incident response and breach notification workflows",
+      "Named account manager, monthly 30-min check-in, same-day response Mon–Fri 9am–6pm CST",
+    ]
+  },
+  {
+    id: "us-enterprise",
+    name: "US Enterprise",
+    description: "Full-stack compliance for large US digital asset operations — with cross-border expansion ready",
+    annualPrice: 216000,
+    annualDisplay: "$216,000+",
+    icon: Building2,
+    popular: false,
+    track: "us-digital-asset",
+    target: "Large exchanges, institutional custodians, banks entering digital assets",
+    supportLevel: "Dedicated CSM · Slack channel · Quarterly reviews · After-hours critical line",
+    cta: "Contact Sales",
+    ctaLink: "/consultation?tier=us-enterprise",
+    caps: {
+      users: "Unlimited",
+      regulations: "All US + Cross-Border",
+      dsars: "Unlimited",
+      integrations: "Unlimited",
+      aiQueries: "Unlimited",
+    },
+    features: [
+      "Everything in US Professional, plus:",
+      "Cross-border expansion activation — EU (MiCA CASP) and Africa frameworks unlocked",
+      "MiCA CASP authorization preparation module — NCA passport tracker, whitepaper generation",
+      "Africa corridor mapping — FSCA, NDPA, POPIA, Kenya VASP Act",
+      "Predictive analytics — control failure forecasting, regulatory change impact modeling",
+      "Zero-knowledge compliance proofs — attest to regulators without exposing underlying data",
+      "Multi-entity governance — separate compliance programs per subsidiary",
+      "Custom integrations and unlimited API",
+      "White-glove onboarding — dedicated 6-week implementation program",
+      "Dedicated customer success manager (single named contact)",
+      "Direct Slack or Teams channel with the Halogate team",
+      "Quarterly strategic reviews — program health, regulatory calendar, upcoming exams",
+      "After-hours critical incident line — platform outages, security events, live audit emergencies",
+    ]
+  },
+];
+
 const comparisonFeatures = [
   {
     category: "Core Compliance",
@@ -450,8 +563,12 @@ const faqData = [
     answer: "The Sovereign Tier is Halogate's maximum-security offering designed for global enterprises and governments. It provides full data sovereignty through Private Dedicated Instances, Bring Your Own Key (BYOK) management, and air-gapped deployment options."
   },
   {
-    question: "Why are there two pricing tracks?",
-    answer: "The Traditional track serves fintechs, enterprises, and regulated industries needing GDPR, SOC 2, ISO 27001, and HIPAA compliance. The Blockchain track includes all Traditional features PLUS blockchain-specific capabilities: MiCA, DORA, Travel Rule, and Chain Evidence Mesh."
+    question: "Why are there three pricing tracks?",
+    answer: "The Traditional track serves fintechs, healthcare, and global enterprises needing GDPR, SOC 2, ISO 27001, or HIPAA. The US Digital Asset track is purpose-built for US-based digital asset companies — SEC/CFTC, FinCEN BSA AML, NYDFS BitLicense, IRS 1099-DA, OFAC, and SOC 2/ISO/HIPAA certifications in one package. The Cross-Border track adds MiCA CASP, DORA, Travel Rule, and Chain Evidence Mesh for companies operating across the Africa–EU–US corridor."
+  },
+  {
+    question: "Can I start with US Digital Asset and expand cross-border later?",
+    answer: "Yes — that's the recommended path. Start on the US Digital Asset track to get your SEC, FinCEN, NYDFS, and certification obligations in order. When you're ready to expand into the EU (MiCA CASP) or Africa (FSCA, NDPA), upgrade to US Enterprise or Cross-Border. Your controls, evidence, and policies carry forward — no rebuilding from scratch."
   },
   {
     question: "Why doesn't Halogate show monthly pricing?",
@@ -566,7 +683,7 @@ function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; sho
 }
 
 export default function Pricing() {
-  const [activeTrack, setActiveTrack] = useState<"traditional" | "blockchain">("traditional");
+  const [activeTrack, setActiveTrack] = useState<"traditional" | "us-digital-asset" | "blockchain">("traditional");
 
   useEffect(() => {
     applySEO({
@@ -609,35 +726,60 @@ export default function Pricing() {
               Traditional
             </Button>
             <Button
+              variant={activeTrack === "us-digital-asset" ? "default" : "ghost"}
+              className="gap-2"
+              onClick={() => setActiveTrack("us-digital-asset")}
+              data-testid="button-us-digital-asset-track"
+            >
+              <Flag className="h-4 w-4" />
+              US Digital Asset
+            </Button>
+            <Button
               variant={activeTrack === "blockchain" ? "default" : "ghost"}
               className="gap-2"
               onClick={() => setActiveTrack("blockchain")}
               data-testid="button-blockchain-track"
             >
               <SiBitcoin className="h-4 w-4" />
-              Blockchain
+              Cross-Border
             </Button>
           </div>
         </div>
 
         {/* Track Description */}
         <div className="text-center mb-8">
-          {activeTrack === "traditional" ? (
+          {activeTrack === "traditional" && (
             <div className="max-w-2xl mx-auto">
               <h2 className="text-2xl font-semibold mb-2">Compliance Core</h2>
-              <p className="text-muted-foreground">For fintechs, healthcare, and global enterprises</p>
+              <p className="text-muted-foreground">For fintechs, healthcare, and global enterprises needing SOC 2, GDPR, HIPAA, or ISO 27001</p>
             </div>
-          ) : (
+          )}
+          {activeTrack === "us-digital-asset" && (
             <div className="max-w-2xl mx-auto">
-              <h2 className="text-2xl font-semibold mb-2">Blockchain Track</h2>
-              <p className="text-muted-foreground">For exchanges, DeFi protocols, and institutional custodians</p>
+              <h2 className="text-2xl font-semibold mb-2">US Digital Asset</h2>
+              <p className="text-muted-foreground">Built for US-based digital asset companies — SEC, FinCEN, NYDFS, IRS 1099-DA, OFAC, and SOC 2/ISO/HIPAA certifications</p>
+            </div>
+          )}
+          {activeTrack === "blockchain" && (
+            <div className="max-w-2xl mx-auto">
+              <h2 className="text-2xl font-semibold mb-2">Cross-Border Digital Asset</h2>
+              <p className="text-muted-foreground">For exchanges, DeFi protocols, and institutional custodians operating across the Africa–EU–US corridor</p>
             </div>
           )}
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12 overflow-x-auto pb-4 lg:grid-cols-5 md:grid-cols-2">
-          {(activeTrack === "traditional" ? traditionalTiers : blockchainTiers).map((tier) => (
+        <div className={`grid gap-6 mb-12 overflow-x-auto pb-4 ${
+          activeTrack === "us-digital-asset"
+            ? "md:grid-cols-3"
+            : "md:grid-cols-3 lg:grid-cols-5"
+        }`}>
+          {(activeTrack === "traditional"
+            ? traditionalTiers
+            : activeTrack === "us-digital-asset"
+            ? usDigitalAssetTiers
+            : blockchainTiers
+          ).map((tier) => (
             <TierCard
               key={tier.id}
               tier={tier}
@@ -646,8 +788,8 @@ export default function Pricing() {
           ))}
         </div>
 
-        {/* Feature Comparison */}
-        <section className="mb-16">
+        {/* Feature Comparison — traditional & cross-border tracks only */}
+        {activeTrack !== "us-digital-asset" && <section className="mb-16">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold mb-2">Feature Comparison</h2>
             <p className="text-muted-foreground">Detailed breakdown across our operational tiers</p>
@@ -727,7 +869,7 @@ export default function Pricing() {
               </Table>
             </div>
           </Card>
-        </section>
+        </section>}
 
         {/* FAQ */}
         <section className="mb-16">
