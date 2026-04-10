@@ -188,19 +188,19 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   return (
     <>
       <Sidebar
-        collapsible="none"
-        className="w-60 border-r border-border bg-background z-40 transition-all duration-300 flex flex-col"
+        collapsible="icon"
+        className="border-r border-border bg-background z-40 transition-all duration-300 flex flex-col"
         data-testid="customer-sidebar"
       >
         <SidebarHeader className="p-0">
           <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
-            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
-            <div className="min-w-0">
+            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover shrink-0" alt="Halogate" />
+            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
               <p className="text-sm font-semibold text-foreground truncate" data-testid="text-org-name">Halogate</p>
               <p className="text-xs text-muted-foreground truncate">{orgName}</p>
             </div>
           </div>
-          <div className="px-3 pt-3 pb-2">
+          <div className="px-3 pt-3 pb-2 group-data-[collapsible=icon]:hidden">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <label htmlFor="sidebar-filter" className="sr-only">Filter navigation</label>
@@ -259,7 +259,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
           </SidebarGroup>
 
           {favoriteItems.length > 0 && (
-            <SidebarGroup className="py-1">
+            <SidebarGroup className="py-1 group-data-[collapsible=icon]:hidden">
               <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Favorites
               </SidebarGroupLabel>
@@ -309,11 +309,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
 
           {filteredGroups.map((group) => {
             const expanded = expandedGroups[group.id] !== false;
+            const iconMode = state === "collapsed";
             return (
               <SidebarGroup key={group.id} className="py-1">
                 <button
                   onClick={() => toggleGroup(group.id)}
-                  className="flex items-center justify-between w-full px-3 py-1.5 group"
+                  className="flex items-center justify-between w-full px-3 py-1.5 group group-data-[collapsible=icon]:hidden"
                   data-testid={`button-toggle-${group.id}`}
                   aria-expanded={expandedGroups[group.id] !== false}
                 >
@@ -326,7 +327,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                     <ChevronUp className="h-3 w-3 text-muted-foreground" />
                   )}
                 </button>
-                {expanded && (
+                {(expanded || iconMode) && (
                   <SidebarGroupContent>
                     <SidebarMenu>
                       {group.items.map((item) => {
@@ -373,14 +374,14 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                 className="flex items-center gap-3 w-full px-2 py-2 rounded-md hover:bg-accent transition-colors"
                 data-testid="button-user-menu"
               >
-                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20 shrink-0">
                   {userInitials}
                 </div>
-                <div className="min-w-0 flex-1 text-left">
+                <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                   <p className="text-sm font-medium text-foreground truncate">{userName}</p>
                   <p className="text-[11px] text-muted-foreground truncate">halogate admin</p>
                 </div>
-                <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" />
+                <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">

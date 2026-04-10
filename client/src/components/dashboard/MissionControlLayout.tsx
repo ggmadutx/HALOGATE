@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
@@ -24,53 +23,59 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
   const showAdminLink = isPlatformStaff(user);
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="flex h-screen w-full overflow-hidden bg-background relative">
-        <CustomerSidebar onOpenMegaDrawer={() => {}} />
-        <div className="flex flex-col flex-1 overflow-hidden relative">
-          <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 lg:px-6 h-12 flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-0">
-              <PageNavigation className="text-sm" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="sm"
-                className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border"
-                onClick={openCommandPalette}
-                data-testid="button-search"
-              >
-                <Search className="h-3.5 w-3.5" />
-                <span>Search...</span>
-                <kbd className="ml-2 pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                  ⌘K
-                </kbd>
+    <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
+      <CustomerSidebar onOpenMegaDrawer={() => {}} />
+      <div className="flex flex-col flex-1 overflow-hidden min-w-0">
+        <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-3 lg:px-6 h-12 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <SidebarTrigger
+              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+              data-testid="button-sidebar-toggle"
+            />
+            <PageNavigation className="text-sm" />
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border"
+              onClick={openCommandPalette}
+              data-testid="button-search"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span>Search...</span>
+              <kbd className="ml-2 pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                ⌘K
+              </kbd>
+            </Button>
+            {showAdminLink && (
+              <Button variant="ghost" size="sm" asChild className="h-8 text-xs gap-1.5" data-testid="link-admin">
+                <Link href="/halogate-admin">
+                  <Settings className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Admin</span>
+                </Link>
               </Button>
-              {showAdminLink && (
-                <Button variant="ghost" size="sm" asChild className="h-8 text-xs gap-1.5" data-testid="link-admin">
-                  <Link href="/halogate-admin">
-                    <Settings className="h-3.5 w-3.5" />
-                    Admin
-                  </Link>
-                </Button>
-              )}
-              <PortalSwitcher variant="header" />
-              <ThemeToggle />
-              <NotificationBell />
+            )}
+            <PortalSwitcher variant="header" />
+            <ThemeToggle />
+            <NotificationBell />
+          </div>
+        </header>
+        <FocusModeBanner />
+        <main
+          id="main-content"
+          className="flex-1 overflow-auto bg-background relative z-10"
+          role="main"
+        >
+          <RecentPagesBar portal="customer" />
+          <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
+            <div className="flex-1 p-4 lg:p-6">
+              {children}
             </div>
-          </header>
-          <FocusModeBanner />
-          <main id="main-content" className="flex-1 overflow-auto bg-background relative z-10" role="main">
-            <RecentPagesBar portal="customer" />
-            <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
-              <div className="flex-1 p-4 lg:p-6">
-                {children}
-              </div>
-            </div>
-          </main>
-        </div>
-        <KeyboardShortcuts />
+          </div>
+        </main>
       </div>
+      <KeyboardShortcuts />
     </SidebarProvider>
   );
 }
