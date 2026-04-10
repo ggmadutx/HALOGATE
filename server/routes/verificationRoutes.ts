@@ -769,12 +769,4 @@ router.get('/vc/:certificateId', verifyRateLimit, async (req: Request, res: Resp
   }
 });
 
-    res.setHeader('Content-Type', 'application/ld+json');
-    res.json(vc);
-  } catch (error: any) {
-    logger.error('[VerificationAPI] Error generating VC:', error.message);
-    res.status(500).json({ error: 'Failed to generate Verifiable Credential' });
-  }
-});
-
 export default router;

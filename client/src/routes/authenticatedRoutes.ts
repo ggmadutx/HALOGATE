@@ -39,8 +39,6 @@ const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
 const ValidationHub = lazy(() => import("@/pages/compliance/ValidationHub"));
-const UsComplianceHub = lazy(() => import("@/pages/compliance/UsComplianceHub"));
-const CertificationHub = lazy(() => import("@/pages/compliance/CertificationHub"));
 
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));

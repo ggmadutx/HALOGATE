@@ -13,6 +13,7 @@ import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { logger } from "../logger";
 import { reserveMonitoringService } from "../services/reserveMonitoringService";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { merkleTreeService } from "../services/merkleTreeService";
 import { zkAttestationService } from "../services/zkAttestationService";
 
