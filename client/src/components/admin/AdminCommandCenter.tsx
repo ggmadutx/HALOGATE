@@ -232,7 +232,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             </Link>
           </div>
 
-          <div className="flex-1 max-w-md mx-4">
+          <div className="hidden sm:flex flex-1 max-w-md mx-4">
             <Button
               variant="outline"
               className="w-full justify-start h-9 px-3 text-sm text-muted-foreground border-border"
@@ -246,6 +246,15 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               </kbd>
             </Button>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="sm:hidden h-9 w-9"
+            onClick={openCommandPalette}
+            data-testid="button-admin-search-mobile"
+          >
+            <Search className="h-4 w-4" />
+          </Button>
 
           <div className="flex items-center gap-1.5">
             <PortalSwitcher variant="header" />

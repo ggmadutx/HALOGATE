@@ -457,8 +457,8 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     getValue: (s) => `${s?.trainingCompletion ?? 0}%`,
     href: "/training",
     icon: GraduationCap,
-    getColor: () => "text-violet-500",
-    getBgColor: () => "bg-violet-500/10",
+    getColor: () => "text-indigo-500",
+    getBgColor: () => "bg-indigo-500/10",
     getTrend: () => "completion",
   },
   {
@@ -525,8 +525,8 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     getValue: (_, extras) => extras?.frameworksMapped ?? 0,
     href: "/compliance-autopilot",
     icon: Blocks,
-    getColor: () => "text-violet-500",
-    getBgColor: () => "bg-violet-500/10",
+    getColor: () => "text-indigo-500",
+    getBgColor: () => "bg-indigo-500/10",
     getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "→ Run bridge",
   },
   {

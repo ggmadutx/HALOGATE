@@ -111,7 +111,7 @@ const tiers: Tier[] = [
 
 const tierColors: Record<string, string> = {
  Registered: "bg-muted text-muted-foreground",
- Silver: "bg-slate-400/20 text-slate-600 dark:text-slate-300",
+ Silver: "bg-slate-400/20 text-slate-600 dark:text-foreground/80",
  Gold: "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400",
  Platinum: "bg-purple-500/20 text-purple-600 dark:text-purple-400"};
 

@@ -4,15 +4,16 @@
 
 @layer base {
   :root {
-    /* Light Mode Base - Keeping it clean and professional */
+    /* Light Mode Base */
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
+    /* Halogate Indigo — brand primary */
+    --primary: 239 84% 52%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
@@ -23,30 +24,41 @@
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --ring: 239 84% 52%;
     --radius: 0.5rem;
 
-    /* Custom Halogate Branding (Emerald/Cyan/Indigo) */
+    /* Halogate Branding tokens */
     --emerald-primary: 160 84% 39%;
     --indigo-primary: 239 84% 67%;
     --cyan-primary: 188 86% 53%;
-    
-    /* Obsidian Precision Tokens (For Dark Mode) */
+
+    /* Sidebar (light) */
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 240 10% 3.9%;
+    --sidebar-primary: 239 84% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 240 5.9% 90%;
+    --sidebar-ring: 239 84% 52%;
+
+    /* Obsidian tokens */
     --obsidian-deep: 240 10% 2%;
     --obsidian-surface: 240 10% 4%;
     --obsidian-border: 240 5% 10%;
   }
 
   .dark {
-    /* Obsidian Precision - Pro High-Density Dark Theme */
+    /* Obsidian Precision — Pro Dark Theme */
     --background: 240 10% 2%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3%;
+    --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
+    /* Halogate Indigo — brand primary (lighter for dark bg) */
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
@@ -57,7 +69,17 @@
     --destructive-foreground: 0 0% 98%;
     --border: 240 5% 12%;
     --input: 240 5.7% 14.1%;
-    --ring: 240 4.9% 83.9%;
+    --ring: 239 84% 67%;
+
+    /* Sidebar (dark) */
+    --sidebar: 240 10% 3%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 239 84% 67%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 5% 12%;
+    --sidebar-ring: 239 84% 67%;
   }
 
   * {
@@ -66,7 +88,7 @@
 
   /* Global focus ring — keyboard navigation only, follows WCAG 2.4.7 */
   *:focus-visible {
-    @apply outline-none ring-2 ring-teal-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-950;
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-gray-950;
   }
 
   /* Skip-to-content link — hidden by default, shown only on keyboard focus */
@@ -74,7 +96,7 @@
     @apply sr-only;
   }
   .skip-to-content:focus-visible {
-    @apply not-sr-only fixed top-4 left-4 z-[9999] px-4 py-2 bg-primary text-primary-foreground rounded-md shadow-lg ring-2 ring-teal-500 ring-offset-2;
+    @apply not-sr-only fixed top-4 left-4 z-[9999] px-4 py-2 bg-primary text-primary-foreground rounded-md shadow-lg ring-2 ring-primary ring-offset-2;
   }
 
   body {
@@ -84,14 +106,18 @@
 }
 
 @layer components {
-
   /* Data-Grid Density Utilities */
   .grid-telemetry {
-    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-px bg-[hsl(var(--slate-border))] border border-[hsl(var(--slate-border))] rounded-lg overflow-hidden;
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-px bg-border border border-border rounded-lg overflow-hidden;
   }
 
   .grid-telemetry-item {
-    @apply bg-[hsl(var(--background))] p-4 flex flex-col justify-between;
+    @apply bg-background p-4 flex flex-col justify-between;
+  }
+
+  /* Glassmorphism surface — shared across all portals */
+  .glass-surface {
+    @apply bg-card/60 backdrop-blur-xl border border-border rounded-xl;
   }
 }
 

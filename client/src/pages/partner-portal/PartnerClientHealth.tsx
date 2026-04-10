@@ -266,29 +266,29 @@ export default function PartnerClientHealth() {
  };
 
  return (
-    <div className="flex-1 overflow-auto bg-slate-950 relative">
+    <div className="flex-1 overflow-auto bg-background relative">
       <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
 
       <div className="relative z-10 p-6 space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white/5 p-6 rounded-2xl border border-white/10 backdrop-blur-xl">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-muted/30 p-6 rounded-2xl border border-border backdrop-blur-xl">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-[#4D7CFF]/10 ring-1 ring-[#4D7CFF]/20">
-              <Activity className="h-8 w-8 text-[#4D7CFF]" />
+            <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20">
+              <Activity className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-slate-100 flex items-center gap-2" data-testid="text-page-title">
+              <h1 className="text-3xl font-bold text-foreground flex items-center gap-2" data-testid="text-page-title">
                 Atlas Health Center <Sparkles className="h-5 w-5 text-[#FFD700] animate-pulse" />
               </h1>
-              <p className="text-slate-400" data-testid="text-page-subtitle">Premium compliance monitoring & forensic audit logs</p>
+              <p className="text-muted-foreground" data-testid="text-page-subtitle">Premium compliance monitoring & forensic audit logs</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Select value={selectedClient} onValueChange={setSelectedClient} data-testid="select-client">
-              <SelectTrigger className="w-[240px] bg-white/5 border-white/10 text-slate-100 h-11" data-testid="select-client-trigger">
+              <SelectTrigger className="w-[240px] bg-muted/30 border-border text-foreground h-11" data-testid="select-client-trigger">
                 <SelectValue placeholder={clientsLoading ? "Loading..." : "Select Client Unit"} />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+              <SelectContent className="bg-popover border-border text-foreground">
                 {clients.map((client) => (
                   <SelectItem key={client.id} value={String(client.id)} data-testid={`select-client-${client.id}`}>
                     {client.clientCompanyName}
@@ -298,10 +298,10 @@ export default function PartnerClientHealth() {
             </Select>
 
             <Select value={selectedMonth} onValueChange={setSelectedMonth} data-testid="select-month">
-              <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-slate-100 h-11" data-testid="select-month-trigger">
+              <SelectTrigger className="w-[180px] bg-muted/30 border-border text-foreground h-11" data-testid="select-month-trigger">
                 <SelectValue placeholder="Select period" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+              <SelectContent className="bg-popover border-border text-foreground">
                 {months.map((month) => (
                   <SelectItem key={month.value} value={month.value} data-testid={`select-month-${month.value}`}>
                     {month.label}
@@ -313,11 +313,11 @@ export default function PartnerClientHealth() {
         </div>        {!selectedClient ? (
           <PremiumCard data-testid="card-no-client" variant="glass">
             <PremiumCardContent className="flex flex-col items-center justify-center py-24 text-center">
-              <div className="p-6 rounded-full bg-white/5 mb-6 ring-1 ring-white/10">
-                <Shield className="h-16 w-16 text-[#4D7CFF]/50" />
+              <div className="p-6 rounded-full bg-muted/30 mb-6 ring-1 ring-white/10">
+                <Shield className="h-16 w-16 text-primary/50" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-100 mb-2">Initialize Health Analytics</h3>
-              <p className="text-slate-400 max-w-md">
+              <h3 className="text-2xl font-bold text-foreground mb-2">Initialize Health Analytics</h3>
+              <p className="text-muted-foreground max-w-md">
                 Select a client unit from the command center header to begin real-time compliance health analysis.
               </p>
             </PremiumCardContent>
@@ -328,17 +328,17 @@ export default function PartnerClientHealth() {
               <PremiumCardHeader className="flex flex-row items-center justify-between gap-4">
                 <div>
                   <PremiumCardTitle className="flex items-center gap-2">
-                    <Shield className="h-5 w-5 text-[#4D7CFF]" /> Governance Scorecard
+                    <Shield className="h-5 w-5 text-primary" /> Governance Scorecard
                   </PremiumCardTitle>
                   <PremiumCardDescription>Overall compliance health and framework breakdown</PremiumCardDescription>
                 </div>
-                <div className="text-sm text-slate-400 font-mono" data-testid="text-last-updated">
-                  [SYNCED_LATENCY]: {healthData ? new Date(healthData.lastUpdated).toLocaleTimeString() : "OFFLINE"}
+                <div className="text-sm text-muted-foreground font-mono" data-testid="text-last-updated">
+                  Last synced: {healthData ? new Date(healthData.lastUpdated).toLocaleTimeString() : "OFFLINE"}
                 </div>
               </PremiumCardHeader>
               <PremiumCardContent>
                 <div className="grid gap-6 md:grid-cols-3">
-                  <div className="flex flex-col items-center justify-center bg-white/5 p-6 rounded-2xl border border-white/10">
+                  <div className="flex flex-col items-center justify-center bg-muted/30 p-6 rounded-2xl border border-border">
                     <div className="relative h-40 w-40">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -359,13 +359,13 @@ export default function PartnerClientHealth() {
                         </PieChart>
                       </ResponsiveContainer>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-4xl font-bold text-slate-100" data-testid="text-overall-score">
+                        <span className="text-4xl font-bold text-foreground" data-testid="text-overall-score">
                           {healthData?.overallScore || 0}%
                         </span>
-                        <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Health Index</span>
+                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Health Index</span>
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10" data-testid="text-score-trend">
+                    <div className="mt-4 flex items-center gap-2 px-3 py-1 rounded-full bg-muted/30 border border-border" data-testid="text-score-trend">
                       {scoreChange >= 0 ? (
                         <TrendingUp className="h-4 w-4 text-green-400" />
                       ) : (
@@ -378,13 +378,13 @@ export default function PartnerClientHealth() {
                   </div>
 
                   <div className="md:col-span-2 space-y-6">
-                    <h4 className="font-bold text-xs uppercase tracking-widest text-[#4D7CFF]">Framework Saturation</h4>
+                    <h4 className="font-bold text-xs uppercase tracking-widest text-primary">Framework Saturation</h4>
                     <div className="grid gap-4 sm:grid-cols-2">
                       {healthData?.frameworks.map((framework) => (
-                        <div key={framework.name} className="space-y-2 p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" data-testid={`framework-${framework.name}`}>
+                        <div key={framework.name} className="space-y-2 p-4 rounded-xl bg-muted/30 border border-border hover:bg-accent/50 transition-colors" data-testid={`framework-${framework.name}`}>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-300 font-medium">{framework.name}</span>
-                            <span className="font-mono text-[#4D7CFF]">{framework.score}%</span>
+                            <span className="text-foreground/80 font-medium">{framework.name}</span>
+                            <span className="font-mono text-primary">{framework.score}%</span>
                           </div>
                           <Progress value={framework.score} className="h-1.5 bg-white/10" />
                         </div>
@@ -402,14 +402,14 @@ export default function PartnerClientHealth() {
                 { title: "Policy Integrity", icon: FileText, val: healthData?.policiesActive, sub: `${healthData?.policiesExpired} expired tags`, testId: "policies" },
                 { title: "Monitoring Entropy", icon: Activity, val: healthData?.alertsThisMonth, sub: `${Math.round(((healthData?.alertsResolved || 0) / (healthData?.alertsThisMonth || 1)) * 100)}% resolution`, testId: "alerts" }
               ].map((m) => (
-                <PremiumCard key={m.title} variant="glass" className="group hover:border-[#4D7CFF]/50 transition-all">
+                <PremiumCard key={m.title} variant="glass" className="group hover:border-primary/50 transition-all">
                   <PremiumCardContent className="p-6">
                     <div className="flex justify-between items-start mb-4">
-                      <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{m.title}</p>
-                      <m.icon className="h-5 w-5 text-slate-400 group-hover:text-[#4D7CFF] transition-colors" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{m.title}</p>
+                      <m.icon className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
-                    <p className="text-3xl font-bold text-slate-100 mb-1" data-testid={`text-${m.testId}-val`}>{m.val}</p>
-                    <p className="text-[10px] font-mono text-slate-500 uppercase tracking-tighter">{m.sub}</p>
+                    <p className="text-3xl font-bold text-foreground mb-1" data-testid={`text-${m.testId}-val`}>{m.val}</p>
+                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-tighter">{m.sub}</p>
                   </PremiumCardContent>
                 </PremiumCard>
               ))}
@@ -422,11 +422,11 @@ export default function PartnerClientHealth() {
                   <PremiumCardDescription>Immutable record of compliance state transitions</PremiumCardDescription>
                 </div>
                 <Select value={eventTypeFilter} onValueChange={setEventTypeFilter} data-testid="select-event-filter">
-                  <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-slate-100">
-                    <Filter className="h-4 w-4 mr-2 text-[#4D7CFF]" />
+                  <SelectTrigger className="w-[180px] bg-muted/30 border-border text-foreground">
+                    <Filter className="h-4 w-4 mr-2 text-primary" />
                     <SelectValue placeholder="All Signals" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+                  <SelectContent className="bg-popover border-border text-foreground">
                     <SelectItem value="all">All Signals</SelectItem>
                     <SelectItem value="Policy Update">Policy Updates</SelectItem>
                     <SelectItem value="Control Change">Control Changes</SelectItem>
@@ -436,28 +436,28 @@ export default function PartnerClientHealth() {
                 </Select>
               </PremiumCardHeader>
               <PremiumCardContent>
-                <div className="rounded-xl border border-white/10 overflow-hidden">
+                <div className="rounded-xl border border-border overflow-hidden">
                   <Table>
-                    <TableHeader className="bg-white/5">
-                      <TableRow className="border-white/10">
-                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Timestamp</TableHead>
-                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Signal Type</TableHead>
-                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold hidden md:table-cell">Forensic Detail</TableHead>
-                        <TableHead className="text-slate-400 uppercase text-[10px] tracking-widest font-bold">Status</TableHead>
+                    <TableHeader className="bg-muted/30">
+                      <TableRow className="border-border">
+                        <TableHead className="text-muted-foreground uppercase text-[10px] tracking-widest font-bold">Timestamp</TableHead>
+                        <TableHead className="text-muted-foreground uppercase text-[10px] tracking-widest font-bold">Signal Type</TableHead>
+                        <TableHead className="text-muted-foreground uppercase text-[10px] tracking-widest font-bold hidden md:table-cell">Forensic Detail</TableHead>
+                        <TableHead className="text-muted-foreground uppercase text-[10px] tracking-widest font-bold">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {paginatedEvents.map((event) => {
                         const StatusIcon = statusIcons[event.status];
                         return (
-                          <TableRow key={event.id} className="border-white/5 hover:bg-white/5" data-testid={`row-event-${event.id}`}>
-                            <TableCell className="text-slate-400 font-mono text-xs">{event.date}</TableCell>
+                          <TableRow key={event.id} className="border-border hover:bg-muted/30" data-testid={`row-event-${event.id}`}>
+                            <TableCell className="text-muted-foreground font-mono text-xs">{event.date}</TableCell>
                             <TableCell>
                               <Badge variant="outline" className={`border-none ${eventTypeColors[event.eventType]} font-bold text-[10px] uppercase tracking-tighter`}>
                                 {event.eventType}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-slate-300 text-sm hidden md:table-cell">{event.description}</TableCell>
+                            <TableCell className="text-foreground/80 text-sm hidden md:table-cell">{event.description}</TableCell>
                             <TableCell>
                               <div className={`flex items-center gap-2 ${statusColors[event.status]}`}>
                                 <StatusIcon className="h-4 w-4" />
@@ -471,15 +471,15 @@ export default function PartnerClientHealth() {
                   </Table>
                 </div>
                 <div className="flex items-center justify-between mt-6">
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
                     SIGNAL { (currentPage - 1) * itemsPerPage + 1 } - { Math.min(currentPage * itemsPerPage, filteredEvents.length) } OF { filteredEvents.length }
                   </p>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="text-slate-400 hover:text-white hover:bg-white/5">
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.max(1, p - 1))} disabled={currentPage === 1} className="text-muted-foreground hover:text-white hover:bg-muted/30">
                       <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <span className="text-xs font-mono text-slate-100">PAGE {currentPage} / {totalPages}</span>
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="text-slate-400 hover:text-white hover:bg-white/5">
+                    <span className="text-xs font-mono text-foreground">PAGE {currentPage} / {totalPages}</span>
+                    <Button variant="ghost" size="icon" onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="text-muted-foreground hover:text-white hover:bg-muted/30">
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
@@ -491,7 +491,7 @@ export default function PartnerClientHealth() {
               <PremiumCard variant="glass">
                 <PremiumCardHeader>
                   <PremiumCardTitle className="flex items-center gap-2">
-                    <Wallet className="h-5 w-5 text-[#4D7CFF]" /> Continuous Chain Audit
+                    <Wallet className="h-5 w-5 text-primary" /> Continuous Chain Audit
                   </PremiumCardTitle>
                   <PremiumCardDescription>On-chain monitoring and alert response metrics</PremiumCardDescription>
                 </PremiumCardHeader>
@@ -503,9 +503,9 @@ export default function PartnerClientHealth() {
                       { l: "State Transitions", v: healthData?.contractStateChanges },
                       { l: "Mean Response", v: healthData?.avgResponseTime }
                     ].map((idx) => (
-                      <div key={idx.l} className="p-4 rounded-xl bg-white/5 border border-white/5">
-                        <p className="text-[10px] uppercase font-bold text-slate-500 mb-1">{idx.l}</p>
-                        <p className="text-xl font-bold text-slate-100">{idx.v}</p>
+                      <div key={idx.l} className="p-4 rounded-xl bg-muted/30 border border-border">
+                        <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">{idx.l}</p>
+                        <p className="text-xl font-bold text-foreground">{idx.v}</p>
                       </div>
                     ))}
                   </div>
@@ -522,36 +522,36 @@ export default function PartnerClientHealth() {
                   </div>
                   <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}>
                     <DialogTrigger asChild>
-                      <Button className="bg-[#4D7CFF] hover:bg-[#4D7CFF]/80 text-white border-none h-10 px-6 font-bold shadow-lg shadow-[#4D7CFF]/20">
+                      <Button className="bg-primary hover:bg-primary/80 text-white border-none h-10 px-6 font-bold shadow-lg shadow-primary/20">
                         GENERATE AUDIT REPORT
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-slate-900 border-white/10 text-slate-100 sm:max-w-[500px]">
+                    <DialogContent className="bg-popover border-border text-foreground sm:max-w-[500px]">
                       <DialogHeader>
-                        <DialogTitle className="text-xl font-bold text-slate-100">Audit-Ready Export Genesis</DialogTitle>
-                        <DialogDescription className="text-slate-400">Configure cryptographic parameters for the forensic report</DialogDescription>
+                        <DialogTitle className="text-xl font-bold text-foreground">Audit-Ready Export Genesis</DialogTitle>
+                        <DialogDescription className="text-muted-foreground">Configure cryptographic parameters for the forensic report</DialogDescription>
                       </DialogHeader>
                       <div className="space-y-6 py-6">
                         <div className="space-y-3">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-[#4D7CFF]">Module Selection</Label>
+                          <Label className="text-xs font-bold uppercase tracking-widest text-primary">Module Selection</Label>
                           <div className="grid grid-cols-2 gap-3">
                             {["scorecard", "controlsStatus", "findings", "policies"].map((key) => (
-                              <div key={key} className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                              <div key={key} className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 border border-border">
                                 <Checkbox
                                   id={key}
                                   checked={exportSections[key as keyof typeof exportSections]}
                                   onCheckedChange={(checked) => setExportSections((prev) => ({ ...prev, [key]: !!checked }))}
-                                  className="border-white/20 data-[state=checked]:bg-[#4D7CFF]"
+                                  className="border-white/20 data-[state=checked]:bg-primary"
                                 />
-                                <Label htmlFor={key} className="text-xs text-slate-300 font-medium capitalize cursor-pointer">{key}</Label>
+                                <Label htmlFor={key} className="text-xs text-foreground/80 font-medium capitalize cursor-pointer">{key}</Label>
                               </div>
                             ))}
                           </div>
                         </div>
                         <div className="flex items-center justify-between p-4 rounded-xl bg-[#FFD700]/5 border border-[#FFD700]/10">
                           <div className="space-y-1">
-                            <Label className="text-sm font-bold text-slate-100">Cryptographic Signature</Label>
-                            <p className="text-[10px] text-slate-400 uppercase tracking-tighter">Chain-of-custody fingerprint (SHA-256)</p>
+                            <Label className="text-sm font-bold text-foreground">Cryptographic Signature</Label>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-tighter">Chain-of-custody fingerprint (SHA-256)</p>
                           </div>
                           <Switch
                             checked={includeCryptoHash}
@@ -561,7 +561,7 @@ export default function PartnerClientHealth() {
                         </div>
                       </div>
                       <DialogFooter>
-                        <Button onClick={handleExport} className="w-full bg-[#4D7CFF] hover:bg-[#4D7CFF]/80 font-bold uppercase tracking-widest h-11">
+                        <Button onClick={handleExport} className="w-full bg-primary hover:bg-primary/80 font-bold uppercase tracking-widest h-11">
                           EXECUTE SECURE DOWNLOAD
                         </Button>
                       </DialogFooter>
@@ -574,19 +574,19 @@ export default function PartnerClientHealth() {
             <PremiumCard variant="glass" data-testid="card-corridor-health">
               <PremiumCardHeader>
                 <PremiumCardTitle className="flex items-center gap-2">
-                  <Network className="h-5 w-5 text-[#4D7CFF]" /> Cross-Border Corridor Health
+                  <Network className="h-5 w-5 text-primary" /> Cross-Border Corridor Health
                 </PremiumCardTitle>
                 <PremiumCardDescription>Regulatory corridor status across Africa-EU-US mesh for this client</PremiumCardDescription>
               </PremiumCardHeader>
               <PremiumCardContent>
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   {[
-                    { label: "Active Corridors", value: BRIDGE_CORRIDORS.length, color: "text-[#4D7CFF]" },
+                    { label: "Active Corridors", value: BRIDGE_CORRIDORS.length, color: "text-primary" },
                     { label: "Avg. Overlap", value: `${Math.round(BRIDGE_CORRIDORS.reduce((s, c) => s + c.overlapPercent, 0) / BRIDGE_CORRIDORS.length)}%`, color: "text-green-400" },
                     { label: "Critical Gaps", value: BRIDGE_CORRIDORS.reduce((s, c) => s + c.criticalGaps.filter(g => g.severity === "critical").length, 0), color: "text-red-400" },
                   ].map((stat) => (
-                    <div key={stat.label} className="p-4 rounded-xl bg-white/5 border border-white/5 text-center">
-                      <p className="text-[10px] uppercase font-bold text-slate-500 mb-1">{stat.label}</p>
+                    <div key={stat.label} className="p-4 rounded-xl bg-muted/30 border border-border text-center">
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">{stat.label}</p>
                       <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
                     </div>
                   ))}
@@ -600,28 +600,28 @@ export default function PartnerClientHealth() {
                     return (
                       <div
                         key={corridor.id}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors"
+                        className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-border hover:bg-accent/50 transition-colors"
                         data-testid={`partner-corridor-${corridor.id}`}
                       >
                         <div className="flex items-center gap-1.5 min-w-[60px]">
                           <span className="text-sm">{regionFlags[corridor.sourceRegion]}</span>
-                          <ArrowRight className="h-3 w-3 text-slate-500" />
+                          <ArrowRight className="h-3 w-3 text-muted-foreground" />
                           <span className="text-sm">{regionFlags[corridor.targetRegion]}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium text-slate-200 truncate">{corridor.label}</p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <div className="h-1 flex-1 max-w-[100px] bg-white/10 rounded-full overflow-hidden">
-                              <div className="h-full bg-[#4D7CFF] rounded-full" style={{ width: `${corridor.overlapPercent}%` }} />
+                              <div className="h-full bg-primary rounded-full" style={{ width: `${corridor.overlapPercent}%` }} />
                             </div>
-                            <span className="text-[10px] text-slate-500">{corridor.overlapPercent}% overlap</span>
+                            <span className="text-[10px] text-muted-foreground">{corridor.overlapPercent}% overlap</span>
                           </div>
                         </div>
                         <Badge variant="outline" className={`text-[9px] gap-1 border-none ${criticalCount >= 3 ? "bg-red-500/20 text-red-400" : criticalCount >= 1 ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"}`}>
                           <div className={`h-1.5 w-1.5 rounded-full ${statusColor}`} />
                           {statusLabel}
                         </Badge>
-                        <span className="text-[10px] text-slate-500 font-mono">{corridor.estimatedWeeks}w</span>
+                        <span className="text-[10px] text-muted-foreground font-mono">{corridor.estimatedWeeks}w</span>
                       </div>
                     );
                   })}
@@ -629,12 +629,12 @@ export default function PartnerClientHealth() {
               </PremiumCardContent>
             </PremiumCard>
 
-            <Alert className="bg-[#4D7CFF]/5 border-[#4D7CFF]/10 text-[#4D7CFF] p-6 rounded-2xl">
+            <Alert className="bg-primary/5 border-primary/10 text-primary p-6 rounded-2xl">
               <div className="flex gap-4">
                 <Lightbulb className="h-6 w-6 shrink-0" />
                 <div>
                   <AlertTitle className="font-bold text-lg mb-1">Atlas Compliance Strategy</AlertTitle>
-                  <AlertDescription className="text-slate-400">
+                  <AlertDescription className="text-muted-foreground">
                     Your client's trajectory shows a <strong className="text-green-400">{scoreChange >= 0 ? `+${scoreChange}` : scoreChange}%</strong> delta index. 
                     Recommended Action: Archive the latest forensic log to the immutable audit vault for total transparency.
                   </AlertDescription>

@@ -82,18 +82,18 @@ import type { ResellerPartner, ResellerClientSubmission, PartnerCommission, MdfR
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const tierColors: Record<string, string> = {
-  registered: "bg-[#0A192F]/40 text-slate-400 border-slate-700/50",
-  silver: "bg-slate-400/10 text-slate-300 border-slate-400/30 shadow-[0_0_15px_rgba(148,163,184,0.1)]",
+  registered: "bg-[#0A192F]/40 text-muted-foreground border-slate-700/50",
+  silver: "bg-slate-400/10 text-foreground/80 border-slate-400/30 shadow-[0_0_15px_rgba(148,163,184,0.1)]",
   gold: "bg-[#FFD700]/10 text-[#FFD700] border-[#FFD700]/30 shadow-[0_0_20px_rgba(255,215,0,0.2)]",
-  platinum: "bg-[#4D7CFF]/10 text-[#4D7CFF] border-[#4D7CFF]/30 shadow-[0_0_25px_rgba(77,124,255,0.3)]"};
+  platinum: "bg-primary/10 text-primary border-primary/30 shadow-sm"};
 
 const statusColors: Record<string, string> = {
-  submitted: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-  under_review: "bg-[#4D7CFF]/10 text-[#4D7CFF] border-[#4D7CFF]/30 shadow-[0_0_10px_rgba(77,124,255,0.15)]",
+  submitted: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
+  under_review: "bg-primary/10 text-primary border-primary/30 shadow-sm",
   approved: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]",
   active: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
   rejected: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-  provisioning: "bg-[#4D7CFF]/10 text-[#4D7CFF] border-[#4D7CFF]/30 animate-pulse"};
+  provisioning: "bg-primary/10 text-primary border-primary/30 animate-pulse"};
 
 const statusLabels: Record<string, string> = {
  submitted: "Submitted",
@@ -1221,7 +1221,7 @@ const sampleDeals: SampleDeal[] = [
 ];
 
 const dealStages = [
- { key: "prospect", label: "Prospect", color: "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400" },
+ { key: "prospect", label: "Prospect", color: "bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-muted-foreground" },
  { key: "qualified", label: "Qualified", color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400" },
  { key: "demo_scheduled", label: "Demo Scheduled", color: "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-400" },
  { key: "proposal_sent", label: "Proposal Sent", color: "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400" },
@@ -1620,7 +1620,7 @@ export default function PartnerPortal() {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-4">
               <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#4D7CFF] to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
                 <img 
                   src={halogateLogoUrl} 
                   alt="Halogate" 
@@ -1629,19 +1629,19 @@ export default function PartnerPortal() {
                 />
               </div>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-100" data-testid="text-partner-portal-title">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
                   Partner Selection
                 </h1>
-                <p className="text-[#4D7CFF] font-medium">Platform Administration & Oversight</p>
+                <p className="text-primary font-medium">Platform Administration & Oversight</p>
               </div>
             </div>
-            <Badge className="rounded-full bg-[#4D7CFF]/20 text-[#4D7CFF] border-[#4D7CFF]/30 shadow-lg" data-testid="badge-admin-mode">
+            <Badge className="rounded-full bg-primary/20 text-primary border-primary/30 shadow-lg" data-testid="badge-admin-mode">
               <Shield className="h-3 w-3 mr-1" /> Admin Supervision
             </Badge>
           </div>
 
                   <PremiumCard 
-                    className="glass-atlas border-white/10"
+                    className="glass-atlas border-border"
                   >
                     <PremiumCardHeader>
                       <div className="flex items-center gap-3">
@@ -1649,8 +1649,8 @@ export default function PartnerPortal() {
                           <Building2 className="h-5 w-5 text-[#FFD700]" />
                         </div>
                         <div>
-                          <PremiumCardTitle className="text-slate-100">Active Reseller Portfolio</PremiumCardTitle>
-                          <PremiumCardDescription className="text-slate-400">Select a partner organization to access their command center.</PremiumCardDescription>
+                          <PremiumCardTitle className="text-foreground">Active Reseller Portfolio</PremiumCardTitle>
+                          <PremiumCardDescription className="text-muted-foreground">Select a partner organization to access their command center.</PremiumCardDescription>
                         </div>
                       </div>
                     </PremiumCardHeader>
@@ -1658,26 +1658,26 @@ export default function PartnerPortal() {
                       <div className="space-y-6">
                         {partnersListLoading ? (
                           <div className="space-y-3">
-                            <Skeleton className="h-10 w-full bg-white/5" />
-                            <Skeleton className="h-4 w-48 bg-white/5" />
+                            <Skeleton className="h-10 w-full bg-muted/30" />
+                            <Skeleton className="h-4 w-48 bg-muted/30" />
                           </div>
                         ) : partnersList.length === 0 ? (
-                          <div className="text-center py-12 glass-atlas rounded-xl border border-white/5">
-                            <Building2 className="h-12 w-12 text-slate-500 mx-auto mb-4 opacity-20" />
-                            <p className="text-slate-400">No reseller partners are currently registered in the ecosystem.</p>
+                          <div className="text-center py-12 glass-atlas rounded-xl border border-border">
+                            <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                            <p className="text-muted-foreground">No reseller partners are currently registered in the ecosystem.</p>
                           </div>
                         ) : (
                           <div className="space-y-8">
                             <div className="max-w-md">
                               <Select onValueChange={(value) => setSelectedPartnerId(value)} data-testid="select-partner">
-                                <SelectTrigger className="glass-atlas border-white/10 focus:ring-[#4D7CFF] h-12" data-testid="select-partner-trigger">
+                                <SelectTrigger className="glass-atlas border-border focus:ring-primary h-12" data-testid="select-partner-trigger">
                                   <SelectValue placeholder="Identify partner for oversight..." />
                                 </SelectTrigger>
-                                <SelectContent className="glass-atlas border-white/10 text-slate-200">
+                                <SelectContent className="glass-atlas border-border text-slate-200">
                                   {partnersList.map((p: ResellerPartner) => (
-                                    <SelectItem key={p.id} value={String(p.id)} data-testid={`select-partner-${p.id}`} className="hover:bg-white/5 focus:bg-white/10">
+                                    <SelectItem key={p.id} value={String(p.id)} data-testid={`select-partner-${p.id}`} className="hover:bg-muted/30 focus:bg-white/10">
                                       <div className="flex items-center gap-3">
-                                        <Building2 className="h-4 w-4 text-[#4D7CFF]" />
+                                        <Building2 className="h-4 w-4 text-primary" />
                                         <span className="font-medium">{p.companyName}</span>
                                         {p.tier && (
                                           <Badge variant="outline" className={`ml-2 text-[10px] ${tierColors[p.tier] || tierColors.registered}`}>
@@ -1708,8 +1708,8 @@ export default function PartnerPortal() {
                                     <PremiumCardDescription>{p.partnerType}</PremiumCardDescription>
                                   </PremiumCardHeader>
                                   <PremiumCardContent>
-                                    <div className="flex items-center justify-between text-xs pt-4 border-t border-white/5">
-                                      <span className="text-slate-500">System Status</span>
+                                    <div className="flex items-center justify-between text-xs pt-4 border-t border-border">
+                                      <span className="text-muted-foreground">System Status</span>
                                       <Badge variant="outline" className={statusColors[p.status || "pending"]}>
                                         {p.status}
                                       </Badge>
@@ -1782,7 +1782,7 @@ export default function PartnerPortal() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-4">
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-[#4D7CFF] to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
               <img 
                 src={halogateLogoUrl} 
                 alt="Halogate" 
@@ -1791,10 +1791,10 @@ export default function PartnerPortal() {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-100" data-testid="text-partner-portal-title">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
                 Atlas Command Center
               </h1>
-              <p className="text-[#4D7CFF] font-medium flex items-center gap-2">
+              <p className="text-primary font-medium flex items-center gap-2">
                 <Sparkles className="h-4 w-4" />
                 {isAdmin && selectedPartnerId 
                   ? `Intelligence Feed: ${partner?.companyName || 'Synching...'}`
@@ -1806,13 +1806,13 @@ export default function PartnerPortal() {
           <div className="flex items-center gap-3 flex-wrap">
             {isAdmin && selectedPartnerId && (
               <>
-                <Badge className="rounded-full bg-[#4D7CFF]/20 text-[#4D7CFF] border-[#4D7CFF]/30" data-testid="badge-admin-viewing">
+                <Badge className="rounded-full bg-primary/20 text-primary border-primary/30" data-testid="badge-admin-viewing">
                   <Shield className="h-3 w-3 mr-1" /> Admin Supervision
                 </Badge>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="glass-atlas border-white/10 hover:bg-white/5"
+                  className="glass-atlas border-border hover:bg-muted/30"
                   onClick={() => setSelectedPartnerId(null)}
                   data-testid="button-change-partner"
                 >
@@ -1821,7 +1821,7 @@ export default function PartnerPortal() {
               </>
             )}
             {partnerLoading ? (
-              <Skeleton className="h-6 w-32 rounded-full bg-white/5" />
+              <Skeleton className="h-6 w-32 rounded-full bg-muted/30" />
             ) : partner ? (
               <Badge className={`rounded-full px-4 py-1 text-sm shadow-lg ${tierColors[partner.tier || "registered"] || tierColors.registered}`} data-testid="badge-partner-tier">
                 <Crown className="h-3.5 w-3.5 mr-2" />
@@ -1837,29 +1837,29 @@ export default function PartnerPortal() {
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3 text-[#FFD700]" /> Yield Forecast</span>
-                <span className="text-slate-100">84% Accuracy</span>
+                <span className="text-foreground">84% Accuracy</span>
               </div>
-              <div className="text-2xl font-bold text-slate-100">
+              <div className="text-2xl font-bold text-foreground">
                 {formatCurrency((stats?.totalRevenue || 0) * 1.15)}
               </div>
-              <p className="text-[10px] text-slate-500">Projected EOY revenue based on current velocity</p>
+              <p className="text-[10px] text-muted-foreground">Projected EOY revenue based on current velocity</p>
             </div>
             
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span className="flex items-center gap-1"><Activity className="h-3 w-3 text-[#4D7CFF]" /> Tier Velocity</span>
-                <span className="text-slate-100">Accelerating</span>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="flex items-center gap-1"><Activity className="h-3 w-3 text-primary" /> Tier Velocity</span>
+                <span className="text-foreground">Accelerating</span>
               </div>
-              <GlassyProgress value={tierProgress.arrProgress} color="#4D7CFF" />
-              <p className="text-[10px] text-slate-500">Estimated {tierProgress.nextTier || 'Max'} upgrade in 42 days</p>
+              <GlassyProgress value={tierProgress.arrProgress} color="hsl(var(--primary))" />
+              <p className="text-[10px] text-muted-foreground">Estimated {tierProgress.nextTier || 'Max'} upgrade in 42 days</p>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3 text-rose-500" /> Risk Radar</span>
-                <span className="text-slate-100">2 Actions Required</span>
+                <span className="text-foreground">2 Actions Required</span>
               </div>
               <div className="flex gap-1">
                 <div className="h-1.5 flex-1 rounded-full bg-rose-500/50" />
@@ -1867,30 +1867,30 @@ export default function PartnerPortal() {
                 <div className="h-1.5 flex-1 rounded-full bg-slate-700" />
                 <div className="h-1.5 flex-1 rounded-full bg-slate-700" />
               </div>
-              <p className="text-[10px] text-slate-500">Detected churn signals in 2 qualified accounts</p>
+              <p className="text-[10px] text-muted-foreground">Detected churn signals in 2 qualified accounts</p>
             </div>
           </div>
         </AiSynthesisPanel>
 
-        <Tabs defaultValue="dashboard" className="space-y-8 glass-atlas rounded-2xl p-1 shadow-2xl border-white/5">
-          <TabsList className="bg-transparent border-b border-white/10 rounded-none h-auto p-0 w-full justify-start gap-8 px-6 pt-2 pb-0" data-testid="tabs-partner-portal">
+        <Tabs defaultValue="dashboard" className="space-y-8 glass-atlas rounded-2xl p-1 shadow-2xl border-border">
+          <TabsList className="bg-transparent border-b border-border rounded-none h-auto p-0 w-full justify-start gap-8 px-6 pt-2 pb-0" data-testid="tabs-partner-portal">
             <TabsTrigger 
               value="dashboard" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-[#4D7CFF] data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-dashboard"
             >
               <BarChart3 className="h-4 w-4 mr-2" /> Operations
             </TabsTrigger>
             <TabsTrigger 
               value="adoption" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-[#4D7CFF] data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-adoption-analytics"
             >
               <Activity className="h-4 w-4 mr-2" /> Intelligence
             </TabsTrigger>
             <TabsTrigger 
               value="coach" 
-              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-[#4D7CFF] data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+              className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
               data-testid="tab-coach-mode"
             >
               <Eye className="h-4 w-4 mr-2" /> Coach Space
@@ -1898,7 +1898,7 @@ export default function PartnerPortal() {
             {partner?.tier === "platinum" && (
               <TabsTrigger 
                 value="branding" 
-                className="bg-transparent border-b-2 border-transparent data-[state=active]:border-[#4D7CFF] data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
+                className="bg-transparent border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-white data-[state=active]:shadow-none rounded-none px-2 pb-4 pt-2 font-medium transition-all"
                 data-testid="tab-branding"
               >
                 <Palette className="h-4 w-4 mr-2" /> Identity

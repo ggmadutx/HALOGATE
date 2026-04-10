@@ -143,14 +143,14 @@ export function PartnerSidebar() {
   return (
     <>
       <Sidebar
-        collapsible="none"
-        className="w-60 border-r border-border bg-background z-50 transition-all duration-300 flex flex-col"
+        collapsible="icon"
+        className="border-r border-border bg-background z-50 transition-all duration-300 flex flex-col"
         data-testid="partner-sidebar"
       >
         <SidebarHeader className="p-0">
           <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
-            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
-            <div className="min-w-0">
+            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover shrink-0" alt="Halogate" />
+            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
               <p className="text-sm font-semibold text-foreground truncate">Halogate</p>
               <p className="text-xs text-muted-foreground truncate">Partner Portal</p>
             </div>
@@ -160,7 +160,7 @@ export function PartnerSidebar() {
         <SidebarContent className="flex-1 overflow-y-auto">
           {Object.entries(groupedItems).map(([category, items]) => (
             <SidebarGroup key={category} className="py-1">
-              <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+              <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">
                 {category}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -174,6 +174,7 @@ export function PartnerSidebar() {
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton
                           asChild
+                          tooltip={item.title}
                           className={cn(
                             "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
                             active
@@ -185,9 +186,9 @@ export function PartnerSidebar() {
                         >
                           <Link href={isGated ? "#" : item.href} onClick={(e) => isGated && e.preventDefault()}>
                             <Icon className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{item.title}</span>
+                            <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
                             {isGated && (
-                              <Badge variant="outline" className="ml-auto text-[9px] px-1 py-0 border-amber-500/30 text-amber-600 dark:text-amber-400">
+                              <Badge variant="outline" className="ml-auto text-[9px] px-1 py-0 border-amber-500/30 text-amber-600 dark:text-amber-400 group-data-[collapsible=icon]:hidden">
                                 {item.tierRequired}
                               </Badge>
                             )}
@@ -208,8 +209,8 @@ export function PartnerSidebar() {
               aria-label="Open AI Assistant"
             >
               <Bot className="h-4 w-4 shrink-0" />
-              <span>AI Assistant</span>
-              <div className="ml-auto h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="group-data-[collapsible=icon]:hidden">AI Assistant</span>
+              <div className="ml-auto h-2 w-2 rounded-full bg-primary animate-pulse group-data-[collapsible=icon]:hidden" />
             </button>
           </SidebarGroup>
         </SidebarContent>
@@ -221,14 +222,14 @@ export function PartnerSidebar() {
                 className="flex items-center gap-3 w-full px-2 py-2 rounded-md hover:bg-accent transition-colors"
                 data-testid="button-partner-user-menu"
               >
-                <div className="h-8 w-8 rounded-full bg-indigo-500/10 flex items-center justify-center text-xs font-bold text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20 shrink-0">
                   {userInitials}
                 </div>
-                <div className="min-w-0 flex-1 text-left">
+                <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                   <p className="text-sm font-medium text-foreground truncate">{userName}</p>
                   <p className="text-[11px] text-muted-foreground truncate">{currentTier.toLowerCase()} Partner</p>
                 </div>
-                <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" />
+                <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">

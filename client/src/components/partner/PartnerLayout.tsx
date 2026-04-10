@@ -1,4 +1,4 @@
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { PartnerSidebar } from "./PartnerSidebar";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
@@ -23,8 +23,9 @@ export function PartnerLayout({ children }: PartnerLayoutProps) {
       <div className="flex h-screen w-full overflow-hidden bg-background relative">
         <PartnerSidebar />
         <div className="flex flex-col flex-1 overflow-hidden relative">
-          <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 lg:px-6 h-12 flex items-center justify-between">
+          <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-3 lg:px-5 h-12 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
+              <SidebarTrigger className="h-8 w-8 shrink-0" data-testid="button-partner-sidebar-trigger" />
               <PageNavigation className="text-sm" />
             </div>
             <div className="flex items-center gap-1.5">

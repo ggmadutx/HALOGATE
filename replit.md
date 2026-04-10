@@ -62,7 +62,7 @@ Halogate uses a full-stack architecture designed for security, compliance automa
     -   **ValidationGate**: A three-tier evidence pipeline (Deterministic Schema Match, AI Agent Peer Review, Professional Approval) before Bitcoin anchoring.
 -   **Specialized Modules**: Healthcare Compliance Officer View, SEC/CFTC Joint Framework (Token Launch Compliance page).
 -   **Code Organization**: Routes and server root files are organized into domain subdirectories (e.g., `server/ai/`, `server/automation/`).
--   **Design System**: Three-layer design token system with CSS tokens, shared components, layout consistency, and WCAG accessibility.
+-   **Design System**: Three-layer design token system with CSS tokens, shared components, layout consistency, and WCAG accessibility. Brand primary color = Halogate Indigo `#5b70f5` (HSL `239 84% 67%` dark / `239 84% 52%` light) mapped to `--primary` CSS var across both themes. All three portals consume `text-primary`, `bg-primary/10`, `border-primary/20` — never hardcoded hex. Sidebar CSS vars (`--sidebar`, `--sidebar-primary`, etc.) are defined in both `:root` and `.dark` blocks. Partner portal sidebar uses `collapsible="icon"` with `group-data-[collapsible=icon]:hidden` on text elements + SidebarTrigger in PartnerLayout header.
 -   **Auditor Workspace**: Evidence packages, audit control mappings, and audit export requests persisted in PostgreSQL.
 -   **Validation & Scoring Engine**: Enhanced compliance scoring with a 6-factor formula, maturity level classification, trend delta analysis, and industry benchmarks.
 -   **AI Autonomous Agents**: Five compliance agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) utilize LLM-powered analysis.

@@ -205,7 +205,7 @@ export default function PartnerClients() {
   if (isError) {
     return (
       <div className="space-y-6 p-8"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight text-white"> My Clients
-      </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card className="bg-slate-900 border-white/10"> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
+      </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card className="bg-popover border-border"> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
   }
 
   return (
@@ -214,7 +214,7 @@ export default function PartnerClients() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-4">
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-[#4D7CFF] to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-[#FFD700] rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
               <img 
                 src={halogateLogoUrl} 
                 alt="Halogate" 
@@ -223,16 +223,16 @@ export default function PartnerClients() {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-100" data-testid="text-clients-title">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-clients-title">
                 Client Oversight
               </h1>
-              <p className="text-[#4D7CFF] font-medium flex items-center gap-2">
+              <p className="text-primary font-medium flex items-center gap-2">
                 <Sparkles className="h-4 w-4" />
                 Portfolio Management & Relationship Intelligence
               </p>
             </div>
           </div>
-          <Button asChild className="bg-[#4D7CFF] hover:bg-[#4D7CFF]/90 text-white shadow-[0_0_15px_rgba(77,124,255,0.4)]" data-testid="button-add-client">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-white shadow-sm" data-testid="button-add-client">
             <Link href="/partners/submit-client">
               <Users className="h-4 w-4 mr-2" /> Submit New Client
             </Link>
@@ -243,12 +243,12 @@ export default function PartnerClients() {
           <PremiumCard data-testid="card-total-clients">
             <PremiumCardContent className="p-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-[#4D7CFF]/10 ring-1 ring-[#4D7CFF]/20">
-                  <Building2 className="h-5 w-5 text-[#4D7CFF]" />
+                <div className="p-2 rounded-lg bg-primary/10 ring-1 ring-primary/20">
+                  <Building2 className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-slate-100" data-testid="text-total-clients">{totalClients}</p>
-                  <p className="text-sm text-slate-400">Total Clients</p>
+                  <p className="text-2xl font-bold text-foreground" data-testid="text-total-clients">{totalClients}</p>
+                  <p className="text-sm text-muted-foreground">Total Clients</p>
                 </div>
               </div>
             </PremiumCardContent>
@@ -261,10 +261,10 @@ export default function PartnerClients() {
                   <DollarSign className="h-5 w-5 text-green-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-slate-100" data-testid="text-total-mrr">
+                  <p className="text-2xl font-bold text-foreground" data-testid="text-total-mrr">
                     {formatCurrency(totalMRR)}
                   </p>
-                  <p className="text-sm text-slate-400">Total MRR</p>
+                  <p className="text-sm text-muted-foreground">Total MRR</p>
                 </div>
               </div>
             </PremiumCardContent>
@@ -277,10 +277,10 @@ export default function PartnerClients() {
                   <TrendingUp className="h-5 w-5 text-[#FFD700]" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-slate-100" data-testid="text-avg-deal">
+                  <p className="text-2xl font-bold text-foreground" data-testid="text-avg-deal">
                     {formatCurrency(avgDealSize)}
                   </p>
-                  <p className="text-sm text-slate-400">Avg Deal Size</p>
+                  <p className="text-sm text-muted-foreground">Avg Deal Size</p>
                 </div>
               </div>
             </PremiumCardContent>
@@ -293,8 +293,8 @@ export default function PartnerClients() {
                   <AlertTriangle className="h-5 w-5 text-amber-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-slate-100" data-testid="text-at-risk">{atRiskClients}</p>
-                  <p className="text-sm text-slate-400">At Risk</p>
+                  <p className="text-2xl font-bold text-foreground" data-testid="text-at-risk">{atRiskClients}</p>
+                  <p className="text-sm text-muted-foreground">At Risk</p>
                 </div>
               </div>
             </PremiumCardContent>
@@ -302,18 +302,18 @@ export default function PartnerClients() {
         </div>
 
         <PremiumCard data-testid="card-clients-table" className="glass-atlas">
-          <PremiumCardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap border-b border-white/5 bg-white/5">
+          <PremiumCardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap border-b border-border bg-muted/30">
             <div>
-              <PremiumCardTitle className="text-slate-100 flex items-center gap-2">
-                <Users className="h-5 w-5 text-[#4D7CFF]" /> Client Portfolio
+              <PremiumCardTitle className="text-foreground flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" /> Client Portfolio
               </PremiumCardTitle>
-              <PremiumCardDescription className="text-slate-400">All your active and onboarding clients</PremiumCardDescription>
+              <PremiumCardDescription className="text-muted-foreground">All your active and onboarding clients</PremiumCardDescription>
             </div>
             <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search clients..."
-                className="pl-9 bg-black/20 border-white/10 text-slate-100 placeholder:text-slate-500 focus:ring-[#4D7CFF]/50"
+                className="pl-9 bg-black/20 border-border text-foreground placeholder:text-muted-foreground focus:ring-primary/50"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 data-testid="input-search-clients"
@@ -322,14 +322,14 @@ export default function PartnerClients() {
           </PremiumCardHeader>
           <PremiumCardContent className="p-0">
             <Table>
-              <TableHeader className="bg-white/5">
-                <TableRow className="border-white/5 hover:bg-transparent">
-                  <TableHead className="text-slate-400 font-medium pt-4">Company</TableHead>
-                  <TableHead className="text-slate-400 font-medium pt-4">Tier</TableHead>
-                  <TableHead className="text-slate-400 font-medium pt-4">MRR</TableHead>
-                  <TableHead className="text-slate-400 font-medium pt-4">Status</TableHead>
-                  <TableHead className="text-slate-400 font-medium pt-4">Health</TableHead>
-                  <TableHead className="text-slate-400 font-medium pt-4">Renewal</TableHead>
+              <TableHeader className="bg-muted/30">
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground font-medium pt-4">Company</TableHead>
+                  <TableHead className="text-muted-foreground font-medium pt-4">Tier</TableHead>
+                  <TableHead className="text-muted-foreground font-medium pt-4">MRR</TableHead>
+                  <TableHead className="text-muted-foreground font-medium pt-4">Status</TableHead>
+                  <TableHead className="text-muted-foreground font-medium pt-4">Health</TableHead>
+                  <TableHead className="text-muted-foreground font-medium pt-4">Renewal</TableHead>
                   <TableHead className="w-12 pt-4"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -339,13 +339,13 @@ export default function PartnerClients() {
                   const renewalUrgent = daysToRenewal <= 30;
 
                   return (
-                    <TableRow key={client.id} className="border-white/5 hover:bg-white/5 transition-colors" data-testid={`row-client-${client.id}`}>
+                    <TableRow key={client.id} className="border-border hover:bg-muted/30 transition-colors" data-testid={`row-client-${client.id}`}>
                       <TableCell>
                         <div className="py-1">
-                          <p className="font-semibold text-slate-100" data-testid={`text-company-${client.id}`}>
+                          <p className="font-semibold text-foreground" data-testid={`text-company-${client.id}`}>
                             {client.companyName}
                           </p>
-                          <p className="text-xs text-slate-400">{client.primaryContact}</p>
+                          <p className="text-xs text-muted-foreground">{client.primaryContact}</p>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -372,7 +372,7 @@ export default function PartnerClients() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {renewalUrgent && <Clock className="h-4 w-4 text-[#FFD700] animate-pulse" />}
-                          <span className={renewalUrgent ? "text-[#FFD700] font-medium" : "text-slate-400"} data-testid={`text-renewal-${client.id}`}>
+                          <span className={renewalUrgent ? "text-[#FFD700] font-medium" : "text-muted-foreground"} data-testid={`text-renewal-${client.id}`}>
                             {format(client.renewalDate, "MMM d, yyyy")}
                           </span>
                         </div>
@@ -380,17 +380,17 @@ export default function PartnerClients() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-slate-100 hover:bg-white/10" data-testid={`button-actions-${client.id}`} aria-label="More actions">
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent/50" data-testid={`button-actions-${client.id}`} aria-label="More actions">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-slate-900/95 border-white/10 text-slate-200 backdrop-blur-xl">
+                          <DropdownMenuContent align="end" className="bg-slate-900/95 border-border text-slate-200 backdrop-blur-xl">
                             <DropdownMenuItem
                               onClick={() => { setSelectedClient(client); setDetailOpen(true); }}
                               className="focus:bg-white/10 focus:text-white cursor-pointer"
                               data-testid={`menu-view-${client.id}`}
                             >
-                              <Eye className="h-4 w-4 mr-2 text-[#4D7CFF]" /> View Details
+                              <Eye className="h-4 w-4 mr-2 text-primary" /> View Details
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => navigate("/partners/support")}
@@ -407,7 +407,7 @@ export default function PartnerClients() {
                 })}
                 {filteredClients.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-12 text-slate-500">
+                    <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                       {searchQuery ? "No clients match your search criteria." : "No clients yet. Submit your first client to initiate oversight."}
                     </TableCell>
                   </TableRow>
@@ -418,11 +418,11 @@ export default function PartnerClients() {
         </PremiumCard>
 
         <PremiumCard data-testid="card-upcoming-renewals" className="glass-atlas">
-          <PremiumCardHeader className="border-b border-white/5">
-            <PremiumCardTitle className="text-slate-100 flex items-center gap-2">
+          <PremiumCardHeader className="border-b border-border">
+            <PremiumCardTitle className="text-foreground flex items-center gap-2">
               <Calendar className="h-5 w-5 text-[#FFD700]" /> Upcoming Renewals
             </PremiumCardTitle>
-            <PremiumCardDescription className="text-slate-400">Clients with critical renewal windows (next 60 days)</PremiumCardDescription>
+            <PremiumCardDescription className="text-muted-foreground">Clients with critical renewal windows (next 60 days)</PremiumCardDescription>
           </PremiumCardHeader>
           <PremiumCardContent className="p-6">
             <div className="space-y-4">
@@ -434,25 +434,25 @@ export default function PartnerClients() {
                   return (
                     <div
                       key={client.id}
-                      className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
+                      className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border hover:border-border transition-all group"
                       data-testid={`renewal-${client.id}`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-black/40 text-slate-300">
+                        <div className="p-2 rounded-lg bg-black/40 text-foreground/80">
                           <Building2 className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-100">{client.companyName}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="font-semibold text-foreground">{client.companyName}</p>
+                          <p className="text-xs text-muted-foreground">
                             {formatCurrency(client.mrr)}/mo recurring
                           </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <Badge className={`${daysLeft <= 30 ? "bg-[#FFD700]/20 text-[#FFD700]" : "bg-white/10 text-slate-400"} border-none`}>
+                        <Badge className={`${daysLeft <= 30 ? "bg-[#FFD700]/20 text-[#FFD700]" : "bg-white/10 text-muted-foreground"} border-none`}>
                           {daysLeft} days remaining
                         </Badge>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                           {format(client.renewalDate, "MMM d, yyyy")}
                         </p>
                       </div>
@@ -462,7 +462,7 @@ export default function PartnerClients() {
               {clients.filter((c) => differenceInDays(c.renewalDate, new Date()) <= 60).length === 0 && (
                 <div className="text-center py-8">
                   <CheckCircle2 className="h-8 w-8 text-green-500/50 mx-auto mb-2" />
-                  <p className="text-slate-500 text-sm italic">
+                  <p className="text-muted-foreground text-sm italic">
                     No critical renewals detected in the next 60 days.
                   </p>
                 </div>
@@ -472,51 +472,51 @@ export default function PartnerClients() {
         </PremiumCard>
 
         <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
-          <SheetContent className="w-full sm:max-w-md bg-slate-900 border-white/10 text-slate-100 backdrop-blur-2xl overflow-y-auto">
-            <SheetHeader className="pb-6 border-b border-white/5">
+          <SheetContent className="w-full sm:max-w-md bg-popover border-border text-foreground backdrop-blur-2xl overflow-y-auto">
+            <SheetHeader className="pb-6 border-b border-border">
               <div className="flex items-center justify-between mb-2">
                 <SheetTitle className="text-2xl font-bold text-white">{selectedClient?.companyName}</SheetTitle>
                 <ConfidenceBadge lastUpdated={selectedClient?.infrastructure?.lastUpdated} />
               </div>
-              <SheetDescription className="text-slate-400 italic">Client Portfolio Intelligence Summary</SheetDescription>
+              <SheetDescription className="text-muted-foreground italic">Client Portfolio Intelligence Summary</SheetDescription>
             </SheetHeader>
             {selectedClient && (
               <div className="mt-8 space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Service Status</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service Status</p>
                     <Badge className={`${statusColors[selectedClient.status]} border-none w-full justify-center py-1.5`}>
                       {statusLabels[selectedClient.status]}
                     </Badge>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Account Tier</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account Tier</p>
                     <Badge className={`${tierColors[selectedClient.tier]} border-none w-full justify-center py-1.5`}>
                       {selectedClient.tier.charAt(0).toUpperCase() + selectedClient.tier.slice(1)}
                     </Badge>
                   </div>
                 </div>
 
-                <div className="bg-white/5 rounded-xl p-4 space-y-3 ring-1 ring-white/5">
+                <div className="bg-muted/30 rounded-xl p-4 space-y-3 ring-1 ring-white/5">
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-400">Monthly Recurring Revenue</span>
-                    <span className="font-bold text-[#4D7CFF]">{formatCurrency(selectedClient.mrr)}</span>
+                    <span className="text-muted-foreground">Monthly Recurring Revenue</span>
+                    <span className="font-bold text-primary">{formatCurrency(selectedClient.mrr)}</span>
                   </div>
-                  <Separator className="bg-white/5" />
+                  <Separator className="bg-muted/30" />
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-400">Health Index</span>
+                    <span className="text-muted-foreground">Health Index</span>
                     <span className={`font-bold ${getHealthColor(selectedClient.healthScore)}`}>
                       {selectedClient.healthScore}% Adequate
                     </span>
                   </div>
-                  <Separator className="bg-white/5" />
+                  <Separator className="bg-muted/30" />
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-400">Inception Date</span>
+                    <span className="text-muted-foreground">Inception Date</span>
                     <span className="font-medium text-slate-200">{format(selectedClient.contractStart, "MMM d, yyyy")}</span>
                   </div>
-                  <Separator className="bg-white/5" />
+                  <Separator className="bg-muted/30" />
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-400">Next Renewal Threshold</span>
+                    <span className="text-muted-foreground">Next Renewal Threshold</span>
                     <span className="font-bold text-[#FFD700]">{format(selectedClient.renewalDate, "MMM d, yyyy")}</span>
                   </div>
                 </div>
@@ -524,8 +524,8 @@ export default function PartnerClients() {
                 {selectedClient.infrastructure && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Infrastructure Utilization</p>
-                      <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Infrastructure Utilization</p>
+                      <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                         <History className="h-3 w-3" />
                         Verified {format(new Date(selectedClient.infrastructure.lastUpdated), "HH:mm")}
                       </p>
@@ -533,53 +533,53 @@ export default function PartnerClients() {
                     
                     <div className="grid gap-4">
                       {/* Wallets */}
-                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                      <div className="bg-black/20 rounded-xl p-4 border border-border">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <Zap className="h-4 w-4 text-[#FFD700]" />
                             <span className="text-sm font-medium text-slate-200">Active Wallets</span>
                           </div>
-                          <span className="text-xs font-bold text-slate-400">
+                          <span className="text-xs font-bold text-muted-foreground">
                             {selectedClient.infrastructure.wallets.used} / {selectedClient.infrastructure.wallets.limit}
                           </span>
                         </div>
                         <Progress 
                           value={(selectedClient.infrastructure.wallets.used / selectedClient.infrastructure.wallets.limit) * 100} 
-                          className="h-1.5 bg-white/5"
+                          className="h-1.5 bg-muted/30"
                         />
                       </div>
 
                       {/* Frameworks */}
-                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                      <div className="bg-black/20 rounded-xl p-4 border border-border">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
-                            <ShieldCheck className="h-4 w-4 text-[#4D7CFF]" />
+                            <ShieldCheck className="h-4 w-4 text-primary" />
                             <span className="text-sm font-medium text-slate-200">Compliance Frameworks</span>
                           </div>
-                          <span className="text-xs font-bold text-slate-400">
+                          <span className="text-xs font-bold text-muted-foreground">
                             {selectedClient.infrastructure.frameworks.used} / {selectedClient.infrastructure.frameworks.limit}
                           </span>
                         </div>
                         <Progress 
                           value={(selectedClient.infrastructure.frameworks.used / selectedClient.infrastructure.frameworks.limit) * 100} 
-                          className="h-1.5 bg-white/5"
+                          className="h-1.5 bg-muted/30"
                         />
                       </div>
 
                       {/* Nodes */}
-                      <div className="bg-black/20 rounded-xl p-4 border border-white/5">
+                      <div className="bg-black/20 rounded-xl p-4 border border-border">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <Layers className="h-4 w-4 text-emerald-400" />
                             <span className="text-sm font-medium text-slate-200">Dedicated Nodes</span>
                           </div>
-                          <span className="text-xs font-bold text-slate-400">
+                          <span className="text-xs font-bold text-muted-foreground">
                             {selectedClient.infrastructure.nodes.used} / {selectedClient.infrastructure.nodes.limit}
                           </span>
                         </div>
                         <Progress 
                           value={selectedClient.infrastructure.nodes.limit > 0 ? (selectedClient.infrastructure.nodes.used / selectedClient.infrastructure.nodes.limit) * 100 : 0} 
-                          className="h-1.5 bg-white/5"
+                          className="h-1.5 bg-muted/30"
                         />
                       </div>
                     </div>
@@ -587,16 +587,16 @@ export default function PartnerClients() {
                 )}
 
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Key Stakeholder</p>
-                  <div className="bg-white/5 rounded-xl p-4 ring-1 ring-white/5">
-                    <p className="font-semibold text-slate-100">{selectedClient.primaryContact}</p>
-                    <p className="text-sm text-slate-400 mt-1">{selectedClient.primaryEmail}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Key Stakeholder</p>
+                  <div className="bg-muted/30 rounded-xl p-4 ring-1 ring-white/5">
+                    <p className="font-semibold text-foreground">{selectedClient.primaryContact}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{selectedClient.primaryEmail}</p>
                   </div>
                 </div>
 
                 <div className="pt-6">
                   <Button
-                    className="w-full bg-white/5 hover:bg-white/10 border-white/10 text-slate-200"
+                    className="w-full bg-muted/30 hover:bg-accent/50 border-border text-slate-200"
                     variant="outline"
                     onClick={() => { setDetailOpen(false); navigate("/partners/support"); }}
                   >
