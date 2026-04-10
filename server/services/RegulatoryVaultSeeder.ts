@@ -11,7 +11,7 @@ import { eq } from "drizzle-orm";
  * Ensures the platform has 'Authority' immediately upon deployment.
  */
 class RegulatoryVaultSeeder {
-  private readonly SEED_NAME = "regulatory-vault-sovereign-bridge";
+  private readonly SEED_NAME = "regulatory-vault-sovereign-resilience-2026";
 
   /**
    * Seeds key regulations for the EU-US-Africa Bridge
@@ -198,6 +198,35 @@ class RegulatoryVaultSeeder {
       await regulatoryRAGService.ingestRegulationFile("AF-ZA-FSCA", `
         Declaration 2022 - Financial Products
         Crypto assets are hereby declared as financial products for the purposes of the FAIS Act, requiring providers to obtain an FSP licence.
+      `);
+
+      // 7. 2026 Resilience Pillars (Sovereign Bulletproofing)
+      await regulatoryRAGService.ingestRegulationFile("EU-AI-ACT", `
+        Article 9 - Risk Management System
+        A risk management system shall be established, implemented, maintained and documented in relation to high-risk AI systems. This includes identifying and analysing the known and foreseeable risks associated with each high-risk AI system to health, safety or fundamental rights.
+        
+        Article 14 - Human Oversight
+        High-risk AI systems shall be designed and developed in such a way, including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons during the period in which the AI system is in use.
+      `);
+
+      await regulatoryRAGService.ingestRegulationFile("EU-PLATFORM-WORK", `
+        Article 7 - Human Oversight of Algorithmic Management
+        Member States shall ensure that platform work providers regularly monitor and evaluate the impact of individual decisions taken or supported by algorithmic management systems on working conditions.
+      `);
+
+      await regulatoryRAGService.ingestRegulationFile("GLOBAL-CSRD", `
+        ESRS S1 - Own Workforce
+        The undertaking shall disclose its impact on its own workforce, including working conditions, equal treatment, and other work-related rights. This includes reporting on social factors and human rights due diligence.
+      `);
+
+      await regulatoryRAGService.ingestRegulationFile("US-NLRA-AI", `
+        GC Memo 23-02 - Electronic Monitoring
+        The General Counsel will urge the Board to find that an employer violates the NLRA when it implements intrusive electronic monitoring and algorithmic management systems that, as a whole, would tend to interfere with or coerce employees in the exercise of their rights.
+      `);
+
+      await regulatoryRAGService.ingestRegulationFile("AF-NG-NDPA", `
+        Section 34 - Data Protection Impact Assessment
+        Where a processing of personal data is likely to result in a high risk to the rights and freedoms of a data subject, the data controller or data processor shall, prior to the processing, carry out an assessment of the impact of the envisaged processing operations.
       `);
 
       // Record completion

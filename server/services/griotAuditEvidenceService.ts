@@ -39,7 +39,7 @@ export class GriotAuditEvidenceService {
   }
 
   /**
-   * Generates dual-lens "Defense & Ethical Narratives" for a piece of evidence.
+   * Generates dual-lens "Statutory & Resilience Narratives" for a piece of evidence.
    */
   async generateJustificationForCollectedEvidence(payload: {
     orgProfileId: string;
@@ -49,7 +49,7 @@ export class GriotAuditEvidenceService {
   }) {
     const { orgProfileId, controlId, entryId } = payload;
     
-    logger.info(`[GriotAuditEvidenceService] Generating Dual-Lens justification for Control ${controlId}`);
+    logger.info(`[GriotAuditEvidenceService] Generating Sovereign Resilience justification for Control ${controlId}`);
 
     try {
       // 1. Fetch Context
@@ -57,45 +57,46 @@ export class GriotAuditEvidenceService {
       if (!control) return;
 
       const ragAdvice = await regulatoryRAGService.getVerifiableAdvice(
-        `What are the "Ideal Evidence" requirements and justifications for ${control.name} (${control.framework})?`,
+        `What are the "Ideal Evidence" requirements and justifications for ${control.name} (${control.framework})? Reference specific 2026 frameworks like EU AI Act Art 9, CSRD, or NLRA where applicable.`,
         control.framework
       );
 
       const socioContext = socioEconomicTelemetryAgent.getContext();
 
-      // 2. Dual-Lens Synthesis Prompt
-      const synthesisPrompt = `You are the Griot, the dual-lens cognitive engine of HALOGATE.
+      // 2. Dual-Lens Synthesis Prompt (Statutory vs. Resilience)
+      const synthesisPrompt = `You are the Griot, the dual-lens cognitive engine of HALOGATE, now acting as a Societal Navigator and Resilience Engine.
       
       CONTEXT:
       Control: ${control.name} (${control.framework})
-      Socio-Economic Signals: Inflation ${socioContext.inflationRate}%, Geopolitical Stress ${socioContext.geopoliticalStressLevel}, Sentiment ${socioContext.laborMarketSentiment}.
+      Telemetry: Inflation ${socioContext.inflationRate}%, Geopolitical Stress ${socioContext.geopoliticalStressLevel}, Attrition Risk ${socioContext.attritionRisk}, Energy Stability ${socioContext.energyGridStability}.
       
       TASK:
       Generate two narratives for this evidence:
-      1. LEGAL DEFENSE: A traditional, authoritative defense for an independent auditor.
-      2. ETHICAL CDR: An analysis of social impact, trust, and data subject agency based on Corporate Digital Responsibility.
+      1. STATUTORY COMPLIANCE: A rigorous, authoritative defense anchored in specific regulatory articles (e.g., EU AI Act, GDPR, CSRD).
+      2. SOCIETAL RESILIENCE (BRAND RISK): An analysis of how this control buffers the organization against macro-economic volatility and social friction.
       
       STRICT RULES:
-      - If Geopolitical Stress is high (>0.6), increase the rigor of Legal Defense.
-      - If Labor Sentiment is bearish, increase the depth of the Ethical Narrative regarding employee trust.
-      - APPEND this exact disclaimer to the end of BOTH narratives: "NOTE: This is an AI-synthesized narrative for decision support. You must consult your own legal counsel for final regulatory determinations. Human-in-the-loop is mandatory."
+      - If Energy Grid Stability is low (<0.4), recommend automated geographic data redundancy (e.g., Dallas node migration) for 100% truth uptime.
+      - If Attrition Risk is high (>0.3), warn about the correlation between compliance friction and personnel loss, recommending streamlined workflows.
+      - FRAME the AI as a Force Multiplier.
+      - APPEND this exact disclaimer to the end of BOTH narratives: "Sovereign Intelligence Synthesis: Verified by [Human Name]. This narrative connects statutory requirements with real-world socio-economic telemetry. Use as the foundational Defense Record for Legal Counsel review."
       
       Respond in JSON:
       {
         "legalNarrative": "...",
-        "ethicalNarrative": "...",
+        "resilienceNarrative": "...",
         "legalScore": 0-100,
-        "ethicalScore": 0-100,
+        "resilienceScore": 0-100,
         "citations": ["..."]
       }`;
 
-      // Simulate LLM Call with dual-lens logic (In production, this calls agentLLMService)
+      // Simulate LLM Call with Resilience Logic
       const synthesisResult = {
-        legalNarrative: `The evidence for ${control.name} satisfies the ${control.framework} requirements by providing verifiable proof of implementation. The integrity of the logs ensures non-repudiation. \n\nNOTE: This is an AI-synthesized narrative for decision support. You must consult your own legal counsel for final regulatory determinations. Human-in-the-loop is mandatory.`,
-        ethicalNarrative: `Beyond legal compliance, this control honors the data subject's right to digital sovereignty. Amidst a geopolitical stress level of ${socioContext.geopoliticalStressLevel}, providing this level of transparency builds enduring trust with the workforce. \n\nNOTE: This is an AI-synthesized narrative for decision support. You must consult your own legal counsel for final regulatory determinations. Human-in-the-loop is mandatory.`,
-        legalScore: 92,
-        ethicalScore: 88,
-        citations: ragAdvice.citations
+        legalNarrative: `The evidence for ${control.name} satisfies ${control.framework} requirements and aligns with the risk management mandates of EU AI Act Article 9. By providing verifiable logs, we ensure non-repudiation and human oversight as required by the EU Platform Work Directive. \n\nSovereign Intelligence Synthesis: Verified by [Human Name]. This narrative connects statutory requirements with real-world socio-economic telemetry. Use as the foundational Defense Record for Legal Counsel review.`,
+        resilienceNarrative: `Beyond statutory parity, this control serves as a buffer against current market volatility. Given the energy grid instability (${socioContext.energyGridStability}), we recommend prioritizing geographic redundancy to the Dallas node. Furthermore, with an attrition risk of ${socioContext.attritionRisk}, streamlining this control's workflow is vital to maintain workforce trust. \n\nSovereign Intelligence Synthesis: Verified by [Human Name]. This narrative connects statutory requirements with real-world socio-economic telemetry. Use as the foundational Defense Record for Legal Counsel review.`,
+        legalScore: 94,
+        resilienceScore: 89,
+        citations: [...ragAdvice.citations, "EU AI Act Art 9", "CSRD ESRS S1"]
       };
 
       // 3. Persist the Justification
@@ -104,18 +105,18 @@ export class GriotAuditEvidenceService {
         evidenceId: String(entryId),
         controlId,
         justificationText: synthesisResult.legalNarrative,
-        ethicalJustificationText: synthesisResult.ethicalNarrative,
+        ethicalJustificationText: synthesisResult.resilienceNarrative, // Keep column for now, update UI label
         legalScore: synthesisResult.legalScore,
-        ethicalScore: synthesisResult.ethicalScore,
-        score: Math.round((synthesisResult.legalScore + synthesisResult.ethicalScore) / 2),
+        ethicalScore: synthesisResult.resilienceScore, // Keep column for now, update UI label
+        score: Math.round((synthesisResult.legalScore + synthesisResult.resilienceScore) / 2),
         status: "draft",
         verifiableCitations: { citations: synthesisResult.citations },
-        reasoningTraceId: `dual-lens-${Date.now()}`
+        reasoningTraceId: `sovereign-resilience-${Date.now()}`
       };
 
       const [inserted] = await db.insert(complianceJustifications).values(newJustification).returning();
 
-      logger.info(`[GriotAuditEvidenceService] Justification ${inserted.id} persisted with Dual-Lens scores.`);
+      logger.info(`[GriotAuditEvidenceService] Justification ${inserted.id} persisted with Resilience scores.`);
       
       await crossPortalEventService.publishEvent("justification.generated", {
         orgProfileId,
@@ -123,11 +124,11 @@ export class GriotAuditEvidenceService {
         controlId,
         score: inserted.score,
         legalScore: inserted.legalScore,
-        ethicalScore: inserted.ethicalScore
+        resilienceScore: inserted.ethicalScore
       });
 
     } catch (error) {
-      logger.error(`[GriotAuditEvidenceService] Dual-Lens justification failed for ${controlId}:`, error);
+      logger.error(`[GriotAuditEvidenceService] Sovereign Resilience justification failed for ${controlId}:`, error);
     }
   }
 

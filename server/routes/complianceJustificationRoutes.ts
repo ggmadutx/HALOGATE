@@ -50,17 +50,33 @@ router.post("/:id/feedback", async (req, res) => {
   }
 });
 
-// 3. Trigger Muscle Memory Strengthening Drill (Simulation)
+import { auditBriefService } from "../services/auditBriefService";
+
+// 3. Trigger Resilience Hardening Drill (Simulation)
 router.post("/drill/:orgProfileId", async (req, res) => {
   try {
     const { orgProfileId } = req.params;
-    logger.info(`[JustificationAPI] Triggering Muscle Memory Drill for ${orgProfileId}`);
+    logger.info(`[JustificationAPI] Triggering Resilience Drill for ${orgProfileId}`);
     
     const result = await muscleMemoryDrillService.runStrengtheningDrill(orgProfileId);
     res.json(result);
   } catch (error) {
     logger.error("[JustificationAPI] POST drill error:", error);
     res.status(500).json({ error: "Drill execution failed" });
+  }
+});
+
+// 4. Generate Audit Brief (Downloadable Markdown)
+router.get("/:id/brief", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const brief = await auditBriefService.generateBrief(id);
+    res.setHeader('Content-Type', 'text/markdown');
+    res.setHeader('Content-Disposition', `attachment; filename="HALOGATE_Sovereign_Brief_${id}.md"`);
+    res.send(brief);
+  } catch (error) {
+    logger.error("[JustificationAPI] GET brief error:", error);
+    res.status(500).json({ error: "Failed to generate brief" });
   }
 });
 
