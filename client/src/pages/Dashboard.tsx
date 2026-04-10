@@ -1044,7 +1044,7 @@ export default function Dashboard() {
 
   if (statsLoading) {
     return (
-      <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard-loading">
+      <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard-loading">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
             <Skeleton className="h-8 w-64" />
@@ -1066,7 +1066,7 @@ export default function Dashboard() {
   const disabledModulesCount = AGENT_CAPABILITIES.filter(c => c.status !== "active").length;
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6" data-testid="page-dashboard">
+    <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard">
       <PredictiveIntelBanner />
       <IntegrityGapBanner disabledModulesCount={disabledModulesCount} />
       <GuidedTour
@@ -1082,7 +1082,7 @@ export default function Dashboard() {
 
       {/* ── Page header ── */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border"
         data-tour-step="dashboard-overview"
       >
         <div className="space-y-1 min-w-0">
@@ -1135,10 +1135,10 @@ export default function Dashboard() {
 
       {/* ── Section: AI Intelligence ── */}
       <div className="shimmer-entrance" style={{ animationDelay: "100ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
           AI Intelligence
         </p>
-        <div className="grid gap-6 lg:grid-cols-5">
+        <div className="grid gap-4 lg:grid-cols-5">
           <div className="lg:col-span-3">
             <GriotMorningBrief />
           </div>
@@ -1150,7 +1150,7 @@ export default function Dashboard() {
 
       {/* ── Section: Predictive Intelligence ── */}
       <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Predictive Intelligence
           </p>
@@ -1161,7 +1161,7 @@ export default function Dashboard() {
 
       {/* ── Section: Key Metrics ── */}
       <div data-tour-step="dashboard-widgets" className="shimmer-entrance" style={{ animationDelay: "150ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
           Key Metrics
         </p>
         <KeyMetrics
@@ -1175,14 +1175,14 @@ export default function Dashboard() {
 
       {/* ── Section: Recommendations & Progress ── */}
       <div className="shimmer-entrance" style={{ animationDelay: "200ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
           Recommendations &amp; Progress
         </p>
-        <div className="grid gap-6 lg:grid-cols-5" data-tour-step="dashboard-actions">
-          <div className="lg:col-span-3 space-y-6">
+        <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
+          <div className="lg:col-span-3 space-y-4">
             <SmartRecommendations />
           </div>
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4">
             <ProgressMilestone
               progress={overallProgress}
               phases={journeyPhases}

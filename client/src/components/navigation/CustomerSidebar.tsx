@@ -337,9 +337,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                     {group.label}
                   </span>
                   {expanded ? (
-                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                  ) : (
                     <ChevronUp className="h-3 w-3 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
                   )}
                 </button>
                 {(expanded || iconMode) && (

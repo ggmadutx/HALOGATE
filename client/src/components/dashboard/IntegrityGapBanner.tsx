@@ -1,5 +1,4 @@
-import { AlertTriangle, ShieldX, ArrowRight } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ShieldX, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
@@ -11,26 +10,20 @@ export function IntegrityGapBanner({ disabledModulesCount }: IntegrityGapBannerP
   if (disabledModulesCount === 0) return null;
 
   return (
-    <Alert variant="destructive" className="border-destructive/50 bg-destructive/5 mb-6 animate-pulse border-2 shadow-lg">
-      <ShieldX className="h-5 w-5" />
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-4">
-        <div>
-          <AlertTitle className="text-lg font-bold flex items-center gap-2">
-            INTEGRITY GAP DETECTED
-          </AlertTitle>
-          <AlertDescription className="text-sm opacity-90 max-w-2xl">
-            You have <span className="font-bold underline">{disabledModulesCount} Power Module(s)</span> currently deactivated. 
-            Your 'System of Record' is in a degraded state and cryptographic heartbeats for these controls have ceased. 
-            Liability for associated risks is currently assigned to the Organization.
-          </AlertDescription>
-        </div>
-        <Link href="/features">
-          <Button variant="destructive" className="whitespace-nowrap font-bold shadow-md hover:scale-105 transition-transform">
-            Remediate Record
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </Link>
+    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border border-destructive/40 bg-destructive/5 text-destructive" data-testid="banner-integrity-gap">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <ShieldX className="h-4 w-4 shrink-0" />
+        <p className="text-sm font-medium truncate">
+          <span className="font-bold">Integrity gap detected</span>
+          {" "}— {disabledModulesCount} Power Module{disabledModulesCount > 1 ? "s" : ""} deactivated. Cryptographic heartbeats have ceased.
+        </p>
       </div>
-    </Alert>
+      <Link href="/features">
+        <Button variant="destructive" size="sm" className="h-7 text-xs shrink-0 gap-1" data-testid="button-remediate-record">
+          Remediate
+          <ArrowRight className="h-3 w-3" />
+        </Button>
+      </Link>
+    </div>
   );
 }
