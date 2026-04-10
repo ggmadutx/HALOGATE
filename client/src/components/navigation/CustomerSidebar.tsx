@@ -43,6 +43,7 @@ import {
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { SecurityHeartbeat } from "@/components/navigation/SecurityHeartbeat";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -364,6 +365,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
           })}
         </SidebarContent>
 
+        <SecurityHeartbeat isCollapsed={state === "collapsed"} className="mx-3 mb-2" />
         <SidebarFooter className="p-3 border-t border-border">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

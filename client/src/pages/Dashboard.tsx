@@ -66,6 +66,8 @@ import {
 import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 import { GriotMorningBrief } from "@/components/dashboard/GriotMorningBrief";
+import { PredictiveInsightsWidget } from "@/components/dashboard/PredictiveInsightsWidget";
+import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1144,6 +1146,17 @@ export default function Dashboard() {
             <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
           </div>
         </div>
+      </div>
+
+      {/* ── Section: Predictive Intelligence ── */}
+      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Predictive Intelligence
+          </p>
+          <WorkflowModeActivator />
+        </div>
+        <PredictiveInsightsWidget />
       </div>
 
       {/* ── Section: Key Metrics ── */}

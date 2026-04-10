@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
+import { AdminContextualHelp } from "@/components/admin/AdminContextualHelp";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -238,6 +239,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           </Button>
 
           <div className="flex items-center gap-1.5">
+            <AdminContextualHelp />
             <PortalSwitcher variant="header" />
             <ThemeToggle />
             <NotificationBell />

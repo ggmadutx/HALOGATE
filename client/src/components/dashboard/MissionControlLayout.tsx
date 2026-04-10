@@ -14,6 +14,8 @@ import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { useFocusMode } from "@/hooks/useFocusMode";
 import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
+import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 
 function SidebarFocusCollapser() {
   const { focusMode } = useFocusMode();
@@ -82,6 +84,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           role="main"
         >
           {!focusMode && <RecentPagesBar portal="customer" />}
+          {!focusMode && <FeatureDiscoveryBar />}
           <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
             <div className="flex-1 p-4 lg:p-6">
               {children}
@@ -90,6 +93,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
         </main>
       </div>
       <KeyboardShortcuts />
+      <WorkflowContextPanel />
     </SidebarProvider>
   );
 }
