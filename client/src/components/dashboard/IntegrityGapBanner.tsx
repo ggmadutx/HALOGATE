@@ -24,7 +24,7 @@ export function IntegrityGapBanner({ disabledModulesCount }: IntegrityGapBannerP
             Liability for associated risks is currently assigned to the Organization.
           </AlertDescription>
         </div>
-        <Link href="/admin/kill-switch">
+        <Link href="/features">
           <Button variant="destructive" className="whitespace-nowrap font-bold shadow-md hover:scale-105 transition-transform">
             Remediate Record
             <ArrowRight className="ml-2 h-4 w-4" />

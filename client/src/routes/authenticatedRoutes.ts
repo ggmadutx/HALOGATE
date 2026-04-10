@@ -106,6 +106,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/incidents", component: Incidents, category: "authenticated", requiresAuth: true },
 
   // --- 4. THE KILL LIST (REDIRECTIONS) ---
+  { path: "/action-items", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/compliance-calendar" },
   // Sovereign Data Engine Redirects
   { path: "/data-inventory", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/sovereign/inventory" },
   { path: "/dsar", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/sovereign/rights" },
