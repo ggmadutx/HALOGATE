@@ -101,7 +101,7 @@ const blockchainDomain: Domain = {
   id: "blockchain-assets",
   title: "Blockchain & Digital Assets",
   icon: Key,
-  description: "Blockchain compliance and crypto asset management",
+  description: "Blockchain compliance and digital asset management",
   roles: ["admin", "blockchain_officer", "crypto_admin", "defi_manager"],
   features: [
     { id: "blockchain-hub", title: "Blockchain Verification", path: "/evidence-hub?tab=blockchain-verification", icon: Key },

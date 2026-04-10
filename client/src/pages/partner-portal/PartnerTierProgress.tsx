@@ -62,8 +62,8 @@ const tiers: Tier[] = [
  benefits: {
  discount: 15,
  mdf: 0,
- bountyRate: 5,
- residualRate: 1,
+ bountyRate: 15,
+ residualRate: 2,
  support: "Email",
  training: "Self-service",
  coMarketing: false,
@@ -75,8 +75,8 @@ const tiers: Tier[] = [
  benefits: {
  discount: 25,
  mdf: 2,
- bountyRate: 8,
- residualRate: 2,
+ bountyRate: 20,
+ residualRate: 3,
  support: "Priority Email",
  training: "Online courses",
  coMarketing: false,
@@ -88,8 +88,8 @@ const tiers: Tier[] = [
  benefits: {
  discount: 35,
  mdf: 4,
- bountyRate: 10,
- residualRate: 3,
+ bountyRate: 25,
+ residualRate: 4,
  support: "Phone + Email",
  training: "Certification tracks",
  coMarketing: true,
@@ -101,8 +101,8 @@ const tiers: Tier[] = [
  benefits: {
  discount: 40,
  mdf: 6,
- bountyRate: 12,
- residualRate: 4,
+ bountyRate: 30,
+ residualRate: 5,
  support: "Priority Dedicated",
  training: "Custom workshops",
  coMarketing: true,

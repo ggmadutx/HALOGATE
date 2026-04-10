@@ -496,7 +496,7 @@ const playbooks: Playbook[] = [
  {
  id: "mica-whitepaper-prep",
  name: "MiCA Whitepaper Preparation",
- description: "Guide to preparing a compliant crypto-asset whitepaper meeting",
+ description: "Guide to preparing a compliant digital asset whitepaper meeting",
  category: "documentation",
  estimatedTime: "10-15 hours",
  difficulty: "advanced",
@@ -510,7 +510,7 @@ const playbooks: Playbook[] = [
  description: "Review mandatory whitepaper content requirements under MiCA",
  checklistItems: [
  "Review Article 6 whitepaper requirements",
- "Identify crypto-asset classification",
+ "Identify digital asset classification",
  "Understand liability provisions",
  "Note mandatory disclosures",
  "Check format requirements",
@@ -1050,7 +1050,7 @@ const playbooks: Playbook[] = [
  "Identify affected systems and data categories",
  "Assess number of potentially impacted individuals",
  "Classify breach severity (low/medium/high/critical)",
- "Determine if personal data or crypto assets exposed",
+ "Determine if personal data or digital assets exposed",
  "Engage forensics team if criminal activity suspected",
  ],
  tips: [

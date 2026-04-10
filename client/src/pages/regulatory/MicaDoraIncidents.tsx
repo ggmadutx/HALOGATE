@@ -1179,7 +1179,7 @@ export default function MicaDoraIncidents() {
  checked={field.value}
  onCheckedChange={field.onChange}
  data-testid="checkbox-assets-risk"
- /> </FormControl> <div className="space-y-1 leading-none"> <FormLabel>Client Assets at Risk</FormLabel> <FormDescription>Check if client crypto-assets may be at risk</FormDescription> </div> </FormItem> )}
+ /> </FormControl> <div className="space-y-1 leading-none"> <FormLabel>Client Assets at Risk</FormLabel> <FormDescription>Check if client digital assets may be at risk</FormDescription> </div> </FormItem> )}
  /> </div> <DialogFooter> <Button type="button" variant="outline" onClick={() => handleDialogClose(false)}> Cancel
  </Button> <Button 
  type="submit" 

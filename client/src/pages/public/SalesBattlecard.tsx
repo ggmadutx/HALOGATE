@@ -86,6 +86,29 @@ const competitiveFeatures = [
  advantage: true},
 ];
 
+const caspObjectionHandlers = [
+  {
+    objection: '"We\'re a digital asset company — compliance doesn\'t fully apply to us yet."',
+    response: "This is the most expensive misconception in the digital asset space right now. MiCA full enforcement began December 30, 2024 — any CASP serving EU customers needs authorization now. FATF Travel Rule is enforced in 50+ jurisdictions. NDPA applies to any Nigerian VASP processing personal data. The 'not yet' window is closed. Halogate is the only platform built for digital asset compliance across all three major corridors.",
+    icon: Shield,
+  },
+  {
+    objection: '"We\'ll just use a law firm for our licensing application."',
+    response: "A law firm will help you file the application. What happens after? Regulators expect continuous evidence of ongoing compliance — not a one-time document submission. Your CASP authorization can be revoked if you cannot demonstrate sustained compliance. Halogate is the compliance program that keeps you authorized after the law firm finishes the paperwork.",
+    icon: Building2,
+  },
+  {
+    objection: '"The MiCA transitional period means we have more time."',
+    response: "The transitional period allows you to continue operating while preparing your application — it does not exempt you from compliance requirements. Regulators in several member states are actively reviewing transitional-period operators now. The firms building their compliance program during this window are the ones that will get authorized. Treat it as runway, not amnesty.",
+    icon: Clock,
+  },
+  {
+    objection: '"What does the regulator actually want to see? We\'re not sure what to build."',
+    response: "That's exactly what Halogate answers. The 'Path to License' workflow tells you precisely which controls to build, which documents to prepare, and what your readiness score is against the specific regulator you're targeting — FSCA, NDPC, ESMA, FinCEN. You don't need to guess. You need a system that tells you when you're ready to file.",
+    icon: Target,
+  },
+];
+
 const objectionHandlers = [
  {
  objection: '"You\'re too small. What if you go out of business?"',
@@ -232,12 +255,11 @@ export default function SalesBattlecard() {
  data-testid="button-download-pdf"
  > <Download className="h-4 w-4 mr-2" /> {isExporting ? "Exporting..." : "Export as PDF"}
  </Button> </div> <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Target className="h-5 w-5 text-primary" /> Value Proposition Summary
- </CardTitle> </CardHeader> <CardContent> <p className="text-lg"> <span className="font-semibold">Halogate</span> is the only platform that maps compliance across 
- <span className="text-primary font-semibold"> Africa, the EU, and the US simultaneously</span>. 
- {BRIDGE_CORRIDORS.length} regulatory corridors, pre-mapped shared controls, and critical gaps quantified. 
- Your prospects see <span className="text-green-500 font-semibold">exactly what transfers and what needs to be built</span> — 
- replacing $50-200K consulting engagements with a $649/mo platform.
- </p> </CardContent> </Card> <Tabs defaultValue="mesh-story" className="space-y-4"> <TabsList className="flex-wrap"> <TabsTrigger value="mesh-story" data-testid="tab-mesh-story"> Mesh Story
+ </CardTitle> </CardHeader> <CardContent> <p className="text-lg"> <span className="font-semibold">Halogate</span> is the <span className="text-primary font-semibold">compliance operating system for digital asset service providers</span> expanding across jurisdictions. We map regulatory requirements across <span className="text-primary font-semibold">Africa, the EU, and the US simultaneously</span> — {BRIDGE_CORRIDORS.length} corridors, pre-mapped controls, and critical gaps quantified. Your prospects see <span className="text-green-500 font-semibold">exactly what transfers and what needs to be built</span>, replacing $50–200K consulting engagements with a $649/mo platform.
+ </p> </CardContent> </Card>
+
+ <Tabs defaultValue="mesh-story" className="space-y-4"> <TabsList className="flex-wrap"> <TabsTrigger value="mesh-story" data-testid="tab-mesh-story"> Mesh Story
+ </TabsTrigger> <TabsTrigger value="casp-market" data-testid="tab-casp-market"> CASP Market
  </TabsTrigger> <TabsTrigger value="corridor-demos" data-testid="tab-corridor-demos"> Corridor Demos
  </TabsTrigger> <TabsTrigger value="differentiators" data-testid="tab-differentiators"> Key Differentiators
  </TabsTrigger> <TabsTrigger value="comparison" data-testid="tab-comparison"> Feature Comparison
@@ -315,6 +337,103 @@ export default function SalesBattlecard() {
  <p className="text-sm font-medium text-primary">Step 4: "Here's your timeline and cost."</p>
  <p className="text-xs text-muted-foreground">Show estimated weeks and compare to consulting engagement timeline (6-12 months vs. 8-20 weeks).</p>
  </div>
+ </CardContent>
+ </Card>
+ </TabsContent>
+
+ <TabsContent value="casp-market" className="space-y-4">
+ <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-transparent">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Target className="h-5 w-5 text-primary" /> Primary ICP: The African CASP
+ </CardTitle>
+ <CardDescription>The digital asset service provider seeking licensing and cross-border expansion — this is your primary prospect</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-4">
+ <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground text-base">
+ "A Lagos or Johannesburg exchange processing digital assets, wanting MiCA CASP authorization to serve EU clients. Today: spreadsheets, a junior lawyer, and a law firm on retainer. Tomorrow: an FSCA inspection with nothing ready. Halogate is the difference."
+ </blockquote>
+ <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div className="p-4 rounded-lg border bg-red-500/5 border-red-500/20">
+ <p className="font-semibold text-sm text-red-600 dark:text-red-400 mb-2">Their Status Quo</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• Excel compliance trackers</li>
+ <li>• Word document policies, never updated</li>
+ <li>• WhatsApp threads with consultants</li>
+ <li>• Law firm: $15–50K per licensing application</li>
+ <li>• Zero continuous evidence collection</li>
+ </ul>
+ </div>
+ <div className="p-4 rounded-lg border bg-amber-500/5 border-amber-500/20">
+ <p className="font-semibold text-sm text-amber-600 dark:text-amber-400 mb-2">Their Urgent Problem</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• MiCA enforcement live Dec 30, 2024</li>
+ <li>• FSCA CASP licensing active now</li>
+ <li>• FATF Travel Rule enforced in 50+ jurisdictions</li>
+ <li>• NDPA applies to all Nigerian VASPs</li>
+ <li>• Kenya VASP Act 2025 — new obligations</li>
+ </ul>
+ </div>
+ <div className="p-4 rounded-lg border bg-green-500/5 border-green-500/20">
+ <p className="font-semibold text-sm text-green-600 dark:text-green-400 mb-2">What Halogate Provides</p>
+ <ul className="text-xs text-muted-foreground space-y-1">
+ <li>• CASP authorization readiness score</li>
+ <li>• Regulator-ready evidence packages</li>
+ <li>• Blockchain-anchored audit trail</li>
+ <li>• Continuous control monitoring</li>
+ <li>• Cross-border corridor intelligence</li>
+ </ul>
+ </div>
+ </div>
+ </CardContent>
+ </Card>
+ <Card>
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <AlertTriangle className="h-5 w-5 text-red-500" /> CASP-Specific Objection Handlers
+ </CardTitle>
+ <CardDescription>The objections you'll hear from digital asset companies — and how to answer them</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-4">
+ {caspObjectionHandlers.map((handler, index) => {
+ const Icon = handler.icon;
+ return (
+ <div key={index} className="group rounded-lg border p-4 space-y-2">
+ <div className="flex items-start gap-3">
+ <div className="p-2 rounded-md bg-red-500/10 shrink-0">
+ <AlertTriangle className="h-4 w-4 text-red-500" />
+ </div>
+ <p className="text-sm font-medium text-red-600 dark:text-red-400">{handler.objection}</p>
+ </div>
+ <div className="flex items-start gap-3 pl-2">
+ <div className="p-2 rounded-md bg-green-500/10 shrink-0">
+ <Icon className="h-4 w-4 text-green-500" />
+ </div>
+ <div className="flex-1">
+ <p className="text-sm text-muted-foreground">{handler.response}</p>
+ <Button variant="ghost" size="sm" className="mt-2 h-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => copyToClipboard(handler.response)}>
+ <Copy className="h-3 w-3 mr-1" /> Copy
+ </Button>
+ </div>
+ </div>
+ </div>
+ );
+ })}
+ </CardContent>
+ </Card>
+ <Card className="border-green-500/30 bg-green-500/5">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <TrendingUp className="h-5 w-5 text-green-500" /> The Inspection Question (Closing Move)
+ </CardTitle>
+ </CardHeader>
+ <CardContent>
+ <blockquote className="border-l-4 border-green-500 pl-4 italic text-muted-foreground">
+ "Ask your prospect: 'If the FSCA or NDPC showed up for an unannounced inspection tomorrow — what would you hand them?' If they pause, you've identified the gap. Halogate generates that package in minutes, blockchain-anchored, with a full control evidence trail. That's what they need to hand a regulator."
+ </blockquote>
+ <Button variant="outline" size="sm" className="mt-4" onClick={() => copyToClipboard("Ask your prospect: 'If the FSCA or NDPC showed up for an unannounced inspection tomorrow — what would you hand them?' If they pause, you've identified the gap. Halogate generates that package in minutes, blockchain-anchored, with a full control evidence trail. That's what they need to hand a regulator.")}>
+ <Copy className="h-4 w-4 mr-2" /> Copy Closing Move
+ </Button>
  </CardContent>
  </Card>
  </TabsContent>

@@ -50,23 +50,25 @@ const marketingMaterials: ResourceItem[] = [
  actionLabel: "Download",
  actionType: "download",
  downloadContent: `HALOGATE — PRODUCT OVERVIEW
-Privacy Compliance Platform for the Modern Enterprise
+The Compliance Operating System for Digital Asset Service Providers
 
 ─────────────────────────────────────
 WHAT IS HALOGATE?
 ─────────────────────────────────────
 
-Halogate is an enterprise privacy compliance platform that automates governance, risk, and
-compliance operations across traditional and blockchain/Web3 environments.
+Halogate is the compliance operating system for digital asset service providers expanding
+across jurisdictions. We map regulatory requirements across Africa, the EU, and the US
+into a single automated compliance program — replacing spreadsheets, consultants, and
+patchwork legal advice with a continuous, evidence-anchored compliance engine.
 
 Organizations use Halogate to:
-• Automate DSAR processing (GDPR, CCPA, HIPAA, LGPD)
-• Build and maintain a live data inventory across 54+ enterprise connectors
-• Manage vendor risk and third-party DPA compliance
-• Generate audit-ready evidence for SOC 2, ISO 27001, HIPAA, and more
-• Operate privacy-first consent management across all channels
-• Monitor and respond to data incidents within regulatory timelines
-• Comply with blockchain-specific privacy regulations (MiCA, Travel Rule, DeFi)
+• Obtain and maintain CASP authorization under MiCA (EU)
+• Navigate licensing requirements across Nigeria, South Africa, Kenya, and Mauritius
+• Implement FATF Travel Rule compliance across VASP jurisdictions
+• Generate immutable, blockchain-anchored audit evidence for regulators
+• Automate DSAR processing (GDPR, NDPA, POPIA, CCPA, HIPAA)
+• Map compliance across jurisdictions — quantify what transfers and what must be built
+• Run continuous control monitoring so auditors arrive to a ready program, not a scramble
 
 ─────────────────────────────────────
 PLATFORM TIERS
@@ -77,44 +79,37 @@ Professional $54,000/yr 3 frameworks, multi-entity, AI-assisted compliance
 Business $108,000/yr 10 frameworks, autonomous evidence, advanced AI
 Enterprise $216,000+/yr Unlimited, predictive analytics, dedicated support
 
-Blockchain Track:
-Protocol $75,000/yr Travel Rule, AML screening, DeFi compliance
-Exchange $150,000/yr Multi-chain, NFT standards, cross-border reporting
-Global $300,000+/yr Global Web3 operations, ZK proof privacy
+Digital Asset Track:
+Protocol $75,000/yr Travel Rule, AML screening, CASP compliance
+Exchange $150,000/yr Multi-chain, cross-border reporting, MiCA full suite
+Global $300,000+/yr Global digital asset operations, ZK proof privacy
 
 ─────────────────────────────────────
 KEY CAPABILITIES
 ─────────────────────────────────────
 
-DATA SUBJECT RIGHTS
-• Automated DSAR intake, identity verification, data lookup, and response delivery
-• Supports: access, erasure, portability, restriction, objection
-• SLA tracking with regulatory deadline enforcement (72-hour / 30-day / 45-day)
-• AI-assisted response drafting
+CASP / VASP LICENSING
+• MiCA CASP authorization readiness and pre-filing gap analysis
+• African VASP licensing tracker (Nigeria, South Africa, Kenya, Mauritius)
+• Cross-border corridor intelligence — quantified control transfer rates
+• Jurisdiction-specific readiness scores with regulator-grade evidence packages
 
-CONSENT MANAGEMENT
-• Multi-channel consent capture (web, mobile, API, in-app)
-• Granular preference center with client branding
-• Real-time consent propagation to integrated systems
-• Cookie consent and banner management
-
-DATA INVENTORY & MAPPING
-• Automated discovery across 54+ connectors
-• PII classification using ML models
-• Live data flow diagrams
-• Third-party vendor catalog with risk scoring
+DIGITAL ASSET COMPLIANCE
+• FATF Travel Rule compliance (IVMS 101 formatting, VASP directory)
+• Digital asset transaction record-keeping (MiCA Art. 68–76)
+• AML/KYC policy automation for digital asset service providers
+• Stablecoin reserve attestation and proof-of-reserve documentation
 
 COMPLIANCE AUTOMATION
-• 1,390-control library across GDPR, CCPA, HIPAA, SOC 2, ISO 27001, and more
+• 1,390-control library across MiCA, DORA, GDPR, NDPA, POPIA, SOC 2, ISO 27001, and more
 • Automated evidence collection and scheduling
 • Blockchain-anchored immutable audit trail
 • Gap analysis and remediation tracking
 
-BLOCKCHAIN / WEB3
-• FATF Travel Rule compliance (6 VASP providers)
-• DeFi transaction monitoring and AML screening
-• NFT ownership privacy (ZK proof architecture)
-• MiCA Article 68–76 operational compliance
+DATA SUBJECT RIGHTS
+• Automated DSAR intake, identity verification, data lookup, and response delivery
+• Supports: access, erasure, portability, restriction, objection
+• SLA tracking with regulatory deadline enforcement (72-hour / 30-day / 45-day)
 
 ─────────────────────────────────────
 CONTACT
@@ -166,76 +161,81 @@ Website: halogate.io`},
 Partner Reference — Confidential
 
 ─────────────────────────────────────
-HALOGATE VS. ONETRUST
+PRIMARY COMPETITION: THE STATUS QUO
 ─────────────────────────────────────
 
-OneTrust strengths: large ecosystem, consent management breadth, brand recognition
-OneTrust weaknesses: complex implementation (6–18 months), expensive PS fees, no blockchain/Web3 support,
- heavy UI, slow evidence collection, per-module pricing inflates total cost
+For most digital asset service providers in Africa and emerging markets, the real
+competition is not another software vendor. It is:
+• Excel spreadsheets and Word documents
+• A junior lawyer updating a compliance tracker manually
+• WhatsApp threads with consultants for each regulatory question
+• A law firm charging $300-500/hr to produce compliance artifacts one at a time
+
+This is a $0 budget "solution" that fails the moment a regulator walks in.
+
+HOW TO WIN THIS CONVERSATION:
+"What happens when the FSCA or the NDPC shows up for an inspection? What do you
+hand them? Halogate generates a regulator-ready evidence package in minutes — with
+a blockchain-anchored audit trail that proves nothing was changed after the fact.
+That's not something Excel can produce."
+
+Key proof point: One successful FSCA inspection using a Halogate-generated evidence
+package is worth more than any feature comparison. Ask your prospect: what does
+your current compliance output actually look like?
+
+─────────────────────────────────────
+HALOGATE VS. LOCAL LAW FIRMS & CONSULTANTS
+─────────────────────────────────────
+
+Common scenario: Prospect is paying a law firm or boutique consultancy $15,000–
+$50,000 to produce compliance documentation for a single licensing application.
+
+Law firm / consultant weaknesses:
+• One-time deliverable — no ongoing monitoring or evidence automation
+• Hourly billing for every regulatory update or question
+• No continuous control testing — compliance degrades the moment they leave
+• Output is a PDF in a folder, not a live, auditable compliance program
 
 Halogate advantages:
-✓ 30-minute setup for first framework (vs. months for OneTrust)
-✓ Native blockchain compliance — OneTrust has no Web3 product
-✓ Automated evidence collection built-in (OneTrust requires add-on)
-✓ Flat annual pricing — no module-by-module fees
-✓ AI-driven recommendations built into every tier above Essentials
+✓ $20,000/yr Essentials replaces a significant portion of recurring legal spend
+✓ Continuous evidence collection — compliance posture doesn't decay
+✓ Regulatory updates automatically mapped to your program
+✓ Regulator-ready evidence packages on demand, not on a billing cycle
 
-Best positioning: "OneTrust was built for marketing teams. Halogate is built for compliance and legal."
+Best positioning: "Your law firm builds you a compliance document. Halogate builds
+you a compliance program — one that keeps working after the lawyers leave."
 
 ─────────────────────────────────────
-HALOGATE VS. SECURITI
+HALOGATE VS. TRADITIONAL ENTERPRISE GRC VENDORS
 ─────────────────────────────────────
 
-Securiti strengths: AI-heavy positioning, enterprise brand logos, data intelligence layer
-Securiti weaknesses: expensive ($200K+ enterprise), complex data mesh architecture,
- no blockchain compliance, long implementation timelines, limited SMB/mid-market options
+(OneTrust, Securiti, Osano — relevant for EU/US enterprise deals)
+
+These vendors target large enterprises with established compliance teams. They have
+no material presence in African CASP/VASP licensing, no MiCA depth, and no
+understanding of cross-border corridor compliance.
 
 Halogate advantages:
-✓ Blockchain-native — unique in market
-✓ Accessible at $20K/yr Essentials tier vs. Securiti's enterprise-only pricing
-✓ Faster time-to-value (days vs. months)
-✓ Leaner implementation without dedicated PS team required
+✓ Africa-EU-US jurisdictional mesh — no competitor has this
+✓ MiCA CASP authorization depth — not a checkbox, a full program
+✓ FATF Travel Rule compliance built for VASPs — not a privacy add-on
+✓ 30-minute setup for first framework (vs. 6–18 months for OneTrust)
+✓ Accessible at $20K/yr vs. $200K+ for enterprise GRC platforms
 
-Best positioning: "Securiti requires a 6-figure investment before you see value. Halogate is operational in weeks."
-
-─────────────────────────────────────
-HALOGATE VS. OSANO
-─────────────────────────────────────
-
-Osano strengths: simple consent management, transparent pricing, SMB-friendly
-Osano weaknesses: consent-only (limited DSAR, no evidence automation, no risk management),
- no enterprise compliance workflows, no blockchain, no AI
-
-Halogate advantages:
-✓ Full compliance suite vs. Osano's consent-only focus
-✓ DSAR automation, evidence collection, vendor risk — all built in
-✓ Scales from SMB to enterprise on the same platform
-
-Best positioning: "Osano is a cookie banner tool. Halogate runs your entire compliance program."
-
-─────────────────────────────────────
-HALOGATE VS. INTERNAL TOOLS / SPREADSHEETS
-─────────────────────────────────────
-
-Common objection: "We already have a spreadsheet system / custom SharePoint."
-
-Response:
-• Spreadsheets cannot automate DSAR lookups across 10+ data systems
-• Manual evidence collection fails audits — auditors require continuous evidence
-• No audit trail means no legal defensibility in a regulator investigation
-• Cost of one GDPR fine ($20M or 4% global revenue) dwarfs 10 years of Halogate costs
-• Spreadsheets do not scale to blockchain compliance requirements
+Best positioning: "OneTrust was built for enterprise privacy teams managing cookie
+consent. Halogate was built for digital asset service providers getting licensed
+to operate across jurisdictions."
 
 ─────────────────────────────────────
 UNIVERSAL DIFFERENTIATORS
 ─────────────────────────────────────
 
-1. Only platform with native blockchain/Web3 compliance
-2. Fastest time-to-value — operational in days, not months
-3. Immutable blockchain-anchored audit trail — legally defensible
-4. AI embedded at every tier — not a bolt-on add-on
-5. Flat annual pricing — no surprise module or usage fees at lower tiers
-6. Built and supported by a team that specializes in this domain
+1. Only platform mapping compliance across Africa, the EU, and the US simultaneously
+2. MiCA CASP licensing readiness — the fastest path from unregulated to authorized
+3. Immutable blockchain-anchored audit trail — legally defensible in any jurisdiction
+4. Cross-border corridor intelligence — quantify what transfers, what must be built
+5. AI embedded at every tier — Griot compliance co-pilot, not a bolt-on
+6. Flat annual pricing — no billing surprises, no consulting markup
 
 Contact: support@halogate.io`},
 ];
@@ -298,9 +298,19 @@ OBJECTION: "We don't operate in the EU so GDPR doesn't apply."
 Response: "GDPR applies to any company that processes the personal data of EU residents — regardless of where you're based. If you have EU users, customers, or employees, you're in scope. CCPA applies if you process California resident data over certain thresholds. Most US companies are subject to both."
 
 ─────────────────────────────────────
-OBJECTION: "We're a blockchain/crypto company — privacy laws don't apply to us."
+OBJECTION: "We're a digital asset company — compliance laws don't fully apply to us yet."
 ─────────────────────────────────────
-Response: "This is the most expensive misconception in Web3 right now. MiCA Article 68–76 applies to all CASPs operating in the EU. FATF Travel Rule is now enforced in 50+ jurisdictions. NFT platforms face GDPR obligations on transaction metadata. Halogate is the only platform built specifically for blockchain compliance."
+Response: "This is the most expensive misconception in the digital asset space right now. MiCA full enforcement began December 30, 2024 — any CASP serving EU customers needs authorization now. FATF Travel Rule is enforced in 50+ jurisdictions. NDPA applies to any Nigerian VASP processing personal data. The 'not yet' window is closed. Halogate is the only platform built specifically for digital asset compliance across all three major corridors."
+
+─────────────────────────────────────
+OBJECTION: "We'll just use a law firm for our licensing application."
+─────────────────────────────────────
+Response: "A law firm will help you file the application. What happens after? Regulators expect continuous evidence of ongoing compliance — not a one-time document submission. Your CASP authorization can be revoked if you cannot demonstrate sustained compliance. Halogate is the compliance program that keeps you authorized after the law firm finishes the paperwork."
+
+─────────────────────────────────────
+OBJECTION: "The MiCA transitional period means we have more time."
+─────────────────────────────────────
+Response: "The transitional period (up to 18 months for some member states) allows you to continue operating while you prepare your application — it does not exempt you from compliance. Regulators in several member states are actively reviewing transitional-period operators. The firms using this time to build their compliance program are the ones that will get authorized. The ones treating it as a holiday will be declined."
 
 ─────────────────────────────────────
 OBJECTION: "Can we see it first?"

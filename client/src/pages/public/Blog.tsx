@@ -88,7 +88,7 @@ const blogPosts: BlogPost[] = [
  id: "1",
  title: "MiCA Authorization: The €15M License Nobody's Ready For",
  tagline: "Your CASP application will fail. Here's why—and what to do about it.",
- description: "January 2025: MiCA is in force. ESMA expects CASP authorization applications to demonstrate cryptographic key management, segregation of crypto assets from firm assets, and operational resilience architecture. Most applicants fail on technical controls.",
+ description: "January 2025: MiCA is in force. ESMA expects CASP authorization applications to demonstrate cryptographic key management, segregation of digital assets from firm assets, and operational resilience architecture. Most applicants fail on technical controls.",
  category: "MiCA",
  readTime: "22 min",
  publishedDate: "January 2026",

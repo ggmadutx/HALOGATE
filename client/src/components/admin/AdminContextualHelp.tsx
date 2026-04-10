@@ -457,3 +457,5 @@ export function AdminContextualHelpButton() {
     </Sheet>
   );
 }
+
+export { AdminContextualHelpButton as AdminContextualHelp };

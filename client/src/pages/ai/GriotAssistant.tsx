@@ -66,8 +66,8 @@ const COMPLIANCE_DOMAINS = [
  {
  icon: FileText,
  title: "Blockchain Compliance",
- description: "MiCA, DORA, and crypto-asset regulations",
- prompt: "Explain the MiCA obligations for crypto-asset service providers"},
+ description: "MiCA, DORA, and digital asset regulations",
+ prompt: "Explain the MiCA obligations for digital asset service providers"},
  {
  icon: Scale,
  title: "Risk Assessment",

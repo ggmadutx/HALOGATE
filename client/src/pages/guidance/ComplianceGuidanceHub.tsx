@@ -346,7 +346,7 @@ const guidanceContents: Record<string, GuidanceContent> = {
  ],
  relatedResources: ['bcdr-policy']},
  'aml-kyc': {
- overview: 'Anti-Money Laundering (AML) and Know Your Customer (KYC) compliance is mandatory for crypto-asset service providers under MiCA, FinCEN regulations, and FATF recommendations.',
+ overview: 'Anti-Money Laundering (AML) and Know Your Customer (KYC) compliance is mandatory for digital asset service providers under MiCA, FinCEN regulations, and FATF recommendations.',
  sections: [
  {
  title: 'KYC Provider Selection',
@@ -470,7 +470,7 @@ const guidanceContents: Record<string, GuidanceContent> = {
  ],
  relatedResources: ['aml-kyc', 'incident-response']},
  'cold-storage-setup': {
- overview: 'Cold storage is the foundation of secure crypto-asset custody. This guide covers hardware wallet setup, multi-signature configurations, HSM integration, and operational procedures for institutional-grade key management.',
+ overview: 'Cold storage is the foundation of secure digital asset custody. This guide covers hardware wallet setup, multi-signature configurations, HSM integration, and operational procedures for institutional-grade key management.',
  sections: [
  {
  title: 'Architecture Design',

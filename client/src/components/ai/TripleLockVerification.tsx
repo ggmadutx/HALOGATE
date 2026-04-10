@@ -211,7 +211,7 @@ export function TripleLockVerificationCard() {
                         <span className="text-xs font-semibold text-violet-800 dark:text-violet-300">Layer 2: Cross-Model Peer Review</span>
                         {statusIcon(event.layer2.status)}
                         <Badge variant="outline" className="text-[10px] px-1 py-0 ml-auto">
-                          {event.layer2.model} — {event.layer2.confidence}% confidence
+                          {event.layer2.model} — {event.layer2.confidence}% evidence coverage
                         </Badge>
                       </div>
                       <p className="text-xs text-violet-700 dark:text-violet-400">{event.layer2.finding}</p>

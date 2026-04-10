@@ -35,7 +35,7 @@ const XAI_TRACES: XAITrace[] = [
     ],
     validationMethod: "Cross-referenced with ISO 27701 §7.2.8 (identification of PII), EDPB blockchain guidance, and MiCA transfer-of-funds regulation",
     reasoningSteps: [
-      "Field name contains 'hash' → flagged for crypto-asset analysis",
+      "Field name contains 'hash' → flagged for digital asset analysis",
       "Checked column data pattern: 64-char hex strings consistent with SHA-256 hashes",
       "Queried related tables: `transaction_hash` links to `customer_id` via `transactions` table",
       "Linkability confirmed → pseudonymous per GDPR Recital 26 definition",
@@ -86,7 +86,7 @@ const XAI_TRACES: XAITrace[] = [
     ],
     validationMethod: "Compared retention periods across 4 applicable frameworks, applied longest-period rule per jurisdiction overlap analysis",
     reasoningSteps: [
-      "Identified data category: crypto-asset transaction records with PII linkage",
+      "Identified data category: digital asset transaction records with PII linkage",
       "Extracted retention requirements: MiCA 5 years, AMLA 5 years, GDPR 'necessary period', Kenya DPA 'necessary period'",
       "Applied jurisdictional conflict resolution: EU MiCA/AMLA sets 5-year floor",
       "GDPR/Kenya DPA 'purpose limitation' satisfied because regulatory obligation is a valid purpose",

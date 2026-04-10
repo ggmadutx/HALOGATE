@@ -154,7 +154,7 @@ const demoSimulations = {
       walletsScreened: 1,
       sanctionsChecked: 3,
       riskScore: "Low (12/100)",
-      mlConfidence: "98.4%",
+      evidenceCoverage: "98.4%",
     },
   },
   "dsar-automation": {

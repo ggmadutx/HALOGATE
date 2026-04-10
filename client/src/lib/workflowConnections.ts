@@ -56,11 +56,11 @@ export const WORKFLOW_PATHS: WorkflowPath[] = [
     id: "mica_compliance",
     name: "MiCA Compliance",
     domain: "blockchain_web3",
-    description: "EU crypto-asset regulation compliance from licensing to ongoing surveillance",
+    description: "EU digital asset regulation compliance from licensing to ongoing surveillance",
     steps: [
       { featureId: "mica_dora", label: "MiCA/DORA Hub", why: "Understand your obligations under MiCA and DORA" },
       { featureId: "casp_licensing", label: "CASP Application", why: "Prepare and submit your CASP licensing application" },
-      { featureId: "mica_white_papers", label: "White Papers", why: "Draft MiCA-compliant crypto-asset white papers" },
+      { featureId: "mica_white_papers", label: "White Papers", why: "Draft MiCA-compliant digital asset white papers" },
       { featureId: "vasp_travel_rule", label: "Travel Rule", why: "Implement FATF travel rule messaging" },
       { featureId: "market_surveillance", label: "Market Surveillance", why: "Set up market abuse detection under MAR" },
       { featureId: "stablecoin_reserves", label: "Reserve Attestation", why: "Configure reserve proof and audit for EMT/ART tokens" },

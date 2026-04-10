@@ -143,7 +143,7 @@ export default function InsightGreatReversal() {
           </p>
           <div className="space-y-4">
             {[
-              { id: "IL 1184", title: "Digital Custody", desc: "Authorizes banks to custody digital asset keys and provide fiduciary services for crypto assets.", icon: Lock },
+              { id: "IL 1184", title: "Digital Custody", desc: "Authorizes banks to custody digital asset keys and provide fiduciary services for digital assets.", icon: Lock },
               { id: "IL 1186", title: "On-Chain Settlement", desc: "Allows banks to hold native tokens (ETH, SOL) to facilitate transaction fees and operational needs.", icon: Activity },
               { id: "IL 1188", title: "Intermediary Trading", desc: "Permits riskless principal transactions, allowing banks to act as market intermediaries without market risk.", icon: BarChart3 },
             ].map((item, idx) => (

@@ -216,7 +216,7 @@ const REGULATIONS_BY_REGION = {
  { value: "EU AI Act", label: "EU AI Act", pivot: "Algorithmic Transparency", help: "Applies if you deploy or develop AI/ML systems used in the EU" },
  { value: "DMA/DSA", label: "DMA/DSA", pivot: "Consent Gating", help: "Applies to digital platforms and marketplaces serving EU users" },
  { value: "ePrivacy", label: "ePrivacy Directive", pivot: "Cookie Gating", help: "Required if your website or app uses cookies or tracks EU visitors" },
- { value: "MiCA", label: "MiCA", pivot: "Wallet Attribution", help: "Required for crypto asset services, token issuers, or exchanges in the EU" },
+ { value: "MiCA", label: "MiCA", pivot: "Wallet Attribution", help: "Required for digital asset services, token issuers, or exchanges in the EU" },
  { value: "DORA", label: "DORA", pivot: "Operational Resilience", help: "Applies to financial entities and their ICT providers operating in the EU" },
  { value: "FADP", label: "FADP (Switzerland)", pivot: "Swiss Data Protection", help: "Required if you handle personal data of people in Switzerland" },
  { value: "FINMA", label: "FINMA (Switzerland)", pivot: "Swiss Financial Regulation", help: "Applies to financial services, banking, or crypto businesses in Switzerland" },
@@ -255,7 +255,7 @@ const REGULATIONS_BY_REGION = {
  { value: "GH-DPA", label: "DPA (Ghana)", pivot: "DPC Registration", help: "Required if you handle personal data of people in Ghana" },
  { value: "NG-SEC-VASP", label: "SEC ARIP (Nigeria VASP)", pivot: "₦30M Registration", help: "Required for virtual asset service providers operating in Nigeria" },
  { value: "KE-VASP", label: "VASP Act (Kenya)", pivot: "CBK/CMA Dual Reg", help: "Required for crypto and virtual asset businesses operating in Kenya" },
- { value: "ZA-FSCA", label: "FSCA Crypto (South Africa)", pivot: "FSP License", help: "Required for crypto asset providers doing business in South Africa" },
+ { value: "ZA-FSCA", label: "FSCA Crypto (South Africa)", pivot: "FSP License", help: "Required for digital asset providers doing business in South Africa" },
  { value: "AU-AI-Strategy", label: "AU AI Strategy (Continental)", pivot: "Ethical AI", help: "Recommended if you deploy AI systems across African markets" },
  { value: "NG-AI-Commission", label: "AI Commission (Nigeria)", pivot: "Risk Classification", help: "Applies if you develop or deploy AI systems in Nigeria" },
  { value: "PDPL", label: "PDPL (Saudi/Qatar)", pivot: "Data Localization", help: "Required if you handle personal data in Saudi Arabia or Qatar" },
@@ -1333,7 +1333,7 @@ export default function LifecycleOnboarding() {
  control={form.control}
  name="hasBlockchainOperations"
  render={({ field }) => (
- <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-muted/30"> <div className="space-y-0.5"> <FormLabel className="text-base">Blockchain/Web3 Operations</FormLabel> <FormDescription>Does your organization operate on blockchain networks or handle crypto assets?</FormDescription> </div> <FormControl> <Switch
+ <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-muted/30"> <div className="space-y-0.5"> <FormLabel className="text-base">Blockchain/Web3 Operations</FormLabel> <FormDescription>Does your organization operate on blockchain networks or handle digital assets?</FormDescription> </div> <FormControl> <Switch
  checked={!!field.value}
  onCheckedChange={(checked) => field.onChange(checked)}
  data-testid="switch-has-blockchain"

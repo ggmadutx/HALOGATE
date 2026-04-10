@@ -267,9 +267,9 @@ const compliancePaths: CompliancePath[] = [
  description: "Determine MiCA requirements based on service offerings and",
  status: "not_started",
  steps: [
- { id: "mica-a1", title: "Classify crypto-assets", description: "Determine if assets are ARTs, EMTs, or other", estimatedHours: 16, featureLink: "/mica-dora", featureName: "MiCA/DORA Compliance" },
+ { id: "mica-a1", title: "Classify digital assets", description: "Determine if assets are ARTs, EMTs, or other", estimatedHours: 16, featureLink: "/mica-dora", featureName: "MiCA/DORA Compliance" },
  { id: "mica-a2", title: "Identify CASP activities", description: "Map services to MiCA authorization requirements", estimatedHours: 12 },
- { id: "mica-a3", title: "Whitepaper assessment", description: "Evaluate crypto-asset whitepaper requirements", estimatedHours: 8, featureLink: "/mica-whitepaper", featureName: "MiCA Whitepaper" },
+ { id: "mica-a3", title: "Whitepaper assessment", description: "Evaluate digital asset whitepaper requirements", estimatedHours: 8, featureLink: "/mica-whitepaper", featureName: "MiCA Whitepaper" },
  ]},
  {
  id: "mica-planning",

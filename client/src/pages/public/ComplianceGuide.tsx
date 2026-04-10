@@ -81,7 +81,7 @@ const hotTopics: HotTopic[] = [
  regulation: "EU Crypto & Digital Resilience",
  status: "active",
  deadline: "July 2026 (Full MiCA Enforcement)",
- description: "EU framework for crypto-asset service providers",
+ description: "EU framework for digital asset service providers",
  impact: "critical",
  industries: ["Crypto/Web3", "DeFi", "Banking", "Insurance", "Fintech"],
  keyRequirements: [

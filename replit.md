@@ -1,7 +1,7 @@
-# Halogate - Enterprise Privacy Compliance Platform
+# Halogate - Compliance Operating System for Digital Asset Service Providers
 
 ## Overview
-Halogate is an enterprise privacy compliance platform for Web3 and blockchain companies. It automates global and blockchain-specific regulatory compliance using cryptographic proofs, advanced automation, and AI. The platform aims to establish the leading standard for privacy and trust within the Web3 ecosystem by providing automated regulatory updates and ensuring data integrity through scalable solutions, addressing the critical market need for secure, compliant, and automated data handling.
+Halogate is the compliance operating system for digital asset service providers expanding across jurisdictions. It maps regulatory requirements across Africa, the EU, and the US simultaneously — covering frameworks including MiCA, DORA, FSCA, NDPA, FATF Travel Rule, and US federal/state regimes. The platform automates cross-border compliance using cryptographic proofs, blockchain-anchored evidence, advanced automation, and AI, addressing the critical market need for digital asset businesses to achieve and maintain regulatory authorization without $50–200K consulting engagements.
 
 ## User Preferences
 -   **MANDATORY Multi-Tenant Isolation Rule**: Multi-tenant isolation and data cross-contamination prevention MUST be integrated in EVERY new implementation, build, or add-on. Security and privacy are of utmost importance.

@@ -153,7 +153,7 @@ function generateDemoEvidence(strategy: RegulatoryCorridor): EvidenceItem[] {
         regulatoryBasis: t.regulatoryBasis,
         verificationSteps: [
           `Document classified as "${t.documentType}" — matched against ${t.framework} requirements`,
-          `AI agent mapped to control "${t.controlName}" with ${(0.92 + (idx % 5) * 0.015).toFixed(1)}% confidence`,
+          `AI agent mapped to control "${t.controlName}" with ${(0.92 + (idx % 5) * 0.015).toFixed(1)}% evidence coverage`,
           `Cross-referenced against ${t.regulatoryBasis}`,
           "SHA-256 hash computed and included in hourly Merkle tree batch",
           "Merkle root anchored to Bitcoin via OP_RETURN transaction",
@@ -1015,7 +1015,7 @@ export function AuditorProofEngine() {
                         <Brain className="h-3.5 w-3.5 text-violet-500" />
                         <span className="text-xs font-semibold text-violet-600">AI Validation Logic Trace</span>
                         <Badge variant="outline" className="text-[8px] ml-auto border-violet-500/30 text-violet-500">
-                          {(item.aiLogicTrace.confidenceScore * 100).toFixed(1)}% confidence
+                          {(item.aiLogicTrace.confidenceScore * 100).toFixed(1)}% evidence coverage
                         </Badge>
                       </div>
 

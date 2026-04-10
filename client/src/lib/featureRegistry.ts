@@ -201,7 +201,7 @@ export const featureRegistry: Feature[] = [
     id: "mica_dora_hub", 
     title: "MiCA & DORA Hub", 
     shortTitle: "MiCA/DORA", 
-    description: "EU crypto-asset and operational resilience compliance management", 
+    description: "EU digital asset and operational resilience compliance management", 
     url: "/market/mica-dora", 
     icon: Landmark, 
     domain: "market_intelligence", 

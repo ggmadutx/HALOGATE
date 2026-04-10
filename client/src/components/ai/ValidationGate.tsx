@@ -256,7 +256,7 @@ export function ValidationGateCard() {
                           <span className="text-xs font-semibold">Gate B: AI Peer Review</span>
                           <Badge variant="outline" className={`${gateBStatus.cls} text-[9px] ml-auto`}>{record.gateB.status}</Badge>
                         </div>
-                        <p className="text-[10px] text-muted-foreground">Agent: {record.gateB.agentId} · Confidence: {(record.gateB.confidenceScore * 100).toFixed(0)}%</p>
+                        <p className="text-[10px] text-muted-foreground">Agent: {record.gateB.agentId} · Evidence Coverage: {(record.gateB.confidenceScore * 100).toFixed(0)}%</p>
                         {record.gateB.regulatoryCitations.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-1">
                             {record.gateB.regulatoryCitations.map(c => (

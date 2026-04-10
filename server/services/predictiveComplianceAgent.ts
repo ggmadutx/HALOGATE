@@ -947,7 +947,6 @@ class PredictiveComplianceAgentService {
         predictedImpactDate: prediction.predictedImpactDate,
         status: "new",
       });
-      });
 
       // [Muscle Memory] Trigger automated justification for high-severity predictive impacts
       if (prediction.severity === 'critical' || prediction.severity === 'high') {

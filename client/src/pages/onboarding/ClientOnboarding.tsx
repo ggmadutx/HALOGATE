@@ -153,8 +153,8 @@ const FRAMEWORK_REQUIRED_DOCUMENTS: Record<string, { name: string; description: 
   { name: "Breach Notification Procedure", description: "Step-by-step plan for reporting data breaches within the 72-hour GDPR deadline" },
  ],
  mica: [
-  { name: "White Paper / Crypto-Asset Description", description: "Detailed description of the crypto-asset, its technology, and associated risks" },
-  { name: "Business Plan", description: "Description of how your crypto-asset service operates and generates revenue" },
+  { name: "White Paper / Digital Asset Description", description: "Detailed description of the digital asset, its technology, and associated risks" },
+  { name: "Business Plan", description: "Description of how your digital asset service operates and generates revenue" },
   { name: "Governance Arrangements", description: "Documentation of internal governance, decision-making, and conflict-of-interest policies" },
   { name: "AML/KYC Policies", description: "Policies for customer identity verification and anti-money laundering compliance" },
   { name: "Reserve Asset Documentation", description: "Proof and audit of assets backing stablecoins or asset-referenced tokens" },
@@ -199,9 +199,9 @@ const FRAMEWORK_REQUIRED_DOCUMENTS: Record<string, { name: string; description: 
   { name: "Incident Classification & Reporting Procedures", description: "Criteria for classifying ICT incidents and reporting major ones to regulators" },
  ],
  casp_esma: [
-  { name: "CASP Registration Application", description: "Formal application to register as a crypto-asset service provider" },
+  { name: "CASP Registration Application", description: "Formal application to register as a digital asset service provider" },
   { name: "Organizational Chart & Governance", description: "Structure showing management, compliance officers, and reporting lines" },
-  { name: "Client Asset Safeguarding Policy", description: "How you protect and segregate client funds and crypto-assets" },
+  { name: "Client Asset Safeguarding Policy", description: "How you protect and segregate client funds and digital assets" },
   { name: "Complaints Handling Procedure", description: "Process for receiving, tracking, and resolving client complaints" },
  ],
  genius_act: [

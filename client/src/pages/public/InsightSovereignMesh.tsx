@@ -91,7 +91,7 @@ export default function InsightSovereignMesh() {
     {
       title: "FATF Guidance on Virtual Assets and VASPs (The Travel Rule)",
       url: "https://www.fatf-gafi.org/publications/fatfrecommendations/documents/guidance-rba-virtual-assets.html",
-      description: "Global standards for transaction monitoring and information exchange in crypto-asset markets.",
+      description: "Global standards for transaction monitoring and information exchange in digital asset markets.",
     },
     {
       title: "Kenya Data Protection Act (DPA) 2019",

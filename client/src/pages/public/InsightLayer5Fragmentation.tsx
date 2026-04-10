@@ -80,7 +80,7 @@ export default function InsightLayer5Fragmentation() {
  {
  title: "Regulation (EU) 2023/1114 - Markets in Crypto-Assets (MiCA)",
  url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32023R1114",
- description: "Full text of the EU's crypto-asset regulatory framework"},
+ description: "Full text of the EU's digital asset regulatory framework"},
  {
  title: "OCC Interpretive Letter 1174 - Authority of National Banks to Provide Cryptocurrency Custody Services (2020)",
  url: "https://www.occ.gov/topics/charters-and-licensing/interpretations-and-actions/2020/int1170.pdf",
@@ -104,7 +104,7 @@ export default function InsightLayer5Fragmentation() {
  {
  title: "SEC Staff Accounting Bulletin No. 121 (SAB 121)",
  url: "https://www.sec.gov/oca/staff-accounting-bulletin-121",
- description: "SEC guidance requiring entities custodying crypto-assets to record"},
+ description: "SEC guidance requiring entities custodying digital assets to record"},
  {
  title: "ESMA Guidelines on MiCA Implementation (2024)",
  url: "https://www.esma.europa.eu/policy-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica",
@@ -132,7 +132,7 @@ export default function InsightLayer5Fragmentation() {
  {
  title: "European Banking Authority (EBA) - Guidelines on MiCA Prudential Requirements for CASPs",
  url: "https://www.eba.europa.eu/activities/single-rulebook/regulatory-activities/crypto-assets",
- description: "EBA prudential guidelines for crypto-asset service providers under"},
+ description: "EBA prudential guidelines for digital asset service providers under"},
  {
  title: "SEC Commissioner Hester Peirce - 'Token Safe Harbor Proposal 2.0' (2021)",
  url: "https://www.sec.gov/news/speech/peirce-statement-token-safe-harbor-proposal-2.0",
