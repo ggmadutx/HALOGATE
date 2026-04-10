@@ -54,6 +54,7 @@ import {
   AlertTriangle,
   XCircle,
   Shield,
+  ShieldCheck,
   FileCheck,
   Building2,
   Send,
@@ -279,6 +280,26 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  title: "TIA Deleted",
  description: "Transfer Impact Assessment deleted successfully"});
  }});
+
+  const anchorMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("POST", `/api/audit/tia/${id}/anchor`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Audit Verification Initiated",
+        description: "TIA assessment hash anchored to Bitcoin blockchain for immutability.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Anchoring Failed",
+        description: "Failed to anchor TIA record to the blockchain.",
+        variant: "destructive",
+      });
+    }
+  });
 
  const handleCloseDialog = () => {
  setIsCreateDialogOpen(false);
@@ -747,10 +768,10 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
 
  <Separator /> <div className="grid gap-4 grid-cols-2"> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Government Access Risk</h4> {viewingTia.governmentAccessRisk && (
  <RiskBadge risk={viewingTia.governmentAccessRisk} /> )}
- </div> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Residual Risk</h4> <p className="text-sm font-medium capitalize">{viewingTia.residualRisk || "—"}</p> </div> </div> {viewingTia.createdAt && (
- <> <Separator /> <div className="text-sm text-muted-foreground"> Created: {format(new Date(viewingTia.createdAt), "PPP")}
+ </div> <> <Separator /> <div className="text-sm text-muted-foreground"> Created: {format(new Date(viewingTia.createdAt), "PPP")}
  </div> </> )}
- </div> <div className="flex gap-2 pt-4"> <Button variant="outline" className="flex-1" onClick={() => {
+ </div> <div className="flex gap-2 pt-4"> <Button variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5" onClick={() => anchorMutation.mutate(viewingTia.id.toString())} disabled={anchorMutation.isPending} data-testid="button-anchor-tia"> {anchorMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Anchor TIA
+ </Button> <Button variant="outline" className="flex-1" onClick={() => {
  setViewingTia(null);
  handleEdit(viewingTia);
  }} data-testid="button-edit-from-sheet"> <Edit className="h-4 w-4 mr-2" /> Edit

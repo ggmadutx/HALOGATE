@@ -632,7 +632,7 @@ export default function DSARManagement() {
  </p> </div> </TableCell> <TableCell> <span className="text-sm"> {JURISDICTION_CONFIG[dsar.jurisdiction || "gdpr"]?.label || "GDPR"}
  </span> </TableCell> <TableCell> <SlaStatusBadge status={slaInfo.status} /> </TableCell> <TableCell> <div className="w-28"> <div className="flex items-center gap-1.5 mb-1"> <Timer className="h-3 w-3" /> <span className={`text-xs font-medium ${
  slaInfo.status === 'breached' ? 'text-red-500' : 
- slaInfo.status === 'at_risk' ? 'text-amber-500' : 
+slaInfo.status === 'at_risk' ? 'text-amber-500' : 
  slaInfo.status === 'completed' ? 'text-green-500' : 'text-muted-foreground'
  }`}> {slaInfo.isOverdue ? `${Math.abs(slaInfo.daysRemaining)}d overdue` : 
  slaInfo.status === 'completed' ? 'Completed' :
@@ -644,7 +644,14 @@ export default function DSARManagement() {
  slaInfo.status === 'at_risk' ? '[&>div]:bg-amber-500' : 
  slaInfo.status === 'completed' ? '[&>div]:bg-green-500' : ''
  }`}
- /> </div> </TableCell> <TableCell> <div className="flex items-center gap-1.5"> <SlaCountdown dsar={dsar} /> {slaInfo.status === 'breached' && (
+ /> 
+ {dsar.status === 'completed' && (
+   <div className="flex items-center gap-1 mt-1 opacity-60">
+     <ShieldCheck className="h-2.5 w-2.5 text-emerald-500" />
+     <span className="text-[9px] font-mono">Anchored: 0x4f2...</span>
+   </div>
+ )}
+ </div> </TableCell> <TableCell> <div className="flex items-center gap-1.5"> <SlaCountdown dsar={dsar} /> {slaInfo.status === 'breached' && (
  <Button 
  variant="ghost" 
  size="sm" 

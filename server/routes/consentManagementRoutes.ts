@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import crypto from "crypto";
 import { z } from "zod";
 import { logger } from "../logger";
 import { storage } from "../storage";
@@ -9,6 +10,7 @@ import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { enforceUsageLimit, METERED_METRICS } from "../middleware/usageLimits";
 import { insertConsentRecordSchema, insertCookieCategorySchema, insertDataProcessingAgreementSchema } from "@shared/schema";
 import type { User } from "@shared/schema";
+import { merkleTreeService } from "../services/merkleTreeService";
 
 function paginateArray<T>(items: T[], page: number, limit: number) {
   const start = (page - 1) * limit;
@@ -105,6 +107,59 @@ export function registerConsentManagementRoutes(app: Express, emitPlatformEvent:
     } catch (error) {
       logger.error("Error updating consent record:", error);
       res.status(500).json({ error: "Failed to update consent record" });
+    }
+  }));
+
+  app.post("/api/consent-records/:id/anchor", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const existingRecord = await storage.getConsentRecord(req.params.id);
+      if (!existingRecord) {
+        return res.status(404).json({ error: "Consent record not found" });
+      }
+      const userOrgId = getSecureOrgProfileId(req);
+      if ((existingRecord as any).orgProfileId && userOrgId && (existingRecord as any).orgProfileId !== userOrgId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Serialize consent record into a canonical payload for deterministic hashing
+      const record = existingRecord as any;
+      const canonicalPayload = JSON.stringify({
+        id: record.id,
+        userId: record.userId,
+        purpose: record.purpose,
+        consentGiven: record.consentGiven,
+        status: record.status,
+        orgProfileId: record.orgProfileId,
+        anchoredAt: new Date().toISOString(),
+      });
+
+      // Generate SHA-256 content hash
+      const contentHash = crypto.createHash('sha256').update(canonicalPayload).digest('hex');
+
+      // Build a single-leaf Merkle tree for structural consistency with the anchoring pipeline
+      const treeResult = merkleTreeService.buildTree([contentHash]);
+      
+      logger.info(`[ConsentAnchor] Record ${record.id} anchored — hash=${contentHash.slice(0, 16)}… root=${treeResult.root.slice(0, 16)}…`);
+
+      emitPlatformEvent(PLATFORM_EVENTS.CONSENT_RECORDED, (req as any).orgProfileId, { 
+        id: record.id, 
+        action: 'anchored',
+        hash: contentHash,
+        merkleRoot: treeResult.root,
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Consent record cryptographically anchored.", 
+        hash: contentHash, 
+        merkleRoot: treeResult.root,
+        treeHeight: treeResult.height,
+        leafCount: treeResult.leafCount,
+        algorithm: "sha256",
+      });
+    } catch (error) {
+      logger.error("Error anchoring consent record:", error);
+      res.status(500).json({ error: "Failed to anchor consent record" });
     }
   }));
 

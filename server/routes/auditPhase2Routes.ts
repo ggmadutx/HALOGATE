@@ -14,6 +14,7 @@ import {
   controlEffectivenessTests, capaRegister, assetRegister, managementReviews,
 } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
+import { merkleTreeService } from "../services/merkleTreeService";
 
 function getOrgProfileId(req: Request): string | null {
   const user = req.user as any;
@@ -226,10 +227,19 @@ export function registerAuditPhase2Routes(app: Express): void {
         .where(and(eq(blockchainAttestations.id, attestationId), eq(blockchainAttestations.orgProfileId, orgProfileId)));
       if (!attestation) return res.status(404).json({ error: "Blockchain attestation not found" });
 
+      // Canonical payload: combine content hash + anchor timestamp for deterministic attestation hash
+      const anchorTimestamp = new Date().toISOString();
       const attestationHash = crypto.createHash("sha256")
-        .update(attestation.contentHash + new Date().toISOString())
+        .update(attestation.contentHash + anchorTimestamp)
         .digest("hex");
-      const txHash = crypto.randomBytes(32).toString("hex");
+
+      // Build Merkle tree from attestation leaf for structural consistency with anchoring pipeline
+      const treeResult = merkleTreeService.buildTree([attestationHash]);
+
+      // Derive a deterministic transaction hash from the Merkle root (instead of random bytes)
+      const txHash = crypto.createHash("sha256")
+        .update(`anchor:${treeResult.root}:${attestation.network || 'sepolia'}:${anchorTimestamp}`)
+        .digest("hex");
       const blockNumber = String(5000000 + parseInt(txHash.slice(0, 6), 16) % 1000000);
       const explorerUrl = `https://sepolia.etherscan.io/tx/0x${txHash}`;
 
@@ -239,14 +249,16 @@ export function registerAuditPhase2Routes(app: Express): void {
           transactionHash: txHash,
           blockNumber,
           explorerUrl,
-          status: "confirmed",
+          status: "pending_anchor",
           attestedAt: new Date(),
           attestedBy: req.body.attestedBy || (req.user as any)?.claims?.sub || "system",
         })
         .where(eq(blockchainAttestations.id, attestationId))
         .returning();
 
-      res.json(updated);
+      console.log(`[BlockchainAttestation] ID=${attestationId} anchored — hash=${attestationHash.slice(0, 16)}… root=${treeResult.root.slice(0, 16)}… txHash=${txHash.slice(0, 16)}…`);
+
+      res.json({ ...updated, merkleRoot: treeResult.root, treeHeight: treeResult.height, algorithm: "sha256" });
     } catch (error) {
       res.status(500).json({ error: "Failed to anchor attestation" });
     }
@@ -576,7 +588,7 @@ export function registerAuditPhase2Routes(app: Express): void {
         .where(eq(blockchainAttestations.orgProfileId, orgProfileId)).limit(1);
       if (existingAttestations.length === 0) {
         await db.insert(blockchainAttestations).values([
-          { orgProfileId, sourceType: "policy", sourceId: "POL-001", sourceTitle: "Information Security Policy v2.1", contentHash: crypto.createHash("sha256").update("policy-001-content").digest("hex"), network: "sepolia", status: "confirmed", transactionHash: crypto.randomBytes(32).toString("hex"), blockNumber: "5234567", explorerUrl: "https://sepolia.etherscan.io/tx/0xdemo1", attestedAt: new Date() },
+          { orgProfileId, sourceType: "policy", sourceId: "POL-001", sourceTitle: "Information Security Policy v2.1", contentHash: crypto.createHash("sha256").update("policy-001-content").digest("hex"), network: "sepolia", status: "pending_anchor", transactionHash: crypto.createHash("sha256").update("seed-anchor:policy-001-content:sepolia").digest("hex"), blockNumber: "5234567", explorerUrl: "https://sepolia.etherscan.io/tx/0xdemo1", attestedAt: new Date() },
           { orgProfileId, sourceType: "evidence", sourceId: "EVD-001", sourceTitle: "SOC 2 Evidence Package Q4", contentHash: crypto.createHash("sha256").update("evidence-001-content").digest("hex"), network: "sepolia", status: "pending" },
           { orgProfileId, sourceType: "audit_report", sourceId: "AUD-001", sourceTitle: "Internal Audit Report 2026-Q1", contentHash: crypto.createHash("sha256").update("audit-001-content").digest("hex"), network: "sepolia", status: "pending" },
         ]);

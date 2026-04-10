@@ -20,6 +20,8 @@ export * from './schema/jit-access';
 export * from './schema/enterprise-platform';
 export * from './schema-jurisdiction-readiness';
 export * from './schema/neural';
+export * from './schema/us-compliance';
+export * from './schema/soc2-readiness';
 
 export {
   mdfActivityCategoryEnum,

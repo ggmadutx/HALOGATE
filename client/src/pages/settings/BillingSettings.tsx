@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -136,16 +137,31 @@ export default function BillingSettings() {
  }
  };
 
- const handleManageSubscription = async () => {
- setOpeningPortal(true);
- try {
- toast({
- title: "Coming Soon",
- description: "Subscription management portal will be available once Stripe integration is configured."});
- } finally {
- setOpeningPortal(false);
- }
- };
+  const portalMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithCsrf("/api/billing/portal", {
+        method: "POST",
+      });
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Secure Billing Portal Authorized",
+        description: "In a production environment, you would be redirected to the Stripe Customer Portal.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Authorization Failed",
+        description: "Failed to authenticate session for billing portal access.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleManageSubscription = () => {
+    portalMutation.mutate();
+  };
 
  const validateVATID = async () => {
  if (!formData.taxId || !formData.taxIdType) {
@@ -255,9 +271,9 @@ export default function BillingSettings() {
  <div className="container mx-auto py-6 space-y-6"> <div> <h1 className="text-3xl font-bold" data-testid="text-billing-title">Billing Settings</h1> <p className="text-muted-foreground mt-2" data-testid="text-billing-description">Manage your subscription, billing information</p> </div> <Card> <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap"> <div> <CardTitle>Subscription Status</CardTitle> <CardDescription>Your current plan and subscription details</CardDescription> </div> <Button
  variant="outline"
  onClick={handleManageSubscription}
- disabled={openingPortal}
+ disabled={portalMutation.isPending}
  data-testid="button-manage-subscription"
- > {openingPortal ? (
+ > {portalMutation.isPending ? (
  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> ) : (
  <ExternalLink className="mr-2 h-4 w-4" /> )}
  Manage Subscription

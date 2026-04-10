@@ -357,6 +357,17 @@ export class MicaComplianceService {
   generateSubmissionPackageData(session: MicaAssessmentSession) {
     const details = ENTITY_DETAILS[session.entityType as keyof typeof ENTITY_DETAILS] || ENTITY_DETAILS.CASP;
     
+    const docNames = [
+      "Application Form A1",
+      "Crypto-Asset Whitepaper",
+      "Business Plan",
+      "Governance Documentation",
+      "Capital Adequacy Evidence",
+      "AML/CFT Procedures",
+      "ICT Security Assessment",
+      "Insurance Certificates",
+    ];
+
     return {
       applicationId: `MiCA-APP-${Date.now()}`,
       entityName: session.entityName,
@@ -365,18 +376,13 @@ export class MicaComplianceService {
       submissionDate: new Date().toISOString(),
       targetAuthority: "National Competent Authority",
       applicationFee: details.minimumCapital * 0.01,
-      documents: [
-        { name: "Application Form A1", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "Crypto-Asset Whitepaper", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "Business Plan", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "Governance Documentation", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "Capital Adequacy Evidence", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "AML/CFT Procedures", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "ICT Security Assessment", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-        { name: "Insurance Certificates", status: "included", hash: crypto.randomBytes(16).toString('hex') },
-      ],
+      documents: docNames.map(name => ({
+        name,
+        status: "included",
+        hash: crypto.createHash('sha256').update(`${name}:${session.id}`).digest('hex').slice(0, 32),
+      })),
       completedStepsCount: Object.keys(session.completedSteps || {}).length,
-      evidenceHash: crypto.randomBytes(32).toString('hex'),
+      evidenceHash: this.computeHash({ sessionId: session.id, completedSteps: session.completedSteps }),
     };
   }
 

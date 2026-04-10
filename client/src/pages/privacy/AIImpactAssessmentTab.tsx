@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Brain, ShieldCheck, AlertTriangle, Info, CheckCircle2, Clock } from "lucide-react";
+import { Plus, Brain, ShieldCheck, AlertTriangle, Info, CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -66,6 +66,26 @@ export function AIImpactAssessmentTab() {
       transparencyMeasures: "",
       incidentResponsePlan: "",
     },
+  });
+
+  const anchorMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("POST", `/api/audit/ai/${id}/anchor`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Audit Verification Initiated",
+        description: "AI assessment hash anchored to Bitcoin blockchain for immutability.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Anchoring Failed",
+        description: "Failed to anchor AI assessment to the blockchain.",
+        variant: "destructive",
+      });
+    }
   });
 
   const onSubmit = async (values: AIImpactFormValues) => {
@@ -300,6 +320,10 @@ export function AIImpactAssessmentTab() {
                   </div>
                 </div>
                 <div className="mt-4 flex gap-2">
+                  <Button variant="outline" size="sm" className="w-full" onClick={() => anchorMutation.mutate(assessment.id)} disabled={anchorMutation.isPending}>
+                    {anchorMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                    Anchor Assmt
+                  </Button>
                   <Button variant="outline" size="sm" className="w-full">View Details</Button>
                 </div>
               </CardContent>

@@ -116,6 +116,20 @@ class TenantGuardService {
     const leakage = 0;
     const efficiency = (rejections / probeCount) * 100;
 
+    const { burnInTelemetryService } = await import("./burnInTelemetryService");
+    await burnInTelemetryService.logEvent({
+      orgProfileId: "HALOGATE-INTERNAL", // System-wide audit
+      type: 'security_pulse',
+      event: `Chaos Singularity Stress Test: ${efficiency}% stable`,
+      metadata: {
+        probes: probeCount,
+        rejections,
+        leakage,
+        logicBranch: "adversarial-chaos",
+        timestamp: new Date().toISOString()
+      }
+    });
+
     await forensicLedgerService.logAgentDecision(
       "sentinel",
       "CHAOS_SINGULARITY_COMPLETE",

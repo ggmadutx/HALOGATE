@@ -171,14 +171,30 @@ class GriotReasoningService {
       reasoning = `Information: Localized regulatory change in ${event.jurisdiction}. No transitive dependencies detected across Sovereign Mesh bridges.`;
     }
 
+    const recommendedAction = us > 0.6 
+      ? `HEAL: Trigger autonomous realignment for ${primaryBridge} vector.` 
+      : "MONITOR: Log to Sovereign Audit Trail";
+
+    // Record to Burn-in Telemetry (Black Box)
+    await burnInTelemetryService.logEvent({
+      orgProfileId,
+      type: 'logic_trace',
+      event: `Griot Reasoning: ${event.type} in ${event.jurisdiction}`,
+      metadata: {
+        utilityScore: us,
+        reasoning,
+        recommendedAction,
+        impactedJurisdictions: impact.impactedJurisdictions,
+        engine: 'GriotReasoning_v1'
+      }
+    });
+
     return {
       eventId: sql`gen_random_uuid()`.toString(),
       utilityScore: us,
       reasoning,
       impactMap: impact,
-      recommendedAction: us > 0.6 
-        ? `HEAL: Trigger autonomous realignment for ${primaryBridge} vector.` 
-        : "MONITOR: Log to Sovereign Audit Trail"
+      recommendedAction
     };
   }
 }

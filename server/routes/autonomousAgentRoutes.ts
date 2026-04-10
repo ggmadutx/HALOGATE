@@ -12,6 +12,7 @@ import { validateBody } from "../middleware/validation";
 import { agentThresholdsSchema } from "../middleware/validation";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 const router = Router();
 
@@ -36,7 +37,7 @@ router.get("/status", isAuthenticated, requirePlatformRole(), asyncHandler(async
  * POST /api/chain-agents/start
  * Start all autonomous agents
  */
-router.post("/start", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
+router.post("/start", isAuthenticated, requirePlatformRole(), burnInTelemetryService.sovereignLockMiddleware("Agent Execution Control"), asyncHandler(async (req, res) => {
   try {
     await autonomousChainAgents.startAgents();
     res.json({ 
@@ -56,7 +57,7 @@ router.post("/start", isAuthenticated, requirePlatformRole(), asyncHandler(async
  * POST /api/chain-agents/stop
  * Stop all autonomous agents
  */
-router.post("/stop", isAuthenticated, requirePlatformRole(), asyncHandler(async (req, res) => {
+router.post("/stop", isAuthenticated, requirePlatformRole(), burnInTelemetryService.sovereignLockMiddleware("Agent Execution Control"), asyncHandler(async (req, res) => {
   try {
     await autonomousChainAgents.stopAgents();
     res.json({ 

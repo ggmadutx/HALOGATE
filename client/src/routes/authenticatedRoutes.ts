@@ -39,6 +39,8 @@ const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
 const ValidationHub = lazy(() => import("@/pages/compliance/ValidationHub"));
+const UsComplianceHub = lazy(() => import("@/pages/compliance/UsComplianceHub"));
+const CertificationHub = lazy(() => import("@/pages/compliance/CertificationHub"));
 
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));
@@ -104,6 +106,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/nft-compliance", component: NFTCompliance, category: "authenticated", requiresAuth: true },
   { path: "/ai-verification-hub", component: AIVerificationHub, category: "authenticated", requiresAuth: true },
   { path: "/incidents", component: Incidents, category: "authenticated", requiresAuth: true },
+  { path: "/compliance/us-hub", component: UsComplianceHub, category: "authenticated", requiresAuth: true },
+  { path: "/compliance/certification-hub", component: CertificationHub, category: "authenticated", requiresAuth: true },
 
   // --- 4. THE KILL LIST (REDIRECTIONS) ---
   { path: "/action-items", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/compliance-calendar" },
