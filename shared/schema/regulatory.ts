@@ -213,7 +213,7 @@ export type InsertIctControl = z.infer<typeof insertIctControlSchema>;
 // CARF Reports - Main reporting entity for tax periods
 export const carfReports = pgTable("carf_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  organizationId: varchar("organization_id").notNull(),
   
   // Reporting period and jurisdiction
   reportingPeriod: varchar("reporting_period", { length: 20 }).notNull(), // e.g., "2025-Q1", "2025"
@@ -239,7 +239,7 @@ export const carfReports = pgTable("carf_reports", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("carf_reports_org_profile_idx").on(table.orgProfileId),
+  organizationIdx: index("carf_reports_org_idx").on(table.organizationId),
   jurisdictionIdx: index("carf_reports_jurisdiction_idx").on(table.jurisdiction),
   statusIdx: index("carf_reports_status_idx").on(table.status),
   periodIdx: index("carf_reports_period_idx").on(table.reportingPeriod),

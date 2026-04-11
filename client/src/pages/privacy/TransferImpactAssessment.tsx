@@ -768,8 +768,8 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
 
  <Separator /> <div className="grid gap-4 grid-cols-2"> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Government Access Risk</h4> {viewingTia.governmentAccessRisk && (
  <RiskBadge risk={viewingTia.governmentAccessRisk} /> )}
- </div> <> <Separator /> <div className="text-sm text-muted-foreground"> Created: {format(new Date(viewingTia.createdAt), "PPP")}
- </div> </> )}
+ </div> <div className="text-sm text-muted-foreground"> Created: {format(new Date(viewingTia.createdAt), "PPP")}
+ </div>
  </div> <div className="flex gap-2 pt-4"> <Button variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5" onClick={() => anchorMutation.mutate(viewingTia.id.toString())} disabled={anchorMutation.isPending} data-testid="button-anchor-tia"> {anchorMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Anchor TIA
  </Button> <Button variant="outline" className="flex-1" onClick={() => {
  setViewingTia(null);
