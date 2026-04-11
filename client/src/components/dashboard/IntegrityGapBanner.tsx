@@ -1,6 +1,25 @@
-import { ShieldX, ArrowRight } from "lucide-react";
+import { ShieldX, ArrowRight, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+
+function GriotMark() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M8 2C5.8 2 4 3.8 4 6c0 1.4.7 2.6 1.8 3.4L5 14h6l-.8-4.6C11.3 8.6 12 7.4 12 6c0-2.2-1.8-4-4-4z"
+        fill="currentColor"
+        className="text-amber-400"
+        opacity="0.9"
+      />
+      <path
+        d="M6.5 14h3l-.3-1.5h-2.4L6.5 14z"
+        fill="currentColor"
+        className="text-amber-300"
+        opacity="0.6"
+      />
+    </svg>
+  );
+}
 
 interface IntegrityGapBannerProps {
   disabledModulesCount: number;
@@ -12,15 +31,19 @@ export function IntegrityGapBanner({ disabledModulesCount }: IntegrityGapBannerP
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border border-destructive/40 bg-destructive/5 text-destructive" data-testid="banner-integrity-gap">
       <div className="flex items-center gap-2.5 min-w-0">
-        <ShieldX className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-1.5 shrink-0">
+          <GriotMark />
+          <ShieldX className="h-4 w-4 shrink-0" />
+        </div>
         <p className="text-sm font-medium truncate">
           <span className="font-bold">Integrity gap detected</span>
           {" "}— {disabledModulesCount} Power Module{disabledModulesCount > 1 ? "s" : ""} deactivated. Cryptographic heartbeats have ceased.
         </p>
       </div>
       <Link href="/features">
-        <Button variant="destructive" size="sm" className="h-7 text-xs shrink-0 gap-1" data-testid="button-remediate-record">
-          Remediate
+        <Button variant="destructive" size="sm" className="h-7 text-xs shrink-0 gap-1" data-testid="button-view-reasoning-trace">
+          <Eye className="h-3 w-3" />
+          View Reasoning Trace
           <ArrowRight className="h-3 w-3" />
         </Button>
       </Link>

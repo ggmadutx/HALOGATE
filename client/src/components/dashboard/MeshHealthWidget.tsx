@@ -5,6 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   Globe,
   ArrowRight,
   CheckCircle2,
@@ -35,6 +40,24 @@ function getCorridorHealth(corridor: RegulatoryCorridor): {
   return { status: "green", label: "On Track", detail: `${corridor.overlapPercent}% aligned` };
 }
 
+function getCorridorReasoning(corridor: RegulatoryCorridor): string {
+  const health = getCorridorHealth(corridor);
+  const criticalGaps = corridor.criticalGaps.filter(g => g.severity === "critical");
+  const highGaps = corridor.criticalGaps.filter(g => g.severity === "high");
+
+  if (health.status === "red" && criticalGaps.length > 0) {
+    return `${corridor.label.split("→")[0].trim()} corridor blocked: ${criticalGaps[0].gapName}. ${criticalGaps.length} critical gap${criticalGaps.length > 1 ? "s" : ""} require remediation before cross-border operations.`;
+  }
+  if (health.status === "amber") {
+    const topGap = criticalGaps[0] || highGaps[0];
+    if (topGap) {
+      return `${corridor.label.split("→")[0].trim()} corridor drifting: ${topGap.gapName}. ${corridor.overlapPercent}% control overlap — ${corridor.estimatedWeeks} weeks to full alignment.`;
+    }
+    return `${corridor.label.split("→")[0].trim()} corridor needs attention. ${corridor.overlapPercent}% overlap with ${highGaps.length} high-priority gaps remaining.`;
+  }
+  return `${corridor.label.split("→")[0].trim()} corridor stable at ${corridor.overlapPercent}% overlap. ${corridor.sharedControls.length} controls transfer directly between jurisdictions.`;
+}
+
 const statusConfig = {
   green: { bg: "bg-emerald-500/10", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500", Icon: CheckCircle2 },
   amber: { bg: "bg-amber-500/10", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500", Icon: AlertTriangle },
@@ -48,35 +71,62 @@ const regionFlags: Record<string, string> = {
   International: "🌐",
 };
 
+function GriotMark({ size = 10 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M8 2C5.8 2 4 3.8 4 6c0 1.4.7 2.6 1.8 3.4L5 14h6l-.8-4.6C11.3 8.6 12 7.4 12 6c0-2.2-1.8-4-4-4z"
+        fill="currentColor"
+        className="text-amber-400"
+        opacity="0.9"
+      />
+    </svg>
+  );
+}
+
 function CorridorRow({ corridor }: { corridor: RegulatoryCorridor }) {
   const health = getCorridorHealth(corridor);
   const cfg = statusConfig[health.status];
+  const reasoning = getCorridorReasoning(corridor);
 
   return (
-    <Link href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}>
-      <div
-        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer group"
-        data-testid={`corridor-health-${corridor.id}`}
-      >
-        <div className="flex items-center gap-1.5 min-w-[80px]">
-          <span className="text-sm">{regionFlags[corridor.sourceRegion]}</span>
-          <ArrowRight className="h-3 w-3 text-muted-foreground" />
-          <span className="text-sm">{regionFlags[corridor.targetRegion]}</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium truncate">{corridor.label.split("→")[0].trim()}</p>
-          <div className="flex items-center gap-2 mt-0.5">
-            <Progress value={corridor.overlapPercent} className="h-1 flex-1 max-w-[80px]" />
-            <span className="text-[10px] text-muted-foreground">{corridor.overlapPercent}%</span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}>
+          <div
+            className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer group"
+            data-testid={`corridor-health-${corridor.id}`}
+          >
+            <div className="flex items-center gap-1.5 min-w-[80px]">
+              <span className="text-sm">{regionFlags[corridor.sourceRegion]}</span>
+              <ArrowRight className="h-3 w-3 text-muted-foreground" />
+              <span className="text-sm">{regionFlags[corridor.targetRegion]}</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium truncate">{corridor.label.split("→")[0].trim()}</p>
+              <div className="flex items-center gap-2 mt-0.5">
+                <Progress value={corridor.overlapPercent} className="h-1 flex-1 max-w-[80px]" />
+                <span className="text-[10px] text-muted-foreground">{corridor.overlapPercent}%</span>
+              </div>
+            </div>
+            <Badge variant="outline" className={`${cfg.bg} ${cfg.border} ${cfg.text} text-[9px] gap-1 shrink-0`}>
+              <div className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+              {health.label}
+            </Badge>
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+          </div>
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="left" className="max-w-[280px] p-3" data-testid={`tooltip-corridor-${corridor.id}`}>
+        <div className="flex items-start gap-2">
+          <GriotMark size={12} />
+          <div className="space-y-1">
+            <p className="text-[10px] font-mono text-amber-500/70 uppercase tracking-wider">Griot Analysis</p>
+            <p className="text-xs leading-relaxed">{reasoning}</p>
           </div>
         </div>
-        <Badge variant="outline" className={`${cfg.bg} ${cfg.border} ${cfg.text} text-[9px] gap-1 shrink-0`}>
-          <div className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
-          {health.label}
-        </Badge>
-        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-      </div>
-    </Link>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
