@@ -66,7 +66,6 @@ import {
 } from "@/components/ui/tooltip";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
-import { SovereignPulseTicker } from "@/components/dashboard/SovereignPulseTicker";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 
@@ -1066,21 +1065,6 @@ export default function Dashboard() {
     return Math.round((micaPath.completedControls / micaPath.requiredControls) * 100);
   }, [readinessPaths]);
 
-  const corridorStatus = useMemo(() => {
-    if (readinessPaths.length === 0) {
-      return "Run the Africa–EU bridge to see which of your controls transfer to MiCA and GDPR.";
-    }
-    const openPaths = readinessPaths.filter(p => p.stage !== "ready").length;
-    const micaPath = readinessPaths.find(p => p.frameworkId?.toUpperCase().includes("MICA"));
-    if (micaPath) {
-      const pct = micaPath.requiredControls > 0
-        ? Math.round(micaPath.completedControls / micaPath.requiredControls * 100)
-        : 0;
-      return `${frameworksMapped} framework${frameworksMapped !== 1 ? "s" : ""} mapped across ${jurisdictionsActive} jurisdiction${jurisdictionsActive !== 1 ? "s" : ""} — MiCA ${pct}% ready${openPaths > 0 ? `, ${openPaths} path${openPaths !== 1 ? "s" : ""} still open` : ""}.`;
-    }
-    return `${frameworksMapped} framework${frameworksMapped !== 1 ? "s" : ""} mapped across ${jurisdictionsActive} jurisdiction${jurisdictionsActive !== 1 ? "s" : ""}${openPaths > 0 ? ` — ${openPaths} still open` : " — all paths ready"}.`;
-  }, [readinessPaths, frameworksMapped, jurisdictionsActive]);
-
   if (statsLoading) {
     return (
       <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard-loading">
@@ -1105,8 +1089,7 @@ export default function Dashboard() {
   const disabledModulesCount = AGENT_CAPABILITIES.filter(c => c.status !== "active").length;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard">
-      <SovereignPulseTicker />
+    <div className="max-w-6xl mx-auto space-y-5" data-testid="page-dashboard">
       <IntegrityGapBanner disabledModulesCount={disabledModulesCount} />
       <GuidedTour
         isActive={dashboardTour.isActive}
@@ -1119,9 +1102,8 @@ export default function Dashboard() {
         onEnd={dashboardTour.endTour}
       />
 
-      {/* ── Page header ── */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         data-tour-step="dashboard-overview"
       >
         <div className="space-y-1 min-w-0">
@@ -1138,11 +1120,11 @@ export default function Dashboard() {
             </div>
             <StreakCounter days={streakDays} />
           </div>
-          <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium" data-testid="text-corridor-status">
-            {corridorStatus}
-          </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
+          <WorkflowModeActivator />
+          <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
+          <HealthScoreRing score={healthScore} size={36} compact />
           <RestartTourButton
             isCompleted={dashboardTour.isCompleted}
             onRestart={dashboardTour.restartTour}
@@ -1150,7 +1132,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ── Alerts ── */}
       <MicaDeadlineBanner />
 
       {shouldShowMilestoneNudge && (
@@ -1168,50 +1149,25 @@ export default function Dashboard() {
         />
       )}
 
-      {/* ── Cross-Border Compliance Mesh ── */}
-      <div className="shimmer-entrance" style={{ animationDelay: "100ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-          Cross-Border Compliance
-        </p>
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <MeshHealthWidget />
-          </div>
-          <div className="lg:col-span-2">
-            <MissionControlCard />
-          </div>
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <MeshHealthWidget />
+        </div>
+        <div className="lg:col-span-2">
+          <MissionControlCard />
         </div>
       </div>
 
-      {/* ── Sovereign Intelligence ── */}
-      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Sovereign Intelligence
-          </p>
-          <WorkflowModeActivator />
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <SovereignIntelligenceCenter />
         </div>
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <SovereignIntelligenceCenter />
-          </div>
-          <div className="lg:col-span-2">
-            <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
-          </div>
+        <div className="lg:col-span-2">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
         </div>
       </div>
 
-      {/* ── Section: Key Metrics ── */}
-      <div data-tour-step="dashboard-widgets" className="shimmer-entrance" style={{ animationDelay: "150ms" }}>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Key Metrics
-          </p>
-          <div className="flex items-center gap-3">
-            <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
-            <HealthScoreRing score={healthScore} size={36} compact />
-          </div>
-        </div>
+      <div data-tour-step="dashboard-widgets">
         <KeyMetrics
           stats={stats}
           predictiveAlertCount={predictiveAlertCount}
@@ -1221,23 +1177,17 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* ── Section: Recommendations & Progress ── */}
-      <div className="shimmer-entrance" style={{ animationDelay: "200ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-          Recommendations &amp; Progress
-        </p>
-        <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
-          <div className="lg:col-span-3 space-y-4">
-            <SmartRecommendations />
-          </div>
-          <div className="lg:col-span-2 space-y-4">
-            <ProgressMilestone
-              progress={overallProgress}
-              phases={journeyPhases}
-              getPhaseProgress={getPhaseProgress}
-            />
-            <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
-          </div>
+      <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
+        <div className="lg:col-span-3 space-y-4">
+          <SmartRecommendations />
+        </div>
+        <div className="lg:col-span-2 space-y-4">
+          <ProgressMilestone
+            progress={overallProgress}
+            phases={journeyPhases}
+            getPhaseProgress={getPhaseProgress}
+          />
+          <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
         </div>
       </div>
 
