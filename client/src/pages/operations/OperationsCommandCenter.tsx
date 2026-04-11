@@ -270,7 +270,7 @@ function QuickActionsPanel() {
           <Link href="/ai-assistant">
             <Button variant="ghost" className="w-full justify-start text-sm gap-2" data-testid="link-ai-assistant">
               <Sparkles className="h-4 w-4" />
-              Griot Assistant
+              Griot
             </Button>
           </Link>
         </div>

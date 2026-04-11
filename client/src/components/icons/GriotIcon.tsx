@@ -2,7 +2,7 @@ import { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * GriotIcon - An Adinkra-inspired geometric logo for the Griot Assistant.
+ * GriotIcon - An Adinkra-inspired geometric logo for Griot.
  * Based on the "Mate Masie" symbol, representing wisdom, knowledge, and prudence.
  * This symbol signifies the "System of Record" - the ability to hear, understand, and remember.
  */

@@ -52,14 +52,14 @@ export function GriotFAB() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50" data-testid="griot-fab-container">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50" data-testid="griot-fab-container">
         <TooltipProvider delayDuration={300}>
           <Tooltip>
             <TooltipTrigger asChild>
               <motion.button
                 onClick={() => setOpen(true)}
                 className={cn(
-                  "relative h-14 w-14 rounded-2xl shadow-lg",
+                  "relative h-11 w-11 sm:h-14 sm:w-14 rounded-xl sm:rounded-2xl shadow-lg",
                   "bg-gradient-to-br from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-700",
                   "text-white flex items-center justify-center",
                   "hover:shadow-xl hover:scale-105 active:scale-95",
@@ -69,7 +69,7 @@ export function GriotFAB() {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.92 }}
                 data-testid="button-griot-fab"
-                aria-label="Open Griot AI Assistant"
+                aria-label="Open Griot"
               >
                 <GriotMark className="text-white" />
                 <AnimatePresence>
@@ -78,13 +78,12 @@ export function GriotFAB() {
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
-                      className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 border-2 border-background flex items-center justify-center"
+                      className="absolute -top-1 -right-1 h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-full bg-red-500 border-2 border-background flex items-center justify-center"
                     >
-                      <span className="h-2 w-2 rounded-full bg-white" />
+                      <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-white" />
                     </motion.span>
                   )}
                 </AnimatePresence>
-                <div className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 hover:opacity-100 transition-opacity" />
               </motion.button>
             </TooltipTrigger>
             <TooltipContent side="left" className="text-xs font-medium">

@@ -240,7 +240,7 @@ export default function GriotAssistant() {
  const showWelcome = !selectedConversationId || messages.length === 0;
 
  return (
- <div className="h-[calc(100vh-6rem)]" data-testid="page-griot-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <GriotIcon className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Griot Assistant</p> </div> </div> <Button
+ <div className="h-[calc(100vh-6rem)]" data-testid="page-griot-assistant"> <SidebarProvider style={sidebarStyle as any}> <div className="flex h-full w-full"> <Sidebar> <SidebarHeader> <div className="flex items-center gap-2 px-1"> <div className="flex items-center justify-center rounded-md bg-primary/10 p-1.5"> <GriotIcon className="text-primary" /> </div> <div className="flex-1 min-w-0"> <p className="text-sm font-semibold truncate" data-testid="text-sidebar-title">Griot</p> </div> </div> <Button
  variant="outline"
  className="w-full gap-2"
  onClick={() => {

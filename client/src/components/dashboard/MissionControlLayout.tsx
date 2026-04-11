@@ -49,7 +49,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
             )}
             <PageNavigation className="text-sm" />
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -63,17 +63,26 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
                 ⌘K
               </kbd>
             </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden h-8 w-8 text-muted-foreground"
+              onClick={openCommandPalette}
+              data-testid="button-search-mobile"
+            >
+              <Search className="h-4 w-4" />
+            </Button>
             {showAdminLink && !focusMode && (
-              <Button variant="ghost" size="sm" asChild className="h-8 text-xs gap-1.5" data-testid="link-admin">
+              <Button variant="ghost" size="sm" asChild className="hidden sm:flex h-8 text-xs gap-1.5" data-testid="link-admin">
                 <Link href="/halogate-admin">
                   <Settings className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Admin</span>
+                  <span className="hidden lg:inline">Admin</span>
                 </Link>
               </Button>
             )}
-            {!focusMode && <PortalSwitcher variant="header" />}
-            <FocusModeToggle />
-            <ThemeToggle />
+            <span className="hidden sm:flex">{!focusMode && <PortalSwitcher variant="header" />}</span>
+            <span className="hidden sm:flex"><FocusModeToggle /></span>
+            <span className="hidden sm:flex"><ThemeToggle /></span>
             <NotificationBell />
           </div>
         </header>

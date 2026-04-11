@@ -54,7 +54,7 @@ export default function OperationsIntelligence() {
               </TabsTrigger>
               <TabsTrigger value="halo" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Sparkles className="h-4 w-4" />
-                Griot Assistant
+                Griot
               </TabsTrigger>
               <TabsTrigger value="ai-gov" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Brain className="h-4 w-4" />
