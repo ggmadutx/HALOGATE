@@ -257,7 +257,7 @@ function GriotAvatar() {
         <path
           fill="currentColor"
           className="text-amber-400"
-          d="M10 0h4v24h-4z M0 10h24v4H0z M5 1h5v3H5z M14 1h5v3h-5z M5 6h5v3H5z M14 6h5v3h-5z M5 15h5v3H5z M14 15h5v3h-5z M5 20h5v3H5z M14 20h5v3h-5z M1 5h3v5H1z M1 14h3v5H1z M6 5h3v5H6z M6 14h3v5H6z M15 5h3v5h-3z M15 14h3v5h-3z M20 5h3v5h-3z M20 14h3v5h-3z"
+          d="M10 0h4v24h-4z M0 10h24v4H0z M3 2h7v2H3z M3 6h7v2H3z M14 2h7v2h-7z M14 6h7v2h-7z M3 16h7v2H3z M3 20h7v2H3z M14 16h7v2h-7z M14 20h7v2h-7z M2 3h2v7H2z M6 3h2v7H6z M2 14h2v7H2z M6 14h2v7H6z M16 3h2v7h-2z M20 3h2v7h-2z M16 14h2v7h-2z M20 14h2v7h-2z"
         />
       </svg>
       <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-amber-500 rounded-full border-2 border-background" />
