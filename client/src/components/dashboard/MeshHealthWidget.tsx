@@ -58,10 +58,19 @@ function getCorridorReasoning(corridor: RegulatoryCorridor): string {
   return `${corridor.label.split("→")[0].trim()} corridor stable at ${corridor.overlapPercent}% overlap. ${corridor.sharedControls.length} controls transfer directly between jurisdictions.`;
 }
 
+function StatusOrb({ status }: { status: "emerald" | "amber" | "red" }) {
+  const colors: Record<string, string> = {
+    emerald: "bg-emerald-500 shadow-emerald-500/40",
+    amber: "bg-amber-500 shadow-amber-500/40",
+    red: "bg-red-500 shadow-red-500/40",
+  };
+  return <span className={`inline-block h-2 w-2 rounded-full shadow-sm ${colors[status]}`} aria-hidden="true" />;
+}
+
 const statusConfig = {
-  green: { bg: "bg-emerald-500/10", border: "border-emerald-500/30", text: "text-emerald-600", dot: "bg-emerald-500", Icon: CheckCircle2 },
-  amber: { bg: "bg-amber-500/10", border: "border-amber-500/30", text: "text-amber-600", dot: "bg-amber-500", Icon: AlertTriangle },
-  red: { bg: "bg-red-500/10", border: "border-red-500/30", text: "text-red-600", dot: "bg-red-500", Icon: XCircle },
+  green: { bg: "bg-emerald-500/10", border: "border-emerald-500/30", text: "text-emerald-600", orb: "emerald" as const, Icon: CheckCircle2 },
+  amber: { bg: "bg-amber-500/10", border: "border-amber-500/30", text: "text-amber-600", orb: "amber" as const, Icon: AlertTriangle },
+  red: { bg: "bg-red-500/10", border: "border-red-500/30", text: "text-red-600", orb: "red" as const, Icon: XCircle },
 };
 
 const regionFlags: Record<string, string> = {
@@ -110,7 +119,7 @@ function CorridorRow({ corridor }: { corridor: RegulatoryCorridor }) {
               </div>
             </div>
             <Badge variant="outline" className={`${cfg.bg} ${cfg.border} ${cfg.text} text-[9px] gap-1 shrink-0`}>
-              <div className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+              <StatusOrb status={cfg.orb} />
               {health.label}
             </Badge>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />

@@ -1,6 +1,11 @@
 import { ShieldX, ArrowRight, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 function GriotMark() {
   return (
@@ -21,6 +26,10 @@ function GriotMark() {
   );
 }
 
+function StatusOrb() {
+  return <span className="inline-block h-2 w-2 rounded-full bg-red-500 shadow-sm shadow-red-500/40" aria-hidden="true" />;
+}
+
 interface IntegrityGapBannerProps {
   disabledModulesCount: number;
 }
@@ -33,6 +42,7 @@ export function IntegrityGapBanner({ disabledModulesCount }: IntegrityGapBannerP
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex items-center gap-1.5 shrink-0">
           <GriotMark />
+          <StatusOrb />
           <ShieldX className="h-4 w-4 shrink-0" />
         </div>
         <p className="text-sm font-medium truncate">
@@ -40,13 +50,20 @@ export function IntegrityGapBanner({ disabledModulesCount }: IntegrityGapBannerP
           {" "}— {disabledModulesCount} Power Module{disabledModulesCount > 1 ? "s" : ""} deactivated. Cryptographic heartbeats have ceased.
         </p>
       </div>
-      <Link href="/features">
-        <Button variant="destructive" size="sm" className="h-7 text-xs shrink-0 gap-1" data-testid="button-view-reasoning-trace">
-          <Eye className="h-3 w-3" />
-          View Reasoning Trace
-          <ArrowRight className="h-3 w-3" />
-        </Button>
-      </Link>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="destructive" size="sm" className="h-7 text-xs shrink-0 gap-1" data-testid="button-view-reasoning-trace" asChild>
+            <Link href="/features">
+              <Eye className="h-3 w-3" />
+              View Reasoning Trace
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-[220px]">
+          <p className="text-xs">Read-only view — shows Griot's analysis of why these modules need attention. No changes applied.</p>
+        </TooltipContent>
+      </Tooltip>
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { Link } from "wouter";
 import {
   Shield,
   TrendingDown,
+  TrendingUp,
   AlertTriangle,
   GraduationCap,
   ClipboardList,
@@ -27,8 +28,11 @@ import {
   ChevronRight,
   FileCheck,
   Globe,
+  Info,
+  X,
 } from "lucide-react";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+import type { GriotPredictiveAlert } from "@shared/schema";
 
 interface NeuralBriefing {
   id: number;
@@ -76,11 +80,34 @@ function GriotMark({ size = 16 }: { size?: number }) {
   );
 }
 
-const priorityConfig: Record<string, { label: string; color: string; dot: string }> = {
-  critical: { label: "Critical", color: "text-red-600", dot: "bg-red-500" },
-  high: { label: "High", color: "text-orange-600", dot: "bg-orange-500" },
-  medium: { label: "Advisory", color: "text-amber-600", dot: "bg-amber-500" },
-  low: { label: "Info", color: "text-amber-500", dot: "bg-amber-400" },
+function StatusOrb({ status, size = "sm" }: { status: "emerald" | "amber" | "red" | "blue"; size?: "sm" | "md" }) {
+  const colors: Record<string, string> = {
+    emerald: "bg-emerald-500 shadow-emerald-500/40",
+    amber: "bg-amber-500 shadow-amber-500/40",
+    red: "bg-red-500 shadow-red-500/40",
+    blue: "bg-blue-500 shadow-blue-500/40",
+  };
+  const sizeClass = size === "md" ? "h-2.5 w-2.5" : "h-1.5 w-1.5";
+  return (
+    <span
+      className={cn("inline-block rounded-full shadow-sm", colors[status], sizeClass)}
+      aria-hidden="true"
+    />
+  );
+}
+
+const priorityToOrb: Record<string, "emerald" | "amber" | "red" | "blue"> = {
+  critical: "red",
+  high: "amber",
+  medium: "blue",
+  low: "emerald",
+};
+
+const priorityConfig: Record<string, { label: string; color: string; orb: "emerald" | "amber" | "red" | "blue" }> = {
+  critical: { label: "Critical", color: "text-red-600", orb: "red" },
+  high: { label: "High", color: "text-orange-600", orb: "amber" },
+  medium: { label: "Advisory", color: "text-amber-600", orb: "amber" },
+  low: { label: "Info", color: "text-amber-500", orb: "emerald" },
 };
 
 const CATEGORY_CONFIG: Record<string, { icon: React.ElementType; label: string; color: string; bg: string }> = {
@@ -111,7 +138,8 @@ function PriorityBadge({ priority }: { priority: string }) {
     low: "bg-muted text-muted-foreground border-border",
   };
   return (
-    <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide", styles[priority] ?? styles.low)}>
+    <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide gap-1", styles[priority] ?? styles.low)}>
+      <StatusOrb status={priorityToOrb[priority] ?? "blue"} />
       {priority}
     </span>
   );
@@ -150,6 +178,54 @@ function TaskRow({ task }: { task: PredictiveTask }) {
   );
 }
 
+function RegulatoryDriftCard({ alert, onDismiss }: { alert: GriotPredictiveAlert; onDismiss: () => void }) {
+  return (
+    <div className="px-4 py-3 border-b bg-primary/3" data-testid="regulatory-drift-card">
+      <div className="flex items-start gap-3">
+        <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 shrink-0 mt-0.5">
+          <StatusOrb status="blue" size="md" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[9px] font-mono text-primary/70 uppercase tracking-widest">Regulatory Drift</span>
+            <Badge variant="outline" className="text-[9px] font-bold border-orange-500/30 text-orange-600 gap-1 py-0">
+              <TrendingUp className="h-2.5 w-2.5" />
+              Drift: {alert.driftScore}
+            </Badge>
+          </div>
+          <p className="text-sm font-semibold text-foreground line-clamp-1">{alert.headline}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{alert.griotAdvice}</p>
+          <div className="flex items-center gap-4 mt-2">
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <Info className="h-3 w-3" />
+              Probability: {Math.round((alert.probabilityOfEnactment || 0.5) * 100)}%
+            </div>
+            <Link href="/regulatory-intelligence">
+              <span className="text-[10px] font-semibold text-primary hover:text-primary/80 transition-colors flex items-center gap-1 cursor-pointer" data-testid="link-view-drift-analysis">
+                View Full Analysis <ArrowRight className="h-2.5 w-2.5" />
+              </span>
+            </Link>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex flex-col items-center justify-center border-l border-border/50 pl-3 gap-0.5">
+            <span className="text-lg font-bold font-mono text-primary">{alert.driftScore}</span>
+            <span className="text-[9px] font-medium uppercase text-muted-foreground whitespace-nowrap">Impact</span>
+          </div>
+          <button
+            onClick={onDismiss}
+            className="h-6 w-6 rounded-md flex items-center justify-center text-muted-foreground/40 hover:text-muted-foreground hover:bg-accent transition-colors"
+            data-testid="button-dismiss-drift-alert"
+            aria-label="Dismiss regulatory drift alert"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const quickActions = [
   { label: "Evidence Status", href: "/audit/vault", icon: FileCheck },
   { label: "Risk Profile", href: "/risk-assessment", icon: Shield },
@@ -161,6 +237,7 @@ const VISIBLE_LIMIT = 4;
 export function SovereignIntelligenceCenter() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [driftDismissed, setDriftDismissed] = useState(false);
 
   const { data: briefing, isLoading: briefingLoading } = useQuery<NeuralBriefing | null>({
     queryKey: ["/api/neural-briefings/latest"],
@@ -179,6 +256,14 @@ export function SovereignIntelligenceCenter() {
     queryKey: ["/api/predictive/insights"],
   });
 
+  const { data: regulatoryAlerts } = useQuery<GriotPredictiveAlert[]>({
+    queryKey: ["/api/regulatory-ingestion/active-alerts"],
+  });
+
+  const activeRegulatoryAlert = !driftDismissed && regulatoryAlerts && regulatoryAlerts.length > 0
+    ? regulatoryAlerts[0]
+    : null;
+
   const tasks = insightsData?.tasks ?? [];
   const criticalCount = tasks.filter(t => t.priority === "critical").length;
   const highCount = tasks.filter(t => t.priority === "high").length;
@@ -194,7 +279,9 @@ export function SovereignIntelligenceCenter() {
       <Card
         className={cn(
           "overflow-hidden transition-all duration-300",
-          briefing && !briefing.isRead
+          activeRegulatoryAlert
+            ? "border-primary/30 shadow-[0_0_20px_-8px_rgba(91,112,245,0.12)]"
+            : briefing && !briefing.isRead
             ? "border-amber-500/30 shadow-[0_0_20px_-8px_rgba(245,158,11,0.12)]"
             : "border-border"
         )}
@@ -214,7 +301,7 @@ export function SovereignIntelligenceCenter() {
                   Sovereign Intelligence
                 </CardTitle>
                 <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                  {briefingLoading ? "Loading..." : briefing ? "Griot has a briefing for you" : "Predictive compliance signals"}
+                  {briefingLoading ? "Loading..." : activeRegulatoryAlert ? "Regulatory drift detected" : briefing ? "Griot has a briefing for you" : "Predictive compliance signals"}
                 </p>
               </div>
             </div>
@@ -223,12 +310,14 @@ export function SovereignIntelligenceCenter() {
               {!insightsLoading && tasks.length > 0 && (
                 <div className="hidden sm:flex items-center gap-1.5">
                   {criticalCount > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-red-500/15 border border-red-200 dark:border-red-800 px-2 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400">
+                    <span className="inline-flex items-center rounded-full bg-red-500/15 border border-red-200 dark:border-red-800 px-2 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400 gap-1">
+                      <StatusOrb status="red" />
                       {criticalCount} critical
                     </span>
                   )}
                   {highCount > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-amber-500/15 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="inline-flex items-center rounded-full bg-amber-500/15 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 gap-1">
+                      <StatusOrb status="amber" />
                       {highCount} high
                     </span>
                   )}
@@ -250,6 +339,13 @@ export function SovereignIntelligenceCenter() {
         </CardHeader>
 
         <CardContent className="px-0 pb-0">
+          {activeRegulatoryAlert && (
+            <RegulatoryDriftCard
+              alert={activeRegulatoryAlert}
+              onDismiss={() => setDriftDismissed(true)}
+            />
+          )}
+
           {briefing && (
             <button
               type="button"
@@ -268,7 +364,7 @@ export function SovereignIntelligenceCenter() {
                     <span className="text-[9px] font-mono text-amber-500/70 uppercase tracking-widest">Briefing</span>
                     {priority && (
                       <>
-                        <span className={cn("h-1.5 w-1.5 rounded-full", priority.dot)} />
+                        <StatusOrb status={priority.orb} />
                         <span className="text-[10px] text-muted-foreground">{priority.label}</span>
                       </>
                     )}
@@ -328,7 +424,7 @@ export function SovereignIntelligenceCenter() {
           {!insightsLoading && tasks.length === 0 && (
             <div className="flex flex-col items-center justify-center gap-2 py-6 text-center px-6">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-500/10">
-                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                <StatusOrb status="emerald" size="md" />
               </div>
               <p className="text-sm font-medium">All clear</p>
               <p className="text-xs text-muted-foreground">No predictive alerts — you're ahead of potential issues</p>

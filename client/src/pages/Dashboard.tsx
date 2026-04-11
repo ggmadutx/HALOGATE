@@ -64,7 +64,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
 import { SovereignPulseTicker } from "@/components/dashboard/SovereignPulseTicker";
@@ -828,9 +827,16 @@ function MicaDeadlineBanner() {
           <p className={`text-lg font-bold tabular-nums ${numberClass}`} data-testid="text-mica-days-remaining">{totalDays}</p>
           <p className="text-[10px] text-muted-foreground">{weeks}w {days}d</p>
         </div>
-        <Button size="sm" variant={isUrgent ? "destructive" : "outline"} className="h-8 text-xs" data-testid="button-mica-readiness" asChild>
-          <Link href="/casp-licensing">Check <ArrowRight className="w-3 h-3 ml-1" /></Link>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button size="sm" variant={isUrgent ? "destructive" : "outline"} className="h-8 text-xs" data-testid="button-mica-readiness" asChild>
+              <Link href="/casp-licensing">Check Readiness <ArrowRight className="w-3 h-3 ml-1" /></Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p className="text-xs">Review your MiCA readiness status — no actions triggered</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );
@@ -1101,7 +1107,6 @@ export default function Dashboard() {
   return (
     <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard">
       <SovereignPulseTicker />
-      <PredictiveIntelBanner />
       <IntegrityGapBanner disabledModulesCount={disabledModulesCount} />
       <GuidedTour
         isActive={dashboardTour.isActive}
