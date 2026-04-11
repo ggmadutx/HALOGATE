@@ -253,9 +253,12 @@ export function GriotSideSheet({ open, onClose }: GriotSideSheetProps) {
 function GriotAvatar() {
   return (
     <div className="h-9 w-9 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20 relative">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M8 2C5.8 2 4 3.8 4 6c0 1.4.7 2.6 1.8 3.4L5 14h6l-.8-4.6C11.3 8.6 12 7.4 12 6c0-2.2-1.8-4-4-4z" fill="currentColor" className="text-amber-400" opacity="0.9" />
-        <path d="M6.5 14h3l-.3-1.5h-2.4L6.5 14z" fill="currentColor" className="text-amber-300" opacity="0.6" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          fill="currentColor"
+          className="text-amber-400"
+          d="M10 2h4v20h-4z M2 10h20v4H2z M7 4h3v2H7z M14 4h3v2h-3z M7 7h3v2H7z M14 7h3v2h-3z M7 15h3v2H7z M14 15h3v2h-3z M7 18h3v2H7z M14 18h3v2h-3z M4 7h2v3H4z M4 14h2v3H4z M7 7h2v3H7z M7 14h2v3H7z M15 7h2v3h-2z M15 14h2v3h-2z M18 7h2v3h-2z M18 14h2v3h-2z"
+        />
       </svg>
       <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 bg-amber-500 rounded-full border-2 border-background" />
     </div>

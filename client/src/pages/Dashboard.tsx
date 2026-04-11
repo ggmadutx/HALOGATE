@@ -710,8 +710,8 @@ function MissionControlCard() {
         <BridgePicker mode="portal" compact />
         {bestExpansion && (
           <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/5 border border-amber-500/15" data-testid="griot-corridor-recommendation">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0 mt-0.5">
-              <path d="M8 2C5.8 2 4 3.8 4 6c0 1.4.7 2.6 1.8 3.4L5 14h6l-.8-4.6C11.3 8.6 12 7.4 12 6c0-2.2-1.8-4-4-4z" fill="currentColor" className="text-amber-400" opacity="0.9" />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 mt-0.5">
+              <path fill="currentColor" className="text-amber-400" d="M10 2h4v20h-4z M2 10h20v4H2z M7 4h3v2H7z M14 4h3v2h-3z M7 7h3v2H7z M14 7h3v2h-3z M7 15h3v2H7z M14 15h3v2h-3z M7 18h3v2H7z M14 18h3v2h-3z M4 7h2v3H4z M4 14h2v3H4z M7 7h2v3H7z M7 14h2v3H7z M15 7h2v3h-2z M15 14h2v3h-2z M18 7h2v3h-2z M18 14h2v3h-2z" />
             </svg>
             <p className="text-[10px] text-muted-foreground leading-relaxed">
               <span className="font-semibold text-amber-600 dark:text-amber-400">Griot recommends</span>{" "}
