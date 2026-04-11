@@ -375,7 +375,7 @@ export default function KMSManagement() {
  const openEmergencies = emergencies.filter(e => e.status === "open" || e.status === "investigating");
 
  return (
- <ScrollArea className="h-full"> <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title">Cloud KMS Management</h1> <p className="text-muted-foreground">Multi-tenant encryption key lifecycle management with</p> </div> <div className="flex items-center gap-2"> {health && (
+ <ScrollArea className="h-full"> <div className="space-y-6"> <div className="flex items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title">Cloud KMS Management</h1> <p className="text-muted-foreground">Multi-tenant encryption key lifecycle management with</p> </div> <div className="flex items-center gap-2"> {health && (
  <Badge variant={health.status === "healthy" ? "default" : "destructive"} className="gap-1"> <Activity className="h-3 w-3" /> {health.provider} {health.status}
  </Badge> )}
  <Dialog open={emergencyOpen} onOpenChange={setEmergencyOpen}> <DialogTrigger asChild><Button variant="destructive" size="sm" data-testid="button-report-emergency"> <AlertTriangle className="h-4 w-4 mr-1" /> Report Emergency

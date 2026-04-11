@@ -96,12 +96,12 @@ export default function ImplementationRoadmap() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
+ <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
  </div> <Skeleton className="h-96" /> </div> );
  }
 
  return (
- <div className="p-6 space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Implementation Roadmap</h1> <p className="text-muted-foreground">Strategic implementation milestones</p> </div> {(!milestones || milestones.length === 0) && (
+ <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Implementation Roadmap</h1> <p className="text-muted-foreground">Strategic implementation milestones</p> </div> {(!milestones || milestones.length === 0) && (
  <Button
  onClick={() => seedMilestonesMutation.mutate()}
  disabled={seedMilestonesMutation.isPending}

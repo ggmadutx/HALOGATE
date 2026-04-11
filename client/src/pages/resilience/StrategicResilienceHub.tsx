@@ -15,7 +15,7 @@ export default function StrategicResilienceHub() {
   );
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-strategic-resilience-hub">
+    <div className="space-y-6" data-testid="page-strategic-resilience-hub">
       <div>
         <h1 className="text-2xl font-bold tracking-tight" data-testid="title-strategic-resilience">
           Strategic Resilience Hub

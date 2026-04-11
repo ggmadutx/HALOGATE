@@ -180,13 +180,13 @@ export default function Achievements() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6"> <Skeleton className="h-32 w-full" /> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
+ <div className="space-y-6"> <Skeleton className="h-32 w-full" /> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
  </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-32" />)}
  </div> </div> );
  }
 
  return (
- <div className="p-6 space-y-6" data-testid="achievements-page"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="heading-achievements"> <Trophy className="w-7 h-7 text-primary" /> Achievements
+ <div className="space-y-6" data-testid="achievements-page"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="heading-achievements"> <Trophy className="w-7 h-7 text-primary" /> Achievements
  </h1> <p className="text-muted-foreground mt-1">Track your compliance journey and earn rewards for</p> </div> <Button 
  onClick={() => checkMutation.mutate()} 
  disabled={checkMutation.isPending}

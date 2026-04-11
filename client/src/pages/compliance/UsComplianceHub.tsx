@@ -251,7 +251,7 @@ function LicenseTracker() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-semibold">50-State MTL & BitLicense Tracker</h2>
@@ -473,7 +473,7 @@ function AmlProgram() {
   const overallScore = Math.round(amlPillars.reduce((sum, p) => sum + (p.evidence / p.required) * 100, 0) / amlPillars.length);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-semibold">BSA / FinCEN AML Program</h2>
@@ -621,7 +621,7 @@ function AssetClassification() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">SEC / CFTC Asset Classification</h2>
         <p className="text-sm text-muted-foreground mt-0.5">Run a Howey Test self-assessment to prepare for discussion with your securities counsel. Output is a Self-Assessment Report your legal team works from — not a legal determination.</p>

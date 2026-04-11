@@ -110,7 +110,7 @@ export default function PrivacyComplaintTracking() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <Skeleton className="h-8 w-64" />
         <div className="grid grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
@@ -121,7 +121,7 @@ export default function PrivacyComplaintTracking() {
   }
 
   return (
-    <div className="p-6 space-y-6" data-testid="privacy-complaint-tracking">
+    <div className="space-y-6" data-testid="privacy-complaint-tracking">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title">Privacy Complaint Tracking</h1>

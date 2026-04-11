@@ -406,11 +406,11 @@ export default function TrustCenterSettings() {
 
  if (configLoading) {
  return (
- <div className="p-6 space-y-6"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-[400px] w-full" /> </div> );
+ <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-[400px] w-full" /> </div> );
  }
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2"> <Globe className="h-6 w-6 text-primary" /> Trust Center Settings
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2"> <Globe className="h-6 w-6 text-primary" /> Trust Center Settings
  </h1> <p className="text-muted-foreground mt-1">Configure and publish your public-facing trust</p> </div> <div className="flex items-center gap-2 flex-wrap"> {publicUrl && (
  <Button 
  variant="outline" 

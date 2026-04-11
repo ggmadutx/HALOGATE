@@ -518,7 +518,7 @@ export default function WebhooksPage() {
  };
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Webhooks
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Webhooks
  </h1> <p className="text-muted-foreground">Manage webhook endpoints</p> </div> <Button onClick={() => setCreateDialogOpen(true)} data-testid="button-create-webhook"> <Plus className="w-4 h-4 mr-2" /> Create Webhook
  </Button> </div> {isLoading ? (
  <LoadingSkeleton /> ) : webhooks && webhooks.length > 0 ? (

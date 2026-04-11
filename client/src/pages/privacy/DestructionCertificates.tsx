@@ -198,13 +198,13 @@ export default function DestructionCertificates() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6" data-testid="loading-certificates"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map(i => (
+ <div className="space-y-6" data-testid="loading-certificates"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map(i => (
  <Skeleton key={i} className="h-48" /> ))}
  </div> </div> );
  }
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Certificate of Data Destruction</h1> <p className="text-muted-foreground">NIST SP 800-88 & GDPR Article 17 compliant</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-certificate"> <Plus className="h-4 w-4 mr-2" /> New Certificate
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Certificate of Data Destruction</h1> <p className="text-muted-foreground">NIST SP 800-88 & GDPR Article 17 compliant</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-certificate"> <Plus className="h-4 w-4 mr-2" /> New Certificate
  </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Generate Destruction Certificate</DialogTitle> <DialogDescription> Create a formal certificate documenting data destruction in compliance with regulatory requirements.
  </DialogDescription> </DialogHeader> <form onSubmit={handleSubmit} className="space-y-6"> <div className="space-y-4"> <h3 className="font-semibold text-lg border-b pb-2">Request Information</h3> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="transactionId">DSAR Reference Number *</Label> <Input
  id="transactionId"

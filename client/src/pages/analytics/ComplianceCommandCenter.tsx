@@ -35,7 +35,7 @@ export default function ComplianceCommandCenter() {
   );
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-compliance-command-center">
+    <div className="space-y-6" data-testid="page-compliance-command-center">
       <div>
         <h1 className="text-2xl font-bold tracking-tight" data-testid="title-command-center">
           Compliance Command Center

@@ -50,6 +50,42 @@ const ProofOfReserves = lazy(() => import("@/pages/blockchain/ProofOfReserves"))
 const ZKAttestation = lazy(() => import("@/pages/blockchain/ZKAttestation"));
 const NFTCompliance = lazy(() => import("@/pages/blockchain/NFTCompliance"));
 
+// --- AUDIT & ISO CERTIFICATION PAGES ---
+const AuditReportBuilder = lazy(() => import("@/pages/audit/AuditReportBuilder"));
+const CAPARegister = lazy(() => import("@/pages/audit/CAPARegister"));
+const CompetenceMatrix = lazy(() => import("@/pages/audit/CompetenceMatrix"));
+const ContinualImprovement = lazy(() => import("@/pages/audit/ContinualImprovement"));
+const ControlGapAnalysis = lazy(() => import("@/pages/audit/ControlGapAnalysis"));
+
+// --- HEALTHCARE & RESILIENCE ---
+const HealthcareGovernance = lazy(() => import("@/pages/healthcare/HealthcareGovernance"));
+const StrategicResilienceHub = lazy(() => import("@/pages/resilience/StrategicResilienceHub"));
+
+// --- COMPLIANCE & OPERATIONS ---
+const ComprehensiveProgram = lazy(() => import("@/pages/compliance/ComprehensiveProgram"));
+const ImplementationRoadmap = lazy(() => import("@/pages/compliance/ImplementationRoadmap"));
+const AutomationStudio = lazy(() => import("@/pages/operations/AutomationStudio"));
+const AutonomousAgents = lazy(() => import("@/pages/operations/AutonomousAgents"));
+
+// --- PRIVACY & SECURITY ---
+const BiometricPrivacy = lazy(() => import("@/pages/privacy/BiometricPrivacy"));
+const DataRedaction = lazy(() => import("@/pages/privacy/DataRedaction"));
+const CyberInsurance = lazy(() => import("@/pages/security/CyberInsurance"));
+const WhistleblowerPortal = lazy(() => import("@/pages/security/WhistleblowerPortal"));
+
+// --- TRAINING & ANALYTICS ---
+const Achievements = lazy(() => import("@/pages/training/Achievements"));
+const Benchmarks = lazy(() => import("@/pages/analytics/Benchmarks"));
+const AnalyticsAggregator = lazy(() => import("@/pages/analytics/AnalyticsAggregator"));
+
+// --- BLOCKCHAIN (ADDITIONAL) ---
+const CARFTaxReporting = lazy(() => import("@/pages/blockchain/CARFTaxReporting"));
+const FlashLoanRisk = lazy(() => import("@/pages/blockchain/FlashLoanRisk"));
+const MEVProtection = lazy(() => import("@/pages/blockchain/MEVProtection"));
+
+// --- TRUST ---
+const TrustCenterSettings = lazy(() => import("@/pages/trust/TrustCenterSettings"));
+
 /**
  * AUTHENTICATED ROUTES
  * Consolidating 65+ legacy features into 24 High-Impact Modules under 6 Power Engines.
@@ -108,7 +144,43 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/compliance/us-hub", component: UsComplianceHub, category: "authenticated", requiresAuth: true },
   { path: "/compliance/certification-hub", component: CertificationHub, category: "authenticated", requiresAuth: true },
 
-  // --- 4. THE KILL LIST (REDIRECTIONS) ---
+  // --- 5. AUDIT & ISO CERTIFICATION ---
+  { path: "/audit-report-builder", component: AuditReportBuilder, category: "authenticated", requiresAuth: true },
+  { path: "/capa-register", component: CAPARegister, category: "authenticated", requiresAuth: true },
+  { path: "/competence-matrix", component: CompetenceMatrix, category: "authenticated", requiresAuth: true },
+  { path: "/continual-improvement", component: ContinualImprovement, category: "authenticated", requiresAuth: true },
+  { path: "/control-gap-analysis", component: ControlGapAnalysis, category: "authenticated", requiresAuth: true },
+
+  // --- 6. HEALTHCARE & RESILIENCE ---
+  { path: "/healthcare-governance", component: HealthcareGovernance, category: "authenticated", requiresAuth: true },
+  { path: "/strategic-resilience", component: StrategicResilienceHub, category: "authenticated", requiresAuth: true },
+
+  // --- 7. COMPLIANCE & OPERATIONS ---
+  { path: "/comprehensive-program", component: ComprehensiveProgram, category: "authenticated", requiresAuth: true },
+  { path: "/implementation-roadmap", component: ImplementationRoadmap, category: "authenticated", requiresAuth: true },
+  { path: "/automation-studio", component: AutomationStudio, category: "authenticated", requiresAuth: true },
+  { path: "/autonomous-agents", component: AutonomousAgents, category: "authenticated", requiresAuth: true },
+
+  // --- 8. PRIVACY & SECURITY ---
+  { path: "/biometric-privacy", component: BiometricPrivacy, category: "authenticated", requiresAuth: true },
+  { path: "/data-redaction", component: DataRedaction, category: "authenticated", requiresAuth: true },
+  { path: "/cyber-insurance", component: CyberInsurance, category: "authenticated", requiresAuth: true },
+  { path: "/whistleblower", component: WhistleblowerPortal, category: "authenticated", requiresAuth: true },
+
+  // --- 9. TRAINING & ANALYTICS ---
+  { path: "/achievements", component: Achievements, category: "authenticated", requiresAuth: true },
+  { path: "/benchmarks", component: Benchmarks, category: "authenticated", requiresAuth: true },
+  { path: "/analytics-aggregator", component: AnalyticsAggregator, category: "authenticated", requiresAuth: true },
+
+  // --- 10. BLOCKCHAIN (ADDITIONAL) ---
+  { path: "/carf-tax-reporting", component: CARFTaxReporting, category: "authenticated", requiresAuth: true },
+  { path: "/flash-loan-risk", component: FlashLoanRisk, category: "authenticated", requiresAuth: true },
+  { path: "/mev-protection", component: MEVProtection, category: "authenticated", requiresAuth: true },
+
+  // --- 11. TRUST ---
+  { path: "/trust-center-settings", component: TrustCenterSettings, category: "authenticated", requiresAuth: true },
+
+  // --- THE KILL LIST (REDIRECTIONS) ---
   { path: "/action-items", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/compliance-calendar" },
   // Sovereign Data Engine Redirects
   { path: "/data-inventory", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/sovereign/inventory" },

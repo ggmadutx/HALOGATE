@@ -151,7 +151,7 @@ export default function UnifiedProgress() {
 
  if (isLoading || !data) {
  return (
- <div className="p-6 space-y-6" data-testid="loading-unified-progress"> <div> <Skeleton className="h-8 w-64 mb-2" /> <Skeleton className="h-4 w-96" /> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"> {[1, 2, 3, 4, 5, 6].map((i) => (
+ <div className="space-y-6" data-testid="loading-unified-progress"> <div> <Skeleton className="h-8 w-64 mb-2" /> <Skeleton className="h-4 w-96" /> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"> {[1, 2, 3, 4, 5, 6].map((i) => (
  <SummaryCardSkeleton key={i} /> ))}
  </div> <ProgressSkeleton /> <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> <ProgressSkeleton /> <ProgressSkeleton /> <ProgressSkeleton /> </div> </div> );
  }
@@ -159,7 +159,7 @@ export default function UnifiedProgress() {
  const { summary, pathsProgress, playbooksProgress, processesStatus, auditScores, nextActions, recentEvidence } = data;
 
  return (
- <div className="p-6 space-y-6" data-testid="page-unified-progress"> <div> <h1 className="text-3xl font-semibold" data-testid="title-unified-progress"> Unified Progress Dashboard
+ <div className="space-y-6" data-testid="page-unified-progress"> <div> <h1 className="text-2xl font-semibold" data-testid="title-unified-progress"> Unified Progress Dashboard
  </h1> <p className="text-muted-foreground mt-1">Single view of all compliance progress</p> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"> <Card data-testid="card-health-score"> <CardContent className="p-6"> <div className="flex items-center gap-4"> <div className={`p-3 rounded-full ${getHealthBgColor(summary.overallHealth)}`}> <Gauge className={`h-6 w-6 ${getHealthColor(summary.overallHealth)}`} /> </div> <div> <p className="text-sm text-muted-foreground">Health Score</p> <p className={`text-2xl font-bold ${getHealthColor(summary.overallHealth)}`} data-testid="value-health-score"> {summary.overallHealth}
  </p> </div> </div> </CardContent> </Card> <Card data-testid="card-path-progress"> <CardContent className="p-6"> <div className="flex items-center gap-4"> <div className="p-3 rounded-full bg-blue-500/10"> <Route className="h-6 w-6 text-blue-600 dark:text-blue-400" /> </div> <div> <p className="text-sm text-muted-foreground">Path Progress</p> <p className="text-2xl font-bold" data-testid="value-path-progress"> {summary.overallPathProgress}%
  </p> </div> </div> </CardContent> </Card> <Card data-testid="card-audit-readiness"> <CardContent className="p-6"> <div className="flex items-center gap-4"> <div className="p-3 rounded-full bg-purple-500/10"> <Shield className="h-6 w-6 text-purple-600 dark:text-purple-400" /> </div> <div> <p className="text-sm text-muted-foreground">Audit Readiness</p> <p className="text-2xl font-bold" data-testid="value-audit-readiness"> {summary.overallAuditReadiness}%

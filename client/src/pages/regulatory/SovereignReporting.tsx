@@ -200,7 +200,7 @@ export default function SovereignReporting() {
  const activeKeys = byokKeys.filter(k => k.status === "active");
 
  return (
- <ScrollArea className="h-full"> <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title"> ESMA/ESEF Sovereign Reporting
+ <ScrollArea className="h-full"> <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title"> ESMA/ESEF Sovereign Reporting
  </h1> <p className="text-muted-foreground">Generate and submit regulatory reports with</p> </div> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild><Button data-testid="button-create-report"> <Plus className="h-4 w-4 mr-1" /> Create Report
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Sovereign Report</DialogTitle> <DialogDescription> Initialize a new regulatory report with optional BYOK encryption key binding.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="title">Report Title</Label> <Input

@@ -417,7 +417,7 @@ export default function ChainEvidenceDashboard() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6" data-testid="chain-evidence-dashboard-loading"> <div className="flex items-center justify-between"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-10 w-32" /> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"> {[1, 2, 3, 4, 5].map((i) => (
+ <div className="space-y-6" data-testid="chain-evidence-dashboard-loading"> <div className="flex items-center justify-between"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-10 w-32" /> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"> {[1, 2, 3, 4, 5].map((i) => (
  <Skeleton key={i} className="h-32" /> ))}
  </div> <div className="grid grid-cols-1 lg:grid-cols-3 gap-6"> <Skeleton className="h-96 lg:col-span-2" /> <Skeleton className="h-96" /> </div> </div> );
  }
@@ -431,7 +431,7 @@ export default function ChainEvidenceDashboard() {
  const { health, recentEvidence, summary } = dashboardData || {};
 
  return (
- <div className="p-6 space-y-6" data-testid="chain-evidence-dashboard"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold flex items-center gap-2"> <Link2 className="h-6 w-6 text-primary" /> Chain Evidence Mesh
+ <div className="space-y-6" data-testid="chain-evidence-dashboard"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold flex items-center gap-2"> <Link2 className="h-6 w-6 text-primary" /> Chain Evidence Mesh
  </h1> <p className="text-muted-foreground">Cryptographically verifiable multi-chain compliance telemetry</p> </div> <Button 
  onClick={handleRefresh} 
  variant="outline" 

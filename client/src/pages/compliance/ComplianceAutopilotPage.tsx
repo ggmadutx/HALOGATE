@@ -209,7 +209,7 @@ export default function ComplianceAutopilotPage() {
   }, [recommendationsData]);
 
   return (
-    <div className="p-6 space-y-6 animate-in fade-in-0 duration-500" data-testid="page-compliance-autopilot">
+    <div className="space-y-6 animate-in fade-in-0 duration-500" data-testid="page-compliance-autopilot">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">

@@ -960,7 +960,7 @@ export default function OperationsManual() {
  }, [checklistData]);
 
  return (
- <div className="flex flex-col h-full"> <ScrollArea className="flex-1"> <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <img 
+ <div className="flex flex-col h-full"> <ScrollArea className="flex-1"> <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <img 
  src={halogateLogoUrl} 
  alt="Halogate" 
  className="h-12 w-12 rounded-lg object-cover"

@@ -154,7 +154,7 @@ export default function AnalyticsAggregator() {
  };
 
  return (
- <div className="space-y-6"> <div data-testid="header-analytics-aggregator"> <h1 className="text-3xl font-semibold" data-testid="title-analytics-aggregator"> Blockchain Analytics Aggregator
+ <div className="space-y-6"> <div data-testid="header-analytics-aggregator"> <h1 className="text-2xl font-semibold" data-testid="title-analytics-aggregator"> Blockchain Analytics Aggregator
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-analytics-aggregator">Multi-provider orchestration for wallet risk assessment</p> </div> <StatGrid columns={3}> <RoundedStatCard
  label="Connected Providers"
  value={connectedProviders}

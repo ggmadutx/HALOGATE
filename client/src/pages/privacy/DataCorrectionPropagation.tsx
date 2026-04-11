@@ -81,7 +81,7 @@ export default function DataCorrectionPropagation() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <Skeleton className="h-8 w-64" />
         <div className="grid grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}</div>
         <Skeleton className="h-96" />
@@ -90,7 +90,7 @@ export default function DataCorrectionPropagation() {
   }
 
   return (
-    <div className="p-6 space-y-6" data-testid="data-correction-propagation">
+    <div className="space-y-6" data-testid="data-correction-propagation">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title">Data Correction Propagation</h1>

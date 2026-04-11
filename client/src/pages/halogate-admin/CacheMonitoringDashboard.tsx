@@ -98,7 +98,7 @@ export default function CacheMonitoringDashboard() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="space-y-2"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-4 w-96" /> </div> <div className="flex gap-2"> <Skeleton className="h-9 w-24" /> <Skeleton className="h-9 w-32" /> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="space-y-2"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-4 w-96" /> </div> <div className="flex gap-2"> <Skeleton className="h-9 w-24" /> <Skeleton className="h-9 w-32" /> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Card key={i}> <CardHeader className="pb-2"> <Skeleton className="h-4 w-24" /> </CardHeader> <CardContent> <Skeleton className="h-10 w-20 mb-2" /> <Skeleton className="h-4 w-32" /> </CardContent> </Card> ))}
  </div> <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"> <Card> <CardHeader> <Skeleton className="h-6 w-48 mb-2" /> <Skeleton className="h-4 w-64" /> </CardHeader> <CardContent> <Skeleton className="h-64 w-full" /> </CardContent> </Card> <Card> <CardHeader> <Skeleton className="h-6 w-48 mb-2" /> <Skeleton className="h-4 w-64" /> </CardHeader> <CardContent> <Skeleton className="h-64 w-full" /> </CardContent> </Card> </div> <Card> <CardHeader> <Skeleton className="h-6 w-48 mb-2" /> <Skeleton className="h-4 w-64" /> </CardHeader> <CardContent> <Skeleton className="h-80 w-full" /> </CardContent> </Card> </div> );
  }
@@ -117,7 +117,7 @@ export default function CacheMonitoringDashboard() {
  const hitRateColor = hitRate >= 80 ? "text-green-600" : hitRate >= 50 ? "text-yellow-600" : "text-red-600";
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-cache-dashboard-title"> Cache Monitoring Dashboard
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-cache-dashboard-title"> Cache Monitoring Dashboard
  </h1> <p className="text-muted-foreground text-sm" data-testid="text-cache-dashboard-description">Real-time compliance scoring cache performance metrics</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
  variant="outline"
  size="sm"

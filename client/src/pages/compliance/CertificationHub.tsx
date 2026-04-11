@@ -575,7 +575,7 @@ function Soc2Tab() {
   const burnInPct = Math.round((elapsed / totalDays) * 100);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-semibold">SOC 2 Type II Readiness</h2>
@@ -687,7 +687,7 @@ function Iso27001Tab() {
   const { toast } = useToast();
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-semibold">ISO 27001:2022 Readiness</h2>
@@ -758,7 +758,7 @@ function HipaaTab() {
   const readiness = Math.round((implemented + allControls.filter(c => c.status === "partial").length * 0.5) / allControls.length * 100);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-xl font-semibold">HIPAA Security Rule Readiness</h2>

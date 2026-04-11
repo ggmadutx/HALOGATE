@@ -146,11 +146,11 @@ export default function DPDPACompliance() {
  const isLoading = loadingBases || loadingRights || loadingChecklist || loadingTemplates;
 
  return (
- <div className="flex-1 overflow-auto"> <div className="p-6 space-y-6"> <motion.div
+ <div className="flex-1 overflow-auto"> <div className="space-y-6"> <motion.div
  initial={{ opacity: 0, y: -20 }}
  animate={{ opacity: 1, y: 0 }}
  className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
- > <div> <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2" data-testid="text-page-title"> <Shield className="h-8 w-8 text-orange-500" /> India DPDPA Compliance
+ > <div> <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2" data-testid="text-page-title"> <Shield className="h-8 w-8 text-orange-500" /> India DPDPA Compliance
  </h1> <p className="text-muted-foreground mt-1">Digital Personal Data Protection Act, 2023</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
  variant="outline"
  size="sm"

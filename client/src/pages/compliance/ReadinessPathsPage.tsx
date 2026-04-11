@@ -98,7 +98,7 @@ export default function ReadinessPathsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-6 animate-pulse" data-testid="readiness-paths-loading">
+      <div className="space-y-6 animate-pulse" data-testid="readiness-paths-loading">
         <div className="h-8 bg-muted rounded w-48" />
         <div className="grid gap-4 md:grid-cols-3">
           {[1, 2, 3].map(i => <div key={i} className="h-32 bg-muted rounded-lg" />)}
@@ -125,7 +125,7 @@ export default function ReadinessPathsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 animate-in fade-in-0 duration-500" data-testid="readiness-paths-page">
+    <div className="space-y-6 animate-in fade-in-0 duration-500" data-testid="readiness-paths-page">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title">

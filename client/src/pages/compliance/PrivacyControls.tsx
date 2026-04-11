@@ -309,12 +309,12 @@ export default function PrivacyControls() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
+ <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
  </div> <Skeleton className="h-96" /> </div> );
  }
 
  return (
- <div className="p-6 space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Privacy Controls Matrix</h1> <p className="text-muted-foreground">Technical controls for SOC 2 Type II, ISO</p> </div> <div className="flex flex-wrap items-center gap-2"> {(!controls || controls.length === 0) && (
+ <div className="space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Privacy Controls Matrix</h1> <p className="text-muted-foreground">Technical controls for SOC 2 Type II, ISO</p> </div> <div className="flex flex-wrap items-center gap-2"> {(!controls || controls.length === 0) && (
  <Button
  onClick={() => seedMutation.mutate()}
  disabled={seedMutation.isPending}

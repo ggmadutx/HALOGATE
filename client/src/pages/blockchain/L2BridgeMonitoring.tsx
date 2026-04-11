@@ -122,11 +122,11 @@ export default function L2BridgeMonitoring() {
 
  if (isLoading) {
  return (
- <div className="p-6 space-y-6"> <Skeleton className="h-10 w-64" /> <Skeleton className="h-96 w-full" /> </div> );
+ <div className="space-y-6"> <Skeleton className="h-10 w-64" /> <Skeleton className="h-96 w-full" /> </div> );
  }
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-primary" /> Layer-2 Bridge Monitoring
+ <div className="space-y-6"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-primary" /> Layer-2 Bridge Monitoring
  </h1> <p className="text-muted-foreground mt-1">Cross-chain compliance and security monitoring</p> </div> <div className="flex items-center gap-3"> <Badge variant="outline" className="gap-1 text-muted-foreground" data-testid="badge-last-updated"> <Clock className="h-3 w-3" /> Last updated: 2 min ago
  </Badge> <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
  </Button> <Button size="sm" data-testid="button-export" onClick={() => { if (data) { const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "l2_bridge_report.json"; a.click(); URL.revokeObjectURL(url); } }}> <FileSearch className="h-4 w-4 mr-2" /> Export Report

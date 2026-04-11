@@ -430,7 +430,7 @@ function ComplianceReportsTab() {
 
 export default function Reports() {
  return (
- <div className="p-6 space-y-6"> <div> <h1 className="text-2xl font-semibold">Reports</h1> <p className="text-muted-foreground">Generate, customize, and schedule compliance reports</p> </div> <Tabs defaultValue="generated" className="space-y-6"> <TabsList> <TabsTrigger value="generated" data-testid="tab-generated"> <FileText className="w-4 h-4 mr-2" /> Generated Reports
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold">Reports</h1> <p className="text-muted-foreground">Generate, customize, and schedule compliance reports</p> </div> <Tabs defaultValue="generated" className="space-y-6"> <TabsList> <TabsTrigger value="generated" data-testid="tab-generated"> <FileText className="w-4 h-4 mr-2" /> Generated Reports
  </TabsTrigger> <TabsTrigger value="builder" data-testid="tab-builder"> <Wrench className="w-4 h-4 mr-2" /> Report Builder
  </TabsTrigger> <TabsTrigger value="compliance" data-testid="tab-compliance"> <FileCheck className="w-4 h-4 mr-2" /> Compliance Reports
  </TabsTrigger> <TabsTrigger value="scheduled" data-testid="tab-scheduled"> <CalendarClock className="w-4 h-4 mr-2" /> Scheduled Reports

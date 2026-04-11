@@ -34,7 +34,7 @@ export default function AIVerificationHub() {
   );
 
   return (
-    <div className="p-6 space-y-6" data-testid="page-ai-verification-hub">
+    <div className="space-y-6" data-testid="page-ai-verification-hub">
       <div>
         <h1 className="text-2xl font-bold tracking-tight" data-testid="title-verification-hub">
           AI Verification Hub

@@ -21,6 +21,21 @@ import {
   AlertTriangle,
   Globe2,
   FileSearch,
+  FileText,
+  Heart,
+  Shield,
+  Target,
+  Zap,
+  BarChart3,
+  GraduationCap,
+  Fingerprint,
+  Eraser,
+  ShieldAlert,
+  MessageSquareWarning,
+  IterationCw,
+  Users,
+  TrendingUp,
+  Cog,
 } from "lucide-react";
 import { PortalSwitcher } from "./PortalSwitcher";
 import {
@@ -80,6 +95,8 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "certification-readiness", title: "Certification Readiness", href: "/certifications", icon: Award, description: "SOC 2, ISO 27001, HIPAA readiness pathways" },
       { id: "us-compliance-hub", title: "US Compliance", href: "/us-compliance", icon: Flag, description: "MTL tracker, BSA/AML program, asset classification" },
+      { id: "healthcare-governance", title: "Healthcare (HIPAA)", href: "/healthcare-governance", icon: Heart, description: "HIPAA/HITECH governance and compliance" },
+      { id: "implementation-roadmap", title: "Implementation Roadmap", href: "/implementation-roadmap", icon: Target, description: "Step-by-step framework rollout plan" },
     ],
   },
   {
@@ -87,6 +104,12 @@ const sidebarNavGroups: NavGroup[] = [
     label: "AUDIT & EVIDENCE",
     items: [
       { id: "audit-workspace", title: "Audit Workspace", href: "/audit", icon: FileSearch, description: "Evidence, controls, gap analysis, remediation" },
+      { id: "audit-report-builder", title: "Report Builder", href: "/audit-report-builder", icon: FileText, description: "Build auditor-ready report packages" },
+      { id: "audit-package-export", title: "Package Export", href: "/audit-package-export", icon: FileText, description: "Bundle evidence for auditor review" },
+      { id: "control-gap-analysis", title: "Control Gap Analysis", href: "/control-gap-analysis", icon: Target, description: "Visualize gaps between current and target controls" },
+      { id: "capa-register", title: "CAPA Register", href: "/capa-register", icon: ClipboardList, description: "Corrective and preventive actions tracking" },
+      { id: "continual-improvement", title: "Continual Improvement", href: "/continual-improvement", icon: IterationCw, description: "PDCA cycle management for ISO compliance" },
+      { id: "competence-matrix", title: "Competence Matrix", href: "/competence-matrix", icon: Users, description: "Staff training and role competency tracking" },
       { id: "auditor-portal", title: "Auditor Portal", href: "/auditor-verification", icon: ShieldCheck, description: "Read-only verification access for external auditors" },
     ],
   },
@@ -96,6 +119,8 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "privacy-center", title: "Privacy Center", href: "/sovereign", icon: Database, description: "Data inventory, DSARs, consent, RoPA" },
       { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new processing" },
+      { id: "biometric-privacy", title: "Biometric Privacy", href: "/biometric-privacy", icon: Fingerprint, description: "BIPA compliance for biometric data" },
+      { id: "data-redaction", title: "Data Redaction", href: "/data-redaction", icon: Eraser, description: "PII removal and redaction tools" },
     ],
   },
   {
@@ -106,6 +131,9 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "vendor-risk", title: "Vendor Risk", href: "/tprm", icon: Briefcase, description: "Third-party risk management and vendor oversight" },
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "incidents", title: "Incidents", href: "/incidents", icon: AlertTriangle, description: "Incident response and breach management" },
+      { id: "cyber-insurance", title: "Cyber Insurance", href: "/cyber-insurance", icon: ShieldAlert, description: "Insurance policy and coverage management" },
+      { id: "whistleblower", title: "Whistleblower Portal", href: "/whistleblower", icon: MessageSquareWarning, description: "Anonymous compliance violation reporting" },
+      { id: "strategic-resilience", title: "Resilience Hub", href: "/strategic-resilience", icon: Shield, description: "DORA-style operational resilience planning" },
     ],
   },
   {
@@ -113,6 +141,20 @@ const sidebarNavGroups: NavGroup[] = [
     label: "CROSS-BORDER",
     items: [
       { id: "market-access", title: "Market Access", href: "/market", icon: Globe2, description: "Regulatory mesh, MiCA/DORA, blockchain compliance" },
+      { id: "carf-tax-reporting", title: "CARF Tax Reporting", href: "/carf-tax-reporting", icon: FileText, description: "Crypto-Asset Reporting Framework compliance" },
+    ],
+  },
+  {
+    id: "operations",
+    label: "OPERATIONS",
+    items: [
+      { id: "automation-studio", title: "Automation Studio", href: "/automation-studio", icon: Zap, description: "Visual workflow builder for compliance automation" },
+      { id: "autonomous-agents", title: "Autonomous Agents", href: "/autonomous-agents", icon: Bot, description: "AI-driven compliance agent oversight" },
+      { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: BarChart3, description: "Compare performance against industry standards" },
+      { id: "analytics", title: "Analytics", href: "/analytics-aggregator", icon: TrendingUp, description: "Cross-functional compliance reporting" },
+      { id: "training", title: "Training", href: "/training", icon: GraduationCap, description: "Compliance training and certifications" },
+      { id: "achievements", title: "Achievements", href: "/achievements", icon: Award, description: "Track progress and earned certifications" },
+      { id: "trust-center", title: "Trust Center Settings", href: "/trust-center-settings", icon: Cog, description: "Configure your public-facing trust center" },
     ],
   },
 ];
@@ -130,6 +172,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
     "data-privacy": false,
     "governance": false,
     "cross-border": false,
+    "operations": false,
   });
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {

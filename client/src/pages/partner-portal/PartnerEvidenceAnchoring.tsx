@@ -57,7 +57,7 @@ export default function PartnerEvidenceAnchoring() {
  };
 
  return (
- <div className="p-6 space-y-6 max-w-7xl mx-auto"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Evidence Anchoring</h1> <p className="text-muted-foreground text-sm mt-1">Cross-client Bitcoin anchoring overview</p> </div> <Button
+ <div className="space-y-6 max-w-7xl mx-auto"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Evidence Anchoring</h1> <p className="text-muted-foreground text-sm mt-1">Cross-client Bitcoin anchoring overview</p> </div> <Button
  variant="outline"
  size="sm"
  onClick={() => refetch()}

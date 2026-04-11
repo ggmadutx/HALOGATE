@@ -210,7 +210,7 @@ export default function BulkOperations() {
  };
 
  return (
- <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6" /> Bulk Operations
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6" /> Bulk Operations
  </h1> <p className="text-muted-foreground">Execute batch operations on partners, submissions</p> </div> </div> <Tabs defaultValue="approvals" className="space-y-4"> <TabsList data-testid="tabs-bulk-operations"> <TabsTrigger value="approvals" data-testid="tab-partner-approvals"> <Users className="h-4 w-4 mr-2" /> Partner Approvals
  {pendingPartners && pendingPartners.length > 0 && (
  <Badge variant="secondary" className="ml-2"> {pendingPartners.length}

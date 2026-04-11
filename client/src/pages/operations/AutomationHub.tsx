@@ -242,7 +242,7 @@ function AutomationDashboardContent() {
  const controlTests = controlTestsData?.data || [];
 
  return (
- <div className="p-6 space-y-6" data-testid="page-automation-hub"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-semibold" data-testid="title-automation-hub"> Automation Hub
+ <div className="space-y-6" data-testid="page-automation-hub"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="title-automation-hub"> Automation Hub
  </h1> <p className="text-muted-foreground mt-1">Centralized view of all compliance automation</p> </div> <div className="flex gap-2">
  <Button
  variant="outline"
@@ -581,7 +581,7 @@ export default function AutomationHub() {
  const [activeTab, handleTabChange] = useTabUrl("/automation-hub", "dashboard", AH_VALID_TABS);
 
  return (
- <div className="space-y-6"> <div data-testid="header-automation-hub"> <h1 className="text-3xl font-semibold" data-testid="title-automation-hub"> Automation Hub
+ <div className="space-y-6"> <div data-testid="header-automation-hub"> <h1 className="text-2xl font-semibold" data-testid="title-automation-hub"> Automation Hub
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-automation-hub">Centralized automation management</p> </div> <AIActivityBanner className="mb-2" /> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-automation-hub"> <TabsTrigger value="dashboard" data-testid="tab-dashboard"> <Gauge className="h-4 w-4 mr-1" /> Dashboard
  </TabsTrigger> <TabsTrigger value="studio" data-testid="tab-studio"> <PenTool className="h-4 w-4 mr-1" /> Studio
  </TabsTrigger> <TabsTrigger value="rules" data-testid="tab-rules"> <Zap className="h-4 w-4 mr-1" /> Rules

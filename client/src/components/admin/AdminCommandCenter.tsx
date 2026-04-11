@@ -41,6 +41,8 @@ import {
   Link2,
   Bot,
   ChevronDown,
+  Key,
+  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -84,8 +86,10 @@ const intentGroups: IntentGroup[] = [
       { title: "Pre-Flight Check", url: "/halogate-admin/pre-flight", icon: Target },
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },
+      { title: "Findings", url: "/halogate-admin/findings", icon: AlertTriangle },
       { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ClipboardList },
       { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardList },
+      { title: "Change Management", url: "/halogate-admin/change-management", icon: Activity },
     ],
   },
   {
@@ -95,8 +99,10 @@ const intentGroups: IntentGroup[] = [
       { title: "Policies", url: "/halogate-admin/policies", icon: FileText },
       { title: "Risk Register", url: "/halogate-admin/risk-register", icon: AlertTriangle },
       { title: "ISO Gap Analysis", url: "/halogate-admin/iso-gap-analysis", icon: Target },
+      { title: "RCSA Controls", url: "/halogate-admin/rcsa-controls", icon: ListChecks },
       { title: "Access Reviews", url: "/halogate-admin/access-reviews", icon: Eye },
       { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
+      { title: "Controls Library", url: "/halogate-admin/controls-library", icon: Layers },
     ],
   },
   {
@@ -107,6 +113,8 @@ const intentGroups: IntentGroup[] = [
       { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Activity },
       { title: "Audit Log", url: "/halogate-admin/audit-log", icon: Database },
       { title: "Custody Oversight", url: "/halogate-admin/custody-oversight", icon: Scale },
+      { title: "KMS Management", url: "/halogate-admin/kms", icon: Key },
+      { title: "Data Transfers", url: "/halogate-admin/data-transfers", icon: Globe },
     ],
   },
   {
@@ -114,7 +122,10 @@ const intentGroups: IntentGroup[] = [
     label: "Customers & Partners",
     items: [
       { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
+      { title: "Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
       { title: "Helpdesk", url: "/halogate-admin/helpdesk", icon: LifeBuoy },
+      { title: "Communications", url: "/halogate-admin/communications", icon: MessageSquare },
+      { title: "Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle },
       { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
       { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
@@ -128,10 +139,18 @@ const intentGroups: IntentGroup[] = [
     label: "Platform",
     items: [
       { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
+      { title: "Training Admin", url: "/halogate-admin/training-admin", icon: GraduationCap },
       { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
+      { title: "Bulk Operations", url: "/halogate-admin/bulk-operations", icon: Database },
+      { title: "Workflow Builder", url: "/halogate-admin/workflow-builder", icon: Network },
       { title: "Infrastructure", url: "/halogate-admin/infrastructure", icon: Network },
       { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Database },
+      { title: "Auth Analytics", url: "/halogate-admin/auth-analytics", icon: Eye },
+      { title: "Portal Analytics", url: "/halogate-admin/portal-analytics", icon: TrendingUp },
+      { title: "AI Monitoring", url: "/halogate-admin/ai-monitoring", icon: Bot },
       { title: "AI Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
+      { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: FileText },
+      { title: "Throttle Dashboard", url: "/halogate-admin/throttle", icon: Activity },
       { title: "Settings", url: "/halogate-admin/settings", icon: Settings },
     ],
   },

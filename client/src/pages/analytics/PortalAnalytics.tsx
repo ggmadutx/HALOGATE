@@ -190,7 +190,7 @@ export default function PortalAnalytics() {
  const recentActivity: PortalActivityLog[] = Array.isArray(recentActivityResponse) ? recentActivityResponse : (recentActivityResponse?.data ?? recentActivityResponse?.items ?? []);
 
  return (
- <div className="p-6 space-y-6" data-testid="page-portal-analytics"> <div className="flex items-center justify-between gap-2 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="heading-portal-analytics"> Portal Analytics
+ <div className="space-y-6" data-testid="page-portal-analytics"> <div className="flex items-center justify-between gap-2 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="heading-portal-analytics"> Portal Analytics
  </h1> <p className="text-muted-foreground text-sm">Monitor platform activity across all portals</p> </div> </div> <StatGrid columns={4}> <RoundedStatCard
  label="Active Tenants"
  value={summary?.activeTenants ?? 0}

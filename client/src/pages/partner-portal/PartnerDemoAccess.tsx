@@ -141,7 +141,7 @@ export default function PartnerDemoAccess() {
  }
 
  return (
- <div className="p-6 space-y-6 max-w-6xl mx-auto"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Button asChild variant="ghost" size="icon" data-testid="partner-button-back" aria-label="Go back"><Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="partner-text-page-title"> <Link2 className="h-6 w-6 text-primary" /> Demo Access Links
+ <div className="space-y-6 max-w-6xl mx-auto"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex items-start gap-3"> <Button asChild variant="ghost" size="icon" data-testid="partner-button-back" aria-label="Go back"><Link href="/partners/portal"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="partner-text-page-title"> <Link2 className="h-6 w-6 text-primary" /> Demo Access Links
  </h1> <p className="text-muted-foreground mt-1" data-testid="partner-text-page-description">Create and share demo links with your prospects</p> </div> </div> <Button
  onClick={() => setShowCreateDialog(true)}
  data-testid="partner-button-create-demo-link"

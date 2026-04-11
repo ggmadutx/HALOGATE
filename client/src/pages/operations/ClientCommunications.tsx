@@ -280,7 +280,7 @@ export default function ClientCommunications() {
  const upcomingReminders = reminders.filter(r => r.status === "pending");
 
  return (
- <div className="flex-1 overflow-auto"> <div className="p-6 space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-communications-title">Client Communications</h1> <p className="text-muted-foreground">Standardized QBRs and surveys to maintain healthy</p> </div> <div className="flex items-center gap-2"> <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-qbr"> <Plus className="h-4 w-4 mr-2" /> Generate QBR
+ <div className="flex-1 overflow-auto"> <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-communications-title">Client Communications</h1> <p className="text-muted-foreground">Standardized QBRs and surveys to maintain healthy</p> </div> <div className="flex items-center gap-2"> <Dialog open={newQBRDialogOpen} onOpenChange={setNewQBRDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-qbr"> <Plus className="h-4 w-4 mr-2" /> Generate QBR
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Generate Quarterly Business Review</DialogTitle> <DialogDescription> Create a new QBR report for a client. Data will be pulled from Morning Pulse metrics.
  </DialogDescription> </DialogHeader> <div className="space-y-4 py-4"> <div className="space-y-2"> <Label htmlFor="clientId">Client ID</Label> <Input
  id="clientId"

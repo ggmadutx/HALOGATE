@@ -37,6 +37,8 @@ import {
   Headphones,
   Bot,
   ChevronUp,
+  Briefcase,
+  Gauge,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
@@ -69,9 +71,11 @@ const partnerNavItems: NavItem[] = [
   { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Pipeline" },
   { id: "deals", title: "Deal Pipeline", href: "/partners/deals", icon: TrendingUp, category: "Pipeline" },
   { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Link2, category: "Pipeline" },
+  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Pipeline" },
 
   { id: "revenue", title: "Revenue", href: "/partners/revenue", icon: DollarSign, category: "Earnings" },
 
+  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
   { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
 
   { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: Link2, category: "Resources" },

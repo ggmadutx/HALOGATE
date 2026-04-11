@@ -305,7 +305,7 @@ export default function PartnerAuditorAccess() {
  };
 
  return (
- <div className="p-6 space-y-6" data-testid="page-partner-auditor-access"> <div className="space-y-4"> <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Auditor Access Management
+ <div className="space-y-6" data-testid="page-partner-auditor-access"> <div className="space-y-4"> <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Auditor Access Management
  </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Grant and manage read-only access</p> </div> <div className="flex flex-wrap items-center gap-3"> <Select value={selectedClient} onValueChange={setSelectedClient}> <SelectTrigger className="w-[220px]" data-testid="select-client"> <SelectValue placeholder={clientsLoading ? "Loading..." : "Select client..."} /> </SelectTrigger> <SelectContent> {clients.map((client) => (
  <SelectItem key={client.id} value={String(client.id)} data-testid={`option-client-${client.id}`}> {client.companyName}
  </SelectItem> ))}
