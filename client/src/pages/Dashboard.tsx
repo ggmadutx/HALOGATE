@@ -172,8 +172,9 @@ function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: 
   );
 }
 
-function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }) {
-  const radius = (size - 12) / 2;
+function HealthScoreRing({ score, size = 120, compact = false }: { score: number; size?: number; compact?: boolean }) {
+  const strokeWidth = compact ? 3 : 6;
+  const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
   const progress = (score / 100) * circumference;
   const color = score >= 80 ? "text-emerald-500" : score >= 60 ? "text-amber-500" : "text-red-500";
@@ -188,7 +189,7 @@ function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }
           r={radius}
           fill="none"
           stroke="currentColor"
-          strokeWidth="6"
+          strokeWidth={strokeWidth}
           className="text-muted/30"
         />
         <circle
@@ -196,7 +197,7 @@ function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }
           cy={size / 2}
           r={radius}
           fill="none"
-          strokeWidth="6"
+          strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference - progress}
@@ -204,8 +205,8 @@ function HealthScoreRing({ score, size = 120 }: { score: number; size?: number }
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={cn("text-2xl font-bold tabular-nums", color)} data-testid="text-health-score">{score}</span>
-        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Health</span>
+        <span className={cn("font-bold tabular-nums", color, compact ? "text-xs" : "text-2xl")} data-testid="text-health-score">{score}</span>
+        {!compact && <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Health</span>}
       </div>
     </div>
   );
@@ -1105,10 +1106,6 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex flex-col items-end gap-1.5">
-            <HealthScoreRing score={healthScore} size={88} />
-            <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
-          </div>
           <RestartTourButton
             isCompleted={dashboardTour.isCompleted}
             onRestart={dashboardTour.restartTour}
@@ -1174,9 +1171,15 @@ export default function Dashboard() {
 
       {/* ── Section: Key Metrics ── */}
       <div data-tour-step="dashboard-widgets" className="shimmer-entrance" style={{ animationDelay: "150ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-          Key Metrics
-        </p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Key Metrics
+          </p>
+          <div className="flex items-center gap-3">
+            <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
+            <HealthScoreRing score={healthScore} size={36} compact />
+          </div>
+        </div>
         <KeyMetrics
           stats={stats}
           predictiveAlertCount={predictiveAlertCount}
