@@ -83,7 +83,7 @@ const regionFlags: Record<string, string> = {
 function GriotMark({ size = 10 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path fill="currentColor" className="text-amber-400" d="M10 2h4v20h-4z M2 10h20v4H2z M7 4h3v2H7z M14 4h3v2h-3z M7 7h3v2H7z M14 7h3v2h-3z M7 15h3v2H7z M14 15h3v2h-3z M7 18h3v2H7z M14 18h3v2h-3z M4 7h2v3H4z M4 14h2v3H4z M7 7h2v3H7z M7 14h2v3H7z M15 7h2v3h-2z M15 14h2v3h-2z M18 7h2v3h-2z M18 14h2v3h-2z" />
+      <path fill="currentColor" className="text-amber-400" d="M10 0h4v24h-4z M0 10h24v4H0z M5 1h5v3H5z M14 1h5v3h-5z M5 6h5v3H5z M14 6h5v3h-5z M5 15h5v3H5z M14 15h5v3h-5z M5 20h5v3H5z M14 20h5v3h-5z M1 5h3v5H1z M1 14h3v5H1z M6 5h3v5H6z M6 14h3v5H6z M15 5h3v5h-3z M15 14h3v5h-3z M20 5h3v5h-3z M20 14h3v5h-3z" />
     </svg>
   );
 }
