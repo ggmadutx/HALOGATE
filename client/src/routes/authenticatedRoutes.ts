@@ -31,6 +31,7 @@ const Billing = lazy(() => import("@/pages/settings/Billing"));
 const Reports = lazy(() => import("@/pages/analytics/Reports"));
 const IntegrationHub = lazy(() => import("@/pages/integrations/IntegrationHub"));
 const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
+const AuditPackageExport = lazy(() => import("@/pages/audit/AuditPackageExport"));
 const CrossBorderBridge = lazy(() => import("@/pages/compliance/CrossBorderBridge"));
 const UsComplianceHub = lazy(() => import("@/pages/compliance/UsComplianceHub"));
 const CertificationHub = lazy(() => import("@/pages/compliance/CertificationHub"));
@@ -122,6 +123,7 @@ export const authenticatedRoutes: RouteConfig[] = [
 
   // Audit-Ready Workspace Redirects
   { path: "/evidence-hub", component: EvidenceHub, category: "authenticated", requiresAuth: true },
+  { path: "/audit-package-export", component: AuditPackageExport, category: "authenticated", requiresAuth: true },
   { path: "/evidence-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub" },
   { path: "/assessment-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
   { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
