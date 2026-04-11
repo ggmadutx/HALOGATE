@@ -68,6 +68,7 @@ import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 import { GriotCommandStrip } from "@/components/dashboard/GriotCommandStrip";
 import { PredictiveInsightsWidget } from "@/components/dashboard/PredictiveInsightsWidget";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
+import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1133,13 +1134,28 @@ export default function Dashboard() {
         />
       )}
 
-      {/* ── Griot Intelligence Strip ── */}
+      {/* ── Cross-Border Compliance Mesh ── */}
       <div className="shimmer-entrance" style={{ animationDelay: "100ms" }}>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          Cross-Border Compliance
+        </p>
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <MeshHealthWidget />
+          </div>
+          <div className="lg:col-span-2">
+            <MissionControlCard />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Griot Intelligence Strip ── */}
+      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
         <GriotCommandStrip />
       </div>
 
       {/* ── Section: Action Items & Intelligence ── */}
-      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
+      <div className="shimmer-entrance" style={{ animationDelay: "140ms" }}>
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Intelligence &amp; Actions
