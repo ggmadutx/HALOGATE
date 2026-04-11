@@ -172,6 +172,6 @@ export function AuditorCertificationContent() {
 
 export default function AuditorCertification() {
  return (
- <div className="space-y-6"> <div data-testid="header-auditor-certification"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-auditor-certification"> <GraduationCap className="h-8 w-8 text-primary" /> Auditor Certification Program
+ <div className="space-y-6"> <div data-testid="header-auditor-certification"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-auditor-certification"> <GraduationCap className="h-8 w-8 text-primary" /> Auditor Certification Program
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-auditor-certification">Blockchain compliance audit expertise certification</p> </div> <AuditorCertificationInner /> </div> );
 }

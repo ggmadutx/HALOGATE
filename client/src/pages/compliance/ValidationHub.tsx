@@ -91,7 +91,7 @@ export default function ValidationHub() {
     <div className="p-8 space-y-8 bg-[#0a0b0d] min-h-screen text-slate-200">
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-3">
+          <h1 className="text-2xl font-bold flex items-center gap-3">
             <Scale className="h-8 w-8 text-blue-500" />
             Validation Hub: Resilience Engine
           </h1>

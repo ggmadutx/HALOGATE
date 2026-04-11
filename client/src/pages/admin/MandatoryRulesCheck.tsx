@@ -157,7 +157,7 @@ export default function MandatoryRulesCheck() {
 
  if (isLoading) {
  return (
- <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Mandatory Rules Compliance</h1> <p className="text-muted-foreground mt-1">Automated validation of all platform mandatory</p> </div> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Mandatory Rules Compliance</h1> <p className="text-muted-foreground mt-1">Automated validation of all platform mandatory</p> </div> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-28" /> ))}
  </div> <Skeleton className="h-64" /> <Skeleton className="h-96" /> </div> );
  }
@@ -166,7 +166,7 @@ export default function MandatoryRulesCheck() {
  const complianceScore = report?.overallCompliance ?? 0;
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Mandatory Rules Compliance</h1> <p className="text-muted-foreground mt-1">Automated validation of all platform mandatory</p> </div> <Button
+ <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Mandatory Rules Compliance</h1> <p className="text-muted-foreground mt-1">Automated validation of all platform mandatory</p> </div> <Button
  onClick={() => runCheckMutation.mutate()}
  disabled={runCheckMutation.isPending}
  data-testid="button-rerun-check"

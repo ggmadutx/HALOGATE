@@ -137,7 +137,7 @@ export default function MicaWhitePaper() {
  };
 
  return (
- <div className="flex-1 overflow-auto p-8 space-y-8 bg-background"> <div className="flex flex-col gap-2"> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title"> MiCA White Paper Generator
+ <div className="flex-1 overflow-auto p-8 space-y-8 bg-background"> <div className="flex flex-col gap-2"> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title"> MiCA White Paper Generator
  </h1> <p className="text-muted-foreground text-lg">Author, review, and submit MiCA-compliant crypto-asset white papers with iXBRL tagging</p> </div> <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"> <Card className="hover-elevate"> <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-1"> <CardTitle className="text-sm font-medium">Total White Papers</CardTitle> <FileText className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> {isLoadingWhitePapers ? (
  <Skeleton className="h-7 w-12" /> ) : (
  <div className="text-2xl font-bold" data-testid="text-total-white-papers"> {stats.total}

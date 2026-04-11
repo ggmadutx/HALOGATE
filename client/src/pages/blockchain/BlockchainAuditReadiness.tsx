@@ -491,7 +491,7 @@ export default function BlockchainAuditReadiness({ showHeader = true }: { showHe
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title"> Blockchain Audit Readiness
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Blockchain Audit Readiness
  </h1> <p className="text-muted-foreground mt-1">Prepare for external smart contract security</p> </div> </div> <div className="flex gap-2 flex-wrap"> <Button variant="outline" onClick={handleExportChecklist} data-testid="button-export-checklist"> <Download className="h-4 w-4 mr-2" /> Export Checklist
  </Button> <Button onClick={handleGenerateEvidencePackage} data-testid="button-generate-evidence"> <FileCheck className="h-4 w-4 mr-2" /> Generate Evidence Package
  </Button> </div> </div> )}

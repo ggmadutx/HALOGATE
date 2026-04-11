@@ -54,7 +54,7 @@ export default function AuditWorkspaceHub() {
  const [activeTab, handleTabChange] = useTabUrl("/audit-workspace-hub", resolvedDefault, VALID_TABS);
 
  return (
- <div className="space-y-6"> <div data-testid="header-audit-workspace-hub"> <h1 className="text-3xl font-semibold" data-testid="title-audit-workspace-hub"> Audit Hub
+ <div className="space-y-6"> <div data-testid="header-audit-workspace-hub"> <h1 className="text-2xl font-semibold" data-testid="title-audit-workspace-hub"> Audit Hub
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-audit-workspace-hub">Centralized audit management covering preparation, findings,</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList className="flex flex-wrap h-auto gap-1" data-testid="tabs-audit-workspace-hub"> <TabsTrigger value="overview" data-testid="tab-overview"> <LayoutDashboard className="h-4 w-4 mr-1" /> Overview
  </TabsTrigger> <TabsTrigger value="preparation" data-testid="tab-preparation"> <ClipboardCheck className="h-4 w-4 mr-1" /> Preparation
  </TabsTrigger> <TabsTrigger value="findings" data-testid="tab-findings"> <AlertTriangle className="h-4 w-4 mr-1" /> Findings

@@ -408,7 +408,7 @@ export default function InternalAuditProgram() {
  const totalAudits = (summary?.planned || 0) + (summary?.inProgress || 0) + (summary?.completed || 0) + (summary?.cancelled || 0);
 
  return (
- <div className="space-y-6 p-6"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Internal Audit Program</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 Clause 9.2 | Audit Management
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Internal Audit Program</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 Clause 9.2 | Audit Management
  </p> </div> {certConfig && (
  <CertificationPageHeader
  isoClause={certConfig.isoClause}

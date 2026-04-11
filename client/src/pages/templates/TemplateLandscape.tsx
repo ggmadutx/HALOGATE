@@ -454,7 +454,7 @@ export default function TemplateLandscape() {
  advanced: (stats?.policies.complexityBreakdown?.advanced || 0) + (stats?.assessments.complexityBreakdown?.advanced || 0)};
 
  return (
- <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto p-6 space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-cyan-500" /> Template Landscape
+ <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-cyan-500" /> Template Landscape
  </h1> <p className="text-muted-foreground mt-1">view of the platform's policy and</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="outline" disabled={isExporting} data-testid="button-export-templates"> {isExporting ? (
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <Download className="h-4 w-4 mr-2" /> )}

@@ -176,7 +176,7 @@ export default function AIRecommendations() {
 
  if (isLoading) {
  return (
- <div className="container mx-auto p-6 space-y-6"> <Skeleton className="h-12 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
+ <div className="container mx-auto space-y-6"> <Skeleton className="h-12 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-32" /> ))}
  </div> <Skeleton className="h-96" /> </div> );
  }
@@ -187,13 +187,13 @@ export default function AIRecommendations() {
  }
 
  return (
- <div className="container mx-auto p-6 space-y-6"> {/* Header */}
+ <div className="container mx-auto space-y-6"> {/* Header */}
  <div className="flex items-center justify-between"> <div> <PageBreadcrumb
  items={[
  { label: "Dashboard", href: "/" },
  { label: "AI Recommendations" },
  ]}
- /> <h1 className="text-3xl font-bold mt-2 flex items-center gap-2"> <Sparkles className="h-8 w-8 text-primary" /> AI-Powered Recommendations
+ /> <h1 className="text-2xl font-bold mt-2 flex items-center gap-2"> <Sparkles className="h-8 w-8 text-primary" /> AI-Powered Recommendations
  </h1> <p className="text-muted-foreground mt-1">Intelligent suggestions to improve your compliance</p> </div> </div> {/* Summary Cards */}
  <div className="grid gap-4 md:grid-cols-4"> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Critical Priority</CardTitle> </CardHeader> <CardContent> <div className="text-3xl font-bold text-destructive"> {data?.summary.critical || 0}
  </div> <p className="text-xs text-muted-foreground mt-1">Must address immediately</p> </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">High Priority</CardTitle> </CardHeader> <CardContent> <div className="text-3xl font-bold text-amber-600 dark:text-amber-400"> {data?.summary.high || 0}

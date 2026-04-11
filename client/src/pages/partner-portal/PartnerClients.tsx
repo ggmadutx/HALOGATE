@@ -223,7 +223,7 @@ export default function PartnerClients() {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-clients-title">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="text-clients-title">
                 Client Oversight
               </h1>
               <p className="text-primary font-medium flex items-center gap-2">

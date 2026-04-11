@@ -913,7 +913,7 @@ Learn more: https://halogate.com/pricing
 
  const content = (
  <div data-testid="roi-calculator-page"> <main> <section className="py-12 md:py-16 px-4"> <div className="max-w-7xl mx-auto"> <div className="text-center mb-10"> <Badge variant="outline" className="mb-4 gap-1.5 bg-primary/10 border-primary/30 text-primary" data-testid="badge-roi-header"> <Calculator className="w-3 h-3" /> ROI Calculator
- </Badge> <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4" data-testid="text-roi-title"> <span className="bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">Calculate Your</span>{" "}
+ </Badge> <h1 className="text-2xl md:text-4xl font-bold tracking-tight mb-4" data-testid="text-roi-title"> <span className="bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">Calculate Your</span>{" "}
  <span className="text-primary">Compliance Savings</span> </h1> <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">See how much time and money your</p> <div className="flex items-center justify-center gap-2 mt-6 flex-wrap"> <Button
  variant={mainView === "calculator" ? "default" : "outline"}
  size="sm"

@@ -145,6 +145,6 @@ export function AuditorScorecardContent() {
 
 export default function AuditorScorecard() {
  return (
- <div className="space-y-6"> <div data-testid="header-auditor-scorecard"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-auditor-scorecard"> <Award className="h-8 w-8 text-primary" /> Auditor Performance Scorecards
+ <div className="space-y-6"> <div data-testid="header-auditor-scorecard"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-auditor-scorecard"> <Award className="h-8 w-8 text-primary" /> Auditor Performance Scorecards
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-auditor-scorecard">Track and evaluate auditor performance across your</p> </div> <AuditorScorecardInner /> </div> );
 }

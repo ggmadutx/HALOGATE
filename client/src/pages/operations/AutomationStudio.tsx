@@ -636,7 +636,7 @@ export default function AutomationStudio() {
  });
 
  return (
- <div className="flex-1 space-y-6 p-6" data-testid="automation-studio-page"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title">Automation Studio</h1> <p className="text-muted-foreground">Build, manage, and monitor compliance automation</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" data-testid="button-refresh" onClick={handleRefresh}> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
+ <div className="flex-1 space-y-6" data-testid="automation-studio-page"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold tracking-tight" data-testid="text-page-title">Automation Studio</h1> <p className="text-muted-foreground">Build, manage, and monitor compliance automation</p> </div> <div className="flex items-center gap-2"> <Button variant="outline" data-testid="button-refresh" onClick={handleRefresh}> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
  </Button> <Button data-testid="button-create-workflow" onClick={handleCreateWorkflow}> <Plus className="h-4 w-4 mr-2" /> Create Workflow
  </Button> </div> </div> <StatGrid columns={4}> <RoundedStatCard
  label="Active Workflows"

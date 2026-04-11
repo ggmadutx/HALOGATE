@@ -720,7 +720,7 @@ export default function ClientOnboarding() {
                 <Rocket className="h-6 w-6" />
               </div>
               <div>
-                <h1 className="text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70" data-testid="text-onboarding-title">
+                <h1 className="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70" data-testid="text-onboarding-title">
                   Provisioning Blueprint Validator
                 </h1>
                 <p className="text-muted-foreground font-medium">Enterprise Onboarding & Infrastructure Orchestration</p>

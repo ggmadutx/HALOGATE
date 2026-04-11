@@ -185,7 +185,7 @@ export default function DataPortability() {
  { label: "Privacy", href: "/privacy-ops" },
  { label: "Data Portability", href: "/data-portability" },
  ]}
- /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Data Portability</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Request and download your organization's complete</p> </div> </div> <Card> <CardHeader> <CardTitle className="flex items-center gap-2 flex-wrap"> <Package className="h-5 w-5" /> Request New Export
+ /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Data Portability</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Request and download your organization's complete</p> </div> </div> <Card> <CardHeader> <CardTitle className="flex items-center gap-2 flex-wrap"> <Package className="h-5 w-5" /> Request New Export
  </CardTitle> <CardDescription>Select the data categories you want</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center gap-2 mb-2"> <Checkbox
  id="select-all"
  checked={selectedCategories.length === DATA_CATEGORIES.length}

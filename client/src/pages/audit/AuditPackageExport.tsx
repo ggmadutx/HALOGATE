@@ -204,7 +204,7 @@ export default function AuditPackageExport() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">One-Click Audit Package Export</h1>
+        <h1 className="text-2xl font-semibold">One-Click Audit Package Export</h1>
         <p className="text-muted-foreground mt-1">
           Generate a complete, auditor-grade evidence package with all compliance documentation.
         </p>

@@ -804,7 +804,7 @@ export default function SdkExamples() {
     <div className="container mx-auto py-8">
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">SDK & Examples</h1>
+          <h1 className="text-2xl font-bold tracking-tight">SDK & Examples</h1>
           <p className="text-muted-foreground mt-2">
             Pre-built methods and code samples for common operations.
           </p>

@@ -181,7 +181,7 @@ export default function ValidationDashboard() {
   const trendDelta = health.compliance.trendDelta ?? 0;
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
 
       <div className="flex items-center justify-between">
         <div>

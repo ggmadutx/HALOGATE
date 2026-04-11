@@ -518,7 +518,7 @@ export default function RiskAssessment() {
  const certConfig = getCertificationConfig("risk-assessment");
 
  return (
- <div className="space-y-6 p-6" data-testid="page-risk-assessment"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Risk Assessment</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 Clause 6.1.2 | Risk Treatment Framework
+ <div className="space-y-6" data-testid="page-risk-assessment"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Risk Assessment</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 Clause 6.1.2 | Risk Treatment Framework
  </p> </div> {certConfig && (
  <CertificationPageHeader
  isoClause={certConfig.isoClause}

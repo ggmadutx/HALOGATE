@@ -733,14 +733,14 @@ export default function PartnerProfitability() {
       <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
 <div className="absolute top-0 left-0 right-0 h-96 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
 
-      <div className="relative z-10 p-6 space-y-6 animate-premium-in">
+      <div className="relative z-10 space-y-6 animate-premium-in">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-muted/30 p-6 rounded-2xl border border-border backdrop-blur-xl">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-[#FFD700]/10 ring-1 ring-[#FFD700]/20">
               <TrendingUp className="h-8 w-8 text-[#FFD700]" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground flex items-center gap-2" data-testid="text-page-title">
+              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2" data-testid="text-page-title">
                 Path to Profitability <Sparkles className="h-5 w-5 text-primary animate-pulse" />
               </h1>
               <p className="text-muted-foreground" data-testid="text-page-subtitle">Premium earnings modeling & tier progression analytics</p>

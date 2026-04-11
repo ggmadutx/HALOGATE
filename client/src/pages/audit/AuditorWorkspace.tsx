@@ -225,7 +225,7 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
 
  return (
  <div className={showHeader ? "p-6 space-y-6" : "space-y-6"}> {showHeader && (
- <div className="flex flex-col gap-2"> <h1 className="text-3xl font-bold" data-testid="text-page-title">Auditor Workspace</h1> <p className="text-muted-foreground" data-testid="text-page-description">Prepare evidence packages and audits with</p> </div> )}
+ <div className="flex flex-col gap-2"> <h1 className="text-2xl font-bold" data-testid="text-page-title">Auditor Workspace</h1> <p className="text-muted-foreground" data-testid="text-page-description">Prepare evidence packages and audits with</p> </div> )}
 
  <div className="flex flex-row items-center justify-between gap-4 flex-wrap"> <h2 className="text-xl font-semibold">Evidence Packages</h2> <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}> <DialogTrigger asChild><Button data-testid="button-create-package"> <Plus className="w-4 h-4 mr-2" /> Create New Package
  </Button></DialogTrigger> <DialogContent className="sm:max-w-[500px]"> <DialogHeader> <DialogTitle>Create Evidence Package</DialogTitle> <DialogDescription> Create a new evidence package for your audit preparation

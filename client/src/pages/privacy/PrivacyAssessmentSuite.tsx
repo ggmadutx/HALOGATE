@@ -14,7 +14,7 @@ export default function PrivacyAssessmentSuite() {
   return (
     <div className="space-y-6">
       <div data-testid="header-privacy-assessment-suite">
-        <h1 className="text-3xl font-semibold" data-testid="title-privacy-assessment-suite">
+        <h1 className="text-2xl font-semibold" data-testid="title-privacy-assessment-suite">
           Privacy Assessment Suite
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-privacy-assessment-suite">

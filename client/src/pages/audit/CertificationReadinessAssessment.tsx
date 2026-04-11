@@ -346,7 +346,7 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
 
  return (
  <div className={showHeader ? "min-h-screen bg-background" : ""}> <div className={showHeader ? "max-w-4xl mx-auto p-6 space-y-6" : "space-y-6"}> <div className="flex items-center justify-between flex-wrap gap-4"> {showHeader && (
- <div> <h1 className="text-3xl font-bold">Assessment Results</h1> <p className="text-muted-foreground mt-1">EU GDPR Certification Readiness</p> </div> )}
+ <div> <h1 className="text-2xl font-bold">Assessment Results</h1> <p className="text-muted-foreground mt-1">EU GDPR Certification Readiness</p> </div> )}
  <Button variant="outline" onClick={handleReset} data-testid="button-retake"> <RotateCcw className="h-4 w-4 mr-2" /> Retake Assessment
  </Button> </div> <Card data-testid="card-overall-score"> <CardContent className="pt-6"> <div className="flex flex-col md:flex-row items-center gap-6"> <div className="relative"> <div className="w-32 h-32 rounded-full border-8 border-muted flex items-center justify-center"> <div className="text-center"> <div className={`text-3xl font-bold ${readiness.color}`}>{results.overall}%</div> <div className="text-xs text-muted-foreground">Overall Score</div> </div> </div> </div> <div className="flex-1 text-center md:text-left"> <Badge variant="outline" className={`mb-2 ${readiness.color}`} data-testid="badge-readiness-level"> {readiness.level}
  </Badge> <p className="text-muted-foreground">{readiness.description}</p> </div> </div> </CardContent> </Card> <Card data-testid="card-category-breakdown"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Target className="h-5 w-5" /> Category Breakdown
@@ -373,7 +373,7 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
 
  return (
  <div className={showHeader ? "min-h-screen bg-background" : ""}> <div className={showHeader ? "max-w-3xl mx-auto p-6 space-y-6" : "space-y-6"}> {showHeader && (
- <div> <h1 className="text-3xl font-bold">EU Certification Readiness Assessment</h1> <p className="text-muted-foreground mt-1">Evaluate your organization's preparedness</p> </div> )}
+ <div> <h1 className="text-2xl font-bold">EU Certification Readiness Assessment</h1> <p className="text-muted-foreground mt-1">Evaluate your organization's preparedness</p> </div> )}
 
  <Card data-testid="card-progress"> <CardContent className="pt-4 pb-4"> <div className="flex items-center justify-between mb-2"> <span className="text-sm text-muted-foreground"> Question {currentQuestion + 1} of {assessmentQuestions.length}
  </span> <span className="text-sm font-medium">{Math.round(progress)}%</span> </div> <Progress value={progress} className="h-2" /> </CardContent> </Card> <Card data-testid="card-question"> <CardHeader> <Badge variant="outline" className="w-fit mb-2" data-testid="badge-category"> {currentQ.category}

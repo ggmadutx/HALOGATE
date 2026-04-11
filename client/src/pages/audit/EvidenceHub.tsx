@@ -157,7 +157,7 @@ export default function EvidenceHub() {
   return (
     <div className="space-y-6">
       <div data-testid="header-evidence-hub">
-        <h1 className="text-3xl font-semibold" data-testid="title-evidence-hub">
+        <h1 className="text-2xl font-semibold" data-testid="title-evidence-hub">
           Evidence & Audit
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-evidence-hub">

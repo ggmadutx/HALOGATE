@@ -21,7 +21,7 @@ export default function CertificationHub() {
  const [activeTab, handleTabChange] = useTabUrl("/certification-hub", "certification-tracking", VALID_TABS);
 
  return (
- <div className="space-y-6"> <div data-testid="header-certification-hub"> <h1 className="text-3xl font-semibold" data-testid="title-certification-hub"> Certification Hub
+ <div className="space-y-6"> <div data-testid="header-certification-hub"> <h1 className="text-2xl font-semibold" data-testid="title-certification-hub"> Certification Hub
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-certification-hub">Unified certification management, ISO controls, readiness</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList className="flex flex-wrap h-auto gap-1" data-testid="tabs-certification-hub"> <TabsTrigger value="certification-tracking" data-testid="tab-certification-tracking"> <Award className="h-4 w-4 mr-1" /> Tracking
  </TabsTrigger> <TabsTrigger value="readiness-assessment" data-testid="tab-readiness-assessment"> <ClipboardCheck className="h-4 w-4 mr-1" /> Readiness
  </TabsTrigger> <TabsTrigger value="statement-of-applicability" data-testid="tab-statement-of-applicability"> <FileCheck className="h-4 w-4 mr-1" /> SoA

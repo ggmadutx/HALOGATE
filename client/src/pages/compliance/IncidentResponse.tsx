@@ -408,7 +408,7 @@ export default function IncidentResponse() {
  const certConfig = getCertificationConfig("incident-response");
 
  return (
- <div className="space-y-6 p-6" data-testid="page-incident-response"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Incident Response</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 A.5.24-5.28 | GDPR Art 33-34
+ <div className="space-y-6" data-testid="page-incident-response"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Incident Response</h1> <p className="text-sm text-muted-foreground" data-testid="text-page-subtitle"> ISO 27001 A.5.24-5.28 | GDPR Art 33-34
  </p> </div> {certConfig && (
  <CertificationPageHeader
  isoClause={certConfig.isoClause}

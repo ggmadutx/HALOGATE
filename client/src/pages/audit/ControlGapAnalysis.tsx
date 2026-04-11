@@ -96,11 +96,11 @@ export default function ControlGapAnalysis() {
   const frameworks = ["all", ...Array.from(new Set(gaps.map(g => g.framework)))];
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-6">
       <PageBreadcrumb className="mb-4" />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Control Gap Analysis</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Control Gap Analysis</h1>
           <p className="text-muted-foreground mt-1">Controls missing supporting evidence — real-time cross-reference</p>
         </div>
         <Button variant="outline" onClick={() => navigate("/evidence-library")}>

@@ -193,7 +193,7 @@ export default function PrivacyLinter() {
  ];
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title">Privacy-by-Design Linter</h1> <p className="text-muted-foreground">Control P-01: Prevent PII leaks in code,</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Badge variant="outline" className="gap-1"> <Shield className="h-3 w-3" /> GDPR Art. 25
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title">Privacy-by-Design Linter</h1> <p className="text-muted-foreground">Control P-01: Prevent PII leaks in code,</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Badge variant="outline" className="gap-1"> <Shield className="h-3 w-3" /> GDPR Art. 25
  </Badge> <Badge variant="outline" className="gap-1"> <Code className="h-3 w-3" /> TECH-05
  </Badge> </div> </div> <Tabs defaultValue="scanner" className="space-y-4"> <TabsList> <TabsTrigger value="scanner" data-testid="tab-scanner"> <Play className="h-4 w-4 mr-2" /> Code Scanner
  </TabsTrigger> <TabsTrigger value="patterns" data-testid="tab-patterns"> <AlertTriangle className="h-4 w-4 mr-2" /> Forbidden Patterns

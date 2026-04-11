@@ -147,7 +147,7 @@ export default function PredictiveIntel() {
   return (
     <div className="space-y-6">
       <div data-testid="header-predictive-intel">
-        <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-predictive-intel">
+        <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-predictive-intel">
           <Brain className="h-8 w-8 text-primary" /> Predictive Regulatory Intelligence
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-predictive-intel">ML-powered forecasting of regulatory changes</p>

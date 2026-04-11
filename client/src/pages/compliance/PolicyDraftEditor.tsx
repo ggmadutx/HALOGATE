@@ -423,7 +423,7 @@ export default function PolicyDraftEditor() {
  { label: draft.title || "Untitled" },
  ]}
  /> {/* Header */}
- <div className="flex items-start justify-between"> <div className="space-y-1"> <div className="flex items-center gap-3"> <h1 className="text-3xl font-bold tracking-tight"> {draft.policyId ? "Revision Draft" : "Policy Draft"}
+ <div className="flex items-start justify-between"> <div className="space-y-1"> <div className="flex items-center gap-3"> <h1 className="text-2xl font-bold tracking-tight"> {draft.policyId ? "Revision Draft" : "Policy Draft"}
  </h1> <Badge className={statusConfig[draft.status as keyof typeof statusConfig]?.color}> <StatusIcon className="h-3 w-3 mr-1" /> {statusConfig[draft.status as keyof typeof statusConfig]?.label}
  </Badge> </div> <p className="text-muted-foreground"> {draft.policyId ? (
  <> Revising: <strong>{originalPolicy?.title || "Loading..."}</strong> </> ) : (

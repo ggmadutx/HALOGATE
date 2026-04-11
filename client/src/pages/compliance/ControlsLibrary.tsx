@@ -466,7 +466,7 @@ export default function ControlsLibrary() {
  };
 
  return (
- <div className="min-h-screen p-6 space-y-6 bg-background" data-testid="page-controls-library"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-primary/10"> <Shield className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title"> Controls Library
+ <div className="min-h-screen space-y-6 bg-background" data-testid="page-controls-library"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-primary/10"> <Shield className="h-6 w-6 text-primary" /> </div> <div> <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title"> Controls Library
  </h1> <p className="text-muted-foreground text-sm"> {controls.length > 0 ? controls.length : (stats?.total?.toLocaleString() || "0")} compliance controls across {stats?.frameworkCount || Object.keys(frameworks).length || 0} regulatory frameworks
  </p> </div> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
  variant="outline"

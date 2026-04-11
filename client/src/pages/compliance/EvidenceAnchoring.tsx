@@ -325,7 +325,7 @@ export default function EvidenceAnchoring() {
  useAnchorWebSocket((user as any)?.orgProfileId ?? null);
 
  return (
- <div className="space-y-6 p-6"> <div data-testid="header-evidence-anchoring"> <h1 className="text-3xl font-semibold" data-testid="title-evidence-anchoring"> Evidence Anchoring
+ <div className="space-y-6"> <div data-testid="header-evidence-anchoring"> <h1 className="text-2xl font-semibold" data-testid="title-evidence-anchoring"> Evidence Anchoring
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-evidence-anchoring">Bitcoin-anchored evidence integrity</p> </div> <AnchoringStatusCard /> <Tabs defaultValue="history" data-testid="tabs-evidence-anchoring"> <TabsList data-testid="tablist-evidence-anchoring"> <TabsTrigger value="history" data-testid="tab-anchor-history"> <Blocks className="h-4 w-4 mr-1" /> Anchor History
  </TabsTrigger> <TabsTrigger value="packages" data-testid="tab-packages"> <FileText className="h-4 w-4 mr-1" /> Packages
  </TabsTrigger> <TabsTrigger value="generate" data-testid="tab-generate"> <Hash className="h-4 w-4 mr-1" /> Generate

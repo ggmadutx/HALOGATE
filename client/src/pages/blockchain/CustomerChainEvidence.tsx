@@ -644,7 +644,7 @@ export default function CustomerChainEvidence({ showHeader = true }: { showHeade
 
  if (isLoading) {
  return (
- <div className="space-y-6 p-6" data-testid="chain-evidence-loading"> <PageBreadcrumb
+ <div className="space-y-6" data-testid="chain-evidence-loading"> <PageBreadcrumb
  segments={[
  { label: "Compliance", href: "/compliance-evidence" },
  { label: "Chain Evidence", href: "/evidence-hub?tab=blockchain-verification" },

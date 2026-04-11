@@ -508,7 +508,7 @@ export default function PartnerCommandCenter() {
             <Briefcase className="h-6 w-6 text-purple-600" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Partner Command Center
             </h1>
             <p className="text-muted-foreground">Manage your client pipeline, commissions</p>

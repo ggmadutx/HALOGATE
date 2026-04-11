@@ -67,8 +67,8 @@ export default function NavigationAnalyticsDashboard() {
  : 0;
 
  return (
- <div className="space-y-6 p-6"> {/* Header */}
- <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-bold">Navigation Analytics</h1> <p className="text-muted-foreground">Track navigation efficiency</p> </div> <div className="flex gap-2"> <Button onClick={refresh} variant="outline" size="sm"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
+ <div className="space-y-6"> {/* Header */}
+ <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold">Navigation Analytics</h1> <p className="text-muted-foreground">Track navigation efficiency</p> </div> <div className="flex gap-2"> <Button onClick={refresh} variant="outline" size="sm"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
  </Button> <Button onClick={exportData} variant="outline" size="sm"> <Download className="h-4 w-4 mr-2" /> Export
  </Button> <Button onClick={clearData} variant="destructive" size="sm"> Clear Data
  </Button> </div> </div> {/* Key Metrics */}

@@ -617,7 +617,7 @@ export default function NCAPassportTracker() {
  };
 
  return (
- <div className="flex-1 p-6 space-y-6 overflow-auto"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title"> EU Passporting & NCA Tracker
+ <div className="flex-1 space-y-6 overflow-auto"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title"> EU Passporting & NCA Tracker
  </h1> <p className="text-muted-foreground">Track MiCA authorization passporting</p> </div> <div className="flex items-center gap-3 flex-wrap"> <Dialog open={notificationDialogOpen} onOpenChange={setNotificationDialogOpen}> <DialogTrigger asChild><Button variant="outline" data-testid="button-send-notification"> <Send className="h-4 w-4 mr-2" /> Send Notification
  </Button></DialogTrigger> <DialogContent className="max-w-md"> <DialogHeader> <DialogTitle>Send Passport Notification</DialogTitle> <DialogDescription> Notify an NCA of your intention to passport services
  </DialogDescription> </DialogHeader> <div className="space-y-4"> <div className="space-y-2"> <Label>Target Country</Label> <Select> <SelectTrigger data-testid="select-notification-country"> <SelectValue placeholder="Select country" /> </SelectTrigger> <SelectContent> {SEED_NCA_DATA.filter(c => c.status === "not_applied").map(country => (

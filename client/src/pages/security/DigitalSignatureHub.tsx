@@ -136,7 +136,7 @@ export default function DigitalSignatureHub() {
  };
 
  return (
- <div className="space-y-6 p-6 bg-background min-h-screen" data-testid="digital-signature-hub"> <div className="space-y-2"> <div className="flex items-center gap-3"> <FileSignature className="h-8 w-8 text-primary" /> <h1 className="text-3xl font-bold text-foreground" data-testid="page-title"> Digital Signature Hub
+ <div className="space-y-6 bg-background min-h-screen" data-testid="digital-signature-hub"> <div className="space-y-2"> <div className="flex items-center gap-3"> <FileSignature className="h-8 w-8 text-primary" /> <h1 className="text-2xl font-bold text-foreground" data-testid="page-title"> Digital Signature Hub
  </h1> </div> <p className="text-muted-foreground" data-testid="page-description">Manage document attestations</p> </div> <div className="grid gap-6 lg:grid-cols-2"> <Card data-testid="card-pending-attestations"> <CardHeader> <div className="flex items-center justify-between gap-4"> <div className="space-y-1"> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-amber-500" /> Pending Attestations
  </CardTitle> <CardDescription>Documents awaiting your signature</CardDescription> </div> {pendingAttestations && pendingAttestations.length > 0 && (
  <Badge variant="secondary" data-testid="badge-pending-count"> {pendingAttestations.length} pending

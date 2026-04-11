@@ -82,7 +82,7 @@ export default function AccessControl() {
  };
 
  return (
- <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold">Identity & Access Management</h1> <p className="text-muted-foreground mt-1">Role-based access control and team member</p> </div> <Dialog open={!!editUser} onOpenChange={(v) => { if (!v) setEditUser(null); }}> <DialogContent> <DialogHeader> <DialogTitle>Change User Role</DialogTitle> <DialogDescription>Update the role for {editUser?.firstName} {editUser?.lastName}</DialogDescription> </DialogHeader> <div> <Select value={selectedRole} onValueChange={setSelectedRole}> <SelectTrigger data-testid="select-new-role"><SelectValue placeholder="Select new role" /></SelectTrigger> <SelectContent> {allRoles.map(role => {
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold">Identity & Access Management</h1> <p className="text-muted-foreground mt-1">Role-based access control and team member</p> </div> <Dialog open={!!editUser} onOpenChange={(v) => { if (!v) setEditUser(null); }}> <DialogContent> <DialogHeader> <DialogTitle>Change User Role</DialogTitle> <DialogDescription>Update the role for {editUser?.firstName} {editUser?.lastName}</DialogDescription> </DialogHeader> <div> <Select value={selectedRole} onValueChange={setSelectedRole}> <SelectTrigger data-testid="select-new-role"><SelectValue placeholder="Select new role" /></SelectTrigger> <SelectContent> {allRoles.map(role => {
  const config = rolePermissions[role] || defaultRoleConfig;
  return <SelectItem key={role} value={role}>{config.label}</SelectItem>;
  })}

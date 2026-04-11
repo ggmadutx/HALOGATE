@@ -277,7 +277,7 @@ export default function ResellerClientForm() {
  style={{
  background: 'radial-gradient(circle, hsl(var(--accent-glow) / 0.3) 0%, hsl(var(--surface-deep) / 0.5) 100%)',
  boxShadow: '0 0 30px hsl(var(--accent-glow) / 0.2)'}}
- > <CheckCircle2 className="h-10 w-10 text-primary" /> </div> <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-success-title"> Client Submitted Successfully
+ > <CheckCircle2 className="h-10 w-10 text-primary" /> </div> <h1 className="text-2xl md:text-4xl font-bold mb-4" data-testid="text-success-title"> Client Submitted Successfully
  </h1> <p className="text-lg text-muted-foreground mb-6" data-testid="text-success-message">Your client submission has been received</p> <Card className="mb-8" data-testid="card-submission-number"> <CardContent className="pt-6"> <div className="flex items-center justify-center gap-3"> <span className="text-sm text-muted-foreground">Submission Reference:</span> <code className="text-lg font-mono font-semibold bg-muted px-3 py-1 rounded" data-testid="text-submission-number"> {submissionNumber}
  </code> <Button 
  size="icon"
@@ -310,7 +310,7 @@ export default function ResellerClientForm() {
  </Link> </nav> <ThemeToggle /> </div> </header> )}
 
  <main className={isAuthenticated ? "py-8 px-4" : "relative z-10 py-12 px-4"}> <div className="max-w-4xl mx-auto"> <div className="text-center mb-8"> <Badge variant="outline" className="mb-4" data-testid="badge-partner-portal"> <Handshake className="h-3 w-3 mr-1" /> Partner Portal
- </Badge> <h1 className="text-3xl md:text-4xl font-bold mb-3" data-testid="text-page-title"> Submit New Client
+ </Badge> <h1 className="text-2xl md:text-4xl font-bold mb-3" data-testid="text-page-title"> Submit New Client
  </h1> <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-page-subtitle">Register a new client for Halogate and earn</p> </div> <div className="mb-8"> <div className="flex items-center justify-center gap-1 mb-4 flex-wrap"> {steps.map((step, index) => {
  const Icon = step.icon;
  const isActive = currentStep === step.id;

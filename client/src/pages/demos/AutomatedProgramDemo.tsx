@@ -146,7 +146,7 @@ export default function AutomatedProgramDemo() {
       <div className="flex flex-col gap-8">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Autonomous Compliance Program</h1>
+            <h1 className="text-2xl font-bold tracking-tight">Autonomous Compliance Program</h1>
             <p className="text-muted-foreground mt-2">
               Launch a fully automated compliance assessment using AI agents and cryptographic proofs.
             </p>

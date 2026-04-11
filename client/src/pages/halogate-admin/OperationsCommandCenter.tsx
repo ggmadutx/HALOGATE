@@ -305,7 +305,7 @@ export default function OperationsCommandCenter() {
 
  return (
  <div className="space-y-6"> {/* Header */}
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30"> <Activity className="h-6 w-6 text-blue-600" /> </div> <div> <h1 className="text-3xl font-bold tracking-tight text-slate-900"> Operations Command Center
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30"> <Activity className="h-6 w-6 text-blue-600" /> </div> <div> <h1 className="text-2xl font-bold tracking-tight text-slate-900"> Operations Command Center
  </h1> <p className="text-muted-foreground">Real-time platform monitoring and customer intelligence</p> </div> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/30"> <ShieldCheck className="h-3 w-3 mr-1" /> Halogate Staff
  </Badge> {health && <StatusBadge status={health.status} />}
  <Button

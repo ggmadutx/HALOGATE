@@ -214,7 +214,7 @@ function ReportList({ onSelectReport }: { onSelectReport: (id: string) => void }
 
  if (templatesLoading || reportsLoading) {
  return (
- <div className="container mx-auto p-6 space-y-6" data-testid="loading-skeleton"> <Skeleton className="h-10 w-72" /> <Skeleton className="h-5 w-96" /> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-32" />)}
+ <div className="container mx-auto space-y-6" data-testid="loading-skeleton"> <Skeleton className="h-10 w-72" /> <Skeleton className="h-5 w-96" /> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-32" />)}
  </div> <Skeleton className="h-10 w-full" /> <Skeleton className="h-64 w-full" /> </div> );
  }
 
@@ -224,7 +224,7 @@ function ReportList({ onSelectReport }: { onSelectReport: (id: string) => void }
  const finalizedCount = allReports.filter((r) => r.status === "finalized").length;
 
  return (
- <div className="container mx-auto p-6 space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex flex-col gap-1"> <h1 className="text-2xl font-semibold" data-testid="page-title">Audit Report Builder</h1> <p className="text-muted-foreground" data-testid="page-description">Create, manage, and export professional audit</p> </div> <Button
+ <div className="container mx-auto space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4"> <div className="flex flex-col gap-1"> <h1 className="text-2xl font-semibold" data-testid="page-title">Audit Report Builder</h1> <p className="text-muted-foreground" data-testid="page-description">Create, manage, and export professional audit</p> </div> <Button
  onClick={() => { setCreateForm({ templateId: "", title: "", standard: "", scope: "", auditPeriodStart: "", auditPeriodEnd: "", auditorName: "", auditorOrg: "" }); setIsCreateDialogOpen(true); }}
  data-testid="button-create-report"
  > <Plus className="h-4 w-4 mr-2" />Create New Report
@@ -387,13 +387,13 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
 
  if (isLoading || !report) {
  return (
- <div className="container mx-auto p-6 space-y-6" data-testid="loading-editor"> <Skeleton className="h-9 w-32" /> <Skeleton className="h-10 w-96" /> <div className="flex gap-6"> <Skeleton className="h-[500px] w-64" /> <Skeleton className="h-[500px] flex-1" /> </div> </div> );
+ <div className="container mx-auto space-y-6" data-testid="loading-editor"> <Skeleton className="h-9 w-32" /> <Skeleton className="h-10 w-96" /> <div className="flex gap-6"> <Skeleton className="h-[500px] w-64" /> <Skeleton className="h-[500px] flex-1" /> </div> </div> );
  }
 
  const isFinalized = report.status === "finalized";
 
  return (
- <div className="container mx-auto p-6 space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex flex-wrap items-center gap-3"> <Button variant="outline" onClick={onBack} data-testid="button-back-to-list"> <ArrowLeft className="h-4 w-4 mr-2" />Back to Reports
+ <div className="container mx-auto space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="flex flex-wrap items-center gap-3"> <Button variant="outline" onClick={onBack} data-testid="button-back-to-list"> <ArrowLeft className="h-4 w-4 mr-2" />Back to Reports
  </Button> </div> <div className="flex flex-wrap items-center gap-2"> {!isFinalized && (
  <Button variant="outline" onClick={() => updateReportMutation.mutate({ status: "in-review" })} disabled={updateReportMutation.isPending} data-testid="button-submit-review"> <Eye className="h-4 w-4 mr-2" />Submit for Review
  </Button> )}

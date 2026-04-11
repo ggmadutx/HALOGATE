@@ -130,7 +130,7 @@ export default function Incidents({ showHeader = true }: { showHeader?: boolean 
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Incident Response</h1> <p className="text-muted-foreground mt-1"><GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> Art. 33–34 breach notification and cross-framework incident management</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => setIsSimulationOpen(true)} data-testid="button-tabletop"> <Play className="h-4 w-4 mr-2" /> Tabletop Exercise
+ <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold">Incident Response</h1> <p className="text-muted-foreground mt-1"><GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> Art. 33–34 breach notification and cross-framework incident management</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => setIsSimulationOpen(true)} data-testid="button-tabletop"> <Play className="h-4 w-4 mr-2" /> Tabletop Exercise
  </Button> <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-report-incident"> <Plus className="h-4 w-4 mr-2" /> Report Incident
  </Button> </div> </div> )}
 

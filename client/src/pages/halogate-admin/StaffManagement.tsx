@@ -230,7 +230,7 @@ export default function StaffManagement() {
 
  if (currentUserLoading) {
  return (
- <div className="space-y-6 p-6" data-testid="loading-state"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-64 w-full" /> </div> );
+ <div className="space-y-6" data-testid="loading-state"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-64 w-full" /> </div> );
  }
 
  if (currentUserError) {

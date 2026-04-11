@@ -90,7 +90,7 @@ export default function RegulatorExports() {
  const jurisdictions = Array.from(new Set(templates.map((t) => t.jurisdiction)));
 
  return (
- <div className="space-y-6"> <div data-testid="header-exports"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-exports"> <FileOutput className="h-8 w-8 text-primary" /> Regulator-Ready Export Templates
+ <div className="space-y-6"> <div data-testid="header-exports"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-exports"> <FileOutput className="h-8 w-8 text-primary" /> Regulator-Ready Export Templates
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-exports">Pre-formatted export templates</p> </div> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-templates"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Templates Available</p> {isLoadingTemplates ? (
  <Skeleton className="h-8 w-16 mt-1" /> ) : (
  <p className="text-3xl font-bold">{totalTemplates}</p> )}

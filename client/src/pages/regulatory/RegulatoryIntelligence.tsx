@@ -541,7 +541,7 @@ export default function RegulatoryIntelligence() {
  }, [alerts]);
 
  return (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Globe className="h-6 w-6" /> Regulatory Intelligence
+ <div className="flex-1 overflow-auto space-y-6"> <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Globe className="h-6 w-6" /> Regulatory Intelligence
  </h1> <p className="text-muted-foreground"> Real-time regulatory monitoring across {monitoringStatus?.sourcesCount || 0} global sources
  </p> </div> <div className="flex items-center gap-3 flex-wrap"> {monitoringStatus?.lastFetchTime && (
  <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="text-last-updated"> <Clock className="h-4 w-4" /> <span>Updated {formatDistanceToNow(new Date(monitoringStatus.lastFetchTime), { addSuffix: true })}</span> </div> )}

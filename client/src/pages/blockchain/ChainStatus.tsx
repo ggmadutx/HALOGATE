@@ -167,7 +167,7 @@ export default function ChainStatus({ showHeader = true }: { showHeader?: boolea
  : "99.95";
 
  return (
- <div className={showHeader ? "min-h-screen bg-background" : "space-y-6"}> <div className={showHeader ? "max-w-7xl mx-auto p-6 space-y-6" : "space-y-6"}> {showHeader && (
+ <div className={showHeader ? "min-h-screen bg-background" : "space-y-6"}> <div className={showHeader ? "max-w-7xl mx-auto space-y-6" : "space-y-6"}> {showHeader && (
  <div className="flex items-center justify-between"> <div className="flex items-center gap-4"> <div className="w-12 h-12 rounded-lg bg-teal-500/20 flex items-center justify-center"> <Network className="h-6 w-6 text-teal-500" /> </div> <div> <h1 className="text-2xl font-bold tracking-tight"> Chain Evidence Mesh Status
  </h1> <p className="text-sm text-muted-foreground flex items-center gap-2"> <Clock className="h-3.5 w-3.5" /> Last updated:{" "}
  {lastUpdated.toLocaleTimeString("en-US", {

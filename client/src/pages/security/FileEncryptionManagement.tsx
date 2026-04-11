@@ -212,7 +212,7 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  }, [inProgressRotation, activeRotationId]);
 
  const content = (
- <div className={embedded ? "space-y-6" : "p-6 space-y-6"}> {!embedded && (
+ <div className={embedded ? "space-y-6" : "space-y-6"}> {!embedded && (
  <div className="flex items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold tracking-tight">File Encryption Key Rotation</h1> <p className="text-muted-foreground">Automated encryption key management for compliance</p> </div> <div className="flex items-center gap-2"> {schedulerStatus && (
  <Badge variant={schedulerStatus.enabled ? "default" : "secondary"} className="gap-1"> <Activity className="h-3 w-3" /> Scheduler {schedulerStatus.enabled ? "Active" : "Disabled"}
  </Badge> )}

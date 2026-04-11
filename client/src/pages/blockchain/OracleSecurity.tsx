@@ -53,7 +53,7 @@ function OracleSecurityContent({ showHeader = true }: { showHeader?: boolean }) 
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div data-testid="header-oracle-security"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-oracle-security"> <Database className="h-8 w-8 text-primary" /> Oracle Security Monitoring
+ <div data-testid="header-oracle-security"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-oracle-security"> <Database className="h-8 w-8 text-primary" /> Oracle Security Monitoring
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-oracle-security">Real-time monitoring of price feeds and</p> </div> )}
 
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-monitored-feeds"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Monitored Feeds</p> <p className="text-3xl font-bold">{isLoading ? <Skeleton className="h-8 w-12" /> : stats.monitored_feeds}</p> </div> <Activity className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-healthy-feeds"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Healthy Feeds</p> <p className="text-3xl font-bold text-green-600 dark:text-green-400"> {isLoading ? <Skeleton className="h-8 w-12" /> : stats.healthy}

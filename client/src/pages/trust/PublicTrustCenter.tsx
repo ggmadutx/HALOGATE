@@ -89,7 +89,7 @@ export default function PublicTrustCenter() {
 
  if (isLoading) {
  return (
- <div className="min-h-screen bg-background"> <div className="max-w-5xl mx-auto p-6 space-y-6"> <Skeleton className="h-32 w-full" /> <Skeleton className="h-64 w-full" /> <Skeleton className="h-48 w-full" /> </div> </div> );
+ <div className="min-h-screen bg-background"> <div className="max-w-5xl mx-auto space-y-6"> <Skeleton className="h-32 w-full" /> <Skeleton className="h-64 w-full" /> <Skeleton className="h-48 w-full" /> </div> </div> );
  }
 
  if (error || !data) {
@@ -126,7 +126,7 @@ export default function PublicTrustCenter() {
  data-testid="badge-sample"
  > Sample Data
  </Badge> )}
- </div> <h1 className="text-3xl font-bold text-white mb-3" data-testid="text-org-name"> {organization.name}
+ </div> <h1 className="text-2xl font-bold text-white mb-3" data-testid="text-org-name"> {organization.name}
  </h1> <p className="text-lg text-gray-300 max-w-2xl"> {organization.description || "Committed to the highest standards of security and privacy compliance."}
  </p> <div className="flex items-center gap-4 mt-6 flex-wrap"> <div className="flex items-center gap-2 text-gray-400 text-sm"> <Shield className="h-4 w-4" style={{ color: accentColor }} /> Trust Center
  </div> {data.publishedAt && (

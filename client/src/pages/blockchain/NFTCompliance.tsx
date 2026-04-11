@@ -260,7 +260,7 @@ export default function NFTCompliance() {
  const { toast } = useToast();
 
  return (
- <div className="space-y-6"> <div data-testid="header-nft-compliance"> <h1 className="text-3xl font-semibold" data-testid="title-nft-compliance"> Digital Asset Compliance
+ <div className="space-y-6"> <div data-testid="header-nft-compliance"> <h1 className="text-2xl font-semibold" data-testid="title-nft-compliance"> Digital Asset Compliance
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-nft-compliance">Monitor NFT collections, token launches</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-digital-asset-compliance"> <TabsTrigger value="nft" data-testid="tab-nft"> <Image className="h-4 w-4 mr-1" /> NFT Marketplace
  </TabsTrigger> <TabsTrigger value="token-launch" data-testid="tab-token-launch"> <Rocket className="h-4 w-4 mr-1" /> Token Launch
  </TabsTrigger> <TabsTrigger value="maturity" data-testid="tab-maturity"> <Shield className="h-4 w-4 mr-1" /> Maturity Assessment

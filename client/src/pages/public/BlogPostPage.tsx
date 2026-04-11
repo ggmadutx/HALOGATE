@@ -1154,7 +1154,7 @@ export default function BlogPostPage() {
 
  if (!post) {
  return (
- <PublicLayout> <div className="container mx-auto px-4 py-12 max-w-4xl text-center"> <h1 className="text-3xl font-bold mb-4">Blog Post Not Found</h1> <p className="text-muted-foreground mb-6">The blog post you're looking for doesn't exist.</p> <Button asChild data-testid="button-back-notfound"><Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
+ <PublicLayout> <div className="container mx-auto px-4 py-12 max-w-4xl text-center"> <h1 className="text-2xl font-bold mb-4">Blog Post Not Found</h1> <p className="text-muted-foreground mb-6">The blog post you're looking for doesn't exist.</p> <Button asChild data-testid="button-back-notfound"><Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
  </Link></Button> </div> </PublicLayout> );
  }
 
@@ -1169,7 +1169,7 @@ export default function BlogPostPage() {
  return (
  <PublicLayout breadcrumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}> <article className="py-12 px-4 sm:px-6" data-testid="blog-post-page"> <div className="max-w-3xl mx-auto"> <Button variant="ghost" className="mb-8" asChild data-testid="button-back"><Link href="/blog"> <ArrowLeft className="mr-2 h-4 w-4" /> All Articles
  </Link></Button> <header className="mb-12"> <Badge className="mb-4 bg-purple-500/10 text-purple-400 border-purple-500/20"> {post.category}
- </Badge> <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight" data-testid="text-post-title"> {post.title}
+ </Badge> <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 leading-tight" data-testid="text-post-title"> {post.title}
  </h1> <p className="text-xl text-gray-600 dark:text-gray-400 mb-6 italic"> "{post.subtitle}"
  </p> <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 pb-6 border-b dark:border-white/10"> <div className="flex items-center gap-2"> <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-500 font-bold"> GM
  </div> <div> <p className="font-medium text-gray-900 dark:text-white">{post.author}</p> <p className="text-xs">{post.authorRole}</p> </div> </div> <span className="hidden sm:block text-gray-300 dark:text-gray-600">|</span> <span className="flex items-center gap-1"> <Calendar className="h-4 w-4" /> {formatDate(post.publishDate)}

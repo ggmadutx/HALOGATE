@@ -603,7 +603,7 @@ export default function TokenLaunchCompliance() {
  const [activeTab, setActiveTab] = useState("registry");
 
  return (
- <div className="space-y-6"> <div data-testid="header-token-launch"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-token-launch"> <Rocket className="h-8 w-8 text-primary" /> Token Launch Compliance
+ <div className="space-y-6"> <div data-testid="header-token-launch"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-token-launch"> <Rocket className="h-8 w-8 text-primary" /> Token Launch Compliance
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-token-launch">SEC Release 33-11412 / CFTC Joint Digital Asset</p> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList> <TabsTrigger value="registry" data-testid="tab-registry"> <Shield className="h-4 w-4 mr-1" /> Token Registry
  </TabsTrigger> <TabsTrigger value="sec-mica-mapping" data-testid="tab-sec-mica-mapping"> <ArrowLeftRight className="h-4 w-4 mr-1" /> SEC ↔ MiCA Mapping
  </TabsTrigger> </TabsList> <TabsContent value="registry"> <TokenLaunchTab /> </TabsContent> <TabsContent value="sec-mica-mapping"> <CrossFrameworkMappingView /> </TabsContent> </Tabs> </div> );

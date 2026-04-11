@@ -162,7 +162,7 @@ export default function TravelRuleGateway() {
  selfHostedWallet: transfers.filter(t => t.selfHostedWallet).length};
 
  return (
- <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Travel Rule Gateway</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">FATF Travel Rule compliance for virtual</p> </div> <Card data-testid="card-travel-rule-overview"> <CardHeader
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Travel Rule Gateway</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">FATF Travel Rule compliance for virtual</p> </div> <Card data-testid="card-travel-rule-overview"> <CardHeader
  className="cursor-pointer"
  onClick={() => setShowOverview(!showOverview)}
  data-testid="button-toggle-overview"

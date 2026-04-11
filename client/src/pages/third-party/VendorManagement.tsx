@@ -481,7 +481,7 @@ export default function VendorManagement() {
       <PageBreadcrumb className="mb-4" />
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1>
+          <h1 className="text-2xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1>
           <p className="text-muted-foreground mt-1">Operator risk management for <GlossaryTerm termKey="popia">POPIA</GlossaryTerm> § 19 and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> Art. 28–44</p>
         </div>
       </div>

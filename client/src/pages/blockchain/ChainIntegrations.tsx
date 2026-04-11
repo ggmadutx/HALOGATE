@@ -250,7 +250,7 @@ export default function ChainIntegrations({ showHeader = true }: { showHeader?: 
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div data-testid="header-chain-integrations"> <h1 className="text-3xl font-semibold" data-testid="title-chain-integrations">Chain Integrations</h1> <p className="text-muted-foreground mt-1" data-testid="description-chain-integrations">Connect your blockchain infrastructure</p> </div> )}
+ <div data-testid="header-chain-integrations"> <h1 className="text-2xl font-semibold" data-testid="title-chain-integrations">Chain Integrations</h1> <p className="text-muted-foreground mt-1" data-testid="description-chain-integrations">Connect your blockchain infrastructure</p> </div> )}
 
  <Card className="border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/20"> <CardHeader> <CardTitle className="flex items-center gap-2 text-blue-600 dark:text-blue-400"> <Link2 className="h-5 w-5" /> Blockchain Infrastructure Hub
  </CardTitle> </CardHeader> <CardContent className="text-sm space-y-4"> <p> Connect to major blockchain networks for real-time transaction monitoring, 

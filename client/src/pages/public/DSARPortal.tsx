@@ -93,7 +93,7 @@ export default function DSARPortal() {
  className="h-10 w-10 rounded-md object-cover"
  /> <span className="font-semibold">Halogate</span> </a> <ThemeToggle /> </div> </header> )}
 
- <main className="max-w-3xl mx-auto px-4 py-12"> <div className="mb-8"> <h1 className="text-3xl font-semibold mb-2">Privacy Request Portal</h1> <p className="text-muted-foreground">Submit a data subject access request under GDPR,</p> </div> {/* Progress Steps */}
+ <main className="max-w-3xl mx-auto px-4 py-12"> <div className="mb-8"> <h1 className="text-2xl font-semibold mb-2">Privacy Request Portal</h1> <p className="text-muted-foreground">Submit a data subject access request under GDPR,</p> </div> {/* Progress Steps */}
  <div className="mb-8"> <div className="flex items-center gap-2"> {[1, 2, 3, 4].map((s) => (
  <div key={s} className="flex items-center gap-2 flex-1"> <div
  className={`h-8 w-8 rounded-full flex items-center justify-center text-sm font-medium ${

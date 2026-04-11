@@ -660,7 +660,7 @@ function GuidanceDetail({ resource }: { resource: GuidanceResource }) {
  <div className="container mx-auto p-6 max-w-4xl"> <Button variant="ghost" asChild className="mb-6 -ml-2" data-testid="button-back-to-guides"><Link href="/guidance"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Guidance Hub
  </Link></Button> <div className="mb-8"> <div className="flex items-center gap-3 mb-4"> <Badge variant="outline" className="flex items-center gap-1"> <CategoryIcon className="w-3 h-3" /> {categoryInfo.label}
  </Badge> <div className="flex items-center gap-1 text-sm text-muted-foreground"> <Clock className="w-4 h-4" /> {resource.estimatedReadTime} read
- </div> </div> <h1 className="text-3xl font-bold mb-4" data-testid="text-guide-title">{resource.title}</h1> <div className="flex flex-wrap gap-2 mb-6"> {resource.frameworks.map(fw => (
+ </div> </div> <h1 className="text-2xl font-bold mb-4" data-testid="text-guide-title">{resource.title}</h1> <div className="flex flex-wrap gap-2 mb-6"> {resource.frameworks.map(fw => (
  <Badge key={fw} variant="secondary">{fw}</Badge> ))}
  </div> </div> <Card className="mb-8"> <CardHeader> <CardTitle className="text-lg flex items-center gap-2"> <Target className="h-5 w-5" /> Overview
  </CardTitle> </CardHeader> <CardContent> <p className="text-muted-foreground leading-relaxed">{content.overview}</p> </CardContent> </Card> <div className="space-y-6 mb-8"> {content.sections.map((section, idx) => (
@@ -785,7 +785,7 @@ export default function ComplianceGuidanceHub() {
  });
 
  return (
- <div className="container mx-auto p-6 max-w-7xl"> <div className="mb-6"> <h1 className="text-3xl font-bold mb-2">Compliance Guidance Hub</h1> <p className="text-muted-foreground">guides, templates, and best practices</p> </div> <div className="flex flex-wrap gap-3 mb-6"> <div className="flex-1 min-w-[250px]"> <div className="relative"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /> <Input
+ <div className="container mx-auto p-6 max-w-7xl"> <div className="mb-6"> <h1 className="text-2xl font-bold mb-2">Compliance Guidance Hub</h1> <p className="text-muted-foreground">guides, templates, and best practices</p> </div> <div className="flex flex-wrap gap-3 mb-6"> <div className="flex-1 min-w-[250px]"> <div className="relative"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /> <Input
  placeholder="Search guidance..."
  value={searchTerm}
  onChange={(e) => setSearchTerm(e.target.value)}

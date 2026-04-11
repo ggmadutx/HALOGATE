@@ -38,7 +38,7 @@ function ProtocolUpgradesContent({ showHeader = true }: { showHeader?: boolean }
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div data-testid="header-protocol-upgrades"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-protocol-upgrades"> <ArrowUpCircle className="h-8 w-8 text-primary" /> Protocol Upgrade Tracking
+ <div data-testid="header-protocol-upgrades"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-protocol-upgrades"> <ArrowUpCircle className="h-8 w-8 text-primary" /> Protocol Upgrade Tracking
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-protocol-upgrades">Monitor</p> </div> )}
 
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-tracked-protocols"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Tracked Protocols</p> <p className="text-3xl font-bold">{isLoading ? <Skeleton className="h-8 w-12" /> : stats.tracked_protocols}</p> </div> <Layers className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-pending-upgrades"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Pending Upgrades</p> <p className="text-3xl font-bold text-yellow-600 dark:text-yellow-400"> {isLoading ? <Skeleton className="h-8 w-12" /> : stats.pending_upgrades}

@@ -84,7 +84,7 @@ export default function CompliancePassport() {
  const acceptedPassports = acceptedData?.passports ?? [];
 
  return (
- <div className="space-y-6"> <div data-testid="header-compliance-passport"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-compliance-passport"> <FileCheck className="h-8 w-8 text-primary" /> Compliance Passports
+ <div className="space-y-6"> <div data-testid="header-compliance-passport"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-compliance-passport"> <FileCheck className="h-8 w-8 text-primary" /> Compliance Passports
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-compliance-passport">Portable compliance credentials</p> </div> <StatGrid columns={4}> <RoundedStatCard
  label="Passports Issued"
  value={stats.passportsIssued}

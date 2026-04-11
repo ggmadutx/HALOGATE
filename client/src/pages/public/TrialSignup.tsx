@@ -98,7 +98,7 @@ export default function TrialSignup() {
  src={halogateLogoUrl}
  alt="Halogate"
  className="h-10 w-10 rounded-lg object-cover"
- /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-lg w-full text-center"> <div className="p-4 rounded-full bg-primary/10 w-fit mx-auto mb-6"> <Clock className="w-12 h-12 text-primary" /> </div> <Badge variant="outline" className="mb-4">Waitlist Open</Badge> <h1 className="text-3xl font-bold mb-4" data-testid="text-paused-title"> Free Trial Enrollment
+ /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-lg w-full text-center"> <div className="p-4 rounded-full bg-primary/10 w-fit mx-auto mb-6"> <Clock className="w-12 h-12 text-primary" /> </div> <Badge variant="outline" className="mb-4">Waitlist Open</Badge> <h1 className="text-2xl font-bold mb-4" data-testid="text-paused-title"> Free Trial Enrollment
  </h1> <p className="text-lg text-muted-foreground mb-6">We're putting the finishing touches on our</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button asChild data-testid="button-join-waitlist"><Link href="/waitlist"> Join the Waitlist
  <ArrowRight className="w-4 h-4 ml-2" /> </Link></Button> <Button variant="outline" asChild data-testid="button-back-home"><Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
  </Link></Button> </div> <p className="text-sm text-muted-foreground mt-8">Already on the waitlist? We'll email you</p> </div> </main> </div> );
@@ -142,7 +142,7 @@ export default function TrialSignup() {
  src={halogateLogoUrl}
  alt="Halogate"
  className="h-10 w-10 rounded-lg object-cover"
- /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-md w-full text-center"> <div className="p-4 rounded-full bg-green-500/10 w-fit mx-auto mb-6"> <CheckCircle2 className="w-12 h-12 text-green-500" /> </div> <h1 className="text-3xl font-bold mb-4" data-testid="text-success-title"> Your trial is ready!
+ /> <span className="font-bold text-lg tracking-tight">Halogate</span> </Link> <ThemeToggle /> </div> </header> <main className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6 py-16"> <div className="max-w-md w-full text-center"> <div className="p-4 rounded-full bg-green-500/10 w-fit mx-auto mb-6"> <CheckCircle2 className="w-12 h-12 text-green-500" /> </div> <h1 className="text-2xl font-bold mb-4" data-testid="text-success-title"> Your trial is ready!
  </h1> <p className="text-lg text-muted-foreground mb-8">Welcome to Halogate</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button
  onClick={() => setLocation("/trial-dashboard")}
  data-testid="button-go-to-dashboard"

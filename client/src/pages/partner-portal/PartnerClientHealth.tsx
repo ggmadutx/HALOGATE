@@ -269,14 +269,14 @@ export default function PartnerClientHealth() {
     <div className="flex-1 overflow-auto bg-background relative">
       <div className="absolute inset-0 atlas-mesh-gradient opacity-20 pointer-events-none" />
 
-      <div className="relative z-10 p-6 space-y-6">
+      <div className="relative z-10 space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-muted/30 p-6 rounded-2xl border border-border backdrop-blur-xl">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20">
               <Activity className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground flex items-center gap-2" data-testid="text-page-title">
+              <h1 className="text-2xl font-bold text-foreground flex items-center gap-2" data-testid="text-page-title">
                 Atlas Health Center <Sparkles className="h-5 w-5 text-[#FFD700] animate-pulse" />
               </h1>
               <p className="text-muted-foreground" data-testid="text-page-subtitle">Premium compliance monitoring & forensic audit logs</p>

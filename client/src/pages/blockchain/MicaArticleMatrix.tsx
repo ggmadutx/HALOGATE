@@ -157,12 +157,12 @@ export default function MicaArticleMatrix() {
   const filtered = articles.filter(a => statusFilter === "all" || a.status === statusFilter);
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto space-y-6">
       <PageBreadcrumb className="mb-4" />
 
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">MiCA / DORA Article Compliance Matrix</h1>
+          <h1 className="text-2xl font-bold tracking-tight">MiCA / DORA Article Compliance Matrix</h1>
           <p className="text-muted-foreground mt-1">
             Article-level compliance status — live cross-reference against your platform data
           </p>

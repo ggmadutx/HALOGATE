@@ -1629,7 +1629,7 @@ export default function PartnerPortal() {
                 />
               </div>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
+                <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
                   Partner Selection
                 </h1>
                 <p className="text-primary font-medium">Platform Administration & Oversight</p>
@@ -1791,7 +1791,7 @@ export default function PartnerPortal() {
               />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground" data-testid="text-partner-portal-title">
                 Atlas Command Center
               </h1>
               <p className="text-primary font-medium flex items-center gap-2">

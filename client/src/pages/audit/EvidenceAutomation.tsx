@@ -431,7 +431,7 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
 
  return (
  <div className="space-y-6"> {showPageChrome && (
- <div data-testid="header-evidence-automation"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-evidence-automation"> <FileSearch className="h-8 w-8 text-primary" /> Automated Evidence Collection
+ <div data-testid="header-evidence-automation"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-evidence-automation"> <FileSearch className="h-8 w-8 text-primary" /> Automated Evidence Collection
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-evidence-automation">Continuous compliance evidence gathering from connected</p> </div> )}
 
  {certConfig && (

@@ -166,7 +166,7 @@ export default function OrganizationsManagement() {
       {/* Header & Stats Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-foreground tracking-tight">Organization <span className="text-primary">Ecosystem</span></h1>
+          <h1 className="text-2xl font-black text-foreground tracking-tight">Organization <span className="text-primary">Ecosystem</span></h1>
           <p className="text-muted-foreground mt-1">Holistic multi-tenant management and risk oversight.</p>
         </div>
         <div className="flex items-center gap-3">

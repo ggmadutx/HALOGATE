@@ -23,7 +23,7 @@ export default function BlockchainHub() {
  const [activeTab, handleTabChange] = useTabUrl("/blockchain-hub", "overview", VALID_TABS);
 
  return (
- <div className="space-y-6"> <div data-testid="header-blockchain-hub"> <h1 className="text-3xl font-semibold" data-testid="title-blockchain-hub"> Blockchain Hub
+ <div className="space-y-6"> <div data-testid="header-blockchain-hub"> <h1 className="text-2xl font-semibold" data-testid="title-blockchain-hub"> Blockchain Hub
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-blockchain-hub">Unified blockchain compliance monitoring, chain analytics,</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-blockchain-hub"> <TabsTrigger value="overview" data-testid="tab-overview"> <Activity className="h-4 w-4 mr-1" /> Overview
  </TabsTrigger> <TabsTrigger value="networks" data-testid="tab-networks"> <Network className="h-4 w-4 mr-1" /> Networks
  </TabsTrigger> <TabsTrigger value="evidence" data-testid="tab-evidence"> <FileCheck className="h-4 w-4 mr-1" /> Evidence

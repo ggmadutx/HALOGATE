@@ -199,7 +199,7 @@ export default function LegalHierarchy() {
  );
  
  return (
- <div className="flex-1 overflow-auto p-6 space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Scale className="h-6 w-6" /> Legal Hierarchy
+ <div className="flex-1 overflow-auto space-y-6"> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Scale className="h-6 w-6" /> Legal Hierarchy
  </h1> <p className="text-muted-foreground">Constitutional foundations linking ECHR/EU Charter to</p> </div> </div> <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"> {sortedLevels.map((level) => {
  const config = levelConfig[level];
  const count = groupedByLevel[level]?.length || 0;

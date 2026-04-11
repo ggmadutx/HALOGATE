@@ -498,7 +498,7 @@ function ConnectedTab() {
 export default function IntegrationHub() {
  const { toast } = useToast();
  return (
- <div className="space-y-6"> <div className="flex items-start justify-between gap-4"> <div> <h1 className="text-3xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Blocks className="h-8 w-8 text-primary" /> Integrations
+ <div className="space-y-6"> <div className="flex items-start justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Blocks className="h-8 w-8 text-primary" /> Integrations
  </h1> <p className="text-muted-foreground mt-1">Browse the connector catalog or manage</p> </div> <Button variant="outline" data-testid="button-view-docs" onClick={() => toast({ title: "API Documentation", description: "Integration API documentation is being finalized" })}> <ExternalLink className="h-4 w-4 mr-2" /> API Docs
  </Button> </div> <Tabs defaultValue="catalog" className="space-y-4"> <TabsList> <TabsTrigger value="catalog" data-testid="tab-catalog"> Catalog
  </TabsTrigger> <TabsTrigger value="connected" data-testid="tab-connected"> Connected

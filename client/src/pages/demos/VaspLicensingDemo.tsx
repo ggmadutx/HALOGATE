@@ -422,7 +422,7 @@ export default function VaspLicensingDemo() {
  const [showDemo, setShowDemo] = useState(false);
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap" data-testid="header-vasp-licensing"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-to-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-vasp-licensing"> <Scale className="h-8 w-8 text-primary" /> VASP Licensing Readiness Wizard
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap" data-testid="header-vasp-licensing"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-to-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-vasp-licensing"> <Scale className="h-8 w-8 text-primary" /> VASP Licensing Readiness Wizard
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-vasp-licensing">Interactive demo showing how Halogate helps</p> </div> </div> <div className="flex items-center gap-3"> <Badge variant="outline" className="text-sm"> <Shield className="h-3 w-3 mr-1" /> Demo Mode
  </Badge> <Button 
  variant="outline" 

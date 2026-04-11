@@ -1006,7 +1006,7 @@ export default function MicaDoraIncidents() {
  }).sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime());
 
  return (
- <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="page-title">MiCA/DORA Incident Management</h1> <p className="text-muted-foreground mt-1">Track regulatory incidents with 24-hour NCA</p> </div> <div className="flex items-center gap-4 flex-wrap"> <div className="flex items-center gap-2"> <Switch
+ <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="page-title">MiCA/DORA Incident Management</h1> <p className="text-muted-foreground mt-1">Track regulatory incidents with 24-hour NCA</p> </div> <div className="flex items-center gap-4 flex-wrap"> <div className="flex items-center gap-2"> <Switch
  id="mock-drill-toggle"
  checked={showMockDrillsOnly}
  onCheckedChange={setShowMockDrillsOnly}

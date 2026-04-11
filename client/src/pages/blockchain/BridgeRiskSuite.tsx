@@ -149,6 +149,6 @@ export function BridgeRiskTab() {
 
 export default function BridgeRiskSuite() {
  return (
- <div className="space-y-6"> <div data-testid="header-bridge-risk"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-bridge-risk"> <Link2 className="h-8 w-8 text-primary" /> Bridge Risk Suite
+ <div className="space-y-6"> <div data-testid="header-bridge-risk"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-bridge-risk"> <Link2 className="h-8 w-8 text-primary" /> Bridge Risk Suite
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-bridge-risk">Cross-chain bridge risk monitoring</p> </div> <BridgeRiskTab /> </div> );
 }

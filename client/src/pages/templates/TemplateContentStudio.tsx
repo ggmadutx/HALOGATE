@@ -319,7 +319,7 @@ export default function TemplateContentStudio() {
  const templateTypes = Array.from(new Set(documents?.map((d) => d.templateType) || []));
 
  return (
- <div className="space-y-6"> <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"> <div> <h1 className="text-3xl font-bold" data-testid="heading-template-content-studio"> Template Content Studio
+ <div className="space-y-6"> <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"> <div> <h1 className="text-2xl font-bold" data-testid="heading-template-content-studio"> Template Content Studio
  </h1> <p className="text-muted-foreground mt-1">Review, approve, and manage AI-generated template</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
  onClick={() => bulkGenerateMutation.mutate({ skipExisting: true })}
  disabled={bulkGenerateMutation.isPending || !!activeJobId}

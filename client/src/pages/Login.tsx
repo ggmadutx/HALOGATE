@@ -260,7 +260,7 @@ export default function Login() {
  src="/images/halogate-logo.jpg" 
  alt="Halogate logo" 
  className="w-full h-full object-cover relative z-10"
- /> </div> <h1 className="text-3xl font-bold text-white mb-2">Sign in to Halogate</h1> <p className="text-[#A0B1C0]">{returnTo ? "Sign in to continue — your results are saved." : "Choose your authentication method below"}</p> </div>
+ /> </div> <h1 className="text-2xl font-bold text-white mb-2">Sign in to Halogate</h1> <p className="text-[#A0B1C0]">{returnTo ? "Sign in to continue — your results are saved." : "Choose your authentication method below"}</p> </div>
  {returnTo && sessionStorage.getItem("halogate_mica_score") && (
  <div className="mb-6 rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-sm text-center text-teal-300">
  Your MiCA score (<strong className="text-white">{sessionStorage.getItem("halogate_mica_score")}%</strong>) is saved — sign in to load your remediation plan.

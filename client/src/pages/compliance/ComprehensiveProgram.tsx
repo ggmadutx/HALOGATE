@@ -271,7 +271,7 @@ export default function ComprehensiveProgram() {
 
  return (
  <div className="container mx-auto p-6 max-w-7xl"> <PageBreadcrumb className="mb-4" /> {/* Header */}
- <div className="mb-6"> <h1 className="text-3xl font-bold mb-2">{program.title}</h1> <p className="text-muted-foreground">{program.description}</p> </div> {/* Progress Overview */}
+ <div className="mb-6"> <h1 className="text-2xl font-bold mb-2">{program.title}</h1> <p className="text-muted-foreground">{program.description}</p> </div> {/* Progress Overview */}
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium">Overall Progress</CardTitle> </CardHeader> <CardContent> <div className="text-2xl font-bold mb-2">{completionPercentage}%</div> <Progress value={completionPercentage} /> <p className="text-xs text-muted-foreground mt-2"> {completedItems.size} of {program.totalItems} items
  </p> </CardContent> </Card> <Card> <CardHeader className="pb-3"> <CardTitle className="text-sm font-medium flex items-center gap-1"> <AlertTriangle className="w-4 h-4 text-destructive" /> Critical
  </CardTitle> </CardHeader> <CardContent> <div className="text-2xl font-bold"> {criticalCompleted}/{program.criticalCount}

@@ -460,7 +460,7 @@ export default function RegionalDemos() {
  message="These demo scenarios showcase Halogate's regional compliance capabilities. No real data is created or stored."
  className="mx-6 mt-4"
  data-testid="banner-sample-regional"
- /> <div className="max-w-7xl mx-auto px-4 py-8 space-y-8"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div className="flex items-center gap-3"> <div className="p-3 rounded-lg bg-primary/10"> <Globe className="h-8 w-8 text-primary" /> </div> <div> <h1 className="text-3xl font-bold" data-testid="text-page-title"> Regional Compliance Demos
+ /> <div className="max-w-7xl mx-auto px-4 py-8 space-y-8"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div className="flex items-center gap-3"> <div className="p-3 rounded-lg bg-primary/10"> <Globe className="h-8 w-8 text-primary" /> </div> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title"> Regional Compliance Demos
  </h1> <p className="text-muted-foreground">Industry-specific compliance scenarios</p> </div> </div> </div> <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"> {Object.entries(regionInfo).map(([key, info]) => (
  <Card
  key={key}

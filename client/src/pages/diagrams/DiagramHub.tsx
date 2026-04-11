@@ -144,7 +144,7 @@ export default function DiagramHub() {
  const diagramList = diagrams || [];
 
  return (
- <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"> <div className="space-y-2"> <Badge variant="secondary" data-testid="badge-visual-diagramming">Visual Diagramming</Badge> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-3xl font-bold text-foreground" data-testid="text-page-title">Diagram Studio</h1> <p className="text-muted-foreground mt-1 max-w-2xl">Create and manage visual diagrams for data flows,</p> </div> <Button onClick={() => openCreateDialog()} data-testid="button-new-diagram"> <Plus className="h-4 w-4 mr-2" /> New Diagram
+ <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"> <div className="space-y-2"> <Badge variant="secondary" data-testid="badge-visual-diagramming">Visual Diagramming</Badge> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title">Diagram Studio</h1> <p className="text-muted-foreground mt-1 max-w-2xl">Create and manage visual diagrams for data flows,</p> </div> <Button onClick={() => openCreateDialog()} data-testid="button-new-diagram"> <Plus className="h-4 w-4 mr-2" /> New Diagram
  </Button> </div> </div> <div> <h2 className="text-lg font-semibold text-foreground mb-4" data-testid="text-section-types">Create New</h2> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"> {DIAGRAM_TYPES.map((dt) => {
  const Icon = dt.icon;
  return (

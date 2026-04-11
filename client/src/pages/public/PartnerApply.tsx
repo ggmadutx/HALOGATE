@@ -191,7 +191,7 @@ export default function PartnerApply() {
 
  <main className="max-w-4xl mx-auto px-4 py-8"> <div className="mb-8"> <Button variant="ghost" size="sm" asChild className="mb-4" data-testid="button-back"><Link href="/"> <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
  </Link></Button> <div className="text-center mb-8"> <Badge variant="outline" className="mb-4 gap-1.5 bg-gold/10 border-gold/30 text-gold"> <Handshake className="w-3 h-3" /> Partner Application
- </Badge> <h1 className="text-3xl font-bold mb-2">Become a Halogate Partner</h1> <p className="text-muted-foreground">Join our partner network and help</p> </div> </div> <div className="mb-8"> <div className="flex items-center justify-between mb-4"> {steps.map((step, index) => {
+ </Badge> <h1 className="text-2xl font-bold mb-2">Become a Halogate Partner</h1> <p className="text-muted-foreground">Join our partner network and help</p> </div> </div> <div className="mb-8"> <div className="flex items-center justify-between mb-4"> {steps.map((step, index) => {
  const Icon = step.icon;
  const isActive = currentStep === step.id;
  const isComplete = currentStep > step.id;

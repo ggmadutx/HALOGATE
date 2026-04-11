@@ -812,7 +812,7 @@ export default function TrainingCenter() {
  };
 
  return (
- <div className="space-y-6" data-testid="training-center-page"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <GraduationCap className="h-8 w-8 text-primary" /> Training Center
+ <div className="space-y-6" data-testid="training-center-page"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <GraduationCap className="h-8 w-8 text-primary" /> Training Center
  </h1> <p className="text-muted-foreground mt-1">compliance training and certification platform</p> </div> <div className="flex items-center gap-2"> {user?.role === "admin" && courses.length === 0 && (
  <Button
  onClick={() => seedModulesMutation.mutate()}

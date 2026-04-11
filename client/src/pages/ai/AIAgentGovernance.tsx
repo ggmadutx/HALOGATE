@@ -216,13 +216,13 @@ export default function AIAgentGovernance() {
 
  if (isLoading) {
  return (
- <div className="space-y-6 p-6"> <Skeleton className="h-8 w-72" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
+ <div className="space-y-6"> <Skeleton className="h-8 w-72" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-28" /> ))}
  </div> <Skeleton className="h-96" /> </div> );
  }
 
  return (
- <div className="space-y-6 p-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> AI Agent Governance
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> AI Agent Governance
  </h1> <p className="text-muted-foreground">Manage non-human identities, map traditional controls</p> </div> <Button
  data-testid="button-refresh-data"
  variant="outline"

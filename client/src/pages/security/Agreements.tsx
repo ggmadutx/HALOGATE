@@ -210,10 +210,10 @@ export default function Agreements() {
  };
 
  return (
- <div className="space-y-6 p-6 bg-background min-h-screen" data-testid="agreements-page"> {isMock && (
+ <div className="space-y-6 bg-background min-h-screen" data-testid="agreements-page"> {isMock && (
  <div className="flex items-center gap-2 rounded-md border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300" data-testid="banner-sandbox-mode"> <AlertTriangle className="h-4 w-4 shrink-0" /> <span>Sandbox Mode — Data shown is simulated. Connect your signNow account for live data.</span> </div> )}
 
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="space-y-1"> <div className="flex items-center gap-3"> <FileSignature className="h-8 w-8 text-primary" /> <h1 className="text-3xl font-bold text-foreground" data-testid="page-title"> Agreements &amp; Contracts
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="space-y-1"> <div className="flex items-center gap-3"> <FileSignature className="h-8 w-8 text-primary" /> <h1 className="text-2xl font-bold text-foreground" data-testid="page-title"> Agreements &amp; Contracts
  </h1> </div> <p className="text-muted-foreground" data-testid="page-subtitle">Send, track, and manage customer-facing document</p> </div> <Button onClick={() => setIsSendDialogOpen(true)} data-testid="button-send-for-signature"> <Send className="h-4 w-4" /> Send for Signature
  </Button> </div> <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <Card data-testid="stat-total"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Agreements</CardTitle> <FileSignature className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> {isLoading ? <Skeleton className="h-8 w-16" /> : (
  <div className="text-2xl font-bold" data-testid="stat-total-value">{totalCount}</div> )}

@@ -301,7 +301,7 @@ export default function OperationsCommandCenter() {
             { label: "Operations Command Center", href: "/operations" },
           ]}
         />
-        <h1 className="text-3xl font-semibold mt-2" data-testid="title-operations-center">
+        <h1 className="text-2xl font-semibold mt-2" data-testid="title-operations-center">
           Operations Command Center
         </h1>
         <p className="text-muted-foreground mt-1">

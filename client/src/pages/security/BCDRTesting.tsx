@@ -192,7 +192,7 @@ export default function BCDRTesting() {
 
  return (
  <div className="space-y-6"> {/* Header */}
- <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-semibold">BCDR Testing</h1> <p className="text-muted-foreground mt-1">Business Continuity & Disaster Recovery Testing</p> </div> <div className="flex gap-2"> <Dialog open={isVerifyBackupDialogOpen} onOpenChange={setIsVerifyBackupDialogOpen}> <DialogTrigger asChild><Button variant="outline"> <Database className="h-4 w-4 mr-2" /> Verify Backup
+ <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-semibold">BCDR Testing</h1> <p className="text-muted-foreground mt-1">Business Continuity & Disaster Recovery Testing</p> </div> <div className="flex gap-2"> <Dialog open={isVerifyBackupDialogOpen} onOpenChange={setIsVerifyBackupDialogOpen}> <DialogTrigger asChild><Button variant="outline"> <Database className="h-4 w-4 mr-2" /> Verify Backup
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Verify Backup</DialogTitle> <DialogDescription> Record backup verification and restore test results
  </DialogDescription> </DialogHeader> <form
  onSubmit={(e) => {

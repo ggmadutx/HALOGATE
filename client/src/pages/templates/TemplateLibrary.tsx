@@ -773,7 +773,7 @@ export default function TemplateLibrary() {
  }
 
  return (
- <div className="min-h-screen bg-background" data-testid="page-template-library"> <div className="max-w-7xl mx-auto p-6 space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-amber-500" /> Template Library
+ <div className="min-h-screen bg-background" data-testid="page-template-library"> <div className="max-w-7xl mx-auto space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Layers className="h-6 w-6 text-amber-500" /> Template Library
  </h1> <p className="text-muted-foreground mt-1">Manage policy templates, assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <DropdownMenu> <DropdownMenuTrigger asChild><Button variant="outline" disabled={isExporting} data-testid="button-export"> {isExporting ? (
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <Download className="h-4 w-4 mr-2" /> )}

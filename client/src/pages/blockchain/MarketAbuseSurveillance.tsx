@@ -607,7 +607,7 @@ export default function MarketAbuseSurveillance() {
  };
 
  return (
- <div className="space-y-6"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Market Abuse Surveillance</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Detection and investigation of market manipulation</p> </div> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> <StatCard
+ <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Market Abuse Surveillance</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Detection and investigation of market manipulation</p> </div> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"> <StatCard
  title="Active Alerts"
  value={stats.total}
  icon={AlertTriangle}

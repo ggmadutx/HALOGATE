@@ -462,7 +462,7 @@ export default function CustodyOutsourcing() {
  }
 
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Custody & Outsourcing Doctrine</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Framework-agnostic custody arrangements, outsourcing oversight</p> </div> <Tabs defaultValue="custody" className="space-y-4"> <TabsList data-testid="tabs-list"> <TabsTrigger value="custody" data-testid="tab-custody"> <Shield className="mr-2 h-4 w-4" /> Custody Registry
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Custody & Outsourcing Doctrine</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Framework-agnostic custody arrangements, outsourcing oversight</p> </div> <Tabs defaultValue="custody" className="space-y-4"> <TabsList data-testid="tabs-list"> <TabsTrigger value="custody" data-testid="tab-custody"> <Shield className="mr-2 h-4 w-4" /> Custody Registry
  </TabsTrigger> <TabsTrigger value="outsourcing" data-testid="tab-outsourcing"> <ClipboardList className="mr-2 h-4 w-4" /> Outsourcing Register
  </TabsTrigger> <TabsTrigger value="concentration" data-testid="tab-concentration"> <BarChart3 className="mr-2 h-4 w-4" /> Concentration Risk
  </TabsTrigger> </TabsList> {/* Tab 1: Custody Registry */}

@@ -576,7 +576,7 @@ export default function BlockchainConnections({ showHeader = true }: { showHeade
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-bold" data-testid="text-page-title"> Connect Your System
+ <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title"> Connect Your System
  </h1> <p className="text-muted-foreground mt-1">Integrate your blockchain infrastructure with Halogate</p> </div> {!showWizard && (
  <Button onClick={() => setShowWizard(true)} data-testid="button-new-connection"> <Plus className="h-4 w-4 mr-2" /> New Connection
  </Button> )}

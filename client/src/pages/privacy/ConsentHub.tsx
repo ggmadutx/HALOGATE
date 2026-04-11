@@ -17,7 +17,7 @@ export default function ConsentHub() {
  const [activeTab, handleTabChange] = useTabUrl("/consent-hub", "overview", VALID_TABS);
 
  return (
- <div className="space-y-6" data-testid="page-consent-hub"> <div data-testid="header-consent-hub"> <h1 className="text-3xl font-semibold" data-testid="title-consent-hub"> Consent Hub
+ <div className="space-y-6" data-testid="page-consent-hub"> <div data-testid="header-consent-hub"> <h1 className="text-2xl font-semibold" data-testid="title-consent-hub"> Consent Hub
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-consent-hub">Unified consent management, cookie compliance</p> </div> <Tabs value={activeTab} onValueChange={handleTabChange}> <TabsList data-testid="tabs-consent-hub"> <TabsTrigger value="overview" data-testid="tab-overview"> <BarChart3 className="h-4 w-4 mr-1" /> Overview
  </TabsTrigger> <TabsTrigger value="records" data-testid="tab-records"> <FileText className="h-4 w-4 mr-1" /> Consent Records
  </TabsTrigger> <TabsTrigger value="preferences" data-testid="tab-preferences"> <Users className="h-4 w-4 mr-1" /> Preferences

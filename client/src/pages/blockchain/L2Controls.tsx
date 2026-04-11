@@ -164,6 +164,6 @@ export function L2ControlsTab() {
 
 export default function L2Controls() {
  return (
- <div className="space-y-6"> <div data-testid="header-l2-controls"> <h1 className="text-3xl font-semibold flex items-center gap-2" data-testid="title-l2-controls"> <Blocks className="h-8 w-8 text-primary" /> Layer 2 Controls
+ <div className="space-y-6"> <div data-testid="header-l2-controls"> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="title-l2-controls"> <Blocks className="h-8 w-8 text-primary" /> Layer 2 Controls
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-l2-controls">Layer 2 network compliance monitoring</p> </div> <L2ControlsTab /> </div> );
 }

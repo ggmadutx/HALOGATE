@@ -280,7 +280,7 @@ export default function RequestDemo() {
  style={{
  background: 'radial-gradient(circle, hsl(var(--accent-glow) / 0.3) 0%, hsl(var(--surface-deep) / 0.5) 100%)',
  boxShadow: '0 0 30px hsl(var(--accent-glow) / 0.2)'}}
- > <CheckCircle2 className="h-10 w-10 text-primary" /> </div> <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-success-title"> Thank You for Your Interest!
+ > <CheckCircle2 className="h-10 w-10 text-primary" /> </div> <h1 className="text-2xl md:text-4xl font-bold mb-4" data-testid="text-success-title"> Thank You for Your Interest!
  </h1> <p className="text-lg text-muted-foreground mb-8" data-testid="text-success-message">We'll be in touch shortly to</p> </div> <Card className="text-left" data-testid="card-next-steps"> <CardHeader> <CardTitle className="text-xl">What to Expect Next</CardTitle> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-start gap-3"> <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 flex-shrink-0"> <span className="text-sm font-semibold text-primary">1</span> </div> <div> <p className="font-medium">Your situation</p> <p className="text-sm text-muted-foreground">Tell us where you are</p> </div> </div> <div className="flex items-start gap-3"> <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 flex-shrink-0"> <span className="text-sm font-semibold text-primary">2</span> </div> <div> <p className="font-medium">Quick gap assessment</p> <p className="text-sm text-muted-foreground">We'll look at what you have, what</p> </div> </div> <div className="flex items-start gap-3"> <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 flex-shrink-0"> <span className="text-sm font-semibold text-primary">3</span> </div> <div> <p className="font-medium">Honest next steps</p> <p className="text-sm text-muted-foreground">If we can help, here's how</p> </div> </div> </CardContent> </Card> <div className="mt-8 flex flex-wrap justify-center gap-4"> <Button asChild variant="outline" data-testid="button-back-home"><Link href="/"> <ArrowLeft className="mr-2 h-4 w-4" /> Back to Home
  </Link></Button> <Button asChild data-testid="button-view-pricing"><Link href="/pricing"> View Pricing
  </Link></Button> </div> </div> </div> );
@@ -293,7 +293,7 @@ export default function RequestDemo() {
  }
 
  const formContent = (
- <div className="py-12 px-4" data-testid="request-demo-page"> <div className="max-w-4xl mx-auto"> <div className="text-center mb-8"> <h1 className="text-3xl md:text-4xl font-bold mb-3" data-testid="text-page-title"> Let's see if we can help
+ <div className="py-12 px-4" data-testid="request-demo-page"> <div className="max-w-4xl mx-auto"> <div className="text-center mb-8"> <h1 className="text-2xl md:text-4xl font-bold mb-3" data-testid="text-page-title"> Let's see if we can help
  </h1> <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-page-subtitle">Quick call to understand your situation</p> </div> <div className="mb-8"> <div className="flex items-center justify-center gap-2 mb-4"> {steps.map((step, index) => {
  const Icon = step.icon;
  const isActive = currentStep === step.id;

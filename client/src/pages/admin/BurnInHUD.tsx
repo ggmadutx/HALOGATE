@@ -124,7 +124,7 @@ export default function BurnInHUD() {
               </Badge>
             )}
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Sovereign Command Console</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Sovereign Command Console</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">
             Autonomous administrative interface for the HALOGATE Sovereign Root. Monitoring real-time logic traces and adversarial boundary stability.
           </p>

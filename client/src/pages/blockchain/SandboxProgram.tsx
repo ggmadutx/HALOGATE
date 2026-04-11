@@ -208,7 +208,7 @@ export default function SandboxProgram() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-sandbox-program"> <div> <h1 className="text-3xl font-semibold" data-testid="title-sandbox-program"> Regulatory Sandbox Program
+ <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-sandbox-program"> <div> <h1 className="text-2xl font-semibold" data-testid="title-sandbox-program"> Regulatory Sandbox Program
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-sandbox-program">Manage regulatory sandbox applications</p> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-add-application"> <Plus className="h-4 w-4 mr-2" /> New Application
  </Button></DialogTrigger> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>Create Sandbox Application</DialogTitle> <DialogDescription> Start a new regulatory sandbox application
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormItem> <FormLabel>Regulator</FormLabel> <Select onValueChange={handleRegulatorChange}> <SelectTrigger data-testid="select-regulator"> <SelectValue placeholder="Select regulator" /> </SelectTrigger> <SelectContent> {REGULATORS.map((r) => (

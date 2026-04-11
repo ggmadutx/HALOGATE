@@ -557,7 +557,7 @@ export default function CryptoShredding() {
 
  return (
  <div className="space-y-6"> {/* Page Header */}
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-3xl font-semibold">Crypto-Shredding</h1> <p className="text-muted-foreground mt-1">Manage encryption keys linking identities to</p> </div> <Button onClick={() => setShowDemo(true)} className="gap-2" data-testid="button-try-demo"> <Play className="h-4 w-4" /> Try Live Demo
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold">Crypto-Shredding</h1> <p className="text-muted-foreground mt-1">Manage encryption keys linking identities to</p> </div> <Button onClick={() => setShowDemo(true)} className="gap-2" data-testid="button-try-demo"> <Play className="h-4 w-4" /> Try Live Demo
  </Button> </div> {/* Demo Dialog */}
  <CryptoShreddingDemo isOpen={showDemo} onClose={() => setShowDemo(false)} /> {/* Info Card */}
  <Card className="border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/20"> <CardHeader> <CardTitle className="flex items-center gap-2 text-blue-600 dark:text-blue-400"> <Shield className="h-5 w-5" /> How Crypto-Shredding Works

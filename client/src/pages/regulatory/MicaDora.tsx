@@ -392,7 +392,7 @@ export default function MicaDora() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">MiCA/DORA Compliance</h1> <p className="text-muted-foreground mt-1">Manage EU digital asset</p> </div> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList> <TabsTrigger value="obligations" data-testid="tab-obligations"> <FileText className="h-4 w-4 mr-2" /> Obligations
+ <div className="space-y-6"> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold">MiCA/DORA Compliance</h1> <p className="text-muted-foreground mt-1">Manage EU digital asset</p> </div> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList> <TabsTrigger value="obligations" data-testid="tab-obligations"> <FileText className="h-4 w-4 mr-2" /> Obligations
  </TabsTrigger> <TabsTrigger value="artifacts" data-testid="tab-artifacts"> <Shield className="h-4 w-4 mr-2" /> Artifacts
  </TabsTrigger> <TabsTrigger value="ict-controls" data-testid="tab-ict-controls"> <Server className="h-4 w-4 mr-2" /> ICT Controls
  </TabsTrigger> <TabsTrigger value="travel-rule" data-testid="tab-travel-rule"> <ArrowRightLeft className="h-4 w-4 mr-2" /> Travel Rule

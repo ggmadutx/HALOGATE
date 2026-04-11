@@ -3066,7 +3066,7 @@ export default function LifecycleOnboarding() {
  className="gap-1.5"
  data-testid="button-express-mode-toggle"
  > <Zap className="h-4 w-4" /> Switch to Express Mode
- </Button> </div> <h1 className="text-3xl font-semibold mb-2">Lifecycle Onboarding</h1> <p className="text-muted-foreground">Configure your organization's privacy compliance program</p> </div> {renderStepIndicator()}
+ </Button> </div> <h1 className="text-2xl font-semibold mb-2">Lifecycle Onboarding</h1> <p className="text-muted-foreground">Configure your organization's privacy compliance program</p> </div> {renderStepIndicator()}
 
  <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> {currentStepData && <currentStepData.icon className="w-5 h-5" />}
  Step {currentStep}: {currentStepData?.title}

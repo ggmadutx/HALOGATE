@@ -272,7 +272,7 @@ export default function DSARAutomationDemo() {
  message="This demo simulates DSAR processing. No real personal data is accessed." 
  className="mx-6 mt-4" 
  data-testid="banner-sample-demo" 
- /> <div className="p-6 max-w-7xl mx-auto"> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-to-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-3xl font-bold flex items-center gap-3" data-testid="page-title"> <Inbox className="h-8 w-8 text-primary" /> DSAR Automation
+ /> <div className="p-6 max-w-7xl mx-auto"> <div className="flex items-center justify-between mb-6"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" data-testid="button-back-to-demos" asChild aria-label="Go back"><Link href="/demos"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <div> <h1 className="text-2xl font-bold flex items-center gap-3" data-testid="page-title"> <Inbox className="h-8 w-8 text-primary" /> DSAR Automation
  </h1> <p className="text-muted-foreground mt-1">Automate Data Subject Access Requests with</p> </div> </div> <div className="flex items-center gap-2"> <Button variant="outline" onClick={resetDemo} data-testid="button-reset"> <RefreshCw className="mr-2 h-4 w-4" /> Reset Demo
  </Button> <Button data-testid="button-schedule-demo" asChild><Link href="/request-demo"> <Calendar className="mr-2 h-4 w-4" /> Schedule Demo
  </Link></Button> </div> </div> <div className="mb-8 overflow-x-auto"> <div className="flex items-center gap-2 min-w-max"> {steps.map((step, idx) => (

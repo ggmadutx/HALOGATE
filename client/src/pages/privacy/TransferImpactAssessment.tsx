@@ -671,7 +671,7 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> {showHeader && (
- <div> <h1 className="text-3xl font-bold" data-testid="text-page-title">Transfer Impact Assessments</h1> <p className="text-muted-foreground">Schrems II compliant assessments</p> </div> )}
+ <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Transfer Impact Assessments</h1> <p className="text-muted-foreground">Schrems II compliant assessments</p> </div> )}
  <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-new-tia"> <Plus className="h-4 w-4 mr-2" /> New TIA
  </Button> </div> <div className="grid gap-4 md:grid-cols-4"> <Card data-testid="card-stats-total"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total TIAs</CardTitle> <Globe className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-stats-total">{stats.total}</div> </CardContent> </Card> <Card data-testid="card-stats-pending"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Pending Review</CardTitle> <Clock className="h-4 w-4 text-amber-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-stats-pending">{stats.pendingReview}</div> </CardContent> </Card> <Card data-testid="card-stats-approved"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Approved</CardTitle> <CheckCircle className="h-4 w-4 text-green-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-stats-approved">{stats.approved}</div> </CardContent> </Card> <Card data-testid="card-stats-high-risk"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">High Risk</CardTitle> <AlertTriangle className="h-4 w-4 text-orange-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-stats-high-risk">{stats.highRisk}</div> </CardContent> </Card> </div> <Card> <CardHeader> <div className="flex items-center gap-4 flex-wrap"> <div className="relative flex-1 min-w-[200px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> <Input
  placeholder="Search TIAs..."
@@ -708,25 +708,11 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  </CardContent> </Card> <Dialog open={isCreateDialogOpen || !!editingTia} onOpenChange={(open) => !open && handleCloseDialog()}> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle data-testid="text-dialog-title"> {editingTia ? "Edit Transfer Impact Assessment" : "New Transfer Impact Assessment"}
  </DialogTitle> <DialogDescription> Complete the 6-step wizard following EDPB Recommendations for Schrems II compliance
  </DialogDescription> </DialogHeader> <div className="mb-6"> <div className="flex items-center justify-between mb-2"> {wizardSteps.map((step, index) => (
- <div
- key={step.id}
- className={`flex items-center ${index < wizardSteps.length - 1 ? "flex-1" : ""}`}
- > <div
- className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium ${
- currentStep === step.id
- ? "bg-primary text-primary-foreground"
- : currentStep > step.id
- ? "bg-green-500 text-white"
- : "bg-muted text-muted-foreground"
- }`}
- data-testid={`step-indicator-${step.id}`}
- > {currentStep > step.id ? <CheckCircle className="h-4 w-4" /> : step.id}
- </div> {index < wizardSteps.length - 1 && (
- <div
- className={`flex-1 h-0.5 mx-2 ${
- currentStep > step.id ? "bg-green-500" : "bg-muted"
- }`}
- /> )}
+ <div key={step.id} className={`flex items-center ${index < wizardSteps.length - 1 ? "flex-1" : ""}`}>
+ <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium ${currentStep === step.id ? "bg-primary text-primary-foreground" : currentStep > step.id ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`} data-testid={`step-indicator-${step.id}`}>
+ {currentStep > step.id ? <CheckCircle className="h-4 w-4" /> : step.id}
+ </div>
+ {index < wizardSteps.length - 1 && (<div className={`flex-1 h-0.5 mx-2 ${currentStep > step.id ? "bg-green-500" : "bg-muted"}`} />)}
  </div> ))}
  </div> <div className="text-center"> <p className="font-medium">{wizardSteps[currentStep - 1].title}</p> <p className="text-sm text-muted-foreground">{wizardSteps[currentStep - 1].description}</p> </div> </div> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6"> {renderStepContent()}
 
@@ -748,8 +734,18 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> )}
  <Send className="h-4 w-4 mr-2" /> {editingTia ? "Update TIA" : "Submit TIA"}
  </Button> )}
- </div> </form> </Form> </DialogContent> </Dialog> <Sheet open={!!viewingTia} onOpenChange={(open) => !open && setViewingTia(null)}> <SheetContent className="w-full sm:max-w-xl overflow-y-auto"> <SheetHeader> <SheetTitle data-testid="text-sheet-title">{viewingTia?.transferName}</SheetTitle> <SheetDescription> Transfer Impact Assessment Details
- </SheetDescription> </SheetHeader> {viewingTia && (
+ </div>
+ </form>
+ </Form>
+ </DialogContent>
+ </Dialog>
+ <Sheet open={!!viewingTia} onOpenChange={(open) => { if (!open) setViewingTia(null); }}>
+ <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+ <SheetHeader>
+ <SheetTitle data-testid="text-sheet-title">{viewingTia?.transferName}</SheetTitle>
+ <SheetDescription>Transfer Impact Assessment Details</SheetDescription>
+ </SheetHeader>
+ {viewingTia && (
  <div className="mt-6 space-y-6"> <div className="flex items-center gap-2"> <RiskBadge risk={viewingTia.overallRisk} /> <StatusBadge status={viewingTia.transferApproved ? "approved" : "pending_review"} /> </div> <div className="space-y-4"> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Description</h4> <p className="text-sm">{viewingTia.description}</p> </div> <Separator /> <div className="grid gap-4 grid-cols-2"> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Data Exporter</h4> <p className="text-sm font-medium">{viewingTia.dataExporter}</p> </div> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Data Importer</h4> <p className="text-sm font-medium">{viewingTia.dataImporter}</p> </div> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Destination Country</h4> <p className="text-sm font-medium">{viewingTia.importerCountry}</p> </div> <div> <h4 className="text-sm font-medium text-muted-foreground mb-1">Transfer Mechanism</h4> <p className="text-sm font-medium capitalize">{viewingTia.transferMechanism?.replace("_", " ")}</p> </div> </div> <Separator /> <div> <h4 className="text-sm font-medium text-muted-foreground mb-2">Data Types</h4> <div className="flex flex-wrap gap-1"> {viewingTia.dataTypes?.map((type) => (
  <Badge key={type} variant="secondary" className="text-xs"> {type}
  </Badge> ))}
@@ -771,12 +767,9 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  </div> <div className="text-sm text-muted-foreground"> Created: {format(new Date(viewingTia.createdAt), "PPP")}
  </div>
  </div> <div className="flex gap-2 pt-4"> <Button variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5" onClick={() => anchorMutation.mutate(viewingTia.id.toString())} disabled={anchorMutation.isPending} data-testid="button-anchor-tia"> {anchorMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Anchor TIA
- </Button> <Button variant="outline" className="flex-1" onClick={() => {
- setViewingTia(null);
- handleEdit(viewingTia);
- }} data-testid="button-edit-from-sheet"> <Edit className="h-4 w-4 mr-2" /> Edit
+ </Button> <Button variant="outline" className="flex-1" onClick={() => { setViewingTia(null); handleEdit(viewingTia); }} data-testid="button-edit-from-sheet"> <Edit className="h-4 w-4 mr-2" /> Edit
  </Button> <Button variant="outline" className="flex-1" onClick={() => setViewingTia(null)} data-testid="button-close-sheet"> Close
- </Button> </div> </div> )}
+ </Button> </div> </div> </div> )}
  </SheetContent> </Sheet> </div> );
 }
 

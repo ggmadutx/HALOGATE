@@ -175,13 +175,13 @@ export default function ThrottleDashboard() {
 
  if (statsLoading) {
  return (
- <div className="container mx-auto p-6 space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
+ <div className="container mx-auto space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-32" /> ))}
  </div> </div> );
  }
 
  return (
- <div className="container mx-auto p-6 space-y-6"> <div className="flex items-center justify-between"> <div> <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title">Auto-Throttle Dashboard</h1> <p className="text-muted-foreground">Rate limiting and backpressure management</p> </div> <div className="flex items-center gap-4"> <Button
+ <div className="container mx-auto space-y-6"> <div className="flex items-center justify-between"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-page-title">Auto-Throttle Dashboard</h1> <p className="text-muted-foreground">Rate limiting and backpressure management</p> </div> <div className="flex items-center gap-4"> <Button
  variant="outline"
  size="sm"
  onClick={() => refetchStats()}

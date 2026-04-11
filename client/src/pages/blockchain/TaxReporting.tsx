@@ -243,7 +243,7 @@ export default function TaxReporting() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-tax-reporting"> <div> <h1 className="text-3xl font-semibold" data-testid="title-tax-reporting"> Crypto Tax Reporting Engine
+ <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-tax-reporting"> <div> <h1 className="text-2xl font-semibold" data-testid="title-tax-reporting"> Crypto Tax Reporting Engine
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-tax-reporting">Generate CARF/DAC8 compliant tax reports</p> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-generate-report"> <Plus className="h-4 w-4 mr-2" /> Generate Report
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Generate Tax Report</DialogTitle> <DialogDescription> Create a new tax report for regulatory submission
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField

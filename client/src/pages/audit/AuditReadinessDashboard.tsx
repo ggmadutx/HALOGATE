@@ -195,7 +195,7 @@ export default function AuditReadinessDashboard({ showHeader = true }: { showHea
  </span> </div> )}
 
  {showHeader && (
- <div className="flex items-center justify-between flex-wrap gap-2"> <div> <h1 className="text-3xl font-bold tracking-tight">Audit Readiness Dashboard</h1> <p className="text-muted-foreground mt-1">view of your compliance readiness</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => navigate('/control-gap-analysis')}> <AlertTriangle className="w-4 h-4 mr-2" /> Gap Analysis
+ <div className="flex items-center justify-between flex-wrap gap-2"> <div> <h1 className="text-2xl font-bold tracking-tight">Audit Readiness Dashboard</h1> <p className="text-muted-foreground mt-1">view of your compliance readiness</p> </div> <div className="flex gap-2"> <Button variant="outline" onClick={() => navigate('/control-gap-analysis')}> <AlertTriangle className="w-4 h-4 mr-2" /> Gap Analysis
  </Button> <Button variant="outline" onClick={() => navigate('/audit-center')}> <ExternalLink className="w-4 h-4 mr-2" /> Audit Center
  </Button> <Button variant="outline" onClick={handleExportReport} data-testid="button-export-report"> <Download className="w-4 h-4 mr-2" /> Export Report
  </Button> </div> </div> )}

@@ -129,7 +129,7 @@ export default function LawEnforcement({ showHeader = true }: { showHeader?: boo
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold">Law Enforcement Portal</h1> <p className="text-muted-foreground mt-1">Formal channel for government data requests per</p> </div> <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-new-le-request"> <Plus className="h-4 w-4 mr-2" /> Log New Request
+ <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold">Law Enforcement Portal</h1> <p className="text-muted-foreground mt-1">Formal channel for government data requests per</p> </div> <Button onClick={() => setIsCreateDialogOpen(true)} data-testid="button-new-le-request"> <Plus className="h-4 w-4 mr-2" /> Log New Request
  </Button> </div> )}
 
  <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Log Law Enforcement Request</DialogTitle> <DialogDescription> Record formal data requests from government agencies

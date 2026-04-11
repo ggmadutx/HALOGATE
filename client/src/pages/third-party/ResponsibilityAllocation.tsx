@@ -350,7 +350,7 @@ export default function ResponsibilityAllocation() {
 
  if (selectedMatrixId) {
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => setSelectedMatrixId(null)} data-testid="button-back-matrices"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-matrix-title"> {selectedMatrixLoading ? <Skeleton className="h-8 w-64" /> : selectedMatrix?.title}
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => setSelectedMatrixId(null)} data-testid="button-back-matrices"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-2xl font-semibold" data-testid="text-matrix-title"> {selectedMatrixLoading ? <Skeleton className="h-8 w-64" /> : selectedMatrix?.title}
  </h1> <p className="text-muted-foreground mt-1" data-testid="text-matrix-description"> {selectedMatrix?.description || "No description"}
  </p> </div> <Button onClick={() => {
  entryForm.reset({
@@ -425,7 +425,7 @@ export default function ResponsibilityAllocation() {
  const respMapping = (selectedTemplate as any)?.responsibilityMapping;
 
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => { setSelectedTemplateId(null); setExpandedClauses(new Set()); }} data-testid="button-back-templates"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-3xl font-semibold" data-testid="text-template-name"> {selectedTemplateLoading ? <Skeleton className="h-8 w-64" /> : selectedTemplate?.templateName}
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex items-center gap-4 flex-wrap"> <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => { setSelectedTemplateId(null); setExpandedClauses(new Set()); }} data-testid="button-back-templates"> <ArrowLeft className="h-4 w-4" /> </Button> <div className="flex-1 min-w-0"> <h1 className="text-2xl font-semibold" data-testid="text-template-name"> {selectedTemplateLoading ? <Skeleton className="h-8 w-64" /> : selectedTemplate?.templateName}
  </h1> <p className="text-muted-foreground mt-1" data-testid="text-template-description"> {selectedTemplate?.description || "No description"}
  </p> </div> </div> {selectedTemplateLoading ? (
  <div className="space-y-4"> <Skeleton className="h-32 w-full" /> <Skeleton className="h-64 w-full" /> </div> ) : (
@@ -456,7 +456,7 @@ export default function ResponsibilityAllocation() {
  }
 
  return (
- <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-3xl font-semibold" data-testid="text-page-title">Responsibility Allocation</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">RACI matrices, contractual templates</p> </div> </div> <Tabs value={activeTab} onValueChange={setActiveTab} data-testid="tabs-responsibility"> <TabsList data-testid="tabs-list"> <TabsTrigger value="matrices" data-testid="tab-matrices"> <Grid3X3 className="h-4 w-4 mr-2" /> Responsibility Matrices
+ <div className="space-y-6"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Responsibility Allocation</h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">RACI matrices, contractual templates</p> </div> </div> <Tabs value={activeTab} onValueChange={setActiveTab} data-testid="tabs-responsibility"> <TabsList data-testid="tabs-list"> <TabsTrigger value="matrices" data-testid="tab-matrices"> <Grid3X3 className="h-4 w-4 mr-2" /> Responsibility Matrices
  </TabsTrigger> <TabsTrigger value="templates" data-testid="tab-templates"> <FileText className="h-4 w-4 mr-2" /> Contract Templates
  </TabsTrigger> </TabsList> <TabsContent value="matrices" className="space-y-4"> <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"> <div className="flex items-center gap-2 flex-wrap"> <div className="relative"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> <Input
  placeholder="Search matrices..."
