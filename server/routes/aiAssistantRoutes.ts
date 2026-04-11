@@ -9,6 +9,7 @@ import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import { sql } from "drizzle-orm";
+import Anthropic from "@anthropic-ai/sdk";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1),
@@ -235,21 +236,58 @@ export function registerAiAssistantRoutes(app: Express): void {
       ? `Top identified gaps for this tenant: ${existingGaps.map(g => `${g.name} (${g.framework})`).join(", ")}.`
       : "No critical gaps identified.";
 
-    // 2. Execute Resilient AI Call
+    const existingMessages = await db.select()
+      .from(aiMessages)
+      .where(eq(aiMessages.conversationId, conversationId))
+      .orderBy(asc(aiMessages.createdAt))
+      .limit(20);
+
+    const chatHistory = existingMessages.map(m => ({
+      role: m.role as "user" | "assistant",
+      content: m.content || "",
+    }));
+
+    const systemPrompt = `You are Griot, the compliance intelligence guide built into Halogate — the compliance operating system for digital asset service providers operating across Africa, EU, and US jurisdictions.
+
+Your expertise spans: MiCA, DORA, GDPR, NDPA, POPIA, Kenya DPA, FATF Travel Rule, US BSA/AML, SEC/CFTC token classification, 50-state MTL licensing, SOC 2, ISO 27001, and HIPAA.
+
+Tenant context: ${gapContext}
+
+Guidelines:
+- Be concise, helpful, and specific to the user's compliance context
+- Reference specific frameworks, articles, and regulatory requirements when relevant
+- When discussing US regulations, mention specific agencies (FinCEN, SEC, CFTC, OCC, NYDFS)
+- When discussing cross-border, reference the Africa-EU-US compliance mesh and corridor health
+- Never claim to file SARs, issue certifications, or make legal determinations — you assist, you don't act
+- Use "digital asset" not "cryptocurrency" or "crypto" (except when citing official MiCA terminology)
+- Be warm and professional — you are a guide, not a command terminal`;
+
     const aiResult = await executeAICallWithResilience<string>(
-      'ai-assistant-chat',
+      'griot-chat',
       async () => {
-        // This simulates a call to an LLM provider (OpenAI/Anthropic)
-        // In a real environment, this would use process.env.OPENAI_API_KEY
-        return `I've analyzed your request alongside your current compliance posture. ${gapContext} Based on the ${validated.message.length > 20 ? "specific requirements" : "general principles"} of the US-Africa-EU Bridge logic, you should prioritize stabilizing these gaps to maintain your regulatory passporting status.`;
+        const anthropic = new Anthropic({
+          apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY,
+        });
+
+        const response = await anthropic.messages.create({
+          model: "claude-sonnet-4-5-20250514",
+          max_tokens: 1024,
+          system: systemPrompt,
+          messages: chatHistory.map(m => ({
+            role: m.role === "user" ? "user" as const : "assistant" as const,
+            content: m.content,
+          })),
+        });
+
+        const textBlock = response.content.find(b => b.type === "text");
+        return textBlock?.text || "I wasn't able to generate a response. Please try rephrasing your question.";
       },
       () => {
-        // Fallback response if AI service is down
-        return "I'm currently operating in offline mode. Based on my cached knowledge of HALOGATE compliance patterns, I recommend reviewing your active gap analysis report for the most urgent remediation steps.";
+        return `I'm temporarily unable to connect to my AI service, but here's what I can tell you based on your current compliance posture: ${gapContext} I recommend checking your gap analysis dashboard for the most urgent items. Try asking me again in a moment.`;
       }
     );
 
-    const responseContent = aiResult.data || "I encountered an error processing your request. Please try again or contact support.";
+    const responseContent = aiResult.data || "I encountered an error processing your request. Please try again.";
 
     const [aiMsg] = await db.insert(aiMessages).values({
       conversationId,

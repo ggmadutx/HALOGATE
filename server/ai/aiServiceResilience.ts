@@ -81,6 +81,12 @@ const AI_SERVICE_CONFIGS: Record<string, AIServiceConfig> = {
     timeoutMs: 45000,
     enableFallback: true,
   },
+  'griot-chat': {
+    serviceName: 'Griot Chat Assistant',
+    breakerProfile: 'high-warmup',
+    timeoutMs: 30000,
+    enableFallback: true,
+  },
 };
 
 const DEFAULT_TIMEOUT_MS = 30000;
