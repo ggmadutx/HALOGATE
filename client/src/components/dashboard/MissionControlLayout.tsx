@@ -16,6 +16,7 @@ import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FeatureDiscoveryBar } from "@/components/navigation/FeatureDiscoveryBar";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
+import { GriotFAB } from "@/components/dashboard/GriotFAB";
 
 function SidebarFocusCollapser() {
   const { focusMode } = useFocusMode();
@@ -93,6 +94,7 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
       </div>
       <KeyboardShortcuts />
       <WorkflowContextPanel />
+      <GriotFAB />
     </SidebarProvider>
   );
 }

@@ -65,7 +65,7 @@ import {
 } from "@/components/ui/tooltip";
 import { PredictiveIntelBanner } from "@/components/dashboard/PredictiveIntelBanner";
 import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
-import { GriotMorningBrief } from "@/components/dashboard/GriotMorningBrief";
+import { GriotCommandStrip } from "@/components/dashboard/GriotCommandStrip";
 import { PredictiveInsightsWidget } from "@/components/dashboard/PredictiveInsightsWidget";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 
@@ -1133,30 +1133,27 @@ export default function Dashboard() {
         />
       )}
 
-      {/* ── Section: AI Intelligence ── */}
+      {/* ── Griot Intelligence Strip ── */}
       <div className="shimmer-entrance" style={{ animationDelay: "100ms" }}>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-          AI Intelligence
-        </p>
+        <GriotCommandStrip />
+      </div>
+
+      {/* ── Section: Action Items & Intelligence ── */}
+      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Intelligence &amp; Actions
+          </p>
+          <WorkflowModeActivator />
+        </div>
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <GriotMorningBrief />
+            <PredictiveInsightsWidget />
           </div>
           <div className="lg:col-span-2">
             <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
           </div>
         </div>
-      </div>
-
-      {/* ── Section: Predictive Intelligence ── */}
-      <div className="shimmer-entrance" style={{ animationDelay: "120ms" }}>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Predictive Intelligence
-          </p>
-          <WorkflowModeActivator />
-        </div>
-        <PredictiveInsightsWidget />
       </div>
 
       {/* ── Section: Key Metrics ── */}

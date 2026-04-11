@@ -9,7 +9,6 @@ import {
   ChevronUp,
   ChevronDown,
   Bot,
-  Zap,
   ClipboardList,
   BookOpen,
   Network,
@@ -35,6 +34,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarFooter,
+  SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { SecurityHeartbeat } from "@/components/navigation/SecurityHeartbeat";
@@ -50,7 +50,6 @@ import { cn } from "@/lib/utils";
 import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import type { OrgProfile } from "@shared/schema";
-import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -124,7 +123,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const { state } = useSidebar();
-  const [griotOpen, setGriotOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     "get-certified": true,
@@ -222,13 +220,12 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
               <SidebarMenu>
                 {quickAccessItems.map((item) => {
                   const Icon = item.icon;
-                  const active = item.href === "#griot" ? false : isActive(item.href);
-                  const isGriot = item.href === "#griot";
-
+                  const active = isActive(item.href);
                   return (
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton
-                        asChild={!isGriot}
+                        asChild
+                        tooltip={item.title}
                         className={cn(
                           "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
                           active
@@ -236,19 +233,11 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                             : "text-foreground/70 hover:text-foreground hover:bg-accent"
                         )}
                         data-testid={`nav-${item.id}`}
-                        onClick={isGriot ? () => setGriotOpen(true) : undefined}
                       >
-                        {isGriot ? (
-                          <span className="flex items-center gap-3 w-full cursor-pointer">
-                            <Icon className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{item.title}</span>
-                          </span>
-                        ) : (
-                          <Link href={item.href}>
-                            <Icon className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{item.title}</span>
-                          </Link>
-                        )}
+                        <Link href={item.href}>
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   );
@@ -337,6 +326,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                           <SidebarMenuItem key={item.id}>
                             <SidebarMenuButton
                               asChild
+                              tooltip={item.title}
                               className={cn(
                                 "h-auto px-3 py-1.5 gap-3 rounded-md text-sm transition-colors group/item",
                                 active
@@ -347,7 +337,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                             >
                               <Link href={item.href}>
                                 <Icon className="h-4 w-4 shrink-0" />
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
                                   <span className="truncate">{item.title}</span>
                                   {item.description && (
                                     <p className="text-[10px] text-muted-foreground truncate mt-0.5">{item.description}</p>
@@ -366,7 +356,8 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
           })}
         </SidebarContent>
 
-        <SecurityHeartbeat isCollapsed={state === "collapsed"} className="mx-3 mb-2" />
+        <SecurityHeartbeat isCollapsed={state === "collapsed"} className="mx-3 mb-2 group-data-[collapsible=icon]:mx-1" />
+        <SidebarRail />
         <SidebarFooter className="p-3 border-t border-border">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -398,8 +389,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
           </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
-
-      <GriotSideSheet open={griotOpen} onClose={() => setGriotOpen(false)} />
     </>
   );
 }
