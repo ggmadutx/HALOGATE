@@ -56,15 +56,12 @@ import {
 import { BridgePicker } from "@/components/bridge/BridgePicker";
 import { BRIDGE_CORRIDORS as BRIDGE_CORRIDORS_IMPORT } from "@/lib/crossBorderEngine";
 import { GriotOnboardingModal } from "@/components/dashboard/GriotOnboardingModal";
-import { IntegrityGapBanner } from "@/components/dashboard/IntegrityGapBanner";
 import { SovereignManifestWidget } from "@/components/dashboard/SovereignManifestWidget";
-import { AGENT_CAPABILITIES } from "@/components/analytics/AdminKillSwitch";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
@@ -352,10 +349,15 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
 
   if (items.length === 0) {
     return (
-      <GriotEmptyState 
-        module="dashboard" 
-        className="border-none shadow-none bg-transparent py-4"
-      />
+      <Card data-testid="card-action-items-empty">
+        <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 mb-3">
+            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+          </div>
+          <p className="text-sm font-medium">All clear</p>
+          <p className="text-xs text-muted-foreground mt-1">No action items right now</p>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -1086,11 +1088,8 @@ export default function Dashboard() {
     );
   }
 
-  const disabledModulesCount = AGENT_CAPABILITIES.filter(c => c.status !== "active").length;
-
   return (
     <div className="max-w-6xl mx-auto space-y-5" data-testid="page-dashboard">
-      <IntegrityGapBanner disabledModulesCount={disabledModulesCount} />
       <GuidedTour
         isActive={dashboardTour.isActive}
         currentStep={dashboardTour.currentStep}
