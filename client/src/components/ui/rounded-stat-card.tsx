@@ -28,37 +28,41 @@ export function RoundedStatCard({
   isLoading = false,
 }: RoundedStatCardProps) {
   const content = (
-    <Card 
+    <Card
       className={cn(
-        "overflow-visible h-full transition-shadow duration-200",
+        "overflow-visible transition-shadow duration-200",
         href && "hover-elevate cursor-pointer hover:shadow-md"
       )}
       data-testid={testId || `stat-${label.toLowerCase().replace(/\s+/g, "-")}`}
     >
-      <CardContent className="p-5 text-center h-full flex flex-col items-center justify-center">
+      <CardContent className="p-4">
         {isLoading ? (
-          <>
-            <Skeleton className="w-12 h-12 mx-auto mb-3 rounded-full" />
-            <Skeleton className="h-8 w-16 mx-auto mb-1" />
-            <Skeleton className="h-4 w-24 mx-auto" />
-          </>
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-10 h-10 rounded-full shrink-0" />
+            <div className="space-y-1.5 flex-1">
+              <Skeleton className="h-6 w-20" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+          </div>
         ) : (
-          <>
-            <div className={`w-12 h-12 mx-auto mb-3 rounded-full ${bgColor} flex items-center justify-center`}>
+          <div className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center shrink-0`}>
               {Icon ? (
-                <Icon className={`w-5 h-5 ${color}`} />
+                <Icon className={`w-4 h-4 ${color}`} />
               ) : (
-                <span className={`text-lg font-bold ${color}`}>
+                <span className={`text-sm font-bold ${color}`}>
                   {typeof value === "number" ? value : String(value).replace(/[^0-9]/g, "") || value}
                 </span>
               )}
             </div>
-            <div className={`text-2xl font-bold ${color}`}>{value}</div>
-            <div className="text-sm font-medium mt-1">{label}</div>
-            {subtitle && (
-              <div className="text-xs text-muted-foreground mt-0.5">{subtitle}</div>
-            )}
-          </>
+            <div className="min-w-0">
+              <div className={`text-xl font-bold leading-tight ${color}`}>{value}</div>
+              <div className="text-xs font-medium text-muted-foreground truncate">{label}</div>
+              {subtitle && (
+                <div className="text-[10px] text-muted-foreground mt-0.5 truncate">{subtitle}</div>
+              )}
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>

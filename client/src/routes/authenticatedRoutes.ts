@@ -223,9 +223,11 @@ export const authenticatedRoutes: RouteConfig[] = [
 
   // Operations & Intelligence Redirects
   { path: "/ops-center", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/center" },
-  { path: "/ai-assistant", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/halo" },
+  { path: "/ai-assistant", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/griot" },
+  { path: "/ops/halo", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/griot" },
   { path: "/ai-governance", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/ai-gov" },
   { path: "/regulatory-intelligence", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/intel" },
+  { path: "/griot", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/ops/griot" },
 
   // System & Enterprise Redirects
   { path: "/iam", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/system/iam" },

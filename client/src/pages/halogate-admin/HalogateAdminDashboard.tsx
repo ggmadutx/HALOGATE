@@ -503,17 +503,29 @@ export default function HalogateAdminDashboard() {
           </PremiumCardHeader>
           <PremiumCardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/10 text-center">
-                <p className="text-lg font-black text-emerald-400">{corridorStats.greenCorridors.length}</p>
-                <p className="text-[9px] uppercase font-bold text-emerald-400/70 tracking-widest">On Track</p>
+              <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/10">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+                  <p className="text-[9px] uppercase font-bold text-emerald-400/70 tracking-widest">On Track</p>
+                </div>
+                <p className="text-2xl font-black text-emerald-400">{corridorStats.greenCorridors.length}</p>
+                <p className="text-[10px] text-emerald-400/60 mt-0.5">corridors</p>
               </div>
-              <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/10 text-center">
-                <p className="text-lg font-black text-amber-400">{corridorStats.amberCorridors.length}</p>
-                <p className="text-[9px] uppercase font-bold text-amber-400/70 tracking-widest">Attention</p>
+              <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/10">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+                  <p className="text-[9px] uppercase font-bold text-amber-400/70 tracking-widest">Attention</p>
+                </div>
+                <p className="text-2xl font-black text-amber-400">{corridorStats.amberCorridors.length}</p>
+                <p className="text-[10px] text-amber-400/60 mt-0.5">corridors</p>
               </div>
-              <div className="p-3 rounded-xl bg-rose-500/5 border border-rose-500/10 text-center">
-                <p className="text-lg font-black text-rose-400">{corridorStats.redCorridors.length}</p>
-                <p className="text-[9px] uppercase font-bold text-rose-400/70 tracking-widest">Critical</p>
+              <div className="p-3 rounded-xl bg-rose-500/5 border border-rose-500/10">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="h-2 w-2 rounded-full bg-rose-400 shrink-0" />
+                  <p className="text-[9px] uppercase font-bold text-rose-400/70 tracking-widest">Critical</p>
+                </div>
+                <p className="text-2xl font-black text-rose-400">{corridorStats.redCorridors.length}</p>
+                <p className="text-[10px] text-rose-400/60 mt-0.5">corridors</p>
               </div>
             </div>
 

@@ -76,7 +76,7 @@ const intentGroups: IntentGroup[] = [
       { title: "Dashboard", url: "/halogate-admin", icon: LayoutDashboard },
       { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
       { title: "Compliance Insights", url: "/halogate-admin/compliance-insights", icon: Activity },
-      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Database },
+      { title: "Operations Center", url: "/halogate-admin/ops-center", icon: Network },
     ],
   },
   {
@@ -118,8 +118,8 @@ const intentGroups: IntentGroup[] = [
     ],
   },
   {
-    id: "customers-partners",
-    label: "Customers & Partners",
+    id: "customers",
+    label: "Customers",
     items: [
       { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
       { title: "Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
@@ -127,11 +127,26 @@ const intentGroups: IntentGroup[] = [
       { title: "Communications", url: "/halogate-admin/communications", icon: MessageSquare },
       { title: "Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle },
       { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
+    ],
+  },
+  {
+    id: "partners",
+    label: "Partners & Revenue",
+    items: [
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
       { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
       { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp },
       { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign },
       { title: "Billing", url: "/halogate-admin/billing", icon: DollarSign },
+    ],
+  },
+  {
+    id: "ai-griot",
+    label: "AI & Griot",
+    items: [
+      { title: "Griot Monitor", url: "/halogate-admin/ai-monitoring", icon: Bot },
+      { title: "AI Trust Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
+      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Database },
     ],
   },
   {
@@ -147,8 +162,6 @@ const intentGroups: IntentGroup[] = [
       { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Database },
       { title: "Auth Analytics", url: "/halogate-admin/auth-analytics", icon: Eye },
       { title: "Portal Analytics", url: "/halogate-admin/portal-analytics", icon: TrendingUp },
-      { title: "AI Monitoring", url: "/halogate-admin/ai-monitoring", icon: Bot },
-      { title: "AI Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
       { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: FileText },
       { title: "Throttle Dashboard", url: "/halogate-admin/throttle", icon: Activity },
       { title: "Settings", url: "/halogate-admin/settings", icon: Settings },

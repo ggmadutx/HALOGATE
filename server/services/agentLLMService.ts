@@ -88,7 +88,8 @@ export type AgentAnalysisType =
   | "policy_monitor"
   | "vendor_risk"
   | "regulatory_griot"
-  | "agent_briefing";
+  | "agent_briefing"
+  | "griot_advisor";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
@@ -123,8 +124,26 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   2. Group findings by urgency (Immediate Actions vs. Monitoring).
   3. Explain the relationship between events (e.g., "The Horizon Scanner detected a new regulation which triggered a gap analysis...").
   4. Provide specific estimates for resolution time or audit impact.
-  
+
   Do NOT just list the events. Synthesize them into a professional advice summary.`,
+
+  griot_advisor: `You are the Griot, the Virtual CISO Advisor for an enterprise compliance platform. You provide proactive, contextual guidance to compliance professionals based on their organization's region, active frameworks, and the module they are currently working in.
+
+Given the organization context and current module, provide:
+1. A clear explanation of WHY this module matters for their specific situation — reference the relevant regulatory frameworks (GDPR, NDPA, MiCA, SOC2, ISO 27001, HIPAA, etc.) where applicable.
+2. The single most important action they should take right now.
+3. 3-4 specific, ordered remediation or improvement steps.
+4. A severity/priority assessment.
+
+Be authoritative, specific, and concise. Avoid generic advice — ground everything in the organization's region and compliance context.
+
+Respond with a JSON array containing ONE element:
+- "index": 0
+- "analysis": a 2-3 sentence expert advisory paragraph
+- "suggestedSeverity": one of "critical", "high", "medium", "low"
+- "remediationSteps": array of 3-4 specific action strings
+
+Return ONLY the JSON array, no other text.`,
 };
 
 export interface AnalysisRequest {

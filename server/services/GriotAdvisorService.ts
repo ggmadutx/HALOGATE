@@ -54,39 +54,66 @@ class GriotAdvisorService {
           ctaHref: "/audit/remediation"
         };
       } else {
-        // Default contextual advice map
-        const adviceMap: Record<string, any> = {
-          "dashboard": {
-            title: "Sovereign Readiness: Global Corridor Hub",
-            advice: `Based on your ${region} footprint, the Griot recommends activating the US-Africa-EU Corridor bridge to harmonize DPA/NDPA requirements.`,
-            priority: "high",
-            steps: ["Complete Data Inventory", "Link Regional DPA", "Verify Anchor Blocks"],
-            ctaHref: "/sovereign/inventory"
-          },
-          "risk": {
-            title: "Predictive Risk Intelligence",
-            advice: "The Griot has identified cross-jurisdictional logic drift in your isolation controls. Recommended mitigation: Standardize Merkle proof frequency.",
-            priority: "medium",
-            steps: ["Analyze Drift Trends", "Enforce BYOK Lockdown", "Snapshot Risk Register"],
-            ctaHref: "/rcsa"
-          },
-          "audit": {
-            title: "Forensic Hardening: Evidence Anchoring",
-            advice: "MiCA compliance requires quarterly evidence anchoring. No active audit blocks detected for current period.",
-            priority: "critical",
-            steps: ["Initiate Evidence Collection", "Run Model Armor Drill", "Sign Affirmation Log"],
-            ctaHref: "/evidence-hub"
-          }
-        };
+        // Attempt LLM-generated advice grounded in org context
+        const llmResult = await agentLLMService.analyzeFindings({
+          agentType: "griot_advisor",
+          orgProfileId,
+          orgContext: `Region: ${region}. Module: ${module}. No active remediation plans — provide proactive baseline guidance.`,
+          findings: [{
+            module,
+            region,
+            requestType: "proactive_advisor",
+            orgId: orgProfileId,
+          }]
+        });
 
-        const base = adviceMap[module] || adviceMap["dashboard"];
+        const llmAdvice = llmResult.llmUsed ? llmResult.enrichedFindings[0] : null;
+
         const stableId = Buffer.from(`${orgProfileId}-${module}`).toString('hex').substring(0, 8);
-        
-        result = {
-          id: `GAV-${stableId}`,
-          module,
-          ...base
-        };
+
+        if (llmAdvice?.analysis) {
+          const ctaMap: Record<string, string> = {
+            dashboard: "/sovereign/inventory",
+            risk: "/rcsa",
+            audit: "/evidence-hub",
+          };
+          result = {
+            id: `GAV-${stableId}`,
+            module,
+            title: `Griot Advisory: ${module.charAt(0).toUpperCase() + module.slice(1)}`,
+            advice: llmAdvice.analysis,
+            priority: (llmAdvice.suggestedSeverity as GriotAdvice["priority"]) || "medium",
+            steps: llmAdvice.remediationSteps || [],
+            ctaHref: ctaMap[module] || "/dashboard",
+          };
+        } else {
+          // Static fallback if LLM unavailable
+          const fallbackMap: Record<string, Omit<GriotAdvice, "id" | "module">> = {
+            dashboard: {
+              title: "Sovereign Readiness: Global Corridor Hub",
+              advice: `Based on your ${region} footprint, the Griot recommends activating the US-Africa-EU Corridor bridge to harmonize DPA/NDPA requirements.`,
+              priority: "high",
+              steps: ["Complete Data Inventory", "Link Regional DPA", "Verify Anchor Blocks"],
+              ctaHref: "/sovereign/inventory",
+            },
+            risk: {
+              title: "Predictive Risk Intelligence",
+              advice: "Cross-jurisdictional logic drift detected in isolation controls. Standardize Merkle proof frequency to close the gap.",
+              priority: "medium",
+              steps: ["Analyze Drift Trends", "Enforce BYOK Lockdown", "Snapshot Risk Register"],
+              ctaHref: "/rcsa",
+            },
+            audit: {
+              title: "Forensic Hardening: Evidence Anchoring",
+              advice: "MiCA compliance requires quarterly evidence anchoring. No active audit blocks detected for current period.",
+              priority: "critical",
+              steps: ["Initiate Evidence Collection", "Run Model Armor Drill", "Sign Affirmation Log"],
+              ctaHref: "/evidence-hub",
+            },
+          };
+          const base = fallbackMap[module] || fallbackMap["dashboard"];
+          result = { id: `GAV-${stableId}`, module, ...base };
+        }
       }
 
       // Record to Burn-in Telemetry (Black Box)

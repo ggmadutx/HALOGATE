@@ -1,5 +1,9 @@
 import { Express, Request, Response } from "express";
 import * as billingService from "../services/billingService";
+import { StripeService } from "../services/stripe";
+import { db } from "../db";
+import { billingAccounts } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
@@ -476,6 +480,215 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     } catch (error: any) {
       logger.error("[Billing Admin] Error adding seat overages:", error);
       res.status(500).json({ error: error.message || "Failed to add seat overages" });
+    }
+  }));
+
+  // ADMIN: Update billing account settings (payment terms, billing cycle, status)
+  app.patch("/api/admin/billing/accounts/:id", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { paymentTerms, billingCycle, status } = req.body;
+      const updated = await billingService.updateBillingAccountAdmin(id, { paymentTerms, billingCycle, status });
+      res.json(updated);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error updating account:", error);
+      res.status(500).json({ error: error.message || "Failed to update billing account" });
+    }
+  }));
+
+  // ADMIN: Suspend a billing account
+  app.post("/api/admin/billing/accounts/:id/suspend", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const updated = await billingService.updateBillingAccountAdmin(id, { status: "suspended" });
+      res.json(updated);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error suspending account:", error);
+      res.status(500).json({ error: error.message || "Failed to suspend billing account" });
+    }
+  }));
+
+  // ADMIN: Activate a billing account
+  app.post("/api/admin/billing/accounts/:id/activate", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const updated = await billingService.updateBillingAccountAdmin(id, { status: "active" });
+      res.json(updated);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error activating account:", error);
+      res.status(500).json({ error: error.message || "Failed to activate billing account" });
+    }
+  }));
+
+  // ADMIN: Get aging report
+  app.get("/api/admin/billing/aging-report", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const report = await billingService.getAgingReport();
+      res.json(report);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error getting aging report:", error);
+      res.status(500).json({ error: error.message || "Failed to get aging report" });
+    }
+  }));
+
+  // ADMIN: Get monthly revenue analytics
+  app.get("/api/admin/billing/analytics/monthly-revenue", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const data = await billingService.getMonthlyRevenue();
+      res.json(data);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error getting monthly revenue:", error);
+      res.status(500).json({ error: error.message || "Failed to get monthly revenue" });
+    }
+  }));
+
+  // ADMIN: Get payment method breakdown
+  app.get("/api/admin/billing/analytics/payment-methods", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const data = await billingService.getPaymentMethodBreakdown();
+      res.json(data);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error getting payment methods:", error);
+      res.status(500).json({ error: error.message || "Failed to get payment method breakdown" });
+    }
+  }));
+
+  // ADMIN: Get dunning settings (returns defaults if not yet configured)
+  app.get("/api/admin/billing/dunning/settings", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    res.json({
+      enabled: false,
+      reminderDays: [7, 14, 30],
+      reminderSubject: "Invoice Payment Reminder — {{invoiceNumber}}",
+      reminderBody: "Dear {{orgName}},\n\nThis is a reminder that invoice {{invoiceNumber}} for {{amount}} is due on {{dueDate}}.\n\nPlease remit payment at your earliest convenience.\n\nThank you,\nHalogate Billing Team",
+    });
+  }));
+
+  // ADMIN: Save dunning settings
+  app.post("/api/admin/billing/dunning/configure", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    // Settings are accepted and acknowledged; persisted in a future migration
+    const { enabled, reminderDays, reminderSubject, reminderBody } = req.body;
+    logger.info(`[Billing Admin] Dunning settings updated: enabled=${enabled}, days=${reminderDays}`);
+    res.json({ success: true, enabled, reminderDays, reminderSubject, reminderBody });
+  }));
+
+  // ADMIN: Batch send invoices
+  app.post("/api/admin/billing/invoices/batch/send", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { invoiceIds } = req.body;
+      if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
+        return res.status(400).json({ error: "invoiceIds array required" });
+      }
+      const results = await billingService.batchSendInvoices(invoiceIds);
+      res.json({ results });
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error batch sending invoices:", error);
+      res.status(500).json({ error: error.message || "Failed to batch send invoices" });
+    }
+  }));
+
+  // ADMIN: Batch mark invoices as paid
+  app.post("/api/admin/billing/invoices/batch/mark-paid", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { invoiceIds } = req.body;
+      if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
+        return res.status(400).json({ error: "invoiceIds array required" });
+      }
+      const results = await billingService.batchMarkInvoicesPaid(invoiceIds);
+      res.json({ results });
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error batch marking invoices paid:", error);
+      res.status(500).json({ error: error.message || "Failed to batch mark invoices as paid" });
+    }
+  }));
+
+  // ADMIN: Batch export invoices as CSV
+  app.post("/api/admin/billing/invoices/batch/export", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { invoiceIds } = req.body;
+      if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
+        return res.status(400).json({ error: "invoiceIds array required" });
+      }
+      const csv = await billingService.exportInvoicesCSV(invoiceIds);
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", `attachment; filename="invoices-export-${new Date().toISOString().split("T")[0]}.csv"`);
+      res.send(csv);
+    } catch (error: any) {
+      logger.error("[Billing Admin] Error exporting invoices:", error);
+      res.status(500).json({ error: error.message || "Failed to export invoices" });
+    }
+  }));
+
+  // ── Stripe Billing Webhook ─────────────────────────────────────────────────
+  // Public endpoint — must be registered BEFORE body parsers that parse JSON,
+  // since Stripe requires the raw body for signature verification.
+  app.post("/api/billing/webhook", asyncHandler(async (req: Request, res: Response) => {
+    const sig = req.headers["stripe-signature"] as string;
+    try {
+      const event = await StripeService.constructWebhookEvent(
+        (req as any).rawBody as Buffer,
+        sig
+      );
+      await StripeService.handleWebhookEvent(event);
+      res.json({ received: true });
+    } catch (err: any) {
+      logger.error("[Billing Webhook] Error", { error: err.message });
+      res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+  }));
+
+  // Customer: Get Stripe Customer Portal URL (manage payment methods, view invoices)
+  app.post("/api/billing/portal", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (!user?.orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+      const [account] = await db
+        .select()
+        .from(billingAccounts)
+        .where(eq(billingAccounts.orgProfileId, user.orgProfileId))
+        .limit(1);
+
+      if (!account?.stripeCustomerId) {
+        return res.status(404).json({ error: "No Stripe customer found. Complete billing setup first." });
+      }
+
+      const baseUrl = process.env.APP_URL || "http://localhost:6060";
+      const portalUrl = await StripeService.createCustomerPortalSession(
+        account.stripeCustomerId,
+        `${baseUrl}/billing`
+      );
+
+      res.json({ url: portalUrl });
+    } catch (error: any) {
+      logger.error("[Billing] Error creating portal session:", error);
+      res.status(500).json({ error: error.message || "Failed to create billing portal session" });
+    }
+  }));
+
+  // Customer: Create ACH SetupIntent for bank account collection
+  app.post("/api/billing/setup-ach", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (!user?.orgProfileId) return res.status(400).json({ error: "No organization profile found" });
+
+      const [account] = await db
+        .select()
+        .from(billingAccounts)
+        .where(eq(billingAccounts.orgProfileId, user.orgProfileId))
+        .limit(1);
+
+      if (!account?.stripeCustomerId) {
+        return res.status(404).json({ error: "No Stripe customer found. Complete billing setup first." });
+      }
+
+      const { clientSecret, setupIntentId } = await StripeService.createAchSetupIntent(
+        account.stripeCustomerId
+      );
+
+      res.json({ clientSecret, setupIntentId });
+    } catch (error: any) {
+      logger.error("[Billing] Error creating ACH setup intent:", error);
+      res.status(500).json({ error: error.message || "Failed to create ACH setup intent" });
     }
   }));
 

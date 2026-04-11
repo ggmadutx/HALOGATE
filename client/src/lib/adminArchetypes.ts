@@ -169,7 +169,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You manage the client lifecycle from onboarding through ongoing engagement, monitor organizational health, handle escalations, and ensure customer satisfaction.",
     icon: HeartPulse,
     color: "text-emerald-600 dark:text-emerald-400",
-    sidebarGroups: ["command-center", "customers-partners", "platform"],
+    sidebarGroups: ["command-center", "customers", "platform"],
     primaryFeatures: [
       "/halogate-admin/organizations",
       "/halogate-admin/onboarding",
@@ -228,7 +228,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You manage the partner ecosystem, review applications, track commissions, oversee billing, and optimize demo-to-close conversion across the platform.",
     icon: DollarSign,
     color: "text-amber-600 dark:text-amber-400",
-    sidebarGroups: ["command-center", "customers-partners"],
+    sidebarGroups: ["command-center", "customers", "partners"],
     primaryFeatures: [
       "/halogate-admin/partners",
       "/halogate-admin/partner-applications",

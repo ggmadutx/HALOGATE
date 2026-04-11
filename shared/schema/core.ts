@@ -112,15 +112,20 @@ export const onboardingModeEnum = pgEnum("onboarding_mode", [
 
 
 export const subscriptionTierEnum = pgEnum("subscription_tier", [
-  // 2-Track Enterprise Pricing (Finalized Jan 2026)
-  // Track 1: US Enterprise & Cross-Border
-  "essentials_us",   // $20k/yr - SOC 2/HIPAA/ISO/CCPA Readiness (Autonomous AI)
-  "business_global", // $125k/yr - Full Global GRC Engine (DPO-on-Demand)
+  // 3-Track Corridor Pricing (Updated 2026)
+  // Track 1: Traditional Compliance
+  "essentials_us",            // $20k/yr - SOC 2/HIPAA/ISO/CCPA Readiness (Autonomous AI)
+  "business_global",          // $125k/yr - Full Global GRC Engine (DPO-on-Demand)
 
-  // Track 2: Web3 Protocols, Exchanges & Sovereigns
-  "protocol_web3",   // $75k/yr - DeFi/Protocol/DAO Governance
-  "exchange_web3",   // $150k/yr - VASP/MiCA/DORA Regulatory Insurance
-  "global_sov",      // $350k/yr - Institutional Sovereign (CBDC/National GRC)
+  // Track 2: US Digital Asset — The US Node of the Corridor Mesh
+  "corridor_us_starter",      // $49k/yr - US Digital Asset Starter (FinCEN/SEC/NYDFS)
+  "corridor_us_pro",          // $108k/yr - Full US Compliance Stack
+  "corridor_us_enterprise",   // $216k/yr - US Enterprise + Africa–EU Corridor Activation
+
+  // Track 3: Cross-Border Digital Asset
+  "protocol_web3",            // $75k/yr - DeFi/Protocol/DAO Governance
+  "exchange_web3",            // $150k/yr - VASP/MiCA/DORA Regulatory Insurance
+  "global_sov",               // $350k/yr - Institutional Sovereign (CBDC/National GRC)
 ]);
 
 // Tier-based seat limits and role availability configuration
@@ -128,7 +133,7 @@ export const subscriptionTierEnum = pgEnum("subscription_tier", [
 
 // Tier-based seat limits and role availability configuration
 // This drives upgrade pressure as teams grow
-export type SubscriptionTier = "essentials_us" | "business_global" | "protocol_web3" | "exchange_web3" | "global_sov";
+export type SubscriptionTier = "essentials_us" | "business_global" | "corridor_us_starter" | "corridor_us_pro" | "corridor_us_enterprise" | "protocol_web3" | "exchange_web3" | "global_sov";
 export type UserRole = "admin" | "compliance_officer" | "auditor" | "viewer" | "dpo" | "privacy_manager" | "privacy_analyst" | "security_architect" | "data_steward" | "executive_sponsor";
 
 
@@ -161,6 +166,33 @@ export const TIER_SEAT_CONFIG: Record<SubscriptionTier, TierSeatConfig> = {
     specialistSeats: 5,
     datastewardSeats: 10,
     description: "Global GRC Engine - All Privacy/Security Frameworks",
+  },
+  corridor_us_starter: {
+    tier: "corridor_us_starter",
+    monthlyPrice: 4083,
+    totalSeats: 15,
+    availableRoles: ["admin", "compliance_officer", "viewer"],
+    specialistSeats: 1,
+    datastewardSeats: 2,
+    description: "US Digital Asset Starter — FinCEN BSA AML, SEC/CFTC, NYDFS BitLicense",
+  },
+  corridor_us_pro: {
+    tier: "corridor_us_pro",
+    monthlyPrice: 9000,
+    totalSeats: 50,
+    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "security_architect"],
+    specialistSeats: 3,
+    datastewardSeats: 5,
+    description: "US Professional — Full US Compliance Stack, Cross-Border Gap Visibility",
+  },
+  corridor_us_enterprise: {
+    tier: "corridor_us_enterprise",
+    monthlyPrice: 18000,
+    totalSeats: 999,
+    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
+    specialistSeats: 10,
+    datastewardSeats: 20,
+    description: "US Enterprise — US Stack + Africa–EU Corridor Expansion Activated",
   },
   protocol_web3: {
     tier: "protocol_web3",
@@ -206,7 +238,7 @@ export interface ConnectorTierConfig {
 // Tier order for comparison (higher index = higher tier)
 
 // Tier order for comparison (higher index = higher tier)
-const TIER_ORDER: SubscriptionTier[] = ["essentials_us", "protocol_web3", "business_global", "exchange_web3", "global_sov"];
+const TIER_ORDER: SubscriptionTier[] = ["essentials_us", "corridor_us_starter", "protocol_web3", "corridor_us_pro", "business_global", "corridor_us_enterprise", "exchange_web3", "global_sov"];
 
 
 export const CONNECTOR_TIER_CONFIG: Record<string, ConnectorTierConfig> = {
@@ -215,13 +247,13 @@ export const CONNECTOR_TIER_CONFIG: Record<string, ConnectorTierConfig> = {
   microsoft_teams: { connectorId: "microsoft_teams", minimumTier: "essentials_us", category: "communication" },
   zoom: { connectorId: "zoom", minimumTier: "essentials_us", category: "communication" },
 
-  // Protocol/Starter tier: Identity connectors
-  okta: { connectorId: "okta", minimumTier: "protocol_web3", category: "identity" },
-  azure_ad: { connectorId: "azure_ad", minimumTier: "protocol_web3", category: "identity" },
-  auth0: { connectorId: "auth0", minimumTier: "protocol_web3", category: "identity" },
-  onelogin: { connectorId: "onelogin", minimumTier: "protocol_web3", category: "identity" },
-  ping_identity: { connectorId: "ping_identity", minimumTier: "protocol_web3", category: "identity" },
-  jumpcloud: { connectorId: "jumpcloud", minimumTier: "protocol_web3", category: "identity" },
+  // Essentials tier: Identity connectors (ungated — every compliance-conscious org needs SSO)
+  okta: { connectorId: "okta", minimumTier: "essentials_us", category: "identity" },
+  azure_ad: { connectorId: "azure_ad", minimumTier: "essentials_us", category: "identity" },
+  auth0: { connectorId: "auth0", minimumTier: "essentials_us", category: "identity" },
+  onelogin: { connectorId: "onelogin", minimumTier: "essentials_us", category: "identity" },
+  ping_identity: { connectorId: "ping_identity", minimumTier: "essentials_us", category: "identity" },
+  jumpcloud: { connectorId: "jumpcloud", minimumTier: "essentials_us", category: "identity" },
 
   // Professional tier: Cloud, HR, Dev tools
   aws: { connectorId: "aws", minimumTier: "business_global", category: "cloud" },

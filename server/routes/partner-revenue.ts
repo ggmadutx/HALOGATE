@@ -68,15 +68,16 @@ router.get("/status", isAuthenticated, asyncHandler(async (req, res) => {
 
 /**
  * POST /api/partner/revenue/webhook
- * Public endpoint for Stripe Webhooks
+ * Stripe Connect webhook endpoint (partner account events)
  */
 router.post("/webhook", asyncHandler(async (req, res) => {
   const sig = req.headers["stripe-signature"] as string;
-
   try {
-    await StripeService.handleWebhook(req.rawBody as Buffer, sig);
+    const event = await StripeService.constructWebhookEvent(req.rawBody as Buffer, sig);
+    await StripeService.handleWebhookEvent(event);
     res.json({ received: true });
   } catch (err: any) {
+    logger.error("[PartnerRevenue] Webhook error", { error: err.message });
     res.status(400).send(`Webhook Error: ${err.message}`);
   }
 }));

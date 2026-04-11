@@ -499,6 +499,69 @@ const usDigitalAssetTiers: PricingTier[] = [
   },
 ];
 
+const usDigitalAssetComparisonFeatures = [
+  {
+    category: "US Compliance Frameworks",
+    features: [
+      { name: "SOC 2 Type II Readiness", starter: true, professional: true, enterprise: true },
+      { name: "ISO 27001", starter: false, professional: true, enterprise: true },
+      { name: "HIPAA", starter: false, professional: true, enterprise: true },
+      { name: "FinCEN BSA/AML Program", starter: true, professional: true, enterprise: true },
+      { name: "50-State MTL Tracker", starter: true, professional: true, enterprise: true },
+      { name: "NYDFS BitLicense Pathway", starter: true, professional: true, enterprise: true },
+      { name: "SEC/CFTC Token Classification (Howey)", starter: true, professional: true, enterprise: true },
+      { name: "GENIUS Act Stablecoin Pathway", starter: false, professional: true, enterprise: true },
+      { name: "OCC Fintech Charter Readiness", starter: false, professional: true, enterprise: true },
+      { name: "IRS 1099-DA / CARF Reporting", starter: true, professional: true, enterprise: true },
+    ]
+  },
+  {
+    category: "Privacy & DSAR",
+    features: [
+      { name: "DSAR Workflow", starter: "Basic", professional: "Full", enterprise: "Full" },
+      { name: "Multi-Jurisdiction SLA Tracking", starter: false, professional: true, enterprise: true },
+      { name: "OFAC Sanctions Screening", starter: true, professional: true, enterprise: true },
+      { name: "Automated Notifications & Redaction", starter: false, professional: true, enterprise: true },
+    ]
+  },
+  {
+    category: "Cross-Border Step-Down",
+    features: [
+      { name: "Cross-Border Gap Analysis (EU/Africa)", starter: false, professional: "Visibility", enterprise: "Full Activation" },
+      { name: "MiCA CASP Preparation Module", starter: false, professional: false, enterprise: true },
+      { name: "Africa Corridor Mapping (FSCA, POPIA, NDPA)", starter: false, professional: false, enterprise: true },
+      { name: "Multi-Entity / Subsidiary Governance", starter: false, professional: false, enterprise: true },
+      { name: "Zero-Knowledge Compliance Proofs", starter: false, professional: false, enterprise: true },
+    ]
+  },
+  {
+    category: "Blockchain & Evidence",
+    features: [
+      { name: "Blockchain-Anchored Audit Trail", starter: true, professional: true, enterprise: true },
+      { name: "Automated Evidence Collection", starter: false, professional: true, enterprise: true },
+      { name: "Predictive Analytics (control failure forecasting)", starter: false, professional: false, enterprise: true },
+    ]
+  },
+  {
+    category: "Vendor Risk",
+    features: [
+      { name: "Vendor Assessments", starter: "10/yr", professional: "50/yr", enterprise: "Unlimited" },
+      { name: "DPA Management", starter: false, professional: true, enterprise: true },
+      { name: "Continuous Vendor Monitoring", starter: false, professional: true, enterprise: true },
+    ]
+  },
+  {
+    category: "Platform & Support",
+    features: [
+      { name: "Users", starter: "Up to 15", professional: "Up to 50", enterprise: "Unlimited" },
+      { name: "Griot AI Queries / Month", starter: "750", professional: "5,000", enterprise: "Unlimited" },
+      { name: "Integrations", starter: "10", professional: "30", enterprise: "Unlimited" },
+      { name: "Onboarding", starter: "3 setup calls", professional: "Named account manager", enterprise: "6-week white-glove" },
+      { name: "Support SLA", starter: "2 business days", professional: "Same-day", enterprise: "After-hours critical line" },
+    ]
+  },
+];
+
 const comparisonFeatures = [
   {
     category: "Core Compliance",
@@ -564,7 +627,7 @@ const faqData = [
   },
   {
     question: "Why are there three pricing tracks?",
-    answer: "The Traditional track serves fintechs, healthcare, and global enterprises needing GDPR, SOC 2, ISO 27001, or HIPAA. The US Digital Asset track is purpose-built for US-based digital asset companies — SEC/CFTC, FinCEN BSA AML, NYDFS BitLicense, IRS 1099-DA, OFAC, and SOC 2/ISO/HIPAA certifications in one package. The Cross-Border track adds MiCA CASP, DORA, Travel Rule, and Chain Evidence Mesh for companies operating across the Africa–EU–US corridor."
+    answer: "Each track represents a node in the corridor. The Traditional track is for fintechs, healthcare, and global enterprises building their GRC foundation (SOC 2, GDPR, HIPAA, ISO 27001). The US Digital Asset track is the US node — purpose-built for companies under SEC/CFTC, FinCEN BSA AML, NYDFS, IRS 1099-DA, and OFAC jurisdiction, with certification built in. The Cross-Border track is the full corridor — MiCA CASP, DORA, Travel Rule, NDPA, POPIA, FSCA, and Chain Evidence Mesh for organizations spanning Africa, the EU, and the US. You can start at any node and expand."
   },
   {
     question: "Can I start with US Digital Asset and expand cross-border later?",
@@ -573,6 +636,10 @@ const faqData = [
   {
     question: "Why doesn't Halogate show monthly pricing?",
     answer: "Enterprise compliance platforms work on annual contracts. This allows us to provide dedicated onboarding, committed SLAs, and strategic partnership rather than transactional service. Annual commitments also ensure continuity for audit cycles and regulatory deadlines."
+  },
+  {
+    question: "What is the step-down model and how does corridor expansion work?",
+    answer: "Halogate is built top-down. The platform's global framework handles the most complex multi-jurisdictional requirements — you step down to the specifics your business needs today. A US digital asset startup begins on the US track (SEC, FinCEN, NYDFS, certifications). When ready to enter the EU or Africa, US Enterprise activates MiCA CASP, NDPA, POPIA, and FSCA frameworks automatically. Your existing controls, evidence library, and audit trail carry forward. There is no migration, no rebuilding — the US node and the corridor node share the same foundation."
   },
   {
     question: "Can I get a trial or proof of concept?",
@@ -687,7 +754,7 @@ export default function Pricing() {
 
   useEffect(() => {
     applySEO({
-      title: "Pricing | HaloGate — Enterprise Compliance Plans",
+      title: "Pricing | Halogate — US–Africa–EU Corridor Compliance",
       description: "Transparent pricing for cross-border compliance. From startup to sovereign, get audit-ready with private dedicated instances and cryptographic proof.",
       path: "/pricing",
     });
@@ -704,12 +771,12 @@ export default function Pricing() {
       <main className="max-w-7xl mx-auto px-4 py-12">
         {/* Hero */}
         <div className="text-center mb-12">
-          <Badge variant="outline" className="mb-4">Simple Pricing</Badge>
+          <Badge variant="outline" className="mb-4">Three Tracks. One Corridor.</Badge>
           <h1 className="text-4xl font-bold mb-4">
-            Enterprise Compliance, At Any Scale.
+            Built for the US–Africa–EU Corridor.
           </h1>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            From emerging startups to sovereign nations. Transparent pricing for a unified compliance platform.
+            Start domestic. Expand cross-border when you're ready. Every tier is a stepping stone — your controls, evidence, and policies carry forward automatically.
           </p>
         </div>
 
@@ -751,19 +818,26 @@ export default function Pricing() {
           {activeTrack === "traditional" && (
             <div className="max-w-2xl mx-auto">
               <h2 className="text-2xl font-semibold mb-2">Compliance Core</h2>
-              <p className="text-muted-foreground">For fintechs, healthcare, and global enterprises needing SOC 2, GDPR, HIPAA, or ISO 27001</p>
+              <p className="text-muted-foreground">For fintechs, healthcare, and global enterprises needing SOC 2, GDPR, HIPAA, or ISO 27001. The foundation before corridor expansion.</p>
             </div>
           )}
           {activeTrack === "us-digital-asset" && (
             <div className="max-w-2xl mx-auto">
-              <h2 className="text-2xl font-semibold mb-2">US Digital Asset</h2>
-              <p className="text-muted-foreground">Built for US-based digital asset companies — SEC, FinCEN, NYDFS, IRS 1099-DA, OFAC, and SOC 2/ISO/HIPAA certifications</p>
+              <h2 className="text-2xl font-semibold mb-2">US Digital Asset — The US Node</h2>
+              <p className="text-muted-foreground">The US terminus of the corridor mesh. Get your SEC, FinCEN, NYDFS, and certification stack in order — then activate EU and Africa expansion without rebuilding.</p>
+              <div className="flex items-center justify-center gap-2 mt-4 text-sm font-medium text-muted-foreground">
+                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">US Starter</span>
+                <ArrowRight className="h-4 w-4" />
+                <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">US Professional</span>
+                <ArrowRight className="h-4 w-4" />
+                <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">US Enterprise → Corridor Activated</span>
+              </div>
             </div>
           )}
           {activeTrack === "blockchain" && (
             <div className="max-w-2xl mx-auto">
-              <h2 className="text-2xl font-semibold mb-2">Cross-Border Digital Asset</h2>
-              <p className="text-muted-foreground">For exchanges, DeFi protocols, and institutional custodians operating across the Africa–EU–US corridor</p>
+              <h2 className="text-2xl font-semibold mb-2">Cross-Border Corridor</h2>
+              <p className="text-muted-foreground">For organizations operating across the Africa–EU–US corridor — MiCA, Travel Rule, NDPA, POPIA, and Chain Evidence Mesh in a single platform. Step down from sovereign to protocol as your footprint requires.</p>
             </div>
           )}
         </div>
@@ -788,88 +862,142 @@ export default function Pricing() {
           ))}
         </div>
 
-        {/* Feature Comparison — traditional & cross-border tracks only */}
-        {activeTrack !== "us-digital-asset" && <section className="mb-16">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold mb-2">Feature Comparison</h2>
-            <p className="text-muted-foreground">Detailed breakdown across our operational tiers</p>
-          </div>
-          <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[200px]">Feature</TableHead>
-                    <TableHead className="text-center">Professional</TableHead>
-                    <TableHead className="text-center">Business</TableHead>
-                    <TableHead className="text-center">Enterprise</TableHead>
-                    <TableHead className="text-center bg-primary/5">Sovereign</TableHead>
-                    <TableHead className="text-center border-l">Protocol</TableHead>
-                    <TableHead className="text-center">Exchange</TableHead>
-                    <TableHead className="text-center">Global</TableHead>
-                    <TableHead className="text-center bg-primary/5">Sovereign BC</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {comparisonFeatures.map((category) => (
-                    <Fragment key={category.category}>
-                      <TableRow className="bg-muted/50">
-                        <TableCell colSpan={9} className="font-semibold">
-                          {category.category}
-                        </TableCell>
-                      </TableRow>
-                      {category.features.map((feature: any) => (
-                        <TableRow key={feature.name}>
-                          <TableCell className="font-medium">{feature.name}</TableCell>
-                          <TableCell className="text-center">
-                            {typeof feature.professional === "boolean" ? (
-                              feature.professional ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.professional}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {typeof feature.business === "boolean" ? (
-                              feature.business ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.business}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {typeof feature.enterprise === "boolean" ? (
-                              feature.enterprise ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.enterprise}
-                          </TableCell>
-                          <TableCell className="text-center bg-primary/5">
-                            {typeof feature.sovereign === "boolean" ? (
-                              feature.sovereign ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.sovereign}
-                          </TableCell>
-                          <TableCell className="text-center border-l">
-                            {typeof feature.protocol === "boolean" ? (
-                              feature.protocol ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.protocol}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {typeof feature.exchange === "boolean" ? (
-                              feature.exchange ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.exchange}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {typeof feature.global === "boolean" ? (
-                              feature.global ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.global}
-                          </TableCell>
-                          <TableCell className="text-center bg-primary/5">
-                            {typeof feature.sovereign_blockchain === "boolean" ? (
-                              feature.sovereign_blockchain ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
-                            ) : feature.sovereign_blockchain}
+        {/* Feature Comparison */}
+        {activeTrack === "us-digital-asset" ? (
+          <section className="mb-16">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">US Digital Asset — Feature Comparison</h2>
+              <p className="text-muted-foreground">Detailed breakdown across the US compliance track tiers</p>
+            </div>
+            <Card className="overflow-hidden">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[260px]">Feature</TableHead>
+                      <TableHead className="text-center">US Starter<br /><span className="text-xs font-normal text-muted-foreground">$49k/yr</span></TableHead>
+                      <TableHead className="text-center bg-primary/5">US Professional<br /><span className="text-xs font-normal text-muted-foreground">$108k/yr</span></TableHead>
+                      <TableHead className="text-center">US Enterprise<br /><span className="text-xs font-normal text-muted-foreground">$216k+/yr</span></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {usDigitalAssetComparisonFeatures.map((category) => (
+                      <Fragment key={category.category}>
+                        <TableRow className="bg-muted/50">
+                          <TableCell colSpan={4} className="font-semibold">
+                            {category.category}
                           </TableCell>
                         </TableRow>
-                      ))}
-                    </Fragment>
-                  ))}
-                </TableBody>
-              </Table>
+                        {category.features.map((feature: any) => (
+                          <TableRow key={feature.name}>
+                            <TableCell className="font-medium">{feature.name}</TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.starter === "boolean" ? (
+                                feature.starter ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.starter}
+                            </TableCell>
+                            <TableCell className="text-center bg-primary/5">
+                              {typeof feature.professional === "boolean" ? (
+                                feature.professional ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.professional}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.enterprise === "boolean" ? (
+                                feature.enterprise ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.enterprise}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </Fragment>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </Card>
+          </section>
+        ) : (
+          <section className="mb-16">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold mb-2">Feature Comparison</h2>
+              <p className="text-muted-foreground">Detailed breakdown across our operational tiers</p>
             </div>
-          </Card>
-        </section>}
+            <Card className="overflow-hidden">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[200px]">Feature</TableHead>
+                      <TableHead className="text-center">Professional</TableHead>
+                      <TableHead className="text-center">Business</TableHead>
+                      <TableHead className="text-center">Enterprise</TableHead>
+                      <TableHead className="text-center bg-primary/5">Sovereign</TableHead>
+                      <TableHead className="text-center border-l">Protocol</TableHead>
+                      <TableHead className="text-center">Exchange</TableHead>
+                      <TableHead className="text-center">Global</TableHead>
+                      <TableHead className="text-center bg-primary/5">Sovereign BC</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {comparisonFeatures.map((category) => (
+                      <Fragment key={category.category}>
+                        <TableRow className="bg-muted/50">
+                          <TableCell colSpan={9} className="font-semibold">
+                            {category.category}
+                          </TableCell>
+                        </TableRow>
+                        {category.features.map((feature: any) => (
+                          <TableRow key={feature.name}>
+                            <TableCell className="font-medium">{feature.name}</TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.professional === "boolean" ? (
+                                feature.professional ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.professional}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.business === "boolean" ? (
+                                feature.business ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.business}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.enterprise === "boolean" ? (
+                                feature.enterprise ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.enterprise}
+                            </TableCell>
+                            <TableCell className="text-center bg-primary/5">
+                              {typeof feature.sovereign === "boolean" ? (
+                                feature.sovereign ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.sovereign}
+                            </TableCell>
+                            <TableCell className="text-center border-l">
+                              {typeof feature.protocol === "boolean" ? (
+                                feature.protocol ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.protocol}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.exchange === "boolean" ? (
+                                feature.exchange ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.exchange}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {typeof feature.global === "boolean" ? (
+                                feature.global ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.global}
+                            </TableCell>
+                            <TableCell className="text-center bg-primary/5">
+                              {typeof feature.sovereign_blockchain === "boolean" ? (
+                                feature.sovereign_blockchain ? <Check className="h-4 w-4 text-primary mx-auto" /> : <X className="h-4 w-4 text-muted-foreground mx-auto" />
+                              ) : feature.sovereign_blockchain}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </Fragment>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </Card>
+          </section>
+        )}
 
         {/* FAQ */}
         <section className="mb-16">

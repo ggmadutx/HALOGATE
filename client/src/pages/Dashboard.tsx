@@ -259,7 +259,7 @@ function ProgressMilestone({ progress, phases, getPhaseProgress }: {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <CardContent className="pt-0">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {phases.map((phase) => {
                 const phaseProgress = getPhaseProgress(phase.id);
                 const isComplete = phaseProgress === 100;
@@ -645,8 +645,7 @@ function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, framewor
         "grid gap-3",
         activeMetrics.length <= 4 ? "grid-cols-2 sm:grid-cols-4" :
         activeMetrics.length <= 5 ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" :
-        activeMetrics.length <= 6 ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" :
-        "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+        "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
       )} data-testid="key-metrics">
         {activeMetrics.map((metric) => {
           const Icon = metric.icon;

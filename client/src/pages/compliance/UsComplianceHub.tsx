@@ -719,6 +719,24 @@ function AssetClassification() {
 export default function UsComplianceHub() {
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-us-compliance-hub">
+      {/* Corridor Mesh Positioning Banner */}
+      <div className="mx-4 lg:mx-6 mt-4 mb-1 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-1.5 rounded-md bg-primary/10 shrink-0">
+            <Anchor className="h-4 w-4 text-primary" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">US Node — Corridor Mesh</p>
+            <p className="text-xs text-muted-foreground truncate">The US terminus of the Africa–EU–US compliance corridor. Complete your US obligations here, then activate cross-border expansion when ready.</p>
+          </div>
+        </div>
+        <Link href="/cross-border-bridge">
+          <Button size="sm" variant="outline" className="gap-1.5 shrink-0 text-xs border-primary/30 text-primary hover:bg-primary/10" data-testid="button-view-corridor">
+            View Corridor Mesh
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Button>
+        </Link>
+      </div>
       <Tabs defaultValue="licenses" className="flex flex-col flex-1">
         <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border overflow-x-auto shrink-0" style={{ scrollbarWidth: "none" }}>
           <div className="flex items-center gap-2 px-4 lg:px-6 pt-4 pb-1">

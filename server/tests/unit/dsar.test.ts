@@ -466,6 +466,100 @@ describe('DSAR Processing', () => {
       expect(days).toBe(0);
     });
   });
+
+  describe('SLA Breach Analytics', () => {
+    it('calculates 100% compliance rate when all requests are on time', () => {
+      const requests = [
+        { completedAt: new Date('2025-01-20'), deadline: new Date('2025-01-31') },
+        { completedAt: new Date('2025-01-25'), deadline: new Date('2025-01-31') },
+        { completedAt: new Date('2025-01-28'), deadline: new Date('2025-01-31') },
+      ];
+      const rate = calculateComplianceRate(requests);
+      expect(rate).toBe(100);
+    });
+
+    it('calculates 0% compliance rate when all requests breach', () => {
+      const requests = [
+        { completedAt: new Date('2025-02-05'), deadline: new Date('2025-01-31') },
+        { completedAt: new Date('2025-02-10'), deadline: new Date('2025-01-31') },
+      ];
+      const rate = calculateComplianceRate(requests);
+      expect(rate).toBe(0);
+    });
+
+    it('calculates partial compliance rate correctly', () => {
+      const requests = [
+        { completedAt: new Date('2025-01-20'), deadline: new Date('2025-01-31') }, // on time
+        { completedAt: new Date('2025-01-20'), deadline: new Date('2025-01-31') }, // on time
+        { completedAt: new Date('2025-02-05'), deadline: new Date('2025-01-31') }, // breach
+        { completedAt: new Date('2025-02-10'), deadline: new Date('2025-01-31') }, // breach
+      ];
+      const rate = calculateComplianceRate(requests);
+      expect(rate).toBe(50);
+    });
+
+    it('returns 100 for an empty request list', () => {
+      const rate = calculateComplianceRate([]);
+      expect(rate).toBe(100);
+    });
+
+    it('flags a request as urgent when it breaches SLA', () => {
+      const deadline = new Date('2025-01-31');
+      const evaluationDate = new Date('2025-02-05');
+      expect(isUrgentBreach(evaluationDate, deadline)).toBe(true);
+    });
+
+    it('does not flag on-time requests as urgent', () => {
+      const deadline = new Date('2025-01-31');
+      const evaluationDate = new Date('2025-01-20');
+      expect(isUrgentBreach(evaluationDate, deadline)).toBe(false);
+    });
+
+    it('flags requests within 24 hours of deadline as urgent', () => {
+      const deadline = new Date('2025-01-31T12:00:00Z');
+      const evaluationDate = new Date('2025-01-31T00:00:00Z'); // 12h remaining
+      expect(isUrgentBreach(evaluationDate, deadline)).toBe(true);
+    });
+  });
+
+  describe('Extension Notification Timing', () => {
+    it('allows extension notification when within the initial GDPR window', () => {
+      const requestDate = new Date('2025-01-01');
+      const initialDeadline = addDays(requestDate, 30);
+      const notificationDate = new Date('2025-01-15'); // day 14 — well within 30 days
+      expect(isExtensionNotificationTimely(notificationDate, initialDeadline)).toBe(true);
+    });
+
+    it('rejects extension notification sent after the initial deadline', () => {
+      const requestDate = new Date('2025-01-01');
+      const initialDeadline = addDays(requestDate, 30);
+      const notificationDate = new Date('2025-02-05'); // after deadline — too late
+      expect(isExtensionNotificationTimely(notificationDate, initialDeadline)).toBe(false);
+    });
+
+    it('accepts extension notification sent on the deadline day itself', () => {
+      const requestDate = new Date('2025-01-01');
+      const initialDeadline = addDays(requestDate, 30); // 2025-01-31
+      const notificationDate = new Date('2025-01-31');
+      expect(isExtensionNotificationTimely(notificationDate, initialDeadline)).toBe(true);
+    });
+
+    it('CCPA extended deadline does not exceed 90 days from request', () => {
+      const requestDate = new Date('2025-01-01');
+      const initialDeadline = addDays(requestDate, 45);
+      const extendedDeadline = calculateExtendedDeadline('ccpa', initialDeadline);
+      const totalDays = calculateResponseTime(requestDate, extendedDeadline);
+      expect(totalDays).toBeLessThanOrEqual(90);
+    });
+
+    it('GDPR extended deadline does not exceed 60 days from request', () => {
+      const requestDate = new Date('2025-01-01');
+      const initialDeadline = addDays(requestDate, 30);
+      const extendedDeadline = calculateExtendedDeadline('gdpr', initialDeadline);
+      const totalDays = calculateResponseTime(requestDate, extendedDeadline);
+      expect(totalDays).toBeLessThanOrEqual(60);
+    });
+  });
 });
 
 // Helper functions for tests
@@ -636,4 +730,22 @@ function isValidEmail(email: string): boolean {
 function calculateResponseTime(createdAt: Date, completedAt: Date): number {
   const msPerDay = 24 * 60 * 60 * 1000;
   return Math.floor((completedAt.getTime() - createdAt.getTime()) / msPerDay);
+}
+
+function calculateComplianceRate(
+  requests: Array<{ completedAt: Date; deadline: Date }>
+): number {
+  if (requests.length === 0) return 100;
+  const onTime = requests.filter(r => !isAfter(r.completedAt, r.deadline)).length;
+  return Math.round((onTime / requests.length) * 100);
+}
+
+function isUrgentBreach(evaluationDate: Date, deadline: Date): boolean {
+  const msPerHour = 60 * 60 * 1000;
+  const hoursRemaining = (deadline.getTime() - evaluationDate.getTime()) / msPerHour;
+  return hoursRemaining <= 24; // at risk within 24 h or already breached
+}
+
+function isExtensionNotificationTimely(notificationDate: Date, initialDeadline: Date): boolean {
+  return !isAfter(notificationDate, initialDeadline);
 }

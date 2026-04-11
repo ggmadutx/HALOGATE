@@ -52,7 +52,7 @@ export default function OperationsIntelligence() {
                 <Activity className="h-4 w-4" />
                 Ops Center
               </TabsTrigger>
-              <TabsTrigger value="halo" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+              <TabsTrigger value="griot" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Sparkles className="h-4 w-4" />
                 Griot
               </TabsTrigger>
@@ -76,7 +76,7 @@ export default function OperationsIntelligence() {
             <TabsContent value="center" className="mt-0 ring-offset-background focus-visible:outline-none">
               <OpsCenter />
             </TabsContent>
-            <TabsContent value="halo" className="mt-0 ring-offset-background focus-visible:outline-none">
+            <TabsContent value="griot" className="mt-0 ring-offset-background focus-visible:outline-none">
               <GriotAI />
             </TabsContent>
             <TabsContent value="ai-gov" className="mt-0 ring-offset-background focus-visible:outline-none">

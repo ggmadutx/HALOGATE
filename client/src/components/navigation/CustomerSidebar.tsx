@@ -34,6 +34,12 @@ import {
   IterationCw,
   TrendingUp,
   Cog,
+  Globe,
+  FileCheck,
+  Sparkles,
+  Radio,
+  ClipboardCheck,
+  Calculator,
 } from "lucide-react";
 import { PortalSwitcher } from "./PortalSwitcher";
 import {
@@ -82,19 +88,31 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { id: "evidence-vault-quick", title: "Evidence Vault", href: "/audit/vault", icon: Anchor },
+  { id: "cross-border-quick", title: "Corridor Mesh", href: "/cross-border-bridge", icon: Globe2 },
   { id: "compliance-calendar", title: "Compliance Calendar", href: "/compliance-calendar", icon: ListTodo },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
   {
-    id: "get-certified",
-    label: "GET CERTIFIED",
+    id: "corridor-mesh",
+    label: "CORRIDOR MESH",
     items: [
-      { id: "certification-readiness", title: "Certification Readiness", href: "/certifications", icon: Award },
+      { id: "cross-border-bridge", title: "Cross-Border Corridors", href: "/cross-border-bridge", icon: Globe2 },
+      { id: "market-access", title: "Market Access", href: "/market", icon: Globe },
+      { id: "casp-licensing", title: "Licensing Pathways", href: "/casp-licensing", icon: FileCheck },
+      { id: "carf-tax-reporting", title: "CARF Tax Reporting", href: "/carf-tax-reporting", icon: Calculator },
+    ],
+  },
+  {
+    id: "compliance",
+    label: "COMPLIANCE",
+    items: [
+      { id: "certification-readiness", title: "Certifications", href: "/certifications", icon: Award },
+      { id: "control-gap-analysis", title: "Controls & Gaps", href: "/control-gap-analysis", icon: BarChart3 },
       { id: "us-compliance-hub", title: "US Compliance", href: "/us-compliance", icon: Flag },
       { id: "healthcare-governance", title: "Healthcare (HIPAA)", href: "/healthcare-governance", icon: Heart },
-      { id: "implementation-roadmap", title: "Implementation Roadmap", href: "/implementation-roadmap", icon: Target },
+      { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardCheck },
+      { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: TrendingUp },
     ],
   },
   {
@@ -102,47 +120,53 @@ const sidebarNavGroups: NavGroup[] = [
     label: "AUDIT & EVIDENCE",
     items: [
       { id: "audit-workspace", title: "Audit Workspace", href: "/audit", icon: FileSearch },
+      { id: "evidence-hub", title: "Evidence Hub", href: "/evidence-hub", icon: Anchor },
       { id: "audit-report-builder", title: "Report Builder", href: "/audit-report-builder", icon: FileText },
-      { id: "control-gap-analysis", title: "Gap Analysis", href: "/control-gap-analysis", icon: BarChart3 },
       { id: "capa-register", title: "CAPA Register", href: "/capa-register", icon: ClipboardList },
       { id: "continual-improvement", title: "Continual Improvement", href: "/continual-improvement", icon: IterationCw },
       { id: "auditor-portal", title: "Auditor Portal", href: "/auditor-verification", icon: ShieldCheck },
     ],
   },
   {
-    id: "data-privacy",
-    label: "DATA PRIVACY",
+    id: "privacy-data",
+    label: "PRIVACY & DATA",
     items: [
       { id: "privacy-center", title: "Privacy Center", href: "/sovereign", icon: Database },
       { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: Scale },
-      { id: "biometric-privacy", title: "Biometric Privacy", href: "/biometric-privacy", icon: Fingerprint },
       { id: "data-redaction", title: "Data Redaction", href: "/data-redaction", icon: Eraser },
+      { id: "biometric-privacy", title: "Biometric Privacy", href: "/biometric-privacy", icon: Fingerprint },
     ],
   },
   {
-    id: "governance",
-    label: "GOVERNANCE",
+    id: "risk-governance",
+    label: "RISK & GOVERNANCE",
     items: [
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
       { id: "vendor-risk", title: "Vendor Risk", href: "/tprm", icon: Briefcase },
-      { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "incidents", title: "Incidents", href: "/incidents", icon: AlertTriangle },
-      { id: "cyber-insurance", title: "Cyber Insurance", href: "/cyber-insurance", icon: ShieldAlert },
       { id: "whistleblower", title: "Whistleblower", href: "/whistleblower", icon: MessageSquareWarning },
+      { id: "cyber-insurance", title: "Cyber Insurance", href: "/cyber-insurance", icon: ShieldAlert },
       { id: "strategic-resilience", title: "Resilience Hub", href: "/strategic-resilience", icon: Shield },
     ],
   },
   {
-    id: "operations",
-    label: "OPERATIONS",
+    id: "ai-automation",
+    label: "AI & AUTOMATION",
     items: [
-      { id: "market-access", title: "Market Access", href: "/market", icon: Globe2 },
-      { id: "carf-tax-reporting", title: "CARF Tax Reporting", href: "/carf-tax-reporting", icon: Scale },
+      { id: "griot-advisor", title: "Griot AI Advisor", href: "/ops/griot", icon: Sparkles },
+      { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "automation-studio", title: "Automation Studio", href: "/automation-studio", icon: Zap },
-      { id: "analytics", title: "Analytics", href: "/analytics-aggregator", icon: TrendingUp },
+      { id: "regulatory-intelligence", title: "Regulatory Intelligence", href: "/ops/intel", icon: Radio },
+    ],
+  },
+  {
+    id: "tools",
+    label: "TOOLS",
+    items: [
       { id: "training", title: "Training", href: "/training", icon: GraduationCap },
-      { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: BarChart3 },
+      { id: "analytics", title: "Analytics", href: "/analytics-aggregator", icon: TrendingUp },
       { id: "trust-center", title: "Trust Center", href: "/trust-center-settings", icon: Cog },
+      { id: "implementation-roadmap", title: "Implementation Roadmap", href: "/implementation-roadmap", icon: Target },
     ],
   },
 ];
@@ -155,11 +179,13 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const { state } = useSidebar();
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    "get-certified": true,
-    "audit-evidence": true,
-    "data-privacy": false,
-    "governance": false,
-    "operations": false,
+    "corridor-mesh": true,
+    "compliance": true,
+    "audit-evidence": false,
+    "privacy-data": false,
+    "risk-governance": false,
+    "ai-automation": false,
+    "tools": false,
   });
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -322,21 +348,28 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
           {filteredGroups.map((group) => {
             const expanded = expandedGroups[group.id] !== false;
             const iconMode = state === "collapsed";
+            const isCorridorMesh = group.id === "corridor-mesh";
             return (
-              <SidebarGroup key={group.id} className="py-1">
+              <SidebarGroup key={group.id} className={cn("py-1", isCorridorMesh && "group-data-[collapsible=icon]:hidden")}>
                 <button
                   onClick={() => toggleGroup(group.id)}
-                  className="flex items-center justify-between w-full px-3 py-1.5 group group-data-[collapsible=icon]:hidden"
+                  className={cn(
+                    "flex items-center justify-between w-full px-3 py-1.5 group group-data-[collapsible=icon]:hidden",
+                    isCorridorMesh && "rounded-md hover:bg-primary/5"
+                  )}
                   data-testid={`button-toggle-${group.id}`}
                   aria-expanded={expandedGroups[group.id] !== false}
                 >
-                  <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <span className={cn(
+                    "text-[11px] font-semibold tracking-wider uppercase",
+                    isCorridorMesh ? "text-primary" : "text-muted-foreground"
+                  )}>
                     {group.label}
                   </span>
                   {expanded ? (
-                    <ChevronUp className="h-3 w-3 text-muted-foreground" />
+                    <ChevronUp className={cn("h-3 w-3", isCorridorMesh ? "text-primary" : "text-muted-foreground")} />
                   ) : (
-                    <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                    <ChevronDown className={cn("h-3 w-3", isCorridorMesh ? "text-primary" : "text-muted-foreground")} />
                   )}
                 </button>
                 {(expanded || iconMode) && (

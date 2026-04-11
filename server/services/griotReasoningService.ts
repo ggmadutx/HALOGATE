@@ -11,6 +11,7 @@ import {
 } from "@shared/schema/regulatory";
 import { eq, and, or, inArray, sql } from "drizzle-orm";
 import { logger } from "../logger";
+import { burnInTelemetryService } from "./burnInTelemetryService";
 
 export interface JurisdictionalImpact {
   originJurisdiction: string;
@@ -98,14 +99,20 @@ class GriotReasoningService {
         .from(executiveLiabilityProfiles)
         .where(eq(executiveLiabilityProfiles.orgProfileId, orgProfileId));
       
-      // Heuristic: If profile role matches jurisdictional bridge patterns (simulated)
+      // Score by hop distance: direct neighbors (level1) score higher than indirect (level2)
+      const level1Set = level1Codes;
+      const level2Set = level2Codes;
       profiles.forEach(p => {
         if (allImpacted.length > 0) {
+          // Direct exposure warrants a higher impact score than transitive exposure
+          const directHit = level1Set.size > 0;
+          const indirectOnly = !directHit && level2Set.size > 0;
+          const impactScore = directHit ? 0.85 : indirectOnly ? 0.55 : 0.30;
           affectedObjects.push({
             id: p.id,
             type: "executive_liability_profile",
             name: p.name,
-            impactScore: 0.75
+            impactScore
           });
         }
       });
@@ -190,7 +197,7 @@ class GriotReasoningService {
     });
 
     return {
-      eventId: sql`gen_random_uuid()`.toString(),
+      eventId: crypto.randomUUID(),
       utilityScore: us,
       reasoning,
       impactMap: impact,

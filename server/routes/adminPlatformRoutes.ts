@@ -1251,4 +1251,46 @@ export function registerAdminPlatformRoutes(app: Express): void {
     }
   });
 
+  app.post("/api/admin/sanctions-screenings/run", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const { sanctionsScreeningService } = await import("../services/sanctionsScreeningService");
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId || "1";
+      const { entityName, entityType } = req.body;
+
+      if (!entityName || !entityType) {
+        return res.status(400).json({ error: "entityName and entityType are required" });
+      }
+
+      let result;
+      if (entityType === "wallet_address") {
+        result = await sanctionsScreeningService.screenWalletAddress(entityName, orgProfileId);
+      } else {
+        result = await sanctionsScreeningService.screenEntity(
+          entityName,
+          entityType === "individual" ? "individual" : "entity",
+          orgProfileId
+        );
+      }
+
+      res.status(201).json({
+        id: Date.now(),
+        entityName: result.entityIdentifier,
+        entityType: entityType === "wallet_address" ? "Wallet Address" :
+                    entityType === "individual" ? "Individual" : "Organization",
+        screeningResult: result.actionTaken === "cleared" ? "clear" :
+                         result.actionTaken === "flagged" || result.actionTaken === "blocked" ? "match" :
+                         result.actionTaken === "escalated" ? "potential_match" : "pending",
+        sanctionsList: result.sanctionsList || "OFAC SDN List",
+        country: "Unknown",
+        screenedAt: result.screenedAt.toISOString(),
+        screenedBy: "Compliance System",
+        notes: result.matchDetails,
+      });
+    } catch (error) {
+      logger.error("Error running sanctions screening:", error);
+      res.status(500).json({ error: "Failed to run sanctions screening" });
+    }
+  });
+
 }

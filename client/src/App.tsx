@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from "react";
 import { useLocation, Redirect } from "wouter";
-import { queryClient, apiRequest } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,11 +11,10 @@ import { BridgeProvider } from "@/hooks/useBridge";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { CommandInterface } from "@/components/ui/CommandInterface";
 import { VersionCheck } from "@/components/ui/VersionCheck";
-import { useAuth, isPlatformStaff, isReseller, canAccessPlatformAdmin, canAccessPartnerPortal, canAccessMainApp } from "@/hooks/use-auth";
+import { useAuth, canAccessPlatformAdmin, canAccessPartnerPortal, canAccessMainApp, isReseller } from "@/hooks/use-auth";
 import { DemoModeBanner } from "@/components/ui/DemoModeBanner";
 import { usePageTracking } from "@/hooks/use-analytics";
 import { DemoExplorer } from "@/components/demo/DemoExplorer";
-import { useOnboarding } from "@/hooks/use-onboarding";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -29,95 +26,22 @@ import {
   PlatformAdminRouter,
   PartnerRouter,
 } from "@/routes/registry";
+import { useDemoReconnection } from "@/hooks/useDemoReconnection";
+import { useRoleBasedRedirect } from "@/hooks/useRoleBasedRedirect";
+import { useAuditorMode } from "@/hooks/useAuditorMode";
 
 function AppContent() {
   usePageTracking();
+  useRoleBasedRedirect();
+  useAuditorMode();
+
   const { user, isLoading, isAuthenticated } = useAuth();
-  const { shouldRedirectToTour, isOnboardingComplete } = useOnboarding();
-  const [location, setLocation] = useLocation();
+  const { demoReconnecting, demoExpired, clearDemoExpired } = useDemoReconnection();
+  const [location] = useLocation();
+
   const isAdminRoute = location.startsWith("/halogate-admin") || location.startsWith("/admin");
   const publicPartnerPaths = ["/partners/apply", "/partners/showcase", "/partner-program"];
   const isPartnerRoute = location.startsWith("/partners") && !publicPartnerPaths.some(p => location.startsWith(p));
-  const hasRedirectedRef = useRef(false);
-  const hasOnboardingRedirectedRef = useRef(false);
-  const [demoReconnecting, setDemoReconnecting] = useState(false);
-  const [demoExpired, setDemoExpired] = useState(false);
-  const demoReconnectAttemptedRef = useRef(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      if (user?.isDemo) return;
-      const returnTo = sessionStorage.getItem("halogate_return_to");
-      if (returnTo) {
-        sessionStorage.removeItem("halogate_return_to");
-        // Remove the forced redirect from /dashboard to /mission-control
-        setLocation(returnTo);
-        return;
-      }
-      
-      // Removed the /dashboard to /mission-control redirect
-      
-      if (shouldRedirectToTour && !hasOnboardingRedirectedRef.current && !isPlatformStaff(user) && !isReseller(user)) {
-        hasOnboardingRedirectedRef.current = true;
-        setLocation("/guided-tour");
-        return;
-      }
-      
-      // Primary role-based landing logic
-      if (location === "/" && !hasRedirectedRef.current) {
-        hasRedirectedRef.current = true;
-        if (isPlatformStaff(user)) {
-          setLocation("/halogate-admin");
-          return;
-        }
-        if (isReseller(user)) {
-          setLocation("/partners/portal");
-          return;
-        }
-        if (!isOnboardingComplete) {
-          setLocation("/guided-tour");
-          return;
-        }
-        // Change default landing from /mission-control to /dashboard
-        setLocation("/dashboard");
-        return;
-      }
-    }
-  }, [isAuthenticated, user, location, setLocation, isOnboardingComplete, shouldRedirectToTour]);
-
-
-  useEffect(() => {
-    if (isLoading || isAuthenticated || demoReconnectAttemptedRef.current) return;
-
-    const savedToken = localStorage.getItem("halogate_demo_token");
-    if (!savedToken) return;
-
-    demoReconnectAttemptedRef.current = true;
-    setDemoReconnecting(true);
-
-    (async () => {
-      try {
-        await apiRequest("POST", `/api/demo-access/enter/${savedToken}`);
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      } catch {
-        localStorage.removeItem("halogate_demo_token");
-        setDemoExpired(true);
-      } finally {
-        setDemoReconnecting(false);
-      }
-    })();
-  }, [isLoading, isAuthenticated]);
-
-  useEffect(() => {
-    if (user?.role === 'auditor') {
-      document.body.classList.add("auditor-mode");
-    } else {
-      document.body.classList.remove("auditor-mode");
-    }
-    return () => {
-      document.body.classList.remove("auditor-mode");
-    };
-  }, [user?.role]);
 
   if (isLoading || demoReconnecting) {
     return (
@@ -156,7 +80,7 @@ function AppContent() {
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-3">
             <Button
-              onClick={() => { setDemoExpired(false); window.location.href = "/"; }}
+              onClick={() => { clearDemoExpired(); window.location.href = "/"; }}
               className="w-full"
               data-testid="button-demo-expired-home"
             >

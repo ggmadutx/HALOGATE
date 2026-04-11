@@ -16,6 +16,7 @@ import { addDays, startOfMonth, endOfMonth, format } from "date-fns";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 import { StripeService } from "./stripe";
+import { createBillingAccountForOrg } from "./billingAccountService";
 
 // TRADITIONAL TRACK - Standard Compliance
 // Annual-only contracts. Monthly figures are for installment billing only.
@@ -804,14 +805,14 @@ export async function processPaymentReminders(): Promise<{
 export async function runBillingAutomation(): Promise<void> {
   logger.info("[Billing] Running billing automation cycle...");
   
-  // Phase 7: Ensure Stripe Tax is activated
+  // Verify Stripe Tax is active for jurisdiction-based invoice calculation
   try {
     const isTaxActive = await StripeService.confirmTaxActivation();
     if (!isTaxActive) {
-      logger.warn("[Billing] WARNING: Stripe Tax is not active. Automated global compliance may be degraded.");
+      logger.warn("[Billing] WARNING: Stripe Tax is not active — automated global compliance tax may be degraded.");
     }
   } catch (err) {
-    logger.debug("[Billing] Stripe Tax activation check skipped during automation.");
+    logger.debug("[Billing] Stripe Tax check skipped during automation.");
   }
 
   let overdueCount = 0;
@@ -990,12 +991,42 @@ export async function convertTrialToPaid(
     .update(orgProfiles)
     .set({
       subscriptionTier: tier as any,
-      trialEndsAt: null, // Clear trial
+      trialEndsAt: null,
       updatedAt: new Date(),
     })
     .where(eq(orgProfiles.id, orgProfileId));
 
-  // Generate first invoice
+  // ── Stripe: ensure customer record + create subscription ──────────────────
+  try {
+    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId)).limit(1);
+    const customerId = await StripeService.ensureCustomer({
+      orgProfileId,
+      email: billingDetails?.billingEmail || account.billingEmail || "",
+      name: billingDetails?.billingName || account.billingName || org?.name || orgProfileId,
+      address: {
+        line1: billingDetails?.billingAddress || account.billingAddress || undefined,
+        city: billingDetails?.billingCity || account.billingCity || undefined,
+        state: billingDetails?.billingState || account.billingState || undefined,
+        postal_code: billingDetails?.billingPostalCode || account.billingZip || undefined,
+        country: billingDetails?.billingCountry || account.billingCountry || "US",
+      },
+    });
+
+    const stripeResult = await StripeService.createSubscription({
+      customerId,
+      tier,
+      billingCycle: billingCycleFrequency,
+      orgProfileId,
+      enclaveLocation: account.enclaveLocation || undefined,
+    });
+
+    logger.info(`[Billing] Stripe subscription created for org ${orgProfileId}: ${stripeResult.subscriptionId}`);
+  } catch (stripeErr: any) {
+    // Stripe subscription creation is non-fatal: local invoice flow continues
+    logger.error(`[Billing] Stripe subscription creation failed (non-fatal): ${stripeErr.message}`);
+  }
+
+  // Generate first local invoice (kept for audit trail and portal display)
   const { invoice } = await createSubscriptionInvoice(orgProfileId);
   await finalizeInvoice(invoice.id);
 
@@ -1118,6 +1149,22 @@ export async function cancelSubscription(
       inArray(invoices.status, ["draft", "pending"])
     ));
 
+  // Cancel Stripe subscription if one exists
+  try {
+    const [account] = await db
+      .select({ stripeSubscriptionId: billingAccounts.stripeSubscriptionId })
+      .from(billingAccounts)
+      .where(eq(billingAccounts.orgProfileId, orgProfileId))
+      .limit(1);
+
+    if (account?.stripeSubscriptionId) {
+      await StripeService.cancelSubscription(account.stripeSubscriptionId, !effectiveDate);
+      logger.info(`[Billing] Stripe subscription cancelled: ${account.stripeSubscriptionId}`);
+    }
+  } catch (stripeErr: any) {
+    logger.error(`[Billing] Stripe cancellation failed (non-fatal): ${stripeErr.message}`);
+  }
+
   logger.info(`[Billing] Subscription cancelled: org ${orgProfileId}, reason: ${reason}`);
 
   return {
@@ -1214,6 +1261,23 @@ export async function applyProrationToInvoice(
   const { invoice } = await createSubscriptionInvoice(orgProfileId, {
     additionalLineItems,
   });
+
+  // Update Stripe subscription to the new tier
+  try {
+    const [account] = await db
+      .select({ stripeSubscriptionId: billingAccounts.stripeSubscriptionId, billingCycleFrequency: billingAccounts.billingCycleFrequency })
+      .from(billingAccounts)
+      .where(eq(billingAccounts.orgProfileId, orgProfileId))
+      .limit(1);
+
+    if (account?.stripeSubscriptionId) {
+      const cycle = account.billingCycleFrequency === "annual" ? "annual" : "monthly";
+      await StripeService.updateSubscriptionTier(account.stripeSubscriptionId, newTier, cycle);
+      logger.info(`[Billing] Stripe subscription updated to tier ${newTier}`);
+    }
+  } catch (stripeErr: any) {
+    logger.error(`[Billing] Stripe tier update failed (non-fatal): ${stripeErr.message}`);
+  }
 
   logger.info(`[Billing] Proration applied: ${proration.description}, net: $${proration.netAmount.toFixed(2)}`);
 
@@ -1429,7 +1493,7 @@ export async function updateBillingAccount(
 
   if (!existing) {
     // If it doesn't exist, create it (idempotent)
-    const { billingAccount } = await StripeService.createBillingAccountForOrg(orgProfileId, "diy");
+    const { billingAccount } = await createBillingAccountForOrg(orgProfileId, "diy");
     const [updated] = await db
       .update(billingAccounts)
       .set({
@@ -1454,6 +1518,183 @@ export async function updateBillingAccount(
 
   logger.info(`[Billing] Updated billing account ${updated.id} for org ${orgProfileId}`);
   return updated;
+}
+
+// ─── Admin Analytics ─────────────────────────────────────────────────────────
+
+export async function getAgingReport(): Promise<{
+  current: number;
+  thirtyDays: number;
+  sixtyDays: number;
+  ninetyPlusDays: number;
+  totalOutstanding: number;
+  accountsBreakdown: Array<{
+    orgId: string;
+    orgName: string;
+    current: number;
+    thirtyDays: number;
+    sixtyDays: number;
+    ninetyPlusDays: number;
+    total: number;
+  }>;
+}> {
+  const now = new Date();
+  const allInvoices = await db
+    .select({ invoice: invoices, orgName: orgProfiles.name, orgId: orgProfiles.id })
+    .from(invoices)
+    .leftJoin(orgProfiles, eq(invoices.orgProfileId, orgProfiles.id))
+    .where(sql`${invoices.status} IN ('pending', 'partially_paid', 'overdue')`);
+
+  const buckets = { current: 0, thirtyDays: 0, sixtyDays: 0, ninetyPlusDays: 0 };
+  const byOrg: Record<string, { orgId: string; orgName: string; current: number; thirtyDays: number; sixtyDays: number; ninetyPlusDays: number }> = {};
+
+  for (const row of allInvoices) {
+    const inv = row.invoice;
+    const amount = parseFloat(inv.amountDue || "0");
+    const dueDate = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.createdAt || now);
+    const daysOverdue = Math.max(0, Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24)));
+
+    const orgId = row.orgId || inv.orgProfileId || "unknown";
+    const orgName = row.orgName || "Unknown";
+    if (!byOrg[orgId]) byOrg[orgId] = { orgId, orgName, current: 0, thirtyDays: 0, sixtyDays: 0, ninetyPlusDays: 0 };
+
+    if (daysOverdue === 0) {
+      buckets.current += amount;
+      byOrg[orgId].current += amount;
+    } else if (daysOverdue <= 30) {
+      buckets.thirtyDays += amount;
+      byOrg[orgId].thirtyDays += amount;
+    } else if (daysOverdue <= 60) {
+      buckets.sixtyDays += amount;
+      byOrg[orgId].sixtyDays += amount;
+    } else {
+      buckets.ninetyPlusDays += amount;
+      byOrg[orgId].ninetyPlusDays += amount;
+    }
+  }
+
+  const totalOutstanding = buckets.current + buckets.thirtyDays + buckets.sixtyDays + buckets.ninetyPlusDays;
+  const accountsBreakdown = Object.values(byOrg)
+    .map(a => ({ ...a, total: a.current + a.thirtyDays + a.sixtyDays + a.ninetyPlusDays }))
+    .filter(a => a.total > 0)
+    .sort((a, b) => b.total - a.total);
+
+  return { ...buckets, totalOutstanding, accountsBreakdown };
+}
+
+export async function getMonthlyRevenue(): Promise<Array<{ month: string; revenue: number; invoiced: number }>> {
+  const allPayments = await db.select().from(payments).orderBy(desc(payments.createdAt));
+  const allInvoices = await db.select().from(invoices).orderBy(desc(invoices.issueDate));
+
+  const monthMap: Record<string, { revenue: number; invoiced: number }> = {};
+  const now = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = format(d, "MMM yyyy");
+    monthMap[key] = { revenue: 0, invoiced: 0 };
+  }
+
+  for (const p of allPayments) {
+    const d = p.processedAt ? new Date(p.processedAt) : (p.createdAt ? new Date(p.createdAt) : null);
+    if (!d) continue;
+    const key = format(d, "MMM yyyy");
+    if (key in monthMap) monthMap[key].revenue += parseFloat(p.amount || "0");
+  }
+
+  for (const inv of allInvoices) {
+    const d = inv.issueDate ? new Date(inv.issueDate) : null;
+    if (!d) continue;
+    const key = format(d, "MMM yyyy");
+    if (key in monthMap) monthMap[key].invoiced += parseFloat(inv.totalAmount || "0");
+  }
+
+  return Object.entries(monthMap).map(([month, vals]) => ({ month, ...vals }));
+}
+
+export async function getPaymentMethodBreakdown(): Promise<Array<{ method: string; count: number; total: number }>> {
+  const allPayments = await db.select().from(payments);
+  const methodMap: Record<string, { count: number; total: number }> = {};
+  for (const p of allPayments) {
+    const method = p.paymentMethod || "unknown";
+    if (!methodMap[method]) methodMap[method] = { count: 0, total: 0 };
+    methodMap[method].count += 1;
+    methodMap[method].total += parseFloat(p.amount || "0");
+  }
+  return Object.entries(methodMap).map(([method, vals]) => ({ method, ...vals }));
+}
+
+export async function updateBillingAccountAdmin(
+  accountId: string,
+  data: { paymentTerms?: string; billingCycle?: string; status?: string }
+): Promise<any> {
+  const updateData: Record<string, any> = { updatedAt: new Date() };
+  if (data.paymentTerms) updateData.paymentTerms = data.paymentTerms;
+  if (data.billingCycle) updateData.billingCycleFrequency = data.billingCycle;
+  if (data.status) updateData.status = data.status;
+
+  const [updated] = await db
+    .update(billingAccounts)
+    .set(updateData)
+    .where(eq(billingAccounts.id, accountId))
+    .returning();
+
+  if (!updated) throw new Error("Billing account not found");
+  logger.info(`[Billing Admin] Updated account ${accountId}`);
+  return updated;
+}
+
+export async function batchSendInvoices(invoiceIds: string[]): Promise<{ success: string[]; failed: string[] }> {
+  const success: string[] = [];
+  const failed: string[] = [];
+  for (const id of invoiceIds) {
+    try {
+      await finalizeInvoice(id);
+      success.push(id);
+    } catch {
+      failed.push(id);
+    }
+  }
+  return { success, failed };
+}
+
+export async function batchMarkInvoicesPaid(invoiceIds: string[]): Promise<{ success: string[]; failed: string[] }> {
+  const success: string[] = [];
+  const failed: string[] = [];
+  const now = new Date();
+  for (const id of invoiceIds) {
+    try {
+      const [inv] = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
+      if (!inv) { failed.push(id); continue; }
+      await db.update(invoices).set({ status: "paid", updatedAt: now }).where(eq(invoices.id, id));
+      success.push(id);
+    } catch {
+      failed.push(id);
+    }
+  }
+  return { success, failed };
+}
+
+export async function exportInvoicesCSV(invoiceIds: string[]): Promise<string> {
+  const rows = await db
+    .select({ invoice: invoices, orgName: orgProfiles.name })
+    .from(invoices)
+    .leftJoin(orgProfiles, eq(invoices.orgProfileId, orgProfiles.id))
+    .where(inArray(invoices.id, invoiceIds));
+
+  const header = "Invoice Number,Organization,Issue Date,Due Date,Amount,Status";
+  const lines = rows.map(r => {
+    const inv = r.invoice;
+    return [
+      inv.invoiceNumber || "",
+      (r.orgName || "").replace(/,/g, ";"),
+      inv.issueDate ? format(new Date(inv.issueDate), "yyyy-MM-dd") : "",
+      inv.dueDate ? format(new Date(inv.dueDate), "yyyy-MM-dd") : "",
+      inv.totalAmount || "0",
+      inv.status || "",
+    ].join(",");
+  });
+
+  return [header, ...lines].join("\n");
 }
 
 logger.info("[BillingService] Invoice-based billing service initialized");
