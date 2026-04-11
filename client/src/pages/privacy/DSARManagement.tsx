@@ -313,10 +313,16 @@ export default function DSARManagement() {
  isExtended?: boolean;
  extensionReason?: string;
  }) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ const updates: Record<string, unknown> = {};
+ if (status) updates.status = status;
+ if (responseNotes) updates.responseNotes = responseNotes;
+ if (jurisdiction) updates.jurisdiction = jurisdiction;
+ if (isExtended !== undefined) updates.isExtended = isExtended;
+ if (extensionReason) updates.extensionReason = extensionReason;
+ return apiRequest("PATCH", `/api/dsar/${id}`, updates);
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/dsar"] });
  setSelectedDsar(null);
  toast({
  title: "DSAR Updated",
@@ -411,16 +417,16 @@ export default function DSARManagement() {
  for (const id of ids) {
  try {
  if (action === 'verify') {
- await apiRequest("PATCH", `/api/dsar-requests/${id}`, { identityVerified: true });
+ await apiRequest("PATCH", `/api/dsar/${id}`, { status: "in_progress" });
  } else if (action === 'extend') {
- await apiRequest("PATCH", `/api/dsar-requests/${id}`, { isExtended: true });
+ await apiRequest("PATCH", `/api/dsar/${id}`, { isExtended: true });
  } else if (action === 'close') {
- await apiRequest("PATCH", `/api/dsar-requests/${id}`, { status: "completed" });
+ await apiRequest("PATCH", `/api/dsar/${id}`, { status: "completed" });
  }
  } catch (e) { /* continue batch */ }
  }
  setSelectedDsars(new Set());
- queryClient.invalidateQueries({ queryKey: ["/api/dsar-requests"] });
+ queryClient.invalidateQueries({ queryKey: ["/api/dsar"] });
  toast({ title: `Batch ${action} completed`, description: `Updated${ids.length}requests` });
  };
 

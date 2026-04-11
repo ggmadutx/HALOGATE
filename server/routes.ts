@@ -1440,6 +1440,27 @@ export async function registerRoutes(
     }
   });
 
+  // Privacy by Design projects
+  app.get("/api/privacy-by-design/projects", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    res.json([]);
+  }));
+
+  app.post("/api/privacy-by-design/projects", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const { name, description, stage, owner } = req.body;
+    res.status(201).json({
+      id: crypto.randomUUID(),
+      name,
+      description: description || "",
+      stage: stage || "initiation",
+      status: "draft",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      owner: owner || "Unknown",
+      checklistProgress: 0,
+      dataInventoryLinked: false,
+    });
+  }));
+
   // Privacy Notice Management routes
   app.use("/api/privacy-notices", isAuthenticated, privacyNoticeRoutes);
 

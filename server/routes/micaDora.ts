@@ -304,6 +304,89 @@ export function registerMicaDoraRoutes(app: Express): void {
     res.json(stats);
   }));
 
+  // GET /api/mica-dora/incidents/stats - Incident stats for MiCA/DORA hub KPI cards
+  // IMPORTANT: Must be registered before /incidents/:id to avoid param matching
+  app.get("/api/mica-dora/incidents/stats", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+
+    if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
+    const targetOrgId = req.tenantContext?.isPlatformAdmin
+      ? (req.query.orgProfileId as string || undefined)
+      : orgProfileId;
+
+    const dashStats = await storage.getMicaDoraDashboardStats(targetOrgId);
+    const activeCount = dashStats.incidentsByPhase
+      .filter(p => !['closed', 'post_incident_review'].includes(p.phase))
+      .reduce((sum, p) => sum + p.count, 0);
+
+    const byPhase: Record<string, number> = {};
+    for (const p of dashStats.incidentsByPhase) {
+      byPhase[p.phase] = p.count;
+    }
+
+    res.json({
+      totalIncidents: dashStats.totalIncidents,
+      activeIncidents: activeCount,
+      byPhase,
+      pendingNcaNotifications: dashStats.pendingNcaNotifications,
+      slaBreaches: dashStats.slaBreaches,
+    });
+  }));
+
+  // GET /api/mica-dora/incidents/sla-dashboard - SLA dashboard for incidents
+  // IMPORTANT: Must be registered before /incidents/:id to avoid param matching
+  app.get("/api/mica-dora/incidents/sla-dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const user = req.user as any;
+    const dbUser = await storage.getUser(user?.claims?.sub);
+    const orgProfileId = dbUser?.orgProfileId;
+
+    if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
+
+    const targetOrgId = req.tenantContext?.isPlatformAdmin
+      ? (req.query.orgProfileId as string || undefined)
+      : orgProfileId;
+
+    const phaseFilter = drizzleSql`${micaDoraIncidents.currentPhase} NOT IN ('closed', 'post_incident_review')`;
+    const whereClause = targetOrgId
+      ? and(phaseFilter, eq(micaDoraIncidents.orgProfileId, targetOrgId))
+      : phaseFilter;
+
+    const incidents = await db.select().from(micaDoraIncidents).where(
+      whereClause
+    ).orderBy(desc(micaDoraIncidents.detectedAt));
+
+    const now = new Date();
+    let compliant = 0, at_risk = 0, breached = 0;
+    const items = incidents.map(incident => {
+      const detected = new Date(incident.detectedAt);
+      const deadline = new Date(detected.getTime() + 24 * 60 * 60 * 1000);
+      const hoursRemaining = Math.max(0, (deadline.getTime() - now.getTime()) / (1000 * 60 * 60));
+      const minutesRemaining = Math.max(0, (deadline.getTime() - now.getTime()) / (1000 * 60));
+      let slaStatus: "compliant" | "at_risk" | "breached" = "compliant";
+      if (hoursRemaining <= 0) { slaStatus = "breached"; breached++; }
+      else if (hoursRemaining <= 4) { slaStatus = "at_risk"; at_risk++; }
+      else { compliant++; }
+      return {
+        id: incident.id,
+        incidentNumber: incident.incidentNumber,
+        title: incident.title,
+        slaStatus,
+        ncaDeadline: deadline.toISOString(),
+        hoursRemaining: Math.round(hoursRemaining * 10) / 10,
+        minutesRemaining: Math.round(minutesRemaining),
+      };
+    });
+
+    res.json({ compliant, at_risk, breached, incidents: items });
+  }));
+
   // GET /api/mica-dora/incidents - List all incidents with filters
   app.get("/api/mica-dora/incidents", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
@@ -1140,7 +1223,7 @@ export function registerMicaDoraRoutes(app: Express): void {
     res.json(engagements);
   }));
 
-  // 9. SLA Dashboard API
+  // 9. SLA Dashboard API (legacy)
   // GET /api/mica-dora/sla-dashboard - Get all incidents with SLA status and countdown
   app.get("/api/mica-dora/sla-dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const incidents = await db.select().from(micaDoraIncidents).where(
