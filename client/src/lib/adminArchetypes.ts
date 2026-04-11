@@ -45,7 +45,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You oversee organizational compliance posture, manage policies, run internal audits, and ensure the platform meets regulatory requirements across all frameworks.",
     icon: Shield,
     color: "text-blue-600 dark:text-blue-400",
-    sidebarGroups: ["overview", "governance", "risk", "evidence"],
+    sidebarGroups: ["command-center", "audit-readiness", "governance-risk", "evidence-integrity"],
     primaryFeatures: [
       "/halogate-admin/pre-flight",
       "/halogate-admin/mandatory-rules",
@@ -108,7 +108,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You maintain platform health, monitor system performance, manage infrastructure, and ensure the technical backbone is running smoothly for all tenants.",
     icon: Server,
     color: "text-violet-600 dark:text-violet-400",
-    sidebarGroups: ["overview", "platform", "evidence"],
+    sidebarGroups: ["command-center", "platform", "evidence-integrity"],
     primaryFeatures: [
       "/halogate-admin/infrastructure",
       "/halogate-admin/cache-monitoring",
@@ -169,7 +169,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You manage the client lifecycle from onboarding through ongoing engagement, monitor organizational health, handle escalations, and ensure customer satisfaction.",
     icon: HeartPulse,
     color: "text-emerald-600 dark:text-emerald-400",
-    sidebarGroups: ["overview", "customers", "product"],
+    sidebarGroups: ["command-center", "customers-partners", "platform"],
     primaryFeatures: [
       "/halogate-admin/organizations",
       "/halogate-admin/onboarding",
@@ -228,7 +228,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You manage the partner ecosystem, review applications, track commissions, oversee billing, and optimize demo-to-close conversion across the platform.",
     icon: DollarSign,
     color: "text-amber-600 dark:text-amber-400",
-    sidebarGroups: ["overview", "partners", "customers"],
+    sidebarGroups: ["command-center", "customers-partners"],
     primaryFeatures: [
       "/halogate-admin/partners",
       "/halogate-admin/partner-applications",
@@ -284,7 +284,7 @@ export const ADMIN_ARCHETYPES: Record<AdminArchetypeId, AdminArchetype> = {
     description: "You manage cryptographic infrastructure, oversee blockchain evidence anchoring, maintain chain-of-custody records, and ensure the security posture of the platform.",
     icon: Key,
     color: "text-red-600 dark:text-red-400",
-    sidebarGroups: ["overview", "evidence", "risk", "platform"],
+    sidebarGroups: ["command-center", "evidence-integrity", "governance-risk", "platform"],
     primaryFeatures: [
       "/halogate-admin/kms",
       "/halogate-admin/chain-evidence",

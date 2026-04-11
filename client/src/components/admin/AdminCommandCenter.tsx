@@ -18,13 +18,11 @@ import {
   Activity,
   HeartPulse,
   Database,
-  BookOpen,
   Scale,
   Building2,
   MessageSquare,
   Handshake,
   UserPlus,
-  BarChart3,
   TrendingUp,
   Search,
   Settings,
@@ -42,9 +40,7 @@ import {
   Network,
   Link2,
   Bot,
-  Zap,
   ChevronDown,
-  User,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -72,41 +68,40 @@ interface IntentGroup {
 
 const intentGroups: IntentGroup[] = [
   {
-    id: "overview",
-    label: "Overview",
+    id: "command-center",
+    label: "Command Center",
     items: [
       { title: "Dashboard", url: "/halogate-admin", icon: LayoutDashboard },
-      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Database },
+      { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
       { title: "Compliance Insights", url: "/halogate-admin/compliance-insights", icon: Activity },
+      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Database },
+    ],
+  },
+  {
+    id: "audit-readiness",
+    label: "Audit Readiness",
+    items: [
       { title: "Pre-Flight Check", url: "/halogate-admin/pre-flight", icon: Target },
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },
-    ],
-  },
-  {
-    id: "governance",
-    label: "Governance & Policy",
-    items: [
-      { title: "Policies", url: "/halogate-admin/policies", icon: FileText },
       { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ClipboardList },
       { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardList },
-      { title: "Legal Documents", url: "/halogate-admin/legal", icon: Scale },
     ],
   },
   {
-    id: "risk",
-    label: "Risk & Controls",
+    id: "governance-risk",
+    label: "Governance & Risk",
     items: [
+      { title: "Policies", url: "/halogate-admin/policies", icon: FileText },
       { title: "Risk Register", url: "/halogate-admin/risk-register", icon: AlertTriangle },
       { title: "ISO Gap Analysis", url: "/halogate-admin/iso-gap-analysis", icon: Target },
       { title: "Access Reviews", url: "/halogate-admin/access-reviews", icon: Eye },
-      { title: "Change Management", url: "/halogate-admin/change-management", icon: Activity },
-      { title: "Data Transfers", url: "/halogate-admin/data-transfers", icon: Globe },
+      { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
     ],
   },
   {
-    id: "evidence",
-    label: "Evidence & Security",
+    id: "evidence-integrity",
+    label: "Evidence & Integrity",
     items: [
       { title: "Chain Evidence", url: "/halogate-admin/chain-evidence", icon: Link2 },
       { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Activity },
@@ -115,35 +110,17 @@ const intentGroups: IntentGroup[] = [
     ],
   },
   {
-    id: "customers",
-    label: "Customer Operations",
+    id: "customers-partners",
+    label: "Customers & Partners",
     items: [
       { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
-      { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
       { title: "Helpdesk", url: "/halogate-admin/helpdesk", icon: LifeBuoy },
-      { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
-    ],
-  },
-  {
-    id: "product",
-    label: "Product & Content",
-    items: [
-      { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
-      { title: "Questionnaires", url: "/halogate-admin/questionnaires", icon: ClipboardList },
-      { title: "Diagrams", url: "/halogate-admin/diagrams", icon: Network },
-      { title: "AI Trust & Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
-    ],
-  },
-  {
-    id: "partners",
-    label: "Partners & Revenue",
-    items: [
+      { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
       { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
       { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp },
       { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign },
       { title: "Billing", url: "/halogate-admin/billing", icon: DollarSign },
-      { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
     ],
   },
   {
@@ -151,11 +128,10 @@ const intentGroups: IntentGroup[] = [
     label: "Platform",
     items: [
       { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
+      { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
       { title: "Infrastructure", url: "/halogate-admin/infrastructure", icon: Network },
-      { title: "Ops Center", url: "/halogate-admin/ops-center", icon: Activity },
       { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Database },
-      { title: "Pulse Automation", url: "/halogate-admin/pulse", icon: Zap },
-      { title: "Profile", url: "/halogate-admin/profile", icon: User },
+      { title: "AI Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
       { title: "Settings", url: "/halogate-admin/settings", icon: Settings },
     ],
   },
@@ -168,7 +144,7 @@ interface AdminCommandCenterProps {
 export default function AdminCommandCenter({ children }: AdminCommandCenterProps) {
   const [location] = useLocation();
   const { user } = useAuth();
-  const [activeGroup, setActiveGroup] = useState<string | null>("overview");
+  const [activeGroup, setActiveGroup] = useState<string | null>("command-center");
   const { selectedArchetype, showAllFeatures } = useAdminArchetype();
 
   const filteredIntentGroups = intentGroups.filter((group) =>
@@ -246,7 +222,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
             <div className="h-6 w-px bg-border mx-1" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full">
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full" data-testid="button-admin-user-menu">
                   <Avatar className="h-8 w-8 border border-border">
                     <AvatarFallback className="text-[10px] bg-primary/10 text-primary">
                       {getInitials(user?.firstName, user?.lastName)}
@@ -257,10 +233,11 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>Admin Control</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild><Link href="/halogate-admin/profile">Profile</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/dashboard">Customer Portal</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/partners/portal">Partner Portal</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => window.location.href = "/api/logout"} className="text-destructive">End Session</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.location.href = "/api/logout"} className="text-destructive" data-testid="button-admin-sign-out">End Session</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
