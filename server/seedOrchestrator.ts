@@ -102,6 +102,7 @@ import { seedSmartRecommendations } from "./seeds/smartRecommendationsSeed";
 import { seedAiAgents } from "./seeds/aiAgentsSeed";
 import { seedGeoRules } from "./routes/regionalCompliance";
 import { seedAiAssistantData } from "./seeds/aiAssistantSeed";
+import { seedMandatoryRulesBaseline } from "./seeds/mandatoryRulesBaselineSeed";
 import { seedHalogateOrgComplete } from "./seeds/halogateOrgCompleteSeed";
 import { seedHealthcareGovernance } from "./seeds/healthcareGovernanceSeed";
 import { seedJurisdictionMesh } from "./seeds/jurisdictionMeshSeed";
@@ -367,6 +368,7 @@ export async function runAllSeeds(): Promise<void> {
       { name: "GeoConsentRules",            fn: () => seedGeoRules("1") },
       { name: "AiAssistantData",            fn: () => seedAiAssistantData("1") },
       { name: "AiAssistantDataHalogate",    fn: () => seedAiAssistantData("acce89a8-ef4e-461c-8b6a-c0d86e4b1aca") },
+      { name: "MandatoryRulesBaseline",     fn: seedMandatoryRulesBaseline },
     ];
 
     await runSeedBatchManaged(batch1, "Core (1/36)");
