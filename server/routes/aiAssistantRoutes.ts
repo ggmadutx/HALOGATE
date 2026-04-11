@@ -24,14 +24,14 @@ export function registerAiAssistantRoutes(app: Express): void {
   // GET /api/ai-assistant/conversations - List conversations
   app.get("/api/ai-assistant/conversations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     const status = (req.query.status as string) || "active";
 
     const data = await db.select()
       .from(aiConversations)
       .where(
         and(
-          eq(aiConversations.orgProfileId, orgProfileId),
+          eq(aiConversations.userId, userId),
           eq(aiConversations.status, status)
         )
       )
@@ -45,11 +45,12 @@ export function registerAiAssistantRoutes(app: Express): void {
     const user = req.user as any;
     const orgProfileId = user.orgProfileId;
     const userId = user.id || user.claims?.sub;
+    const { title } = req.body || {};
 
     const [newConversation] = await db.insert(aiConversations).values({
       orgProfileId,
       userId,
-      title: "New Conversation",
+      title: title || "New Conversation",
       status: "active",
     }).returning();
 
@@ -59,16 +60,15 @@ export function registerAiAssistantRoutes(app: Express): void {
   // GET /api/ai-assistant/conversations/:id/messages
   app.get("/api/ai-assistant/conversations/:id/messages", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     const conversationId = parseInt(req.params.id);
 
-    // Verify ownership
     const [conversation] = await db.select()
       .from(aiConversations)
       .where(
         and(
           eq(aiConversations.id, conversationId),
-          eq(aiConversations.orgProfileId, orgProfileId)
+          eq(aiConversations.userId, userId)
         )
       )
       .limit(1);
@@ -88,7 +88,7 @@ export function registerAiAssistantRoutes(app: Express): void {
   // PATCH /api/ai-assistant/conversations/:id - Rename or Archive
   app.patch("/api/ai-assistant/conversations/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     const conversationId = parseInt(req.params.id);
     const { title, status } = req.body;
 
@@ -101,7 +101,7 @@ export function registerAiAssistantRoutes(app: Express): void {
       .where(
         and(
           eq(aiConversations.id, conversationId),
-          eq(aiConversations.orgProfileId, orgProfileId)
+          eq(aiConversations.userId, userId)
         )
       )
       .returning();
@@ -116,7 +116,7 @@ export function registerAiAssistantRoutes(app: Express): void {
   // PATCH /api/ai-assistant/conversations/:id/restore
   app.patch("/api/ai-assistant/conversations/:id/restore", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     const conversationId = parseInt(req.params.id);
 
     const [updated] = await db.update(aiConversations)
@@ -124,7 +124,7 @@ export function registerAiAssistantRoutes(app: Express): void {
       .where(
         and(
           eq(aiConversations.id, conversationId),
-          eq(aiConversations.orgProfileId, orgProfileId)
+          eq(aiConversations.userId, userId)
         )
       )
       .returning();
@@ -139,14 +139,14 @@ export function registerAiAssistantRoutes(app: Express): void {
   // DELETE /api/ai-assistant/conversations/:id
   app.delete("/api/ai-assistant/conversations/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     const conversationId = parseInt(req.params.id);
 
     const [deleted] = await db.delete(aiConversations)
       .where(
         and(
           eq(aiConversations.id, conversationId),
-          eq(aiConversations.orgProfileId, orgProfileId)
+          eq(aiConversations.userId, userId)
         )
       )
       .returning();
@@ -155,7 +155,6 @@ export function registerAiAssistantRoutes(app: Express): void {
       return res.status(404).json({ error: "Conversation not found" });
     }
 
-    // Clean up messages
     await db.delete(aiMessages).where(eq(aiMessages.conversationId, conversationId));
 
     res.status(204).send();
@@ -164,13 +163,13 @@ export function registerAiAssistantRoutes(app: Express): void {
   // DELETE /api/ai-assistant/conversations - Clear active chats
   app.delete("/api/ai-assistant/conversations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
-    const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
 
     const conversationsToDelete = await db.select({ id: aiConversations.id })
       .from(aiConversations)
       .where(
         and(
-          eq(aiConversations.orgProfileId, orgProfileId),
+          eq(aiConversations.userId, userId),
           eq(aiConversations.status, "active")
         )
       );
@@ -189,22 +188,21 @@ export function registerAiAssistantRoutes(app: Express): void {
     const validated = sendMessageSchema.parse(req.body);
     const user = req.user as any;
     const orgProfileId = user.orgProfileId;
+    const userId = user.id || user.claims?.sub;
     let conversationId = validated.conversationId;
 
-    // Create conversation if it doesn't exist
     if (!conversationId) {
       const [newConv] = await db.insert(aiConversations).values({
         orgProfileId,
-        userId: user.id || user.claims?.sub,
+        userId,
         title: validated.message.substring(0, 50) + (validated.message.length > 50 ? "..." : ""),
         status: "active",
       }).returning();
       conversationId = newConv.id;
     } else {
-      // Verify ownership
       const [exists] = await db.select()
         .from(aiConversations)
-        .where(and(eq(aiConversations.id, conversationId), eq(aiConversations.orgProfileId, orgProfileId)))
+        .where(and(eq(aiConversations.id, conversationId), eq(aiConversations.userId, userId)))
         .limit(1);
       
       if (!exists) return res.status(403).json({ error: "Forbidden" });
