@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Card,
@@ -863,7 +863,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                       const traceMaps = getCrossBorderMapping(control);
 
                       return (
-                        <React.Fragment key={control.controlId}>
+                        <Fragment key={control.controlId}>
                         <TableRow
                           data-testid={`row-control-${control.controlId}`}
                           className={isCustomized ? "bg-muted/30" : ""}
@@ -983,7 +983,7 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                             </TableCell>
                           </TableRow>
                         )}
-                        </React.Fragment>
+                        </Fragment>
                       );
                     })
                   )}
