@@ -2,37 +2,28 @@ import { useState, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard,
-  Shield,
   ShieldCheck,
   Database,
   Search,
   Star,
   ChevronUp,
   ChevronDown,
-} from "lucide-react";
-import { PortalSwitcher } from "./PortalSwitcher";
-import {
   Bot,
   Zap,
-  BarChart3,
-  Globe2,
   ClipboardList,
-  FileCheck,
   BookOpen,
-  MapIcon,
-  Activity,
-  Globe,
-  Lock,
   Network,
-  CheckCircle,
-  BadgeCheck,
   Scale,
-  ArrowLeftRight,
   ListTodo,
   Flag,
   Award,
   Anchor,
+  Briefcase,
+  AlertTriangle,
+  Globe2,
+  FileSearch,
 } from "lucide-react";
+import { PortalSwitcher } from "./PortalSwitcher";
 import {
   Sidebar,
   SidebarContent,
@@ -57,8 +48,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
-import { useCustomerArchetype } from "@/hooks/useCustomerArchetype";
-import { isSidebarGroupRelevant } from "@/lib/customerArchetypes";
 import { useQuery } from "@tanstack/react-query";
 import type { OrgProfile } from "@shared/schema";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
@@ -80,56 +69,51 @@ interface NavGroup {
 }
 
 const quickAccessItems: NavItem[] = [
-  { id: "today", title: "Today", href: "/dashboard", icon: LayoutDashboard },
+  { id: "today", title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { id: "evidence-vault-quick", title: "Evidence Vault", href: "/audit/vault", icon: Anchor },
   { id: "compliance-calendar", title: "Compliance Calendar", href: "/compliance-calendar", icon: ListTodo },
-  { id: "evidence-vault-quick", title: "Evidence Vault", href: "/evidence-hub", icon: Anchor },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
   {
-    id: "us-compliance",
-    label: "US COMPLIANCE",
+    id: "get-certified",
+    label: "GET CERTIFIED",
     items: [
-      { id: "us-compliance-hub", title: "US Compliance Hub", href: "/us-compliance", icon: Flag, description: "MTL tracker, BSA/AML program, asset classification" },
       { id: "certification-readiness", title: "Certification Readiness", href: "/certifications", icon: Award, description: "SOC 2, ISO 27001, HIPAA readiness pathways" },
+      { id: "us-compliance-hub", title: "US Compliance", href: "/us-compliance", icon: Flag, description: "MTL tracker, BSA/AML program, asset classification" },
     ],
   },
   {
-    id: "audit-integrity",
-    label: "AUDIT INTEGRITY",
+    id: "audit-evidence",
+    label: "AUDIT & EVIDENCE",
     items: [
-      { id: "evidence-vault", title: "Evidence Vault", href: "/evidence-hub", icon: Anchor, description: "Bitcoin-anchored, tamper-evident audit trail" },
-      { id: "control-frameworks", title: "Control Frameworks", href: "/audit/iso", icon: Scale },
-      { id: "gap-analyzer", title: "Gap Analyzer", href: "/audit/manager", icon: BarChart3 },
-      { id: "auditor-portal", title: "Auditor Verification", href: "/auditor-verification", icon: ShieldCheck },
+      { id: "audit-workspace", title: "Audit Workspace", href: "/audit", icon: FileSearch, description: "Evidence, controls, gap analysis, remediation" },
+      { id: "auditor-portal", title: "Auditor Portal", href: "/auditor-verification", icon: ShieldCheck, description: "Read-only verification access for external auditors" },
     ],
   },
   {
-    id: "market-access",
-    label: "MARKET ACCESS",
+    id: "data-privacy",
+    label: "DATA PRIVACY",
     items: [
-      { id: "cross-border-bridge", title: "Cross-Border Bridge", href: "/cross-border-bridge", icon: ArrowLeftRight },
-      { id: "blockchain-web3", title: "Blockchain & Web3", href: "/market/blockchain", icon: Network },
+      { id: "privacy-center", title: "Privacy Center", href: "/sovereign", icon: Database, description: "Data inventory, DSARs, consent, RoPA" },
+      { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new processing" },
     ],
   },
   {
-    id: "identity-privacy",
-    label: "IDENTITY & PRIVACY",
-    items: [
-      { id: "data-discovery", title: "Data Discovery", href: "/sovereign/data-discovery", icon: Database },
-      { id: "dsar-management", title: "DSAR Management", href: "/sovereign/dsar", icon: Zap, description: "Data Subject Access Requests — handle in 30d" },
-      { id: "consent-hub", title: "Consent Hub", href: "/sovereign/consent", icon: CheckCircle },
-      { id: "privacy-assessments", title: "Privacy Assessments", href: "/privacy-assessments", icon: ClipboardList, description: "PIA / DPIA — assess risk before new data processing" },
-      { id: "ropa-generator", title: "RoPA Generator", href: "/sovereign/inventory", icon: BookOpen, description: "Records of Processing Activities (Art. 30 GDPR)" },
-      { id: "complaint-tracking", title: "Complaint Tracking", href: "/complaint-tracking", icon: Scale },
-    ],
-  },
-  {
-    id: "risk-security",
-    label: "RISK & SECURITY",
+    id: "governance",
+    label: "GOVERNANCE",
     items: [
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
+      { id: "vendor-risk", title: "Vendor Risk", href: "/tprm", icon: Briefcase, description: "Third-party risk management and vendor oversight" },
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
+      { id: "incidents", title: "Incidents", href: "/incidents", icon: AlertTriangle, description: "Incident response and breach management" },
+    ],
+  },
+  {
+    id: "cross-border",
+    label: "CROSS-BORDER",
+    items: [
+      { id: "market-access", title: "Market Access", href: "/market", icon: Globe2, description: "Regulatory mesh, MiCA/DORA, blockchain compliance" },
     ],
   },
 ];
@@ -143,17 +127,17 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [griotOpen, setGriotOpen] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    "us-compliance": true,
-    "audit-integrity": true,
-    "market-access": false,
-    "identity-privacy": false,
-    "risk-security": false,
+    "get-certified": true,
+    "audit-evidence": true,
+    "data-privacy": false,
+    "governance": false,
+    "cross-border": false,
   });
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem(FAVORITES_KEY);
-      return stored ? JSON.parse(stored) : ["dsar-management", "evidence-vault"];
-    } catch { return ["dsar-management", "evidence-vault"]; }
+      return stored ? JSON.parse(stored) : [];
+    } catch { return []; }
   });
   const [showAllFavorites, setShowAllFavorites] = useState(false);
 
@@ -409,7 +393,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                 <DropdownMenuItem asChild><Link href="/partners/portal">Partner Portal</Link></DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => logout()} className="text-destructive">Sign Out</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => logout()} className="text-destructive" data-testid="button-sign-out">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarFooter>
